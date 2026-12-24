@@ -232,8 +232,66 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
+  for(const [id,name] of [
+   ['unique:ancestral-commander:regular','Ancestral Commander'],
+   ['unique:conqueror-s-demand:regular',"Conqueror's Demand"],
+   ['unique:grasp-of-undeath:regular','Grasp of Undeath'],
+   ['unique:seske-s-spoon:regular',"Seske's Spoon"],
+   ['unique:kalandra-s-touch:regular',"Kalandra's Touch"],
+   ['unique:megalomaniac:regular','Megalomaniac'],
+   ['unique:penance:regular','Penance'],
+  ]){
+   const art=require('../docs/poe2/data/item-catalogue-unique-art.json')[id];
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:art.width,height:art.height,badge:''},id);
+   await itemSearch.fill(name);
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+  }
+  for(const [id,unique] of [
+   ['base:piercing-crossbow:regular','unique:ancestral-commander:regular'],
+   ['base:conscripted-instrument:regular','unique:penance:regular'],
+   ['base:crone-knife:regular','unique:seske-s-spoon:regular'],
+  ])assert.notEqual(byId.get(id).thumbnail.image,byId.get(unique).thumbnail.image,id);
+  for(const id of ['base:galvanic-wand:regular','base:time-lost-diamond:regular','socketable:legacy-of-seske-s-spoon:regular'])
+   assert.equal(byId.get(id).thumbnail,undefined,id);
+  // Exact new ordinary body-armour art uses the verified source card, not a Unique or forged variant.
+  for(const [id,name] of [
+   ["base:altar-robe:regular", "Altar Robe"],
+   ["base:anchorite-garb:regular", "Anchorite Garb"],
+   ["base:austere-garb:regular", "Austere Garb"],
+   ["base:avian-robe:regular", "Avian Robe"],
+   ["base:barbarian-plate:regular", "Barbarian Plate"],
+   ["base:bearskin-mantle:regular", "Bearskin Mantle"],
+   ["base:bone-raiment:regular", "Bone Raiment"],
+   ["base:chain-vestments:regular", "Chain Vestments"],
+   ["base:chieftain-cuirass:regular", "Chieftain Cuirass"],
+   ["base:cleric-vestments:regular", "Cleric Vestments"],
+   ["base:cloaked-mail:regular", "Cloaked Mail"],
+   ["base:conjurer-mantle:regular", "Conjurer Mantle"],
+   ["base:corsair-coat:regular", "Corsair Coat"],
+   ["base:corsair-vest:regular", "Corsair Vest"],
+   ["base:cursespeaker-s-robe:regular", "Cursespeaker's Robe"],
+   ["base:dastard-armour:regular", "Dastard Armour"],
+   ["base:death-mail:regular", "Death Mail"],
+   ["base:death-mantle:regular", "Death Mantle"],
+   ["base:evangelist-garb:regular", "Evangelist Garb"],
+  ]){
+   const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:212,height:316,badge:''},id);
+   await itemSearch.fill(name);
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+  }
   assert.equal(details.length,0,'new named thumbnails must not request item details');
-  for(const id of ['unique:penance:regular','unique:rise-of-the-phoenix:regular']){
+  for(const id of ['unique:prism-of-belief:regular','unique:rise-of-the-phoenix:regular']){
    assert.equal(byId.get(id).thumbnail,undefined,id+' must remain source-link only');
   }
   await itemSearch.fill('The Eternal Spark');
@@ -279,11 +337,26 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   const ordinary=p.getByRole('button',{name:'Details for Crystal Focus',exact:true});
   await ordinary.waitFor();assert.equal(await ordinary.locator('..').locator('[data-item-card-art]').count(),0,'ordinary sibling must not borrow named Unique art');
   assert.equal(await ordinary.locator('..').locator('[data-item-equip-hint]').count(),0,'ordinary sibling must not borrow named equip requirements');
-  for(const name of ['Twig Focus','Descry Crest Shield','Engraved Crest Shield','Painted Crest Shield','Loaded Belt','Aged Tower Shield','Cultist Tower Shield','Metalworked Tower Shield','Fur-lined Targe','Ironwood Targe','Mercenary Targe','Ruby Ring','Lazuli Ring','Sapphire Ring','Topaz Ring','Amethyst Ring','Emerald Ring','Pearl Ring','Prismatic Ring','Gold Ring','Unset Ring']){
-   const id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+  const newArmour={"Featherweight Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp", "Rawhide Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex01.webp", "Rough Greaves": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr01.webp", "Straw Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt01.webp", "Adherent Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr01.webp", "Ancient Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr06.webp", "Apostle Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr02.webp", "Bangled Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt03.webp", "Blacksteel Sabatons": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex04.webp", "Stocky Mitts": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr01.webp", "Suede Bracers": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex01.webp", "Adherent Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr04.webp", "Aged Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp", "Ancient Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp", "Ancient Gauntlets": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex06.webp", "Barbed Bracers": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex05.webp"};
+
+  for(const id of ['unclassified:studded-boots:regular','base:threaded-shoes:regular','base:destroyer-mitts:regular'])
+   assert.equal(byId.get(id).thumbnail,undefined,id+' remains unmapped');
+  for(const [id,name] of [['unique:facebreaker:regular','Stocky Mitts'],['unique:seven-league-step:regular','Featherweight Boots'],['unique:northpaw:regular','Suede Bracers'],['unique:luminous-pace:regular','Straw Sandals']])
+   assert.notEqual(byId.get(id).thumbnail.image,newArmour[name],id+' must not borrow ordinary artwork');
+  const newAccessories={"Lesser Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife01.webp","Medium Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife02.webp","Greater Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife03.webp","Grand Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife04.webp","Giant Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife05.webp","Colossal Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife06.webp","Gargantuan Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife07.webp","Transcendent Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife08.webp","Ultimate Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife09.webp","Lesser Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana01.webp","Medium Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana02.webp","Greater Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana03.webp","Grand Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana04.webp","Giant Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana05.webp","Colossal Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana06.webp","Gargantuan Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana07.webp","Transcendent Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana08.webp","Crimson Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/CrimsonAmulet.webp","Azure Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/AzureAmulet.webp","Amber Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/AmberAmulet.webp","Jade Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/JadeAmulet.webp","Lapis Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LapisAmulet.webp","Lunar Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LunarAmulet.webp","Stellar Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/StellarAmulet.webp","Solar Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/SolarAmulet.webp","Gold Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/GoldAmulet.webp","Pearlescent Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/PearlescentAmulet.webp"};
+  for(const name of ['Twig Focus','Descry Crest Shield','Engraved Crest Shield','Painted Crest Shield','Loaded Belt','Aged Tower Shield','Cultist Tower Shield','Metalworked Tower Shield','Fur-lined Targe','Ironwood Targe','Mercenary Targe','Ruby Ring','Lazuli Ring','Sapphire Ring','Topaz Ring','Amethyst Ring','Emerald Ring','Pearl Ring','Prismatic Ring','Gold Ring','Unset Ring','Thawing Charm','Staunching Charm','Antidote Charm','Dousing Charm','Grounding Charm','Stone Charm','Silver Charm','Ruby Charm','Sapphire Charm','Topaz Charm','Golden Charm',...(width===390?Object.keys(newArmour):['Rough Greaves','Stocky Mitts']),...(width===390?Object.keys(newAccessories):['Ultimate Life Flask','Gold Amulet'])]){
+   const charm=name.endsWith(' Charm');
+   const flask=name.endsWith(' Flask');
+   const id=(charm?'charm:':flask?'flask:':'base:')+name.toLowerCase().replaceAll(' ','-')+':regular';
    const row=byId.get(id),art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
    const ruby=name==='Ruby Ring';
-   const plainRing=/ Ring$/.test(name)&&!name.includes('Breach');
+   const armour=Object.hasOwn(newArmour,name);
+   const accessory=Object.hasOwn(newAccessories,name);
+   const plainRing=charm||accessory||/ Ring$/.test(name)&&!name.includes('Breach')||armour&&!['Aged Cuffs','Ancient Cuffs'].includes(name);
+   if(accessory)assert.deepEqual(art,{height:flask?212:108,width:flask?105:108,image:newAccessories[name],source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:[]},id);
+   if(armour)assert.deepEqual(art,{height:212,width:212,image:newArmour[name],source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',
+    shared_with:name==='Aged Cuffs'?['base:ancient-cuffs:regular']:name==='Ancient Cuffs'?['base:aged-cuffs:regular']:[]},id);
+   if(charm)assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/'+name.replaceAll(' ','')+'.webp',source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:[]});
    if(ruby)assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp',source:'https://poe2db.tw/us/Ruby_Ring',version:'1.0.0',shared_with:[]});
    if(name==='Amethyst Ring')assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp',source:'https://poe2db.tw/us/Amethyst_Ring',version:'1.0.0',shared_with:[]});
    assert.deepEqual(row.thumbnail,{image:art.image,width:art.width,height:art.height,badge:plainRing?'':'Shared art'},id);
@@ -307,6 +380,13 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(details.length,before+1,id+' must request exactly one detail shard on Expand');
    assert.ok(details.at(-1).includes(id.replaceAll(':','--')+'.'),id+' fetched the wrong detail shard');
    await itemSearch.fill('');
+  }
+  for(const held of ['Amethyst Charm','Cleansing Charm','Ultimate Mana Flask','Anemic Flask','Bloodstone Amulet','Scarlet Pendant','Veridical Chain']){
+   const id=(held.endsWith(' Charm')?'charm:':held.endsWith(' Flask')?'flask:':'base:')+held.toLowerCase().replaceAll(' ','-')+':regular';
+   assert.equal(byId.get(id).thumbnail,undefined);
+   await itemSearch.fill(held);
+   const control=p.getByRole('button',{name:'Details for '+held,exact:true});
+   await control.waitFor();assert.equal(await control.locator('..').locator('[data-item-card-art]').count(),0,id);
   }
   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   const known=byId.get('unique:adonia-s-ego:regular');

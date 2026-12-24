@@ -5796,5 +5796,170 @@
       "patch": "1.0.0",
       "edition": "source-linked"
     }
+  ],
+  "p100-sk-leap-slam": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LeapSlamSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Leap_Slam",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-shield-wall": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BruteShieldWallSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Shield_Wall",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-sunder": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/SunderSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sunder",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-volcanic-fissure": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/VolcanicFissureSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Volcanic_Fissure",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-furious-slam": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BearSlamlSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Furious_Slam",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-lunar-assault": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/DruidLunarAssaultSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lunar_Assault",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-pounce": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/WolfLeapAttackSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Pounce",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-rampage": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BearRampagelSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rampage",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-rolling-magma": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/DruidRollingMagmaSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rolling_Magma",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-lightning-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/StormSpearSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lightning_Spear",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-explosive-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/RemoteMineSpearSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Explosive_Spear",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-whirlwind-lance": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/WindstormLanceSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Whirlwind_Lance",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-blood-hunt": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/HuntressBloodHuntSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blood_Hunt",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-disengage": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ImpaleSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Disengage",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-thunderous-leap": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ThunderousLeapSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Thunderous_Leap",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
   ]
 }

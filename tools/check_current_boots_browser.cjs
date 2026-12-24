@@ -5,6 +5,8 @@ const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwrigh
 const base=new URL('/',process.argv[2]).href;
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const promoted=new Set(["base:featherweight-boots:regular", "base:rawhide-boots:regular", "base:rough-greaves:regular", "base:straw-sandals:regular", "base:adherent-leggings:regular", "base:ancient-leggings:regular", "base:apostle-leggings:regular", "base:bangled-sandals:regular", "base:blacksteel-sabatons:regular"]);
 const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
 const labels=new Set(['Armour','Evasion','Energy Shield']);
 const witness={
@@ -65,17 +67,33 @@ for(const name of [...removed,'Studded Boots','Golden Caligae','Golden Greaves']
    for(const [key,{name}] of checks){
     await p.goto(base+'#item='+encodeURIComponent(key));
     const detail=panel(name),section=detail.locator('[data-reviewed-properties]');
-    const link=section.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
+    let link;
+    if(promoted.has(key)){
+     link=section.locator('h4 a').first();await link.waitFor();
+     assert.equal(await link.getAttribute('href'),stats[key][0][2]);
+     assert.equal(await link.getAttribute('target'),'_blank');
+     const art=exactArt[key],figure=detail.locator('figure[data-catalogue-art]');
+     const image=figure.locator('img');await image.scrollIntoViewIfNeeded();
+     assert.equal(await image.getAttribute('src'),art.image,key);
+     const source=figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+     assert.equal(await source.getAttribute('href'),art.source,key);
+     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+     assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1,key);
+    }else{
+    link=section.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),stats[key][0][2]);
     assert.equal(await link.getAttribute('target'),'_blank');
     assert.equal(await detail.locator('a[href="'+stats[key][0][2]+'"]').count(),1);
     await section.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await section.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    }
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(x=>x.slice(0,2)));
     assert.equal(await detail.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|Movement Speed|Intelligence required)$/i).count(),0);
+    if(!promoted.has(key)){
     assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
     assert.equal(await p.locator('[data-item-card-art="'+key+'"]').count(),0,name+' held thumbnail');
+    }
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }
@@ -101,7 +119,9 @@ for(const name of [...removed,'Studded Boots','Golden Caligae','Golden Greaves']
    await thread.getByText('15',{exact:true}).waitFor();
    await p.goto(base+'#item='+encodeURIComponent(id('Featherweight Boots')));
    const light=panel('Featherweight Boots');
-   await light.locator('a[href="https://poe2db.tw/us/Featherweight_Boots"]').waitFor();
+   const lightArt=light.locator('figure[data-catalogue-art]');await lightArt.waitFor();
+   assert.equal(await lightArt.locator('img').getAttribute('src'),exactArt[id('Featherweight Boots')].image);
+   assert.equal(await lightArt.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Featherweight_Boots');
    assert.equal(await light.locator('dt').getByText(/^(Base )?(Armour|Evasion( Rating)?|Energy Shield)$/i).count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS',engine,width,checks.length,'regular Boots with exact sole cited item link; removals, Studded hold and old stats retained');

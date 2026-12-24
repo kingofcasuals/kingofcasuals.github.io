@@ -676,7 +676,7 @@
   "Metadata/Items/Gem/SkillGemExplosiveSpear": {
     "ledgerId": "p100-sk-explosive-spear",
     "omit": [],
-    "reviewSha256": "be32abeef0903277713fd66f41c73f19375780a1b2bff1fff8ff426674a505db",
+    "reviewSha256": "abb360441fb57c6401c4821a3bd0f483ba9e3521b7e62e284de2fd4a1e8801cf",
     "title": "Explosive Spear"
   },
   "Metadata/Items/Gem/SkillGemFrozenLocus": {
@@ -700,7 +700,7 @@
   "Metadata/Items/Gem/SkillGemLunarAssault": {
     "ledgerId": "p100-sk-lunar-assault",
     "omit": [],
-    "reviewSha256": "489557861c3eb4921a55d7da047fc9e7e064576402cbf7bddc8907e2ca6617b2",
+    "reviewSha256": "88f160fac78bc0f68b7e6e615f7b1d2d081a608c4f6dd12855b0d306ac8317f1",
     "title": "Lunar Assault"
   },
   "Metadata/Items/Gem/SkillGemPoisonBurstArrow": {
@@ -720,7 +720,7 @@
     "omit": [
       "attackTime"
     ],
-    "reviewSha256": "4a95efeca9847568599204dc69b852da06851056bbb9b9c3c43778dd556e5c7e",
+    "reviewSha256": "41fd7dbb806d0abfadb6ae0b416f8bda952fa0a7487cbc37ef0af47727798733",
     "title": "Shield Wall"
   },
   "Metadata/Items/Gem/SkillGemSiphoningStrike": {
@@ -748,7 +748,7 @@
     "omit": [
       "effect.29447"
     ],
-    "reviewSha256": "d4592c6945a9aca1d9a88969eabb32546321009cd3f69500818795bc11b28e4e",
+    "reviewSha256": "1cbf4964dfb18bc607ecbbf6458626d1ee07550c2ef1112aa268b8d3d632797d",
     "title": "Thunderous Leap"
   },
   "Metadata/Items/Gem/SkillGemToxicDomain": {
@@ -788,7 +788,7 @@
   "Metadata/Items/Gem/SkillGemWhirlwindLance": {
     "ledgerId": "p100-sk-whirlwind-lance",
     "omit": [],
-    "reviewSha256": "d07b89d51b142592381a15c783ee3b8cddb2d3d93b43ff69bdb95d97825d380d",
+    "reviewSha256": "2e524a508a70d009eec01b1c162b8cb8d325c8ee27b7c735f37f6453d63b7e49",
     "title": "Whirlwind Lance"
   },
   "Metadata/Items/Gem/SkillGemWindSerpentsFury": {
@@ -831,19 +831,19 @@
     "omit": [
       "rageRate"
     ],
-    "reviewSha256": "849b84d820677e0ef48e09ab458ee19d983f0e429531570ed17cce2cbeaf6f40",
+    "reviewSha256": "db92571cfc5d51db3fecec163458176255a660e472d7f7fb1c75955355a1c463",
     "title": "Rampage"
   },
   "Metadata/Items/Gems/SkillGemBloodHunt": {
     "ledgerId": "p100-sk-blood-hunt",
     "omit": [],
-    "reviewSha256": "7ef59c6bc609fb20395e59d9c5c249aed92dc79c49cfe0718aa8f2539ec8bdeb",
+    "reviewSha256": "6a59d2e96860cd9f8accf80960e1dea471dfc35d67152bc4650c2c280208aae6",
     "title": "Blood Hunt"
   },
   "Metadata/Items/Gems/SkillGemDisengage": {
     "ledgerId": "p100-sk-disengage",
     "omit": [],
-    "reviewSha256": "1285892fd8edd1fae3de769031145f48b1ebf24d8a0ebaf5a26bca2a2ad226c8",
+    "reviewSha256": "e6ced8212a68f9b4dfc2d26b9d409e655ec17ed60f317caaa9463152573bd70a",
     "title": "Disengage"
   },
   "Metadata/Items/Gems/SkillGemEscapeShot": {
@@ -869,7 +869,7 @@
   "Metadata/Items/Gems/SkillGemFuriousSlam": {
     "ledgerId": "p100-sk-furious-slam",
     "omit": [],
-    "reviewSha256": "576ac06f45654360e62dc3e8f5e84303db3764904da4dd895b6274b0cf2cedcc",
+    "reviewSha256": "5503a730a1db525c8eeb981a0470ceb17d014d2738f61e0159c78120de918ea9",
     "title": "Furious Slam"
   },
   "Metadata/Items/Gems/SkillGemGlacialLance": {
@@ -884,7 +884,7 @@
       "effect.16039",
       "effect.29447"
     ],
-    "reviewSha256": "a641212e3d202b0f68c6e52215bf9a347ee57c8f8e067bb26c01b0eb9e48df70",
+    "reviewSha256": "fb54947b928118676f56214bb486d6c864300e82384ebbe578f7406021df0514",
     "title": "Leap Slam"
   },
   "Metadata/Items/Gems/SkillGemLightningArrow": {
@@ -896,13 +896,13 @@
   "Metadata/Items/Gems/SkillGemLightningSpear": {
     "ledgerId": "p100-sk-lightning-spear",
     "omit": [],
-    "reviewSha256": "b439b9e3f2f0e792498a6e98e028f5822f7bce097edd84f8d2c0d5a37f7b9bd7",
+    "reviewSha256": "f78741b4b7e676791c3a803e31af96451531c676350678b08ff66db5734f2fdf",
     "title": "Lightning Spear"
   },
   "Metadata/Items/Gems/SkillGemRollingMagma": {
     "ledgerId": "p100-sk-rolling-magma",
     "omit": [],
-    "reviewSha256": "39daf2c1ebbb297a68d6db4141a8dd35de5671d610813d4c975e16e62e1e81b4",
+    "reviewSha256": "b9a2955eba1ffd4a939007451c5cba023dc97546f41d40d8ec10f8e5bcb89bdc",
     "title": "Rolling Magma"
   },
   "Metadata/Items/Gems/SkillGemSnipersMark": {
@@ -929,7 +929,7 @@
   "Metadata/Items/Gems/SkillGemSunder": {
     "ledgerId": "p100-sk-sunder",
     "omit": [],
-    "reviewSha256": "61b5a7feea376590b818a8cc55d1d09d4bcb822cca2d67e4bb33afabc1ad74f6",
+    "reviewSha256": "bdd114a9deba77cbed073498f65ae55e1f15758e3236301fb3a83f56671cf81a",
     "title": "Sunder"
   },
   "Metadata/Items/Gems/SkillGemThunderstorm": {
@@ -941,7 +941,7 @@
   "Metadata/Items/Gems/SkillGemVolcanicFissure": {
     "ledgerId": "p100-sk-volcanic-fissure",
     "omit": [],
-    "reviewSha256": "952665426b2884737f0f42853edfabdead9c7d2ad85d2f611b86f1975c0b5d2c",
+    "reviewSha256": "5dd9b41fbc5a023d3b86e7c9162b79586f47025a264cda2dde745d78242ec055",
     "title": "Volcanic Fissure"
   },
   "Metadata/Items/Gems/SkillGemVolcano": {
@@ -961,7 +961,7 @@
     "omit": [
       "effect.29447"
     ],
-    "reviewSha256": "7a2c08e4331cb1bd7595447b3e847e552b9bbe99d70f94c97f12ccedb6146722",
+    "reviewSha256": "0c484f8806a875f70084c649ffb8f59b1e8c41397809e7576a5fa5e035327e6f",
     "title": "Pounce"
   },
   "Metadata/Items/Gem/SkillGemArcaneParry": {

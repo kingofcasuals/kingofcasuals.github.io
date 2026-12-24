@@ -191,7 +191,7 @@ async function itemSources(b,width){
   // Embedded WPE has no browser popup manager; capture the trusted keyboard
   // activation at the DOM boundary without loading a remote document or image.
   await context.addInitScript(()=>document.addEventListener('click',event=>{
-   const link=event.target.closest?.('[data-item-card-reference], [data-item-icon-links] a');
+   const link=event.target.closest?.('[data-item-card-reference], [data-item-icon-links] a, figure[data-catalogue-art] a');
    if(!link)return;
    document.body.dataset.activatedCard=link.href;
    document.body.dataset.trustedCard=String(event.isTrusted);
@@ -212,7 +212,8 @@ async function itemSources(b,width){
     correctedBoots.some(([key])=>key===id);
    const launchArt=id==='currency:sovereign-iron:regular'||id==='flask:anemic-flask:regular';
    const existingArt=id==='base:scarlet-pendant:regular';
-   const link=region.getByRole('link',{name:(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
+   const featherweight=id==='base:featherweight-boots:regular';
+   const link=region.getByRole('link',{name:featherweight?'Exact item on PoE2DB':(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
@@ -223,7 +224,14 @@ async function itemSources(b,width){
    }
    assert.equal(await link.getAttribute('target'),'_blank');
    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+   if(featherweight){
+    const art=region.locator('figure[data-catalogue-art]');await art.waitFor();
+    assert.equal(await art.locator('img').getAttribute('src'),'https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp');
+    assert.match(await art.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+    assert.equal(await region.locator('[data-boot-art-source]').count(),0);
+   }else{
    assert.equal(await region.locator('.item-catalogue-art img, .item-catalogue-art picture, .item-catalogue-art iframe').count(),0);
+   }
    const icon={
     'Rattling Sceptre':'Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre01',
     'Hallowed Sceptre':'Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre13',
@@ -234,7 +242,9 @@ async function itemSources(b,width){
     await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await refs.getByRole('link').getAttribute('href'),'https://cdn.poe2db.tw/image/Art/2DItems/'+icon+'.webp');
    }else if(bodyArt)await region.locator('[data-body-armour-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-   else if(helmetArt||gloveArt||bootArt){
+   else if(featherweight){
+    assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
+   }else if(helmetArt||gloveArt||bootArt){
     await region.locator(bootArt?'[data-boot-art-source]':gloveArt?'[data-glove-art-source]':'[data-helmet-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }
@@ -242,7 +252,7 @@ async function itemSources(b,width){
     await region.locator('[data-item-icon-links]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
-   assert.equal(await p.locator('[data-item-card-reference]').count(),launchArt?0:1);
+   assert.equal(await p.locator('[data-item-card-reference]').count(),launchArt||featherweight?0:1);
    await link.focus();assert.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
    if(width===390){
     await p.evaluate(()=>{delete document.body.dataset.activatedCard;delete document.body.dataset.trustedCard;});
@@ -301,7 +311,8 @@ async function itemSources(b,width){
    ["the-honoured-dead","The Honoured Dead","1.0","https://vaal.tools/uniques/the_honoured_dead/"],
    ['blue-tongue','Blue Tongue','1.0','https://vaal.tools/uniques/bluetongue/'],
    ['ervig-s-ruin',"Ervig's Ruin",'1.0','https://vaal.tools/uniques/ervig_s_cane/'],
-   ['kalandra-s-touch',"Kalandra's Touch",'0.5.5','1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Rings/MirrorRing.png']
+   ['kalandra-s-touch',"Kalandra's Touch",'1.0','https://vaal.tools/uniques/kalandra_s_touch/'],
+   ['megalomaniac','Megalomaniac','1.0','https://vaal.tools/uniques/megalomaniac/']
   ]){
    await p.goto(host+'#item='+encodeURIComponent('unique:'+slug+':regular'));
    const panel=p.getByRole('region',{name:name+' item details',exact:true});
@@ -310,7 +321,10 @@ async function itemSources(b,width){
     'seven-league-step':['Seven-League_Step','Armours/Boots/Uniques/SevenLeagueStep.webp'],
     'the-honoured-dead':['The_Honoured_Dead','Armours/Helmets/Uniques/DevotionHelm.webp'],
     'blue-tongue':['Bluetongue','Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.webp'],
-    'ervig-s-ruin':['Ervigs_Cane','Weapons/TwoHandWeapons/Staves/Uniques/ErvigsRuin.webp']
+    'ervig-s-ruin':['Ervigs_Cane','Weapons/TwoHandWeapons/Staves/Uniques/ErvigsRuin.webp'],
+    'penance':['Penance','Weapons/TwoHandWeapons/Crossbows/Uniques/VampiricCrossbow.webp'],
+    'kalandra-s-touch':['Kalandras_Touch','Rings/MirrorRing.webp'],
+    'megalomaniac':['Megalomaniac','Jewels/DeliriumJewel.webp']
    }[slug];
    if(promoted){
     const fig=panel.locator('.item-catalogue-art figure.entry-art'),img=fig.locator('img');
@@ -327,7 +341,25 @@ async function itemSources(b,width){
     if(['blue-tongue','ervig-s-ruin'].includes(slug)){
      assert.deepEqual(await sourceLinks.evaluateAll(links=>links.map(link=>link.href)),[file,file],slug);
      assert.equal(await panel.locator('[data-item-icon-links],a[data-unique-artwork-reference]').count(),0,slug);
-    }else assert.equal(await sourceLinks.getAttribute('href'),file);
+    }else if(slug==='kalandra-s-touch'||slug==='megalomaniac'){
+     const witness=panel.locator(slug==='kalandra-s-touch'?'[data-current-named-ring-copies]':'[data-current-accessory-base]');
+     if(slug==='kalandra-s-touch'){
+      assert.equal(await witness.getByRole('link',{name:'Documented copy ↗',exact:true}).getAttribute('href'),'https://www.poebuilds.cc/poe2/build/yct_OimNa_g');
+      assert.match(await witness.innerText(),/Current documented copy state.*Mirrored/s);
+     }else assert.equal(await witness.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),file);
+     assert.equal(await panel.locator('[data-item-icon-links],a[data-unique-artwork-reference]').count(),0,slug);
+    }else {
+     assert.equal(await sourceLinks.getAttribute('href'),file);
+     if(slug==='penance'){
+      const range=panel.locator('[data-item-projected-grant-range="graven_stakes"]');
+      assert.equal(await range.count(),1);
+      assert.match(await range.innerText(),/Load Graven Stakes.*Which levels you can find isn’t confirmed/);
+      const rangeLink=range.getByRole('link',{name:'1.0.0c item data ↗',exact:true});
+      assert.equal(await rangeLink.count(),1);
+      assert.equal(await rangeLink.getAttribute('href'),file);
+      assert.equal(await panel.locator('a[href="'+file+'"]').count(),2,slug);
+     }
+    }
     continue;
    }
    const refs=panel.locator('.item-catalogue-art [data-item-icon-links]');

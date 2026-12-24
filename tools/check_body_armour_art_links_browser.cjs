@@ -36,7 +36,7 @@ try{
    additions.push(...profiles.filter(Boolean));
   }
  }finally{await request.dispose();}
- assert.equal(additions.length,93);
+ assert.equal(additions.length,74);
  for(const width of [320,390,1920]){
  const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),offsite=[],errors=[];
  await isolateExpandedArtwork(page);
@@ -79,7 +79,45 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,row.name);
  }
  assert.deepEqual(offsite,[]);assert.deepEqual(errors,[]);
- console.log('PASS',e,width,'body armour artwork credits',width===390?93:sample.size,'plus seven previous links; no extra artwork requests');
+ console.log('PASS',e,width,'body armour artwork credits',width===390?74:sample.size,'plus seven previous links; no extra artwork requests');
+ // Existing link-only positives above must not make requests; newly promoted
+ // exact image cards have a credited fallback when this fixture blocks artwork.
+ const promoted=[
+  ["base:altar-robe:regular", "Altar Robe"],
+  ["base:anchorite-garb:regular", "Anchorite Garb"],
+  ["base:austere-garb:regular", "Austere Garb"],
+  ["base:avian-robe:regular", "Avian Robe"],
+  ["base:barbarian-plate:regular", "Barbarian Plate"],
+  ["base:bearskin-mantle:regular", "Bearskin Mantle"],
+  ["base:bone-raiment:regular", "Bone Raiment"],
+  ["base:chain-vestments:regular", "Chain Vestments"],
+  ["base:chieftain-cuirass:regular", "Chieftain Cuirass"],
+  ["base:cleric-vestments:regular", "Cleric Vestments"],
+  ["base:cloaked-mail:regular", "Cloaked Mail"],
+  ["base:conjurer-mantle:regular", "Conjurer Mantle"],
+  ["base:corsair-coat:regular", "Corsair Coat"],
+  ["base:corsair-vest:regular", "Corsair Vest"],
+  ["base:cursespeaker-s-robe:regular", "Cursespeaker's Robe"],
+  ["base:dastard-armour:regular", "Dastard Armour"],
+  ["base:death-mail:regular", "Death Mail"],
+  ["base:death-mantle:regular", "Death Mantle"],
+  ["base:evangelist-garb:regular", "Evangelist Garb"],
+ ];
+ for(const [id,name] of width===390?promoted:promoted.slice(0,1)){
+  const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
+  const box=await open(id,name),fallback=box.locator('.item-catalogue-art p');
+  const link=fallback.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+  await link.waitFor();
+  assert.equal(await link.getAttribute('href'),art.source,id);
+  assert.equal(await fallback.textContent(),'Exact artwork could not load. Exact item on PoE2DB · Artwork: Grinding Gear Games',id);
+  assert.equal(await fallback.locator('a').count(),1,id);
+  assert.equal(await box.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0,id);
+  assert.equal(await box.locator('[data-item-icon-links],[data-body-armour-art-source]').count(),0,id);
+  assert.equal(await box.locator('a[href="'+art.source+'"]').count(),2,id+' stats and separately credited artwork');
+  assert.equal(offsite.at(-1),art.image,id);
+ }
+ assert.deepEqual(offsite,(width===390?promoted:promoted.slice(0,1)).map(([id])=>require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id].image));
+ assert.deepEqual(errors,[]);
  for(const [id,name]of [['unique:husk-of-dreams:regular','Husk of Dreams'],['unique:loreweave:regular','Loreweave']]){
   const box=await open(id,name);assert.equal(await box.locator('[data-body-armour-art-source]').count(),0);
  }

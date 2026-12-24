@@ -4,6 +4,13 @@ const browser=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {items}=require('../docs/poe2/data/item-catalogue-1.0.0.json');
 const properties=require('../docs/poe2/data/item-properties-1.0.json');
+const uniqueArt=require('../docs/poe2/data/item-catalogue-unique-art.json');
+const seskeId='unique:seske-s-spoon:regular',viperId='unique:viper-s-pledge:regular';
+const seskeImage='https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Headscrambler.webp';
+const seskeSource='https://poe2db.tw/us/Seskes_Spoon';
+assert.deepEqual(uniqueArt[seskeId],{height:316,width:108,image:seskeImage,source:seskeSource,version:'1.0.0',historical_source:null,pixels_sha256:'6524d994917ee9c320c0199edfc74475ad48e9929d624299390b16951308a190'});
+assert.equal(uniqueArt[viperId],undefined);
+
 const rows=Object.entries(properties).map(([id,lines])=>[id,lines.filter(([role])=>role!=='How to get it')]).filter(([id,lines])=>id.startsWith('unique:')&&lines.length&&
  lines.every(([role])=>role==='Roll'||role==='Implicit roll')).map(([id,lines])=>({
  id,name:items[id].name,sourceUrl:lines[0][2],lines:lines.map(([role,val])=>[role==='Implicit roll'?'implicit':'roll',val])
@@ -22,9 +29,23 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
  const b=await pw[browser].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
  const host=new URL('/',process.argv[2]).href;
+ const index=await (await fetch(new URL('data/item-catalogue/index.json',host))).json();
+ const catalogue=new Map(index.items.map(row=>[row.id,row]));
+ assert.deepEqual(catalogue.get(seskeId).thumbnail,{image:seskeImage,width:108,height:316,badge:''});
+ assert.equal(catalogue.get(viperId).thumbnail,undefined);
  for (const width of [320,390,1920]){
   const p=await b.newPage({viewport:{width,height:820},reducedMotion:'reduce'});
-  await p.route('**/*',r=>r.request().url().startsWith(host)?r.continue():r.abort());
+  let seskeRequests=0;
+  await p.route('**/*',r=>{
+   const req=r.request();
+   if(req.url().startsWith(host))return r.continue();
+   if(req.url()===seskeImage&&req.resourceType()==='image'){
+    assert.equal(req.headers().referer,undefined);
+    seskeRequests++;
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="316"><rect width="108" height="316" fill="#dcae61"/></svg>'});
+   }
+   return r.abort();
+  });
   for(const row of width===390?rows:rows.filter(r=>['unique:seske-s-spoon:regular','unique:viper-s-pledge:regular','unique:nebuloch:regular','unique:liminal-coil:regular','unique:redemption:regular','unique:the-sentry:regular','unique:murkshaft:regular','unique:double-vision:regular','unique:the-burden-of-shadows:regular'].includes(r.id))){
    if(browser==='webkit'&&width===1920)await p.goto('about:blank');
    await p.goto(host+'#item='+encodeURIComponent(row.id));
@@ -79,11 +100,28 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
    if(daggerVaal){
     const current=moved.native(reg), itemRef=reg.locator('[data-current-item-reference]');
     const art=reg.locator('[data-item-icon-links]');
-    assert.equal(await art.count(),1,row.id);
-    assert.equal(await art.getByText('1.0 artwork',{exact:true}).count(),1,row.id);
-    assert.equal(await art.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1,row.id);
-    assert.equal(await art.getByRole('link').getAttribute('href'),row.sourceUrl,row.id);
-    const viper=row.id==='unique:viper-s-pledge:regular';
+    const viper=row.id===viperId;
+    const thumb=p.locator('[data-item-card-art='+JSON.stringify(row.id)+']');
+    if(viper){
+     assert.equal(await art.count(),1,row.id);
+     assert.equal(await art.getByText('1.0 artwork',{exact:true}).count(),1,row.id);
+     assert.equal(await art.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1,row.id);
+     assert.equal(await art.getByRole('link').getAttribute('href'),row.sourceUrl,row.id);
+     assert.equal(await thumb.count(),0,row.id);
+    }else{
+     assert.equal(row.sourceUrl,seskeSource,row.id);
+     assert.equal(await art.count(),0,row.id);
+     const figure=reg.locator('.item-catalogue-art figure.entry-art');
+     await figure.waitFor();
+     assert.equal(await figure.locator('img').getAttribute('src'),seskeImage,row.id);
+     assert.equal(await figure.locator('img').getAttribute('referrerpolicy'),'no-referrer',row.id);
+     await figure.locator('img').evaluate(img=>img.decode());
+     assert.equal(await figure.locator('img').evaluate(img=>img.naturalWidth+'x'+img.naturalHeight),'108x316',row.id);
+     assert.equal(await figure.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),seskeSource,row.id);
+     assert.match(await figure.locator('figcaption').innerText(),/Artwork · PoE2DB · © Grinding Gear Games/);
+     assert.ok(seskeRequests>=1,row.id);
+     await thumb.waitFor({state:'attached'});
+    }
     const rank=itemRef.locator('[data-viper-blood-sacrifice-range]');
     assert.equal(await rank.count(),viper?1:0,row.id);
     if(viper){
@@ -95,7 +133,8 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
     assert.equal(await reg.locator('a[href="'+row.sourceUrl+'"]').count(),viper?3:2,row.id+' exact roll/art source roles and Viper tooltip example only');
     assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),daggerVaal,row.id);
     assert.equal(await itemRef.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),daggerVaal,row.id);
-    assert.equal(await reg.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0,row.id);
+    assert.equal(await reg.locator('.item-catalogue-art img').count(),viper?0:1,row.id);
+    assert.equal(await reg.locator('.item-catalogue-art iframe').count(),0,row.id);
    }
    if(row.id==='unique:murkshaft:regular'||row.id==='unique:double-vision:regular'){
     assert.equal(await reg.getByRole('link',{name:'Gemini Surge ↗',exact:true}).count(),1);

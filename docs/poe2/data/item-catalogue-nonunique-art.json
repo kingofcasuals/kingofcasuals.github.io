@@ -21,6 +21,22 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:adherent-cuffs:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Adherent_Cuffs",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:adherent-leggings:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Adherent_Leggings",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:adorned-gloves:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesInt01.webp",
@@ -56,6 +72,16 @@
     "source": "https://poe2db.tw/us/Aeonic_Quarterstaff",
     "version": "1.0.0",
     "width": 108
+  },
+  "base:aged-cuffs:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp",
+    "shared_with": [
+      "base:ancient-cuffs:regular"
+    ],
+    "source": "https://poe2db.tw/us/Aged_Cuffs",
+    "version": "1.0.0",
+    "width": 212
   },
   "base:aged-tower-shield:regular": {
     "height": 420,
@@ -98,6 +124,22 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:altar-robe:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Altar_Robe",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:amber-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/AmberAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Amber_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:amethyst-ring:regular": {
     "height": 108,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp",
@@ -132,6 +174,40 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:anchorite-garb:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt05.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Anchorite_Garb",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:ancient-cuffs:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp",
+    "shared_with": [
+      "base:aged-cuffs:regular"
+    ],
+    "source": "https://poe2db.tw/us/Ancient_Cuffs",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:ancient-gauntlets:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ancient_Gauntlets",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:ancient-leggings:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ancient_Leggings",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:ancient-visor:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex08.webp",
@@ -161,6 +237,14 @@
       "base:forge-maul:runeforged"
     ],
     "source": "https://poe2db.tw/us/Anvil_Maul",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:apostle-leggings:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Apostle_Leggings",
     "version": "1.0.0",
     "width": 212
   },
@@ -271,6 +355,30 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:austere-garb:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Austere_Garb",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:avian-robe:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Avian_Robe",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:azure-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/AzureAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Azure_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:balanced-longsword:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword07.webp",
@@ -304,6 +412,22 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:bangled-sandals:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt03.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Bangled_Sandals",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:barbarian-plate:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Barbarian_Plate",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:barbarous-quarterstaff:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
@@ -314,6 +438,14 @@
     "source": "https://poe2db.tw/us/Barbarous_Quarterstaff",
     "version": "1.0.0",
     "width": 108
+  },
+  "base:barbed-bracers:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex05.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Barbed_Bracers",
+    "version": "1.0.0",
+    "width": 212
   },
   "base:baroque-targe:regular": {
     "height": 316,
@@ -371,6 +503,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:bearskin-mantle:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Bearskin_Mantle",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:blackfire-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow09.webp",
@@ -400,6 +540,14 @@
       "base:wayward-crest-shield:regular"
     ],
     "source": "https://poe2db.tw/us/Blacksteel_Crest_Shield",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:blacksteel-sabatons:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Blacksteel_Sabatons",
     "version": "1.0.0",
     "width": 212
   },
@@ -479,6 +627,14 @@
       "base:siege-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Bombard_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:bone-raiment:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Bone_Raiment",
     "version": "1.0.0",
     "width": 212
   },
@@ -589,6 +745,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:chain-vestments:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr03.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Chain_Vestments",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:champion-cuirass:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr01.webp",
@@ -630,6 +794,14 @@
       "base:tribal-bow:regular"
     ],
     "source": "https://poe2db.tw/us/Chieftain_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:chieftain-cuirass:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr10.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Chieftain_Cuirass",
     "version": "1.0.0",
     "width": 212
   },
@@ -697,6 +869,22 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:cleric-vestments:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Cleric_Vestments",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:cloaked-mail:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Cloaked_Mail",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:clockwork-trap:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Traps/Trap12.webp",
@@ -749,6 +937,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:conjurer-mantle:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Conjurer_Mantle",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:conscripted-instrument:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow06.webp",
@@ -795,6 +991,22 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword01.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Corroded_Longsword",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:corsair-coat:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex10.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Corsair_Coat",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:corsair-vest:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex09.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Corsair_Vest",
     "version": "1.0.0",
     "width": 212
   },
@@ -872,6 +1084,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:crimson-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/CrimsonAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Crimson_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:crone-knife:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger02.webp",
@@ -933,11 +1153,43 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:cursespeaker-s-robe:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt03.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Cursespeakers_Robe",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:cutlass:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword09.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Cutlass",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:dastard-armour:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Dastard_Armour",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:death-mail:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Death_Mail",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:death-mantle:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Death_Mantle",
     "version": "1.0.0",
     "width": 212
   },
@@ -1173,6 +1425,14 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:evangelist-garb:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt03.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Evangelist_Garb",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:extravagant-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow13.webp",
@@ -1188,6 +1448,14 @@
       "base:soaring-targe:regular"
     ],
     "source": "https://poe2db.tw/us/Feathered_Targe",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:featherweight-boots:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Featherweight_Boots",
     "version": "1.0.0",
     "width": 212
   },
@@ -1459,6 +1727,14 @@
     "source": "https://poe2db.tw/us/Glorious_Plate",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:gold-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/GoldAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Gold_Amulet",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:gold-ring:regular": {
     "height": 108,
@@ -1768,6 +2044,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:jade-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/JadeAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Jade_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:jade-club:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace10.webp",
@@ -1841,6 +2125,14 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LamentAmulet.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Lament_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:lapis-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LapisAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Lapis_Amulet",
     "version": "1.0.0",
     "width": 108
   },
@@ -1934,6 +2226,14 @@
       "base:striking-quarterstaff:regular"
     ],
     "source": "https://poe2db.tw/us/Runeforged_Long_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:lunar-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LunarAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Lunar_Amulet",
     "version": "1.0.0",
     "width": 108
   },
@@ -2312,6 +2612,14 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:pearlescent-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/PearlescentAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Pearlescent_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:pelage-targe:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Shield02.webp",
@@ -2457,6 +2765,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:rawhide-boots:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Rawhide_Boots",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:razor-quarterstaff:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff07.webp",
@@ -2594,6 +2910,14 @@
       "base:shabby-hood:regular"
     ],
     "source": "https://poe2db.tw/us/Rotted_Hood",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:rough-greaves:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Rough_Greaves",
     "version": "1.0.0",
     "width": 212
   },
@@ -2942,6 +3266,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:solar-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/SolarAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Solar_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:spectral-kris:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger10.webp",
@@ -3011,6 +3343,22 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:stellar-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/StellarAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Stellar_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:stocky-mitts:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Stocky_Mitts",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:stoic-crest-shield:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Crest01.webp",
@@ -3052,6 +3400,14 @@
       "base:sturdy-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Stout_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:straw-sandals:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Straw_Sandals",
     "version": "1.0.0",
     "width": 212
   },
@@ -3161,6 +3517,14 @@
       "base:stout-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Sturdy_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:suede-bracers:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Suede_Bracers",
     "version": "1.0.0",
     "width": 212
   },
@@ -3567,6 +3931,94 @@
     "version": "1.0.0",
     "width": 212
   },
+  "charm:antidote-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/AntidoteCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Antidote_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:dousing-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/DousingCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Dousing_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:golden-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/GoldenCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Golden_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:grounding-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/GroundingCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Grounding_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:ruby-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/RubyCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ruby_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:sapphire-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/SapphireCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Sapphire_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:silver-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/SilverCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Silver_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:staunching-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/StaunchingCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Staunching_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:stone-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/StoneCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Stone_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:thawing-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/ThawingCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Thawing_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "charm:topaz-charm:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/TopazCharm.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Topaz_Charm",
+    "version": "1.0.0",
+    "width": 108
+  },
   "crafting:ancient-concentrated-liquid-fear:regular": {
     "height": 108,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/TimelostConcentratedDistilledFear.webp",
@@ -3676,6 +4128,142 @@
     "source": "https://poe2db.tw/us/Vermilion_Gold",
     "version": "1.0.0",
     "width": 47
+  },
+  "flask:colossal-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Colossal_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:colossal-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Colossal_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:gargantuan-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Gargantuan_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:gargantuan-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Gargantuan_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:giant-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife05.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Giant_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:giant-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana05.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Giant_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:grand-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Grand_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:grand-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Grand_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:greater-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife03.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Greater_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:greater-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana03.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Greater_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:lesser-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Lesser_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:lesser-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Lesser_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:medium-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Medium_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:medium-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Medium_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:transcendent-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Transcendent_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:transcendent-mana-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Transcendent_Mana_Flask",
+    "version": "1.0.0",
+    "width": 105
+  },
+  "flask:ultimate-life-flask:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife09.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ultimate_Life_Flask",
+    "version": "1.0.0",
+    "width": 105
   },
   "fragment:ancient-crisis-fragment:regular": {
     "height": 108,
