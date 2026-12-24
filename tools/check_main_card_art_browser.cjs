@@ -1,6 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
+// Required Chromium still executes all three widths; cross-browser commands
+// each own one explicit width, keeping every native assertion in a bounded run.
+const requested=process.argv.slice(3);
+assert.ok(requested.length===0||requested.length===1&&['320','390','1920'].includes(requested[0]),'expected one optional exact viewport: 320, 390 or 1920');
+const widths=requested.length?[Number(requested[0])]:[320,390,1920];
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const ledgerArt=require('../docs/poe2/entry-art.json');
@@ -14,7 +19,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   if(art?.image)allowed.set(art.image,art);
  }
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
- try{for(const width of [320,390,1920]){
+ try{for(const width of widths){
   const p=await browser.newPage({viewport:{width,height:790},hasTouch:width<600,reducedMotion:'reduce'});
   p.setDefaultTimeout(15000);
   const images=[],details=[];let blocked=null;
@@ -561,7 +566,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.deepEqual(row.thumbnail,{image:art.image,width:art.width,height:art.height,badge:plainRing?'':'Shared art'},id);
    const before=details.length;
    await itemSearch.fill(name);
-   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   const toggle=p.locator('#item-catalogue-list').getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();assert.equal(await toggle.getAttribute('data-item-id'),id);
    await toggle.scrollIntoViewIfNeeded();
    const shared=toggle.locator('..').locator('[data-item-card-art] img');
    await loadedArt('#page-search-roadmap.active [data-item-card-art="'+id+'"] img',art.image);
@@ -570,7 +576,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
    assert.equal(details.length,before,id+' loaded details before Expand');
    await toggle.press('Enter');
-   const panel=p.getByRole('region',{name:name+' item details',exact:true});
+   const panel=p.locator('#item-catalogue-list').getByRole('region',{name:name+' item details',exact:true});
+   await panel.waitFor();assert.equal(await panel.getAttribute('id'),'item-panel-'+id);
    const figure=panel.locator('figure[data-catalogue-art]');
    await figure.waitFor();await figure.locator('img').evaluate(i=>i.decode());
    assert.equal(await figure.locator('img').getAttribute('src'),art.image,id);
@@ -596,7 +603,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.deepEqual(row.thumbnail,{image:sharedAmuletImage,width:108,height:108,badge:'Shared art'},id);
    const before=details.length;
    await itemSearch.fill(name);
-   const control=p.getByRole('button',{name:'Details for '+name,exact:true});
+   const control=p.locator('#item-catalogue-list').getByRole('button',{name:'Details for '+name,exact:true});
    await control.waitFor();assert.equal(await control.getAttribute('data-item-id'),id);
    await control.scrollIntoViewIfNeeded();
    await loadedArt('#page-search-roadmap.active [data-item-card-art="'+id+'"] img',sharedAmuletImage);

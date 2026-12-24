@@ -3,9 +3,9 @@ from __future__ import annotations
 import copy, hashlib, json, re, sys
 from pathlib import Path
 
-EXPECTED='e7ecc49ddb77d7e85f36298dec3ab17b84d07fd5ff081ca3990ddf19b0fe7b25'
+EXPECTED='f21ce5d9070f6b5bd65a35862abbc463b3888524e33129e2634c7b0946c8fcc3'
 COMMAND=re.compile(r'(?:[A-Z_][A-Z0-9_]*=[^ ]+ )*node tools/[\w.-]+\.cjs "\$base_url"(?: .+)?')
-ENGINES={'firefox':347,'webkit':355}
+ENGINES={'firefox':349,'webkit':357}
 SHARD_COUNT=4
 CUTS={'firefox':(186,280,360),'webkit':(187,266,355)}
 def digest(value):
@@ -15,13 +15,19 @@ def extract(path):
     # Keep IDs/order, engine predicate and full command. Adding/removing a
     # fixture deliberately updates the manifest, counts and reviewed digest.
     rows=json.loads(path.read_text())
-    assert isinstance(rows,list) and len(rows)==355
+    assert isinstance(rows,list) and len(rows)==357
     previous=0
     for n,mode,command in rows:
         assert isinstance(n,int) and n>previous, 'command IDs must be unique and ordered'
         previous=n
         assert mode in ('both','webkit') and COMMAND.fullmatch(command),(n,mode,command)
     assert digest(rows)==EXPECTED,'reviewed cross-browser manifest changed'
+    # Cartesian coverage of the original main-card fixture: one command per
+    # width in EACH cross browser. Chromium invokes its unchanged all-width default.
+    main_card = 'node tools/check_main_card_art_browser.cjs "$base_url"'
+    assert [r for r in rows if r[2].startswith(main_card)]==[
+        [416,'both',main_card+' 320'],[434,'both',main_card+' 390'],[435,'both',main_card+' 1920']
+    ],'main-card cross viewport coverage changed'
     for engine,count in ENGINES.items():
         assert sum(mode in ('both',engine) for _,mode,_ in rows)==count
     return rows
