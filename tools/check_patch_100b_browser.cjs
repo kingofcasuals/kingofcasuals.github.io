@@ -170,7 +170,10 @@ const cases=[
    await tip.locator('xpath=ancestor::details[1]/summary').press('Enter');
    await tip.waitFor();
    A.match(await tip.innerText(),/On an endgame map, respawn to try the battle again/);
-   A.equal(await tip.getByRole('link').getAttribute('href'),hotfixSource);
+   A.equal(await tip.getByRole('link',{name:'GGG: 1.0.0b Hotfix ↗',exact:true}).getAttribute('href'),hotfixSource);
+   const castle=tip.locator('#tip-101-hotfix3-castle');
+   A.equal(await castle.innerText(),'If you couldn’t start a castle attack even though you had enough troops, try again. GGG: 1.0.1 Hotfix 3 ↗ fixed that bug.');
+   A.equal(await castle.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/25208');
    const tip2=p.locator('#page-tips.active #tip-100b-hotfix-2');
    A.match(await tip2.innerText(),/third weapon set.*Restart the game/s);
    A.equal(await tip2.getByRole('link').getAttribute('href'),hotfix2Source);

@@ -390,14 +390,23 @@ async function itemSources(b,width){
   }
   await p.goto(host+'#item='+encodeURIComponent('unique:rise-of-the-phoenix:regular'));
   const shield=p.getByRole('region',{name:'Rise of the Phoenix item details',exact:true});
-  await shield.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-  const source=shield.locator('a[href="https://poe2db.tw/us/Rise_of_the_Phoenix"]');
+  const figure=shield.locator('.item-catalogue-art figure.entry-art');
+  await figure.waitFor();
+  const image=figure.locator('img');
+  await image.evaluate(x=>x.decode());
+  assert.equal(await image.getAttribute('src'),'https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/RisenPhoenix.webp');
+  assert.equal(await image.getAttribute('referrerpolicy'),'no-referrer');
+  assert.equal(await figure.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Rise_of_the_Phoenix');
+  assert.match(await figure.locator('figcaption').innerText(),/Artwork matched to 1[.]0[.]1 item · PoE2DB · © Grinding Gear Games/);
+  const source=shield.locator('[data-shield-rolls] a[href="https://poe2db.tw/us/Rise_of_the_Phoenix"]');
   assert.equal(await source.count(),1);
   assert.ok(await source.evaluate(a=>a.offsetHeight>=44&&a.offsetWidth>=44));
-  assert.equal(await source.innerText(),'1.0 rolls and artwork · PoE2DB ↗');
-  assert.equal(await shield.locator('.item-catalogue-art:visible').count(),0);
-  assert.equal(await p.locator('[data-item-card-art="unique:rise-of-the-phoenix:regular"]').count(),0,'held shield has no main-card thumbnail');
-  assert.equal(await shield.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0);
+  assert.equal(await source.innerText(),'Selected 1.0 rolls · PoE2DB ↗');
+  assert.equal(await shield.locator('a[href="https://poe2db.tw/us/Rise_of_the_Phoenix"]').count(),2);
+  assert.equal(await shield.locator('[data-item-icon-links]').count(),0);
+  await p.locator('[data-item-card-art="unique:rise-of-the-phoenix:regular"]').waitFor({state:'attached'});
+  assert.equal(await shield.locator('.item-catalogue-art img').count(),1);
+  assert.equal(await shield.locator('.item-catalogue-art iframe').count(),0);
   assert.deepEqual(external,[],'no unapproved images, image referrers, or externally fetched reference cards');
  }finally{await context.close()}
 }

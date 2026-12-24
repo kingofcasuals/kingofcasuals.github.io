@@ -3,7 +3,9 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const ids=['belmund-s-bane','seske-s-spoon','viper-s-pledge','winter-s-bite'].map(name=>'unique:'+name+':regular').sort();
+const regularIds=['belmund-s-bane','seske-s-spoon','viper-s-pledge','winter-s-bite'].map(name=>'unique:'+name+':regular');
+const upgradeIds=['seske-s-spoon','viper-s-pledge','winter-s-bite'].map(name=>'unique:'+name+':runeforged');
+const ids=[...regularIds,...upgradeIds].sort();
 (async()=>{
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -40,8 +42,14 @@ const ids=['belmund-s-bane','seske-s-spoon','viper-s-pledge','winter-s-bite'].ma
     await assertIds();
    }
    await search.fill("Viper’s Pledge");
-   await page.waitForFunction(()=>document.querySelectorAll('#item-catalogue-list button[data-item-id]').length===1);
-   assert.equal(await rows.first().getAttribute('data-item-id'),'unique:viper-s-pledge:regular');
+   const viperIds=['unique:viper-s-pledge:regular','unique:viper-s-pledge:runeforged'];
+   await page.waitForFunction(expected=>JSON.stringify([...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(x=>x.dataset.itemId))===JSON.stringify(expected),viperIds);
+   assert.deepEqual(await rows.evaluateAll(xs=>xs.map(x=>x.dataset.itemId)),viperIds);
+   assert.equal(await page.getByRole('button',{name:"Details for Viper's Pledge",exact:true}).getAttribute('data-item-id'),viperIds[0]);
+   assert.equal(await page.getByRole('button',{name:"Details for Runeforged Viper's Pledge",exact:true}).getAttribute('data-item-id'),viperIds[1]);
+   await search.fill("Runeforged Viper's Pledge");
+   await page.waitForFunction(expected=>JSON.stringify([...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(x=>x.dataset.itemId))===JSON.stringify(expected),[viperIds[1]]);
+   assert.deepEqual(await rows.evaluateAll(xs=>xs.map(x=>x.dataset.itemId)),[viperIds[1]]);
    await search.fill('daggers');
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#item-catalogue-list button[data-item-id]')).some(x=>x.dataset.itemId.startsWith('base:')));
    await search.fill('unique daggers');
@@ -51,7 +59,7 @@ const ids=['belmund-s-bane','seske-s-spoon','viper-s-pledge','winter-s-bite'].ma
    await rows.first().waitFor();
    await assertIds();
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-   console.log('PASS',engine,width,'catalogue handoff, four exact Unique daggers, ordinary daggers, versions, names and Back');
+   console.log('PASS',engine,width,'catalogue handoff, four exact regular Unique daggers and three distinct upgrades, ordinary daggers, versions, names and Back');
    await page.close();
   }
  }finally{await browser.close();}

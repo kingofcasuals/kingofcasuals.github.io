@@ -312,6 +312,9 @@
   .patch-plot-axis-stroke { stroke:#8898b2; stroke-width:1.6; }
   .patch-plot-axis,.patch-plot-version,.patch-plot-total { fill:#b8c5da; font: 500 16px var(--mono); }
   .patch-plot-total { fill:#ecf2ff; font-weight:700; }
+  .patch-plot-version { font-size:20px; font-weight:600; }
+  .patch-plot-version-guide { stroke:#68728a; stroke-width:1.2; }
+  @media (max-width:680px) { .patch-plot-version { font-size:24px; } }
   .patch-plot-break { stroke:#ead08c; stroke-width:2.2; stroke-linejoin:round; }
   .patch-plot-break-segment { stroke:#eed89d; }
   .patch-plot-hit { position:absolute; inset-block:0; min-height:44px; padding:0; border:0; border-radius:5px; background:transparent; cursor:pointer; }
@@ -518,6 +521,7 @@
   .entity-refs:is([data-item-icon-links],[data-support-icon]) { display:flex; align-items:center; flex-wrap:wrap; gap:0 12px; font-size:13px; line-height:1.5; }
   .entity-refs:is([data-item-icon-links],[data-support-icon]) > span:last-child { color:var(--text-secondary); }
   .entity-refs:is([data-item-icon-links],[data-support-icon]) > a, .item-catalogue-art > a:has(+ [data-item-icon-links]),
+  [data-shield-rolls] > h4 > a,
   [data-support-entry] [data-support-card-reference] > a, [data-support-entry]:has([data-support-card-reference]) .entry-art figcaption a {
     color:var(--gold); text-underline-offset:3px;
     display:inline-flex; align-items:center; min-block-size:44px; min-inline-size:44px; max-inline-size:100%;

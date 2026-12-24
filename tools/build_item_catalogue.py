@@ -4,6 +4,8 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit, unquote, quote
 from item_base_observations import compile_observations
 from item_patch_101 import compile_patch_101
+from item_named_upgrade_101 import materialize_named_upgrades
+from item_named_lookup_101 import heroic_101, materialize_older_named_lookup
 from item_native_101 import selected_native_101
 from item_named_observation_101 import selected_named_observation_101
 from item_same_name_sceptre_101 import same_name_sceptre_101
@@ -848,11 +850,14 @@ def validate(doc):
                         and s['url']=='https://pathofexile2.com/community/post/24252'
                         and s['item_keys']==[named_101[0]] and s['section']==named_101[1]
                         and s['passage']==named_101[2] and s['change_assertion']=='documented_change')
+        if sid=='ggg-101-hotfix3-mastered-domain':
+            require(s=={'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/25208', 'section': '1.0.1 Hotfix 3', 'passage': 'Fixed Mastered Domain Tablets dropping identified.', 'item_keys': ['unique:mastered-domain:regular'], 'change_assertion': 'documented_change'} and items.get('unique:mastered-domain:regular')==NEW_REGULAR_UNIQUES15['unique:mastered-domain:regular']['seed'], 'Wrong exact Mastered Domain identification hotfix')
+            official_101=True
         residual_101 = sid in RESIDUAL_101_SOURCES
         if residual_101:
             require(s == RESIDUAL_101_SOURCES[sid] and items.get(s['item_keys'][0]) == RESIDUAL_101_ITEMS[s['item_keys'][0]], 'Wrong exact 1.0.1 residual source/record: '+sid)
         require(s['kind']=='official' and (s['version']==doc['version'] or official_101 or residual_101) and u.scheme=='https' and u.netloc in HOSTS and u.path not in {'','/'} and s['section'] and s['passage'],'Invalid official source: '+sid)
-        if official_101:
+        if official_101 and named_101:
             own=items[named_101[0]]
             require(set(own['fields'])=={'documented_update'} and own['change_source']==sid
                     and own['fields']['documented_update']['source']==sid
@@ -1115,6 +1120,93 @@ def catalogue_art_ids(doc, entries, artwork):
 # Two exact 1.0.1 named-card artwork matches; raw source only corroborates icon identity, not stats or first artwork origin.
 CURRENT_101_DUAL_SOURCE_ART = {'unique:gatecrasher:regular': {'name': 'Gatecrasher', 'slot': 'Crossbow', 'unique_id': 504, 'vaal_source': 'https://vaal.tools/uniques/gatecrasher/', 'vaal_icon': 'https://vaal.tools/icons/edce8412ab3eee65.webp', 'vaal_pixels_sha256': '9a49b2ff51f3717b8ff392e87880f5dc2aff12ae9cd48732ad129df4cf38334b', 'vaal_page_sha256': '8081010882bdd4c47b7afce240afcc0b17e0a5f45bb62a5a9dbb983373a1e762', 'alpha_sha256': 'd5add21ebe8a5d9ca6160401f76058974863f1537d9c0cddcc08b1eeaf16c762', 'anchor': 'Enabled the Unique Crossbow Gatecrasher to drop.', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/ImpactCrossbow.webp', 'source': 'https://poe2db.tw/us/Gatecrasher', 'version': '1.0.1', 'width': 212, 'height': 420, 'pixels_sha256': '8f1ca109a15654d507e555af775e775f01880b6a8d274df0151072291731a5f2', 'historical_source': None}}, 'unique:zalatl-s-ire:regular': {'name': "Zalatl's Ire", 'slot': 'Talisman', 'unique_id': 493, 'vaal_source': 'https://vaal.tools/uniques/zalatl_s_ire/', 'vaal_icon': 'https://vaal.tools/icons/1c51aca33d2e632c.webp', 'vaal_pixels_sha256': 'e831448e52d11f3c1a1a5245cc4f13ba3872044abb77e923cd66bed79ec4eb79', 'vaal_page_sha256': '09b5b48af21a6c759a1b12d401e0cbafb682fb26f214f6c5d4a91114396ba6b1', 'alpha_sha256': 'ca4364b28b1fb5dadb93370b32fd6925ccfa77148ceddc6ea37b48f1a0afe4a7', 'anchor': "Enabled the Unique Talisman Zalatl's Ire to drop.", 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/VaalWolfTalisman.webp', 'source': 'https://poe2db.tw/us/Zalatls_Ire', 'version': '1.0.1', 'width': 212, 'height': 212, 'pixels_sha256': 'bfc59b2219905756db1bc41dc476c58492a77f149aedf5c61ff4259c0ad9dbbe', 'historical_source': None}}}
 
+# Current exact named 1.0.1 standalone icons. Source SHA covers the named export bundle, not page HTML.
+CURRENT_REGULAR_101_STANDALONE_ART = {'unique:wraeclast-besieged:regular': {'name': 'Wraeclast Besieged', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10001, 'base': 'Breach Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/wraeclast_besieged/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/wraeclast_besieged/', 'vaal_icon': 'https://vaal.tools/icons/2f1cffba3a533003.webp', 'vaal_pixels_sha256': '1c9b88ad87845f8ce177fa247dea1db4b7468c0d2219479e8384ef15b1d40cb0', 'alpha_sha256': '9d30d0394c4be59b7e3887b9043aeac2fa9a0e3ae1327b316d66fd22d262d274', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletBreachUnique1.webp', 'source': 'https://poe2db.tw/us/Wraeclast_Besieged', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': '842be55f9ff2e67b9da62b488e88cd73b56103d1abcb979cc47c093b91121df7', 'historical_source': None}}, 'unique:clear-skies:regular': {'name': 'Clear Skies', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10004, 'base': 'Delirium Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/clear_skies/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/clear_skies/', 'vaal_icon': 'https://vaal.tools/icons/92106d75519027ca.webp', 'vaal_pixels_sha256': 'b122781fd7cba0484cd122e725a2a1585966796b0ef84b1617cf56ea5805e21d', 'alpha_sha256': '97bd6d2a38fb3fcb84d2ae9dc1c211a70b0b65899c21918a563d216671109448', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletDeliriumUnique1.webp', 'source': 'https://poe2db.tw/us/Clear_Skies', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': '880f5399b7271fc99c0d96276b3cfff29cc62643cab65089cc080f897153ff76', 'historical_source': None}}, 'unique:freedom-of-faith:regular': {'name': 'Freedom of Faith', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10003, 'base': 'Ritual Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/freedom_of_faith/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/freedom_of_faith/', 'vaal_icon': 'https://vaal.tools/icons/af22d015e28db284.webp', 'vaal_pixels_sha256': '42cff59e311e8d84fdf2730dae57727a6d7d9c743045aaaecd9661bbda5a9e64', 'alpha_sha256': 'f7f2baab51df1ec87646e5c38fa2c2801d750fe82a09ea4814bb6556bee725b4', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletRitualUnique1.webp', 'source': 'https://poe2db.tw/us/Freedom_of_Faith', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': '403b20633f67e61b160d2eaea6eedd67b720fadd43b501bbe191950ec590ef21', 'historical_source': None}}, 'unique:cruel-hegemony:regular': {'name': 'Cruel Hegemony', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10002, 'base': 'Overseer Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/cruel_hegemony/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/cruel_hegemony/', 'vaal_icon': 'https://vaal.tools/icons/1fb5613abdb838a2.webp', 'vaal_pixels_sha256': '361df0cdac80b7be065645788ad578858a7be96c022f8f4eee1b80b8cb7f391c', 'alpha_sha256': 'f92a02b50acb63fd9ace93889118fb1f1a7f514f1bfdea22725a3461811f3170', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletOverseerUnique2.webp', 'source': 'https://poe2db.tw/us/Cruel_Hegemony', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': 'cfec61b4bb3b1fdfe4633570b956067f74cd3631ec15e08b9832c88b04e6c072', 'historical_source': None}}, 'unique:mastered-domain:regular': {'name': 'Mastered Domain', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10006, 'base': 'Irradiated Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/mastered_domain/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/mastered_domain/', 'vaal_icon': 'https://vaal.tools/icons/a324252a65343617.webp', 'vaal_pixels_sha256': 'd97748dd5fea571df81960020181d28ad82b62472fbce1964b9aab8fed0ece39', 'alpha_sha256': '285e86b13b22e2a62bc596d71b2387ecf36aa8acc47a50b8c49506831856d9c8', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletMasteredDomain.webp', 'source': 'https://poe2db.tw/us/Mastered_Domain', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': 'bea193479a53606c11c958016a337545bcc5e2239db1021704ae5a2ff841f608', 'historical_source': None}}, 'unique:season-of-the-hunt:regular': {'name': 'Season of the Hunt', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10005, 'base': 'Overseer Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/season_of_the_hunt/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/season_of_the_hunt/', 'vaal_icon': 'https://vaal.tools/icons/f6bdcff48408f147.webp', 'vaal_pixels_sha256': '436200358118034cf34da61c81248d1389a3658418aa380a54f804f817d5e93a', 'alpha_sha256': '15ea7b336a5f1ddbf6765637612b694a9ed4b1ae9e33a77cf0689d4639e9f1d6', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletOverseerUnique1.webp', 'source': 'https://poe2db.tw/us/Season_of_the_Hunt', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': '722d9d56232d84e0934407919606d05200554adaaac70f55516371d95a36bd6b', 'historical_source': None}}, 'unique:the-grand-project:regular': {'name': 'The Grand Project', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10007, 'base': 'Irradiated Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/the_grand_project/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/the_grand_project/', 'vaal_icon': 'https://vaal.tools/icons/86ebadffe1bc0611.webp', 'vaal_pixels_sha256': '8dee49840649d9e1d60e4a2e9eff07ef6129f923253caa774d88a30015102110', 'alpha_sha256': '72da0f72f0a71f64bbd31767479c5f2bcb31be242d434a2ca4354c6871df0152', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletGenericUnique1.webp', 'source': 'https://poe2db.tw/us/The_Grand_Project', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': '7336d16c1fbd73a5a762760564873649d7c3ad2f2790fa8bed05e00f32d6b840', 'historical_source': None}}, 'unique:unforeseen-consequences:regular': {'name': 'Unforeseen Consequences', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10010, 'base': 'Abyss Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/unforeseen_consequences/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/unforeseen_consequences/', 'vaal_icon': 'https://vaal.tools/icons/137384279ea9f554.webp', 'vaal_pixels_sha256': '470b7d02f222e5ce1e448a0d9922fdb07aef61e1dded9abed81b8cc19a1d5af5', 'alpha_sha256': '4e5247700d6215421b447f1f3baa0eca9bb41bedbe781594fb0e7d7673a55243', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletAbyssUnique1.webp', 'source': 'https://poe2db.tw/us/Unforeseen_Consequences', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': 'a56080a3399acddbfe78c6a4e4fefd4bdc481543bc354a592bd793aa1a428a32', 'historical_source': None}}, 'unique:visions-of-paradise:regular': {'name': 'Visions of Paradise', 'slot': 'Tablet', 'identity_kind': 'reviewed_utility', 'unique_id': 10008, 'base': 'Irradiated Tablet', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/visions_of_paradise/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/visions_of_paradise/', 'vaal_icon': 'https://vaal.tools/icons/0cb97010fef02ab7.webp', 'vaal_pixels_sha256': 'ba1553ceba1a767beaac65586ea82b9d094f2ad323e2eebf57d14b4e40c7da44', 'alpha_sha256': '6012d0bb241a265763f5fedabcf605247afb064805202b547e74033e8fb52568', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletGenericUnique3.webp', 'source': 'https://poe2db.tw/us/Visions_of_Paradise', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': '271429a69b19a354d05f188b01bde7bd4d7539a3a000ab1207c04323f26a7aa7', 'historical_source': None}}, 'unique:the-burden-of-leadership:regular': {'name': 'The Burden of Leadership', 'slot': 'Sanctum Relic', 'identity_kind': 'reviewed_utility', 'unique_id': 10011, 'base': 'Tapestry Relic', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/the_burden_of_leadership/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/the_burden_of_leadership/', 'vaal_icon': 'https://vaal.tools/icons/674649dd73434334.webp', 'vaal_pixels_sha256': '306764c62b2a752958fd03af3cd1fdfa6b69fd8df47efcaf1add2dc9cfbdc51e', 'alpha_sha256': 'd59a7c20f8a0454f61c96b4080b3c4b021a5db89037a1cab4d8e18f8cc0452dd', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique3x1.webp', 'source': 'https://poe2db.tw/us/The_Burden_of_Leadership', 'version': '1.0.1', 'width': 236, 'height': 80, 'pixels_sha256': '46dd8fed0e24c470bd7fa9728ed6bc30cb846b9799fd87ddea7ba7ef468d17bc', 'historical_source': None}}, 'unique:the-changing-seasons:regular': {'name': 'The Changing Seasons', 'slot': 'Sanctum Relic', 'identity_kind': 'reviewed_utility', 'unique_id': 10012, 'base': 'Seal Relic', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/the_changing_seasons/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/the_changing_seasons/', 'vaal_icon': 'https://vaal.tools/icons/5e87f097578cc25c.webp', 'vaal_pixels_sha256': '526b133ef1bece71c871326f89455825a9194d4fc4deae7a87918eda9b235653', 'alpha_sha256': '3f6276c0168f03d4c22fb5a38611ae4f9c0a06c4d9f67e6e8637130681d08b84', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique2x1.webp', 'source': 'https://poe2db.tw/us/The_Changing_Seasons', 'version': '1.0.1', 'width': 156, 'height': 80, 'pixels_sha256': '9884b445bbec2483f583847f1ff9c91400f30fa968efdcf6a377009b99e5a5d8', 'historical_source': None}}, 'unique:the-desperate-alliance:regular': {'name': 'The Desperate Alliance', 'slot': 'Sanctum Relic', 'identity_kind': 'reviewed_utility', 'unique_id': 10013, 'base': 'Vase Relic', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/the_desperate_alliance/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/the_desperate_alliance/', 'vaal_icon': 'https://vaal.tools/icons/da3e52a33deec3cb.webp', 'vaal_pixels_sha256': '845b94abb6172e2c9b6472e770d1482c498924861a7646d244b12df159c44303', 'alpha_sha256': '0d46ad4c3ca748dfa0e450aa86334ad73e0ffe4b1e6f0fa12e82acef69062af3', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique1x4.webp', 'source': 'https://poe2db.tw/us/The_Desperate_Alliance', 'version': '1.0.1', 'width': 80, 'height': 312, 'pixels_sha256': '0af0f2eb09088b640ab0305c7fe9c7c1b968fee62111a312ef7dc4c90f209c46', 'historical_source': None}}, 'unique:the-last-flame:regular': {'name': 'The Last Flame', 'slot': 'Sanctum Relic', 'identity_kind': 'reviewed_utility', 'unique_id': 10014, 'base': 'Incense Relic', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/the_last_flame/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/the_last_flame/', 'vaal_icon': 'https://vaal.tools/icons/215533c5ba090924.webp', 'vaal_pixels_sha256': '8e216717c1e482f81b77d4ed95a2913d485b4058a443d80442b0fd94f0404945', 'alpha_sha256': '4aefad291f2757a4cb8b022b8ed1dc43ff4d95ad7653fddd7d1449c980e991ac', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique4x1.webp', 'source': 'https://poe2db.tw/us/The_Last_Flame', 'version': '1.0.1', 'width': 312, 'height': 80, 'pixels_sha256': '1f2cc6a6cf63debbb8df2b271cefe1ad83d66ad6b40f8c465e5422c016ee9518', 'historical_source': None}}, 'unique:the-peacemaker-s-draught:regular': {'name': "The Peacemaker's Draught", 'slot': 'Sanctum Relic', 'identity_kind': 'reviewed_utility', 'unique_id': 10015, 'base': 'Amphora Relic', 'witness': 'reviewed', 'source': 'https://vaal.tools/uniques/the_peacemaker_s_draught/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/the_peacemaker_s_draught/', 'vaal_icon': 'https://vaal.tools/icons/bbde5137db03ff23.webp', 'vaal_pixels_sha256': 'f2240840ce299dcd47365464749dc781926fed09f2a7f7202f3daaa0fde89bb9', 'alpha_sha256': 'c09c6085b19bfba02520f0f1bac39720b196bac8bb18d179c80e0c0533e7907d', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique1x3.webp', 'source': 'https://poe2db.tw/us/The_Peacemakers_Draught', 'version': '1.0.1', 'width': 80, 'height': 236, 'pixels_sha256': '79c04cbee0c95a35a569f8ac2975db5f12940f27073c2c9b54c5e7af7f7ba55c', 'historical_source': None}}, 'unique:dreamer-s-benediction:regular': {'name': "Dreamer's Benediction", 'slot': 'Gloves', 'identity_kind': 'named_reference', 'unique_id': 507, 'base': 'Spiral Wraps', 'witness': 'current_item_reference', 'source': 'https://vaal.tools/uniques/dreamer_s_benediction/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/dreamer_s_benediction/', 'vaal_icon': 'https://vaal.tools/icons/02e77cdda7e128a2.webp', 'vaal_pixels_sha256': '6fd800c5f6d335d6a33830ae6575709768213ee797c744ca504e1ce507d553f7', 'alpha_sha256': '734c87813d538e20796fd0ddec7361eace03a9a83ddbab5fbf483fa296537a09', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/HandOfTheLords.webp', 'source': 'https://poe2db.tw/us/Dreamers_Benediction', 'version': '1.0.1', 'width': 212, 'height': 212, 'pixels_sha256': '31d0bf9ad60beb684f2519fc85ebac260fc6b92ad0b54b2826fdda045398974e', 'historical_source': None}}}
+
+# Four exact 1.0.1 regular named art witnesses; never upgrade artwork.
+CURRENT_REGULAR_101_STANDALONE_ART.update({'unique:goldshaper:regular': {'alpha_sha256': '1b6b110f5625ad55b4aee5bcdcabcabab343500b86fc0f9d07169143f8824f4f',
+                               'art': {'height': 316,
+                                       'historical_source': None,
+                                       'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Goldshaper.webp',
+                                       'pixels_sha256': '1c049e508aa91b89ee0362579defde3e7a774525fdb42b6cf4812eb4c27f4176',
+                                       'source': 'https://poe2db.tw/us/Goldshaper',
+                                       'version': '1.0.1',
+                                       'width': 212},
+                               'base': 'Construct Hammer',
+                               'identity_kind': 'official_reenabled',
+                               'image_sha256': '7b2301faa6d3732e3fa382f02829f9ceebc6b82ee41a26419bc088f29e759bdf',
+                               'name': 'Goldshaper',
+                               'nexus': 'https://exilenexus.com/poe2/uniques/goldshaper',
+                               'official_anchor': 'Enabled the Unique Mace Goldshaper to drop.',
+                               'official_source': 'https://pathofexile2.com/community/post/24252',
+                               'slot': 'One Hand Mace',
+                               'source_sha256': '40f6ba7d2641aa3199443fb2134c1f3b001051cb9851bf3885f0be54116a2bf1',
+                               'unique_id': None,
+                               'witness': None},
+ 'unique:rise-of-the-phoenix:regular': {'alpha_sha256': '0dde592153f74f06ad174a557134c9c33543968ca2b1d22b8077313facbc8a85',
+                                        'art': {'height': 316,
+                                                'historical_source': None,
+                                                'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/RisenPhoenix.webp',
+                                                'pixels_sha256': 'ac7a7d441a4b89a2093c4ef570e4eda22e9032ede7ae95921593ae07332599d2',
+                                                'source': 'https://poe2db.tw/us/Rise_of_the_Phoenix',
+                                                'version': '1.0.1',
+                                                'width': 212},
+                                        'base': 'Omen Crest Shield',
+                                        'db_icon_metadata': 'Art/2DItems/Offhand/Shields/Uniques/RisenPhoenix',
+                                        'identity_kind': 'retained_historical_current_reference',
+                                        'image_sha256': '46829549ae3e998c9d9d035cdf3b9909f6f71d30400e6f5439700dbdce9b573a',
+                                        'name': 'Rise of the Phoenix',
+                                        'slot': 'Shield',
+                                        'source_sha256': 'd0de1074eb1b3884111a6c4e2dd8d9f256b74aca2baa31947af8b62b00c83584',
+                                        'unique_id': 132,
+                                        'vaal_icon': 'https://vaal.tools/icons/e82a678cacb74877.webp',
+                                        'vaal_page_sha256': '8b94efedb8c52c2ca8fd32a3b19f6dd51183fe1b48644975658cf8a013f58ec3',
+                                        'vaal_pixels_sha256': '2fbdabbea484f6b0dafec68502d0c26d97fad5f6af9d3d7c5d0a9acfd794b5ee',
+                                        'vaal_source': 'https://vaal.tools/uniques/rise_of_the_phoenix/'},
+ 'unique:sable-edge:regular': {'alpha_sha256': '641024005141fe6a30d7bd7a26cf04ee585bab1de20b52a30a2656d09db83b20',
+                               'art': {'height': 420,
+                                       'historical_source': None,
+                                       'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/ReachOfNight.webp',
+                                       'pixels_sha256': 'b33b671aea5420fd73d606eb6dd9da7b68cc61e1469fe18330530d40a24b0f56',
+                                       'source': 'https://poe2db.tw/us/Sable_Edge',
+                                       'version': '1.0.1',
+                                       'width': 212},
+                               'base': 'Covetous Blade',
+                               'identity_kind': 'native_weapon_profile',
+                               'image_sha256': '10503f353a2b1921715a75bef197dbdef07bbabe80ffba567adb2fb347160ba5',
+                               'name': 'Sable Edge',
+                               'slot': 'Two Hand Sword',
+                               'source_sha256': '1b7033967372964ea31f979e38c1593926787fc0c26f0e6a4aa39c13baa26625',
+                               'unique_id': 455,
+                               'vaal_icon': 'https://vaal.tools/icons/e9f06e5ad394125e.webp',
+                               'vaal_page_sha256': '0142736a06a61c9becba9e972eb07b5519a9c996ed0163d04fd7becbbf594f06',
+                               'vaal_pixels_sha256': 'e2f40d1b34eada8e156d774ee4e6b473ec79252e4b4b5bd3794d1ba5a7578c13',
+                               'vaal_source': 'https://vaal.tools/uniques/sable_edge/',
+                               'witness': 'current_projected_tooltip'},
+ 'unique:viper-s-pledge:regular': {'alpha_sha256': 'b00cd925b92aa21760918cb550af611aeaa102b3a57ebf28aa8c3053a43fba7d',
+                                   'art': {'height': 316,
+                                           'historical_source': None,
+                                           'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/TheRiver.webp',
+                                           'pixels_sha256': '5d08cc4333457190c76efc74cdd840a450f716c369f1db0495c3a573085d4877',
+                                           'source': 'https://poe2db.tw/us/Vipers_Pledge',
+                                           'version': '1.0.1',
+                                           'width': 108},
+                                   'base': 'Bloodletting Dagger',
+                                   'identity_kind': 'native_weapon_profile',
+                                   'image_sha256': '434cd53ef54ee55e903aff2ebe9fde1b91adefcdebb82f95ab6e8718a1ddf6c7',
+                                   'name': "Viper's Pledge",
+                                   'slot': 'Dagger',
+                                   'source_sha256': 'db2fd521f9e7c42c7e0f1aea03f85c8f1c027465318a8575a17fc1c9b3e80b0a',
+                                   'unique_id': 472,
+                                   'vaal_icon': 'https://vaal.tools/icons/f2f98a778de80b2d.webp',
+                                   'vaal_page_sha256': '3c7f41118b810a5cfaa85784fa53129c7196dfa8e6d724d08019e54c86f227dd',
+                                   'vaal_pixels_sha256': '00c9be5862a4abc63f07f2cc9399abd3f5d1d40d96d289aa5c707f861844df63',
+                                   'vaal_source': 'https://vaal.tools/uniques/viper_s_pledge/',
+                                   'witness': 'current_weapon_tooltip'}})
+
+# Exact current named Diamond icon; retain existing archive identity without claiming historical artwork.
+CURRENT_REGULAR_101_STANDALONE_ART['unique:prism-of-belief:regular'] = {'name': 'Prism of Belief', 'slot': 'Jewel', 'identity_kind': 'retained_current_accessory', 'unique_id': 265, 'base': 'Diamond', 'witness': 'current_accessory_base', 'source': 'https://vaal.tools/uniques/prism_of_belief/', 'source_sha256': 'e5dfa4b7f761fdc4ba8a3e69d07671e01c8379ec5b2ebcf66cc0688662a27474', 'source_sha256_scope': '1.0.1 uniques bundle', 'vaal_source': 'https://vaal.tools/uniques/prism_of_belief/', 'vaal_icon': 'https://vaal.tools/icons/6800138dde041b82.webp', 'vaal_pixels_sha256': '45d51d0f15c836d18608a21ba6f061af4b946a51457d929bcc5dad1a30ac72ae', 'alpha_sha256': '6d00ccf4b00733c609c810be3c839dacd05f50d1d2e2efb64c0d4f737df57313', 'retained_history': {'archive_name': 'Prism of Belief', 'build': '0.5.5.5', 'corroboration': 'https://pathofmuffins.com/uniques/prism-of-belief', 'origin': 'https://exiledb.com/uniques/prism-of-belief', 'status': 'historical', 'version': '0.5.5'}, 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/PrismOfBelief.webp', 'source': 'https://poe2db.tw/us/Prism_of_Belief', 'version': '1.0.1', 'width': 108, 'height': 108, 'pixels_sha256': '6dcaea0a08e10810631f9addbfa3559166b1c970eba492b290f803107666edd0', 'historical_source': None}}
+
 # Presentation-only additions: keep artwork out of the exact native predecessor proofs.
 LATE_NAMED_CARD_ART = frozenset((
     'unique:gatecrasher:regular', 'unique:zalatl-s-ire:regular',
@@ -1137,7 +1229,7 @@ LATE_NAMED_CARD_ART = frozenset((
     'unique:the-honoured-dead:regular',
     'unique:stalwart-ode:regular',
     'unique:hinekora-s-will:regular',
-))
+)) | frozenset(CURRENT_REGULAR_101_STANDALONE_ART)
 
 # Exact body-image + 1.0 PoE2DB history, cross-checked against the named GGG announcement.
 # The current named PoE2DB cards show these exact standalone Ring images.
@@ -1298,11 +1390,28 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                     ==HISTORICAL_PICTURE_WITNESSES.get(key), 'Unpinned historical named artwork: '+key)
         else:
             require(img.scheme=='https' and img.netloc=='cdn.poe2db.tw' and not img.query and not img.fragment
-                    and (key in CURRENT_DUAL_SOURCE_ART or direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
+                    and (key in CURRENT_REGULAR_101_STANDALONE_ART or key in CURRENT_DUAL_SOURCE_ART or direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
                     'Not standalone PoE2DB Unique artwork: '+key)
         source_name='Splinter of Lorrata' if key=='unique:the-splinter-of-lorrata:regular' else r['name']
         dual_art=CURRENT_DUAL_SOURCE_ART.get(key)
         current_101_art=CURRENT_101_DUAL_SOURCE_ART.get(key)
+        regular101_art=CURRENT_REGULAR_101_STANDALONE_ART.get(key)
+        if regular101_art:
+            history=r.get('identity_evidence')
+            rise_current=(key=='unique:rise-of-the-phoenix:regular'
+                and regular101_art['identity_kind']=='retained_historical_current_reference'
+                and history=={'archive_name':'Rise of the Phoenix','build':'0.5.5.5',
+                    'corroboration':'https://pathofmuffins.com/uniques/rise-of-the-phoenix',
+                    'origin':'https://exiledb.com/uniques/rise-of-the-phoenix',
+                    'status':'historical','version':'0.5.5'}
+                and r['change_evidence']=='no_documented_change')
+            prism_current=(key=='unique:prism-of-belief:regular'
+                and regular101_art['identity_kind']=='retained_current_accessory'
+                and history==regular101_art['retained_history']
+                and r['change_evidence']=='no_documented_change')
+            require(r['name']==regular101_art['name'] and r['slot'] in (regular101_art['slot'],'Unverified slot')
+                    and (not history or rise_current or prism_current) and art==regular101_art['art'],
+                    'Wrong exact current regular named art: '+key)
         if current_101_art:
             require(r['name']==current_101_art['name'] and r['slot'] in (current_101_art['slot'],'Unverified slot')
                     and not r.get('identity_evidence') and r.get('item_card_reference')==art['source']
@@ -1333,8 +1442,9 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                 'Invalid decoded artwork metadata: '+key)
         hist=r.get('identity_evidence')
         ring_art=CURRENT_NAMED_RING_ART.get(key)
-        if current_101_art:
-            require(not hist and art['version']=='1.0.1', 'Wrong current named artwork version: '+key)
+        if current_101_art or regular101_art:
+            require((not hist or (regular101_art and (rise_current or prism_current))) and art['version']=='1.0.1',
+                    'Wrong current named artwork version: '+key)
         elif dual_art:
             if hist:
                 require(hist['status']=='historical' and hist['archive_name']==r['name'] and hist['version']=='0.5.5'
@@ -1363,7 +1473,7 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
             require(ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0."
                     and (not showcase_picture or art['announcement_source']==ann.get('url')),
                     'Missing GGG named 1.0 announcement: '+key)
-        if not dual_art and not current_101_art and not hist and not official and not archive_picture and not teaser_picture and not showcase_picture:
+        if not dual_art and not current_101_art and not regular101_art and not hist and not official and not archive_picture and not teaser_picture and not showcase_picture:
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})
@@ -3197,7 +3307,7 @@ def confirmed_named_equip_hint(envelope,historical,labels):
         return {}
     return {'equip_hint':dict(gates)}
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False):
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False,named_upgrades=None):
     validate(doc)
     if armour_profiles is not None:
         require(type(armour_profiles) is dict and len(armour_profiles)==37
@@ -4329,6 +4439,55 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             if not envelope['record'].get('ledger_ids'):
                 envelope['record']={**envelope['record'],'ledger_ids':[art_id]}
         if id_ in LATE_NAMED_CARD_ART and id_ in unique_art:
+            regular101_art=CURRENT_REGULAR_101_STANDALONE_ART.get(id_)
+            if regular101_art:
+                r=envelope['record']; witness=regular101_art
+                require((r['name'],r['slot'],r['kind'],r['variant'])==(witness['name'],witness['slot'],'unique','regular')
+                        and (not r.get('identity_evidence') or (id_=='unique:rise-of-the-phoenix:regular'
+                             and witness['identity_kind']=='retained_historical_current_reference')
+                             or (id_=='unique:prism-of-belief:regular' and witness['identity_kind']=='retained_current_accessory'
+                                 and r.get('identity_evidence')==witness['retained_history'])),
+                        'Wrong current regular named artwork route: '+id_)
+                if witness['identity_kind']=='reviewed_utility':
+                    require(envelope.get('reviewed',[])[0]==['Base',witness['base'],witness['art']['source']],
+                            'Missing exact current utility artwork reference: '+id_)
+                elif witness['identity_kind']=='named_reference':
+                    ref=r.get('current_item_reference',{})
+                    require((ref.get('item_id'),ref.get('vaal_name'),ref.get('base'),ref.get('item_url'))==
+                            (witness['unique_id'],witness['name'],witness['base'],witness['vaal_source']),
+                            'Missing exact current named artwork identity: '+id_)
+                elif witness['identity_kind']=='official_reenabled':
+                    official=envelope['sources'].get(r.get('change_source'),{})
+                    require(id_=='unique:goldshaper:regular' and r.get('item_card_reference')==witness['art']['source']
+                            and official.get('url')==witness['official_source'] and official.get('version')=='1.0.1'
+                            and official.get('passage')==witness['official_anchor'] and official.get('item_keys')==[id_],
+                            'Wrong exact Goldshaper 1.0.1 enablement: '+id_)
+                elif witness['identity_kind']=='native_weapon_profile':
+                    p=envelope.get(witness['witness'],{})
+                    require(id_ in ('unique:sable-edge:regular','unique:viper-s-pledge:regular')
+                            and p.get('name')==r['name'] and p.get('base')==witness['base'] and p.get('slot')==r['slot']
+                            and p.get('kind')=='unique' and p.get('variant')=='regular' and p.get('build')=='1.0.0b'
+                            and p.get('primary_source')==witness['vaal_source'] and p.get('secondary_source')==witness['art']['source'],
+                            'Missing exact native named regular weapon art identity: '+id_)
+                elif witness['identity_kind']=='retained_historical_current_reference':
+                    ref=r.get('current_item_reference',{}); p=envelope.get('current_weapon_tooltip',{})
+                    require(id_=='unique:rise-of-the-phoenix:regular'
+                            and (ref.get('item_id'),ref.get('vaal_name'),ref.get('base'),ref.get('item_url'))==
+                                (witness['unique_id'],witness['name'],witness['base'],witness['vaal_source'])
+                            and p.get('name')==r['name'] and p.get('base')==witness['base'] and p.get('slot')==r['slot']
+                            and p.get('variant')=='regular' and p.get('build')=='1.0.0b'
+                            and p.get('primary_source')==witness['vaal_source'],
+                            'Missing exact current Rise identity; retain archive provenance: '+id_)
+                elif witness['identity_kind']=='retained_current_accessory':
+                    profile=envelope.get('current_accessory_base',{})
+                    require(id_=='unique:prism-of-belief:regular' and r.get('item_card_reference')==witness['art']['source']
+                            and (profile.get('name'),profile.get('base'),profile.get('slot'),profile.get('source'))==
+                            (witness['name'],witness['base'],witness['slot'],witness['vaal_source'])
+                            and ['Jewel limit','1','steam-27351993'] in envelope.get('reviewed',[])
+                            and ['One eligible skill','+1–3 levels to the skill named on the jewel',witness['art']['source']] in envelope['reviewed'],
+                            'Missing exact retained current accessory artwork witness: '+id_)
+                else:
+                    require(False, 'Unrecognized current regular artwork witness: '+id_)
             current_art=CURRENT_101_DUAL_SOURCE_ART.get(id_)
             if current_art:
                 r=envelope['record']; delta=patch_deltas.get(id_,{})
@@ -4398,6 +4557,13 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Exact Snakebite current-art predecessor changed')
             envelope['current_snakebite_art_101']={'version': '1.0.1', 'name': 'Snakebite', 'unique_id': 83, 'base_id': 2455, 'base_metadata': 'Metadata/Items/Armours/Gloves/FourGlovesDex5', 'source': 'https://vaal.tools/uniques/snakebite/', 'source_sha256': '0e7c4665dff4a32cdf585f99f9e62f5ac0ed4a97175b4b863bbbfdc21c431f74', 'poe2db_sha256': 'bf4efae3a4af04b24682cbf88df26c91e160bccc168e3f8967a826c05b0e1d3a', 'vaal_icon': 'https://vaal.tools/icons/0e025ecf520277c4.webp', 'vaal_icon_sha256': '3ac39ac0b4046830f22b01ca9a5fd5cfc6aab38df93820f39d80d8ed60954dd9', 'shared_alpha_sha256': '44188f668ebc432ffec592046ad78804bada71f1c6e0f9e66b3d67d3ffb5be75'}
             envelope['unique_art']={**envelope['unique_art'],'version':'1.0.1','historical_source':None}
+        if exact_recovery_witnesses: heroic_101(envelope,id_,json_bytes)
+        if exact_recovery_witnesses and id_=='unique:zerphi-s-serape:regular':
+            # Preserve the official 1.0 rework and contested base/equip wording.
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='f5a605029dc6a860f3a0d1925501e6226c42ce8519a3d4d972eea49f14266ed0'
+                    and (record['name'],record['kind'],record['slot'],record['variant'])==("Zerphi's Serape",'unique','Body armour','regular'),
+                    'Wrong exact Zerphi current ordinary predecessor')
+            envelope['current_zerphi_101']={'version': '1.0.1', 'name': "Zerphi's Serape", 'kind': 'unique', 'slot': 'Body armour', 'variant': 'regular', 'unique_id': 282, 'base_id': 2381, 'base_metadata': 'Metadata/Items/Armours/BodyArmours/FourBodyDexInt11', 'implicit_mod_id': 1790, 'implicit': 'Gain 1 Tailwind when you enter Stealth.', 'explicit': 'Lose 1% of maximum Life per second while you have a Soul.', 'source': 'https://vaal.tools/uniques/zerphi_s_serape/', 'source_sha256': '50828adb33bae0def01f0c8fae2b2ec153512edf12fec2ba2f914b35c3bfad5e', 'corroboration': 'https://poe2db.tw/us/Zerphis_Serape', 'corroboration_sha256': 'f50fcfd63ee199b67c63e1058c1ef1f366e759a2f9d35a3547210d2d15b35b19', 'snapshot': '320dfed2fa05'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -4478,6 +4644,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Silks current regular observation must not broaden to historical copies or forged variant')
             # Current regular named tooltip, not a drop/availability claim; keep original archive record.
             historical={}
+        if id_=='unique:heroic-tragedy:regular' and envelope.get('current_heroic_101'):
+            require(historical=={'historical_identity':True},'Heroic prior scope changed')
+            historical={}
         if retired_quarterstaff:
             historical={'historical_identity':True}
             labels['filter_statuses']=['removed']
@@ -4507,13 +4676,15 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             labels['patch101']=True
         equip_hint=confirmed_named_equip_hint(envelope,historical,labels)
         items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,**equip_hint,'detail':{'url':path.as_posix(),'sha256':digest}})
+    materialize_named_upgrades(items,files,version,named_upgrades,DIR,json_bytes,SUMMARY)
+    if exact_recovery_witnesses: materialize_older_named_lookup(items,files,version,DIR,json_bytes,SUMMARY)
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None,armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,armour_profiles=armour_profiles,armour_coexist=armour_coexist,armour_bridges=armour_bridges,armour_recovered=armour_recovered,accessory_observations=accessory_observations,weapon_tooltips=weapon_tooltips,weapon_families=weapon_families,canonical_slot_confirmations=canonical_slot_confirmations,projected_named_profiles=projected_named_profiles,ring_native21=ring_native21,named_amulet_full3=named_amulet_full3,named_jewel_examples2=named_jewel_examples2,serpent_hatch=serpent_hatch,named_ring_full4=named_ring_full4,named_ring_socket3=named_ring_socket3,current_armour_variants=current_armour_variants,amulet_native17=amulet_native17,named_body_equip20=named_body_equip20,named_armour_equip42=named_armour_equip42,named_ranged_equip3=named_ranged_equip3,named_held_armour_equip3=named_held_armour_equip3,named_talisman_shyaba_equip3=named_talisman_shyaba_equip3,named_focus_equip4=named_focus_equip4,item_launch_status11223=item_launch_status11223,named_jewels_belts9=named_jewels_belts9,named_flasks4=named_flasks4,named_closeout6=named_closeout6,named_belt_variants3=named_belt_variants3,ring_copies2=ring_copies2,amulet_keywords4=amulet_keywords4,accessory_base13=accessory_base13,patch_101=patch_101,exact_recovery_witnesses=exact_recovery_witnesses); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None,armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False,named_upgrades=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,armour_profiles=armour_profiles,armour_coexist=armour_coexist,armour_bridges=armour_bridges,armour_recovered=armour_recovered,accessory_observations=accessory_observations,weapon_tooltips=weapon_tooltips,weapon_families=weapon_families,canonical_slot_confirmations=canonical_slot_confirmations,projected_named_profiles=projected_named_profiles,ring_native21=ring_native21,named_amulet_full3=named_amulet_full3,named_jewel_examples2=named_jewel_examples2,serpent_hatch=serpent_hatch,named_ring_full4=named_ring_full4,named_ring_socket3=named_ring_socket3,current_armour_variants=current_armour_variants,amulet_native17=amulet_native17,named_body_equip20=named_body_equip20,named_armour_equip42=named_armour_equip42,named_ranged_equip3=named_ranged_equip3,named_held_armour_equip3=named_held_armour_equip3,named_talisman_shyaba_equip3=named_talisman_shyaba_equip3,named_focus_equip4=named_focus_equip4,item_launch_status11223=item_launch_status11223,named_jewels_belts9=named_jewels_belts9,named_flasks4=named_flasks4,named_closeout6=named_closeout6,named_belt_variants3=named_belt_variants3,ring_copies2=ring_copies2,amulet_keywords4=amulet_keywords4,accessory_base13=accessory_base13,patch_101=patch_101,exact_recovery_witnesses=exact_recovery_witnesses,named_upgrades=named_upgrades); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

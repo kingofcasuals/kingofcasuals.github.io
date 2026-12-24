@@ -49,7 +49,7 @@ async function verifyLanes(page){
   await summary.press('Enter');
   assert.equal(await lane.getAttribute('open'),'',id);
   assert.equal(await summary.locator('span').innerText(),expectedTag[id],id);
-  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),id==='ranged'?['SUMMARY','UL','P']:['SUMMARY','UL'],id+' exact lane structure');
+  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),['ranged','sword-stances'].includes(id)?['SUMMARY','UL','P']:['SUMMARY','UL'],id+' exact lane structure');
   const lists=await lane.locator('li').evaluateAll(rows=>rows.map(li=>({
    parts:[...li.children].map(e=>e.tagName),
    extra:[...li.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).filter(Boolean),
@@ -66,6 +66,12 @@ async function verifyLanes(page){
    assert.equal(await note.getByRole('link',{name:'1.0.1 patch notes',exact:true}).getAttribute('href'),'#history-patch-101-24252');
    assert.equal(await starter.locator('a[href*="gemling-legionnaire/galvanic-rounds-leveling-build"]').count(),0);
   }
+  if(id==='sword-stances'){
+   const note=lane.locator(':scope > #knight-101-hotfix3-squire');
+   assert.equal(await note.count(),1);
+   assert.equal(await note.innerText(),'Playing Knight? 1.0.1 Hotfix 3 ↗ fixed a bug that removed your Squire’s weapons when changing areas.');
+   assert.equal(await note.getByRole('link',{name:'1.0.1 Hotfix 3 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/25208');
+  }else assert.equal(await lane.locator('#knight-101-hotfix3-squire').count(),0);
   if(id==='minions'||id==='totems-later'||id==='sword-stances'){
    for(const [name] of expected){
     await page.keyboard.press('Tab');

@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1917,HISTORICAL=20,TOTAL=1937;
+const {CURRENT,HISTORICAL,TOTAL,assertFixedUpgradeIndex}=require('./named_upgrade_catalogue_scope.cjs');
 assert.equal(CURRENT+HISTORICAL,TOTAL);
-(async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
+(async()=>{assertFixedUpgradeIndex((await (await fetch(base+'data/item-catalogue/index.json')).json()).items);const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  p.setDefaultTimeout(7000);
@@ -277,6 +277,9 @@ for(const width of [320,390,1280,1920]){
  assert.equal(await details('Marching Mace').locator('..').getByText('Listed as removed',{exact:true}).count(),1);
  await panel('Marching Mace').getByText(/removed/i).first().waitFor();
  await search.fill('Splinter of Loratta');await details('The Splinter of Lorrata').waitFor();
+ await search.fill('Splinter of Lorrata');await details('The Splinter of Lorrata').waitFor();
+ await search.fill('Vow of Naoma');await details('Vow of Noama').waitFor();
+ await search.fill('Runemastered Vow of Naoma');await details('Runemastered Vow of Noama').waitFor();
  await search.fill('The Road Warrior');await details('The Road Warrior').press('Enter');
  const road=panel('The Road Warrior').locator('[data-historical-withdrawal]');
  assert.match(await road.innerText(),/GGG stopped new acquisition in 0[.]5[.]0[.] This older record does not establish 1[.]0 availability[.]/);
@@ -437,7 +440,7 @@ for(const width of [320,390,1280,1920]){
  }
  if(width===390||width===1920){
   for(const [id,name,summary,detail] of [
-   ['unique:gloomform:regular','Gloomform',/no cooldown, despite misleading tooltip/,/incorrectly show one second/],
+   ['unique:gloomform:regular','Gloomform',/no cooldown[.] Tooltip corrected/,/Before Hotfix 3:.*incorrectly show one second/],
    ["unique:winter-s-bite:regular","Winter's Bite",/guaranteed Freeze once per enemy/,/not limited to the upgrade/],
    ["coin:prospero-s-coin:regular","Prospero's Coin",/68 changed new-coin rolls; Hulking Form updates older coins/,/updates existing coins automatically/],
    ['unique:gatecrasher:regular','Gatecrasher',/Drop enabled in 1[.]0[.]1/,/Exact drop location is unconfirmed/],
@@ -462,7 +465,14 @@ for(const width of [320,390,1280,1920]){
     assert.equal(await forge.count(),1,id);
     assert.deepEqual(await forge.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),exactForgeLinks,id);
    }
-   assert.deepEqual(await patch.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...exactForgeLinks,...officialLinks],id);
+   const hotfix=patch.locator('[data-gloomform-hotfix101]');
+   const hotfixLinks=id==='unique:gloomform:regular'?['https://pathofexile2.com/community/post/25208']:[];
+   assert.equal(await hotfix.count(),hotfixLinks.length,id);
+   if(hotfixLinks.length){
+    assert.match(await hotfix.innerText(),/removed the misleading Shadow Illusion tooltip information.*works the same/);
+    assert.equal(await hotfix.getByRole('link').getAttribute('href'),hotfixLinks[0]);
+   }
+   assert.deepEqual(await patch.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...hotfixLinks,...exactForgeLinks,...officialLinks],id);
    if(id==='coin:prospero-s-coin:regular')assert.match(await pane.innerText(),/1[.]0[.]0c patch notes/);
   }
   for(const [id,c] of Object.entries({"unique:goldshaper:regular":{"name":"Goldshaper","requirements":{"level":36,"str":65},"base":"Construct Hammer","lines":["25% chance for Slam Skills to create Jagged Ground.","125–150% increased Physical Damage.","Attacks gain 10–20% of Damage as Extra Physical Damage.","Attacks gain 10–20% of Damage as Extra Fire Damage.","+300 Armour.","+30–40% Fire Resistance.","40–50% increased Stun Buildup.","Inflicts Molten Gold on Hit if you Heavy Stunned a target in the past 10 seconds.","Unaffected by Ignite."],"links":["https://poe2db.tw/us/Goldshaper","https://exilenexus.com/poe2/uniques/goldshaper"]},"unique:gatecrasher:regular":{"name":"Gatecrasher","requirements":{"level":10,"str":13,"dex":13},"base":"Sturdy Crossbow","lines":["Grants Kinetic Overload.","Adds 1 to 41–52 Physical Damage.","7–14% increased Reload speed.","Loads additional bolts (exact roll unconfirmed).","+25% Block chance.","Physical Damage from Hits also contributes to Shock Chance."],"links":["https://poe2db.tw/us/Gatecrasher","https://exilenexus.com/poe2/uniques/gatecrasher"]},"unique:zalatl-s-ire:regular":{"name":"Zalatl's Ire","requirements":{"level":61,"str":69,"int":49},"base":"Condemned Talisman","lines":["Grants Stormhunt.","10–20% increased effect of Mark Skills.","Adds 1–7 to 931–1117 Lightning Damage.","11–18% increased Attack Speed.","Lightning damage from Hits contributes to Electrocution Buildup.","Skills treat Electrocuted targets as though Frozen.","Can consume Electrocution from targets as though it was Freeze.","100% of Damage with Werewolf and Ice Fragment Skills converted to Lightning."],"links":["https://poe2db.tw/us/Zalatls_Ire","https://exilenexus.com/poe2/uniques/zalatls-ire"]},"unique:caged-mammoth:regular":{"name":"Caged Mammoth","requirements":{"level":54,"str":67},"base":"Titan Mitts","lines":["80–110% increased Armour.","Adds 10 to 15 Physical Damage to Attacks.","Slam Aftershocks have a 10–20% chance to create Jagged Ground.","20–30% increased Glory generation.","Melee Skills have 25–75% reduced Detonation Time.","10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock."],"links":["https://poe2db.tw/us/Caged_Mammoth","https://exilenexus.com/poe2/uniques/caged-mammoth"],"transformed":["15–20% more Global Evasion Rating and Energy Shield.","Attacks gain 10–20% of Damage as Extra Physical Damage.","Gain 3–5 Rage on Melee Hit.","50% less Rage effect.","Gain 15–25 Glory on reaching maximum Rage.","Lose all Rage on reaching maximum Rage."]}})){

@@ -8,6 +8,7 @@ const aliases=Object.entries({'staves':'Staff','warstaves':'Warstaff','quarterst
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
   const rows=(await (await fetch(base+'data/item-catalogue/index.json')).json()).items;
+  require('./named_upgrade_catalogue_scope.cjs').assertFixedUpgradeIndex(rows);
   const unique=rows.filter(r=>r.kind==='unique');
   // The search normalizer treats the exact older hyphenated Mace slot spelling
   // identically to the canonical new spelling. Do not split their expected IDs.

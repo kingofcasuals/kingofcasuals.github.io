@@ -8813,6 +8813,17 @@
       "item_keys": [
         "unique:fairgraves-curse:regular"
       ]
+    },
+    "ggg-101-hotfix3-mastered-domain": {
+      "kind": "official",
+      "version": "1.0.1",
+      "url": "https://pathofexile2.com/community/post/25208",
+      "section": "1.0.1 Hotfix 3",
+      "passage": "Fixed Mastered Domain Tablets dropping identified.",
+      "item_keys": [
+        "unique:mastered-domain:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -61345,10 +61356,16 @@
       "variant": "regular"
     },
     "unique:mastered-domain:regular": {
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
-      "item_coverage": "unpublished",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-101-hotfix3-mastered-domain",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0.1 Hotfix 3: Mastered Domain Tablets should no longer drop already identified.",
+          "source": "ggg-101-hotfix3-mastered-domain"
+        }
+      },
+      "item_coverage": "partial",
       "kind": "unique",
       "name": "Mastered Domain",
       "slot": "Tablet",
@@ -61475,6 +61492,32 @@
             "base_item_id": 4388,
             "skill_gem_id": 517,
             "granted_effect_id": 9020,
+            "role": "item_cast"
+          }
+        ]
+      }
+    },
+    "unique:dreamer-s-benediction:regular": {
+      "name": "Dreamer's Benediction",
+      "kind": "unique",
+      "slot": "Gloves",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "current_item_reference": {
+        "item_id": 507,
+        "vaal_name": "Dreamer's Benediction",
+        "base": "Spiral Wraps",
+        "item_url": "https://vaal.tools/uniques/dreamer_s_benediction/",
+        "skills": [
+          {
+            "slug": "chayula_s_grasp",
+            "name": "Chayula's Grasp",
+            "base_item_id": 5770,
+            "skill_gem_id": 1364,
+            "granted_effect_id": 714,
             "role": "item_cast"
           }
         ]

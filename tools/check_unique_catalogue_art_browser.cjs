@@ -37,7 +37,7 @@ assert.equal(art?.version,'0.5.5','Exact archive artwork fixture');
   await p.goto(base+'#items');
   const evidence=p.getByRole('combobox',{name:'Version'});
   await evidence.selectOption('historic');
-  await p.getByText('Showing 1–20 of 20 matching items.').waitFor();
+  await p.getByText('Showing 1–23 of 23 matching items.').waitFor();
   assert.equal(outbound,0,'Listing must not request Unique artwork');
   await p.goto(base+'#item='+encodeURIComponent(id));
   const panel=p.getByRole('region',{name:'Silks of Veneration item details',exact:true});

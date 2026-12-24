@@ -307,12 +307,36 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
-  for(const id of ["unique:caged-mammoth:regular", "unique:echo-of-kalandra:regular", "unique:goldshaper:regular", "unique:graveturn-bell:regular", "unique:hand-of-the-lords:regular", "unique:prism-of-belief:regular", "unique:reach-of-night:regular", "unique:requiem:regular", "unique:rise-of-the-phoenix:regular", "unique:sable-edge:regular", "unique:silver-wolves-heirloom:regular", "unique:the-river:regular", "unique:viper-s-pledge:regular", "base:grasping-mail:regular"])
+  for(const id of ["unique:caged-mammoth:regular", "unique:echo-of-kalandra:regular", "unique:graveturn-bell:regular", "unique:hand-of-the-lords:regular", "unique:reach-of-night:regular", "unique:requiem:regular", "unique:silver-wolves-heirloom:regular", "unique:the-river:regular", "base:grasping-mail:regular"])
    assert.equal(byId.get(id).thumbnail,undefined,id+' remains unmapped');
-  assert.equal(details.length,0,'new named thumbnails must not request item details');
-  for(const id of ['unique:prism-of-belief:regular','unique:rise-of-the-phoenix:regular']){
-   assert.equal(byId.get(id).thumbnail,undefined,id+' must remain source-link only');
+  // Exact current named Tablet/Relic/Gloves artwork; no variant inherits a thumbnail.
+  for(const [id,name] of [["unique:clear-skies:regular","Clear Skies"],["unique:cruel-hegemony:regular","Cruel Hegemony"],["unique:dreamer-s-benediction:regular","Dreamer's Benediction"],["unique:freedom-of-faith:regular","Freedom of Faith"],["unique:mastered-domain:regular","Mastered Domain"],["unique:prism-of-belief:regular","Prism of Belief"],["unique:season-of-the-hunt:regular","Season of the Hunt"],["unique:the-burden-of-leadership:regular","The Burden of Leadership"],["unique:the-changing-seasons:regular","The Changing Seasons"],["unique:the-desperate-alliance:regular","The Desperate Alliance"],["unique:the-grand-project:regular","The Grand Project"],["unique:the-last-flame:regular","The Last Flame"],["unique:the-peacemaker-s-draught:regular","The Peacemaker's Draught"],["unique:unforeseen-consequences:regular","Unforeseen Consequences"],["unique:visions-of-paradise:regular","Visions of Paradise"],["unique:wraeclast-besieged:regular","Wraeclast Besieged"]]){
+   const art=require('../docs/poe2/data/item-catalogue-unique-art.json')[id];
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:art.width,height:art.height,badge:''},id);
+   await itemSearch.fill(name);
+   const toggle=p.locator('[data-item-id="'+id+'"]');
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
+  for(const id of ['unique:the-master-s-reach:regular','unique:dreamer-s-benediction:runemastered','unique:caged-mammoth:regular','unique:caged-mammoth:runemastered'])assert.equal(byId.get(id).thumbnail,undefined,id+' scoped art hold');
+  // Exact independently verified regular named weapon/shield icons.
+  for(const [id,name,url,w,h,baseId] of [["unique:goldshaper:regular", "Goldshaper", "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Goldshaper.webp", 212, 316, "base:construct-hammer:regular"], ["unique:sable-edge:regular", "Sable Edge", "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/ReachOfNight.webp", 212, 420, "base:covetous-blade:regular"], ["unique:viper-s-pledge:regular", "Viper's Pledge", "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/TheRiver.webp", 108, 316, "base:bloodletting-dagger:regular"], ["unique:rise-of-the-phoenix:regular", "Rise of the Phoenix", "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/RisenPhoenix.webp", 212, 316, "base:omen-crest-shield:regular"]]){
+   assert.deepEqual(byId.get(id).thumbnail,{image:url,width:w,height:h,badge:''},id);
+   assert.notEqual(byId.get(baseId).thumbnail?.image,url,baseId);
+   await itemSearch.fill(name);
+   const toggle=p.locator('[data-item-id="'+id+'"]');
+   await toggle.waitFor();assert.equal(await toggle.count(),1,id);
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,url);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+  }
+  for(const id of ['unique:viper-s-pledge:runeforged','unique:rise-of-the-phoenix:runemastered'])
+   assert.equal(byId.get(id).thumbnail,undefined,id+' no standard art transfer');
+  assert.equal(details.length,0,'new named thumbnails must not request item details');
   await itemSearch.fill('The Eternal Spark');
   const button=p.getByRole('button',{name:'Details for The Eternal Spark',exact:true});
   await button.scrollIntoViewIfNeeded();
@@ -431,6 +455,21 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    const control=p.getByRole('button',{name:'Details for '+held,exact:true});
    await control.waitFor();assert.equal(await control.locator('..').locator('[data-item-card-art]').count(),0,id);
   }
+  // Prism exact current artwork and retained provenance, no ordinary/other Jewel transfer.
+  const prismId='unique:prism-of-belief:regular',prismArt=require('../docs/poe2/data/item-catalogue-unique-art.json')[prismId];
+  assert.equal(byId.get(prismId).historical_identity,undefined);
+  assert.notEqual(byId.get('base:time-lost-diamond:regular').thumbnail?.image,prismArt.image);
+  assert.notEqual(byId.get('unique:from-nothing:regular').thumbnail?.image,prismArt.image);
+  assert.equal(byId.has('base:diamond:regular'),false);
+  await itemSearch.fill('Prism of Belief');
+  const prismToggle=p.locator('[data-item-id="'+prismId+'"]');
+  await prismToggle.waitFor();assert.equal(await prismToggle.getAttribute('aria-expanded'),'false');
+  await prismToggle.press('Enter');
+  const prismPanel=p.getByRole('region',{name:'Prism of Belief item details',exact:true});
+  await loadedArt('#page-search-roadmap.active [id="item-panel-'+prismId+'"] .item-catalogue-art img',prismArt.image);
+  assert.equal(await prismPanel.locator('.item-catalogue-art figcaption').getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),prismArt.source);
+  assert.match(await prismPanel.locator('.item-catalogue-art figcaption').innerText(),/Artwork matched to 1\.0\.1 item.*© Grinding Gear Games/);
+  await prismToggle.press('Enter');
   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   const known=byId.get('unique:adonia-s-ego:regular');
   blocked=known.thumbnail.image;

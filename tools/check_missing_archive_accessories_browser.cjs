@@ -5,6 +5,7 @@ const {fixtures:beltProfiles,assertNamedBeltProfile}=require('./named_belt_profi
 const {assertNamedBerekRing}=require('./named_berek_ring_witness.cjs');
 const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {assertRetained}=require('./retained_archive_properties.cjs');
+const {CURRENT,HISTORICAL,TOTAL,assertFixedUpgradeIndex}=require('./named_upgrade_catalogue_scope.cjs');
 const namedCurrent={...require('../docs/poe2/data/item-named-ring-native-full4.json').rows,...require('../docs/poe2/data/item-named-amulet-native-full3.json').rows};
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 const fixtures=[
@@ -31,7 +32,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1917],['historic',20],['all',1937]]){
+   for(const [v,count] of [['current',CURRENT],['historic',HISTORICAL],['all',TOTAL]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    await scope.selectOption('current');await q.fill('Fox Idol');
@@ -86,8 +87,8 @@ const reviewed={
    for(const slug of ['the-wailing-wall','wylund-s-stake','loreweave'])
     assert.equal(props['unique:'+slug+':regular'],undefined,slug);
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
-   assert.equal(gloves.length,39);
-   const priorGloves=gloves.filter(([id])=>id!=='unique:the-master-s-reach:regular');
+   assert.equal(gloves.length,40);
+   const priorGloves=gloves.filter(([id])=>!['unique:the-master-s-reach:regular','unique:dreamer-s-benediction:regular'].includes(id));
    const currentGloves=priorGloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
    assert.deepEqual([priorGloves.length,currentGloves.length],[38,24]);
    const rings=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
@@ -566,26 +567,29 @@ const reviewed={
     await p.getByText(/Item link not found\./).waitFor();
    }
 
-   const new15=[["unique:clear-skies:regular","Clear Skies","Tablet"],["unique:cruel-hegemony:regular","Cruel Hegemony","Tablet"],["unique:freedom-of-faith:regular","Freedom of Faith","Tablet"],["unique:mastered-domain:regular","Mastered Domain","Tablet"],["unique:season-of-the-hunt:regular","Season of the Hunt","Tablet"],["unique:the-burden-of-leadership:regular","The Burden of Leadership","Sanctum Relic"],["unique:the-changing-seasons:regular","The Changing Seasons","Sanctum Relic"],["unique:the-desperate-alliance:regular","The Desperate Alliance","Sanctum Relic"],["unique:the-grand-project:regular","The Grand Project","Tablet"],["unique:the-last-flame:regular","The Last Flame","Sanctum Relic"],["unique:the-peacemaker-s-draught:regular","The Peacemaker's Draught","Sanctum Relic"],["unique:unforeseen-consequences:regular","Unforeseen Consequences","Tablet"],["unique:visions-of-paradise:regular","Visions of Paradise","Tablet"],["unique:wraeclast-besieged:regular","Wraeclast Besieged","Tablet"],["unique:the-master-s-reach:regular","The Master's Reach","Gloves"]];
+   const new15=[["unique:clear-skies:regular","Clear Skies","Tablet"],["unique:cruel-hegemony:regular","Cruel Hegemony","Tablet"],["unique:freedom-of-faith:regular","Freedom of Faith","Tablet"],["unique:mastered-domain:regular","Mastered Domain","Tablet"],["unique:season-of-the-hunt:regular","Season of the Hunt","Tablet"],["unique:the-burden-of-leadership:regular","The Burden of Leadership","Sanctum Relic"],["unique:the-changing-seasons:regular","The Changing Seasons","Sanctum Relic"],["unique:the-desperate-alliance:regular","The Desperate Alliance","Sanctum Relic"],["unique:the-grand-project:regular","The Grand Project","Tablet"],["unique:the-last-flame:regular","The Last Flame","Sanctum Relic"],["unique:the-peacemaker-s-draught:regular","The Peacemaker's Draught","Sanctum Relic"],["unique:unforeseen-consequences:regular","Unforeseen Consequences","Tablet"],["unique:visions-of-paradise:regular","Visions of Paradise","Tablet"],["unique:wraeclast-besieged:regular","Wraeclast Besieged","Tablet"],["unique:the-master-s-reach:regular","The Master's Reach","Gloves"],["unique:dreamer-s-benediction:regular","Dreamer's Benediction","Gloves"]];
    const addedIds=new Set(new15.map(([id])=>id));
-   assert.equal(addedIds.size,15);
-   assert.equal(items.filter(([id])=>addedIds.has(id)).length,15);
+   assert.equal(addedIds.size,16);
+   assert.equal(items.filter(([id])=>addedIds.has(id)).length,16);
    const actualIndex=await (await p.request.get(base+'data/item-catalogue/index.json')).json();
    const actualRows=new Map(actualIndex.items.map(row=>[row.id,row]));
-   assert.equal(actualRows.size,1937);
+   assertFixedUpgradeIndex(actualIndex.items);assert.equal(actualRows.size,TOTAL);
    for(const [id,name,slot] of new15){
     const row=actualRows.get(id);
-    assert.deepEqual([row.id,row.name,row.kind,row.slot,row.variant,row.change_evidence],[id,name,'unique',slot,'regular','no_documented_change']);
+    assert.deepEqual([row.id,row.name,row.kind,row.slot,row.variant,row.change_evidence],[id,name,'unique',slot,'regular',id==='unique:mastered-domain:regular'?'documented_change':'no_documented_change']);
     assert.equal(row.historical_identity,undefined);
-    assert.equal(row.thumbnail,undefined,id+' current art remains separate');
+    const exactArt=require('../docs/poe2/data/item-catalogue-unique-art.json')[id];
+    if(id==='unique:the-master-s-reach:regular')assert.equal(row.thumbnail,undefined,id+' current artwork remains held');
+    else {assert.ok(exactArt,id);assert.deepEqual(row.thumbnail,{image:exactArt.image,width:exactArt.width,height:exactArt.height,badge:''},id);}
     const expected=props[id];assert.ok(expected?.length,id);
-    if(width!==390&&!['unique:the-master-s-reach:regular','unique:the-last-flame:regular','unique:wraeclast-besieged:regular'].includes(id))continue;
+    if(width!==390&&!['unique:the-master-s-reach:regular','unique:dreamer-s-benediction:regular','unique:the-last-flame:regular','unique:wraeclast-besieged:regular','unique:mastered-domain:regular','unique:the-grand-project:regular'].includes(id))continue;
     await p.goto(base+'#item='+encodeURIComponent(id));
     const detail=panel(name),review=detail.locator('[data-reviewed-properties]');await review.waitFor();
     if(slot==='Gloves'){
      const facts=expected.filter(([label])=>label!=='How to get it');
      const actual=await review.locator('dl dt').evaluateAll(ts=>ts.map(t=>[t.textContent,[...t.nextElementSibling.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim(),t.nextElementSibling.querySelector('a')?.href]));
      assert.deepEqual(actual,facts,id);
+     if(id==='unique:the-master-s-reach:regular'){
      assert.deepEqual(actual.slice(1,4),[
       ['Required level (1.0.1 item data)','65','https://vaal.tools/uniques/the_master_s_reach/'],
       ['Strength required (1.0.1 item data)','55','https://vaal.tools/uniques/the_master_s_reach/'],
@@ -594,20 +598,46 @@ const reviewed={
      assert.doesNotMatch(await review.innerText(),/1\.0\.0c tooltip/);
 
      const grant=detail.locator('[data-current-item-reference]').getByRole('link',{name:'Untether ↗',exact:true}); await grant.waitFor(); assert.equal(await grant.count(),1,id); assert.equal(await grant.getAttribute('href'),'https://vaal.tools/skills/untether/',id);
+     }else {
+      assert.deepEqual(actual.slice(1,4),[['Required level (1.0.1 item data)','55','https://vaal.tools/uniques/dreamer_s_benediction/'],['Dexterity required (1.0.1 item data)','48','https://vaal.tools/uniques/dreamer_s_benediction/'],['Intelligence required (1.0.1 item data)','48','https://vaal.tools/uniques/dreamer_s_benediction/']]);
+      assert.deepEqual(actual.find(x=>x[0]==='Maximum Energy Shield'),['Maximum Energy Shield','+30–50','https://vaal.tools/uniques/dreamer_s_benediction/']);
+      assert.equal(await review.getByRole('link',{name:'PoeStash current league market ↗',exact:true}).getAttribute('href'),'https://www.poestash.com/poe2/market/item/dreamers-benediction');
+      assert.doesNotMatch(await review.innerText(),/60–100/);
+      const grant=detail.locator('[data-current-item-reference]').getByRole('link',{name:"Chayula's Grasp ↗",exact:true}); await grant.waitFor(); assert.equal(await grant.count(),1,id); assert.equal(await grant.getAttribute('href'),'https://vaal.tools/skills/chayula_s_grasp/',id);
+     }
     }else{
      assert.deepEqual(await review.locator('li').allTextContents(),expected.filter(([label])=>label!=='How to get it').map(([label,value])=>label+': '+value),id);
      assert.equal(await review.getByRole('link',{name:'PoE2DB ↗',exact:true}).first().getAttribute('href'),expected[0][2],id);
      await review.getByText('Item effects',{exact:false}).first().waitFor();
     }
+    const hotfixURL='https://pathofexile2.com/community/post/25208';
+    if(id==='unique:mastered-domain:regular'){
+     const change=detail.getByText("1.0.1 Hotfix 3: Mastered Domain Tablets should no longer drop already identified.",{exact:false});await change.waitFor();
+     assert.equal(await change.getByRole('link',{name:'Read official source ↗',exact:true}).getAttribute('href'),hotfixURL,id);
+    }else{assert.equal(await detail.locator('a[href="'+hotfixURL+'"]').count(),0,id);}
     const acquire=expected.find(([label])=>label==='How to get it');
     const note=detail.locator('[data-item-acquisition]');
     assert.equal(await note.count(),acquire?1:0,id);
     if(acquire){assert.ok((await note.innerText()).startsWith(acquire[1]),id);assert.equal(await note.getByRole('link').getAttribute('href'),acquire[2],id);}
-    assert.equal(await detail.locator('figure[data-catalogue-art]').count(),0,id);
+    if(exactArt){const artLink=detail.locator('.item-catalogue-art a').filter({hasText:/PoE2DB/});await artLink.first().waitFor();assert.equal(await artLink.first().getAttribute('href'),exactArt.source,id);assert.match(await detail.locator('.item-catalogue-art').innerText(),/Artwork matched to 1\.0\.1 item.*© Grinding Gear Games/,id);}
+    else assert.equal(await detail.locator('figure[data-catalogue-art]').count(),0,id);
    }
-   for(const id of ['unique:forgotten-by-time:regular','unique:the-remembered-tales:regular','unique:dreamer-s-benediction:regular']){
-    assert.equal(actualRows.has(id),false,id);
-    await p.goto(base+'#item='+encodeURIComponent(id));await p.getByText(/Item link not found\./).waitFor();
+   for(const [id,name,slot,ver] of [['unique:forgotten-by-time:regular','Forgotten By Time','Tablet','0.5.0'],['unique:the-remembered-tales:regular','The Remembered Tales','Sanctum Relic','0.3.0']]){
+    const row=actualRows.get(id);assert.equal(row.historical_identity,true);assert.equal(row.slot,slot);
+    await p.goto(base+'#item='+encodeURIComponent(id));const panel=p.getByRole('region',{name:name+' item details',exact:true});
+    const note=panel.locator('[data-historical-disabled101]');await note.waitFor();assert.match(await note.innerText(),new RegExp('GGG disabled drops in '+ver.replaceAll('.','[.]')));
+    assert.equal(await note.getByRole('link',{name:'GGG '+ver+' notes ↗'}).count(),1);
+    assert.equal(await panel.locator('[data-item-acquisition],[data-current-named-upgrade],figure[data-catalogue-art]').count(),0);
+   }
+   for(const [id,name,slot,category,phrase,source,linkName] of [
+    ["unique:demigod-s-virtue:regular","Demigod's Virtue","Helmet","race_prize","not a normal drop","https://www.pathofexile.com/forum/view-thread/3782632","GGG race announcement ↗"],
+    ["unique:the-dancing-dervish:regular","The Dancing Dervish","One Hand Sword","drop_disabled_report","Older accidental copies were reported","https://poe2db.tw/us/Unrevealed","Drop-disabled item list ↗"]
+   ]){
+    const row=actualRows.get(id);assert.equal(row.historical_identity,true);assert.equal(row.slot,slot);assert.equal(row.historical_special_lookup,category);
+    await p.goto(base+'#item='+encodeURIComponent(id));const panel=p.getByRole('region',{name:name+' item details',exact:true});
+    const note=panel.locator('[data-historical-special-lookup="'+category+'"]');await note.waitFor();assert.ok((await note.innerText()).includes(phrase));
+    assert.equal(await note.getByRole('link',{name:linkName,exact:true}).getAttribute('href'),source);
+    assert.equal(await panel.locator('[data-item-acquisition],[data-current-named-upgrade],figure[data-catalogue-art]').count(),0);
    }
    assert.deepEqual(fixtureErrors,[],'Version scope fixtures must not throw page errors');
    await p.close();

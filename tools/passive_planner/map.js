@@ -451,12 +451,20 @@ async function open({focus=false}={}){
  }finally{openingMap=false;}
 }
 // Extra late desktop feedback placement is canceled by the next trusted input.
-let plannerRevealIntent=0;
+let plannerRevealIntent=0,pendingPlannerLateReveal=null;
 for(const type of ['keydown','pointerdown','touchstart','wheel','input']){
  document.addEventListener(type,event=>{
   if(event.isTrusted)plannerRevealIntent++;
  },{capture:true,passive:true});
 }
+// A real mouse move hands ownership from a pending desktop keyboard reveal
+// to the pointer before its next press. Layout-generated zero-motion events
+// and touch gestures must not cancel keyboard placement.
+document.addEventListener('pointermove',event=>{
+ if(pendingPlannerLateReveal&&event.isTrusted&&event.pointerType==='mouse'&&(event.movementX||event.movementY)){
+  plannerRevealIntent++;pendingPlannerLateReveal=null;
+ }
+},{capture:true,passive:true});
 // Native focus scroll treats the sticky stats as transparent. Reveal only
 // focused result/read controls actually covered by that card, after native placement.
 function revealCoveredPlannerFocus(event){
@@ -1034,8 +1042,9 @@ function revealKeyboardAction(event,keyboard=event?.detail===0,tallAlignment='ne
  }
  // Keyboard owns the scroll only while this exact heading owns focus.
  // Firefox can apply viewport placement after the selected-passive layout changes.
+ const intent=plannerRevealIntent;
  const reveal=()=>{
-  if(document.activeElement!==heading||!heading.isConnected||!status.getClientRects().length)return;
+  if(intent!==plannerRevealIntent||document.activeElement!==heading||!heading.isConnected||!status.getClientRects().length)return;
   const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom,margin=8;
   if(end-top>innerHeight-margin*2){
    const edge=tallAlignment==='center'?margin:0;
@@ -1055,17 +1064,22 @@ function revealKeyboardAction(event,keyboard=event?.detail===0,tallAlignment='ne
  const reason=blockedReasons['would-disconnect'];
  if(!matchMedia('(min-width:841px)').matches||status.textContent!==reason||
     !planState||!node||planner.attribute(node))return;
- const intent=plannerRevealIntent,selected=node,state=planState;
- const stillOwnsAction=()=>intent===plannerRevealIntent&&node===selected&&planState===state&&
+ const selected=node,state=planState,owner={};
+ pendingPlannerLateReveal=owner;
+ const stillOwnsAction=()=>pendingPlannerLateReveal===owner&&intent===plannerRevealIntent&&node===selected&&planState===state&&
   document.activeElement===heading&&heading.isConnected&&status.textContent===reason&&
   status.getClientRects().length&&matchMedia('(min-width:841px)').matches;
  // A late native scroll adjustment can arrive after the initial four frames,
  // especially after a saved-plan reload. This owner alone may correct clipping.
  const deadline=performance.now()+300;
  const lateReveal=()=>{
-  if(!stillOwnsAction())return;
+  if(!stillOwnsAction()){
+   if(pendingPlannerLateReveal===owner)pendingPlannerLateReveal=null;
+   return;
+  }
   reveal();
   if(performance.now()<deadline)requestAnimationFrame(lateReveal);
+  else if(pendingPlannerLateReveal===owner)pendingPlannerLateReveal=null;
  };
  requestAnimationFrame(lateReveal);
 }
