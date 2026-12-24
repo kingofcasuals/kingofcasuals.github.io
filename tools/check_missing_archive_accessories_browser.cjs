@@ -31,7 +31,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1894],['historic',20],['all',1914]]){
+   for(const [v,count] of [['current',1902],['historic',20],['all',1922]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    await scope.selectOption('current');await q.fill('Fox Idol');
@@ -87,7 +87,7 @@ const reviewed={
     assert.equal(props['unique:'+slug+':regular'],undefined,slug);
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
    const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
-   assert.deepEqual([gloves.length,currentGloves.length],[37,24]);
+   assert.deepEqual([gloves.length,currentGloves.length],[38,24]);
    const rings=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
    const held=new Set("Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s));
    const existing=rings.filter(([,r])=>r.change_evidence==='documented_change');

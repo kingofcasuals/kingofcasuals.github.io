@@ -12,6 +12,7 @@ const lanes={
   ['Unearth Gemling Mercenary','mercenary/gemling-legionnaire/unearth-minions-build-guide','0.5 · Endgame · 1.0 update pending · PoE Vault · Lollash & GhazzyTV']
  ],
  ranged:[
+  ['Galvanic Rounds Mercenary leveling','mercenary/witchhunter/galvanic-rounds-leveling-build','1.0 · Campaign · PoE Vault · KingdomTwelve'],
   ['Poison Pathfinder Ranger leveling','ranger/pathfinder/poison-leveling-build','1.0 preview · Campaign · PoE Vault · Path of Evening'],
   ['Grenadier Gemling Mercenary leveling','mercenary/gemling-legionnaire/grenadier-leveling-build','0.5 · Campaign · PoE Vault · Dook & EMP1241']
  ],
@@ -36,7 +37,7 @@ const lanes={
  ]
 };
 const expectedTag={
- minions:'Campaign and endgame guides',ranged:'1.0 poison preview · Older grenade guide','totems-later':'Shaman and Warbringer guides',
+ minions:'Campaign and endgame guides',ranged:'1.0 campaign guide · Poison preview · Older grenade guide','totems-later':'Shaman and Warbringer guides',
  'ambush-traps':'1.0 preview','sword-stances':'Campaign guide and reveal','heavy-melee':'Titan and Invoker guides',spells:'Arc leveling guide'
 };
 async function verifyLanes(page){
@@ -48,7 +49,7 @@ async function verifyLanes(page){
   await summary.press('Enter');
   assert.equal(await lane.getAttribute('open'),'',id);
   assert.equal(await summary.locator('span').innerText(),expectedTag[id],id);
-  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),['SUMMARY','UL'],id+' has no coaching paragraphs');
+  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),id==='ranged'?['SUMMARY','UL','P']:['SUMMARY','UL'],id+' exact lane structure');
   const lists=await lane.locator('li').evaluateAll(rows=>rows.map(li=>({
    parts:[...li.children].map(e=>e.tagName),
    extra:[...li.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).filter(Boolean),
@@ -58,6 +59,13 @@ async function verifyLanes(page){
   assert.deepEqual(lists,expected.map(([text,href,label])=>({
    parts:['A','SMALL'],extra:[],text,href:href.startsWith('https:')?href:source+href,label,target:'_blank',rel:'noopener noreferrer'
   })),id+' exact outbound links/versions/credits and nothing after them');
+  if(id==='ranged'){
+   const note=lane.locator(':scope > #galvanic-101-sustain-note');
+   assert.equal(await note.count(),1);
+   assert.equal(await note.innerText(),'1.0.1 patch notes: Galvanic Rounds costs about 62% less Mana. In Act 4, test your current setup in a pack and a longer fight before dropping Mana Remnants or buying gear. Keep your Mana Flask.');
+   assert.equal(await note.getByRole('link',{name:'1.0.1 patch notes',exact:true}).getAttribute('href'),'#history-patch-101-24252');
+   assert.equal(await starter.locator('a[href*="gemling-legionnaire/galvanic-rounds-leveling-build"]').count(),0);
+  }
   if(id==='minions'||id==='totems-later'||id==='sword-stances'){
    for(const [name] of expected){
     await page.keyboard.press('Tab');
@@ -260,7 +268,7 @@ if(require.main===module)(async()=>{
     assert.match(await patch.locator('[data-ggg-line="963"]').textContent(),/Stampede.*70% shorter.*no longer scales with attack speed/);
     assert.match(await patch.locator('[data-ggg-line="869"]').textContent(),/Poison clouds.*Contact with an ignited enemy does not detonate them/);
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine,width,'18 exact guide/reveal links, 7 keyboard disclosures, source/versions/authors, 5 link-only tiles, single evidence note and official History reference');
+    console.log('PASS',engine,width,'19 exact guide/reveal links, 7 keyboard disclosures, source/versions/authors, 5 link-only tiles, single evidence note and official History reference');
    }finally{await ctx.close();}
   }
  }finally{await browser.close();}

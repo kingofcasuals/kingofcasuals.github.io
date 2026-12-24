@@ -4,6 +4,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit, unquote, quote
 from item_base_observations import compile_observations
 from item_patch_101 import compile_patch_101
+from item_native_101 import selected_native_101
 from item_range_observations import compile_ranges
 from item_consumable_charge_observations import compile_charge_observations
 from item_before_comparisons import compile_before_comparisons
@@ -821,12 +822,35 @@ def validate_current_item_reference(item, key):
                     and skill['components']==[{'name':'Mad Flight','granted_effect_id':332,'stat_set_id':405}],
                     'Wrong secondary skill component: '+key)
 
+RESIDUAL_101_SOURCES = {'ggg-101-exquisite-vest-evasion': {'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/24252', 'section': 'Item Changes', 'passage': 'Runeforged Exquisite Vest now grants 340 Evasion (from 187).', 'item_keys': ['base:exquisite-vest:runeforged'], 'change_assertion': 'documented_change'}, 'ggg-101-exquisite-vest-es': {'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/24252', 'section': 'Bug Fixes', 'passage': 'Fixed a bug where Exquisite Vest was gaining Energy Shield when Runeforging.', 'item_keys': ['base:exquisite-vest:runeforged'], 'change_assertion': 'documented_change'}, 'ggg-101-enriched-crimson': {'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/24252', 'section': 'Conquerors of Wraeclast Improvements', 'passage': 'New Amulet: Enriched Crimson Amulet.', 'item_keys': ['base:enriched-crimson-amulet:regular'], 'change_assertion': 'documented_change'}, 'ggg-101-enriched-bloodstone': {'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/24252', 'section': 'Conquerors of Wraeclast Improvements', 'passage': 'New Amulet: Enriched Bloodstone Amulet.', 'item_keys': ['base:enriched-bloodstone-amulet:regular'], 'change_assertion': 'documented_change'}, 'ggg-101-bat-idol': {'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/24252', 'section': 'Conquerors of Wraeclast Improvements', 'passage': 'Added the Bat Idol, a new Hunting Grounds reward.', 'item_keys': ['socketable:bat-idol:regular'], 'change_assertion': 'documented_change'}, 'ggg-101-essence-sanguar': {'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/24252', 'section': 'Conquerors of Wraeclast Improvements', 'passage': 'New Essence: Essence of the Sanguar.', 'item_keys': ['crafting:essence-of-the-sanguar:regular'], 'change_assertion': 'documented_change'}, 'ggg-101-bloodbound-essence': {'kind': 'official', 'version': '1.0.1', 'url': 'https://pathofexile2.com/community/post/24252', 'section': 'Conquerors of Wraeclast Improvements', 'passage': 'New Essence: Bloodbound Essence.', 'item_keys': ['crafting:bloodbound-essence:regular'], 'change_assertion': 'documented_change'}}
+RESIDUAL_101_ITEMS = {'base:exquisite-vest:runeforged': {'name': 'Exquisite Vest', 'kind': 'base', 'slot': 'Body armour', 'variant': 'runeforged', 'item_coverage': 'partial', 'change_evidence': 'documented_change', 'change_source': 'ggg-101-exquisite-vest-evasion', 'fields': {'evasion': {'status': 'official', 'value': 340, 'source': 'ggg-101-exquisite-vest-evasion'}, 'documented_update': {'status': 'official', 'value': 'Runeforging no longer incorrectly adds Energy Shield.', 'source': 'ggg-101-exquisite-vest-es'}}}, 'base:enriched-crimson-amulet:regular': {'name': 'Enriched Crimson Amulet', 'kind': 'base', 'slot': 'Amulet', 'variant': 'regular', 'item_coverage': 'partial', 'change_evidence': 'documented_change', 'change_source': 'ggg-101-enriched-crimson', 'fields': {'documented_update': {'status': 'official', 'value': 'New amulet in 1.0.1.', 'source': 'ggg-101-enriched-crimson'}}}, 'base:enriched-bloodstone-amulet:regular': {'name': 'Enriched Bloodstone Amulet', 'kind': 'base', 'slot': 'Amulet', 'variant': 'regular', 'item_coverage': 'partial', 'change_evidence': 'documented_change', 'change_source': 'ggg-101-enriched-bloodstone', 'fields': {'documented_update': {'status': 'official', 'value': 'New amulet in 1.0.1.', 'source': 'ggg-101-enriched-bloodstone'}}}, 'socketable:bat-idol:regular': {'name': 'Bat Idol', 'kind': 'socketable', 'slot': 'Idol', 'variant': 'regular', 'item_coverage': 'partial', 'change_evidence': 'documented_change', 'change_source': 'ggg-101-bat-idol', 'fields': {'documented_update': {'status': 'official', 'value': 'New Hunting Grounds reward.', 'source': 'ggg-101-bat-idol'}}}, 'crafting:essence-of-the-sanguar:regular': {'name': 'Essence of the Sanguar', 'kind': 'crafting', 'slot': 'Essence', 'variant': 'regular', 'item_coverage': 'partial', 'change_evidence': 'documented_change', 'change_source': 'ggg-101-essence-sanguar', 'fields': {'documented_update': {'status': 'official', 'value': 'New Sanguar-exclusive Essence.', 'source': 'ggg-101-essence-sanguar'}}}, 'crafting:bloodbound-essence:regular': {'name': 'Bloodbound Essence', 'kind': 'crafting', 'slot': 'Essence', 'variant': 'regular', 'item_coverage': 'partial', 'change_evidence': 'documented_change', 'change_source': 'ggg-101-bloodbound-essence', 'fields': {'documented_update': {'status': 'official', 'value': 'New Sanguar-exclusive Essence.', 'source': 'ggg-101-bloodbound-essence'}}}}
+
 def validate(doc):
     require(doc.get('schema_version')==1 and doc.get('game')=='poe2' and doc.get('version')=='1.0.0','Wrong catalogue/version')
     source_map, items=doc['sources'],doc['items']
+    require(set(RESIDUAL_101_SOURCES) <= set(source_map) and set(RESIDUAL_101_ITEMS) <= set(items), 'Incomplete exact 1.0.1 residual records')
     for sid,s in source_map.items():
         u=urlsplit(s['url'])
-        require(s['kind']=='official' and s['version']==doc['version'] and u.scheme=='https' and u.netloc in HOSTS and u.path not in {'','/'} and s['section'] and s['passage'],'Invalid official source: '+sid)
+        # Keep 1.0.1 identities separate from the pinned 1.0.0 source transport.
+        named_101 = {
+            'ggg-101-goldshaper': ('unique:goldshaper:regular', 'New Items', 'Enabled the Unique Mace Goldshaper to drop.'),
+            'ggg-101-caged-mammoth': ('unique:caged-mammoth:regular', 'Unique Item Changes', 'Added Way of the Stonefist modifiers to the Unique gloves Caged Mammoth.'),
+        }.get(sid)
+        official_101 = (named_101 and s['version']=='1.0.1'
+                        and s['url']=='https://pathofexile2.com/community/post/24252'
+                        and s['item_keys']==[named_101[0]] and s['section']==named_101[1]
+                        and s['passage']==named_101[2] and s['change_assertion']=='documented_change')
+        residual_101 = sid in RESIDUAL_101_SOURCES
+        if residual_101:
+            require(s == RESIDUAL_101_SOURCES[sid] and items.get(s['item_keys'][0]) == RESIDUAL_101_ITEMS[s['item_keys'][0]], 'Wrong exact 1.0.1 residual source/record: '+sid)
+        require(s['kind']=='official' and (s['version']==doc['version'] or official_101 or residual_101) and u.scheme=='https' and u.netloc in HOSTS and u.path not in {'','/'} and s['section'] and s['passage'],'Invalid official source: '+sid)
+        if official_101:
+            own=items[named_101[0]]
+            require(set(own['fields'])=={'documented_update'} and own['change_source']==sid
+                    and own['fields']['documented_update']['source']==sid
+                    and own['variant']=='regular' and own['kind']=='unique'
+                    and own['change_evidence']=='documented_change',
+                    'Unverified current numeric field on 1.0.1 identity: '+sid)
         keys=s['item_keys']
         require(type(keys) is list and keys and set(keys)<=set(items),'Invalid source scope: '+sid)
     def cite(sid,key): require(sid in source_map and key in source_map[sid]['item_keys'],'Source scope/variant mismatch: '+key)
@@ -4311,6 +4335,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             envelope["unique_art"]=unique_art[id_]
         # Official 1.0.1 notes are not part of any pinned older-profile predecessor digest.
         if id_ in patch_deltas: envelope['patch_delta_101']=patch_deltas[id_]
+        # These exact 1.0.1 observations do not change earlier item records or predecessor digests.
+        native101=selected_native_101(id_, record, sources)
+        if native101: envelope['current_native_101']=native101
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"

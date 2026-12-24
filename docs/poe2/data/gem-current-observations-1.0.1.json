@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "version": "1.0.1",
+  "records": {
+    "p100-sk-6-fragmentation-rounds": {
+      "entity": "Fragmentation Rounds",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-fragmentation-rounds",
+      "source": {
+        "url": "https://vaal.tools/skills/fragmentation_rounds/",
+        "observed_utc": "2026-12-24T00:06:08Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "e6ce07eeb76efd67063fd02c4beef2c0177adfc90e2cf6549e512f99e3f27a38",
+        "gem_id": 524,
+        "internal_id": "Metadata/Items/Gem/SkillGemFragmentationRounds",
+        "base_item_id": 4408,
+        "granted_effect_id": 176
+      },
+      "fact": {
+        "component": "Projectile",
+        "field": "Mana cost",
+        "unit": "Mana",
+        "level": 20,
+        "value": 42,
+        "previous": 47,
+        "source_kind": "rendered-level-table",
+        "column": "Projectile Mana"
+      }
+    },
+    "p100-rev1211-ice-shards": {
+      "entity": "Ice Shards",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-ice-shards",
+      "source": {
+        "url": "https://vaal.tools/skills/ice_shards/",
+        "observed_utc": "2026-12-24T01:20:23Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "7afed1d06b83f050bf871d14c393f637a4b5c970b9e82a920cdca47128c9e532",
+        "gem_id": 533,
+        "internal_id": "Metadata/Items/Gem/SkillGemIceShards",
+        "base_item_id": 4417,
+        "granted_effect_id": 221
+      },
+      "fact": {
+        "component": "Projectile",
+        "field": "Mana cost",
+        "unit": "Mana",
+        "level": 20,
+        "value": 6,
+        "previous": 9,
+        "source_kind": "rendered-level-table",
+        "column": "Projectile Mana"
+      }
+    },
+    "p100-sk-18-rapid-shot": {
+      "entity": "Rapid Shot",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-rapid-shot",
+      "source": {
+        "url": "https://vaal.tools/skills/rapid_shot/",
+        "observed_utc": "2026-12-24T01:20:23Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "39bbf7f4520823a2e611d3f38a9b18dfb09332145df817e7d821ab6fa395cac3",
+        "gem_id": 529,
+        "internal_id": "Metadata/Items/Gem/SkillGemRapidShot",
+        "base_item_id": 4413,
+        "granted_effect_id": 217
+      },
+      "fact": {
+        "component": "Projectile",
+        "field": "Mana cost",
+        "unit": "Mana",
+        "level": 20,
+        "value": 5,
+        "previous": 10,
+        "source_kind": "rendered-level-table",
+        "column": "Projectile Mana"
+      }
+    },
+    "p100-sk-3": {
+      "entity": "Galvanic Rounds",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-galvanic-rounds",
+      "source": {
+        "url": "https://vaal.tools/skills/galvanic_rounds/",
+        "observed_utc": "2026-12-24T01:20:23Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "f32bbe5440ec25061bfdddff3b6f1025c63ffc60687db512d6acaf818fd2659e",
+        "gem_id": 537,
+        "internal_id": "Metadata/Items/Gem/SkillGemShockburstRounds",
+        "base_item_id": 4421,
+        "granted_effect_id": 223
+      },
+      "fact": {
+        "component": "Projectile",
+        "field": "Mana cost",
+        "unit": "Mana",
+        "level": 20,
+        "value": 7,
+        "previous": 18,
+        "source_kind": "rendered-level-table",
+        "column": "Projectile Mana"
+      }
+    },
+    "p100-rev1211-armour-piercing-rounds": {
+      "entity": "Armour Piercing Rounds",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-armour-piercing-rounds",
+      "source": {
+        "url": "https://vaal.tools/skills/armour_piercing_rounds/",
+        "observed_utc": "2026-12-24T01:20:23Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "085fa2033e68bb1192f6d07e056088732644677e60e65b176adec4a03aa54fc0",
+        "gem_id": 526,
+        "internal_id": "Metadata/Items/Gem/SkillGemArmourPiercingRounds",
+        "base_item_id": 4410,
+        "granted_effect_id": 219
+      },
+      "fact": {
+        "component": "Projectile",
+        "field": "Mana cost",
+        "unit": "Mana",
+        "level": 20,
+        "value": 7,
+        "previous": 17,
+        "source_kind": "rendered-level-table",
+        "column": "Projectile Mana"
+      }
+    },
+    "p100-sk-4": {
+      "entity": "Galvanic Shards → Shockburst Shards",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-shockburst-shards",
+      "source": {
+        "url": "https://vaal.tools/skills/shockburst_shards/",
+        "observed_utc": "2026-12-24T01:20:23Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "77f0402b5aa7d5dbbde373df58d5b11d85d8fb6175c8263215f605093ca3d880",
+        "gem_id": 535,
+        "internal_id": "Metadata/Items/Gem/SkillGemGalvanicShards",
+        "base_item_id": 4419,
+        "granted_effect_id": 184
+      },
+      "fact": {
+        "component": "Projectile",
+        "field": "Mana cost",
+        "unit": "Mana",
+        "level": 20,
+        "value": 35,
+        "previous": 44,
+        "source_kind": "rendered-level-table",
+        "column": "Projectile Mana"
+      }
+    }
+  }
+}

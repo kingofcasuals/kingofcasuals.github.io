@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "version": "1.0.1",
+  "records": {
+    "p100-sk-new-cobra-lash": {
+      "entity": "Cobra Lash",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-cobra-lash",
+      "source": {
+        "url": "https://vaal.tools/skills/cobra_lash/",
+        "observed_utc": "2026-12-24T01:38:33Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "058a805175aeae25ef90af70c8d0d0655f26de33a094fdfdec6377910dd61e04",
+        "gem_id": 1415,
+        "base_item_id": 5821,
+        "granted_effect_id": 772,
+        "internal_id": "Metadata/Items/Gems/SkillGemCobraLash"
+      },
+      "facts": [
+        {
+          "component": "Projectile",
+          "field": "additional_chains",
+          "unit": "chains",
+          "level": 20,
+          "value": 6,
+          "previous": {
+            "value": 6,
+            "condition": "Ambushing",
+            "source": "client-observations-1.0.0.2.json"
+          },
+          "condition": "after hitting a Poisoned enemy",
+          "source_kind": "rendered-level-table",
+          "column": "Chains + times after"
+        }
+      ]
+    },
+    "p100-sk-new-worldcutter": {
+      "entity": "Worldcutter",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-worldcutter",
+      "source": {
+        "url": "https://vaal.tools/skills/worldcutter/",
+        "observed_utc": "2026-12-24T01:38:33Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "71ba1cf8b111e9281e8229fe9d9b5ca5a8840d452e0a67911cd9a8c318913c17",
+        "gem_id": 1200,
+        "base_item_id": 5377,
+        "granted_effect_id": 597,
+        "internal_id": "Metadata/Items/Gems/SkillGemWorldcutter"
+      },
+      "facts": [
+        {
+          "component": "Strike",
+          "field": "attack_damage",
+          "unit": "percent",
+          "level": 20,
+          "value": 333,
+          "previous": null,
+          "condition": null,
+          "source_kind": "rendered-level-table",
+          "column": "Strike Dmg%"
+        },
+        {
+          "component": "Blood-enhanced pool",
+          "field": "physical_damage_per_second",
+          "unit": "physical_damage_per_second",
+          "level": 20,
+          "value": 176.9,
+          "previous": null,
+          "condition": null,
+          "source_kind": "rendered-level-table",
+          "column": "Blood-Enhanced Physical Dmg/s"
+        }
+      ]
+    },
+    "p100-sk-new-cyclone": {
+      "entity": "Cyclone",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-cyclone",
+      "source": {
+        "url": "https://vaal.tools/skills/cyclone/",
+        "observed_utc": "2026-12-24T01:38:31Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "f1d8ce9449663afb1819785db9c8374daae1fe3a7cbb0fbfa4ef585b1739a8ef",
+        "gem_id": 1174,
+        "base_item_id": 5180,
+        "granted_effect_id": 579,
+        "internal_id": "Metadata/Items/Gem/SkillGemCyclone"
+      },
+      "facts": [
+        {
+          "component": "Cyclone",
+          "field": "attack_damage",
+          "unit": "percent",
+          "level": 7,
+          "value": 38,
+          "previous": null,
+          "condition": null,
+          "source_kind": "rendered-level-table",
+          "column": "Cyclone Dmg%"
+        },
+        {
+          "component": "Cyclone",
+          "field": "attack_damage",
+          "unit": "percent",
+          "level": 20,
+          "value": 72,
+          "previous": null,
+          "condition": null,
+          "source_kind": "rendered-level-table",
+          "column": "Cyclone Dmg%"
+        }
+      ]
+    },
+    "p100-rev1208-contagion": {
+      "entity": "Contagion",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-contagion",
+      "source": {
+        "url": "https://vaal.tools/skills/contagion/",
+        "observed_utc": "2026-12-24T01:38:32Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "826cffba04512e2ecda579e85a52d9e38f7a37bf66259eef0b8a6705ac0a7a81",
+        "gem_id": 114,
+        "base_item_id": 560,
+        "granted_effect_id": 89,
+        "internal_id": "Metadata/Items/Gems/SkillGemContagion"
+      },
+      "facts": [
+        {
+          "component": "Poison spread",
+          "field": "enemy_count",
+          "unit": "enemies",
+          "level": 1,
+          "value": 3,
+          "previous": {
+            "value": 1,
+            "source": "GGG 1.0 Dec 8 amendment"
+          },
+          "condition": null,
+          "source_kind": "rendered-level-table",
+          "column": "Spreads Poison enemi"
+        },
+        {
+          "component": "Poison spread",
+          "field": "enemy_count",
+          "unit": "enemies",
+          "level": 20,
+          "value": 5,
+          "previous": {
+            "value": 1,
+            "source": "GGG 1.0 Dec 8 amendment"
+          },
+          "condition": null,
+          "source_kind": "rendered-level-table",
+          "column": "Spreads Poison enemi"
+        }
+      ]
+    }
+  }
+}

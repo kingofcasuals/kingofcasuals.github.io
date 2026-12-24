@@ -18,6 +18,20 @@
       "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
       "variant": "regular"
     },
+    "base:abyss-tablet:regular": {
+      "kind": "base",
+      "name": "Abyss Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
+      "variant": "regular"
+    },
     "base:amber-amulet:regular": {
       "kind": "base",
       "name": "Amber Amulet",
@@ -106,6 +120,20 @@
       "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
       "slot": "Amulet",
       "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:breach-tablet:regular": {
+      "kind": "base",
+      "name": "Breach Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
       "variant": "regular"
     },
     "base:chronal-sceptre:regular": {
@@ -208,6 +236,20 @@
       "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
       "variant": "regular"
     },
+    "base:delirium-tablet:regular": {
+      "kind": "base",
+      "name": "Delirium Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
+      "variant": "regular"
+    },
     "base:devotional-sceptre:regular": {
       "kind": "base",
       "name": "Devotional Sceptre",
@@ -261,6 +303,37 @@
       "slot": "Ring",
       "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
       "variant": "regular"
+    },
+    "base:expedition-tablet:regular": {
+      "kind": "base",
+      "name": "Expedition Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
+      "variant": "regular"
+    },
+    "base:exquisite-vest:runeforged": {
+      "kind": "base",
+      "name": "Exquisite Vest",
+      "notes": [
+        {
+          "anchor": "Runeforged Exquisite Vest now grants 340 Evasion",
+          "text": "Evasion increased from 187 to 340."
+        },
+        {
+          "anchor": "Fixed a bug where Exquisite Vest was gaining Energy Shield when Runeforging",
+          "text": "Fixed incorrect Energy Shield being added by Runeforging."
+        }
+      ],
+      "slot": "Body armour",
+      "summary": "340 Evasion (was 187). Runeforging no longer incorrectly adds Energy Shield.",
+      "variant": "runeforged"
     },
     "base:gilded-vestments:regular": {
       "kind": "base",
@@ -348,6 +421,20 @@
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
     },
+    "base:heavy-trap:regular": {
+      "kind": "base",
+      "name": "Heavy Trap",
+      "notes": [
+        {
+          "anchor": "Traps that have rearmed now always explode immediately when triggered",
+          "text": "Once a rearmed trap is triggered, it now explodes immediately instead of waiting its turn. Rearming caused by Izaro’s Prototype is excluded."
+        }
+      ],
+      "scope": "Rearming on this base takes four seconds in the earlier 1.0.0.2 data. The change is to triggering rearmed traps, not their rearm time or initial arming delay.",
+      "slot": "Trap",
+      "summary": "Rearmed traps now detonate immediately when triggered.",
+      "variant": "regular"
+    },
     "base:imperial-robe:regular": {
       "kind": "base",
       "name": "Imperial Robe",
@@ -360,6 +447,20 @@
       "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:irradiated-tablet:regular": {
+      "kind": "base",
+      "name": "Irradiated Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
       "variant": "regular"
     },
     "base:jade-amulet:regular": {
@@ -448,6 +549,20 @@
       "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
       "variant": "regular"
     },
+    "base:lead-trap:regular": {
+      "kind": "base",
+      "name": "Lead Trap",
+      "notes": [
+        {
+          "anchor": "Traps that have rearmed now always explode immediately when triggered",
+          "text": "Once a rearmed trap is triggered, it now explodes immediately instead of waiting its turn. Rearming caused by Izaro’s Prototype is excluded."
+        }
+      ],
+      "scope": "Rearming on this base takes four seconds in the earlier 1.0.0.2 data. The change is to triggering rearmed traps, not their rearm time or initial arming delay.",
+      "slot": "Trap",
+      "summary": "Rearmed traps now detonate immediately when triggered.",
+      "variant": "regular"
+    },
     "base:lunar-amulet:regular": {
       "kind": "base",
       "name": "Lunar Amulet",
@@ -484,6 +599,20 @@
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
     },
+    "base:masterwork-trap:regular": {
+      "kind": "base",
+      "name": "Masterwork Trap",
+      "notes": [
+        {
+          "anchor": "The base limit for active traps is now 7",
+          "text": "Default active trap limit rises from 5 to 7."
+        }
+      ],
+      "scope": "This base’s +1 to Trap limit is separate from stored cooldown uses. Other modifiers to the limit still apply.",
+      "slot": "Trap",
+      "summary": "Default active trap limit rises from 5 to 7.",
+      "variant": "regular"
+    },
     "base:ochre-sceptre:regular": {
       "kind": "base",
       "name": "Ochre Sceptre",
@@ -518,6 +647,20 @@
       "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:overseer-tablet:regular": {
+      "kind": "base",
+      "name": "Overseer Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
       "variant": "regular"
     },
     "base:pearl-ring:regular": {
@@ -608,6 +751,34 @@
       "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:ritual-tablet:regular": {
+      "kind": "base",
+      "name": "Ritual Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
+      "variant": "regular"
+    },
+    "base:refined-trap:regular": {
+      "kind": "base",
+      "name": "Refined Trap",
+      "notes": [
+        {
+          "anchor": "The base limit for active traps is now 7",
+          "text": "Default active trap limit rises from 5 to 7."
+        }
+      ],
+      "scope": "This base’s +1 to Trap limit is separate from stored cooldown uses. Other modifiers to the limit still apply.",
+      "slot": "Trap",
+      "summary": "Default active trap limit rises from 5 to 7.",
       "variant": "regular"
     },
     "base:ruby-ring:regular": {
@@ -748,6 +919,20 @@
       "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:temple-tablet:regular": {
+      "kind": "base",
+      "name": "Temple Tablet",
+      "notes": [
+        {
+          "anchor": "x% reduced Effect of Tablet Explicit Modifiers stats now round up",
+          "text": "Reduced effect of Tablet explicit modifiers now rounds up."
+        }
+      ],
+      "scope": "This does not change the built-in map effect or number of uses.",
+      "slot": "Tablet",
+      "summary": "Reductions to Tablet explicit-modifier effect now round up.",
       "variant": "regular"
     },
     "base:topaz-ring:regular": {

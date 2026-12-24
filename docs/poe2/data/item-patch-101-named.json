@@ -165,7 +165,26 @@
           "anchor": "The Runemastered upgrade for the Unique body armour Pragmatism"
         }
       ],
-      "scope": "Runemastered upgrade only"
+      "scope": "Runemastered upgrade only",
+      "observed_upgrade_base": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/pragmatism/",
+        "snapshot": "320dfed2fa05",
+        "source_sha256": "2c441f0ba9d0c8c2809dd1eb5e2d99653892f9fbd1e2805032ac7d91568e405c",
+        "unique_id": 251,
+        "craft_id": 589,
+        "variant": "runemastered",
+        "plain_base_id": 2980,
+        "plain_metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDexUnique1",
+        "base_id": 5463,
+        "base_name": "Runemastered Maji Platemail",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDexVerisium1Unique1",
+        "defences": {
+          "armour": 232,
+          "evasion": 211,
+          "runic_ward": 193
+        }
+      }
     },
     "unique:irongrasp:regular": {
       "name": "Irongrasp",
@@ -179,7 +198,26 @@
           "anchor": "Increased the amount of Ward on the Runemastered upgrade for the Unique body armour Irongrasp"
         }
       ],
-      "scope": "Runemastered upgrade only"
+      "scope": "Runemastered upgrade only",
+      "observed_upgrade_base": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/irongrasp/",
+        "snapshot": "320dfed2fa05",
+        "source_sha256": "69649cb6c9cfd6af81bbccf46dd4e38c29b34054d846d1fa37d67548ebbde4ba",
+        "unique_id": 28,
+        "craft_id": 580,
+        "variant": "runemastered",
+        "plain_base_id": 2347,
+        "plain_metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex7",
+        "base_id": 5460,
+        "base_name": "Runemastered Knight Armour",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex7VerisiumUnique1",
+        "defences": {
+          "armour": 175,
+          "evasion": 159,
+          "runic_ward": 130
+        }
+      }
     },
     "unique:gloomform:regular": {
       "name": "Gloomform",

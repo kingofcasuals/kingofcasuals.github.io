@@ -32,7 +32,7 @@ function isFullReleaseVersion(v){return /^1\.\d+\.\d+(?:[a-z]+(?:\d+)?)?$/i.test
 function versionParts(v){const m=String(v).match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);return m?[Number(m[1]),Number(m[2]),Number(m[3]),m[4].toLowerCase()]:[0,0,0,String(v)];}
 function comparePatchVersions(a,b){const x=versionParts(a.ver),y=versionParts(b.ver);for(let i=0;i<3;i++){if(x[i]!==y[i])return y[i]-x[i];}return y[3].localeCompare(x[3],undefined,{numeric:true});}
 function getFullReleasePatches(){return DATA.patches.filter(p=>isFullReleaseVersion(p.ver)).sort(comparePatchVersions);}
-function latestFullReleaseVersion(){return getFullReleasePatches()[0]?.ver||"1.0.0";}
+function latestFullReleaseVersion(){return getFullReleasePatches().find(p=>!p.partial_index)?.ver||"1.0.0";}
 function releaseDay(p){
  const raw=p.release_date||String(p.date||"").match(/^\d{4}-\d{2}-\d{2}/)?.[0];
  if(!raw||!Number.isFinite(Date.parse(raw+"T00:00:00Z")))return "Release date not confirmed";
@@ -358,7 +358,7 @@ const HISTORICAL_PENETRATION_ART=Object.freeze({
  "p100-sup-rem-lightning-penetration":["Lightning Penetration","Lightning Penetration","https://exilenexus.com/poe2/gems/lightning-penetration"],
 });
 const ELEMENTAL_PENETRATION_CARD="https://vaal.tools/gems/elemental_penetration_4/";
-function hasEntityReferenceLink(ref){if(ref?.kind==="exact-historical-support-art")return Object.values(HISTORICAL_PENETRATION_ART).some(([,name,url])=>ref.name===name&&ref.url===url);if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
+function hasEntityReferenceLink(ref){if(ref?.kind==='verified'&&((ref.name==='Toxic Residue – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/toxic_residue/')||(ref.name==='Scattered Fragments – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/scattered_fragments/')))return true;if(ref?.kind==="exact-historical-support-art")return Object.values(HISTORICAL_PENETRATION_ART).some(([,name,url])=>ref.name===name&&ref.url===url);if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
@@ -1618,6 +1618,11 @@ function renderSupportReference(entry){
 // Published 1.0.1 deltas only; older ledger and numeric sources remain intact.
 // IDs, entity, category and client/ledger provenance are all exact (no substring matching).
 const publishedSkillDeltas101=Object.freeze({
+ "p100-sk-sys3-forge-hammer":["Forge Hammer","Skills",false,["The Aftershocks from your Molten Fissures now deal 40% less damage instead of 70% less. This change does not affect the main hit."]],
+ "p100-sk-volcanic-fissure":["Volcanic Fissure","Skills",false,["The Aftershocks from your Molten Fissures now deal 40% less damage instead of 70% less. This change does not affect the main hit."]],
+ "p100-sk-new-weaver-s-trap":["Weaver's Trap","Skills",false,["Weaver’s Trap still spends a cooldown from each trap skill and throws them close together. Other multi-trap throws now use one cooldown and spread traps out."]],
+ "p100-sk-new-rain-of-steel":["Rain of Steel","Skills",false,["The default Buried Blade limit is now 12, up from 10. Rain of Steel’s separate +5 to Limit for Buried Blades it triggers is not the default limit."]],
+ "p100-sk-new-blade-plunge":["Blade Plunge","Skills",false,["The default Buried Blade limit is now 12, up from 10."]],
  "p100-sk-6-fragmentation-rounds":["Fragmentation Rounds","Skills",false,["Mana cost reduced by approximately 10%."]],
  "p100-rev1211-ice-shards":["Ice Shards","Skills",false,["Mana cost reduced by approximately 33%."]],
  "p100-sk-18-rapid-shot":["Rapid Shot","Skills",false,["Mana cost reduced by approximately 50%."]],
@@ -1654,13 +1659,48 @@ const publishedSkillDeltas101=Object.freeze({
  "sg-1ecd5433d672e822":["Refraction II","Support Gems",true,["Only works with a placed Supported Banner. The description was corrected; the effect itself did not change."]],
  "p100-support-review-subjugation":["Subjugation","Support Gems",false,["Only works with a placed Supported Banner. The description was corrected; the effect itself did not change."]],
 });
+const currentGemObservations101=/* @CURRENT_GEM_OBSERVATIONS_101@ */;
+const currentGemTypedObservations101=/* @CURRENT_GEM_TYPED_OBSERVATIONS_101@ */;
+function typedSkillObservation101(row){
+ const rec=Object.hasOwn(currentGemTypedObservations101,row.id)?currentGemTypedObservations101[row.id]:null;
+ if(!rec||row.entity!==rec.entity||row.cat!==rec.category||row.ver!==rec.anchor_version||row.steamOnly)return null;
+ const f=rec.facts;
+ let main,detail;
+ switch(row.id){
+  case 'p100-sk-new-cobra-lash':
+   main='Level 20: +'+f[0].value+' chains on poisoned hit.';
+   detail=main+' Previously +'+f[0].previous.value+' while Ambushing; this is not total chains.';
+   break;
+  case 'p100-sk-new-worldcutter':
+   main='Level 20: '+f[0].value+'% Strike damage.';
+   detail=main+' Blood-enhanced pool: '+f[1].value+' base Physical damage per second.';
+   break;
+  case 'p100-sk-new-cyclone':
+   main='Level 20: '+f[1].value+'% Cyclone damage.';
+   detail='Main Cyclone damage: '+f[0].value+'% at level '+f[0].level+'; '+f[1].value+'% at level '+f[1].level+'. Sand and Blood effects are separate.';
+   break;
+  case 'p100-rev1208-contagion':
+   main='Level 20: spreads Poison to '+f[1].value+' enemies.';
+   detail='Each Poison spreads to '+f[0].value+' enemies at level '+f[0].level+' and '+f[1].value+' at level '+f[1].level+'. Previously one. This is not the Chaos damage-over-time spread count.';
+   break;
+  default:return null;
+ }
+ return {main,detail,url:rec.source.url};
+}
+
 function renderPublishedSkillDelta101(row,viewKey,position="main"){
  if(viewKey!=='global'||row.ver!=='1.0.0'||!Object.hasOwn(publishedSkillDeltas101,row.id))return '';
  const [name,cat,steam,changes]=publishedSkillDeltas101[row.id];
  if(row.entity!==name||row.cat!==cat||Boolean(row.steamOnly)!==steam)return '';
  const link='<a class="entity-link" id="skill-101-'+esc(position)+'-'+esc(row.id)+'" data-skill-101-history="'+esc(position)+'" aria-label="Read 1.0.1 History for '+esc(name)+' ('+(position==='detail'?'Details':'main card')+')" href="#history-patch-101-24252">'+(position==='main'?'History →':'Read 1.0.1 History →')+'</a>';
- if(position==='main')return '<span data-published-skill-patch="1.0.1">1.0.1 changes in Details · '+link+'</span>';
- return '<div class="published-skill-delta" data-published-skill-patch="1.0.1"><strong>1.0.1 published notes:</strong> '+esc(changes.join(' '))+' '+link+'<div class="source-tag">Stats below are from earlier patches.</div></div>';
+ const observation=Object.hasOwn(currentGemObservations101,row.id)?currentGemObservations101[row.id]:null;
+ const fact=observation?.fact;
+ const current=fact?'Level '+fact.level+': '+fact.value+' Mana (was '+fact.previous+').':'';
+ const typed=typedSkillObservation101(row);
+ if(position==='main')return '<span data-published-skill-patch="1.0.1">'+(current?'1.0.1 · '+esc(current):typed?'1.0.1 · '+esc(typed.main):'1.0.1 changes in Details')+' · '+link+'</span>';
+ const observed=current?'<p data-current-gem-observation="1.0.1"><strong>'+esc(current)+'</strong> <a href="'+esc(observation.source.url)+'" target="_blank" rel="noopener noreferrer">1.0.1 community game data ↗</a></p>':'';
+ const typedObserved=typed?'<p data-current-gem-typed-observation="1.0.1"><strong>'+esc(typed.detail)+'</strong> <a href="'+esc(typed.url)+'" target="_blank" rel="noopener noreferrer">1.0.1 community game data ↗</a></p>':'';
+ return '<div class="published-skill-delta" data-published-skill-patch="1.0.1"><strong>1.0.1 published notes:</strong> '+esc(changes.join(' '))+' '+link+observed+typedObserved+'<div class="source-tag">Stats below are from earlier patches.</div></div>';
 }
 const announcedGemPatch100c=new Map([
  ['p100-rev1211-explosive-shot',['Explosive Shot',false,'Quality gives 0–20% more Reload Speed instead of 0–30% more Ignite Magnitude. This is a Quality change, not a change to the Mana cost or base reload speed.']],
@@ -5839,7 +5879,7 @@ const ROW_LIMIT=25;
 const rowPages=Object.create(null);
 const amendmentDateLabel=date=>releaseDay({release_date:date})+(date==='2026-12-11'?' NZT':'');
 function renderHomePatchStatus(){
- const pm=getFullReleasePatches()[0],panel=document.getElementById("home-patch-status");
+ const pm=getFullReleasePatches().find(p=>p.ver===latestFullReleaseVersion()),panel=document.getElementById("home-patch-status");
  if(!pm)return;
  const latestRows=DATA.entries.filter(e=>e.ver===pm.ver),checked=latestRows.filter(isChecked).length;
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
@@ -7391,13 +7431,13 @@ function refreshDerivedData(){
  if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} entries in the archive`;
  if(scopeGlobal)scopeGlobal.textContent=`Search ${DATA.entries.length} indexed records`;
 
- const current=fullPatches[0],oldest=[...DATA.patches].sort(comparePatchVersions).at(-1);
+ const current=fullPatches[0],rosterPatch=fullPatches.find(p=>!p.partial_index),oldest=[...DATA.patches].sort(comparePatchVersions).at(-1);
  const kpis=document.querySelectorAll('#page-analytics .coverage-drawer .kpi');
  if(kpis.length>=6){
  kpis[0].querySelector('.kpi-val').textContent=DATA.patches.length;
  kpis[0].querySelector('.kpi-sub').textContent=oldest.ver+' → '+(current?.ver||'not indexed');
- kpis[1].querySelector('.kpi-val').textContent=Number.isFinite(current?.classes)?oldest.classes+' → '+current.classes:'Not confirmed';
- kpis[1].querySelector('.kpi-sub').textContent=Number.isFinite(current?.ascendancies)?current.ascendancies+' Ascendancies · '+current.ver:'Latest roster not confirmed';
+ kpis[1].querySelector('.kpi-val').textContent=Number.isFinite(rosterPatch?.classes)?oldest.classes+' → '+rosterPatch.classes:'Not confirmed';
+ kpis[1].querySelector('.kpi-sub').textContent=Number.isFinite(rosterPatch?.ascendancies)?rosterPatch.ascendancies+' Ascendancies · '+rosterPatch.ver:'Latest roster not confirmed';
  const launchCampaign=DATA.patches.find(p=>p.ver==='1.0.0');
  const hasCampaignSpan=Number.isFinite(oldest?.acts)&&Number.isFinite(launchCampaign?.acts);
  kpis[2].querySelector('.kpi-val').textContent=hasCampaignSpan?oldest.acts+' → '+launchCampaign.acts+' Acts':'Not confirmed';
@@ -7408,7 +7448,7 @@ function refreshDerivedData(){
  kpis[4].querySelector('.kpi-sub').textContent='Official sources or labeled copies';
  kpis[5].querySelector('.kpi-label').textContent='Draft records';kpis[5].querySelector('.kpi-val').textContent=DATA.entries.filter(e=>!isChecked(e)).length;kpis[5].querySelector('.kpi-sub').textContent='Not individually verified';
  }
- renderHomePatchStatus();renderCurrentHighlights(current);
+ renderHomePatchStatus();renderCurrentHighlights(rosterPatch);
  const sel=document.getElementById('cat-p100');
  if(n100>0&&sel&&!document.getElementById('p100-category-tabs')){
   const tabs=document.createElement('div');

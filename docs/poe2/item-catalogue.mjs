@@ -4685,6 +4685,36 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   p.append(create('strong',exact[4]+': '),exact[6]+' ',a);
   return p;
  }
+ // Exact native base observations in 1.0.1, separate from official notes and ordinary/forged siblings.
+ function renderSelectedNative101(envelope,row){
+  const o=envelope.current_native_101,r=envelope.record;
+  const expected={
+   'base:enriched-crimson-amulet:regular':['Enriched Crimson Amulet','Amulet','regular',2622,'Amulets/FourAmuletVampire1','amulet_enriched_crimson_amulet',1713,'life_regeneration_percent_per_second',1.5,3],
+   'base:enriched-bloodstone-amulet:regular':['Enriched Bloodstone Amulet','Amulet','regular',2623,'Amulets/FourAmuletVampire2','amulet_enriched_bloodstone_amulet',1714,'increased_maximum_life_percent',5,7],
+   'base:exquisite-vest:runeforged':['Exquisite Vest','Body armour','runeforged',3114,'Armours/BodyArmours/FourBodyDex13Verisium','body_armour_runeforged_exquisite_vest',1809,'ignore_armour_movement_penalties']
+  }[row.id];
+  if(!expected||!o||envelope.id!==row.id||row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||
+     row.name!==expected[0]||row.slot!==expected[1]||row.variant!==expected[2]||row.kind!=='base'||
+     !['name','kind','slot','variant'].every(k=>o[k]===r?.[k]&&r[k]===row[k])||
+     o.version!=='1.0.1'||o.snapshot!=='320dfed2fa05'||o.base_id!==expected[3]||
+     o.metadata_id!=='Metadata/Items/'+expected[4]||o.source!=='https://vaal.tools/items/'+expected[5]+'/'||
+     o.implicit?.mod_id!==expected[6]||o.implicit?.effect!==expected[7])return null;
+  const section=create('section');section.dataset.itemCurrentNative101='';
+  const heading=create('h4','Built-in stats · 1.0.1');section.append(heading);
+  if(expected.length===10){
+   if(o.implicit.min!==expected[8]||o.implicit.max!==expected[9]||o.defences)return null;
+   const range=expected[8]+'–'+expected[9]+'%';
+   const copy=expected[7]==='life_regeneration_percent_per_second'?'Regenerates '+range+' of maximum Life every second.':range+' increased maximum Life.';
+   section.append(create('p',copy));
+  }else{
+   if(o.defences?.runic_ward!==142||
+      envelope.patch_delta_101?.version!=='1.0.1'||r.fields?.evasion?.value!==340)return null;
+   section.append(create('p','142 base Runic Ward before quality and modifiers. Ignores movement penalties from armour.'));
+  }
+  const link=create('a','Vaal Tools · 1.0.1 base data ↗');
+  link.href=o.source;link.target='_blank';link.rel='noopener noreferrer';section.append(link);
+  return section;
+ }
  // Versioned official patch notes supplement, never replace, pinned item stats.
  function renderItemPatch101(envelope,row){
   const d=envelope.patch_delta_101,r=envelope.record;
@@ -4698,6 +4728,26 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   heading.id='item-patch-101-'+row.id;section.setAttribute('aria-labelledby',heading.id);
   section.dataset.itemPatch101='';section.append(heading,create('p',d.summary));
   if(typeof d.scope==='string')section.append(create('p',d.scope));
+  // Only exact named Runemastered upgrades: these are base defences, not regular or finished rolled values.
+  const observed=d.observed_upgrade_base;
+  const expected={
+   'unique:irongrasp:regular':['Irongrasp',28,580,2347,5460,'Knight Armour','FourBodyStrDex7','FourBodyStrDex7VerisiumUnique1',175,159,130],
+   'unique:pragmatism:regular':['Pragmatism',251,589,2980,5463,'Maji Platemail','FourBodyStrDexUnique1','FourBodyStrDexVerisium1Unique1',232,211,193]
+  }[row.id];
+  if(expected&&observed&&row.name===expected[0]&&row.kind==='unique'&&row.slot==='Body armour'&&row.variant==='regular'&&
+     observed.build==='1.0.1'&&observed.variant==='runemastered'&&observed.snapshot==='320dfed2fa05'&&
+     observed.source==='https://vaal.tools/uniques/'+row.name.toLowerCase()+'/'&&
+     observed.unique_id===expected[1]&&observed.craft_id===expected[2]&&observed.plain_base_id===expected[3]&&
+     observed.base_id===expected[4]&&observed.base_name==='Runemastered '+expected[5]&&
+     observed.plain_metadata_id==='Metadata/Items/Armours/BodyArmours/'+expected[6]&&
+     observed.metadata_id==='Metadata/Items/Armours/BodyArmours/'+expected[7]&&
+     observed.defences?.armour===expected[8]&&observed.defences?.evasion===expected[9]&&
+     observed.defences?.runic_ward===expected[10]){
+   const base=create('p','Runemastered base only: '+expected[8]+' Armour · '+expected[9]+' Evasion · '+expected[10]+' Runic Ward. Before quality and modifiers. ');
+   const link=create('a','Vaal Tools · 1.0.1 base data ↗');
+   link.href=observed.source;link.target='_blank';link.rel='noopener noreferrer';
+   base.dataset.itemRunemasteredBase101='';base.append(link);section.append(base);
+  }
   const details=document.createElement('details');
   details.append(create('summary','Read exact changes and sources'));
   const list=document.createElement('ul');list.className='cheat-list';
@@ -6668,7 +6718,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    }
    const section=create('section');section.dataset.itemOfficialChanges='';
    const label=row.id==='unique:the-mutable-star:regular'&&officialArmourFields.includes('documented_update')&&
-    record.change_source==='ggg-100b-hotfix-the-mutable-star'?'Hotfix · 1.0.0b':'Patch changes · 1.0';
+    record.change_source==='ggg-100b-hotfix-the-mutable-star'?'Hotfix · 1.0.0b':
+    proofOfChange?.version==='1.0.1'&&proofOfChange?.url==='https://pathofexile2.com/community/post/24252'?'Patch changes · 1.0.1':'Patch changes · 1.0';
    section.append(create('h4',label),updateRows);patchNotes.push(section);
   }
   if(!facts.length&&!reviewed?.length&&!notices.length&&!extras.length&&!direct&&!before&&!history.length&&!patchNotes.length)
@@ -7508,6 +7559,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       if(followup)body.prepend(followup);
       const patch101=renderItemPatch101(record,row);
       if(patch101)body.prepend(patch101);
+      const native101=renderSelectedNative101(record,row);
+      if(native101)body.prepend(native101);
       readyForReveal=true;
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.
