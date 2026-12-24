@@ -19,8 +19,23 @@ const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const props=require('../docs/poe2/data/item-properties-1.0.json');
 const inline=['base:absent-amulet:regular','base:corona-amulet:regular','base:lament-amulet:regular','base:portent-amulet:regular','base:ruby-ring:regular','base:lazuli-ring:regular','base:sapphire-ring:regular','base:topaz-ring:regular','base:amethyst-ring:regular','base:emerald-ring:regular','base:pearl-ring:regular','base:prismatic-ring:regular','base:gold-ring:regular','base:unset-ring:regular','base:crimson-amulet:regular','base:azure-amulet:regular','base:amber-amulet:regular','base:jade-amulet:regular','base:lapis-amulet:regular','base:lunar-amulet:regular','base:stellar-amulet:regular','base:solar-amulet:regular','base:gold-amulet:regular','base:pearlescent-amulet:regular'];
 const forged=['cold-skill-levels','increased-maximum-runic-ward','maximum-cold-resistance'].map(x=>'base:veridical-chain-'+x+':runemastered');
-const rows=Object.entries(seeds).filter(([id,r])=>r.kind==='base'&&r.variant==='regular'&&
+// The two new current 1.0.1 amulets have exact native facts but no approved
+// artwork here. Keep their no-art checks separate from the old 25 link-only cards.
+const enriched={
+ 'base:enriched-crimson-amulet:regular':['Enriched Crimson Amulet','https://vaal.tools/items/amulet_enriched_crimson_amulet/','Regenerates 1.5–3% of maximum Life every second.'],
+ 'base:enriched-bloodstone-amulet:regular':['Enriched Bloodstone Amulet','https://vaal.tools/items/amulet_enriched_bloodstone_amulet/','5–7% increased maximum Life.']
+};
+const allRows=Object.entries(seeds).filter(([id,r])=>r.kind==='base'&&r.variant==='regular'&&
  ['Amulet','Ring'].includes(r.slot)&&!r.identity_evidence&&!inline.includes(id));
+assert.equal(allRows.filter(([,r])=>r.slot==='Ring').length,16);
+assert.equal(allRows.filter(([,r])=>r.slot==='Amulet').length,11);
+assert.deepEqual(allRows.filter(([id])=>id in enriched).map(([id])=>id).sort(),Object.keys(enriched).sort());
+for(const [id,[name]] of Object.entries(enriched)){
+ const r=seeds[id];
+ assert.deepEqual([r.name,r.kind,r.slot,r.variant,r.change_evidence],[name,'base','Amulet','regular','documented_change']);
+ assert.equal(r.item_card_reference,undefined,id);
+}
+const rows=allRows.filter(([id])=>!(id in enriched));
 assert.equal(rows.filter(([,r])=>r.slot==='Ring').length,16);
 assert.equal(rows.filter(([,r])=>r.slot==='Amulet').length,9);
 const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regular','base:dusk-amulet:regular',
@@ -75,6 +90,16 @@ const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regu
      assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Veridical_Chain"]').count(),0,id);
     }
    }
+   for(const [id,[name,url,line]] of Object.entries(enriched)){
+    const detail=await open(id),native=detail.locator('[data-item-current-native101]');
+    await native.waitFor();
+    assert.equal(await native.count(),1,id);
+    assert.equal(await detail.getAttribute('aria-label'),name+' item details',id);
+    assert.equal(await native.getByText(line,{exact:true}).count(),1,id);
+    assert.equal(await native.getByRole('link',{name:'Vaal Tools · 1.0.1 base data ↗',exact:true}).getAttribute('href'),url,id);
+    assert.equal(await detail.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe, [data-item-acquisition]').count(),0,id);
+    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),0,id);
+   }
    assert.deepEqual(offsite,[],width+' no new image/network requests');
    if(width===390){
     for(const id of inline){
@@ -93,7 +118,7 @@ const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regu
     assert.deepEqual(offsiteReferrers,[],'expanded inline art must not send a referrer');
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   console.log('PASS',engine,width,width===390?'25 exact regular jewellery links, 3 Runemastered negatives, 24 inline, acquisitions unchanged':'5 representative exact jewellery links and no new image requests');
+   console.log('PASS',engine,width,width===390?'25 exact regular jewellery links, 2 current no-art amulets, 3 Runemastered negatives, 24 inline, acquisitions unchanged':'5 representative exact jewellery links, 2 current no-art amulets and no new image requests');
    await p.close();
   }
  }finally{await b.close();}

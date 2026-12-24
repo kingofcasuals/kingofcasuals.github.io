@@ -125,6 +125,72 @@ async function tabToClear(p,clear){
     console.log('PASS',engine,w,h,'same button, Enter, query, focus; scroll delta',moved,'scripted reveals',requests.length);
    }
    await p.close();
+   const items=await browser.newPage({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'reduce'});
+   try{
+    items.setDefaultTimeout(10000);
+    const manifests=[],details=[];
+    items.on('request',r=>{
+     const u=r.url();if(/\/data\/item-catalogue\/index(?:\.[a-f0-9]{64})?\.json$/.test(u))manifests.push(u);
+     if(/\/data\/item-catalogue\/(?!index\.)[^/]+\.[a-f0-9]{64}\.json$/.test(u))details.push(u);
+    });
+    const artUrl='https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Snakebite.webp',artRequests=[];
+    await items.route('**/*',r=>{
+     if(r.request().url().startsWith(base))return r.continue();
+     if(r.request().url()===artUrl&&r.request().resourceType()==='image'){
+      artRequests.push(r.request().headers().referer);
+      return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="212" height="212"><rect width="212" height="212" fill="#c59b59"/></svg>'});
+     }
+     return r.abort();
+    });
+    await items.goto(base+'#page=overview');
+    const home=items.locator('#home-build-query');await home.fill('Snakebite gloves');
+    assert.deepEqual(manifests,[]);
+    await home.press('Enter');
+    const field=items.locator('#search-global');
+    const exact=items.getByRole('button',{name:/View item: Snakebite, Gloves, 1 catalogue match/});
+    await exact.waitFor();
+    assert.equal(await exact.getAttribute('data-exact-catalogue-match'),'unique:snakebite:regular');
+    assert.match(await exact.innerText(),/Snakebite[\s\S]*Gloves[\s\S]*1 matching item[\s\S]*View item/);
+    assert.equal(await field.inputValue(),'Snakebite gloves');assert.equal(manifests.length,1);assert.deepEqual(details,[]);
+    await exact.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await exact.focus();assert.ok((await visible(exact)).focused);
+    const icon=exact.locator('.card-art-thumb img');await icon.waitFor();
+    await items.waitForFunction(url=>{const im=document.querySelector('[data-exact-catalogue-match="unique:snakebite:regular"] .card-art-thumb img');return im?.complete&&im.currentSrc===url&&im.naturalWidth===212&&im.naturalHeight===212;},artUrl);
+    assert.equal(await icon.getAttribute('referrerpolicy'),'no-referrer');assert.equal(await icon.getAttribute('loading'),'lazy');
+    assert.equal(await exact.locator('.card-art-badge').innerText(),'0.5.5 art');assert.deepEqual(artRequests,[undefined]);assert.deepEqual(details,[]);
+    assert.ok(await items.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await items.keyboard.press('Enter');
+    await items.waitForURL('**/#item=unique%3Asnakebite%3Aregular');
+    const card=items.getByRole('region',{name:'Snakebite item details',exact:true});await card.waitFor();
+    assert.equal(await field.inputValue(),'Snakebite gloves');assert.equal(manifests.length,1);
+    await items.goBack();await exact.waitFor();
+    assert.equal(new URL(items.url()).hash,'#page=search-roadmap');assert.equal(await field.inputValue(),'Snakebite gloves');
+    await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Snakebite gloves');assert.ok(await home.evaluate(el=>document.activeElement===el));
+    await items.goto(base+'#page=search-roadmap');await field.fill('Snakebite');await exact.waitFor();
+    assert.equal(await exact.getAttribute('data-exact-catalogue-match'),'unique:snakebite:regular');
+    if(phone){
+     await exact.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     const target=await visible(exact);await items.touchscreen.tap(target.x,target.y);
+     await items.waitForURL('**/#item=unique%3Asnakebite%3Aregular');await card.waitFor();
+     await items.goBack();await exact.waitFor();assert.equal(await field.inputValue(),'Snakebite');
+    }
+    await field.fill('Andvarius');
+    const ring=items.getByRole('button',{name:/View item: Andvarius, Ring, 1 catalogue match/});await ring.waitFor();
+    assert.equal(await ring.getAttribute('data-exact-catalogue-match'),'unique:andvarius:regular');
+    await field.fill('Arc');await items.locator('#container-global .entry-row').first().waitFor();
+    assert.equal(await items.locator('[data-exact-catalogue-match]').count(),0);
+    await field.fill('zzkocnomatch');
+    const generic=items.locator('#container-global .search-miss').getByRole('button',{name:'Search all items',exact:true});
+    await generic.waitFor();assert.equal(await items.locator('[data-exact-catalogue-match]').count(),0);
+    await field.fill('unique daggers');await items.getByRole('button',{name:'View Unique daggers in Item catalogue',exact:true}).waitFor();
+    assert.equal(await items.locator('[data-exact-catalogue-match]').count(),0);
+    await field.fill('Snakebite');await exact.waitFor();
+    await items.locator('#source-global').selectOption('NUMERIC');
+    await items.locator('#container-global .filtered-search-miss').waitFor();
+    assert.equal(await items.locator('[data-exact-catalogue-match]').count(),0);
+    assert.equal(manifests.length,1,'one lazy manifest across miss and catalogue routes');
+    console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');
+   }finally{await items.close();}
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

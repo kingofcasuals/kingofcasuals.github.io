@@ -119,17 +119,49 @@ try{for(const width of [320,1920]){
    ['Toxic Residue','p101-sup-new-toxic-residue',/15% more Poison magnitude/,'toxic_residue',3],
    ['Scattered Fragments','p101-sup-new-scattered-fragments',/30% more projectile speed/,'scattered_fragments',5],
   ]){
-   const row=await rowFor(name,id);
-   await row.locator('.entry-main').waitFor();
-   a.match(await row.locator('.entry-main').innerText(),text,name);
-   a.equal(await row.locator('.toggle-label').getAttribute('aria-expanded'),'false');
-   await row.locator('.toggle-label').press('Enter');
+   const row=await rowFor(name,id),toggle=row.locator('.toggle-label');
+   const url='https://vaal.tools/gems/'+slug+'/';
+   // These are actual 1.0.1 ledger entries, not earlier-version overlay notes.
+   // Reveal each content-visibility:auto card using its existing keyboard control;
+   // a locator may be attached and visible before the skipped inline text paints.
+   async function supportPaint(position,opener){
+    await opener.waitFor();
+    await row.scrollIntoViewIfNeeded();
+    await opener.scrollIntoViewIfNeeded();
+    await opener.focus();
+    const args={name,id,position,url};
+    try{
+     const witness=await p.waitForFunction(({name,id,position,url})=>{
+      const query=document.querySelector('#page-search-roadmap.active #search-global')?.value;
+      const rows=[...document.querySelectorAll('#page-search-roadmap.active #container-global .entry-row[data-eid]')].filter(r=>r.dataset.eid===id);
+      if(query!==name||rows.length!==1)return false;
+      const row=rows[0],toggle=row.querySelector('.toggle-label'),section=row.querySelector('.entry-'+position);
+      const main=position==='main',control=main?toggle:section?.querySelector('a[href="'+url+'"]');
+      const delta=main?section?.querySelector('.e-delta')?.innerText:section?.innerText;
+      const rects=control?[...control.getClientRects()]:[],height=visualViewport?.height||innerHeight;
+      return toggle?.getAttribute('aria-expanded')===String(!main)&&row.classList.contains('open')===!main&&
+       document.activeElement===control&&rects.some(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<height)&&
+       delta?.trim()&&section?.innerText.trim()?section.innerText:false;
+     },args);
+     return await witness.jsonValue();
+    }catch(error){
+     console.error('Exact new 1.0.1 support paint failure',name,id,position,await row.evaluate(r=>({
+      query:document.querySelector('#search-global')?.value,open:r.classList.contains('open'),
+      focus:document.activeElement?.outerHTML?.slice(0,400),main:r.querySelector('.entry-main')?.innerText,detail:r.querySelector('.entry-detail')?.innerText
+     })).catch(()=>null));
+     throw error;
+    }
+   }
+   a.match(await supportPaint('main',toggle),text,name);
+   a.equal(await toggle.getAttribute('aria-expanded'),'false');
+   await toggle.press('Enter');
    const detail=row.locator('.entry-detail');
    const ref=detail.getByRole('link',{name:/1\.0\.1 community gem data/});
    await ref.waitFor();
-   a.equal(await ref.getAttribute('href'),'https://vaal.tools/gems/'+slug+'/');
-   a.match(await detail.innerText(),text,name);
-   a.match(await detail.innerText(),new RegExp('Level '+level+' Uncut Support Gem'));
+   a.equal(await ref.getAttribute('href'),url);
+   const detailText=await supportPaint('detail',ref);
+   a.match(detailText,text,name);
+   a.match(detailText,new RegExp('Level '+level+' Uncut Support Gem'));
    a.equal(await detail.locator('[data-current-gem-observation]').count(),0,'new support must not inherit level-20 Mana observation');
    a.equal(await detail.locator('[data-current-gem-typed-observation]').count(),0,'new support must not inherit typed observation');
    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

@@ -52,9 +52,10 @@ function initReleaseTimeline(){
  if(!patches.length||!select||!panel)return;
  const current=patches[0];
  select.innerHTML='<option value="ALL">All 1.x patches (newest first)</option>'+patches.map(p=>'<option value="'+esc(p.ver)+'">'+esc(p.ver+' — '+releaseDay(p))+'</option>').join("");
- select.value=current.ver;
+ // The newest indexed patch can be partial; start browsing the last complete release.
+ select.value=latestFullReleaseVersion();
  const previous=patches.slice(1);
- panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">INDEXED PATCH NOTES</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
+ panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">INDEXED PATCH NOTES</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+(notesDateLabel(p)?'<br><small class="release-notes">'+esc(notesDateLabel(p))+'</small>':'')+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
 }
 
 let currentPage = 'overview';
@@ -2776,6 +2777,70 @@ function routeFilterRecords(event){
  });
 }
 
+// Share one lazy, verified catalogue index. A patch-search miss never loads details.
+let itemCatalogueManifestPromise;
+async function readCatalogueJSON(url,expectedDigest){
+ const response=await fetch(url);
+ if(!response.ok)throw Error('Catalogue response unavailable');
+ if(!expectedDigest)return response.json();
+ const bytes=await response.arrayBuffer();
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+ if(digest!==expectedDigest)throw Error('Wrong catalogue digest');
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+}
+function loadCatalogueManifest(){
+ if(!itemCatalogueManifestPromise){
+  const index=GUIDE_ITEM_CATALOGUE_INDEX||'./data/item-catalogue/index.json';
+  const digest=GUIDE_ITEM_CATALOGUE_INDEX.match(/\.([a-f0-9]{64})\.json$/)?.[1];
+  itemCatalogueManifestPromise=readCatalogueJSON(index,digest).then(m=>{
+   if(m.schema_version!==1||m.version!=='1.0.0'||!Array.isArray(m.items))throw Error('Incomplete catalogue index');
+   return m;
+  }).catch(error=>{itemCatalogueManifestPromise=null;throw error;});
+ }
+ return itemCatalogueManifestPromise;
+}
+function exactCurrentCatalogueHint(items,query){
+ const term=normalizeLedgerSearch(query);
+ if(!term)return null;
+ const exact=items.filter(r=>{
+  if(r.historical_identity||r.renamed_to||r.withdrawn_filter_notice||r.variant!=='regular')return false;
+  const name=normalizeLedgerSearch(r.name),slot=normalizeLedgerSearch(r.search_slot||r.slot);
+  if(!name)return false;
+  const candidate=r.kind==='unique'?term.replace(/^unique | unique$/g,''):term;
+  return candidate===name||Boolean(slot&&(candidate===name+' '+slot||candidate===name+' '+slot.replace(/s$/,'')));
+ });
+ return exact.length===1&&exact[0].kind==='unique'?exact[0]:null;
+}
+function showExactCatalogueHint(button,rawQuery){
+ const current=()=>button.isConnected&&currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
+  document.getElementById('search-global')?.value===rawQuery&&button.closest('#container-global .search-miss');
+ setTimeout(async()=>{
+  if(!current())return;
+  try{
+   const manifest=await loadCatalogueManifest();
+   if(!current())return;
+   const item=exactCurrentCatalogueHint(manifest.items,rawQuery);
+   if(!item)return;
+   button.dataset.exactCatalogueMatch=item.id;
+   button.classList.add('exact-catalogue-hint');
+   button.setAttribute('aria-label','View item: '+item.name+', '+item.slot+', 1 catalogue match'+(item.thumbnail?.badge?', '+item.thumbnail.badge:''));
+   const label=document.createElement('span');label.className='exact-catalogue-hint-copy';
+   const name=document.createElement('span');name.className='exact-catalogue-hint-name';name.textContent=item.name;
+   const info=document.createElement('span');info.textContent=item.slot+' · 1 matching item';
+   const action=document.createElement('span');action.textContent='View item →';
+   label.append(name,info,action);button.replaceChildren(label);
+   if(item.thumbnail?.image){
+    const art=document.createElement('span');art.className='card-art-thumb';art.setAttribute('aria-hidden','true');
+    button.prepend(art);queueCardArt(art,()=>item.thumbnail,current);
+   }
+   button.onclick=()=>{
+    if(!current())return;
+    changeItemCatalogue({scope:'items',id:item.id,q:rawQuery,version:'current',open:true,focusId:item.id});
+   };
+  }catch{/* Keep the existing catalogue action if this optional hint cannot load. */}
+ },180);
+}
+
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
 function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn,phoneReveal,pagesReturn}={}){
  const sequence=++itemCatalogueSequence;
@@ -2805,15 +2870,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
     const {mountItemCatalogue}=await itemCatalogueModule;
     if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||currentPage!=='search-roadmap')return;
     let manifest;
-    const read=async(url,expectedDigest)=>{
-     const response=await fetch(url);
-     if(!response.ok)throw Error('Catalogue response unavailable');
-     if(!expectedDigest)return response.json();
-     const bytes=await response.arrayBuffer();
-     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
-     if(digest!==expectedDigest)throw Error('Wrong catalogue digest');
-     return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-    };
+    const read=readCatalogueJSON;
     const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
     const attachArt=(slot,item,profile,isCurrent)=>{
      const status=slot.querySelector('p');
@@ -2956,12 +3013,8 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
      search,patchOnly,bindScope:false,onPatchQuery:()=>renderPatchPage('global'),onRailOpen:measureEntryRailHeader,onItemPatch:findItemPatch100b,
      lookupEntry:id=>DATA.entries.find(e=>e.id===id),
      loadIndex:async()=>{
-      const index=GUIDE_ITEM_CATALOGUE_INDEX || './data/item-catalogue/index.json';
-      const digest=GUIDE_ITEM_CATALOGUE_INDEX.match(/\.([a-f0-9]{64})\.json$/)?.[1];
-      const m=await read(index,digest);
-      if(m.schema_version!==1||m.version!=='1.0.0'||!Array.isArray(m.items))throw Error('Incomplete catalogue index');
-      manifest=m;
-      return m.items;
+      manifest=await loadCatalogueManifest();
+      return manifest.items;
      },
      loadDetails:async itemId=>{
       const detail=manifest?.items.find(item=>item.id===itemId)?.detail;
@@ -7003,6 +7056,9 @@ function renderPatchPage(viewKey,opts={}) {
     changeItemCatalogue({scope:'items',q:search.value,version:uniqueDaggers?'current':'all'});
     search.focus();
   };
+  if(catalogueLink&&viewKey==='global'&&!blocksHtml&&!uniqueDaggers&&!clearSearchFilters&&
+     !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue&&!noteVersion)
+   showExactCatalogueHint(catalogueLink,rawQuery);
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   if(viewKey==='global'){
    // Keep edits on either side of Back/Forward. An unchanged restoration must keep its opener.
@@ -7284,7 +7340,9 @@ function renderAccessibleChartData(chart, label, headers, rows) {
 
 function renderStaticCharts() {
   renderPatchCoverageChart();
-  const chrono=patchChartHistory(),padL=34,padB=34,padT=22,padR=14;
+  // Expansion ends at the last full indexed release; selected patch-note entries
+  // belong in coverage above, not an unverified expansion point.
+  const chrono=patchChartHistory().filter(p=>!p.partial_index),padL=34,padB=34,padT=22,padR=14;
   const W2 = 500, H2 = 232, maxVal2 = 28;
   const cw2 = W2 - padL - padR, ch2 = H2 - padT - padB;
   const xPos = idx => padL + (idx / Math.max(1, chrono.length - 1)) * cw2;

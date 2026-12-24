@@ -11,7 +11,9 @@ for(const width of [320,390,1920]){
   const card=draw.locator('.kpi').filter({has:p.getByText('Campaign Scope',{exact:true})});
   await card.getByText('Early Access 0.1.0 → 1.0.0 launch',{exact:true}).waitFor();
   A.equal((await card.locator('.kpi-val').innerText()).trim(),'3 → 6 Acts');
-  const counts=draw.locator('.kpi').filter({has:p.getByText('Patches Tracked',{exact:true})});A.equal((await counts.locator('.kpi-val').innerText()).trim(),'11');
+  const counts=draw.locator('.kpi').filter({has:p.getByText('Patches Tracked',{exact:true})});A.equal((await counts.locator('.kpi-val').innerText()).trim(),'12');
+  // Selected 1.0.1 entries count as a tracked patch, not an expansion.
+  A.equal(await p.evaluate(()=>DATA.patches.filter(q=>q.ver==='1.0.1'&&q.partial_index===true).length),1);
   await p.goto(base+'#skill-synergy');
   const picker=p.locator('#page-p100.active #skill-synergy-picker[open]'); const summary=picker.locator('summary');await summary.waitFor();
   const main=picker.locator('#synergy-weapon'), swap=picker.locator('#synergy-swap'), skill=picker.locator('#synergy-skill');

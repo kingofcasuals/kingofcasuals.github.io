@@ -61,6 +61,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   await p.goto(base);await p.locator('#page-overview.active').waitFor();
   assert.equal(images.length,0,'Home must not request card artwork');
   await p.goto(base+'#page=p100');const q=p.locator('#search-p100');
+  await p.locator('#page-p100.active #ver-p100').waitFor();
+  assert.equal(await p.locator('#ver-p100').inputValue(),'1.0.0','default list must remain the latest complete patch when the newest patch is only partially indexed');
   await q.fill('Perforate');
   const skill=p.locator('#page-p100.active [data-eid="p100-sk-new-perforate"]');
   const toggle=skill.getByRole('button',{name:'Details for Perforate',exact:true});

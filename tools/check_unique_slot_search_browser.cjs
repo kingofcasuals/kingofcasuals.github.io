@@ -9,7 +9,11 @@ const aliases=Object.entries({'staves':'Staff','warstaves':'Warstaff','quarterst
  try{
   const rows=(await (await fetch(base+'data/item-catalogue/index.json')).json()).items;
   const unique=rows.filter(r=>r.kind==='unique');
-  const slotFor=r=>r.search_slot||r.slot;
+  // The search normalizer treats the exact older hyphenated Mace slot spelling
+  // identically to the canonical new spelling. Do not split their expected IDs.
+  const slotFor=r=>{const s=r.search_slot||r.slot;return s==='One-Hand Mace'?'One Hand Mace':s;};
+  assert.deepEqual(unique.filter(r=>slotFor(r)==='One Hand Mace'&&!r.historical_identity).map(r=>r.id).sort(),
+   ['unique:goldshaper:regular','unique:nebuloch:regular']);
   const slots=[...new Set(unique.map(slotFor))].sort();
   for(const width of [320,390,1920]){
    const page=await browser.newPage({viewport:{width,height:width===320?568:900},reducedMotion:'reduce'});
@@ -36,10 +40,12 @@ const aliases=Object.entries({'staves':'Staff','warstaves':'Warstaff','quarterst
    }
    await version.selectOption('current');
    for(const slot of slots)await verify('uniq '+slot,slot,false);
+   await verify('uniq One-Hand Mace','One Hand Mace',false);
    for(const [query,slot] of aliases)await verify(query+' unique',slot,false);
    await search.fill('unique quarterstaves');await search.fill('unique bow');await verify('uniq dagger','Dagger',false);
    await version.selectOption('historic');
    for(const [query,slot] of aliases)await verify('uniq '+query,slot,true);
+   await verify('uniq One-Hand Mace','One Hand Mace',true);
    await version.selectOption('current');
    for(const [query,name] of [['Viper’s Pledge','viper-s-pledge'],['Winter’s Bite','winter-s-bite'],['Dream Fragments','dream-fragments']]){
     await search.fill(query);assert.equal(await buttons.first().getAttribute('data-item-id'),'unique:'+name+':regular');

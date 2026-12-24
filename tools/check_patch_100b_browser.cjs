@@ -140,12 +140,31 @@ const cases=[
    await latest.getByRole('heading',{name:'1.0.0b · Restartless patch',exact:true}).waitFor();
    A.equal(await latest.getByRole('link',{name:'Official 1.0.0b notes ↗'}).getAttribute('href'),source);
    A.equal(await history.locator('#launch-hotfixes>ol>li').count(),9);
+   // A History bookmark opens independent, versioned release panels. The
+   // initial ledger keeps the complete launch patch, not the partial 1.0.1 index.
    A.equal(await history.locator('#ver-p100').inputValue(),'1.0.0');
+   const ledger=history.locator('#container-p100');
+   await ledger.locator('.patch-header .ver-pill').waitFor();
+   A.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.0']);
+   A.equal(await ledger.locator('.entry-row[data-eid^="p101-"]').count(),0);
    await latest.getByText('All 1.0.0b fixes',{exact:true}).press('Enter');
    A.equal(await latest.locator('details').evaluate(e=>e.open),true);
    A.match(await latest.innerText(),/Viper’s Bite now has a Mana cost/);
    A.match(await latest.innerText(),/planned for a future patch/);
    await p.goBack();await home.waitFor();
+   // Explicit patch routes still filter the ledger exactly, while the earlier
+   // History release retains its own heading and original official source.
+   for(const [version,include,exclude] of [['1.0.1','p101-','p100-'],['1.0.0','p100-','p101-']]){
+    await p.goto(base+'#patch='+version);
+    await history.waitFor();
+    await p.waitForFunction(version=>document.querySelector('#page-p100.active #ver-p100')?.value===version,version);
+    await ledger.locator('.entry-row[data-eid^="'+include+'"]').first().waitFor();
+    A.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),[version]);
+    A.equal(await ledger.locator('.entry-row[data-eid^="'+exclude+'"]').count(),0);
+    if(version==='1.0.1')A.equal(await ledger.locator('[data-eid="p101-sup-new-toxic-residue"]').count(),1);
+    A.equal(await latest.getByRole('link',{name:'Official 1.0.0b notes ↗'}).getAttribute('href'),source);
+    A.equal(await latest.getByRole('heading',{name:'1.0.0b · Restartless patch',exact:true}).count(),1);
+   }
    await p.goto(base+'#page=tips');
    const tip=p.locator('#page-tips.active #tip-conquerors-retry');
    await tip.locator('xpath=ancestor::details[1]/summary').press('Enter');
