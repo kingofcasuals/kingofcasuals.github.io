@@ -51,9 +51,9 @@ def latest_jobs(by_attempt, latest_view, run, allowed_heads, attempt):
         if key is None:continue
         identity=job_identity(j,run,allowed_heads)
         assert identity[3]<=attempt and key not in current and identity[0] not in current_ids
-        current[key]=identity;current_ids.add(identity[0])
+        current[key]=j;current_ids.add(identity[0])
     assert set(current)==MATRIX_KEYS,'latest job list lost exact matrix coverage'
-    assert current=={key:job_identity(job,run,allowed_heads) for key,(_,job) in selected.items()},'latest API disagrees with attempt enumeration'
+    assert current=={key:job for key,(_,job) in selected.items()},'latest API disagrees with complete attempt job metadata'
     assert all(j['status']=='completed' and j['conclusion']=='success' for _,j in selected.values())
     return selected
 
@@ -83,13 +83,101 @@ def merge_parents(src,checkout,context):
     parents=[line[7:] for line in raw.split('\n\n',1)[0].splitlines() if line.startswith('parent ')]
     assert parents==[context['base_sha'],context['authored_head']],'wrong synthetic PR merge ordered parents'
 
-def marker(log,run,n,engine,shard):
+def execution_marker(log,run,engine,shard,max_attempt):
     matches=[m for line in log.splitlines() if (m:=MARK.fullmatch(line.strip()))]
     assert len(matches)==1,"missing or ambiguous upload attestation"
     r,a,e,s,aid,sha=matches[0].groups()
-    assert (int(r),int(a),e,int(s))==(run,n,engine,shard)
-    assert int(aid)>0
-    return int(aid),sha
+    assert (int(r),e,int(s))==(run,engine,shard)
+    assert 1<=int(a)<=max_attempt and int(aid)>0
+    return int(a),int(aid),sha
+
+def marker(log,run,n,engine,shard):
+    a,aid,sha=execution_marker(log,run,engine,shard,n)
+    assert a==n,'marker is not the actual execution attempt'
+    return aid,sha
+
+# Actual GitHub partial retry wrappers in shadow run 51572442141 assigned new
+# wrapper metadata but copied execution timestamps, runner and complete steps.
+# The only observed execution-adjacent metadata difference was original
+# runner_group_id=0 -> copied null. Do not generalize any other mismatch.
+WRAPPER_FIELDS={'id','run_attempt','node_id','url','html_url','created_at','check_run_url','runner_group_id'}
+STAMP=re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z')
+
+def execution_signature(job):
+    for field in ('name','workflow_name','head_branch','run_url','head_sha','runner_name','runner_group_name'):
+        assert isinstance(job[field],str) and job[field]
+    assert job['status']=='completed' and job['conclusion']=='success'
+    for field in ('created_at','started_at','completed_at'):
+        assert isinstance(job[field],str) and STAMP.fullmatch(job[field])
+    assert job['started_at']<=job['completed_at']
+    assert type(job['runner_id']) is int and job['runner_id']>0
+    assert job['runner_group_id'] is None or type(job['runner_group_id']) is int
+    assert isinstance(job['labels'],list) and job['labels'] and all(isinstance(label,str) for label in job['labels'])
+    steps=job['steps'];assert isinstance(steps,list) and steps
+    assert all(type(step['number']) is int and step['number']>0 for step in steps)
+    assert len({step['number'] for step in steps})==len(steps)
+    attestation_step(job)
+    # Compare every other API field, not a hand-picked subset of expected
+    # metadata. A future unexplained new mismatch is a hold, not acceptance.
+    return {key:value for key,value in job.items() if key not in WRAPPER_FIELDS}
+
+def copied_execution_metadata(original,wrapper):
+    assert original['id']!=wrapper['id'] and original['run_attempt']<wrapper['run_attempt']
+    assert execution_signature(original)==execution_signature(wrapper),'copied job metadata differs from original execution'
+    original_group,wrapper_group=original['runner_group_id'],wrapper['runner_group_id']
+    assert original_group==wrapper_group or (original_group==0 and wrapper_group is None),'unexplained runner group identity change'
+    assert wrapper['created_at']>=original['completed_at'],'copied wrapper predates original execution completion'
+
+def resolve_execution(attempts,latest,run,allowed_heads,engine,shard,read_job,read_step):
+    """Return the actual immutable execution receipt, never a wrapper alone.
+
+    read_job and read_step must retrieve authenticated GitHub bytes (no
+    fallback to cached logs, old receipts, or unverified marker strings).
+    """
+    n,wrapper=latest; key=(engine,shard)
+    assert matrix_job_key(wrapper)==key and job_identity(wrapper,run,allowed_heads)[3]==n
+    assert wrapper['status']=='completed' and wrapper['conclusion']=='success'
+    execution_signature(wrapper)
+    full=read_job(wrapper['id'])
+    assert isinstance(full,bytes)
+    a,aid,sha=execution_marker(full.decode('utf-8',errors='strict'),run,engine,shard,n)
+    expected=(aid,sha)
+    # Original execution exists uniquely at the *marker* attempt. Every
+    # intervening wrapper must be independently accounted for and green;
+    # an actual newer red/different execution may never hide behind an old copy.
+    chain=[]
+    for number in range(a,n+1):
+        matches=[j for j in attempts[number] if matrix_job_key(j)==key]
+        assert len(matches)==1,'missing or duplicate intervening execution/wrapper'
+        job=matches[0]
+        assert job_identity(job,run,allowed_heads)[3]==number
+        assert job['status']=='completed' and job['conclusion']=='success'
+        chain.append(job)
+    original=chain[0]
+    assert len({job['id'] for job in chain})==len(chain),'execution/wrapper job ID reused'
+    assert original['created_at']<=original['started_at'],'claimed actual execution has wrapper-only creation timestamp'
+    assert chain[-1]==wrapper,'latest wrapper disagrees with attempt enumeration'
+    signature=execution_signature(original)
+    step_hashes={}
+    for job in chain:
+        if job['id']!=original['id']:
+            copied_execution_metadata(original,job)
+        raw=full if job['id']==wrapper['id'] else read_job(job['id'])
+        assert isinstance(raw,bytes) and raw==full,'copied full authenticated job log bytes differ'
+        assert execution_marker(raw.decode('utf-8',errors='strict'),run,engine,shard,n)==(a,aid,sha)
+        # The authenticated original AND every copied/current wrapper's exact
+        # attestation step must independently carry the identical marker.
+        # An unavailable endpoint raises; never downgrade to job-log-only.
+        step=read_step(job['id'],attestation_step(job))
+        assert isinstance(step,bytes)
+        assert marker(step.decode('utf-8',errors='strict'),run,a,engine,shard)==expected
+        step_hashes[str(job['run_attempt'])]=hashlib.sha256(step).hexdigest()
+    assert len(step_hashes)==len(chain)
+    return {'attempt':a,'original_job_id':original['id'],'wrapper_attempt':n,'wrapper_job_id':wrapper['id'],
+        'artifact_id':aid,'artifact_sha256':sha,
+        'execution_signature_sha256':hashlib.sha256(json.dumps(signature,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
+        'full_job_sha256':hashlib.sha256(full).hexdigest(),'attestation_step_sha256_by_attempt':step_hashes,
+        'verified_job_ids_by_attempt':{str(job['run_attempt']):job['id'] for job in chain}}
 
 def check_artifact(meta,run,allowed_heads,n,engine,shard,aid,sha):
     assert meta['id']==aid and meta['name']==f'cross-{run}-{n}-{engine}-{shard}'
@@ -196,10 +284,11 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
     work=assigned(rows,engine)
     dirs=[]; attempts_by_shard={}; observed=[]; used=set()
     for shard in range(SHARD_COUNT):
-        number,job=selected[(engine,shard)]
-        step_number=attestation_step(job)
-        log=api(f"{prefix}/jobs/{job['id']}/steps/{step_number}/logs",binary=True).decode('utf-8',errors='strict')
-        aid,sha=marker(log,run,number,engine,shard)
+        execution=resolve_execution(attempts,selected[(engine,shard)],run,allowed_heads,engine,shard,
+            lambda job_id:api(f'{prefix}/jobs/{job_id}/logs',binary=True),
+            lambda job_id,step:api(f'{prefix}/jobs/{job_id}/steps/{step}/logs',binary=True))
+        number=execution['attempt']
+        aid,sha=execution['artifact_id'],execution['artifact_sha256']
         assert aid not in used;used.add(aid)
         meta=api(f'{prefix}/artifacts/{aid}')
         check_artifact(meta,run,allowed_heads,number,engine,shard,aid,sha)
@@ -210,7 +299,7 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
         rec=strict_json(files['receipt.json']);assert rec['shard']==shard
         assert set(files)=={'receipt.json','http.log',*(f"{o['line']}.log" for o in rec['commands'])}
         dirs.append(folder);observed.append(rec);attempts_by_shard[shard]=str(number)
-        print(f'ATTEST {engine} shard={shard} attempt={number} job={job["id"]} artifact={aid} zip_sha256={sha}',flush=True)
+        print(f'ATTEST {engine} shard={shard} execution_identity={json.dumps(execution,sort_keys=True,separators=(",",":"))}',flush=True)
     # A concurrent/stale attempt or new failed run must not be hidden by
     # artifacts downloaded earlier in this aggregate.
     end=api(f'{prefix}/runs/{run}')
@@ -289,6 +378,77 @@ def proof():
     assert attestation_step({'steps':[upload,attest]})==9
     for steps in ([upload],[attest],[upload,attest,attest],[upload,{**attest,'conclusion':'failure'}],[upload,{**attest,'number':7}]):
         rejected(lambda ss=steps:attestation_step({'steps':ss}))
+    # Actual shadow wrapper model: new public IDs and creation time, exact
+    # prior execution metadata/bytes, and only the observed 0 -> null group ID.
+    def execution_job(number,job_id,conclusion='success',group=0):
+        return {**j(engines[0],1,job_id,number,conclusion),
+            'workflow_name':'Guide cross-browser smoke','head_branch':'shadow',
+            'run_url':'https://api.github.com/repos/owner/repo/actions/runs/17',
+            'created_at':f'2026-12-24T00:0{number-1}:00Z',
+            'started_at':'2026-12-24T00:00:01Z','completed_at':'2026-12-24T00:00:30Z',
+            'runner_id':10001,'runner_name':'GitHub Actions 10001',
+            'runner_group_id':group,'runner_group_name':'GitHub Actions',
+            'labels':['ubuntu-24.04'],'steps':[
+                {**upload,'started_at':'2026-12-24T00:00:20Z','completed_at':'2026-12-24T00:00:25Z'},
+                {**attest,'started_at':'2026-12-24T00:00:25Z','completed_at':'2026-12-24T00:00:26Z'}]}
+    o=execution_job(1,101)
+    w=execution_job(2,102,group=None)
+    w3=execution_job(3,103,group=None)
+    m1=f'2026-12-24T00:00:25.123Z GUIDE_CROSS_ARTIFACT run={run} attempt=1 engine={engines[0]} shard=1 id=77 sha256={sha}\n'.encode()
+    full1=b'ordinary authenticated job log line\n'+m1
+    m2=m1.replace(b'attempt=1',b'attempt=2').replace(b'id=77',b'id=78')
+    full2=b'genuine second execution\n'+m2
+    full_logs={101:full1,102:full1,103:full1}
+    step_logs={(101,9):m1,(102,9):m1,(103,9):m1}
+    def resolve(history,latest,logs=full_logs,steps=step_logs):
+        return resolve_execution(history,latest,run,{head},engines[0],1,
+            lambda job_id:logs[job_id],lambda job_id,number:steps[(job_id,number)])
+    def assert_execution(result,a,origin,n,wrapper,artifact):
+        assert (result['attempt'],result['original_job_id'],result['wrapper_attempt'],result['wrapper_job_id'],result['artifact_id'])==(a,origin,n,wrapper,artifact)
+    assert_execution(resolve({1:[o]},(1,o)),1,101,1,101,77)
+    assert_execution(resolve({1:[o],2:[w]},(2,w)),1,101,2,102,77)
+    result=resolve({1:[o],2:[w],3:[w3]},(3,w3))
+    assert_execution(result,1,101,3,103,77)
+    assert result['verified_job_ids_by_attempt']=={'1':101,'2':102,'3':103}
+    assert set(result['attestation_step_sha256_by_attempt'])=={'1','2','3'}
+    # A fresh later execution may supersede an earlier failed job; never
+    # require the failed earlier job to have a usable receipt.
+    real2=execution_job(2,102)
+    real2['started_at']='2026-12-24T00:01:01Z'
+    real2['completed_at']='2026-12-24T00:01:30Z'
+    assert_execution(resolve({1:[{**o,'conclusion':'failure'}],2:[real2]},(2,real2),{102:full2},{(102,9):m2}),2,102,2,102,78)
+    # A copied wrapper cannot hide an intervening red/new execution or
+    # missing original, marker mismatch, byte mutation or unsupported step.
+    for bad_history,bad_latest in (
+        ({1:[{**o,'conclusion':'failure'}],2:[w]},(2,w)),
+        ({1:[o],2:[{**w,'conclusion':'failure'}]},(2,{**w,'conclusion':'failure'})),
+        ({1:[o],2:[],3:[w3]},(3,w3)),
+        ({1:[o],2:[{**w,'conclusion':'failure'}],3:[w3]},(3,w3)),
+        ({1:[o],2:[real2],3:[w3]},(3,w3)),
+        ({1:[o,o],2:[w]},(2,w)),
+        ({1:[],2:[w]},(2,w)),
+        ({1:[{**o,'head_sha':'c'*40}],2:[w]},(2,w)),
+        ({1:[o],2:[{**w,'runner_group_id':9}]},(2,{**w,'runner_group_id':9})),
+        ({1:[o],2:[{**w,'created_at':'2026-12-24T00:00:00Z'}]},(2,{**w,'created_at':'2026-12-24T00:00:00Z'})),
+        ({1:[o],2:[{**w,'runner_id':10002}]},(2,{**w,'runner_id':10002})),
+        ({1:[o],2:[{**w,'completed_at':'2026-12-24T00:00:31Z'}]},(2,{**w,'completed_at':'2026-12-24T00:00:31Z'})),
+        ({1:[o],2:[{**w,'steps':list(reversed(w['steps']))}]},(2,{**w,'steps':list(reversed(w['steps']))})),
+        ({1:[o],2:[{**w,'unexpected_metadata':'not original'}]},(2,{**w,'unexpected_metadata':'not original'})),
+    ):rejected(lambda h=bad_history,l=bad_latest:resolve(h,l))
+    for bad_logs,bad_steps in (
+        ({**full_logs,102:full1+b'one changed byte'},step_logs),
+        ({**full_logs,101:full1+b'one changed byte'},step_logs),
+        ({**full_logs,102:full1+m1},step_logs),
+        ({**full_logs,102:full1.replace(b'attempt=1',b'attempt=0')},step_logs),
+        (full_logs,{(101,9):m1}),
+        (full_logs,{(102,9):m1}),
+        (full_logs,{**step_logs,(102,9):m2}),
+        (full_logs,{**step_logs,(101,9):m1+m1}),
+        (full_logs,{**step_logs,(102,9):m1.replace(b'id=77',b'id=79')}),
+    ):rejected(lambda logs=bad_logs,steps=bad_steps:resolve({1:[o],2:[w]},(2,w),logs,steps))
+    # The independent filter=latest endpoint must agree not only on job ID
+    # but also on complete execution and wrapper metadata.
+    rejected(lambda:latest_jobs(good,[{**current[0],'unexpected_metadata':'changed'},*current[1:]],run,{head},2))
     text=f'GUIDE_CROSS_ARTIFACT run={run} attempt=2 engine={engines[0]} shard=1 id=77 sha256={sha}'
     assert marker('2026-12-24T00:00:00.000Z '+text,run,2,engines[0],1)==(77,sha)
     for bad in (text+'\n'+text,text.replace('attempt=2','attempt=1'),text.replace('run=17','run=18')):
@@ -331,7 +491,7 @@ def proof():
     finally:globals()['FILE_LIMIT']=before
     rejected(lambda:signed_download('http://example.invalid/not-used'))
     rejected(lambda:signed_download('https://user:password@example.invalid/not-used'))
-    print('STATIC proof: exact initial eight, explicit attempt, latest API identity cross-check, malformed/missing/duplicate/red/wrong job, immutable archive ID/digest, stale marker rejected.')
+    print('STATIC proof: exact initial eight, explicit attempt, latest API identity cross-check, malformed/missing/duplicate/red/wrong job, immutable archive ID/digest, stale marker and unproven copied execution rejected.')
 if __name__=='__main__':
     if sys.argv[1:]==['proof']:proof()
     else:
