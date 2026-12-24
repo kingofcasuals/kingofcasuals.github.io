@@ -1,0 +1,145 @@
+name: Experimental WebKit Noble mirror pair (not required)
+on:
+  push:
+    branches: [ci/noble-webkit-mirror-pilot]
+permissions:
+  contents: read
+concurrency:
+  group: guide-noble-mirror-pilot
+  cancel-in-progress: false
+jobs:
+  pair:
+    if: github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/ci/noble-webkit-mirror-pilot' && github.run_attempt == 1
+    name: Mirror pilot (${{ matrix.arm }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arm: [default, archive-first]
+    env:
+      GUIDE_BROWSER: webkit
+      GUIDE_CROSS_SHARD: '2'
+      PLAYWRIGHT_VERSION: 1.62.1
+      GUIDE_AUTHORED_HEAD: ${{ github.sha }}
+      GUIDE_BASE_SHA: 900a4cf02f7f0cfc34e6394a04a9eac79db0a031
+      GUIDE_EXPECTED_ARTIFACT: d7e931f3a214af582834f6e052c18495874afb7f9c68bb4bcd6d2c7ecee2b7fd
+      ARM: ${{ matrix.arm }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify exact shadow-only source and independently build unchanged product
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$GUIDE_BASE_SHA"
+          diff -u <(printf '%s\n' .github/workflows/experimental-guide-noble-mirror.yml tools/guide_mirror_pilot.py) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
+          root="$RUNNER_TEMP/mirror-pilot-$ARM"
+          mkdir "$root"
+          printf 'PILOT_ROOT=%s\n' "$root" >> "$GITHUB_ENV"
+          date +%s%N > "$root/build-start"
+          out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_gaming.py "$out_dir"
+          python -B tools/check_caster_grant_baseline.py "$out_dir"
+          python -B tools/guide_cross_manifest.py . "$out_dir" "$GITHUB_SHA"
+          actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
+          test "$actual" = "$GUIDE_EXPECTED_ARTIFACT"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+          date +%s%N > "$root/build-end"
+      - name: Paired exact installer, only existing mirror priorities vary
+        shell: bash
+        run: |
+          set -euo pipefail
+          date +%s%N > "$PILOT_ROOT/setup-start"
+          python -B tools/guide_mirror_pilot.py snapshot "$PILOT_ROOT" before
+          mirror=/etc/apt/apt-mirrors.txt
+          if [[ "$ARM" == archive-first ]]; then
+            sudo cp --preserve=all "$mirror" "$RUNNER_TEMP/mirror-pilot-stock"
+            trap 'sudo cp --preserve=all "$RUNNER_TEMP/mirror-pilot-stock" "$mirror"' EXIT
+            sudo cp "$PILOT_ROOT/mirror-alternative.txt" "$mirror"
+          else
+            test "$ARM" = default
+          fi
+          cp "$mirror" "$PILOT_ROOT/mirror-effective.txt"
+          cat "$mirror"
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION" 2>&1 | tee "$PILOT_ROOT/npm.log"
+          node -p "require('$test_dir/node_modules/playwright/package.json').version" > "$PILOT_ROOT/playwright-version.txt"
+          test "$(cat "$PILOT_ROOT/playwright-version.txt")" = "$PLAYWRIGHT_VERSION"
+          node "$test_dir/node_modules/playwright/cli.js" install --with-deps "$GUIDE_BROWSER" 2>&1 | tee "$PILOT_ROOT/install.log"
+          if [[ "$ARM" == archive-first ]]; then
+            sudo cp --preserve=all "$RUNNER_TEMP/mirror-pilot-stock" "$mirror"
+            trap - EXIT
+          fi
+          date +%s%N > "$PILOT_ROOT/setup-end"
+          python -B tools/guide_mirror_pilot.py snapshot "$PILOT_ROOT" after
+          printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Original 87 exact WebKit commands, real launch and cleanup receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          date +%s%N > "$PILOT_ROOT/native-start"
+          trap 'date +%s%N > "$PILOT_ROOT/native-end"' EXIT
+          python -B tools/guide_cross_runner.py run . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$PILOT_ROOT/receipt"
+      - name: Upload immutable complete or failed pilot evidence
+        id: pilot_upload
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mirror-pilot-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.arm }}
+          path: ${{ runner.temp }}/mirror-pilot-${{ matrix.arm }}/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+      - name: Attest evidence archive ID and digest
+        if: ${{ always() && steps.pilot_upload.outcome == 'success' }}
+        shell: bash
+        env:
+          ARTIFACT_ID: ${{ steps.pilot_upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.pilot_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ && "$ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf 'MIRROR_PILOT run=%s attempt=%s arm=%s artifact=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ARM" "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+  compare:
+    if: github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/ci/noble-webkit-mirror-pilot' && github.run_attempt == 1
+    name: Mirror pair feasibility (not required)
+    needs: pair
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: mirror-pilot-${{ github.run_id }}-1-default
+          path: ${{ runner.temp }}/mirror-pair/mirror-pilot-default
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: mirror-pilot-${{ github.run_id }}-1-archive-first
+          path: ${{ runner.temp }}/mirror-pair/mirror-pilot-archive-first
+      - name: Reject any mismatch in exact package, signed archive and native evidence
+        shell: bash
+        env:
+          PAIR_RESULT: ${{ needs.pair.result }}
+        run: |
+          set -euo pipefail
+          test "$PAIR_RESULT" = success
+          python -B tools/guide_mirror_pilot.py compare "$RUNNER_TEMP/mirror-pair"
