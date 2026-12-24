@@ -1,10 +1,11 @@
+async function checkVersion(archive){
 'use strict';
 const A=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const base=new URL('/passive-map/',process.argv[2]).href;
-const share='#build=2.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.WyI0IiwiU2hhZG93MSIsbnVsbCxbIjEwMzY0IiwiMTcyNDgiLCI1NTM0MiJdLFtbIjE3MjQ4IiwiaSJdLFsiNTUzNDIiLCJpIl1dLCJpIl0';
-(async()=>{
+const base=new URL(archive?'/passive-map/'+'preview-1.0.0.html':'/passive-map/',process.argv[2]).href;
+const share='#build=2.'+(archive?'367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5':'e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')+'.WyI0IiwiU2hhZG93MSIsbnVsbCxbIjEwMzY0IiwiMTcyNDgiLCI1NTM0MiJdLFtbIjE3MjQ4IiwiaSJdLFsiNTUzNDIiLCJpIl1dLCJpIl0';
+return (async()=>{
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
  try{
   for(const [width,height] of [[1363,936],[1920,1080]]){
@@ -58,3 +59,6 @@ const share='#build=2.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e88
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});

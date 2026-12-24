@@ -31,6 +31,13 @@ const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular
    const outside=[];
    await page.route('**/*',r=>{const q=r.request();if(q.url().startsWith(base))return r.continue();if(!thumbnailRequest(q,allowed))outside.push(q.url());return r.abort();});
    await page.goto(base+'#items');
+   // The catalogue view is lazy. Do not interrupt its first local view/index
+   // request with a fragment change before it has rendered the matching count.
+   // Native WebKit can otherwise cancel the view load and fail inside libsoup.
+   const initialStatus=page.locator('#page-search-roadmap.active [data-item-status]');
+   await initialStatus.filter({hasText:/^(?:Showing 1–25 of )?[1-9]\d* matching items\.$/}).waitFor();
+   await page.locator('#page-search-roadmap.active [data-item-list] button[data-item-id]').first().waitFor({state:'attached'});
+   assert.equal(new URL(page.url()).hash,'#items','initial catalogue route is ready before exact item links');
    const detail=name=>page.getByRole('region',{name:name+' item details',exact:true});
    const selected=width===390?cases:cases.filter(([id])=>sample.has(id));
    for(const [id,profile] of selected){

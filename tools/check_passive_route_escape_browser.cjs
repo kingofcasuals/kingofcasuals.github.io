@@ -12,7 +12,7 @@ for(const [width,near] of [[390,true],[390,false],[1280,false]])for(const focus 
  await q('planner-summary').getByText('Ranger',{exact:true}).waitFor();
  if(focus)await q('planner-focus').press('Enter');
  await q('query').fill('35234');await q('query').press('Enter');await q('results').locator('[data-node-id="35234"]').press('Enter');
- const state=()=>p.evaluate(()=>({focus:document.activeElement.id,scroll:scrollY,mode:document.getElementById('planner-focus').getAttribute('aria-pressed'),zoom:document.getElementById('zoom-level').textContent,link:document.querySelector('#node a[href*="passive-node"]').getAttribute('href'),picks:document.querySelectorAll('#planner-summary .planner-pick').length,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1')}));
+ const state=()=>p.evaluate(()=>({focus:document.activeElement.id,scroll:scrollY,mode:document.getElementById('planner-focus').getAttribute('aria-pressed'),zoom:document.getElementById('zoom-level').textContent,link:document.querySelector('#node a[href*="passive-node"]').getAttribute('href'),picks:document.querySelectorAll('#planner-summary .planner-pick').length,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')}));
  await q(prev).press('Enter');await q(confirm).waitFor();a.equal((await state()).focus,confirm);
  if(!near){await p.keyboard.press('Tab');a.equal((await state()).focus,cancel);}
  await p.waitForTimeout(70);const before=await state();await p.keyboard.press('Escape');await p.waitForTimeout(70);const after=await state();

@@ -1,16 +1,17 @@
+async function checkVersion(archive){
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
-const base=new URL('passive-map/',process.argv[2]).href;
-const share='#build=2.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.WyI0IiwiU2hhZG93MSIsbnVsbCxbIjEwMzY0IiwiMTcyNDgiLCI1NTM0MiJdLFtbIjE3MjQ4IiwiaSJdLFsiNTUzNDIiLCJpIl1dLCJpIl0';
+const base=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href;
+const share='#build=2.'+(archive?'367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5':'e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')+'.WyI0IiwiU2hhZG93MSIsbnVsbCxbIjEwMzY0IiwiMTcyNDgiLCI1NTM0MiJdLFtbIjE3MjQ4IiwiaSJdLFsiNTUzNDIiLCJpIl1dLCJpIl0';
 const files=path.resolve(__dirname,'../docs/poe2/passive-map');
-const {nodes}=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(f=>f.startsWith('tree.147bf8c')))));
+const {nodes}=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(f=>f.startsWith(archive?'tree.147bf8c':'tree.8c789c53')))));
 const core=Object.values(nodes).filter(n=>!n[5]&&n[4]!=='ascendancy');
 const span=axis=>Math.max(...core.map(n=>n[axis]))-Math.min(...core.map(n=>n[axis]))+1800;
 const read=fragment=>JSON.parse(Buffer.from(fragment.split('.')[2],'base64url').toString());
-(async()=>{const browser=await browserType.launch({executablePath});try{
+return (async()=>{const browser=await browserType.launch({executablePath});try{
  for(const [width,height,focusMode] of [[320,568,false],[390,844,false],[320,568,true],[390,844,true],[1280,850,false]]){
   const phone=width<670,touch=phone&&engine!=='firefox';
   const ctx=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:'reduce'});
@@ -180,3 +181,6 @@ const read=fragment=>JSON.parse(Buffer.from(fragment.split('.')[2],'base64url').
   }finally{await ctx.close();}
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});

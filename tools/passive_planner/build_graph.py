@@ -1,6 +1,6 @@
 import collections as c, hashlib, json, pathlib, sys
-PIN='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18'
-SHA='765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966'
+PIN='1a72b08b75823aae3110523a81f164a99511e7e7'
+SHA='568b170cc9eccdefd9a83aef051d8e047eafca1badd6016e0e77e22a839e4e9b'
 raw=pathlib.Path(sys.argv[1]).read_bytes()
 assert hashlib.sha256(raw).hexdigest()==SHA
 s=json.loads(raw); source_nodes=s['nodes']; E={i:set() for i in source_nodes}
@@ -109,10 +109,10 @@ assert sum(bool(r['overridePairs']) for r in C.values())==8
 assert all(j in s['skillOverrides'] for r in C.values() for j in r['overridePairs'].values())
 assert {(k,i) for k,r in C.items() for i in r['overridePairs'] if i not in source_nodes}=={('11','55194'),('11','19680')}
 assert C['1']['overridePairs']['4739']=='17306'
-assert len(nodes)==5606 and len(E)==5593
+assert len(nodes)==5643 and len(E)==5630
 assert len({x['startId'] for x in C.values()})==6
 assert sum(x['constraint'] is not None for x in nodes.values())==225
-assert sum(len(x['variants']) for x in nodes.values())==47
+assert sum(len(x["variants"]) for x in nodes.values())==60
 assert nodes['34566']['choiceOptionIds']==['37','1718','49874']
 assert sum(n['flags'].get('isGenericAttribute',False) for n in nodes.values())==305
 for i in nodes:
@@ -148,7 +148,7 @@ assert sum(i in class_effects[k] for k,first in first_slots.items() for i in fir
 assert class_effects['1']['4739']['name']=='Spell and Minion Damage'
 assert class_effects['7'].get('4739') is None
 assert class_effects['11']['55194']['unsupported']==['source-slot-missing']
-payload={'schemaVersion':1,'source':{'commit':PIN,'sha256':SHA,'dataUrl':f'https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/{PIN}/data.json','status':'official-1.0-preview-not-client-validation','tree':s['tree']},
+payload={'schemaVersion':1,'source':{'commit':PIN,'sha256':SHA,'dataUrl':f'https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/{PIN}/data.json','status':'official-1.0.1-export-not-client-validation','tree':s['tree']},
           'classes':C,'ascendancies':A,'nodes':nodes,'commonNeighbors':graph,'overrideNeighbors':O,
          'sourceEffects':s['skillOverrides'],'classEffects':class_effects,
          'unsupportedRules':['budgets and campaign bonus points are not proven by this export','gate evaluation is not confirmed; retain raw clauses','generic attribute choices retained by source fields but allocation semantics unsupported','free/choice/hidden/weapon-set/access events not simulated','class effects project verified same-slot metadata only; unknown or changed allocation roles stay unavailable','alternative lineage visual projection does not certify playability','client ordering, refunds and equipment-derived paths not proven']}
@@ -158,4 +158,4 @@ digest=hashlib.sha256(body).hexdigest()
 name=f'planner-graph.{digest}.json'
 (path/name).write_bytes(body)
 (path/'manifest.json').write_text(json.dumps({'schemaVersion':1,'filename':name,'sha256':digest,'commit':PIN},indent=2)+'\n')
-print(json.dumps({'path':str(path/name),'bytes':len(body),'classes':len(C),'supportedClasses':sum(r['previewStatus']=='normal' for r in C.values()),'namedBaseAscendancies':sum(a['previewStatus']=='normal' for a in A.values()),'raw':len(E),'nodes':len(nodes),'retainedExactGateCount':225,'variantEffects':47,'allocatableCandidates':sum(r['allocatable'] for r in nodes.values()),'safeClassEffects':sum(x['supported'] for rows in class_effects.values() for x in rows.values()),'heldClassEffects':sum(not x['supported'] for rows in class_effects.values() for x in rows.values()),'firstSlots':first_slots},indent=2))
+print(json.dumps({'path':str(path/name),'bytes':len(body),'classes':len(C),'supportedClasses':sum(r['previewStatus']=='normal' for r in C.values()),'namedBaseAscendancies':sum(a['previewStatus']=='normal' for a in A.values()),'raw':len(E),'nodes':len(nodes),'retainedExactGateCount':225,'variantEffects':60,'allocatableCandidates':sum(r['allocatable'] for r in nodes.values()),'safeClassEffects':sum(x['supported'] for rows in class_effects.values() for x in rows.values()),'heldClassEffects':sum(not x['supported'] for rows in class_effects.values() for x in rows.values()),'firstSlots':first_slots},indent=2))

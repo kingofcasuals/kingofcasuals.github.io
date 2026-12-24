@@ -59,4 +59,27 @@ const tracking=createAllocationPlanner(adaptAllocationGraph(raw),{trackRegular:t
  a.deepEqual(attr.allocated,['44871']);a.equal(attr.lastAttribute,'i');
  console.log('PASS exact Attribute cycle, shared last pick, dependent refund, version 2 atomic choices');
  console.log('PASS version/hash strict, exact split restore, null and free, bounded/canonical shape, invalid allocations atomically reject');
+ const currentDigest='e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
+ const current=JSON.parse(fs.readFileSync(path.join(dir,'planner-graph.'+currentDigest+'.json')));
+ a.equal(decodeBuildFragment(good.fragment,currentDigest).code,'build-version-mismatch');
+ a.deepEqual(raw.classes,current.classes);a.deepEqual(raw.ascendancies,current.ascendancies);a.deepEqual(raw.classEffects,current.classEffects);
+ a.equal(raw.nodes['27417'].name,"Prospero's Pact");a.equal(current.nodes['27417'].name,'Explosives Expert');a.equal(current.nodes['9609'].name,"Prospero's Pact");
+ a.equal(raw.nodes['18849'].name,'Shaper of Winter');a.equal(current.nodes['18849'],undefined);
+ for(const id of ['12795','57253']){
+  a.equal(current.nodes[id].allocatable,false,'source grant does not prove allocation semantics');
+  a.equal(current.nodes[id].flags.grantedPassivePoints,4);
+  a.ok(current.nodes[id].stats.includes('Grants 4 Passive Skill Points'));
+ }
+
+ const planner101=createAllocationPlanner(adaptAllocationGraph(current),{trackRegular:true});
+ const newPlan=planner101.allocate(planner101.newState({classId:'1'}),'4739');a.ok(newPlan.ok);
+ const currentLink=encodeBuildFragment(currentDigest,['1',null,null,newPlan.state.allocated]);
+ a.ok(currentLink.ok);a.equal(decodeBuildFragment(currentLink.fragment,digest).code,'build-version-mismatch');
+ a.ok(planner101.restoreBuild(decodeBuildFragment(currentLink.fragment,currentDigest).fields).ok);
+ const archive=fs.readFileSync(path.join(dir,'preview-1.0.0.html'),'utf8');
+ a.match(archive,/Archived 1\.0 passive tree map/);
+ const archiveScript=archive.match(/<script type="module" src="([^"]+)">/)[1];
+ a.match(fs.readFileSync(path.join(dir,archiveScript),'utf8'),new RegExp(digest));
+ console.log('PASS exact 1.0.1 graph first allocation/share, old archive exact build and incompatible version rejection');
+
 })().catch(e=>{console.error(e);process.exit(1)});

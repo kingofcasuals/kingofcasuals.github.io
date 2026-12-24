@@ -12,7 +12,7 @@ const base=new URL('passive-map/',process.argv[2]);
    const byId=id=>page.locator('#'+id);
    const focus=()=>page.evaluate(()=>document.activeElement.id);
    const plan=()=>page.evaluate(()=>({
-    draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1'),
+    draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'),
     url:location.hash,
     picks:[...document.querySelectorAll('#planner-summary [data-planner-focus^="node:"]')].map(x=>x.dataset.plannerFocus.slice(5)).sort(),
    }));

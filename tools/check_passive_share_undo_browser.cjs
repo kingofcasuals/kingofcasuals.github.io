@@ -1,3 +1,4 @@
+async function checkVersion(archive){
 'use strict';
 
 const assert=require('node:assert/strict');
@@ -6,13 +7,13 @@ const path=require('node:path');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const base=new URL('/',process.argv[2]);
-const mapUrl=new URL('passive-map/',base).href;
+const mapUrl=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',base).href;
 const files=path.resolve(__dirname,'../docs/poe2/passive-map');
-const {nodes}=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(name=>name.startsWith('tree.147bf8c')))));
+const {nodes}=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(name=>name.startsWith(archive?'tree.147bf8c':'tree.8c789c53')))));
 const core=Object.values(nodes).filter(node=>!node[5]&&node[4]!=='ascendancy');
 const spans=[0,1].map(axis=>Math.max(...core.map(n=>n[axis]))-Math.min(...core.map(n=>n[axis]))+1800);
-const draftKey='kingofcasuals.passive-planner.draft.v1';
-const digest='367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5';
+const draftKey=archive?'kingofcasuals.passive-planner.draft.v1':'kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
+const digest=''+(archive?'367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5':'e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')+'';
 const share=fields=>'#build=2.'+digest+'.'+Buffer.from(JSON.stringify(fields)).toString('base64url');
 const prior=share(['4','Shadow1',null,['10364','55342'],[['55342','d']],'d']);
 const oldShadow=share(['4','Shadow1',null,['10364','17248','55342'],[['17248','i'],['55342','i']],'i']);
@@ -138,7 +139,7 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
   await settle(page);
   const beforeCopy=await capture();
   if(keyboardCopy)await page.keyboard.press('Enter');else await visibleClick(page,copy,touch);
-  await q('planner-build-status').getByText('Build link copied · GGG 1.0 preview.',{exact:true}).waitFor();
+  await q('planner-build-status').getByText((archive?'Build link copied · GGG 1.0 preview.':'Build link copied · GGG 1.0.1 tree export.'),{exact:true}).waitFor();
   await settle(page);
   const afterCopy=await capture();
   console.log(JSON.stringify({case:'copy-layout',engine,width,startWidth,focusMode,beforeCopy,afterCopy}));
@@ -214,7 +215,7 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
    assert.equal(await copy.evaluate(el=>el===document.activeElement),true,'wide Copy is one reverse Tab when there is no Undo');
   }
   await page.goto(recorded);
-  await q('planner-build-status').getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
+  await q('planner-build-status').getByText((archive?'Linked build loaded · GGG 1.0 preview.':'Linked build loaded · GGG 1.0.1 tree export.'),{exact:true}).waitFor();
   assert.deepEqual(await picked(page),['10364','17248','55342']);
   assert.equal(new URL(page.url()).hash,initial.draft);
   await hideUndo(page);
@@ -227,7 +228,7 @@ async function mutation(browser,change) {
   const q=id=>page.locator('#'+id);
   const load=async hash=>{
    await page.goto(mapUrl+hash);
-   await q('planner-build-status').getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
+   await q('planner-build-status').getByText((archive?'Linked build loaded · GGG 1.0 preview.':'Linked build loaded · GGG 1.0.1 tree export.'),{exact:true}).waitFor();
   };
   await load(prior);
   await hideUndo(page);
@@ -278,7 +279,7 @@ async function mutation(browser,change) {
  }finally{await context.close();}
 }
 
-(async()=>{
+return (async()=>{
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  const failures=[];
  try{
@@ -303,3 +304,6 @@ async function mutation(browser,change) {
  }finally{await browser.close();}
  assert.deepEqual(failures,[]);
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});

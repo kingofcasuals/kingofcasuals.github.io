@@ -1,12 +1,13 @@
+async function checkVersion(archive){
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
-const base=new URL('passive-map/',process.argv[2]);
+const base=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]);
 const treePath=path.resolve(__dirname,'../docs/poe2/passive-map');
-const {nodes}=JSON.parse(fs.readFileSync(path.join(treePath,fs.readdirSync(treePath).find(name=>name.startsWith('tree.147bf8c')))));
+const {nodes}=JSON.parse(fs.readFileSync(path.join(treePath,fs.readdirSync(treePath).find(name=>name.startsWith(archive?'tree.147bf8c':'tree.8c789c53')))));
 const core=Object.values(nodes).filter(node=>!node[5]&&node[4]!=='ascendancy');
 const spans=[0,1].map(axis=>Math.max(...core.map(node=>node[axis]))-Math.min(...core.map(node=>node[axis]))+1800);
 const routeNodes=['10364','17248','55342'];
@@ -54,7 +55,7 @@ async function snapshot(page){
   };
   const canvas=read('map');delete canvas.pointer;
   return {picks:[...get('planner-summary').querySelectorAll('[data-planner-focus^="node:"]')].map(node=>node.dataset.plannerFocus.slice(5)).sort(),
-   hash:location.hash,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1'),history:history.length,
+   hash:location.hash,draft:localStorage.getItem(location.pathname.endsWith('/preview-1.0.0.html')?'kingofcasuals.passive-planner.draft.v1':'kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'),history:history.length,
    focusedHeading:document.activeElement.matches('#node > h2')?readNode(document.activeElement):null,focus:document.activeElement.id,scroll:scrollY,keyboardAction:document.activeElement.hasAttribute('data-keyboard-action'),summaryPosition:getComputedStyle(get('planner-summary')).position,canvas,bitmap:[get('map').width,get('map').height],
    points:read('planner-map-points'),status:read('planner-map-feedback-status'),detail:read('planner-action-status'),summary:read('planner-summary'),
    feedbackActions:get('planner-map-feedback')?.querySelectorAll('a,button,input,select,textarea,[tabindex]').length??0,
@@ -157,7 +158,7 @@ async function journey(page,width,height,touch,shot){
  }
 }
 
-(async()=>{
+return (async()=>{
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  const failures=[];
  try{for(const [width,height,touch] of [[320,568,false],[390,844,false],[320,568,true],[390,844,true],[430,932,true],[1280,720,false],[1363,936,false],[1920,1080,false]]){
@@ -169,3 +170,6 @@ async function journey(page,width,height,touch,shot){
  }}finally{await browser.close();}
  assert.deepEqual(failures,[]);
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});

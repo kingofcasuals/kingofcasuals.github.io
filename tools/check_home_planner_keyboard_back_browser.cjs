@@ -16,7 +16,7 @@ await p.goto(base+'passive-map/');
 await p.locator('#planner-class').selectOption('2');await p.locator('#planner-ascendancy').selectOption('Ranger1');
 await p.locator('#planner-apply').press('Enter');
 await p.locator('#query').fill('56651');await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#planner-allocate').press('Enter');
-const draft=()=>p.evaluate(()=>localStorage.getItem('kingofcasuals.passive-planner.draft.v1'));
+const draft=()=>p.evaluate(()=>localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'));
 const saved=await draft();assert.ok(saved);
 await p.goto(base);const link=p.locator(selector);await link.waitFor();
 const snap=()=>link.evaluate(async e=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const r=e.getBoundingClientRect();return {active:e===document.activeElement,y:scrollY,top:r.top,bottom:r.bottom,hit:[...e.getClientRects()].every(z=>e.contains(document.elementFromPoint(z.x+z.width/2,z.y+z.height/2))),type:performance.getEntriesByType('navigation')[0]?.type};});

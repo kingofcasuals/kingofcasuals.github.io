@@ -48,7 +48,7 @@ def ascendancy_preview_inputs(source):
     files = json.loads(re.search(r"^const OFFICIAL_PREVIEW_STATS_FILES=(.*);$", js, re.M)[1])
     options = json.loads(re.search(r"^const OFFICIAL_PREVIEW_OPTIONS=(.*);$", js, re.M)[1])
     tree = re.search(r"const PASSIVE_EXPORT_FILE='([^']+)'", js)[1]
-    graph_path, = (source / "passive-map").glob("planner-graph.*.json")
+    graph_path = source / "passive-map" / "planner-graph.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.json"  # The Classes preview shards remain the earlier 1.0 release.
     return {
         name: source / "data" / filename for name, filename in files.items()
     }, options, source / "data" / tree, graph_path

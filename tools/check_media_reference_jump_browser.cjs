@@ -128,6 +128,17 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.keyboard.press('Tab');
   assert.equal(await photoLink.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
   if(mobile)assert.ok((await photoLink.boundingBox()).height>=44);
+  const event=media.locator('#media-castle-event-24689');
+  assert.equal(await event.count(),1);
+  await exactExternal(event,'GGG’s event announcement ↗','https://pathofexile2.com/en/news/24689');
+  assert.equal(await event.locator('time').getAttribute('datetime'),'2026-12-26T19:00:00Z');
+  assert.match(await event.innerText(),/Weapons of Mass Corruption.*Dec 26, 1 p\.m\. Central/s);
+  assert.equal(await event.locator('img,iframe,video').count(),0);
+  assert.equal(await media.locator('a[href="https://pathofexile2.com/en/news/24689"]').count(),1);
+  await p.keyboard.press('Tab');
+  const eventLink=event.getByRole('link',{name:'GGG’s event announcement ↗',exact:true});
+  assert.equal(await eventLink.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+  if(mobile)assert.ok((await eventLink.boundingBox()).height>=44);
   await p.keyboard.press('Tab');
   assert.equal(await media.locator('.media-strip').last().evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(await state().then(x=>[x.hash,x.length,x.documentId,x.rails]),[landing.hash,landing.length,landing.documentId,landing.rails]);

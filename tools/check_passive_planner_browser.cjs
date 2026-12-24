@@ -54,7 +54,7 @@ async function run(engine){
  await search(35234);await p.locator('#planner-allocate').click();
  await p.getByText('20% increased Projectile Damage',{exact:true}).waitFor();
  await search(56651);await p.getByText(/Remove the passives farther along this path first/).waitFor();assert(await p.locator('#planner-refund').isDisabled());
- await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 8 · preview cap/).waitFor();
+ await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 8 · 1\.0 planning budget/).waitFor();
  await p.locator('#planner-inspect').press('Enter');assert(!await p.locator('#planner-summary').isVisible());
  await p.locator('#enable-planner').press('Enter');
  for(const id of [56651,35234]){
@@ -120,7 +120,7 @@ async function run(engine){
   assert.match(await p.locator('#planner-summary .planner-facts').innerText(),/Ascendancy points\s+0/);
   if(ascendancyId==='Witch2'){
    await search('3165');await p.locator('#planner-allocate').click();
-   await p.locator('#planner-summary .planner-facts').getByText('1 / 8 · preview cap',{exact:true}).waitFor();
+   await p.locator('#planner-summary .planner-facts').getByText('1 / 8 · 1.0 planning budget',{exact:true}).waitFor();
    await search(id);assert(await p.locator('#planner-refund').isDisabled());
    await search('3165');await p.locator('#planner-refund').click();
   }

@@ -10,7 +10,8 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-24401','https://pathofexile2.com/community/post/24401',/Latest notes:\s*1\.0\.1 Hotfix/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/^Latest notes:\s*1\.0\.1 Hotfix 2$/i],
+ ['#home-101-hotfix2-link','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/Read Hotfix 2/],
  ['#home-101-hotfix-link','#history-hotfix-101-24401','https://pathofexile2.com/community/post/24401',/Read the hotfix/],
  ['#home-101-notice-title ~ p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
  ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-15409','https://pathofexile2.com/community/post/15409',/1\.0\.0c Hotfix 5/i],
@@ -64,7 +65,8 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
      if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
-     if(hash==='#history-hotfix-101-24401')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24401"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-24659')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24659"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-24401')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24401"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      await p.keyboard.press('Tab');
      const official=p.locator('#page-p100.active section[aria-labelledby="'+hash.slice(1)+'"] a[href="'+source+'"]');
      assert(await official.evaluate(node=>node===document.activeElement));
@@ -74,6 +76,14 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
     }
+    await p.goto(base.href+'#history-hotfix-101-24659',{waitUntil:'commit'});
+    const hf2=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24659"]');await hf2.waitFor();
+    assert.match(await hf2.innerText(),/fixed one client crash and one instance crash/);
+    assert.equal(await hf2.locator('time').getAttribute('datetime'),'2026-12-23T23:13:36Z');
+    assert.equal(await hf2.locator('a').count(),1);
+    assert.equal(await hf2.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/24659');
+    assert.equal(await hf2.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-24401');
+    assert.equal(await p.locator('#page-p100.active .release-eyebrow').filter({hasText:'LATEST HOTFIX'}).count(),1);
     await p.goto(base.href+'#history-hotfix-101-24401',{waitUntil:'commit'});
     const hf=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24401"]');await hf.waitFor();
     assert.match(await hf.innerText(),/Pale Sovereign’s stats were not applying in all weapon sets/);
@@ -93,6 +103,11 @@ const visible=loc=>loc.evaluate(n=>{
     assert.match(await release.locator('#history-101-skill-changes #p101-sk-rapid-shot').innerText(),/approximately 50%/);
     assert.match(await release.locator('#history-101-supports').innerText(),/Toxic Residue and Scattered Fragments/);
     assert.match(await release.locator('#history-101-combat').innerText(),/Default active limit 5 → 7/);
+    const feral=release.locator('#p101-fix-feral-shapeshift');
+    assert.equal(await feral.count(),1);
+    assert.match(await feral.innerText(),/Feral weapon damage now counts with a non-martial offhand/);
+    assert.match(await feral.innerText(),/GGG removed the separate fix for losing Shapeshift form from the notes; that fix isn’t confirmed/);
+    assert.doesNotMatch(await feral.innerText(),/Shapeshift form no longer lost/);
     assert.match(await release.locator('#history-101-ascendancies').innerText(),/re-allocate at least one Ascendancy point/);
     assert.match(await release.locator('#history-101-uniques').innerText(),/tooltip may incorrectly show a one-second cooldown/);
     const coin=release.locator('#history-101-uniques details').filter({hasText:'Prospero’s Coin: 69 changed options and existing copies'});

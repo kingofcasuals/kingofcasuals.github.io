@@ -1,10 +1,11 @@
+async function checkVersion(archive){
 const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planner_native_tap.cjs');
-(async()=>{const b=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{for(const touch of [false,true]){
+return (async()=>{const b=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{for(const touch of [false,true]){
  const p=await b.newPage({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const measured=[];await observePlannerNativeTap(p);try{
- const base=new URL('passive-map/',process.argv[2]).href, box=p.getByRole('dialog',{name:'Choose your class'});
+ const base=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href, box=p.getByRole('dialog',{name:'Choose your class'});
  const q=id=>p.locator('#'+id), pane=q('node');
  const picks=()=>q('planner-summary').locator('.planner-pick').count();
  await p.goto(base);await box.waitFor();
@@ -57,8 +58,8 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  await q('planner-asc-start').press('Enter');a.equal(await pane.locator('h2').textContent(),'Blood Mage starting point');
  a.equal(await pane.getByRole('button',{name:'WITCH',exact:true}).count(),0);
  a.match(await q('planner-summary').innerText(),/3 used/);
- a.match(await q('planner-summary').innerText(),/0 \/ 8 · preview cap/);
- const digest='367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5';
+ a.match(await q('planner-summary').innerText(),(archive?/0 \/ 8 · preview cap/:/0 \/ 8 · 1\.0 planning budget/));
+ const digest=''+(archive?'367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5':'e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')+'';
  // Keep regular allocation and exact color while dropping both types of old Ascendancy pick.
  await show(8415);await q('planner-allocate').click();await show(3165);await q('planner-allocate').click();a.equal(await picks(),5);
  await q('planner-choose').click();await q('planner-ascendancy').selectOption('Witch1');
@@ -66,12 +67,12 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  await q('planner-choose-cancel').click();a.equal(await picks(),5);
  await q('planner-choose').click();await q('planner-ascendancy').selectOption('Witch1');await q('planner-apply').click();
  a.equal(await picks(),3);a.equal(await pane.locator('h2').textContent(),'Witch starting point');
- a.match(await q('planner-summary').innerText(),/0 \/ 8 · preview cap/);
+ a.match(await q('planner-summary').innerText(),(archive?/0 \/ 8 · preview cap/:/0 \/ 8 · 1\.0 planning budget/));
  await show(56216);await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async x=>{window.sharedURL=x}},configurable:true}));
  await q('planner-copy-build').click();await p.waitForFunction(()=>Boolean(window.sharedURL));
  const url=await p.evaluate(()=>window.sharedURL),fresh=await b.newPage({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
- await fresh.goto(url);await fresh.getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
+ await fresh.goto(url);await fresh.getByText((archive?'Linked build loaded · GGG 1.0 preview.':'Linked build loaded · GGG 1.0.1 tree export.'),{exact:true}).waitFor();
  a.equal(await fresh.locator('#planner-summary .planner-pick').count(),3);
  await fresh.locator('#planner-summary details[data-key=picked] summary').press('Enter');
  for(const id of [56216,9485]){
@@ -83,10 +84,13 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  await q('planner-choose').click();await q('planner-ascendancy').selectOption('');await q('planner-apply').click();a.equal(await picks(),3);
  await q('planner-choose').click();await q('planner-ascendancy').selectOption('Witch2');await q('planner-apply').click();a.equal(await picks(),3);
  const v1='#build=1.'+digest+'.'+Buffer.from(JSON.stringify(['1','Witch2',1,['44871']])).toString('base64url');
- await p.goto(base+'?legacy=1'+v1);await p.getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
+ await p.goto(base+'?legacy=1'+v1);await p.getByText((archive?'Linked build loaded · GGG 1.0 preview.':'Linked build loaded · GGG 1.0.1 tree export.'),{exact:true}).waitFor();
  a.ok(!await box.isVisible());a.equal(await picks(),1);
  await show(56216);await click();a.equal(await picks(),2,'legacy budget must not impose old limit on ordinary allocations');
  a.deepEqual(errors,[]);
  await p.close();console.log('PASS '+(touch?'390px touch':'1280px mouse')+' native chooser cancel/keyboard, exact start, no tethers, Witch Attribute direct add/refund/route, cap, legacy build');
  }catch(error){await reportPlannerNativeTap(p,measured);throw error;}
  }}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});

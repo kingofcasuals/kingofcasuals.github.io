@@ -23,7 +23,7 @@ const url = new URL('/passive-map/', process.argv[2]).href;
         const q = id => page.locator('#'+id), activate = id => activation === 'touch' ? q(id).tap() : q(id).click();
         const snapshot = () => page.evaluate(() => ({
           x:scrollX,y:scrollY, hash:location.hash, length:history.length,
-          draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1'),
+          draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'),
           picks:[...document.querySelectorAll('#planner-summary [data-planner-focus^="node:"]')].map(node => node.dataset.plannerFocus),
           zoom:document.getElementById('zoom-level').textContent,
           canvas:document.getElementById('map').height
@@ -134,7 +134,7 @@ const url = new URL('/passive-map/', process.argv[2]).href;
       const unchanged = () => p.evaluate(() => ({
         hash:location.hash, length:history.length,
         picks:[...document.querySelectorAll('#planner-summary [data-planner-focus^="node:"]')].map(x=>x.dataset.plannerFocus),
-        draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1')
+        draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')
       }));
       const before=await unchanged(), query=p.locator('#query'), results=p.locator('#results');
       const match=results.getByRole('button',{name:/^Avatar of Fire/}).first();

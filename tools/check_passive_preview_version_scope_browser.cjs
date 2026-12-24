@@ -11,7 +11,7 @@ const hash='#p100-rev1211-dance-with-death';
    const cue=p.locator('#page-classes.active #classes-101-tree-notice');
    const topLink=cue.getByRole('link',{name:'Read the 1.0.1 changes ↗',exact:true});
    await topLink.waitFor();
-   a.match(await cue.innerText(),/1[.]0[.]1 tree published[.] Viewer and map still use the 1[.]0 preview[.]/);
+   a.match(await cue.innerText(),/1[.]0[.]1 passive map available[.] Text viewer still uses the 1[.]0 preview[.]/);
    a.equal(await topLink.getAttribute('href'),'#history-patch-101-24252');
    await topLink.focus();
    await topLink.press('Enter');
@@ -46,11 +46,42 @@ const hash='#p100-rev1211-dance-with-death';
    await p.goto(base+'passive-map/');
    const planner=p.locator('.preview-source'),plannerLink=planner.getByRole('link',{name:'Read 1.0.1 passive and Ascendancy changes',exact:true});
    await plannerLink.waitFor();
-   a.match(await planner.innerText(),/GGG’s 1[.]0 preview[.] GGG has published the 1[.]0[.]1 tree; this planner still uses the earlier version[.]/);
+   a.match(await planner.innerText(),/Official 1[.]0[.]1 tree export[.].*earlier 1[.]0 eight-point Ascendancy planning budget is not a verified 1[.]0[.]1 limit/);
    a.equal(await plannerLink.getAttribute('href'),'../#history-patch-101-24252');
-   await plannerLink.press('Enter');
-   await p.locator('#page-p100.active #history-patch-101-24252').waitFor();
-   a.equal(new URL(p.url()).hash,'#history-patch-101-24252');
+   const dialog=p.locator('#planner-identity');
+   const routeTrace=[];
+   p.on('framenavigated',frame=>{if(frame===p.mainFrame()&&routeTrace.length<8)routeTrace.push(['commit',frame.url()]);});
+   let phase='cold chooser';
+   try{
+    // The cold planner automatically opens a modal after importing its controller.
+    // A visible background link can still be inert until the real chooser closes.
+    await p.locator('#planner-identity[open] #planner-class').waitFor();
+    await p.waitForFunction(()=>document.activeElement?.id==='planner-class');
+    const cancel=dialog.getByRole('button',{name:'Cancel',exact:true});
+    await cancel.focus();
+    a.ok(await cancel.evaluate(el=>document.activeElement===el));
+    await p.keyboard.press('Enter');
+    await p.locator('#planner-identity[open]').waitFor({state:'hidden'});
+    phase='source link focus';
+    await plannerLink.focus();
+    a.ok(await plannerLink.evaluate(el=>document.activeElement===el&&!document.querySelector('dialog[open]')));
+    const destination=new URL('../#history-patch-101-24252',p.url()).href;
+    a.equal(await plannerLink.evaluate(el=>el.href),destination);
+    phase='native link navigation';
+    await Promise.all([p.waitForURL(destination,{waitUntil:'commit'}),p.keyboard.press('Enter')]);
+    phase='exact history target';
+    const history=p.locator('#page-p100.active #history-patch-101-24252');
+    await history.waitFor();
+    a.equal(new URL(p.url()).hash,'#history-patch-101-24252');
+    a.match(await history.innerText(),/^1[.]0[.]1 Patch Notes$/);
+    const source=p.locator('#page-p100.active section[aria-labelledby="history-patch-101-24252"] a[href="https://pathofexile2.com/community/post/24252"]');
+    a.equal(await source.count(),1);
+    await source.waitFor();
+   }catch(err){
+    const state=await p.evaluate(()=>({url:location.href,focused:document.activeElement?.id||document.activeElement?.outerHTML?.slice(0,200),dialogOpen:!!document.querySelector('#planner-identity[open]'),launch:document.querySelector('#planner-launch-status')?.textContent,activePages:[...document.querySelectorAll('.page-view.active')].map(el=>el.id),historyExists:!!document.querySelector('#history-patch-101-24252')})).catch(e=>({inspectionError:String(e)}));
+    console.error('Planner history navigation failure',JSON.stringify({engine,w,h,phase,routeTrace,state}));
+    throw err;
+   }
    console.log('PASS',engine,w,'visible preview scope, exact current correction, pinned source in optional details and working search');
   }finally{await p.close();}
  }

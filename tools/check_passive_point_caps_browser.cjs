@@ -1,4 +1,4 @@
-// Validate the actual published-configured preview cap, not a final-client claim.
+// Validate the actual published-configured 1.0 planning budget, not a final-client claim.
 const a=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
@@ -14,7 +14,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   a.match(await fact('Base points').innerText(),/0 used/);
   a.doesNotMatch(await fact('Base points').innerText(),/cap|unverified/);
   a.doesNotMatch(await p.locator('body').innerText(),/game maximum is unverified|base-point maximum/);
-  a.match(await fact('Ascendancy points').innerText(),/0 \/ 8 · preview cap/);
+  a.match(await fact('Ascendancy points').innerText(),/0 \/ 8 · 1\.0 planning budget/);
   a.ok(!(await q('planner-allocate').isEnabled()));
   const show=async id=>{await q('query').fill(String(id));await q('query').press('Enter');await p.locator('#results button').first().press('Enter');};
   await show(4739);
@@ -25,17 +25,17 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await q('planner-asc-start').click();a.equal(await p.locator('#node h2').textContent(),'Blood Mage starting point');
   a.ok(!(await q('planner-allocate').isEnabled()));
   await show(8415);
-  await q('planner-allocate').click();a.match(await fact('Ascendancy points').innerText(),/0 \/ 8 · preview cap/);
+  await q('planner-allocate').click();a.match(await fact('Ascendancy points').innerText(),/0 \/ 8 · 1\.0 planning budget/);
   for(const [i,id] of [3165,30071,27667,30117,26383,47442,56162,50192].entries()){
    await show(id);await q('planner-allocate').click();
-   a.match(await fact('Ascendancy points').innerText(),new RegExp((i+1)+' / 8 · preview cap'));
+   a.match(await fact('Ascendancy points').innerText(),new RegExp((i+1)+' / 8 · 1\\.0 planning budget'));
   }
   a.match(await fact('Ascendancy points').innerText(),/0 left/);
   await show(62388);a.ok(!(await q('planner-allocate').isEnabled()));
   a.equal(await q('planner-action-status').innerText(),'You don’t have enough points left for this pick.');
   await q('planner-class-start').click();a.equal(await p.locator('#node h2').textContent(),'Witch starting point');
   a.match(await fact('Base points').innerText(),/1 used/);
-  console.log('PASS '+width+' real class start, automatic 8-point Ascendancy preview cap, ninth blocked, class override, paid allocation & zero-cost gate');
+  console.log('PASS '+width+' real class start, automatic 8-point earlier 1.0 Ascendancy planning budget, ninth blocked, class override, paid allocation & zero-cost gate');
   await p.close();
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -2,7 +2,7 @@ const a=require('node:assert/strict'), pw=require(process.env.PLAYWRIGHT_MODULE|
 (async()=>{const b=await pw.chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{for(const w of [390,1280]){
  const p=await b.newPage({viewport:{width:w,height:900}}),base=new URL('/passive-map/',process.argv[2]).href;
  const q=id=>p.locator('#'+id),status=q('planner-summary'),fragment=()=>new URL(p.url()).hash;
- const key='kingofcasuals.passive-planner.draft.v1',snapshot=()=>p.evaluate(k=>localStorage.getItem(k),key);
+ const key='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a',snapshot=()=>p.evaluate(k=>localStorage.getItem(k),key);
  const ready=async(name,count)=>{await status.getByText(name,{exact:true}).waitFor();await status.getByText('Chosen nodes ('+count+')',{exact:true}).waitFor();};
  const start=async name=>{await q('planner-class').selectOption({label:name});await q('planner-apply').press('Enter');};
  const find=async node=>{await q('query').fill(node);await q('query').press('Enter');await q('results').locator('button').first().press('Enter');};

@@ -24,7 +24,7 @@ async function firstSmallPhoneTap(browser, target) {
     });
     const draft = () => page.evaluate(() => ({
       hash:location.hash, history:history.length, entry:history.state?.kocPlannerDraft,
-      saved:localStorage.getItem('kingofcasuals.passive-planner.draft.v1'),
+      saved:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'),
       ids:[...document.querySelectorAll('#planner-summary [data-planner-focus^="node:"]')].map(node => node.dataset.plannerFocus.slice(5)).sort()
     }));
     const before = await draft(), original = await q('map').boundingBox();

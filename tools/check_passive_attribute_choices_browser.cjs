@@ -1,12 +1,13 @@
+async function checkVersion(archive){
 const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 // Synthetic Shadow branch used by the desktop/phone gesture tests. It is not a player build.
 const [rootPick,interior,leaf,otherStart,otherAttribute]=['52980','44343','55276','10364','55342'];
 const synthetic=['4',null,null,[interior,rootPick,leaf],[[interior,'i'],[leaf,'i']],'i'];
-const link='#build=2.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.'+Buffer.from(JSON.stringify(synthetic)).toString('base64url');
-(async()=>{const b=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
+const link='#build=2.'+(archive?'367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5':'e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')+'.'+Buffer.from(JSON.stringify(synthetic)).toString('base64url');
+return (async()=>{const b=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
 for(const width of [390,1280]){
  const touch=width===390,p=await b.newPage({viewport:{width,height:touch?640:850},isMobile:touch,hasTouch:touch});
- const q=id=>p.locator('#'+id),url=new URL('passive-map/',process.argv[2]).href;
+ const q=id=>p.locator('#'+id),url=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href;
  await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.rawBuild=v;}}}));
  await p.goto(url+link);await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();
  const select=async id=>{await q('query').fill(id);await q('query').press('Enter');await q('results').locator('[data-node-id="'+id+'"]').press('Enter');};
@@ -32,3 +33,6 @@ for(const width of [390,1280]){
  await p.close();
 }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});
