@@ -21,6 +21,7 @@ const base=new URL('/',process.argv[2]).href;
  assert.ok(indexURL,'expected the published item index to load');
  const indexResponse=await p.request.get(indexURL);assert.equal(indexResponse.status(),200);
  const index=(await indexResponse.json()).items;assert.ok(Array.isArray(index));
+ require('./named_upgrade_catalogue_scope.cjs').assertFixedUpgradeIndex(index);
  const expected=Number(process.argv[3]||index.filter(item=>!item.historical_identity).length);
  assert.ok(Number.isInteger(expected)&&expected>=25);
  await p.goBack();

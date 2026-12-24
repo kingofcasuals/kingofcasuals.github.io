@@ -7,9 +7,10 @@ const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwrigh
 const base=new URL('/',process.argv[2]).href;
 const tagRows=Object.entries(seed.index_slots);
 assert.equal(tagRows.length,40);
-const daggerIds=['belmund-s-bane','seske-s-spoon','viper-s-pledge','winter-s-bite'].map(name=>'unique:'+name+':regular').sort();
+const daggerIds=[...['belmund-s-bane','seske-s-spoon','viper-s-pledge','winter-s-bite'].map(name=>'unique:'+name+':regular'),...['seske-s-spoon','viper-s-pledge','winter-s-bite'].map(name=>'unique:'+name+':runeforged')].sort();
 const holds=['hand-of-the-lords','reach-of-night','the-river'].map(name=>'unique:'+name+':regular');
 (async()=>{
+ require('./named_upgrade_catalogue_scope.cjs').assertFixedUpgradeIndex((await (await fetch(base+'data/item-catalogue/index.json')).json()).items);
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
   for(const width of [320,390,1920]){
@@ -21,7 +22,7 @@ const holds=['hand-of-the-lords','reach-of-night','the-river'].map(name=>'unique
    const status=page.locator('[data-item-status]');
    const version=page.getByRole('combobox',{name:'Version',exact:true});
    await search.fill('uniq daggers');
-   await status.getByText('Showing 1–4 of 4 matching items.',{exact:true}).waitFor();
+   await status.getByText('Showing 1–7 of 7 matching items.',{exact:true}).waitFor();
    assert.deepEqual((await rows.evaluateAll(es=>es.map(x=>x.dataset.itemId))).sort(),daggerIds);
    for(const [id,{slot}] of tagRows){
     const item=seed.items[id], slotQuery=slot.endsWith('s')||slot==='Body armour'?slot:slot+'s';
@@ -31,8 +32,8 @@ const holds=['hand-of-the-lords','reach-of-night','the-river'].map(name=>'unique
     assert.equal(await result.getAttribute('data-item-id'),id);
    }
    // Protect externally visible cardinality and the shield vs buckler distinction.
-   for(const [q,n] of [['uniq crossbows',8],['uniq swords',15],['uniq one hand swords',7],['uniq two hand swords',8],
-      ['uniq wands',12],['uniq quivers',10],['uniq bucklers',2],['uniq shields',28],['uniq talismans',7]]) {
+   for(const [q,n] of [['uniq crossbows',15],['uniq swords',22],['uniq one hand swords',10],['uniq two hand swords',12],
+      ['uniq wands',13],['uniq quivers',10],['uniq bucklers',4],['uniq shields',55],['uniq talismans',13]]) {
     await search.fill(q);
     await status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
    }

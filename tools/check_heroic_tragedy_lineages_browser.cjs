@@ -16,6 +16,10 @@ const base=new URL('/',process.argv[2]).href;
     };
     const pane=await open('unique:heroic-tragedy:regular','Heroic Tragedy');
     const now=pane.locator('[data-current-accessory-base]');
+    const current=pane.locator('[data-current-heroic101]');await current.waitFor();
+    assert.match(await current.innerText(),/Seen in Conquerors of Wraeclast trade listings/);
+    assert.equal(await current.getByRole('link',{name:'Current league listings ↗'}).getAttribute('href'),'https://www.poestash.com/poe2/market/item/heroic-tragedy');
+    assert.equal(await pane.locator('[data-item-acquisition]').count(),0);
     for(const [who,attribute,keystone,defence] of [
        ['Vorana','Strength','Black Scythe Training','Energy Shield'],
        ['Medved','Dexterity','Circular Teachings','Armour'],

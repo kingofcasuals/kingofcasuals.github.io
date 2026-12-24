@@ -95,13 +95,22 @@ try{
     A.equal(await d.locator('[data-current-item-reference],[data-item-acquisition]').count(),0);
     A.match(await d.innerText(),/1[.]0 body-armour patch note: Sand Blink has 3 cooldown uses/);
    }
+   const zerphi=d.locator('[data-zerphi101="1.0.1"]');
    if(item.name==="Zerphi's Serape"){
+    await zerphi.waitFor();
+    A.equal(await zerphi.count(),1);
+    A.deepEqual(await zerphi.locator('p').allTextContents(),[
+     'Gain 1 Tailwind when you enter Stealth.','Lose 1% of maximum Life per second while you have a Soul.',
+     'Vaal Tools · 1.0.1 item data ↗ · PoE2DB · item data ↗']);
+    A.deepEqual(await zerphi.locator('a').evaluateAll(xs=>xs.map(a=>a.href)),[
+     'https://vaal.tools/uniques/zerphi_s_serape/','https://poe2db.tw/us/Zerphis_Serape']);
     A.equal(await group.count(),0);
     A.match(await d.innerText(),/Existing copies are unaffected by the 1[.]0 rework[.]/);
     A.match(await d.innerText(),/Requires level 65 on the Torment Jacket base/);
     A.doesNotMatch(await d.innerText(),/Reckoner Jacket/);
     A.equal(await d.locator('[data-sands-sceptre-reference]').count(),0);
    }
+   if(item.name!=="Zerphi's Serape")A.equal(await zerphi.count(),0);
    if(item.name==='Apron of Emiran')A.doesNotMatch(shown.join(' '),/Bleeding|40–60/);
    if(item.name==='The Mutable Star'){
     A.doesNotMatch(shown.join(' '),/per 1%|Defend against Hits|effective Armour/);

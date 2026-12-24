@@ -9,16 +9,20 @@ const engine=process.argv[3]||process.env.GUIDE_BROWSER||'chromium';
 const data=JSON.parse(fs.readFileSync(new URL('../docs/poe2/data/item-catalogue-1.0.0.json','file://'+__filename))).items;
 const changes=Object.entries(data).filter(([,r])=>r.current_item_reference);
 const masterReach='unique:the-master-s-reach:regular';
-const priorChanges=changes.filter(([id])=>id!==masterReach);
+const dreamer='unique:dreamer-s-benediction:regular';
+const priorChanges=changes.filter(([id])=>id!==masterReach&&id!==dreamer);
 assert.equal(priorChanges.length,86);
 assert.equal(priorChanges.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),92);
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(priorChanges.map(([id])=>id).sort())).digest('hex'),
  '0743a5b3c2879ccc7d93715a7d8e08cd2ebe7e93b1aa07c24558aa92b2d9922b','exact prior reference membership');
-assert.equal(changes.length,87);
-assert.equal(changes.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),93);
+assert.equal(changes.length,88);
+assert.equal(changes.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),94);
 assert.deepEqual(data[masterReach].current_item_reference,{item_id:10040,vaal_name:"The Master's Reach",base:'Tethering Bands',
  item_url:'https://vaal.tools/uniques/the_master_s_reach/',skills:[{slug:'untether',name:'Untether',base_item_id:4388,skill_gem_id:517,granted_effect_id:9020,role:'item_cast'}]});
-const important=new Set(['sable-edge','stalwart-ode','the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin','the-master-s-reach']);
+assert.deepEqual(data[dreamer].current_item_reference,{item_id:507,vaal_name:"Dreamer's Benediction",base:'Spiral Wraps',
+ item_url:'https://vaal.tools/uniques/dreamer_s_benediction/',skills:[{slug:'chayula_s_grasp',name:"Chayula's Grasp",base_item_id:5770,skill_gem_id:1364,granted_effect_id:714,role:'item_cast'}]});
+assert.equal(data['base:spiral-wraps:regular'].current_item_reference,undefined);
+const important=new Set(['sable-edge','stalwart-ode','the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin','the-master-s-reach','dreamer-s-benediction']);
 const itemKey=s=>'unique:'+s+':regular';
 const namedCasterRefs=new Map([
  [itemKey('enezun-s-charge'),['volatile_dead','enezun_s_charge']],
@@ -126,23 +130,23 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    assert.equal(await s.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),ref.item_url,id);
    assert.ok((await s.textContent()).includes(ref.base),id);
    if([455,480].includes(ref.item_id)){
-    const credit=s.locator('[data-item-icon-links]');
-    if(ref.item_id===455){
-     await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-     assert.equal(await credit.getByRole('link').getAttribute('href'),ref.item_url,id);
-     assert.equal(await card.locator('.item-catalogue-art:visible, .item-catalogue-art img').count(),0,id);
-    }else{
-     // Stalwart Ode now has its own approved exact named icon. This fixture
-     // deliberately blocks external images, so require the credited source fallback.
-     const art=card.locator('.item-catalogue-art');
-     const fallback=art.locator('p');
-     await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
-     assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Stalwart_Ode',id);
-     assert.equal(await fallback.textContent(),'Artwork · PoE2DB · © Grinding Gear Games',id);
-     assert.equal(await fallback.locator('a').count(),1,id);
-     assert.equal(await art.locator('img').count(),0,id);
-     assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
-     assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),0,id);
+    // With approved named art, this route blocks external image bytes. The
+    // exact credited fallback must replace the superseded link-only credit.
+    const sable=ref.item_id===455;
+    const art=card.locator('.item-catalogue-art'),fallback=art.locator('p');
+    const source='https://poe2db.tw/us/'+(sable?'Sable_Edge':'Stalwart_Ode');
+    await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
+    assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),source,id);
+    assert.equal(await fallback.textContent(),sable?'Artwork matched to 1.0.1 item · PoE2DB · © Grinding Gear Games':'Artwork · PoE2DB · © Grinding Gear Games',id);
+    assert.equal(await fallback.locator('a').count(),1,id);
+    assert.equal(await art.locator('img,iframe').count(),0,id);
+    assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
+    assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),0,id);
+    if(sable){
+     const effects=card.locator('[aria-live="polite"] [data-unique-use] a[data-item-card-reference]');
+     assert.equal(await effects.count(),1,id);
+     assert.equal(await effects.getAttribute('href'),source,id);
+     assert.equal(await card.locator('a[href="'+source+'"]').count(),2,id+' exact named effects and art source roles');
     }
     // Native current stats and named skill evidence each cite one Vaal item source.
     const current=card.locator('[data-current-projected-tooltip="1.0.0b"]');
@@ -311,7 +315,13 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    assert.equal(await greater.count(),key==='conqueror-s-demand'?1:0,id);
    const hotfix=card.locator('[data-item-official-followup="24401"]');
    assert.equal(await hotfix.count(),key==='conqueror-s-demand'?1:0,id);
+   const hotfix3=card.locator('[data-item-official-followup="25208"]');
+   assert.equal(await hotfix3.count(),key==='conqueror-s-demand'?1:0,id);
+   assert.equal(await active.locator('[data-item-id='+JSON.stringify(id)+']').locator('..').locator('[data-pale-sovereign-hotfix3-cue]').count(),key==='conqueror-s-demand'?1:0,id);
    if(key==='conqueror-s-demand'){
+    assert.match(await hotfix3.innerText(),/Matching modifiers on equipped weapons should now count towards this jewel’s Affinities/);
+    assert.equal(await hotfix3.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/25208');
+    assert.match(await active.locator('[data-pale-sovereign-hotfix3-cue]').textContent(),/Matching weapon modifiers should now count/);
     assert.match(await hotfix.innerText(),/Pale Sovereign’s stats should now apply in all weapon sets/);
     assert.equal(await hotfix.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/24401');
     assert.equal(await active.locator('[data-pale-sovereign-hotfix-cue]').count(),1);
@@ -330,6 +340,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    await card.locator('.entry-detail-inner [aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
    assert.equal(await card.locator('[data-pale-sovereign-greater-count]').count(),0,id);
    assert.equal(await card.locator('[data-item-official-followup="24401"]').count(),0,id);
+   assert.equal(await card.locator('[data-item-official-followup="25208"]').count(),0,id);
   }
   for(const id of ['socketable:legacy-of-seske-s-spoon:regular','socketable:legacy-of-ervig-s-cane:regular','socketable:legacy-of-bluetongue:regular',itemKey('hand-of-the-lords'),itemKey('the-river'),itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
    const card=await open(id);

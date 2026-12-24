@@ -10,7 +10,9 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/^Latest notes:\s*1\.0\.1 Hotfix 2$/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-25389','https://pathofexile2.com/community/post/25389',/^Latest notes:\s*1\.0\.1 Hotfix 4$/i],
+ ['#home-101-hotfix4-link','#history-hotfix-101-25389','https://pathofexile2.com/community/post/25389',/Read Hotfix 4/],
+ ['#home-101-hotfix3-link','#history-hotfix-101-25208','https://pathofexile2.com/community/post/25208',/Read Hotfix 3/],
  ['#home-101-hotfix2-link','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/Read Hotfix 2/],
  ['#home-101-hotfix-link','#history-hotfix-101-24401','https://pathofexile2.com/community/post/24401',/Read the hotfix/],
  ['#home-101-notice-title ~ p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
@@ -65,7 +67,9 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
      if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
-     if(hash==='#history-hotfix-101-24659')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24659"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-25389')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25389"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-25208')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25208"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
+     if(hash==='#history-hotfix-101-24659')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24659"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-24401')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24401"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      await p.keyboard.press('Tab');
      const official=p.locator('#page-p100.active section[aria-labelledby="'+hash.slice(1)+'"] a[href="'+source+'"]');
@@ -76,6 +80,23 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
     }
+    await p.goto(base.href+'#history-hotfix-101-25389',{waitUntil:'commit'});
+    const hf4=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25389"]');await hf4.waitFor();
+    assert.equal(await hf4.locator('a').count(),1);
+    assert.equal(await hf4.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/25389');
+    assert.deepEqual(await hf4.locator('[data-hotfix4-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix4Entry)),['p101-hf4-commander-waystone-removal','p101-hf4-client-crashes']);
+    assert.match(await hf4.innerText(),/Commander cannot run a map.*remove the Waystone/s);
+    assert.match(await hf4.innerText(),/two client crashes/);
+    assert.equal(await hf4.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-25208');
+    await p.goto(base.href+'#history-hotfix-101-25208',{waitUntil:'commit'});
+    const hf3=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25208"]');await hf3.waitFor();
+    assert.equal(await hf3.locator('a').count(),1);
+    assert.equal(await hf3.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/25208');
+    assert.deepEqual(await hf3.locator('[data-hotfix3-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix3Entry)),["p101-hf3-copied-chaining-projectiles", "p101-hf3-shadow-illusion-tooltip", "p101-hf3-infusion-counter", "p101-hf3-marksman-snipe", "p101-hf3-enemy-impales", "p101-hf3-mastered-domain-tablets", "p101-hf3-squire-weapons", "p101-hf3-commander-full-queue", "p101-hf3-runeforging-duplicate-skill", "p101-hf3-instance-crash", "p101-hf3-castle-attacks", "p101-hf3-pale-sovereign-affinities", "p101-hf3-immortal-primates"]);
+    assert.match(await hf3.innerText(),/Restart your game client/);
+    assert.match(await hf3.innerText(),/weapon mod affinities/);
+    assert.match(await hf3.innerText(),/Lythara, Morwyn, the Queen in the Mists and Vasya/);
+    assert.equal(await hf3.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-24659');
     await p.goto(base.href+'#history-hotfix-101-24659',{waitUntil:'commit'});
     const hf2=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24659"]');await hf2.waitFor();
     assert.match(await hf2.innerText(),/fixed one client crash and one instance crash/);

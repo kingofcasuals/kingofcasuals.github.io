@@ -147,10 +147,10 @@ async function tabToClear(p,clear){
     assert.deepEqual(manifests,[]);
     await home.press('Enter');
     const field=items.locator('#search-global');
-    const exact=items.getByRole('button',{name:/View item: Snakebite, Gloves, 1 catalogue match/});
+    const exact=items.getByRole('button',{name:/View item: Snakebite, Gloves, upgrade options/});
     await exact.waitFor();
     assert.equal(await exact.getAttribute('data-exact-catalogue-match'),'unique:snakebite:regular');
-    assert.match(await exact.innerText(),/Snakebite[\s\S]*Gloves[\s\S]*1 matching item[\s\S]*View item/);
+    assert.match(await exact.innerText(),/Snakebite[\s\S]*Gloves[\s\S]*Upgrade options[\s\S]*View item/);
     assert.equal(await field.inputValue(),'Snakebite gloves');assert.equal(manifests.length,1);assert.deepEqual(details,[]);
     await exact.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     await exact.focus();assert.ok((await visible(exact)).focused);
@@ -177,6 +177,31 @@ async function tabToClear(p,clear){
      const target=await visible(exact);await items.touchscreen.tap(target.x,target.y);
      await items.waitForURL('**/#item=unique%3Asnakebite%3Aregular');await card.waitFor();
      await items.goBack();await exact.waitFor();assert.equal(await field.inputValue(),'Snakebite');
+    }
+    await field.fill('Runemastered Snakebite');
+    const variant=items.getByRole('button',{name:/View item: Runemastered Snakebite, Gloves, 1 matching upgrade/});await variant.waitFor();
+    assert.equal(await variant.getAttribute('data-exact-catalogue-match'),'unique:snakebite:runemastered');
+    assert.equal(await variant.locator('.card-art-thumb img').count(),0);
+    await variant.click();await items.waitForURL('**/#item=unique%3Asnakebite%3Arunemastered');
+    await items.getByRole('region',{name:'Runemastered Snakebite item details',exact:true}).locator('[data-current-named-upgrade]').waitFor();
+    await items.goBack();await variant.waitFor();assert.equal(await field.inputValue(),'Runemastered Snakebite');
+    for(const [name,id,slot] of [['Forgotten By Time','unique:forgotten-by-time:regular','Tablet'],['The Remembered Tales','unique:the-remembered-tales:regular','Sanctum Relic']]){
+     await field.fill(name);
+     const older=items.getByRole('button',{name:'View item: '+name+', '+slot+', older drop-disabled item',exact:true});
+     await older.waitFor();assert.equal(await older.getAttribute('data-exact-catalogue-match'),id);
+     await older.click();await items.waitForURL('**/#item='+encodeURIComponent(id));
+     await items.getByRole('region',{name:name+' item details',exact:true}).locator('[data-historical-disabled101]').waitFor();
+     assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'historic');
+     await items.goBack();await older.waitFor();assert.equal(await field.inputValue(),name);
+    }
+    for(const [name,id,slot,category,label] of [["Demigod's Virtue",'unique:demigod-s-virtue:regular','Helmet','race_prize','past race prize'],['The Dancing Dervish','unique:the-dancing-dervish:regular','One Hand Sword','drop_disabled_report','older drop-disabled item']]){
+     await field.fill(name);
+     const older=items.getByRole('button',{name:'View item: '+name+', '+slot+', '+label,exact:true});
+     await older.waitFor();assert.equal(await older.getAttribute('data-exact-catalogue-match'),id);
+     await older.click();await items.waitForURL('**/#item='+encodeURIComponent(id));
+     await items.getByRole('region',{name:name+' item details',exact:true}).locator('[data-historical-special-lookup="'+category+'"]').waitFor();
+     assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'historic');
+     await items.goBack();await older.waitFor();assert.equal(await field.inputValue(),name);
     }
     await field.fill('Andvarius');
     const ring=items.getByRole('button',{name:/View item: Andvarius, Ring, 1 catalogue match/});await ring.waitFor();

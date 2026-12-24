@@ -1146,7 +1146,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     source==='https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-'+slug;
   };
   const masterReachProperty=(label,value,source)=>masterReach&&((source==='https://poe2db.tw/us/The_Masters_Reach'&&['Base','Armour and Energy Shield','Maximum Life','Intelligence','Reveal Weaknesses','Soul Eater','Life Recoup'].includes(label))||(source==='https://vaal.tools/uniques/the_master_s_reach/'&&['Required level (1.0.1 item data)','Strength required (1.0.1 item data)','Intelligence required (1.0.1 item data)'].includes(label)));
-  const references=([label,value,source])=>masterReachProperty(label,value,source)||exactZarokhKeySource(label,value,source)||fallNamedSource(label,source)||source.startsWith('https://vaal.tools/items/')||
+  const dreamerProperty=(label,value,source)=>row.id==='unique:dreamer-s-benediction:regular'&&row.kind==='unique'&&row.slot==='Gloves'&&row.variant==='regular'&&row.name==="Dreamer's Benediction"&&!row.historical_identity&&((source==='https://vaal.tools/uniques/dreamer_s_benediction/'&&['Base','Required level (1.0.1 item data)','Dexterity required (1.0.1 item data)','Intelligence required (1.0.1 item data)','Evasion Rating','Maximum Energy Shield','Attribute Requirements','Cast Speed','Mana Cost Efficiency of Curses','Curse Skill Effect Duration'].includes(label))||(source==='https://www.poestash.com/poe2/market/item/dreamers-benediction'&&label==='Current league'&&value==='Observed in Conquerors of Wraeclast trade listings.'));
+  const references=([label,value,source])=>dreamerProperty(label,value,source)||masterReachProperty(label,value,source)||exactZarokhKeySource(label,value,source)||fallNamedSource(label,source)||source.startsWith('https://vaal.tools/items/')||
     source.startsWith('https://poe2db.tw/us/')||namedGrandVariant(source)||exactEshteraVariant(label,value,source)||exactNamedProperty(label,source);
   const initial=lines.filter(line=>!references(line));
   const itemReferences=lines.filter(line=>line[0]!=='How to get it'&&references(line));
@@ -1164,7 +1165,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      const ref=create('a','Vaal item data ↗');ref.href='https://vaal.tools/items/ring_iron_ring/';
      ref.target='_blank';ref.rel='noopener noreferrer';dd.append(' ',ref);
     }
-    const caption=masterReachProperty(label,value,source)?(source.startsWith('https://vaal.tools/')?'Vaal 1.0.1 item data':'PoE2DB'):source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
+    const caption=dreamerProperty(label,value,source)?(label==='Current league'?'PoeStash current league market':'Vaal 1.0.1 item data'):masterReachProperty(label,value,source)?(source.startsWith('https://vaal.tools/')?'Vaal 1.0.1 item data':'PoE2DB'):source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
      :(source.startsWith('https://vaal.tools/items/')||namedGrandVariant(source)||exactEshteraVariant(label,value,source)||exactNamedProperty(label,source))?'Vaal item data'
      :source.startsWith('https://poe2db.tw/us/')?'PoE2DB':fallNamedSource(label,source)?'Mobalytics':exactZarokhKeySource(label,value,source)?'1.0.0.2.4 item data':null;
     const linkedCharmRequirement=row.kind==='charm'&&row.variant==='regular'&&label==='Required level'&&
@@ -4160,6 +4161,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      const source=create('a','GGG’s patch notes ↗');source.href='https://pathofexile2.com/community/post/12865';
      source.target='_blank';source.rel='noopener noreferrer';announced.append(source);announced.dataset.itemPatchAnnouncement='1.0.0c';
      section.append(announced);
+     const hotfix=create('p','Chaining projectiles can be copied again. Restart your client if the copied projectiles are invisible. Returning projectiles still cannot be copied. ');
+     hotfix.dataset.tornadoHotfix101='item';
+     const link=create('a','1.0.1 Hotfix 3 ↗');link.href='https://pathofexile2.com/community/post/25208';link.target='_blank';link.rel='noopener noreferrer';
+     hotfix.append(link);section.append(hotfix);
     }
    }
   }
@@ -4710,7 +4715,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const note=create('p');note.dataset.itemOfficialFollowup='24401';
    const link=create('a','GGG’s hotfix notes ↗');link.href='https://pathofexile2.com/community/post/24401';link.target='_blank';link.rel='noopener noreferrer';
    note.append(create('strong','1.0.1 Hotfix: '),'Pale Sovereign’s stats should now apply in all weapon sets. ',link);
-   return note;
+   const affinityFix=create('p');affinityFix.dataset.itemOfficialFollowup='25208';
+   const affinityLink=create('a','GGG’s Hotfix 3 notes ↗');affinityLink.href='https://pathofexile2.com/community/post/25208';affinityLink.target='_blank';affinityLink.rel='noopener noreferrer';
+   affinityFix.append(create('strong','1.0.1 Hotfix 3: '),'Matching modifiers on equipped weapons should now count towards this jewel’s Affinities. ',affinityLink);
+   const group=create('div');group.append(note,affinityFix);return group;
   }
   if(row.id==='unique:cradle-of-blood:regular'&&row.name==='Cradle of Blood'&&row.slot==='Flask'&&row.kind==='unique'){
    const exact=envelope.current_projected_tooltip;
@@ -4765,6 +4773,25 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   const link=create('a','Vaal Tools · 1.0.1 base data ↗');
   link.href=o.source;link.target='_blank';link.rel='noopener noreferrer';section.append(link);
+  return section;
+ }
+ function renderZerphi101(envelope,row){
+  const o=envelope.current_zerphi_101,r=envelope.record;
+  if(row.id!=='unique:zerphi-s-serape:regular'||envelope.id!==row.id||row.historical_identity||
+     row.name!=="Zerphi's Serape"||row.kind!=='unique'||row.slot!=='Body armour'||row.variant!=='regular'||
+     !o||!['name','kind','slot','variant'].every(k=>row[k]===o[k]&&r?.[k]===row[k])||
+     r.change_source!=='ggg-100-unique-quantified-zerphi-s-serape'||o.version!=='1.0.1'||o.unique_id!==282||
+     o.base_id!==2381||o.base_metadata!=='Metadata/Items/Armours/BodyArmours/FourBodyDexInt11'||o.implicit_mod_id!==1790||
+     o.implicit!=='Gain 1 Tailwind when you enter Stealth.'||o.explicit!=='Lose 1% of maximum Life per second while you have a Soul.'||
+     o.source!=='https://vaal.tools/uniques/zerphi_s_serape/'||o.corroboration!=='https://poe2db.tw/us/Zerphis_Serape')return null;
+  const section=create('section');section.dataset.zerphi101='1.0.1';
+  section.append(create('h4','1.0.1 item effects'),create('p',o.implicit),create('p',o.explicit));
+  const links=create('p');
+  for(const [label,url] of [['Vaal Tools · 1.0.1 item data ↗',o.source],['PoE2DB · item data ↗',o.corroboration]]){
+   if(links.childNodes.length)links.append(' · ');
+   const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
+  }
+  section.append(links);
   return section;
  }
  // Separate exact 1.0.1 observations, checked against two current community item pages.
@@ -5331,7 +5358,16 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      !d.notes.every(n=>typeof n?.text==='string'&&typeof n.anchor==='string'&&n.anchor.trim()))return null;
   const section=document.createElement('section'),heading=create('h4','1.0.1 patch notes');
   heading.id='item-patch-101-'+row.id;section.setAttribute('aria-labelledby',heading.id);
-  section.dataset.itemPatch101='';section.append(heading,create('p',d.summary));
+  const gloomformHotfix=row.id==='unique:gloomform:regular'&&row.name==='Gloomform'&&row.kind==='unique'&&
+   row.slot==='Body armour'&&row.variant==='regular'&&d.summary==='Sprint-hit trigger: no cooldown, despite misleading tooltip.'&&
+   d.notes.length===1&&d.notes[0].anchor==='The change to Gloomform present in an earlier version of these patch notes has been removed.';
+  section.dataset.itemPatch101='';section.append(heading,create('p',gloomformHotfix?'Sprint-hit trigger: no cooldown. Tooltip corrected.':d.summary));
+  if(gloomformHotfix){
+   const hotfix=create('p','Hotfix 3 removed the misleading Shadow Illusion tooltip information. The skill still works the same. ');
+   hotfix.dataset.gloomformHotfix101='';
+   const link=create('a','1.0.1 Hotfix 3 ↗');link.href='https://pathofexile2.com/community/post/25208';link.target='_blank';link.rel='noopener noreferrer';
+   hotfix.append(link);section.append(hotfix);
+  }
   if(typeof d.scope==='string')section.append(create('p',d.scope));
   // Only exact named Runemastered upgrades: these are base defences, not regular or finished rolled values.
   const observed=d.observed_upgrade_base;
@@ -5386,7 +5422,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   details.append(create('summary','Read exact changes and sources'));
   const list=document.createElement('ul');list.className='cheat-list';
   for(const n of d.notes){
-   const li=create('li',n.text+' '),a=create('a','GGG’s note ↗');
+   const original=gloomformHotfix?'Before Hotfix 3: '+n.text:n.text;
+   const li=create('li',original+' '),a=create('a','GGG’s note ↗');
    a.href=source+'#:~:text='+encodeURIComponent(n.anchor);a.target='_blank';a.rel='noopener noreferrer';
    a.setAttribute('aria-label','GGG’s note for '+n.anchor);
    li.append(a);list.append(li);
@@ -5565,7 +5602,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    a.href='https://vaal.tools/skills/thunderous_impact/#:~:text=Impact%20radius';
    b.href='https://poe2db.tw/us/Thunderous_Impact#:~:text=Impact%20radius';
    for(const link of [a,b]){link.target='_blank';link.rel='noopener noreferrer';}
-   note.append(a,' · ',b);skill.append(create('h5','Reworked skill · return pending'),note);
+   note.append(a,' · ',b);skill.append(create('h5',renderAnnouncedItemPatch100c(envelope,row)?'Thunderous Impact':'Reworked skill · return pending'),note);
    section.append(skill);
   }
   if(native?.grant?.name)list('Granted skill',[native.grant.name]);
@@ -6321,7 +6358,168 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   section.append(refs);
   return section;
  }
+ function namedUpgradeOutputFacts(g,o){
+ const b=o?.output_base,c=o?.craft;
+ const allowed={
+  Bow:['Bow'],Crossbow:['Crossbow'],Sword:['One Hand Sword','Two Hand Sword'],
+  Mace:['One Hand Mace','Two Hand Mace'],Dagger:['Dagger'],Spear:['Spear'],
+  Quarterstaff:['Warstaff'],Talisman:['Talisman'],Wand:['Wand'],Focus:['Focus'],
+  Shield:['CrestShield','TowerShield','Targe','Buckler']
+ };
+ const result={weapon:[],implicit:[],grants:[]};
+ if(!b||!c||!Object.hasOwn(allowed,g?.category)||!allowed[g.category].includes(b.item_class_name)||
+    c.unique_item_id!==g.unique_id||c.variant!==g.variant||c.new_base_id!==b.id||
+    c.plain_base_id!==o?.input_base?.id||o.outcome_id!==b.internal_id?.split('/').at(-1))return result;
+ const native=(Array.isArray(o.native)?o.native:[]).filter(n=>n?.base_item_id===b.id);
+ const ints=(...values)=>values.every(Number.isInteger);
+ if(native.length===1){
+  const n=native[0];
+  if(ints(n.damage_min,n.damage_max,n.speed,n.crit_chance)&&
+     n.damage_min>=0&&n.damage_max>=n.damage_min&&n.speed>=100&&n.speed<=10000&&
+     n.crit_chance>=0&&n.crit_chance<=10000){
+   // Raw integer damage range is the weapon's total base damage, before
+   // modifiers. Hidden element shares below are composition, not added damage.
+   result.weapon.push('Base weapon damage: '+n.damage_min+'–'+n.damage_max,
+    'Base attacks per second: '+String(Math.round(100000/n.speed)/100),
+    'Base critical hit chance: '+String(n.crit_chance/100)+'%');
+   if(b.item_class_name==='Crossbow'&&Number.isInteger(n.reload_time)&&n.reload_time>0)
+    result.weapon.push('Base reload time: '+String(n.reload_time/1000)+' s');
+  }
+ }
+ const rows=(Array.isArray(o.implicit)?o.implicit:[]).filter(i=>i?.item_base_id===b.id&&
+  Number.isInteger(i.ordinal)&&Number.isInteger(i.mod_id)&&typeof i.stat_text==='string');
+ const shares=new Map();
+ let badShare=false;
+ for(const i of rows){
+  const raw=i.stat_text.trim();
+  if(!raw)continue; // Blank base-implicit rows are not missing text to invent.
+  const hidden=/^\+(\d+) to Weapon Implicit Hidden\s+Base Damage Is (Cold|Fire|Lightning|Chaos)$/.exec(raw);
+  if(hidden){
+   const value=Number(hidden[1]),element=hidden[2];
+   if(!Number.isInteger(value)||value<1||value>100||shares.has(element))badShare=true;
+   else shares.set(element,value);
+   continue;
+  }
+  // Do not expose internal-only stats or unparsed glossary keys.
+  if(/\bhidden\b/i.test(raw))continue;
+  const text=raw==='Fangs of Agnar inflicts [Bleeding]\n[Cold|Cold Damage] also [Contributes] to [Bleeding] [BuffMagnitude|Magnitude]'&&
+    g.unique_id===463&&b.id===3571?'Fangs of Agnar inflicts Bleeding. Cold Damage also contributes to Bleeding Magnitude.':raw;
+  const plain=text.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,key,label)=>label||key)
+    .replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g,'$1–$2').replace(/\s+/g,' ').trim();
+  if(plain&&!/[\[\]|]/.test(plain)&&!result.implicit.includes(plain))result.implicit.push(plain);
+ }
+ if(!badShare&&[...shares.values()].reduce((sum,n)=>sum+n,0)<=100)
+  for(const [element,share] of shares)
+   result.implicit.push(share===100?'All of this weapon’s base damage is '+element+'.':
+    share+'% of this weapon’s base damage is '+element+'.');
+ // These are exact base-inherent identities, not named-modifier skill grants.
+ // Never turn raw granted_skill_level or no_reservation into a usable rank/cost.
+ const grantKeys=new Map([
+  ['4045:420:Raise Shield:null','Raise Shield'],
+  ['4868:1010:Parry:null','Parry'],
+  ['4869:1011:Parry:while dual wielding Swords','Parry while dual wielding swords'],
+  ['4441:563:Spear Throw:null','Spear Throw']
+ ]);
+ for(const i of Array.isArray(o.inherent)?o.inherent:[]){
+  if(i?.item_base_id!==b.id)continue;
+  const text=grantKeys.get(i.granted_skill_base_id+':'+i.gem_id+':'+i.granted_skill_name+':'+String(i.grant_condition));
+  if(text&&!result.grants.includes(text))result.grants.push(text);
+ }
+ return result;
+}
+// Only exact output-bound rows or separately versioned bundle-listed output text.
+function listedNamedUpgradeModifiers(g,o){
+ const b=o?.output_base,c=o?.craft;
+ if(!b||!c||!['Body Armour','Helmet','Gloves','Boots','Amulet','Belt'].includes(g?.category)||
+    c.unique_item_id!==g.unique_id||c.new_base_id!==b.id||c.plain_base_id!==o.input_base?.id||
+    c.variant!==g.variant||o.outcome_id!==b.internal_id?.split('/').at(-1))return [];
+ const rows=Array.isArray(o.implicit)?o.implicit.filter(x=>x?.item_base_id===b.id&&typeof x.stat_text==='string').map(x=>x.stat_text):
+   o.implicit===null&&Array.isArray(o.bundle_output_implicits)?o.bundle_output_implicits:[];
+ const parsed=[];
+ for(const raw of rows){
+  if(typeof raw!=='string'||/\bhidden\b/i.test(raw))continue;
+  const line=raw.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,key,label)=>label||key).replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g,'$1–$2').replace(/\s+/g,' ').trim();
+  if(line&&!/[\[\]|]/.test(line)&&!parsed.includes(line))parsed.push(line);
+ }
+ return parsed;
+}
+function renderNamedUpgrade(envelope,row){
+ const g=envelope?.current_named_upgrade_101,r=envelope?.record;
+ if(!g||!r||envelope.id!==row.id||g.id!==row.id||g.regular_id!==row.named_upgrade_of||
+    !['runeforged','runemastered'].includes(row.variant)||g.variant!==row.variant||
+    row.kind!=='unique'||r.kind!=='unique'||r.variant!==row.variant||r.name!==row.name||
+    r.slot!==row.slot||g.guide_name!==row.name||g.slot!==row.slot||row.historical_identity||
+    g.source?.version!=='1.0.1'||!/^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(g.source.url)||!Array.isArray(g.outcomes)||!g.outcomes.length)return null;
+ const section=create('section');section.dataset.currentNamedUpgrade='';
+ section.append(create('h4','Upgrade recipe · 1.0.1'));
+ for(const [ordinal,o] of g.outcomes.entries()){
+  if(o.craft?.unique_item_id!==g.unique_id||o.craft.variant!==row.variant||
+      o.craft.plain_base_id!==o.input_base?.id||o.craft.new_base_id!==o.output_base?.id||
+      o.outcome_id!==o.output_base.internal_id?.split('/').at(-1)||!Array.isArray(o.ingredients))return null;
+  const b=o.output_base,entry=create('section');entry.dataset.outcomeId=o.outcome_id;
+  const input=o.input_base,prior=input.name.startsWith('Runemastered ')?'Runemastered ':input.name.startsWith('Runeforged ')?'Runeforged ':'';
+  entry.append(create('h5',(g.outcomes.length>1?'Option '+(ordinal+1)+' · ':'')+b.name),create('p','Upgrade from '+prior+row.name+' ('+input.name+').'));
+  const recipe=create('ul');
+  for(const x of o.ingredients){if(!Number.isInteger(x.qty)||x.qty<=0||x.craft_id!==o.craft.id)return null;recipe.append(create('li',String(x.qty)+' × '+x.name));}
+  entry.append(recipe);
+  const facts=create('ul');let defences=0;
+  for(const n of o.native||[]){
+   if(n?.base_item_id!==b.id)continue;
+   for(const [key,label] of [['armour','Armour'],['evasion','Evasion'],['energy_shield','Energy Shield'],['ward','Runic Ward']])
+    if(Number.isInteger(n[key])&&n[key]>0){facts.append(create('li',label+': '+n[key]));defences++;}
+  }
+  if(defences)entry.append(create('p','Base defences (before modifiers)'),facts);
+  const extra=namedUpgradeOutputFacts(g,o), listed=listedNamedUpgradeModifiers(g,o);
+  for(const [title,lines] of [['Base weapon stats (before modifiers)',extra.weapon],['Built-in modifiers',extra.implicit],['Built-in skills (base item)',extra.grants],['Listed built-in modifiers',listed]]) {
+   if(lines.length){const ul=create('ul');for(const line of lines)ul.append(create('li',line));entry.append(create('p',title),ul);}
+  }
+  const req=[['req_str','Strength'],['req_dex','Dexterity'],['req_int','Intelligence']].filter(([k])=>Number.isInteger(b[k])&&b[k]>0).map(([k,label])=>b[k]+' '+label);
+  if(req.length)entry.append(create('p','Base attribute requirements: '+req.join(', ')));
+  const q=o.reported_requirements;
+  if(q&&g.id==='unique:snakebite:runemastered'&&q.level===38&&q.dex===48&&q.source==='https://poe2db.tw/us/Snakebite'){
+   const p=create('p','Reported equip level: 38 '),a=create('a','PoE2DB ↗');a.href=q.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a);entry.append(p);
+  }
+  section.append(entry);
+ }
+ const p=create('p'),a=create('a','Game-file recipe ↗'),regular=create('a','Standard '+row.name+' →');
+ a.href=g.source.url;a.target='_blank';a.rel='noopener noreferrer';regular.href='#item='+encodeURIComponent(g.regular_id);
+ p.append(a,' · ',regular);section.append(p);return section;
+}
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null, mountedSocketStats=false) {
+  const special=envelope?.historical_special_lookup;
+  const specialExact={
+    'unique:demigod-s-virtue:regular':["Demigod's Virtue",'Helmet','Golden Visage','race_prize','https://www.pathofexile.com/forum/view-thread/3782632','https://poe2db.tw/us/Demigods_Virtue','https://poe2db.tw/us/Unrevealed'],
+    'unique:the-dancing-dervish:regular':['The Dancing Dervish','One Hand Sword','Scimitar','drop_disabled_report','https://poe2db.tw/us/Unrevealed','https://poe2db.tw/us/The_Dancing_Dervish','https://www.poe2wiki.net/wiki/The_Dancing_Dervish']
+  }[row.id];
+  if(special&&specialExact&&row.historical_identity===true&&row.historical_special_lookup===specialExact[3]&&envelope.id===row.id&&
+     row.kind==='unique'&&record.kind==='unique'&&row.variant==='regular'&&record.variant==='regular'&&
+     row.name===record.name&&row.name===specialExact[0]&&special.name===row.name&&row.slot===record.slot&&row.slot===specialExact[1]&&special.slot===row.slot&&
+     special.base===specialExact[2]&&special.type===specialExact[3]&&special.primary===specialExact[4]&&special.db===specialExact[5]&&special.secondary===specialExact[6]){
+   const section=create('section');section.dataset.historicalSpecialLookup=special.type;
+   section.append(create('p',special.note),create('h4',special.base+' · Older item'));
+   const details=create('ul');for(const line of special.details)details.append(create('li',line));section.append(details);
+   const refs=create('p');for(const [i,[label,url]] of [[special.primary_label,special.primary],['PoE2DB item ↗',special.db],[special.secondary_label||'Drop-disabled item list ↗',special.secondary]].entries()){
+    const link=create('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';if(i)refs.append(' · ');refs.append(link);
+   }
+   section.append(refs);parent.replaceChildren(section);return false;
+  }
+  const oldDisabled=envelope?.historical_disabled_101;
+  const disabledExact={'unique:forgotten-by-time:regular':['Forgotten By Time','Tablet',10009,'0.5.0'],
+    'unique:the-remembered-tales:regular':['The Remembered Tales','Sanctum Relic',10016,'0.3.0']}[row.id];
+  if(disabledExact&&oldDisabled&&row.historical_identity&&row.historical_disabled_101===true&&envelope.id===row.id&&
+     row.kind==='unique'&&record.kind==='unique'&&row.variant==='regular'&&record.variant==='regular'&&
+     row.name===record.name&&row.name===disabledExact[0]&&row.slot===record.slot&&row.slot===disabledExact[1]&&
+     oldDisabled.raw_id===disabledExact[2]&&oldDisabled.patch_version===disabledExact[3]&&oldDisabled.version==='1.0.1'){
+   const section=create('section');section.dataset.historicalDisabled101='';
+   const note=create('p',oldDisabled.note),official=create('a','GGG '+oldDisabled.patch_version+' notes ↗');
+   official.href=oldDisabled.official;official.target='_blank';official.rel='noopener noreferrer';note.append(' ',official);
+   const effects=create('ul');for(const line of oldDisabled.older_effects)effects.append(create('li',line));
+   const refs=create('p'),archive=create('a','Older item record ↗'),database=create('a','PoE2DB item ↗');
+   archive.href=oldDisabled.raw_source;database.href=oldDisabled.db;
+   for(const a of [archive,database]){a.target='_blank';a.rel='noopener noreferrer';}
+   refs.append(archive,' · ',database);
+   section.append(note,create('h4','Older '+oldDisabled.base+' effects'),effects,refs);parent.replaceChildren(section);return false;
+  }
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
    source.href='https://pathofexile2.com/news/1420#removed-items';
@@ -7121,10 +7319,22 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
    p.append(link,' '+change.text);currentReference.unshift(p);
   }
+  const heroic=envelope?.current_heroic_101;
+  const heroicNow=row.id==='unique:heroic-tragedy:regular'&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&
+    row.name===record.name&&row.name==='Heroic Tragedy'&&row.slot===record.slot&&row.slot==='Jewel'&&
+    heroic?.build==='1.0.1'&&heroic.unique_id===262&&heroic.base_id===625&&heroic.league==='Conquerors of Wraeclast'&&
+    heroic.source==='https://vaal.tools/uniques/heroic_tragedy/'&&heroic.market_source==='https://www.poestash.com/poe2/market/item/heroic-tragedy';
+  if(heroicNow){
+   const note=create('p','Seen in Conquerors of Wraeclast trade listings. ');note.dataset.currentHeroic101='';
+   const item=create('a','1.0.1 item data ↗'),market=create('a','Current league listings ↗');
+   item.href=heroic.source;market.href=heroic.market_source;
+   for(const a of [item,market]){a.target='_blank';a.rel='noopener noreferrer';}
+   note.append(item,' · ',market);currentReference.push(note);
+  }
   const historic=record.identity_evidence;
   const history=[];
   if(historic){
-   const hasCurrent=record.change_evidence==='documented_change';
+   const hasCurrent=record.change_evidence==='documented_change'||heroicNow;
    const note=create('p',historic.status==='discontinued_historical'
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
     : currentReference.length||hasUniqueStats(row,reviewed)||mountedSocketStats?'Older source (0.5.5).':'Older source (0.5.5): item name only.');
@@ -7333,6 +7543,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   if(charges)facts.push(charges);
   const extras=renderRangeObservations(record,ranges,row,charges);
+  const upgrade=renderNamedUpgrade(envelope,row);if(upgrade)extras.push(upgrade);
   const patchNotes=[];
   if(updateRows.children.length){
    // These exact patch and copy-policy rows cite the same official passage.
@@ -7435,7 +7646,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    });
   };
   const matches=index.filter(r=>(evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic'))&&matchesQuery(r));
-  const rank=r=>r.renamed_to?-1:trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
+  const rank=r=>{
+   if(r.renamed_to)return -1;
+   const display=displayName(r),name=loose(display);
+   if(trim(display)===literal)return 4;
+   if(name===normalized)return 3;
+   // A named current Unique plus its exact slot still names that item.
+   // Do not sort a Runemastered copy ahead just because of its prefix.
+   if(r.kind==='unique'&&!r.historical_identity){
+    const namedQuery=category?category.join(' '):normalized;
+    const slot=loose(searchSlot(r));
+    if(name===namedQuery||Boolean(slot&&(namedQuery===name+' '+slot||namedQuery===name+' '+slot.replace(/s$/,''))))return 2;
+   }
+   return 0;
+  };
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
   if(arrival&&exact){focusId=exact.id;if(focusItemBlock==='nearest')focusItemBlock='center';}
@@ -7489,7 +7713,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const article = document.createElement('article');
    const name=displayName(row);
    const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
-   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':'1.0';
+   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':row.named_upgrade_of?'1.0.1':'1.0';
    const removed=row.filter_statuses?.includes('removed');
    const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.acquisition_only?'How to get it':row.reviewed_properties&&row.kind!=='unique'?'Some stats':!row.reviewed_properties&&row.current_item_reference?'Item reference':'';
    const meta=create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · '));
@@ -7503,6 +7727,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     thumbnailSlots.push([thumb,row]);
    }
    article.append(heading,meta);
+   if(row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&!removed){
+ const upgrades=index.filter(x=>x.named_upgrade_of===row.id&&x.kind==='unique'&&x.name===row.name&&x.slot===row.slot&&['runeforged','runemastered'].includes(x.variant)&&x.id===row.id.replace(/:regular$/,':'+x.variant));
+ if(upgrades.length){const p=create('p','Upgrade options: ');p.className='item-result-meta';p.dataset.namedUpgradeOptions='';
+   for(const [i,x] of upgrades.entries()){if(i)p.append(' · ');const a=create('a',displayName(x)+' →');a.href='#item='+encodeURIComponent(x.id);p.append(a);}article.append(p);}
+}
    if(row.patch101===true&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice){
     const patchCue=create('p','1.0.1 patch notes in Details');
     patchCue.className='item-result-meta';patchCue.dataset.itemPatch101Cue='';
@@ -7511,6 +7740,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    if(exactPaleSovereignHotfix(row)){
     const fix=create('p','1.0.1 Hotfix: Pale Sovereign’s stats should now apply in all weapon sets.');
     fix.className='item-result-meta';fix.dataset.paleSovereignHotfixCue='';article.append(fix);
+    const affinityFix=create('p','1.0.1 Hotfix 3: Matching weapon modifiers should now count towards this jewel’s Affinities.');
+    affinityFix.className='item-result-meta';affinityFix.dataset.paleSovereignHotfix3Cue='';article.append(affinityFix);
    }
    const hint=row.equip_hint;
    if(row.kind==='unique'&&row.variant==='regular'&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&
@@ -8182,7 +8413,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
         delta?.version==='1.0.1'&&delta.source==='https://pathofexile2.com/community/post/24252'&&
         ['name','kind','slot','variant'].every(k=>delta[k]===row[k]&&record.record[k]===row[k])&&
         delta.notes?.some(n=>n.anchor===returnedAnchor);
-       const copy=returned?'GGG disabled this for the 1.0 launch; the 1.0.1 notes enabled it to drop. ':rollout.state==='disabled_at_launch_reenable_planned'?
+       const thunderstepReturned=row.id==='unique:thunderstep:regular'&&row.name==='Thunderstep'&&row.slot==='Boots'&&
+        rollout.state==='disabled_at_launch_reenable_planned'&&record.record.change_source==='ggg-100-catalogue-documented-thunderstep'&&
+        renderAnnouncedItemPatch100c(record,row);
+       const copy=thunderstepReturned?'The 1.0.0c patch fixed the bug that prevented Thunderstep from dropping. ':returned?'GGG disabled this for the 1.0 launch; the 1.0.1 notes enabled it to drop. ':rollout.state==='disabled_at_launch_reenable_planned'?
         (row.id==='unique:gatecrasher:regular'&&rollout.name==='Gatecrasher'?
          'GGG disabled Gatecrasher at the 1.0 launch and said it would return. We haven’t verified that it’s back, so don’t plan a farm around it yet. ':
          'GGG plans to bring this back. Its return hasn’t been confirmed yet. '):
@@ -8211,6 +8445,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       if(patch101)body.prepend(patch101);
       const native101=renderSelectedNative101(record,row);
       if(native101)body.prepend(native101);
+      const zerphi=renderZerphi101(record,row);
+      if(zerphi)body.prepend(zerphi);
       const named101=renderSelectedNamed101(record,row);
       if(named101)body.prepend(named101);
       const sameNameSceptre=renderSandsSceptreReference(record,row);

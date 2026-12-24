@@ -673,6 +673,15 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:clear-skies:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletDeliriumUnique1.webp",
+    "pixels_sha256": "880f5399b7271fc99c0d96276b3cfff29cc62643cab65089cc080f897153ff76",
+    "source": "https://poe2db.tw/us/Clear_Skies",
+    "version": "1.0.1",
+    "width": 108
+  },
   "unique:cloak-of-defiance:regular": {
     "height": 316,
     "historical_source": "https://pathofmuffins.com/uniques/cloak-of-defiance",
@@ -853,6 +862,15 @@
     "source": "https://poe2db.tw/us/Crown_of_Thorns",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:cruel-hegemony:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletOverseerUnique2.webp",
+    "pixels_sha256": "cfec61b4bb3b1fdfe4633570b956067f74cd3631ec15e08b9832c88b04e6c072",
+    "source": "https://poe2db.tw/us/Cruel_Hegemony",
+    "version": "1.0.1",
+    "width": 108
   },
   "unique:cursecarver:regular": {
     "height": 316,
@@ -1078,6 +1096,15 @@
     "source": "https://poe2db.tw/us/Dream_Fragments",
     "version": "0.5.5",
     "width": 108
+  },
+  "unique:dreamer-s-benediction:regular": {
+    "height": 212,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/HandOfTheLords.webp",
+    "pixels_sha256": "31d0bf9ad60beb684f2519fc85ebac260fc6b92ad0b54b2826fdda045398974e",
+    "source": "https://poe2db.tw/us/Dreamers_Benediction",
+    "version": "1.0.1",
+    "width": 212
   },
   "unique:drillneck:regular": {
     "height": 316,
@@ -1409,6 +1436,15 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:freedom-of-faith:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletRitualUnique1.webp",
+    "pixels_sha256": "403b20633f67e61b160d2eaea6eedd67b720fadd43b501bbe191950ec590ef21",
+    "source": "https://poe2db.tw/us/Freedom_of_Faith",
+    "version": "1.0.1",
+    "width": 108
+  },
   "unique:from-nothing:regular": {
     "edition": "historical",
     "height": 108,
@@ -1525,6 +1561,15 @@
     "pixels_sha256": "b78c2379ef20059d157ec6c06f50e3efe6d2c4b394b2c8102242808446611a72",
     "source": "https://poe2db.tw/us/Goldrim",
     "version": "0.5.5",
+    "width": 212
+  },
+  "unique:goldshaper:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Goldshaper.webp",
+    "pixels_sha256": "1c049e508aa91b89ee0362579defde3e7a774525fdb42b6cf4812eb4c27f4176",
+    "source": "https://poe2db.tw/us/Goldshaper",
+    "version": "1.0.1",
     "width": 212
   },
   "unique:goregirdle:regular": {
@@ -2056,6 +2101,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:mastered-domain:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletMasteredDomain.webp",
+    "pixels_sha256": "bea193479a53606c11c958016a337545bcc5e2239db1021704ae5a2ff841f608",
+    "source": "https://poe2db.tw/us/Mastered_Domain",
+    "version": "1.0.1",
+    "width": 108
+  },
   "unique:matsya:regular": {
     "height": 420,
     "historical_source": "https://pathofmuffins.com/uniques/matsya",
@@ -2443,6 +2497,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:prism-of-belief:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/PrismOfBelief.webp",
+    "pixels_sha256": "6dcaea0a08e10810631f9addbfa3559166b1c970eba492b290f803107666edd0",
+    "source": "https://poe2db.tw/us/Prism_of_Belief",
+    "version": "1.0.1",
+    "width": 108
+  },
   "unique:prized-pain:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/prized-pain",
@@ -2553,6 +2616,15 @@
     "version": "1.0.0",
     "width": 47
   },
+  "unique:rise-of-the-phoenix:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/RisenPhoenix.webp",
+    "pixels_sha256": "ac7a7d441a4b89a2093c4ef570e4eda22e9032ede7ae95921593ae07332599d2",
+    "source": "https://poe2db.tw/us/Rise_of_the_Phoenix",
+    "version": "1.0.1",
+    "width": 212
+  },
   "unique:rite-of-passage:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/rite-of-passage",
@@ -2578,6 +2650,15 @@
     "pixels_sha256": "0ec3dfca1577da97bc7b9ce92a5a39891f804a42dd81a894d15abf002f2c0264",
     "source": "https://poe2db.tw/us/Ryslathas_Coil",
     "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sable-edge:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/ReachOfNight.webp",
+    "pixels_sha256": "b33b671aea5420fd73d606eb6dd9da7b68cc61e1469fe18330530d40a24b0f56",
+    "source": "https://poe2db.tw/us/Sable_Edge",
+    "version": "1.0.1",
     "width": 212
   },
   "unique:sacrosanctum:regular": {
@@ -2687,6 +2768,15 @@
     "source": "https://poe2db.tw/us/Sculpted_Suffering",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:season-of-the-hunt:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletOverseerUnique1.webp",
+    "pixels_sha256": "722d9d56232d84e0934407919606d05200554adaaac70f55516371d95a36bd6b",
+    "source": "https://poe2db.tw/us/Season_of_the_Hunt",
+    "version": "1.0.1",
+    "width": 108
   },
   "unique:seed-of-cataclysm:regular": {
     "height": 108,
@@ -3197,6 +3287,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:the-burden-of-leadership:regular": {
+    "height": 80,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique3x1.webp",
+    "pixels_sha256": "46dd8fed0e24c470bd7fa9728ed6bc30cb846b9799fd87ddea7ba7ef468d17bc",
+    "source": "https://poe2db.tw/us/The_Burden_of_Leadership",
+    "version": "1.0.1",
+    "width": 236
+  },
   "unique:the-burden-of-shadows:regular": {
     "height": 420,
     "historical_source": "https://pathofmuffins.com/uniques/the-burden-of-shadows",
@@ -3223,6 +3322,15 @@
     "source": "https://poe2db.tw/us/The_Celestial_Brace",
     "version": "1.0.0",
     "width": 212
+  },
+  "unique:the-changing-seasons:regular": {
+    "height": 80,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique2x1.webp",
+    "pixels_sha256": "9884b445bbec2483f583847f1ff9c91400f30fa968efdcf6a377009b99e5a5d8",
+    "source": "https://poe2db.tw/us/The_Changing_Seasons",
+    "version": "1.0.1",
+    "width": 156
   },
   "unique:the-coming-calamity:regular": {
     "height": 316,
@@ -3259,6 +3367,15 @@
     "source": "https://poe2db.tw/us/The_Deepest_Tower",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:the-desperate-alliance:regular": {
+    "height": 312,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique1x4.webp",
+    "pixels_sha256": "0af0f2eb09088b640ab0305c7fe9c7c1b968fee62111a312ef7dc4c90f209c46",
+    "source": "https://poe2db.tw/us/The_Desperate_Alliance",
+    "version": "1.0.1",
+    "width": 80
   },
   "unique:the-devouring-diadem:regular": {
     "height": 212,
@@ -3343,6 +3460,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:the-grand-project:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletGenericUnique1.webp",
+    "pixels_sha256": "7336d16c1fbd73a5a762760564873649d7c3ad2f2790fa8bed05e00f32d6b840",
+    "source": "https://poe2db.tw/us/The_Grand_Project",
+    "version": "1.0.1",
+    "width": 108
+  },
   "unique:the-hallowed-monarch:regular": {
     "height": 212,
     "historical_source": null,
@@ -3397,6 +3523,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:the-last-flame:regular": {
+    "height": 80,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique4x1.webp",
+    "pixels_sha256": "1f2cc6a6cf63debbb8df2b271cefe1ad83d66ad6b40f8c465e5422c016ee9518",
+    "source": "https://poe2db.tw/us/The_Last_Flame",
+    "version": "1.0.1",
+    "width": 312
+  },
   "unique:the-last-lament:regular": {
     "height": 420,
     "historical_source": "https://pathofmuffins.com/uniques/the-last-lament",
@@ -3442,6 +3577,15 @@
     "source": "https://poe2db.tw/us/The_Pandemonius",
     "version": "0.5.5",
     "width": 108
+  },
+  "unique:the-peacemaker-s-draught:regular": {
+    "height": 236,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Relics/RelicUnique1x3.webp",
+    "pixels_sha256": "79c04cbee0c95a35a569f8ac2975db5f12940f27073c2c9b54c5e7af7f7ba55c",
+    "source": "https://poe2db.tw/us/The_Peacemakers_Draught",
+    "version": "1.0.1",
+    "width": 80
   },
   "unique:the-prisoner-s-manacles:regular": {
     "height": 212,
@@ -3734,6 +3878,15 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:unforeseen-consequences:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletAbyssUnique1.webp",
+    "pixels_sha256": "a56080a3399acddbfe78c6a4e4fefd4bdc481543bc354a592bd793aa1a428a32",
+    "source": "https://poe2db.tw/us/Unforeseen_Consequences",
+    "version": "1.0.1",
+    "width": 108
+  },
   "unique:ungil-s-harmony:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/ungils-harmony",
@@ -3815,6 +3968,15 @@
     "version": "1.0.0",
     "width": 108
   },
+  "unique:viper-s-pledge:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/TheRiver.webp",
+    "pixels_sha256": "5d08cc4333457190c76efc74cdd840a450f716c369f1db0495c3a573085d4877",
+    "source": "https://poe2db.tw/us/Vipers_Pledge",
+    "version": "1.0.1",
+    "width": 108
+  },
   "unique:vis-mortis:regular": {
     "height": 316,
     "historical_source": "https://pathofmuffins.com/uniques/vis-mortis",
@@ -3832,6 +3994,15 @@
     "source": "https://poe2db.tw/us/Visage_of_Ayah",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:visions-of-paradise:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletGenericUnique3.webp",
+    "pixels_sha256": "271429a69b19a354d05f188b01bde7bd4d7539a3a000ab1207c04323f26a7aa7",
+    "source": "https://poe2db.tw/us/Visions_of_Paradise",
+    "version": "1.0.1",
+    "width": 108
   },
   "unique:voices:regular": {
     "height": 108,
@@ -3987,6 +4158,15 @@
     "source": "https://poe2db.tw/us/Wondertrap",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:wraeclast-besieged:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorTablets/PrecursorTabletBreachUnique1.webp",
+    "pixels_sha256": "842be55f9ff2e67b9da62b488e88cd73b56103d1abcb979cc47c093b91121df7",
+    "source": "https://poe2db.tw/us/Wraeclast_Besieged",
+    "version": "1.0.1",
+    "width": 108
   },
   "unique:wulfsbane:regular": {
     "height": 420,

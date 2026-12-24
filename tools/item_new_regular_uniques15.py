@@ -73,10 +73,10 @@ NEW_REGULAR_UNIQUES15 = {'unique:clear-skies:regular': {'reviewed': [['Base', 'D
                                                  ['Biome effect',
                                                   'Makes the Map count as another biome.',
                                                   'https://poe2db.tw/us/Mastered_Domain']],
-                                    'seed': {'change_evidence': 'no_documented_change',
-                                             'change_source': None,
-                                             'fields': {},
-                                             'item_coverage': 'unpublished',
+                                    'seed': {'change_evidence': 'documented_change',
+                                             'change_source': 'ggg-101-hotfix3-mastered-domain',
+                                             'fields': {'documented_update': {'status': 'official', 'value': '1.0.1 Hotfix 3: Mastered Domain Tablets should no longer drop already identified.', 'source': 'ggg-101-hotfix3-mastered-domain'}},
+                                             'item_coverage': 'partial',
                                              'kind': 'unique',
                                              'name': 'Mastered Domain',
                                              'slot': 'Tablet',
@@ -391,3 +391,51 @@ NEW_REGULAR_UNIQUES15 = {'unique:clear-skies:regular': {'reviewed': [['Base', 'D
 # exact PoE2DB /us page SHA 94520d3d259f72f6cb6978cb07ede1289bd2f7015a338b69cb5e50e67f417481.
 # Unique row 10040 has raw req_level 0; currentProfile reports level65/55Str/55Int.
 # No fixed grant rank, no new current base-ID field, no artwork promotion.
+
+# Exact 16th named regular addition: Dreamer's Benediction, current 1.0.1 data.
+# Vaal snapshot 320dfed2fa05, item page SHA3c48e23004ebf3a05b93e3a1c0501a696fd38642a505acbde8652820254fc4bc.
+# Chayula's Grasp raw skill page SHA8a7a53e1f97f312050512ce2a8a25f6d75ad063aad04c6a5228c1321ca25aa98.
+# ProExile exact ordinary current-league Dec17 observed copy SHA2f624da47e6207b340348aa50c522566b610fc3297be0d2f9375f0377d19ed21 +34 ES;
+# independent PoeStash current Conquerors exact regular market card agrees +30–50 ES.
+# PoE2DB tooltip 60–100 disagrees; no source-specific drop, fixed grant rank or new art.
+NEW_REGULAR_UNIQUES15['unique:dreamer-s-benediction:regular'] = {'reviewed': [['Base', 'Spiral Wraps', 'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Required level (1.0.1 item data)', '55', 'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Dexterity required (1.0.1 item data)',
+               '48',
+               'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Intelligence required (1.0.1 item data)',
+               '48',
+               'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Evasion Rating', '+40–70', 'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Maximum Energy Shield', '+30–50', 'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Attribute Requirements',
+               '100% increased',
+               'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Cast Speed', '10–15% increased', 'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Mana Cost Efficiency of Curses',
+               '40–60% increased',
+               'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Curse Skill Effect Duration',
+               '30–50% increased',
+               'https://vaal.tools/uniques/dreamer_s_benediction/'],
+              ['Current league',
+               'Observed in Conquerors of Wraeclast trade listings.',
+               'https://www.poestash.com/poe2/market/item/dreamers-benediction']],
+ 'seed': {'change_evidence': 'no_documented_change',
+          'change_source': None,
+          'current_item_reference': {'base': 'Spiral Wraps',
+                                     'item_id': 507,
+                                     'item_url': 'https://vaal.tools/uniques/dreamer_s_benediction/',
+                                     'skills': [{'base_item_id': 5770,
+                                                 'granted_effect_id': 714,
+                                                 'name': "Chayula's Grasp",
+                                                 'role': 'item_cast',
+                                                 'skill_gem_id': 1364,
+                                                 'slug': 'chayula_s_grasp'}],
+                                     'vaal_name': "Dreamer's Benediction"},
+          'fields': {},
+          'item_coverage': 'unpublished',
+          'kind': 'unique',
+          'name': "Dreamer's Benediction",
+          'slot': 'Gloves',
+          'variant': 'regular'}}

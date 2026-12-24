@@ -1727,7 +1727,10 @@ const announcedGemPatch100c=new Map([
 function renderAnnouncedGemPatch100c(r){
  const note=announcedGemPatch100c.get(r.id);
  if(!note||r.entity!==note[0]||r.cat!=='Skills'||(note[1]?!r.steamOnly:r.steamOnly||r.ver!=='1.0.0'))return '';
- return '<p class="launch-fix" data-announced-gem-patch="1.0.0c"><a class="entity-link" href="https://pathofexile2.com/community/post/12865" target="_blank" rel="noopener noreferrer">1.0.0c notes ↗</a> '+esc(note[2])+'</p>';
+ return '<p class="launch-fix" data-announced-gem-patch="1.0.0c"><a class="entity-link" href="https://pathofexile2.com/community/post/12865" target="_blank" rel="noopener noreferrer">1.0.0c notes ↗</a> '+esc(note[2])+'</p>'+(r.id==='sg-daa0f95c4f696aea'?renderTornadoHotfix101('gem'):'');
+}
+function renderTornadoHotfix101(context){
+ return '<p class="launch-fix" data-tornado-hotfix101="'+esc(context)+'"><a class="entity-link" href="https://pathofexile2.com/community/post/25208" target="_blank" rel="noopener noreferrer">1.0.1 Hotfix 3 ↗</a> Chaining projectiles can be copied again. Restart your client if the copied projectiles are invisible. Returning projectiles still cannot be copied.</p>';
 }
 function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
@@ -2815,13 +2818,23 @@ function exactCurrentCatalogueHint(items,query){
  const term=normalizeLedgerSearch(query);
  if(!term)return null;
  const exact=items.filter(r=>{
-  if(r.historical_identity||r.renamed_to||r.withdrawn_filter_notice||r.variant!=='regular')return false;
-  const name=normalizeLedgerSearch(r.name),slot=normalizeLedgerSearch(r.search_slot||r.slot);
+  if(r.historical_identity||r.renamed_to||r.withdrawn_filter_notice)return false;
+  const upgrade=r.kind==='unique'&&r.named_upgrade_of&&['runeforged','runemastered'].includes(r.variant);
+  if(!upgrade&&r.variant!=='regular')return false;
+  const name=normalizeLedgerSearch((upgrade?r.variant+' ':'')+r.name),slot=normalizeLedgerSearch(r.search_slot||r.slot);
   if(!name)return false;
   const candidate=r.kind==='unique'?term.replace(/^unique | unique$/g,''):term;
-  return candidate===name||Boolean(slot&&(candidate===name+' '+slot||candidate===name+' '+slot.replace(/s$/,'')));
+  const alternate={'unique:the-splinter-of-lorrata:regular':'Splinter of Lorrata','unique:vow-of-noama:regular':'Vow of Naoma'}[upgrade?r.named_upgrade_of:r.id];
+  const aliases=alternate?[normalizeLedgerSearch((upgrade?r.variant+' ':'')+alternate)]:[];
+  const names=[name,...aliases.filter(a=>(r.aliases||[]).some(x=>normalizeLedgerSearch(x)===a))];
+  return names.some(n=>candidate===n||Boolean(slot&&(candidate===n+' '+slot||candidate===n+' '+slot.replace(/s$/,''))));
  });
- return exact.length===1&&exact[0].kind==='unique'?exact[0]:null;
+ if(exact.length===1&&exact[0].kind==='unique')return exact[0];
+ if(exact.length)return null;
+ const older=items.filter(r=>r.historical_identity&&r.kind==='unique'&&r.variant==='regular'&&
+    ((r.historical_disabled_101===true&&['unique:forgotten-by-time:regular','unique:the-remembered-tales:regular'].includes(r.id))||
+     ({'unique:demigod-s-virtue:regular':'race_prize','unique:the-dancing-dervish:regular':'drop_disabled_report'}[r.id]===r.historical_special_lookup&&!!r.historical_special_lookup))&&normalizeLedgerSearch(r.name)===term);
+ return older.length===1?older[0]:null;
 }
 function showExactCatalogueHint(button,rawQuery){
  const current=()=>button.isConnected&&currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
@@ -2835,10 +2848,13 @@ function showExactCatalogueHint(button,rawQuery){
    if(!item)return;
    button.dataset.exactCatalogueMatch=item.id;
    button.classList.add('exact-catalogue-hint');
-   button.setAttribute('aria-label','View item: '+item.name+', '+item.slot+', 1 catalogue match'+(item.thumbnail?.badge?', '+item.thumbnail.badge:''));
+   const upgrade=!!item.named_upgrade_of,older=!!item.historical_identity,race=older&&item.historical_special_lookup==='race_prize';
+   const display=upgrade?item.variant[0].toUpperCase()+item.variant.slice(1)+' '+item.name:item.name;
+   const hasUpgrades=!upgrade&&manifest.items.some(r=>r.named_upgrade_of===item.id&&r.name===item.name&&r.slot===item.slot&&r.kind==='unique'&&['runeforged','runemastered'].includes(r.variant));
+   button.setAttribute('aria-label','View item: '+display+', '+item.slot+', '+(race?'past race prize':older?'older drop-disabled item':upgrade?'1 matching upgrade':hasUpgrades?'upgrade options':'1 catalogue match')+(item.thumbnail?.badge?', '+item.thumbnail.badge:''));
    const label=document.createElement('span');label.className='exact-catalogue-hint-copy';
-   const name=document.createElement('span');name.className='exact-catalogue-hint-name';name.textContent=item.name;
-   const info=document.createElement('span');info.textContent=item.slot+' · 1 matching item';
+   const name=document.createElement('span');name.className='exact-catalogue-hint-name';name.textContent=display;
+   const info=document.createElement('span');info.textContent=item.slot+' · '+(race?'Past race prize · Not a normal drop':older?'Older item · Drops disabled':upgrade?'1 matching upgrade':hasUpgrades?'Upgrade options':'1 matching item');
    const action=document.createElement('span');action.textContent='View item →';
    label.append(name,info,action);button.replaceChildren(label);
    if(item.thumbnail?.image){
@@ -2847,7 +2863,7 @@ function showExactCatalogueHint(button,rawQuery){
    }
    button.onclick=()=>{
     if(!current())return;
-    changeItemCatalogue({scope:'items',id:item.id,q:rawQuery,version:'current',open:true,focusId:item.id});
+    changeItemCatalogue({scope:'items',id:item.id,q:rawQuery,version:older?'historic':'current',open:true,focusId:item.id});
    };
   }catch{/* Keep the existing catalogue action if this optional hint cannot load. */}
  },180);
@@ -3558,7 +3574,7 @@ function initSkillSynergy(){
  });
  function renderAnnouncedPickerPatch100c(id){
   const what=id==='picker-blazing-vortex'?'Blazing Vortex':id==='picker-tornado-shot'?'Tornado Shot’s tornadoes':'';
-  return what?'<p class="launch-fix" data-announced-picker-patch="'+esc(id)+'"><a class="entity-link" href="https://pathofexile2.com/community/post/12865" target="_blank" rel="noopener noreferrer">1.0.0c notes ↗</a> '+esc(what)+' cannot copy Returning Projectiles in 1.0.0c. The earlier hotfix only stopped those copies from dealing damage.</p>':'';
+  return what?'<p class="launch-fix" data-announced-picker-patch="'+esc(id)+'"><a class="entity-link" href="https://pathofexile2.com/community/post/12865" target="_blank" rel="noopener noreferrer">1.0.0c notes ↗</a> '+esc(what)+' cannot copy Returning Projectiles in 1.0.0c. The earlier hotfix only stopped those copies from dealing damage.</p>'+renderTornadoHotfix101(id):'';
  }
  function render(cleared=""){
   const anchor=SYNERGY_SKILLS[select.value];
@@ -7166,8 +7182,15 @@ function renderPatchCoverageChart() {
   const broke=max>=400&&lowEnd<200;
   const step=max>=400?200*Math.max(1,Math.ceil(max/1600)):Math.max(10,Math.ceil(max/50)*10);
   const ceiling=Math.ceil(max/step)*step;
-  const W=560,H=350,L=51,R=14,T=22,B=39;
-  const base=H-B, lowTop=base-155, highBottom=lowTop-30, plotW=W-L-R;
+  const W=560,L=51,R=14,T=22,plotW=W-L-R;
+  const barSlot=plotW/Math.max(1,bars.length),barW=Math.min(50,barSlot*.66);
+  // Keep the original plot area and native hit-slot widths. Only add room
+  // beneath the bars so complete version labels remain readable even on phones.
+  const labelPitch=34;
+  const longestVersion=Math.max(5,...bars.map(bar=>bar.ver.length));
+  const labelRows=Math.max(2,Math.ceil((longestVersion*15+12)/barSlot));
+  const B=18+labelRows*labelPitch,H=311+B;
+  const base=H-B,lowTop=base-155,highBottom=lowTop-30;
   const y=v=>broke?(v<=lowEnd?base-155*v/lowEnd:highBottom-(highBottom-T)*(v-200)/(ceiling-200)):
     base-(base-T)*v/ceiling;
   const lowStep=Math.max(10,Math.ceil(lowEnd/50)*10);
@@ -7175,7 +7198,6 @@ function renderPatchCoverageChart() {
   const ticks=broke?[...Array.from({length:Math.floor(ceiling/step)},(_,i)=>ceiling-i*step)
     .filter(v=>v>200),200,...lowerTicks]:
     Array.from({length:ceiling/step+1},(_,i)=>ceiling-i*step);
-  const barSlot=plotW/Math.max(1,bars.length),barW=Math.min(50,barSlot*.66);
   const axisLabel=broke?`Scale break: ${fmt.format(lowEnd+1)}–199 are skipped. Read exact totals on the bars.`:
     `Scale: 0–${fmt.format(ceiling)} source-checked records.`;
   scaleNote.textContent=axisLabel;
@@ -7206,7 +7228,8 @@ function renderPatchCoverageChart() {
       svg+=`<path d="M${x},${cy+2} l${barW/4},-5 ${barW/4},7 ${barW/4},-7 ${barW/4},5" class="patch-plot-break patch-plot-break-segment" fill="none"/>`;
     }
     const middle=x+barW/2;
-    svg+=`<text x="${middle}" y="${y(bar.total)-5}" text-anchor="middle" class="patch-plot-total">${fmt.format(bar.total)}</text><text x="${middle}" y="${H-13}" text-anchor="middle" class="patch-plot-version">${esc(bar.ver)}</text>`;
+    const labelY=base+labelPitch*(1+i%labelRows);
+    svg+=`<text x="${middle}" y="${y(bar.total)-5}" text-anchor="middle" class="patch-plot-total">${fmt.format(bar.total)}</text><line x1="${middle}" y1="${base+3}" x2="${middle}" y2="${labelY-25}" class="patch-plot-version-guide"/><text x="${middle}" y="${labelY}" text-anchor="middle" class="patch-plot-version" data-patch-version="${esc(bar.ver)}">${esc(bar.ver)}</text>`;
   });
   svg+='</svg>';
   const buttons=bars.map((bar,i)=>`<button type="button" class="patch-plot-hit" style="inset-inline-start:${(L+i*barSlot)/W*100}%;width:${barSlot/W*100}%" data-patch-plot="${esc(bar.ver)}" aria-controls="patch-plot-tooltip" aria-pressed="false" aria-label="Patch ${esc(bar.ver)}, ${fmt.format(bar.total)} checked entries. Show counts by change type"></button>`);
@@ -7930,6 +7953,8 @@ const rolloutOriginSelectors={
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
 const topHistoryShortcuts={
+ '#history-hotfix-101-25389':'history-101-hotfix4-jump',
+ '#history-hotfix-101-25208':'history-101-hotfix3-jump',
  '#history-hotfix-101-24659':'history-101-hotfix2-jump',
  '#history-hotfix-101-24401':'history-101-hotfix-jump',
  '#history-patch-101-24252':'history-current-patch-jump',
@@ -7944,7 +7969,11 @@ function rolloutSelector(page,to,openerId){
  }
  if(page==='classes'&&to==='#history-patch-101-24252'&&openerId==='classes-101-tree-link')
   return '#page-classes #classes-101-tree-notice #classes-101-tree-link[href="#history-patch-101-24252"]';
- if(page==='overview'&&to==='#history-hotfix-101-24659'&&['home-latest-patch-notes','home-101-hotfix2-link'].includes(openerId))
+ if(page==='overview'&&to==='#history-hotfix-101-25389'&&['home-latest-patch-notes','home-101-hotfix4-link'].includes(openerId))
+  return '#page-overview #'+openerId+'[href="#history-hotfix-101-25389"]';
+ if(page==='overview'&&to==='#history-hotfix-101-25208'&&openerId==='home-101-hotfix3-link')
+  return '#page-overview #'+openerId+'[href="#history-hotfix-101-25208"]';
+ if(page==='overview'&&to==='#history-hotfix-101-24659'&&openerId==='home-101-hotfix2-link')
   return '#page-overview #'+openerId+'[href="#history-hotfix-101-24659"]';
  if(page==='overview'&&to==='#history-hotfix-101-24401'&&openerId==='home-101-hotfix-link')
   return '#page-overview #'+openerId+'[href="#history-hotfix-101-24401"]';
@@ -8205,7 +8234,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

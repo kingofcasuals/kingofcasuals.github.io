@@ -29489,5 +29489,62 @@
       "Chance to drop from the fully empowered Vessel of Kulemak.",
       "https://www.pathofexile.com/forum/view-thread/3975218"
     ]
+  ],
+  "unique:dreamer-s-benediction:regular": [
+    [
+      "Base",
+      "Spiral Wraps",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Required level (1.0.1 item data)",
+      "55",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Dexterity required (1.0.1 item data)",
+      "48",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Intelligence required (1.0.1 item data)",
+      "48",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Evasion Rating",
+      "+40–70",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Maximum Energy Shield",
+      "+30–50",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Attribute Requirements",
+      "100% increased",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Cast Speed",
+      "10–15% increased",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Mana Cost Efficiency of Curses",
+      "40–60% increased",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Curse Skill Effect Duration",
+      "30–50% increased",
+      "https://vaal.tools/uniques/dreamer_s_benediction/"
+    ],
+    [
+      "Current league",
+      "Observed in Conquerors of Wraeclast trade listings.",
+      "https://www.poestash.com/poe2/market/item/dreamers-benediction"
+    ]
   ]
 }

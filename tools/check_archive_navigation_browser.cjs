@@ -132,6 +132,64 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const history=p.locator('#page-p100.active');
    await history.locator('[data-eid="p101-sup-new-toxic-residue"]').waitFor();
    assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
+   // Explicit partial version resets filters; with 18 rows and ROW_LIMIT=25
+   // all current records fit on one page, not merely the first result subset.
+   const hotfixId='https://pathofexile2.com/community/post/25208';
+   const releaseId='https://pathofexile2.com/community/post/24252';
+   const hotfixRows=[
+    'p101-hf3-copied-chaining-projectiles','p101-hf3-shadow-illusion-tooltip','p101-hf3-infusion-counter',
+    'p101-hf3-marksman-snipe','p101-hf3-enemy-impales','p101-hf3-mastered-domain-tablets',
+    'p101-hf3-squire-weapons','p101-hf3-commander-full-queue','p101-hf3-runeforging-duplicate-skill',
+    'p101-hf3-instance-crash','p101-hf3-castle-attacks','p101-hf3-pale-sovereign-affinities','p101-hf3-immortal-primates'
+   ];
+   const currentSources=Object.fromEntries([
+    ...hotfixRows.map(id=>[id,hotfixId]),
+    ['p101-hf4-commander-waystone-removal','https://pathofexile2.com/community/post/25389'],['p101-hf4-client-crashes','https://pathofexile2.com/community/post/25389'],
+    ['p101-mech-runeforging-granted-skills',releaseId+'#:~:text=Fixed%20a%20bug%20where%20Runeforging%20an%20item'],
+    ['p101-sup-new-toxic-residue',releaseId],['p101-sup-new-scattered-fragments',releaseId]
+   ]);
+   const ledger=history.locator('#container-p100'),query=history.locator('#search-p100'),category=history.locator('#cat-p100');
+   const allRows=ledger.locator('.entry-row[data-eid]');
+   const ids=()=>allRows.evaluateAll(es=>es.map(e=>e.dataset.eid));
+   const exactMembership=async()=>{
+    assert.deepEqual((await ids()).sort(),Object.keys(currentSources).sort());
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–18 of 18 matches');
+    assert.equal(await ledger.locator('.result-pager').count(),0);
+   };
+   assert.equal(await query.inputValue(),'');
+   assert.equal(await category.inputValue(),'ALL');
+   assert.equal(await history.locator('[data-vgroup="p100"] [data-v="ALL"]').getAttribute('aria-pressed'),'true');
+   assert.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
+   await exactMembership();
+   // Even closed cards must contain their exact direct citation, not only a
+   // link in the separate special History section.
+   const renderedSources=await allRows.evaluateAll(rows=>rows.map(row=>[
+    row.dataset.eid,[...row.querySelectorAll('.entry-detail .source-line a')].filter(link=>link.textContent.trim()==='Source for this change ↗').map(link=>[link.getAttribute('href'),link.target,link.rel])
+   ]));
+   assert.deepEqual(Object.fromEntries(renderedSources),Object.fromEntries(Object.entries(currentSources).map(([id,href])=>[id,[[href,'_blank','noopener']]])));
+   for(const [text,id,cat,copy] of [
+    ['Mastered Domain Tablets','p101-hf3-mastered-domain-tablets','Endgame & League',/should no longer drop already identified/],
+    ['Conqueror’s Demand','p101-hf3-pale-sovereign-affinities','Unique Items',/not counting weapon mod affinities/],
+    ['Commander Waystone removal','p101-hf4-commander-waystone-removal','Endgame & League',/remove the Waystone assigned to it/],
+    ['two client crashes','p101-hf4-client-crashes','Monsters & QoL',/two client crashes/]
+   ]){
+    await category.selectOption(cat);
+    await query.fill(text);
+    const row=ledger.locator('[data-eid="'+id+'"]'),toggle=row.locator('.toggle-label');
+    await toggle.waitFor();
+    assert.deepEqual(await ids(),[id]);
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–1 of 1 matches');
+    await toggle.press('Enter');
+    const cite=row.locator('.entry-detail .source-line a').filter({hasText:'Source for this change ↗'});
+    await cite.waitFor({state:'visible'});
+    assert.equal(await cite.count(),1);
+    assert.equal(await cite.getAttribute('href'),currentSources[id]);
+    assert.match(await row.locator('.entry-detail').innerText(),copy);
+    await toggle.press('Enter');
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
+   }
+   await query.fill('');await category.selectOption('ALL');await exactMembership();
    await p.goBack();await chart.waitFor();await tip.waitFor();
    await p.waitForFunction(()=>document.activeElement?.matches('#page-analytics.active .patch-plot-open')&&document.activeElement.hash==='#patch=1.0.1');
    assert.ok(await open.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
@@ -139,6 +197,13 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(await view.locator('#chart-growth').innerHTML(),growth);
    const bounds=await p.evaluate(()=>({content:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
    assert.equal(bounds.content,bounds.viewport,'Archive chart never overflows the scrollbar-adjusted viewport');
+   await p.goto('about:blank'); // Cold page: a same-document return intentionally keeps its selected version.
+   await p.goto(base+'#page=p100');
+   const complete=p.locator('#page-p100.active');
+   await complete.locator('#container-p100 .patch-header .ver-pill').first().waitFor();
+   assert.equal(await complete.locator('#ver-p100').inputValue(),'1.0.0');
+   assert.deepEqual(await complete.locator('#container-p100 .patch-header .ver-pill').allTextContents(),['1.0.0']);
+   assert.equal(await complete.locator('#container-p100 .entry-row[data-eid^="p101-"]').count(),0);
    console.log('PASS '+engine+' '+width+'px: one broken axis, exact visual segments and counts, pointer, keyboard and archive history.');
   }finally{await context.close();}
  }

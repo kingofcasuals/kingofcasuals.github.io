@@ -1,4 +1,4 @@
-'use strict';const assert=require('node:assert/strict');
+'use strict';require('./check_named_upgrade_output.cjs');const assert=require('node:assert/strict');
 const e=process.env.GUIDE_BROWSER||'chromium', { [e]:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const positives=require('../docs/poe2/data/item-launch-availability-11223.json');
@@ -19,7 +19,9 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
     assert.equal(await note.count(),1);
     const msg=await note.innerText();
     const returned=['unique:gatecrasher:regular','unique:zalatl-s-ire:regular'].includes(id);
-    const expected=returned
+    const expected=id==='unique:thunderstep:regular'
+     ? 'The 1.0.0c patch fixed the bug that prevented Thunderstep from dropping. GGG’s Dec. 15 update ↗'
+     : returned
      ? 'GGG disabled this for the 1.0 launch; the 1.0.1 notes enabled it to drop. GGG’s Dec. 15 update ↗'
      : c.state==='held_out_no_date'
       ? 'Disabled. GGG hasn’t given a return date. GGG’s Dec. 15 update ↗'
@@ -63,5 +65,73 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
    assert.deepEqual(errs,[]);
    console.log('PASS',e,width,id);
   }finally{await p.close();}
- }}finally{await b.close();}
+ } for(const width of [320,1920]){
+ const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+ try{
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   const reg='unique:snakebite:regular',up='unique:snakebite:runemastered',ordinary='base:spined-bracers:regular';
+   await p.goto(base+'#items');const search=p.locator('#search-global');await search.fill('Snakebite');
+   const buttons=p.locator('#item-catalogue-list button[data-item-id]');
+   await buttons.first().waitFor();await p.waitForFunction(id=>document.querySelector('#item-catalogue-list button[data-item-id]')?.dataset.itemId===id,reg);
+   const dream='unique:dreamer-s-benediction:regular',dreamUp='unique:dreamer-s-benediction:runemastered';
+   for(const [query,expected] of [
+    ['Snakebite gloves',[reg,up]],['unique Snakebite glove',[reg,up]],
+    ['Runemastered Snakebite gloves',[up]],['Runemastered Snakebite',[up]],
+    ['Dreamer’s Benediction gloves',[dream,dreamUp]],['Runemastered Dreamer’s Benediction gloves',[dreamUp]],
+    ['Snakebite',[reg,up]]
+   ]){
+    await search.fill(query);
+    await p.waitForFunction(ids=>JSON.stringify([...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(x=>x.dataset.itemId))===JSON.stringify(ids),expected);
+    assert.deepEqual(await buttons.evaluateAll(es=>es.map(x=>x.dataset.itemId)),expected,query);
+   }
+   const link=p.locator('[data-named-upgrade-options] a[href="#item='+encodeURIComponent(up)+'"]');
+   assert.equal(await link.count(),1);await link.click();
+   const panel=p.getByRole('region',{name:'Runemastered Snakebite item details',exact:true}),section=panel.locator('[data-current-named-upgrade]');
+   await section.waitFor();assert.equal(await section.count(),1);assert.equal(await section.locator('[data-outcome-id="FourGlovesDex5VerisiumUnique1"]').count(),1);
+   assert.equal(await section.locator('[data-named-upgrade-hotfix]').count(),0);
+   assert.doesNotMatch(await section.innerText(),/Runeforging should no longer duplicate|Hotfix 3/);
+   for(const line of ['490 × Verisium',"1 × Vorana's Crest of the Scythe",'Evasion: 72','Runic Ward: 18','Base attribute requirements: 48 Dexterity','Reported equip level: 38'])assert.ok((await section.innerText()).includes(line),line);
+   assert.equal(await section.getByRole('link',{name:'Game-file recipe ↗'}).getAttribute('href'),'https://vaal.tools/uniques/snakebite/');
+   assert.equal(await panel.locator('figure[data-catalogue-art], [data-unique-verified-facts]').count(),0);
+   assert.doesNotMatch(await section.innerText(),/Fists of Stone|chance to Poison|No 1[.]0 stats listed/);
+   await p.goBack();await p.waitForFunction(()=>document.getElementById('search-global').value==='Snakebite');
+   await search.fill('Runemastered Snakebite');await p.waitForFunction(id=>document.querySelector('#item-catalogue-list button[data-item-id]')?.dataset.itemId===id,up);
+   await p.goto(base+'#item='+encodeURIComponent(up));await section.waitFor();
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await p.goto(base+'#item='+encodeURIComponent(ordinary));const normal=p.getByRole('region',{name:'Spined Bracers item details',exact:true});await normal.waitFor();
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},ordinary);
+   assert.equal(await normal.locator('[data-current-named-upgrade]').count(),0);assert.equal(await normal.locator('[data-named-upgrade-options]').count(),0);
+   assert.equal(await normal.locator('[data-named-upgrade-hotfix]').count(),0);
+   await p.goto(base+'#item='+encodeURIComponent(reg));
+   const standard=p.getByRole('region',{name:'Snakebite item details',exact:true});
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},reg);
+   assert.equal(await standard.locator('[data-named-upgrade-hotfix]').count(),0);
+   // Exact representative multi-outcome, chained weapon, accessory and armour routes.
+   for(const [id,name,outcomes,expected] of [
+    ['unique:dreamer-s-benediction:runemastered',"Runemastered Dreamer's Benediction",['FourGlovesDexInt3VerisiumUnique2'],['1000 × Verisium',"1 × Uhtred's Crest of the Chalice",'Evasion: 6','Energy Shield: 2','Runic Ward: 98','Base attribute requirements: 34 Dexterity, 34 Intelligence']],
+    ['unique:quill-rain:runeforged','Runeforged Quill Rain',['FourBowVerisium2a','FourBowVerisium2b'],['Base weapon damage: 30–56','Upgrade from Runeforged Quill Rain','Base weapon damage: 44–81']],
+    ['unique:agnar:runemastered','Runemastered Agnar',['FourTwoHandSwordVerisium3a','FourTwoHandSwordVerisium3b','FourTwoHandSwordVerisium3c','FourTwoHandSwordVerisium3d'],['All of this weapon’s base damage is Cold.','Fangs of Agnar inflicts Bleeding.']],
+    ['unique:the-unleashed:runemastered','Runemastered The Unleashed',['FourBodyStrInt11VerisiumUnique1','FourBodyStrInt11VerisiumUnique2','FourBodyStrInt11VerisiumUnique3'],['30–50% increased effect of Arcane Surge on you','10–15% increased Energy Shield Recharge Rate']],
+    ['unique:eventide-petals:runemastered','Runemastered Eventide Petals',['FourAmuletUnique1VerisiumUnique1','FourAmuletUnique1VerisiumUnique2','FourAmuletUnique1VerisiumUnique3'],['+2–3% to Maximum Cold Resistance','+1–2 to Level of all Cold Skills','15–20% increased maximum Runic Ward']],
+    ['unique:waistgate:runemastered','Runemastered Waistgate',['FourBelt9VerisiumUnique1','FourBelt9VerisiumUnique2','FourBelt9VerisiumUnique3','FourBelt9VerisiumUnique4'],['25 × Exceptional Verisium','Runic Ward recovery can Overflow maximum Runic Ward','Flasks gain 0.5–1 charges per Second']]
+   ]){
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const panel=p.getByRole('region',{name:name+' item details',exact:true}),section=panel.locator('[data-current-named-upgrade]');
+    await section.waitFor();assert.deepEqual(await section.locator('[data-outcome-id]').evaluateAll(es=>es.map(x=>x.dataset.outcomeId)),outcomes,id);
+    for(const line of expected)assert.ok((await section.innerText()).includes(line),id+': '+line);
+    assert.equal(await section.locator('[data-named-upgrade-hotfix]').count(),0,id);
+    assert.doesNotMatch(await section.innerText(),/Runeforging should no longer duplicate|Hotfix 3/);
+    assert.doesNotMatch(await section.innerText(),/Weapon Implicit Hidden|granted_skill_level|No 1[.]0 stats listed/);
+    assert.equal(await panel.locator('figure[data-catalogue-art]').count(),0);
+    if(id==='unique:dreamer-s-benediction:runemastered'){
+     assert.equal(await panel.locator('[data-current-item-reference]').count(),0,id+' regular grant is not upgrade evidence');
+     assert.equal(await panel.locator('a[href="https://vaal.tools/skills/chayula_s_grasp/"]').count(),0,id);
+    }
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+   }
+   assert.deepEqual(errors,[]);
+   console.log('PASS',e,width,'exact Snakebite upgrade group and ordinary control');
+ }finally{await p.close();}
+ } }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
