@@ -18,8 +18,39 @@ const promotedURLs=new Map(linked.map(n=>{const a=exactArt['base:'+slug(n)+':reg
  for(const {thumbnail:t} of (await index.json()).items){if(t?.image)approved.add(t.image);else if(t?.entry_id&&authored[t.entry_id])approved.add(authored[t.entry_id][0]);}
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of [390,1920]){
-  const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),remote=[],controlRequests=new Set();
+  const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),remote=[],controlRequests=new Set(),imageTraffic=[];
   page.setDefaultTimeout(10000);
+  const noteImage=(kind,r,extra)=>{
+   const url=r.url();
+   if(!promotedURLs.has(url)&&!controlURLs.has(url))return;
+   imageTraffic.push({kind,url,extra});if(imageTraffic.length>32)imageTraffic.shift();
+  };
+  page.on('request',r=>noteImage('request',r,r.headers().referer));
+  page.on('response',r=>noteImage('response',r,r.status()));
+  page.on('requestfailed',r=>noteImage('failed',r,r.failure()?.errorText));
+  // A connected visible lazy image is not necessarily decoded. The same
+  // exact-resource readiness gate is used by the already validated Bow suite.
+  const loadedArt=async(selector,url,w,h)=>{
+   const loc=page.locator(selector),expected={selector,url,w,h};
+   await loc.waitFor({state:'visible'});await loc.scrollIntoViewIfNeeded();
+   try{
+    await page.waitForFunction(async ({selector,url,w,h})=>{
+     const image=document.querySelector(selector);
+     const ready=im=>im?.isConnected&&im.getAttribute('src')===url&&im.currentSrc===new URL(url,document.baseURI).href&&im.complete&&im.naturalWidth===w&&im.naturalHeight===h;
+     if(!ready(image))return false;
+     await new Promise(requestAnimationFrame);
+     return ready(image)&&document.querySelector(selector)===image;
+    },expected);
+    await loc.evaluate(async(im,{url,w,h})=>{
+     await im.decode();
+     if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
+      throw Error('Exact loaded Mace artwork changed during decode');
+    },expected);
+   }catch(error){
+    console.error('Mace artwork readiness/decode',JSON.stringify({engine,width,expected,route:page.url(),imageTraffic,remote,state:await page.evaluate(selector=>{const im=document.querySelector(selector);return im&&{connected:im.isConnected,src:im.getAttribute('src'),currentSrc:im.currentSrc,complete:im.complete,w:im.naturalWidth,h:im.naturalHeight,rect:im.getBoundingClientRect().toJSON()};},selector).catch(e=>String(e))}));
+    throw error;
+   }
+  };
   await page.route('**/*',route=>{
    const url=route.request().url();
    if(url.startsWith(site))return route.continue();
@@ -36,7 +67,7 @@ const promotedURLs=new Map(linked.map(n=>{const a=exactArt['base:'+slug(n)+':reg
    const panel=page.getByRole('region',{name:name+' item details',exact:true});
    const id='base:'+slug(name)+':regular',art=exactArt[id],fig=panel.locator('figure[data-catalogue-art]');
    const img=fig.locator('img'),link=fig.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
-   await fig.waitFor();await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
+   await fig.waitFor();await loadedArt('#page-search-roadmap.active [id='+JSON.stringify('item-panel-'+id)+'] figure[data-catalogue-art] img',art.image,art.width,art.height);
    assert.equal(await link.getAttribute('href'),source(name));
    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
    assert.equal(await panel.locator('a[href="'+source(name)+'"]').count(),i<2?2:1,name);
@@ -56,7 +87,7 @@ const promotedURLs=new Map(linked.map(n=>{const a=exactArt['base:'+slug(n)+':reg
    const slot=page.locator('[data-item-card-art='+JSON.stringify(id)+']');
    assert.equal(await slot.count(),1,id);
    await slot.scrollIntoViewIfNeeded();
-   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});await thumb.evaluate(i=>i.decode());
+   const thumb=slot.locator('img');await loadedArt('#page-search-roadmap.active [data-item-card-art='+JSON.stringify(id)+'] img',art.image,art.width,art.height);
    assert.equal(await thumb.getAttribute('src'),art.image,id);
    assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
    assert.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);
@@ -79,7 +110,7 @@ const promotedURLs=new Map(linked.map(n=>{const a=exactArt['base:'+slug(n)+':reg
    const panel=page.getByRole('region',{name:name+' item details',exact:true});
    const figure=panel.locator('.item-catalogue-art figure');
    await figure.waitFor();
-   const img=figure.locator('img');await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
+   const img=figure.locator('img');await loadedArt('#page-search-roadmap.active [id='+JSON.stringify('item-panel-base:'+slug(name)+':regular')+'] .item-catalogue-art figure img',artBase+stem+'.webp',212,316);
    assert.equal(await img.getAttribute('src'),artBase+stem+'.webp');
    assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
    assert.equal(await figure.getByRole('link').getAttribute('href'),source(name));
