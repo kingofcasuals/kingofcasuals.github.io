@@ -141,24 +141,32 @@ async function openCatalogue(page,name,touch){
    const cover=await browser.newPage({viewport:{width:320,height:568},isMobile:engine!=='firefox',hasTouch:true,reducedMotion:'reduce'});
    try{
     let unblock,intercept;
+    let exactArtRequests=0;
     const seen=new Promise(resolve=>intercept=resolve),pending=new Promise(resolve=>unblock=resolve);
     const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/6X+8S8AAAAASUVORK5CYII=','base64');
     await cover.route('**/*',async route=>{
      const url=route.request().url();
      if(url==='https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/DarkrayVectors.webp'){
-      intercept();await pending;return route.fulfill({status:200,contentType:'image/png',body:pixel});
+      exactArtRequests++;intercept();await pending;return route.fulfill({status:200,contentType:'image/png',body:pixel});
      }
      return url.startsWith(base)?route.continue():route.abort();
     });
     await cover.addInitScript(()=>{
      const observe=IntersectionObserver.prototype.observe;
      IntersectionObserver.prototype.observe=function(el){
-      if(el.dataset.itemCardArt==='unique:darkray-vectors:regular')return;
+      if(el.dataset.itemCardArt==='unique:darkray-vectors:regular'||
+         el.dataset.standardItemImageReference==='unique:darkray-vectors:runemastered'&&
+         el.dataset.standardParentId==='unique:darkray-vectors:regular')return;
       return observe.call(this,el);
      };
     }); // Isolate expanded-art timing; separate main-card fixture covers the thumbnail.
     await register(cover);
     const {opener}=await openCatalogue(cover,'Darkray Vectors',false);
+    const reference=cover.locator('[data-standard-item-image-reference="unique:darkray-vectors:runemastered"]');
+    assert.equal(await reference.getAttribute('data-standard-parent-id'),'unique:darkray-vectors:regular');
+    assert.equal(await reference.locator('img').count(),0);
+    assert.equal(await cover.locator('[data-standard-item-image-label="unique:darkray-vectors:runemastered"]').innerText(),'Standard item image · 1.0.1');
+    assert.equal(exactArtRequests,0,'closed standard/regular thumbnails cannot trigger the expanded-art timing probe');
     await cover.keyboard.press('Enter');
     await seen;
     const panel=cover.getByRole('region',{name:'Darkray Vectors item details',exact:true});
@@ -172,6 +180,7 @@ async function openCatalogue(page,name,touch){
     await settle(cover);
     const after=await state(opener);
     assert.ok(after.focus&&after.opener.hit);
+    assert.equal(exactArtRequests,1,'only the native opened Details image drives this probe');
     if(mode==='slow success'){
      assert.equal(after.calls.length,1,JSON.stringify(after));
      assert.ok(after.title.hit&&after.fact.hit&&after.fact.bottom<=after.limit+.5,JSON.stringify(after));

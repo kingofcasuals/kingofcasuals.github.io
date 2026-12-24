@@ -129,6 +129,7 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
       assert.match(await current.locator('[data-named-item-grant-payoff="bunkerbuster"]').innerText(),/nearest reviving minion/);
       assert.match(await current.locator('[data-siegebreaker-bunkerbuster-range]').innerText(),/Bunkerbuster: item data lists levels 1–20; the levels you can actually obtain are not confirmed/);
       assert.equal(await card.getByText(/This entry does not verify its stats/).count(),0);
+      assert.equal(await card.getByText(/GGG’s 1[.]0 notes: name only[.]/).count(),0);
       assert.equal(await current.locator('[data-item-weapon-equip] dd').innerText(),'50');
       assert.equal(await current.locator('[data-item-weapon-native]').getByText('-1.5 seconds to Minion Revival timer when you cast Bunkerbuster',{exact:true}).count(),1);
      }else{
@@ -259,6 +260,7 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
      assert.equal(await current.locator('[data-item-weapon-granted]').innerText(),'Shred');
      assert.equal(await card.getByText('Feral (what it does)',{exact:true}).count(),1);
      assert.equal(await card.getByText(/This entry does not verify its stats/).count(),0);
+      assert.equal(await card.getByText(/GGG’s 1[.]0 notes: name only[.]/).count(),0);
     }
     if(id.includes('controlled-metamorphosis')){
      assert.equal(await namedBase.getByText(proof.observations[0][1],{exact:true}).count(),1);

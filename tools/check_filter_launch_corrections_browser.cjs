@@ -182,7 +182,8 @@ function compare(rows){
     assert.doesNotMatch(await details.innerText(),/All Attributes \+10–15|Physical damage: 150–200% increased|Sword Skill Gem levels \+5–10/);
    }else{
     assert.equal(await rolls.count(),0,id);
-    assert.match(await announcement.innerText(),/does not verify its stats, roll ranges, or how to get it/);
+    assert.equal(await announcement.innerText(),'GGG’s 1.0 notes: name only. Read official source ↗');
+    assert.equal(await details.locator('[data-current-weapon-tooltip],[data-item-current-named101],[data-item-acquisition]').count(),0,id);
    }
   }
   await p.goto(base+'#item=base%3Awyrm-quarterstaff%3Aregular');

@@ -170,9 +170,10 @@ for(const width of [320,390,1280,1920]){
   assert.equal(await p.getByRole('button',{name:/^Details for Guiding Palm of the /}).count(),1);
  }
  await search.fill('Dead Ringer');await details('Graveturn Bell').press('Enter');
- await panel('Graveturn Bell').getByText(/GGG announced this Unique in 1.0/).waitFor();
+ await panel('Graveturn Bell').getByText('GGG’s 1.0 notes: name only.',{exact:false}).waitFor();
  assert.doesNotMatch(await panel('Graveturn Bell').textContent(),/Not verified for 1.0/);
- assert.match(await panel('Graveturn Bell').innerText(),/does not verify its stats/);
+ assert.equal(await panel('Graveturn Bell').getByText('Announcement',{exact:true}).locator('+ dd').innerText(),'GGG’s 1.0 notes: name only. Read official source ↗');
+ assert.equal(await panel('Graveturn Bell').locator('[data-current-weapon-tooltip],[data-item-current-named101],[data-unique-use],[data-unique-roll-source],[data-item-acquisition]').count(),0);
  assert.match(await panel('Graveturn Bell').getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),/^https:\/\/pathofexile2.com\/community\/post\/683/);
  // The former 0.5.5 name is an alias for a documented current rework.
  await search.fill('Infernoclasp');await details('Molten Tenet').press('Enter');

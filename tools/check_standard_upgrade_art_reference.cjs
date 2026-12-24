@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const pins=require('./standard_upgrade_art_reference_101.json');
 const ledgerArt=require('../docs/poe2/entry-art.json');
+const currentProof=require('./standard_upgrade_art_reference_101_current.json');
 module.exports=async(browser,base)=>{
  const index=await (await fetch(new URL('data/item-catalogue/index.json',base))).json(),byId=new Map(index.items.map(r=>[r.id,r]));
  assert.equal(Object.keys(pins).length,29);
@@ -15,7 +16,38 @@ module.exports=async(browser,base)=>{
   assert.equal(r.named_upgrade_of,p.id,id);assert.equal(r.detail.sha256,x.upgrade_sha,id);assert.equal(p.detail.sha256,x.parent_sha,id);
   assert.equal(p.thumbnail.image,x.image,id);
  }
- const neg=['unique:caged-mammoth:runemastered','unique:ab-aeterno:runemastered','unique:abyssus:runemastered','unique:agnar:runemastered','unique:ashrend:runemastered','unique:snakebite:regular','base:spined-bracers:regular','base:sturdy-crossbow:runeforged','unique:demigod-s-virtue:regular'];
+ const currentPins=Object.create(null);
+ for(const p of currentProof)for(const f of p.references)currentPins[f.id]={...p,...f};
+ assert.equal(currentProof.length,234);assert.equal(Object.keys(currentPins).length,244);
+ const allPins={...pins,...currentPins};
+ assert.equal(Object.keys(allPins).length,273);
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+ const product=fs.readFileSync(path.join(__dirname,'../docs/poe2/item-catalogue.mjs'),'utf8');
+ const start=product.indexOf(' const standardUpgradeArtPins='),end=product.indexOf('\nfunction renderNamedUpgrade(',start);
+ assert.ok(start>=0&&end>start);
+ const guard=vm.runInNewContext(product.slice(start,end)+'\nstandardUpgradeArtReference;', {index:index.items});
+ for(const r of index.items)assert.equal(Boolean(guard(r)),Object.hasOwn(allPins,r.id),r.id);
+ const hold=index.items.filter(r=>r.named_upgrade_of&&!allPins[r.id]);assert.equal(hold.length,32);
+ for(const [id,x] of Object.entries(currentPins)){
+  const r=byId.get(id),p=byId.get(x.parent);
+  assert.equal(r.detail.sha256,x.upgrade_sha,id);assert.equal(p.detail.sha256,x.parent_sha,id);
+  assert.equal(guard(r).pin.version,'1.0.1',id);
+  assert.equal(guard(r).pin.image,x.image,id);
+  assert.equal(x.db_image.alpha_sha,x.vaal_image.alpha_sha,id);
+  assert.deepEqual(x.db_image.dim,[x.width,x.height],id);assert.deepEqual(x.vaal_image.dim,[x.width,x.height],id);
+  assert.equal(guard({...r,thumbnail:{image:x.image}}),null,id);
+  assert.equal(guard({...r,detail:{...r.detail,sha256:'0'.repeat(64)}}),null,id);
+  assert.equal(guard({...r,named_upgrade_of:'wrong-parent'}),null,id);
+  if(x.mode==='approved_ledger_standalone'){
+   assert.deepEqual(p.thumbnail,{entry_id:x.ledger_entry},id);
+   assert.deepEqual(ledgerArt[x.ledger_entry].slice(0,3),[x.image,x.width,x.height],id);
+   approved.set(x.image,{width:x.width,height:x.height});
+  }else{
+   assert.deepEqual(p.thumbnail,{image:x.image,width:x.width,height:x.height,badge:'0.5.5 art'},id);
+   assert.equal(x.legacyArt.pixels_sha256,x.db_image.rgba_sha,id);
+  }
+ }
+ const neg=['unique:caged-mammoth:runemastered','unique:abyssus:runemastered','unique:agnar:runemastered','unique:snakebite:regular','base:spined-bracers:regular','base:sturdy-crossbow:runeforged','unique:demigod-s-virtue:regular'];
  for(const width of [320,1920]){
   const p=await browser.newPage({viewport:{width,height:790},reducedMotion:'reduce'});
   try{
@@ -46,6 +78,39 @@ module.exports=async(browser,base)=>{
     assert.ok(traffic.includes(x.image),id);assert.equal(details.length,before,id+' closed reference must not fetch parent details');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
    }
+   const freshIds=width===320?[
+    'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runeforged',
+    'unique:double-vision:runeforged','unique:idle-hands:runemastered','unique:bloodbarrier:runemastered','unique:darkray-vectors:runemastered'
+   ]:[
+    'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runemastered',
+    'unique:double-vision:runemastered','unique:tangletongue:runeforged','unique:decree-of-loyalty:runemastered',
+    'unique:vestige-of-darkness:runemastered','unique:vis-mortis:runemastered','unique:visage-of-ayah:runemastered'
+   ];
+   for(const id of freshIds){
+    const x=currentPins[id];assert.ok(x,id);
+    const before=details.length,name=(x.variant==='runeforged'?'Runeforged ':'Runemastered ')+x.name;
+    await query.fill(name);
+    const toggle=p.locator('button[data-item-id='+JSON.stringify(id)+']');await toggle.waitFor();
+    const card=toggle.locator('xpath=ancestor::article[1]'),ref=card.locator('[data-standard-item-image-reference='+JSON.stringify(id)+']'),label=card.locator('[data-standard-item-image-label='+JSON.stringify(id)+']');
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+    assert.equal(await ref.getAttribute('data-standard-parent-id'),x.parent,id);
+    assert.equal(await label.innerText(),'Standard item image · 1.0.1',id);assert.ok(await label.isVisible(),id);
+    assert.equal(await card.locator('[data-item-card-art]').count(),0,id);
+    await ref.scrollIntoViewIfNeeded();
+    // The thumbnail can be remounted by lazy artwork scheduling; wait for one stable decoded node.
+    const selector='[data-standard-item-image-reference='+JSON.stringify(id)+'] img';
+    await p.waitForFunction(({selector,x})=>new Promise(resolve=>requestAnimationFrame(()=>{
+     const n=document.querySelector(selector);
+     if(!n||!n.complete||n.naturalWidth!==x.width||n.naturalHeight!==x.height||n.currentSrc!==x.image)return resolve(false);
+     requestAnimationFrame(()=>resolve(n===document.querySelector(selector)&&n.complete&&n.currentSrc===x.image&&n.naturalWidth===x.width&&n.naturalHeight===x.height));
+    })),{selector,x});
+    const im=ref.locator('img');assert.equal(await im.getAttribute('src'),x.image,id);
+    await im.evaluate(async e=>{await e.decode();});
+    assert.equal(await im.getAttribute('referrerpolicy'),'no-referrer',id);
+    assert.deepEqual(await im.evaluate(e=>[e.naturalWidth,e.naturalHeight]),[x.width,x.height],id);
+    assert.ok(traffic.includes(x.image),id);assert.equal(details.length,before,id);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+   }
    // Representative exact cold routes preserve recipe outcomes and scoped standard source.
    for(const id of ['unique:snakebite:runemastered','unique:gatecrasher:runeforged','unique:hrimnor-s-hymn:runeforged','unique:hrimnor-s-hymn:runemastered']){
     const x=pins[id];await p.goto('about:blank');await p.goto(base+'#item='+encodeURIComponent(id));
@@ -54,6 +119,17 @@ module.exports=async(browser,base)=>{
     const note=section.locator('[data-standard-item-image-details='+JSON.stringify(id)+']');assert.equal(await note.count(),1,id);
     assert.match(await note.innerText(),/^Standard item image:/);assert.ok((await note.innerText()).includes(x.name+' · '+x.version+' · Artwork: Grinding Gear Games.'),id);
     assert.equal(await note.getByRole('link',{name:'PoE2DB · standard item artwork source ↗',exact:true}).getAttribute('href'),x.source,id);
+    assert.equal(await section.getByRole('link',{name:'Standard '+x.name+' →',exact:true}).getAttribute('href'),'#item='+encodeURIComponent(x.parent),id);
+    assert.equal(await section.locator('figure[data-catalogue-art]').count(),0,id);
+   }
+   for(const id of ['unique:ab-aeterno:runemastered','unique:ashrend:runemastered',width===320?'unique:the-sentry:runeforged':'unique:the-sentry:runemastered']){
+    const x=currentPins[id];await p.goto('about:blank');await p.goto(base+'#item='+encodeURIComponent(id));
+    const section=p.locator('[data-current-named-upgrade]');await section.waitFor();
+    assert.deepEqual(await section.locator('[data-outcome-id]').evaluateAll(xs=>xs.map(e=>e.dataset.outcomeId)),x.outcomes,id);
+    const note=section.locator('[data-standard-item-image-details='+JSON.stringify(id)+']');assert.equal(await note.count(),1,id);
+    assert.ok((await note.innerText()).includes(x.name+' · 1.0.1 · Artwork: Grinding Gear Games.'),id);
+    assert.equal(await note.getByRole('link',{name:'PoE2DB · standard item artwork source ↗',exact:true}).getAttribute('href'),x.source,id);
+    assert.equal(await note.getByRole('link',{name:'Vaal Tools · current standard item ↗',exact:true}).getAttribute('href'),x.vaal_source,id);
     assert.equal(await section.getByRole('link',{name:'Standard '+x.name+' →',exact:true}).getAttribute('href'),'#item='+encodeURIComponent(x.parent),id);
     assert.equal(await section.locator('figure[data-catalogue-art]').count(),0,id);
    }
