@@ -2595,7 +2595,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      // incinerate_gain_stage_every_x_ms 250. GGG #24252 fixed stage gain.
      if(row.kind==='unique'&&row.variant==='regular'&&envelope.record?.kind==='unique'&&envelope.record?.variant==='regular'&&envelope.record?.name===name&&envelope.record?.slot==='Gloves'){
       const current=create('p','Candlemaker’s granted Incinerate now builds one stage every 0.25 seconds while channelling. ');
-      current.dataset.itemGrantedSkill101='candlemaker-incinerate';
+      current.setAttribute('data-item-granted-skill-101','candlemaker-incinerate');
       const sourceLink=create('a','1.0.1 granted skill data ↗');sourceLink.href='https://vaal.tools/skills/candlemaker_s_incinerate/';sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';
       const patchLink=create('a','GGG 1.0.1 ↗');patchLink.href='https://pathofexile2.com/community/post/24252';patchLink.target='_blank';patchLink.rel='noopener noreferrer';
       current.append(sourceLink,' · ',patchLink);block.append(current);

@@ -449,8 +449,20 @@ for(const width of [320,390,1280,1920]){
    assert.equal(await disclosure.getAttribute('open'),null,id);
    await disclosure.locator('summary').press('Enter');
    assert.match(await patch.innerText(),detail,id);
-   for(const url of await patch.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))))
+   const officialLinks=await disclosure.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+   for(const url of officialLinks)
     assert.ok(url==='#history-patch-101-24252'||url.startsWith('https://pathofexile2.com/community/post/24252#:~:text='),id);
+   const exactForgeLinks=id==='unique:winter-s-bite:regular'?[
+     'https://vaal.tools/items/stackable_currency_verisium/',
+     'https://vaal.tools/items/stackable_currency_olroth_s_crest_of_the_sun/',
+     'https://vaal.tools/uniques/winter_s_bite/'
+    ]:[];
+   if(exactForgeLinks.length){
+    const forge=patch.locator('[data-item-runeforged-weapon101]');
+    assert.equal(await forge.count(),1,id);
+    assert.deepEqual(await forge.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),exactForgeLinks,id);
+   }
+   assert.deepEqual(await patch.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...exactForgeLinks,...officialLinks],id);
    if(id==='coin:prospero-s-coin:regular')assert.match(await pane.innerText(),/1[.]0[.]0c patch notes/);
   }
   for(const [id,c] of Object.entries({"unique:goldshaper:regular":{"name":"Goldshaper","requirements":{"level":36,"str":65},"base":"Construct Hammer","lines":["25% chance for Slam Skills to create Jagged Ground.","125–150% increased Physical Damage.","Attacks gain 10–20% of Damage as Extra Physical Damage.","Attacks gain 10–20% of Damage as Extra Fire Damage.","+300 Armour.","+30–40% Fire Resistance.","40–50% increased Stun Buildup.","Inflicts Molten Gold on Hit if you Heavy Stunned a target in the past 10 seconds.","Unaffected by Ignite."],"links":["https://poe2db.tw/us/Goldshaper","https://exilenexus.com/poe2/uniques/goldshaper"]},"unique:gatecrasher:regular":{"name":"Gatecrasher","requirements":{"level":10,"str":13,"dex":13},"base":"Sturdy Crossbow","lines":["Grants Kinetic Overload.","Adds 1 to 41–52 Physical Damage.","7–14% increased Reload speed.","Loads additional bolts (exact roll unconfirmed).","+25% Block chance.","Physical Damage from Hits also contributes to Shock Chance."],"links":["https://poe2db.tw/us/Gatecrasher","https://exilenexus.com/poe2/uniques/gatecrasher"]},"unique:zalatl-s-ire:regular":{"name":"Zalatl's Ire","requirements":{"level":61,"str":69,"int":49},"base":"Condemned Talisman","lines":["Grants Stormhunt.","10–20% increased effect of Mark Skills.","Adds 1–7 to 931–1117 Lightning Damage.","11–18% increased Attack Speed.","Lightning damage from Hits contributes to Electrocution Buildup.","Skills treat Electrocuted targets as though Frozen.","Can consume Electrocution from targets as though it was Freeze.","100% of Damage with Werewolf and Ice Fragment Skills converted to Lightning."],"links":["https://poe2db.tw/us/Zalatls_Ire","https://exilenexus.com/poe2/uniques/zalatls-ire"]},"unique:caged-mammoth:regular":{"name":"Caged Mammoth","requirements":{"level":54,"str":67},"base":"Titan Mitts","lines":["80–110% increased Armour.","Adds 10 to 15 Physical Damage to Attacks.","Slam Aftershocks have a 10–20% chance to create Jagged Ground.","20–30% increased Glory generation.","Melee Skills have 25–75% reduced Detonation Time.","10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock."],"links":["https://poe2db.tw/us/Caged_Mammoth","https://exilenexus.com/poe2/uniques/caged-mammoth"],"transformed":["15–20% more Global Evasion Rating and Energy Shield.","Attacks gain 10–20% of Damage as Extra Physical Damage.","Gain 3–5 Rage on Melee Hit.","50% less Rage effect.","Gain 15–25 Glory on reaching maximum Rage.","Lose all Rage on reaching maximum Rage."]}})){

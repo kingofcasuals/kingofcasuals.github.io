@@ -138,7 +138,21 @@ const zarokh=[
 ];
 const zarokhText=relic=>'Trial of the Sekhemas: Can drop from Zarokh, the Temporal with '+relic+' applied.';
 const legacySekhema=['unique:sekhema-s-resolve-cold:regular','unique:sekhema-s-resolve-fire:regular','unique:sekhema-s-resolve-lightning:regular','unique:blessed-bonds:regular'];
-A.equal(Object.values(props).flat().filter(([label,value])=>label==='How to get it'&&value.includes('Zarokh')).length,zarokh.length);
+const zarokhRelics=[
+ ["unique:the-burden-of-leadership:regular","The_Burden_of_Leadership"],
+ ["unique:the-changing-seasons:regular","The_Changing_Seasons"],
+ ["unique:the-desperate-alliance:regular","The_Desperate_Alliance"],
+ ["unique:the-last-flame:regular","The_Last_Flame"],
+ ["unique:the-peacemaker-s-draught:regular","The_Peacemakers_Draught"],
+];
+const directRelicDrop="Dropped by Zarokh, the Temporal.";
+const allZarokh=Object.entries(props).flatMap(([id,lines])=>lines.filter(([label,value])=>label==='How to get it'&&value.includes('Zarokh')).map(([,value,url])=>[id,value,url]));
+A.deepEqual(allZarokh.sort((a,b)=>a[0].localeCompare(b[0])),[
+ ...zarokh.map(([id,slug,relic])=>[id,zarokhText(relic),'https://poe2db.tw/us/'+slug+'#:~:text=Dropped%20by']),
+ ...zarokhRelics.map(([id,slug])=>[id,directRelicDrop,'https://poe2db.tw/us/'+slug])
+].sort((a,b)=>a[0].localeCompare(b[0])));
+A.equal(zarokh.length,6);
+A.equal(zarokhRelics.length,5);
 for(const id of legacySekhema) A.ok(!(props[id]||[]).some(([label,value])=>label==='How to get it'&&value.includes('Zarokh')),id);
 const newBossRoutes=[
  ["unique:forgotten-warden:regular", "Body armour", "Ritual: Can drop from The Bodach.", "https://poe2db.tw/us/Forgotten_Warden#:~:text=Dropped%20by"],
@@ -156,7 +170,10 @@ const newBossRoutes=[
 ];
 const newBossRoutePattern=/The Bodach|Vessel of Kulemak|The Aberration/;
 const excludedBossContext=['unique:heroic-tragedy:regular','socketable:carved-cunning:regular','unique:atziri-s-rule:regular','unique:atziri-s-contempt:regular','unique:atziri-s-splendour:regular','unique:atziri-s-step:regular','unique:flesh-crucible:regular','unique:drillneck:regular'];
-A.equal(Object.values(props).flat().filter(([label,text])=>label==='How to get it'&&newBossRoutePattern.test(text)).length,12);
+const masterReachRoute=['unique:the-master-s-reach:regular','Chance to drop from the fully empowered Vessel of Kulemak.','https://www.pathofexile.com/forum/view-thread/3975218'];
+A.equal(newBossRoutes.length,12);
+A.deepEqual(Object.entries(props).flatMap(([id,lines])=>lines.filter(([label,text])=>label==='How to get it'&&newBossRoutePattern.test(text)).map(([,text,url])=>[id,text,url])).sort((a,b)=>a[0].localeCompare(b[0])),
+ [...newBossRoutes.map(([id,,text,url])=>[id,text,url]),masterReachRoute].sort((a,b)=>a[0].localeCompare(b[0])));
 for(const id of excludedBossContext) A.ok(!(props[id]||[]).some(([label])=>label==='How to get it'),id);
 const starlitRecipes=[
  ["unique:eventide-petals:regular", "Amulet", "Expedition: Runeforge Veridical Starlit Ore.", "https://poe2db.tw/us/Eventide_Petals#:~:text=Runeforging%3A%20Veridical%20Starlit%20Ore"],
@@ -279,6 +296,15 @@ const host=new URL('/',process.argv[2]).href;
     A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),
       'https://poe2db.tw/us/'+slug+'#:~:text=Dropped%20by',id);
    }
+   for(const [id,slug] of zarokhRelics){
+    A.deepEqual([src[id].kind,src[id].slot,src[id].variant],['unique','Sanctum Relic','regular'],id);
+    const panel=await open(id),note=panel.locator('[data-item-acquisition]');
+    A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),directRelicDrop+' PoE2DB ↗',id);
+    A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug,id);
+    A.doesNotMatch(await note.innerText(),/with .* applied/i,id);
+   }
    for(const [id,slot,text,url] of newBossRoutes){
     A.equal(src[id].slot,slot,id);
     const panel=await open(id),note=panel.locator('[data-item-acquisition]');
@@ -290,6 +316,13 @@ const host=new URL('/',process.argv[2]).href;
      A.match(await note.innerText(),/Runeforge .* Starlit Ore from The Aberration/);
      A.doesNotMatch(await note.innerText(),/Can drop from/);
     }
+   }
+   {
+    const [id,text,url]=masterReachRoute,panel=await open(id),note=panel.locator('[data-item-acquisition]');
+    A.deepEqual([src[id].kind,src[id].slot,src[id].variant],['unique','Gloves','regular'],id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),text+' GGG 0.5.4 ↗',id);
+    A.equal(await note.getByRole('link',{name:'GGG 0.5.4 ↗',exact:true}).getAttribute('href'),url,id);
    }
    const evidenceLabel=async id=>(await open(id)).locator('xpath=..').locator(':scope > p').first().innerText();
    const gripId='unique:grip-of-kulemak:regular',grip=await open(gripId);

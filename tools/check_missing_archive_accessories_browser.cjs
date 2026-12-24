@@ -593,7 +593,7 @@ const reviewed={
      assert.equal(await review.getByRole('link',{name:'Vaal 1.0.1 item data ↗',exact:true}).count(),3,id);
      assert.doesNotMatch(await review.innerText(),/1\.0\.0c tooltip/);
 
-     await detail.getByText('Untether',{exact:true}).first().waitFor();
+     const grant=detail.locator('[data-current-item-reference]').getByRole('link',{name:'Untether ↗',exact:true}); await grant.waitFor(); assert.equal(await grant.count(),1,id); assert.equal(await grant.getAttribute('href'),'https://vaal.tools/skills/untether/',id);
     }else{
      assert.deepEqual(await review.locator('li').allTextContents(),expected.filter(([label])=>label!=='How to get it').map(([label,value])=>label+': '+value),id);
      assert.equal(await review.getByRole('link',{name:'PoE2DB ↗',exact:true}).first().getAttribute('href'),expected[0][2],id);

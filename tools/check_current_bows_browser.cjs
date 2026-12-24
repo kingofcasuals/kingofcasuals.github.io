@@ -91,7 +91,7 @@ assert.equal(exactNewBows.size,12);
     assert.equal(await pane.locator('img,iframe').count(),isMapped?1:0);
     const main=p.locator('[data-item-card-art="'+k+'"]');
     assert.equal(await main.count(),isMapped?1:0,name+' exact thumbnail scope');
-    if(isMapped){await main.locator('img').evaluate(i=>i.decode());assert.equal(await main.locator('img').getAttribute('src'),art.image);assert.equal(await main.locator('img').getAttribute('referrerpolicy'),'no-referrer');}
+    if(isMapped){await main.scrollIntoViewIfNeeded();await main.locator('img').waitFor({state:'visible'});await main.locator('img').evaluate(i=>i.decode());assert.equal(await main.locator('img').getAttribute('src'),art.image);assert.equal(await main.locator('img').getAttribute('referrerpolicy'),'no-referrer');}
     assert.doesNotMatch(await pane.innerText(),/No 1\.0 stats listed|DropLevel|Requires:|Obtainable|Runeforg(ed|ing)/i);
     await link.focus();assert.equal(await link.evaluate(e=>e===document.activeElement),true);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width);
