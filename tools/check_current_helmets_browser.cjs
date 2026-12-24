@@ -68,6 +68,7 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
    }
    await details('Rusted Greathelm').press('Enter');
    await panel('Rusted Greathelm').locator('[data-reviewed-properties]').waitFor();
+   assert.equal(await panel('Rusted Greathelm').locator('[data-horns-armour101]').count(),0,'ordinary base stays Armour29 only');
    const rows=width===390?fixtures:fixtures.filter(([,r])=>r.name in witness||['Ancient Visor','Skulking Mask'].includes(r.name));
    for(const [key,{name}] of rows){
     await p.goto(base+'#item='+encodeURIComponent(key));
@@ -129,6 +130,20 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
    await p.goto(base+'#item='+encodeURIComponent('unique:horns-of-bynden:regular'));
    await panel('Horns of Brynden').locator('[data-reviewed-properties]').waitFor();
    assert.equal(await details('Horns of Brynden').getAttribute('data-item-id'),'unique:horns-of-bynden:regular');
+   const horns=panel('Horns of Brynden').locator('[data-horns-armour101]');
+   await horns.waitFor();assert.equal(await horns.count(),1);
+   assert.equal(await horns.getAttribute('data-unique-id'),'42');
+   assert.equal(await horns.getAttribute('data-base-id'),'2384');
+   assert.equal(await horns.getAttribute('data-item-quality'),'0');
+   assert.equal(await horns.innerText(),'Rusted Greathelm · Armour at 0% quality: 49 (29 base +20 from the item modifier). Vaal Tools · 1.0.1 base data ↗ · PoE2k · named item ↗ · Exile Nexus · 0% quality ↗');
+   assert.deepEqual(await horns.getByRole('link').evaluateAll(xs=>xs.map(a=>a.href)),[
+    'https://vaal.tools/uniques/horns_of_brynden/','https://poe2k.com/db/uniques/horns-of-brynden','https://exilenexus.com/poe2/uniques/horns-of-brynden']);
+   assert.doesNotMatch(await horns.innerText(),/Requires|Level 50|58[.]8|Maximum Armour|Runemastered/);
+   await p.goto(base+'#item='+encodeURIComponent('unique:horns-of-bynden:runemastered'));
+   const upgraded=p.locator('[id="item-panel-unique:horns-of-bynden:runemastered"]');
+   await upgraded.locator('[data-current-named-upgrade]').waitFor();
+   assert.equal(await upgraded.locator('[data-horns-armour101]').count(),0,'Runemastered exact separate output');
+
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS',engine,width,rows.length,'regular helmets with exact linked stats/art; ordinary Rusted vs Unique Horns; removals');
    await p.close();

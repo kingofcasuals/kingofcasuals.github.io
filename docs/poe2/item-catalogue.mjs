@@ -1058,6 +1058,34 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return pin;
  }
+ // Named Horns #42, current variant 2, Rusted Greathelm #2384. Vaal 1.0.1 exact base29 / modifier+20:
+ // eede743160e8b3acdf82baf60e7e3b41c67c64f5b9e6856f5b667f63481ae9b2
+ // PoE2DB ordinary base29 (6aac6308347d6a75681410f65a98e2ef36d16a650f6a23e353a85079d9517aca);
+ // named 20% quality specimen58.8 (ebfa39839c5457349184cb23f10163bb8cd11c94017d8aff2c0cc3cc739f9064).
+ // Independent exact named 49 Armour: Poe2k ed66d683bafc390d69696a5028c6e3ef8bfc61ce95a57da242a828d2569509f8
+ // Exile Nexus 0% quality, 00c7d71f134ebb39b46c03f667ef7e5c6e8b86663f4a40077cb06f2ef67c1758.
+ // Named level remains unconfirmed; neither ordinary drop level nor source-reported requirements promoted.
+ function renderHornsArmour101(envelope,row){
+  const r=envelope?.record;
+  if(row.id!=='unique:horns-of-bynden:regular'||envelope?.id!==row.id||envelope.version!=='1.0.0'||envelope.schema_version!==1||
+     row.detail?.sha256!=='4fbde53097361010c0138220a18399065bc4e23e663d65439081b386c24df01b'||
+     !r||![row,r].every(x=>x.name==='Horns of Brynden'&&x.kind==='unique'&&x.slot==='Helmet'&&x.variant==='regular'&&
+       !x.historical_identity&&!x.renamed_to&&!x.withdrawn_filter_notice&&!x.filter_statuses?.includes('removed'))||
+     r.identity_evidence?.archive_name!=='Horns of Bynden'||r.identity_evidence?.status!=='historical'||r.identity_evidence?.version!=='0.5.5'||
+     !Array.isArray(envelope.reviewed)||envelope.reviewed.length!==5||
+     envelope.reviewed.filter(line=>JSON.stringify(line)===JSON.stringify(['Armour','+20','https://poe2db.tw/us/Horns_of_Brynden'])).length!==1)return null;
+  const note=create('p','Rusted Greathelm · Armour at 0% quality: 49 (29 base +20 from the item modifier). ');
+  note.dataset.hornsArmour101=row.id;note.dataset.uniqueId='42';note.dataset.baseId='2384';note.dataset.itemQuality='0';
+  for(const [i,[label,href]] of [
+    ['Vaal Tools · 1.0.1 base data ↗','https://vaal.tools/uniques/horns_of_brynden/'],
+    ['PoE2k · named item ↗','https://poe2k.com/db/uniques/horns-of-brynden'],
+    ['Exile Nexus · 0% quality ↗','https://exilenexus.com/poe2/uniques/horns-of-brynden']
+  ].entries()){
+   if(i)note.append(' · ');
+   const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a);
+  }
+  return note;
+ }
  function reviewedProperties(lines,row) {
   const acquisition=lines.find(([label])=>label==='How to get it');
   const masterReach=row.id==='unique:the-master-s-reach:regular'&&row.kind==='unique'&&row.slot==='Gloves'&&row.variant==='regular'&&row.name==="The Master's Reach"&&!row.historical_identity;
@@ -7273,7 +7301,7 @@ function renderNamedUpgrade(envelope,row){
    'unique:amor-mandragora:regular':['Amor Mandragora','Talisman','amor-druidic-prowess',
     envelope.current_weapon_tooltip?.base==='Changeling Talisman'&&envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/amor_mandragora/'&&
     envelope.current_weapon_tooltip.native.includes('Gain 1 Druidic Prowess for every 20 total Rage spent'),
-    'Druidic Prowess stacks up to three times, and each stack lasts 10 seconds on its own. Hits that deal spell damage grant 3 Rage per stack.',
+    'Druidic Prowess grants 10% increased Skill Speed. It stacks up to three times, and each stack lasts 10 seconds on its own. Hits that deal spell damage grant 3 Rage per stack.',
     'https://vaal.tools/mechanics/druidic_prowess/','https://poe2k.com/db/uniques/amor-mandragora'],
    'unique:the-lethal-draw:regular':['The Lethal Draw','Quiver','lethal-draw-surpassing-pierce',
     envelope.current_weapon_tooltip?.base==='Sacral Quiver'&&envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/the_lethal_draw/'&&
@@ -8123,6 +8151,8 @@ function renderNamedUpgrade(envelope,row){
         if(r.top<top||r.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
        });
       }
+      const hornsArmour=renderHornsArmour101(record,row);
+      if(hornsArmour)body.prepend(hornsArmour);
       const mountedDamageSplit=body.querySelector('[data-item-calculated-spear-damage],[data-item-calculated-trap-damage]');
       body.prepend(...baseReference(row,record.record,record.base_reference,mountedDamageSplit),...equipRequirement(record.record,row),
        ...currentBaseTrait(record.record,row,record.current_base_trait));
