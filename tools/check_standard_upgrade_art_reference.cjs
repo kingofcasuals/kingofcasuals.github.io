@@ -80,10 +80,11 @@ module.exports=async(browser,base)=>{
    }
    const freshIds=width===320?[
     'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runeforged',
-    'unique:double-vision:runeforged','unique:idle-hands:runemastered','unique:bloodbarrier:runemastered'
+    'unique:double-vision:runeforged','unique:idle-hands:runemastered','unique:bloodbarrier:runemastered','unique:darkray-vectors:runemastered'
    ]:[
     'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runemastered',
-    'unique:double-vision:runemastered','unique:tangletongue:runeforged','unique:decree-of-loyalty:runemastered'
+    'unique:double-vision:runemastered','unique:tangletongue:runeforged','unique:decree-of-loyalty:runemastered',
+    'unique:vestige-of-darkness:runemastered','unique:vis-mortis:runemastered','unique:visage-of-ayah:runemastered'
    ];
    for(const id of freshIds){
     const x=currentPins[id];assert.ok(x,id);

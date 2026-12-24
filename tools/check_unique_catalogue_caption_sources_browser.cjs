@@ -11,7 +11,7 @@ async function isolateExpandedArtwork(context){
   // expanded image's request lifecycle from the independent thumbnail.
   const observe=IntersectionObserver.prototype.observe;
   IntersectionObserver.prototype.observe=function(el){
-   if(el.matches('[data-entry-card-art],[data-item-card-art]'))return;
+   if(el.matches('[data-entry-card-art],[data-item-card-art],[data-standard-item-image-reference][data-standard-parent-id]'))return;
    return observe.call(this,el);
   };
  });
