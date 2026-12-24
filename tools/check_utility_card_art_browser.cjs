@@ -17,6 +17,24 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
  try{for(const width of [320,390,1920]){
   const p=await browser.newPage({viewport:{width,height:790},hasTouch:width<600,reducedMotion:'reduce'});
   p.setDefaultTimeout(15000);
+  const historyErrors=[],pageErrors=[];
+  p.on('pageerror',error=>{pageErrors.push({name:error.name,message:error.message});if(pageErrors.length>24)pageErrors.shift();});
+  await p.addInitScript(()=>{
+   const trace=[];window.__utilityHistoryCalls=trace;window.__utilityHistoryCount=0;
+   for(const method of ['replaceState','pushState']){
+    const original=history[method];
+    history[method]=function(...args){
+     const record={method,before:location.hash,target:typeof args[2]==='string'?args[2]:null,at:performance.now()};
+     window.__utilityHistoryCount++;
+     try{
+      if(window.__utilityForcedHistoryFailure&&method==='replaceState'&&args[2]==='#items'&&(location.hash==='#item=socketable%3Ajiquani-s-thesis%3Aregular'||window.__utilityForcedHistoryFailure==='pages'&&location.hash==='#items=2'))
+       throw new DOMException(window.__utilityForcedHistoryFailure==='unrelated'?'Blocked URL security test':'Attempt to use history.replaceState() more than 100 times per 10 seconds','SecurityError');
+      return Reflect.apply(original,this,args);
+     }catch(error){record.error={name:error.name,message:error.message};throw error;}
+     finally{record.after=location.hash;trace.push(record);if(trace.length>32)trace.shift();}
+    };
+   }
+  });
   const images=[],details=[];let blocked=null;
   await p.route('**/*',async route=>{
    const url=route.request().url();
@@ -678,6 +696,16 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(socketableArtMap[id],undefined,id+' historical art must not enter current map');
    assert.equal(byId.get(id).thumbnail,undefined,id+' historical socketable must remain blank');
   }
+  // The art inventory contains independent exact item journeys. Keep their
+  // network/closed/detail assertions but bound a real document's native History
+  // write budget; the final rapid transition and explicit fault arm stay same-doc.
+  const coldCatalogue=async()=>{
+   historyErrors.push(await p.evaluate(()=>({count:window.__utilityHistoryCount,tail:window.__utilityHistoryCalls?.filter(x=>x.error)})));
+   await p.goto('about:blank');await p.goto(base+'#items');
+   await initialStatus.filter({hasText:/^(?:Showing 1–25 of )?[1-9]\d* matching items\.$/}).waitFor();
+   await p.locator('#page-search-roadmap.active [data-item-list] button[data-item-id]').first().waitFor({state:'attached'});
+  };
+  await coldCatalogue();
   const socketBefore=details.length;
   await versionFilter.selectOption('current');
   for(const [id,name,image,source,version] of socketableArtRows){
@@ -715,7 +743,9 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   await versionFilter.selectOption('current');await itemSearch.fill('');
   // Exercise expanded source/credit on all 19 at 390 and 1.0.1 Bat + Fox controls
   // at the other viewports. The three older Rune names remain separately historical.
+  let expandedSocketableCount=0;
   for(const [id,name,image,source,version] of socketableArtRows.filter(r=>width===390||r[0]==='socketable:bat-idol:regular'||r[0]==='socketable:fox-idol:regular')){
+   if(expandedSocketableCount++%15===0)await coldCatalogue();
    const before=details.length;
    await itemSearch.fill(name);
    const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});await toggle.waitFor();
@@ -738,6 +768,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    await itemSearch.fill('');
   }
   if(width===390){
+   await coldCatalogue();
    await versionFilter.selectOption('all');
    for(const [id,name] of heldSocketables){
     await itemSearch.fill(name);
@@ -792,9 +823,9 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
      const version=page&&[...page.querySelectorAll('select')].find(el=>['current','historic','all'].every(v=>[...el.options].some(o=>o.value===v)));
      let effective;
      try{effective=typeof lookupSearchState==='function'?lookupSearchState():null;}catch(e){effective=String(e);}
-     return {hash:location.hash,historyState:history.state,effective,input:page?.querySelector('#search-global')?.value,version:version?.value,status:page?.querySelector('[data-item-status]')?.textContent,rows:[...list?.querySelectorAll('button[data-item-id]')||[]].slice(0,25).map(el=>({id:el.dataset.itemId,name:el.getAttribute('aria-label'),visible:!!el.getClientRects().length})),listVisible:!!list?.getClientRects().length,active:document.activeElement?.outerHTML?.slice(0,400),trace:window.__utilityLegacyTrace};
+     return {hash:location.hash,historyState:history.state,effective,input:page?.querySelector('#search-global')?.value,version:version?.value,status:page?.querySelector('[data-item-status]')?.textContent,rows:[...list?.querySelectorAll('button[data-item-id]')||[]].slice(0,25).map(el=>({id:el.dataset.itemId,name:el.getAttribute('aria-label'),visible:!!el.getClientRects().length})),listVisible:!!list?.getClientRects().length,active:document.activeElement?.outerHTML?.slice(0,400),trace:window.__utilityLegacyTrace,historyCalls:window.__utilityHistoryCalls,historyCount:window.__utilityHistoryCount};
     }).catch(e=>({error:String(e)})),new Promise(resolve=>setTimeout(()=>resolve({error:'diagnostic unavailable after 1000ms'}),1000))]);
-    console.error('UTILITY_LEGACY_QUERY_DIAG',JSON.stringify({engine,width,id,name,diagnostic}));
+    console.error('UTILITY_LEGACY_QUERY_DIAG',JSON.stringify({engine,width,id,name,diagnostic,historyErrors,pageErrors}));
     throw error;
    }
    assert.equal(await toggle.getAttribute('data-item-id'),id);
@@ -827,6 +858,107 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   assert.notEqual(uniqueLegacy.thumbnail?.image,legacyImage);
   console.log('Main-card cohort',JSON.stringify({engine,width,cohort:'legacy12',completed:legacyCompleted}));
 
+  // Force the exact History API rejection on a real same-document input
+  // transition. The normal rapid path above remains independently required.
+  if(width===390){
+   await coldCatalogue();
+   await versionFilter.selectOption('all');
+   await itemSearch.fill("Jiquani's Thesis");
+   const thesis=p.getByRole('button',{name:"Details for Jiquani's Thesis",exact:true});
+   await thesis.waitFor();await thesis.press('Enter');
+   await p.getByRole('region',{name:"Jiquani's Thesis item details",exact:true}).locator('[data-item-historical-ranges]').waitFor();
+   const oldHash=new URL(p.url()).hash,oldDepth=await p.evaluate(()=>history.length);
+   assert.equal(oldHash,'#item=socketable%3Ajiquani-s-thesis%3Aregular');
+   const unrelated=await p.evaluate(()=>{
+    window.__utilityForcedHistoryFailure='unrelated';
+    try{changeItemCatalogue({scope:'items',q:'unrelated',page:1,replace:true,open:true,version:'current'});return null;}
+    catch(error){return {name:error.name,message:error.message};}
+    finally{window.__utilityForcedHistoryFailure=false;}
+   });
+   assert.deepEqual(unrelated,{name:'SecurityError',message:'Blocked URL security test'});
+   assert.equal(await p.locator('[data-item-history-error]').count(),0);
+   assert.equal(new URL(p.url()).hash,oldHash);
+   await p.evaluate(()=>{window.__utilityForcedHistoryFailure=true;});
+   await versionFilter.selectOption('current');await itemSearch.fill('Legacy of Aegis Aurora');
+   const notice=p.locator('[data-item-history-error]');
+   await notice.getByRole('alert').waitFor();
+   assert.match(await notice.getByRole('alert').innerText(),/Couldn’t update your search. Try again./);
+   assert.equal(new URL(p.url()).hash,oldHash);
+   assert.equal(await p.evaluate(()=>history.length),oldDepth);
+   assert.equal(await itemSearch.inputValue(),'Legacy of Aegis Aurora');
+   assert.equal(await versionFilter.inputValue(),'current');
+   const resultWrapper=p.locator('#item-catalogue-list');
+   const resultToggle=p.locator('[aria-controls="item-catalogue-list"]');
+   const resultPager=p.locator('#page-search-roadmap.active .item-catalogue-pager');
+   for(const control of [resultWrapper,resultToggle,resultPager])
+    assert.deepEqual(await control.evaluate(el=>[el.hidden,el.inert]),[true,true]);
+   assert.equal(await p.locator('#page-search-roadmap.active [data-item-list]').isVisible(),false);
+   assert.equal(await initialStatus.isVisible(),false);
+   assert.equal(await p.locator('[data-item-id="socketable:jiquani-s-thesis:regular"]').count(),1);
+   assert.equal(await p.evaluate(()=>window.__utilityHistoryCalls.filter(x=>x.error?.name==='SecurityError'&&x.error.message==='Attempt to use history.replaceState() more than 100 times per 10 seconds').length),1);
+   // A further trusted query edit replaces the pending request without another native write.
+   const writesBeforeEdit=await p.evaluate(()=>window.__utilityHistoryCount);
+   await itemSearch.fill('Legacy of Bluetongue');
+   await itemSearch.fill('Legacy of Aegis Aurora');
+   assert.equal(await p.evaluate(()=>window.__utilityHistoryCount),writesBeforeEdit);
+   assert.equal(new URL(p.url()).hash,oldHash);
+   assert.equal(await notice.count(),1);
+   await p.evaluate(()=>{window.__utilityForcedHistoryFailure=false;});
+   await notice.getByRole('button',{name:'Retry item search',exact:true}).press('Enter');
+   const legacy=p.getByRole('button',{name:'Details for Legacy of Aegis Aurora',exact:true});
+   await legacy.waitFor();
+   assert.equal(new URL(p.url()).hash,'#items');
+   assert.equal(await p.evaluate(()=>history.length),oldDepth);
+   assert.equal(await p.evaluate(()=>window.__utilityHistoryCount),writesBeforeEdit+1,'exactly one explicit native Retry write');
+   assert.equal(await itemSearch.inputValue(),'Legacy of Aegis Aurora');
+   assert.equal(await versionFilter.inputValue(),'current');
+   assert.equal(await notice.count(),0);
+   assert.deepEqual(await resultWrapper.evaluate(el=>[el.hidden,el.inert]),[false,false]);
+   assert.deepEqual(await resultToggle.evaluate(el=>[el.hidden,el.inert]),[false,false]);
+   assert.equal(await resultPager.evaluate(el=>el.inert),false);
+   assert.equal(await p.locator('#page-search-roadmap.active [data-item-list]').isVisible(),true);
+   assert.equal(await initialStatus.isVisible(),true);
+   assert.equal(await itemSearch.evaluate(el=>el===document.activeElement),true);
+   assert.deepEqual(await p.evaluate(()=>[lookupSearchState().itemCatalogueQuery,lookupSearchState().itemCatalogueVersion]),['Legacy of Aegis Aurora','current']);
+   await legacy.press('Enter');
+   await p.getByRole('region',{name:'Legacy of Aegis Aurora item details',exact:true}).waitFor();
+   await p.goBack();await legacy.waitFor();
+   assert.equal(new URL(p.url()).hash,'#items');
+   assert.equal(await itemSearch.inputValue(),'Legacy of Aegis Aurora');
+   assert.equal(await versionFilter.inputValue(),'current');
+   assert.equal(await legacy.getAttribute('aria-expanded'),'false');
+   console.log('PASS',engine,width,'forced native History error truthful pending, exact Retry, keyboard focus and Back');
+   // Pending page-2 query must not become a Pages return receipt.
+   await itemSearch.fill('Rune');
+   await p.getByRole('button',{name:'Next results',exact:true}).click();
+   await p.waitForURL(/#items=2$/);
+   assert.equal(await itemSearch.inputValue(),'Rune');
+   const pageTwoDepth=await p.evaluate(()=>history.length);
+   await p.evaluate(()=>{window.__utilityForcedHistoryFailure='pages';});
+   await itemSearch.fill('Legacy of Aegis Aurora');
+   await notice.getByRole('alert').waitFor();
+   assert.equal(new URL(p.url()).hash,'#items=2');
+   assert.equal(await p.evaluate(()=>lookupSearchState().itemCatalogueQuery),'Rune');
+   const pages=p.locator('#mobile-pages-toggle');
+   await pages.evaluate(el=>el.focus({preventScroll:true}));
+   await p.keyboard.press('Enter');
+   await p.waitForFunction(()=>document.activeElement.dataset.page==='search-roadmap');
+   for(let i=0;i<4;i++)await p.keyboard.press('Shift+Tab');
+   assert.equal(await p.evaluate(()=>document.activeElement.dataset.page),'classes');
+   await p.keyboard.press('Enter');
+   await p.locator('#page-classes.active').waitFor();
+   await p.goBack({waitUntil:'commit'});
+   await p.locator('#page-search-roadmap.active [data-item-list] button[data-item-id]').first().waitFor();
+   assert.equal(new URL(p.url()).hash,'#items=2');
+   assert.equal(await itemSearch.inputValue(),'Rune');
+   assert.equal(await versionFilter.inputValue(),'current');
+   assert.equal(await notice.count(),0);
+   assert.equal(await p.evaluate(()=>history.state?.cataloguePagesReturn),undefined);
+   assert.equal(await p.evaluate(()=>history.length),pageTwoDepth+1);
+   await p.evaluate(()=>{window.__utilityForcedHistoryFailure=false;});
+   console.log('PASS',engine,width,'pending mobile Pages navigation discards failed draft and Back preserves committed query');
+  }
+  console.log('UTILITY_HISTORY_RECEIPT',JSON.stringify({engine,width,historyErrors,final:await p.evaluate(()=>({count:window.__utilityHistoryCount,errors:window.__utilityHistoryCalls.filter(x=>x.error)})),pageErrors}));
   assert.ok(images.every(([,referer])=>referer===undefined),'art requests must not send referrer');
   console.log('PASS',engine,width,'exact utility catalogue closed-card images, source credit and historical controls');
   await p.close();

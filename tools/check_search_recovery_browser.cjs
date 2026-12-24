@@ -220,6 +220,159 @@ async function tabToClear(p,clear){
     assert.equal(manifests.length,1,'one lazy manifest across miss and catalogue routes');
     console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');
    }finally{await items.close();}
+   // A rejected lookup while the immutable index is still downloading
+   // must not publish results from controls that never committed to history.
+   const cold=await browser.newPage({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'reduce'});
+   let releaseCold,seenCold;
+   const coldGate=new Promise(r=>releaseCold=r),coldStarted=new Promise(r=>seenCold=r);
+   try{
+    cold.setDefaultTimeout(10000);
+    const coldErrors=[];cold.on('pageerror',e=>coldErrors.push(e.message));
+    const sourceHash='#item='+encodeURIComponent('socketable:jiquani-s-thesis:regular');
+    await cold.addInitScript(({sourceHash})=>{
+     window.__rejectCatalogueHistory=true;
+     window.__catalogueQuotaAttempts=0;
+     window.__coldIndexDigestResolved=0;
+     const nativeReplace=History.prototype.replaceState;
+     History.prototype.replaceState=function(state,title,url){
+      if(window.__rejectCatalogueHistory&&location.hash===sourceHash&&url==='#items'){
+       window.__catalogueQuotaAttempts++;
+       throw new DOMException('Attempt to use history.replaceState() more than 100 times per 10 seconds','SecurityError');
+      }
+      return nativeReplace.apply(this,arguments);
+     };
+     // Observe the actual digest completion, not just network arrival.
+     const nativeDigest=SubtleCrypto.prototype.digest;
+     SubtleCrypto.prototype.digest=function(algorithm,bytes){
+      return nativeDigest.apply(this,arguments).then(result=>{
+       if(bytes?.byteLength>100000){
+        const text=new TextDecoder().decode(bytes);
+        if(text.includes('"items"')&&text.includes('socketable:jiquani-s-thesis:regular')&&text.includes('socketable:legacy-of-aegis-aurora:regular'))window.__coldIndexDigestResolved++;
+       }
+       return result;
+      });
+     };
+    },{sourceHash});
+    let indexRequests=0,detailRequests=0;
+    await cold.route('**/*',async r=>{
+     const url=r.request().url();
+     if(!url.startsWith(base))return r.abort();
+     if(/\/data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(url)){
+      indexRequests++;seenCold();await coldGate;
+     }else if(/\/data\/item-catalogue\/(?!index\.)[^/]+\.[a-f0-9]{64}\.json$/.test(url))detailRequests++;
+     return r.continue();
+    });
+    await cold.goto(base+sourceHash,{waitUntil:'commit'});await coldStarted;
+    const coldField=cold.getByRole('textbox',{name:'Search item catalogue',exact:true});
+    const coldVersion=cold.getByRole('combobox',{name:'Version',exact:true});
+    await coldVersion.waitFor();
+    const depth=await cold.evaluate(()=>history.length);
+    await coldVersion.selectOption('all');
+    const historyRetry=cold.getByRole('button',{name:'Retry item search',exact:true});
+    await historyRetry.waitFor();
+    await coldField.fill('Legacy of Aegis Aurora');
+    await coldVersion.selectOption('current');
+    assert.equal(await cold.evaluate(()=>window.__catalogueQuotaAttempts),1,'newest draft must not spam rejected History');
+    assert.equal(new URL(cold.url()).hash,sourceHash);
+    assert.equal(await coldField.inputValue(),'Legacy of Aegis Aurora');
+    assert.equal(await coldVersion.inputValue(),'current');
+    const wrapper=cold.locator('#item-catalogue-list'),disclosure=cold.locator('button[aria-controls="item-catalogue-list"]'),pager=cold.locator('.item-catalogue-pager'),oldStatus=cold.locator('[data-item-status]');
+    for(const loc of [wrapper,disclosure,pager,oldStatus])assert.ok(await loc.evaluate(el=>el.hidden&&el.inert));
+    const received=cold.waitForResponse(r=>/\/data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(r.url()));
+    releaseCold();const response=await received;assert.ok(response.ok());await response.finished();
+    await cold.waitForFunction(()=>window.__coldIndexDigestResolved===1);
+    await cold.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.equal(await cold.locator('[data-item-list] button[data-item-id]').count(),0,'late old index must not render under uncommitted controls');
+    assert.equal(detailRequests,0,'pending cold exact link must not load a stale detail');
+    assert.equal(await historyRetry.isVisible(),true);
+    for(const loc of [wrapper,disclosure,pager,oldStatus])assert.ok(await loc.evaluate(el=>el.hidden&&el.inert));
+    assert.equal(new URL(cold.url()).hash,sourceHash);
+    assert.equal(await cold.evaluate(()=>history.length),depth);
+    await cold.evaluate(()=>{window.__rejectCatalogueHistory=false;});
+    await historyRetry.press('Enter');
+    const exactCurrent=cold.getByRole('button',{name:'Details for Legacy of Aegis Aurora',exact:true});
+    await exactCurrent.waitFor();
+    assert.equal(await exactCurrent.getAttribute('data-item-id'),'socketable:legacy-of-aegis-aurora:regular');
+    assert.equal(await exactCurrent.getAttribute('aria-expanded'),'false');
+    assert.equal(new URL(cold.url()).hash,'#items');
+    assert.equal(await coldField.inputValue(),'Legacy of Aegis Aurora');
+    assert.equal(await coldVersion.inputValue(),'current');
+    assert.equal(await cold.evaluate(()=>history.length),depth);
+    assert.equal(await historyRetry.count(),0);
+    assert.equal(await wrapper.evaluate(el=>el.hidden||el.inert),false);
+    assert.equal(await disclosure.evaluate(el=>el.hidden||el.inert),false);
+    assert.equal(await cold.getByRole('button',{name:"Details for Jiquani's Thesis",exact:true}).count(),0);
+    assert.equal(indexRequests,1,'reuse the one genuinely completed index');
+    assert.equal(detailRequests,0,'no expanded detail before explicit activation');
+    assert.deepEqual(coldErrors,[]);
+    console.log('PASS',engine,width,'rejected cold-index lookup retains newest draft, old async render cancelled, exact native Retry');
+   }finally{releaseCold();await cold.close();}
+   if(width===390){
+    const moduleHeld=await browser.newPage({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'reduce'});
+    let releaseModule,seenModule;
+    const moduleGate=new Promise(r=>releaseModule=r),moduleStarted=new Promise(r=>seenModule=r);
+    try{
+     moduleHeld.setDefaultTimeout(10000);
+     const moduleErrors=[];moduleHeld.on('pageerror',e=>moduleErrors.push(e.message));
+     const sourceHash='#item='+encodeURIComponent('socketable:jiquani-s-thesis:regular');
+     await moduleHeld.addInitScript(({sourceHash})=>{
+      window.__rejectModuleHistory=true;window.__moduleQuotaAttempts=0;
+      const nativeReplace=History.prototype.replaceState;
+      History.prototype.replaceState=function(state,title,url){
+       if(window.__rejectModuleHistory&&location.hash===sourceHash&&url==='#items'){
+        window.__moduleQuotaAttempts++;
+        throw new DOMException('Attempt to use history.replaceState() more than 100 times per 10 seconds','SecurityError');
+       }
+       return nativeReplace.apply(this,arguments);
+      };
+     },{sourceHash});
+     let moduleRequests=0,indexRequests=0,detailRequests=0;
+     await moduleHeld.route('**/*',async r=>{
+      const url=r.request().url();
+      if(!url.startsWith(base))return r.abort();
+      if(/\/assets\/item-catalogue\.[a-f0-9]{64}\.js$/.test(url)){
+       moduleRequests++;seenModule(url);await moduleGate;
+      }else if(/\/data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(url))indexRequests++;
+      else if(/\/data\/item-catalogue\/(?!index\.)[^/]+\.[a-f0-9]{64}\.json$/.test(url))detailRequests++;
+      return r.continue();
+     });
+     await moduleHeld.goto(base+sourceHash,{waitUntil:'commit'});
+     const moduleURL=await moduleStarted;
+     const field=moduleHeld.getByRole('textbox',{name:'Search item catalogue',exact:true});
+     await field.waitFor();
+     const depth=await moduleHeld.evaluate(()=>history.length);
+     await field.fill('Legacy of Aegis Aurora');
+     const retry=moduleHeld.getByRole('button',{name:'Retry item search',exact:true});await retry.waitFor();
+     assert.equal(await moduleHeld.evaluate(()=>window.__moduleQuotaAttempts),1);
+     assert.equal(new URL(moduleHeld.url()).hash,sourceHash);
+     assert.ok(await moduleHeld.locator('[data-item-status]').evaluate(e=>e.hidden&&e.inert));
+     assert.ok(await moduleHeld.locator('[data-item-list]').evaluate(e=>e.hidden&&e.inert));
+     // Reuse the exact document's already-in-flight import promise as an
+     // evaluation witness. No source changes or second module fetch.
+     const evaluated=moduleHeld.evaluate(async url=>typeof (await import(url)).mountItemCatalogue==='function',moduleURL);
+     releaseModule();assert.equal(await evaluated,true);
+     await moduleHeld.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+     assert.equal(await moduleHeld.getByRole('combobox',{name:'Version',exact:true}).count(),0,'abandoned cold import must not mount');
+     assert.equal(await moduleHeld.locator('[data-item-list] button[data-item-id]').count(),0);
+     assert.equal(await field.inputValue(),'Legacy of Aegis Aurora');
+     assert.equal(await retry.isVisible(),true);
+     assert.equal(indexRequests,0,'abandoned import must not start the catalogue index');
+     assert.equal(detailRequests,0);
+     await moduleHeld.evaluate(()=>{window.__rejectModuleHistory=false;});
+     await retry.press('Enter');
+     const exact=moduleHeld.getByRole('button',{name:'Details for Legacy of Aegis Aurora',exact:true});
+     await exact.waitFor();
+     assert.equal(await exact.getAttribute('data-item-id'),'socketable:legacy-of-aegis-aurora:regular');
+     assert.equal(await exact.getAttribute('aria-expanded'),'false');
+     assert.equal(new URL(moduleHeld.url()).hash,'#items');
+     assert.equal(await field.inputValue(),'Legacy of Aegis Aurora');
+     assert.equal(await moduleHeld.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+     assert.equal(await moduleHeld.evaluate(()=>history.length),depth);
+     assert.equal(moduleRequests,1);assert.equal(indexRequests,1);assert.equal(detailRequests,0);
+     assert.equal(await retry.count(),0);assert.deepEqual(moduleErrors,[]);
+     console.log('PASS',engine,width,'rejected cold module import does not mount before explicit exact Retry');
+    }finally{releaseModule();await moduleHeld.close();}
+   }
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

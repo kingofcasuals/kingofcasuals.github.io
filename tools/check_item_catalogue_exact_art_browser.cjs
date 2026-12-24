@@ -27,14 +27,40 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
  await p.locator('#container-global [data-eid=p100-gear-base-engraved-bracers]').waitFor();
  const patchThumb=p.locator('#container-global [data-eid=p100-gear-base-engraved-bracers] [data-entry-card-art] img');
  await p.locator('#container-global [data-eid=p100-gear-base-engraved-bracers]').scrollIntoViewIfNeeded();
- await patchThumb.waitFor();await patchThumb.evaluate(img=>img.decode());
+ await patchThumb.waitFor();
+ const patchLazyProof={selector:'#container-global [data-eid=p100-gear-base-engraved-bracers] [data-entry-card-art] img',url:approved.bracers,w:10,h:10,real:false};
+ await p.waitForFunction(async ({selector,url,w,h,real})=>{
+  const im=document.querySelector(selector);
+  const ready=i=>i?.isConnected&&i.getAttribute('src')===url&&i.currentSrc===new URL(url,document.baseURI).href&&i.complete&&(real?(i.naturalWidth>0&&i.naturalHeight>0):(i.naturalWidth===w&&i.naturalHeight===h));
+  if(!ready(im))return false;
+  await new Promise(requestAnimationFrame);
+  return ready(im)&&document.querySelector(selector)===im;
+ },patchLazyProof,{timeout:9000});
+ await patchThumb.evaluate(async (im,{url,w,h,real})=>{
+  await im.decode();
+  if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||!(real?(im.naturalWidth>0&&im.naturalHeight>0):(im.naturalWidth===w&&im.naturalHeight===h)))
+   throw Error('Exact closed artwork changed during decode');
+ },patchLazyProof);
  assert.equal(await patchThumb.getAttribute('src'),approved.bracers);
  assert.deepEqual(detailRequests,[]);
  await p.getByRole('button',{name:'Item catalogue',exact:true}).click();
  const opener=p.getByRole('button',{name:'Details for Engraved Bracers',exact:true});
  await opener.scrollIntoViewIfNeeded();
  const thumb=opener.locator('..').locator('[data-item-card-art] img');
- await thumb.waitFor();await thumb.evaluate(img=>img.decode());
+ await thumb.waitFor();
+ const lazyProof={selector:'[data-item-card-art="base:engraved-bracers:regular"] img',url:approved.bracers,w:10,h:10,real:false};
+ await p.waitForFunction(async ({selector,url,w,h,real})=>{
+  const im=document.querySelector(selector);
+  const ready=i=>i?.isConnected&&i.getAttribute('src')===url&&i.currentSrc===new URL(url,document.baseURI).href&&i.complete&&(real?(i.naturalWidth>0&&i.naturalHeight>0):(i.naturalWidth===w&&i.naturalHeight===h));
+  if(!ready(im))return false;
+  await new Promise(requestAnimationFrame);
+  return ready(im)&&document.querySelector(selector)===im;
+ },lazyProof,{timeout:9000});
+ await thumb.evaluate(async (im,{url,w,h,real})=>{
+  await im.decode();
+  if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||!(real?(im.naturalWidth>0&&im.naturalHeight>0):(im.naturalWidth===w&&im.naturalHeight===h)))
+   throw Error('Exact closed artwork changed during decode');
+ },lazyProof);
  assert.equal(await thumb.getAttribute('src'),approved.bracers);
  assert.equal(await opener.getAttribute('aria-expanded'),'false');
  assert.ok(moduleRequests.length>=1);

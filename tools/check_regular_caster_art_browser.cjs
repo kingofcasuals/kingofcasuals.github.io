@@ -80,7 +80,22 @@ const knownInline=new Set(inline.values());
    const slot=page.locator('[data-item-card-art='+JSON.stringify(id)+']');
    assert.equal(await slot.count(),1,id);
    await slot.scrollIntoViewIfNeeded();
-   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});await thumb.evaluate(i=>i.decode());
+   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});
+   const thumbProof={selector:'[data-item-card-art='+JSON.stringify(id)+'] img',url:art.image,w:art.width,h:art.height};
+   // The visible lazy element can still be selecting its source; require the
+   // exact loaded resource on the same connected DOM node across a real frame.
+   await page.waitForFunction(async ({selector,url,w,h})=>{
+    const im=document.querySelector(selector);
+    const ready=i=>i?.isConnected&&i.getAttribute('src')===url&&i.currentSrc===new URL(url,document.baseURI).href&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
+    if(!ready(im))return false;
+    await new Promise(requestAnimationFrame);
+    return ready(im)&&document.querySelector(selector)===im;
+   },thumbProof,{timeout:12000});
+   await thumb.evaluate(async (im,{url,w,h})=>{
+    await im.decode();
+    if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
+     throw Error('Exact closed artwork changed during decode');
+   },thumbProof);
    assert.equal(await thumb.getAttribute('src'),art.image,id);
    assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
    assert.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);
@@ -101,7 +116,22 @@ const knownInline=new Set(inline.values());
     const img=figure.locator('img');
     await img.waitFor();
     await img.scrollIntoViewIfNeeded();
-    await img.evaluate(node=>node.decode());
+    // Inline entry art is also lazy for ledger-backed rows. All seven routes
+    // above return the same controlled 108×316 SVG, not the authored size.
+    const inlineID='base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+    const inlineProof={selector:'#page-search-roadmap.active [id='+JSON.stringify('item-panel-'+inlineID)+'] .item-catalogue-art :is([data-entry-art],[data-catalogue-art]) img',url:href,w:108,h:316};
+    await page.waitForFunction(async ({selector,url,w,h})=>{
+     const im=document.querySelector(selector);
+     const ready=i=>i?.isConnected&&i.getAttribute('src')===url&&i.currentSrc===new URL(url,document.baseURI).href&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
+     if(!ready(im))return false;
+     await new Promise(requestAnimationFrame);
+     return ready(im)&&document.querySelector(selector)===im;
+    },inlineProof,{timeout:12000});
+    await img.evaluate(async (im,{url,w,h})=>{
+     await im.decode();
+     if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
+      throw Error('Exact inline caster artwork changed during decode');
+    },inlineProof);
     assert.equal(await img.getAttribute('src'),href);
     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
     assert.equal(await figure.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));

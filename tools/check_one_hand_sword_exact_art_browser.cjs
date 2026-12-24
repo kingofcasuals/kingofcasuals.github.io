@@ -55,7 +55,22 @@ const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    const slot=p.locator('[data-item-card-art='+JSON.stringify(id)+']');
    A.equal(await slot.count(),1,id);
    await slot.scrollIntoViewIfNeeded();
-   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});await thumb.evaluate(i=>i.decode());
+   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});
+   const thumbProof={selector:'[data-item-card-art='+JSON.stringify(id)+'] img',url:art.image,w:art.width,h:art.height};
+   // The visible lazy element can still be selecting its source; require the
+   // exact loaded resource on the same connected DOM node across a real frame.
+   await p.waitForFunction(async ({selector,url,w,h})=>{
+    const im=document.querySelector(selector);
+    const ready=i=>i?.isConnected&&i.getAttribute('src')===url&&i.currentSrc===new URL(url,document.baseURI).href&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
+    if(!ready(im))return false;
+    await new Promise(requestAnimationFrame);
+    return ready(im)&&document.querySelector(selector)===im;
+   },thumbProof,{timeout:10000});
+   await thumb.evaluate(async (im,{url,w,h})=>{
+    await im.decode();
+    if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
+     throw Error('Exact closed artwork changed during decode');
+   },thumbProof);
    A.equal(await thumb.getAttribute('src'),art.image,id);
    A.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
    A.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);

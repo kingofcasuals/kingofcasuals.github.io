@@ -2892,7 +2892,47 @@ function showExactCatalogueHint(button,rawQuery){
 }
 
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
+// A browser may reject rapid History API writes. Keep the requested controls
+// separate from the committed route/results, and offer an explicit retry.
+let pendingItemCatalogueHistory=null;
+function clearItemCatalogueHistoryError(){
+ const pending=pendingItemCatalogueHistory;
+ pendingItemCatalogueHistory=null;
+ if(!pending)return;
+ pending.notice.remove();
+ if(pending.resume)pending.resume();
+ else {pending.list.hidden=pending.wasHidden;pending.list.inert=pending.wasInert;pending.status.hidden=pending.wasStatusHidden;pending.status.inert=pending.wasStatusInert;}
+}
+function reportItemCatalogueHistoryError(request){
+ const panel=document.querySelector('#page-search-roadmap.active [data-item-results]');
+ const list=panel?.querySelector('[data-item-list]');
+ const status=panel?.querySelector('[data-item-status]');
+ if(!list||!status)return false;
+ const hash=location.hash,sequence=itemCatalogueSequence,wasInert=list.inert,wasHidden=list.hidden,wasStatusHidden=status.hidden,wasStatusInert=status.inert;
+ const resume=itemCatalogueController?.suspendHistoryUpdate?.();
+ const notice=document.createElement('div');
+ notice.dataset.itemHistoryError='';
+ const message=document.createElement('p');
+ message.setAttribute('role','alert');
+ message.textContent='Couldn’t update your search. Try again.';
+ const button=document.createElement('button');
+ button.type='button';button.className='btn';button.textContent='Retry item search';
+ notice.append(message,button);status.before(notice);
+ if(!resume){list.hidden=true;list.inert=true;status.hidden=true;status.inert=true;}
+ const pending={notice,list,status,wasInert,wasHidden,wasStatusHidden,wasStatusInert,resume,hash,sequence,request};
+ pendingItemCatalogueHistory=pending;
+ button.onclick=event=>{
+  if(pendingItemCatalogueHistory!==pending||location.hash!==hash||
+     sequence!==itemCatalogueSequence||currentPage!=='search-roadmap')return;
+  // A keyboard Retry restores meaningful focus before the notice is removed.
+  if(event.detail===0&&document.activeElement===button)
+   document.getElementById('search-global')?.focus({preventScroll:true});
+  changeItemCatalogue({...pending.request,explicitRetry:true});
+ };
+ return true;
+}
 function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn,phoneReveal,pagesReturn}={}){
+ clearItemCatalogueHistoryError();
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
@@ -2918,7 +2958,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
     status.textContent='Loading item catalogue…';
     itemCatalogueModule ||= import(new URL(GUIDE_ITEM_CATALOGUE_ASSET || './item-catalogue.mjs',location.href).href).catch(error=>{itemCatalogueModule=null;throw error;});
     const {mountItemCatalogue}=await itemCatalogueModule;
-    if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||currentPage!=='search-roadmap')return;
+    if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||currentPage!=='search-roadmap'||pendingItemCatalogueHistory)return;
     let manifest;
     const read=readCatalogueJSON;
     const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
@@ -3142,7 +3182,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
     toggle.focus({preventScroll:true});
    }));
   }catch{
-   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
+   if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||pendingItemCatalogueHistory)return;
    status.textContent='Item catalogue couldn’t load.';
    const retry=document.createElement('button');
    retry.type='button';retry.textContent='Retry item catalogue';
@@ -3154,13 +3194,28 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
   }
  });
 }
-function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneReveal=false,replace=false,open,version,typing=false}){
+function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneReveal=false,replace=false,open,version,typing=false,explicitRetry=false}){
  const next=scope==='items'?(id?'#item='+encodeURIComponent(id):page>1?'#items='+page:'#items'):'#page=search-roadmap';
  const current=location.hash;
+ const pending=pendingItemCatalogueHistory;
+ if(!explicitRetry&&pending&&scope==='items'&&replace&&!id&&page===1&&
+    pending.hash===current&&pending.sequence===itemCatalogueSequence&&currentPage==='search-roadmap'){
+  // Input/version changes replace only the pending draft; they cannot flood History.
+  pending.request={scope,id,q,page,focusId,focusPager,phoneReveal,replace,open:open??pending.request.open,version:version??pending.request.version,typing};
+  return;
+ }
  if(scope==='items'&&!itemCatalogueHash(current))rememberGlobalSearchVisit();
  const state=scope==='items'?{itemCatalogueQuery:q,itemCataloguePage:page,itemCatalogueOpen:open,itemCatalogueVersion:version}:{};
- if(typing&&scope==='items'&&current===next)rememberLookupSearchInput(state);
- else history[replace||current===next?'replaceState':'pushState'](state,'',next);
+ clearItemCatalogueHistoryError();
+ try{
+  if(typing&&scope==='items'&&current===next)rememberLookupSearchInput(state);
+  else history[replace||current===next?'replaceState':'pushState'](state,'',next);
+ }catch(error){
+  if(scope!=='items'||!replace||id||page!==1||!itemCatalogueHash(current)||error?.name!=='SecurityError'||
+     !/^Attempt to use history\.replaceState\(\) more than \d+ times per \d+(?:\.\d+)? seconds\.?$/.test(error.message)||
+     !reportItemCatalogueHistoryError({scope,id,q,page,focusId,focusPager,phoneReveal,replace,open,version,typing}))throw error;
+  return;
+ }
  if(scope==='items')routeItemCatalogue({focusId,focusPager,phoneReveal:phoneReveal&&id?itemArrival(next,true):null});
  else goPage('search-roadmap',false);
 }
@@ -4565,8 +4620,11 @@ function restoreEntryAnalyticsOrigin(event){
  return true;
 }
 function goPage(pageId,updateHash=true){
- const choice=cataloguePagesChoice;
+ // A failed edit was never committed; do not persist its visible draft as an
+ // optional Pages return receipt nor leave its Retry capable of rerouting us.
+ const choice=pendingItemCatalogueHistory?null:cataloguePagesChoice;
  cataloguePagesChoice=null;
+ if(pendingItemCatalogueHistory)clearItemCatalogueHistoryError();
  routeToGuideView(pageId,()=>{
   if(choice){
    const {allowed,button,...origin}=choice;
@@ -4633,6 +4691,11 @@ function toggleGuideResult(row,open=!row.classList.contains('open')){
 }
 // Two visits to this same URL don't produce a hashchange.
 window.addEventListener('popstate',()=>{
+ const historyError=pendingItemCatalogueHistory;
+ if(historyError){
+  clearItemCatalogueHistoryError();
+  if(location.hash===historyError.hash&&itemCatalogueHash()){routeItemCatalogue({preserveScroll:true});return;}
+ }
  if(currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
     document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]'))restoreGlobalSearchVisit();
  // Searching from page 2 replaces its URL with #items, leaving two distinct #items entries.
@@ -5080,6 +5143,7 @@ function restoreMediaVisit(event){
 }
 
 function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false) {
+ if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
   if(pageId!=='search-roadmap'||updateHash||!filterRecordHash())
