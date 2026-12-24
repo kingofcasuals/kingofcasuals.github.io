@@ -38,17 +38,24 @@ const sample=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQV
    a.match(await box.innerText(),/not Twitch Drops or league challenge rewards/);
    const wording=await offer.innerText();
    a.match(wording,/Dec 24, 2026 holiday offer.*announced one free box per account created before Dec 24, 2026.*Redemption during this offer: open the in-game PoE 2 shop \(not the website\), no purchase needed/s);
-   a.match(wording,/Offer deadline: Jan 8, 2027, 4:59 a.m. Central.*PC, Mac, PlayStation and Xbox.*around 30 minutes.*Microtransaction Stash.*two Midnight Pact Mystery Boxes instead/s);
+   a.match(wording,/To be safe, claim by Jan 7, 2027 \(Central\)\. GGG lists two different cutoff times on Jan 8\..*PC, Mac, PlayStation and Xbox.*around 30 minutes.*Microtransaction Stash.*two Midnight Pact Mystery Boxes instead/s);
+   a.doesNotMatch(wording,/Offer deadline: Jan 8|4:59 a\.m\. Central/);
    a.doesNotMatch(wording,/claim now|available now|buy a box/i);
-   a.equal(await offer.locator('time').getAttribute('datetime'),'2027-01-08T10:59:00Z');
+   a.equal(await offer.locator('time').getAttribute('datetime'),'2027-01-07');
    a.equal(await source.getAttribute('href'),'https://pathofexile2.com/news/23006');
    a.equal(await source.getAttribute('target'),'_blank');
    a.equal(await source.getAttribute('rel'),'noopener noreferrer');
+   const steamSource=box.getByRole('link',{name:'GGG’s Steam announcement ↗',exact:true});
+   a.equal(await steamSource.getAttribute('href'),'https://steamcommunity.com/games/2694490/announcements/detail/295712334915045370');
+   a.equal(await steamSource.getAttribute('target'),'_blank');
+   a.equal(await steamSource.getAttribute('rel'),'noopener noreferrer');
+   a.equal(await p.locator('a[href="https://steamcommunity.com/games/2694490/announcements/detail/295712334915045370"]').count(),1);
    if(width===320&&loaded){
-    await p.clock.setFixedTime(new Date('2027-01-08T10:58:59Z'));a.equal(await offer.innerText(),wording);
+    await p.clock.setFixedTime(new Date('2027-01-08T09:59:59Z'));a.equal(await offer.innerText(),wording);
+    await p.clock.setFixedTime(new Date('2027-01-08T10:00:00Z'));a.equal(await offer.innerText(),wording);
     await p.clock.setFixedTime(new Date('2027-01-08T10:59:00Z'));a.equal(await offer.innerText(),wording);
     // The exact dated record is intentionally retained after the deadline, not presented as today's active promo.
-    a.match(await offer.innerText(),/announced.*Redemption during this offer.*Offer deadline/s);
+    a.match(await offer.innerText(),/announced.*Redemption during this offer.*To be safe, claim by Jan 7.*two different cutoff times/s);
    }
    const link=card.getByRole('link',{name:/Path of Exile 2 Full Release Trailer/});
    const official=card.getByRole('link',{name:/Official GGG announcement/});
