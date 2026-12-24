@@ -10,19 +10,19 @@ async function approvedThumbnails(){
  return new Set(index.items.flatMap(({thumbnail:t})=>t?.image?[t.image]:t?.entry_id&&authoredArt[t.entry_id]?[authoredArt[t.entry_id][0]]:[]));
 }
 const thumbnailRequest=(r,allowed)=>r.resourceType()==='image'&&r.headers().referer===undefined&&allowed.has(r.url());
-const promoted=new Set(["base:ancient-visor:regular", "base:druidic-circlet:regular", "base:rotted-hood:regular", "base:tenebrous-crown:regular", "base:twig-circlet:regular"]);
+const promoted=new Set(["base:ancient-visor:regular", "base:druidic-circlet:regular", "base:rotted-hood:regular", "base:tenebrous-crown:regular", "base:twig-circlet:regular", "base:fierce-greathelm:regular", "base:gold-circlet:regular", "base:leatherbound-hood:regular", "base:vermeil-circlet:regular", "base:viper-cap:regular", "base:warrior-greathelm:regular"]);
 const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
 const refs=require('../docs/poe2/data/item-base-references-1.0.json');
 const equip=Object.entries(refs).filter(([,r])=>r.slot==='Helmet'&&r.equip_attributes);
-assert.equal(equip.length,83);
-assert.equal(equip.reduce((n,[,r])=>n+Object.keys(r.equip_attributes).length,0),125);
+assert.equal(equip.length,84);
+assert.equal(equip.reduce((n,[,r])=>n+Object.keys(r.equip_attributes).length,0),127);
 assert.deepEqual(refs['base:ancient-visor:regular'].equip_attributes,{Strength:59,Dexterity:59});
 assert.equal(refs['base:ancient-visor:regular'].level,65);
 assert.equal(refs['base:ancestral-tiara:regular'].level,80);
 assert.equal(refs['base:ancestral-tiara:regular'].equip_attributes.Intelligence,115);
-assert.equal(refs['base:skulking-mask:regular']?.equip_attributes,undefined);
+assert.deepEqual(refs['base:skulking-mask:regular'],{name:'Skulking Mask',slot:'Helmet',level:51,equip_attributes:{Dexterity:40,Intelligence:40},url:'https://poe2db.tw/us/Helmets#:~:text=Skulking%20Mask'});
 const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
 const labels=new Set(['Armour','Evasion','Energy Shield']);
 const witness={
@@ -103,8 +103,6 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
      assert.equal(await gate.count(),1,name);
      assert.equal(await gate.innerText(),['Requires level '+requirement.level,...attrs,'PoE2DB ↗'].join(' · '),name);
      assert.equal(await gate.getByRole('link').getAttribute('href'),requirement.url,name);
-    }else if(name==='Skulking Mask'){
-     assert.equal(await panelR.locator('[data-base-reference]').count(),0,name);
     }
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);

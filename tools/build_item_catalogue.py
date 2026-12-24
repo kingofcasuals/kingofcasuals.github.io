@@ -5,6 +5,11 @@ from urllib.parse import urlsplit, unquote, quote
 from item_base_observations import compile_observations
 from item_patch_101 import compile_patch_101
 from item_native_101 import selected_native_101
+from item_named_observation_101 import selected_named_observation_101
+from item_same_name_sceptre_101 import same_name_sceptre_101
+from item_utility_101 import selected_utility_101
+from item_crafting_101 import selected_crafting_101
+from item_new_regular_uniques15 import NEW_REGULAR_UNIQUES15
 from item_range_observations import compile_ranges
 from item_consumable_charge_observations import compile_charge_observations
 from item_before_comparisons import compile_before_comparisons
@@ -828,6 +833,9 @@ RESIDUAL_101_ITEMS = {'base:exquisite-vest:runeforged': {'name': 'Exquisite Vest
 def validate(doc):
     require(doc.get('schema_version')==1 and doc.get('game')=='poe2' and doc.get('version')=='1.0.0','Wrong catalogue/version')
     source_map, items=doc['sources'],doc['items']
+    present=set(items)&set(NEW_REGULAR_UNIQUES15)
+    if present:
+        require(present==set(NEW_REGULAR_UNIQUES15) and all(items[k]==NEW_REGULAR_UNIQUES15[k]['seed'] for k in present), 'Wrong exact new regular Unique identities')
     require(set(RESIDUAL_101_SOURCES) <= set(source_map) and set(RESIDUAL_101_ITEMS) <= set(items), 'Incomplete exact 1.0.1 residual records')
     for sid,s in source_map.items():
         u=urlsplit(s['url'])
@@ -1104,8 +1112,12 @@ def catalogue_art_ids(doc, entries, artwork):
             result[key]=eligible[0]
     return result
 
+# Two exact 1.0.1 named-card artwork matches; raw source only corroborates icon identity, not stats or first artwork origin.
+CURRENT_101_DUAL_SOURCE_ART = {'unique:gatecrasher:regular': {'name': 'Gatecrasher', 'slot': 'Crossbow', 'unique_id': 504, 'vaal_source': 'https://vaal.tools/uniques/gatecrasher/', 'vaal_icon': 'https://vaal.tools/icons/edce8412ab3eee65.webp', 'vaal_pixels_sha256': '9a49b2ff51f3717b8ff392e87880f5dc2aff12ae9cd48732ad129df4cf38334b', 'vaal_page_sha256': '8081010882bdd4c47b7afce240afcc0b17e0a5f45bb62a5a9dbb983373a1e762', 'alpha_sha256': 'd5add21ebe8a5d9ca6160401f76058974863f1537d9c0cddcc08b1eeaf16c762', 'anchor': 'Enabled the Unique Crossbow Gatecrasher to drop.', 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/ImpactCrossbow.webp', 'source': 'https://poe2db.tw/us/Gatecrasher', 'version': '1.0.1', 'width': 212, 'height': 420, 'pixels_sha256': '8f1ca109a15654d507e555af775e775f01880b6a8d274df0151072291731a5f2', 'historical_source': None}}, 'unique:zalatl-s-ire:regular': {'name': "Zalatl's Ire", 'slot': 'Talisman', 'unique_id': 493, 'vaal_source': 'https://vaal.tools/uniques/zalatl_s_ire/', 'vaal_icon': 'https://vaal.tools/icons/1c51aca33d2e632c.webp', 'vaal_pixels_sha256': 'e831448e52d11f3c1a1a5245cc4f13ba3872044abb77e923cd66bed79ec4eb79', 'vaal_page_sha256': '09b5b48af21a6c759a1b12d401e0cbafb682fb26f214f6c5d4a91114396ba6b1', 'alpha_sha256': 'ca4364b28b1fb5dadb93370b32fd6925ccfa77148ceddc6ea37b48f1a0afe4a7', 'anchor': "Enabled the Unique Talisman Zalatl's Ire to drop.", 'art': {'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/VaalWolfTalisman.webp', 'source': 'https://poe2db.tw/us/Zalatls_Ire', 'version': '1.0.1', 'width': 212, 'height': 212, 'pixels_sha256': 'bfc59b2219905756db1bc41dc476c58492a77f149aedf5c61ff4259c0ad9dbbe', 'historical_source': None}}}
+
 # Presentation-only additions: keep artwork out of the exact native predecessor proofs.
 LATE_NAMED_CARD_ART = frozenset((
+    'unique:gatecrasher:regular', 'unique:zalatl-s-ire:regular',
     'unique:ancestral-commander:regular',
     'unique:conqueror-s-demand:regular',
     'unique:grasp-of-undeath:regular',
@@ -1188,7 +1200,6 @@ DIRECT_1_0_UNIQUE_ART = {
     'unique:the-celestial-brace:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/TheCelestialBrace.webp', 'https://poe2db.tw/us/The_Celestial_Brace', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Celestial%20Brace'),
     'unique:the-flame-of-hope:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/TheFlameOfHope.webp', 'https://poe2db.tw/us/The_Flame_of_Hope', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Flame%20of%20Hope'),
     'unique:the-hallowed-monarch:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheHallowedMonarch.webp', 'https://poe2db.tw/us/The_Hallowed_Monarch', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Hallowed%20Monarch'),
-    'unique:the-sands-of-time:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/TheSandsOfTime.webp', 'https://poe2db.tw/us/The_Sands_of_Time', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Sands%20of%20Time'),
     'unique:the-thaumic-draw:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/TheThaumicDraw.webp', 'https://poe2db.tw/us/The_Thaumic_Draw', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Thaumic%20Draw'),
     'unique:torchoak-step:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/TorchoakStep.webp', 'https://poe2db.tw/us/Torchoak_Step', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Torchoak%20Step'),
     'unique:vile-communion:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/VileCommunion.webp', 'https://poe2db.tw/us/Vile_Communion', 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Vile%20Communion.%20%28previously%20Feast%20of%20Entropy%29'),
@@ -1257,6 +1268,7 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
     expected = {'image','source','version','pixels_sha256','width','height','historical_source'}
     normal = lambda t: re.sub(r'[^a-z0-9]', '', t.casefold())
     for key, art in mappings.items():
+        require(key!='unique:the-sands-of-time:regular', 'Official Sands of Time armour has no exact armour artwork')
         r=doc['items'].get(key)
         require(r is not None and r['kind']=='unique' and r['variant']=='regular',
                 'Unique artwork requires exact regular item ID: '+key)
@@ -1290,6 +1302,11 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                     'Not standalone PoE2DB Unique artwork: '+key)
         source_name='Splinter of Lorrata' if key=='unique:the-splinter-of-lorrata:regular' else r['name']
         dual_art=CURRENT_DUAL_SOURCE_ART.get(key)
+        current_101_art=CURRENT_101_DUAL_SOURCE_ART.get(key)
+        if current_101_art:
+            require(r['name']==current_101_art['name'] and r['slot'] in (current_101_art['slot'],'Unverified slot')
+                    and not r.get('identity_evidence') and r.get('item_card_reference')==art['source']
+                    and art==current_101_art['art'], 'Wrong exact 1.0.1 named artwork: '+key)
         if dual_art:
             name,alias,db,vaal,base,slot,witness,raw,url,width,height,sha,vaal_icon,vaal_sha=dual_art
             require(r['name']==name and r.get('aliases',[])==([alias] if alias!=name else [])
@@ -1316,7 +1333,9 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                 'Invalid decoded artwork metadata: '+key)
         hist=r.get('identity_evidence')
         ring_art=CURRENT_NAMED_RING_ART.get(key)
-        if dual_art:
+        if current_101_art:
+            require(not hist and art['version']=='1.0.1', 'Wrong current named artwork version: '+key)
+        elif dual_art:
             if hist:
                 require(hist['status']=='historical' and hist['archive_name']==r['name'] and hist['version']=='0.5.5'
                         and hist['build']=='0.5.5.5' and r['change_evidence']=='no_documented_change',
@@ -1344,7 +1363,7 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
             require(ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0."
                     and (not showcase_picture or art['announcement_source']==ann.get('url')),
                     'Missing GGG named 1.0 announcement: '+key)
-        if not dual_art and not hist and not official and not archive_picture and not teaser_picture and not showcase_picture:
+        if not dual_art and not current_101_art and not hist and not official and not archive_picture and not teaser_picture and not showcase_picture:
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})
@@ -1459,10 +1478,10 @@ def base_references(items, reviewed, observations, ranges):
     path=INPUT.with_name('item-base-references-1.0.json')
     require(not path.is_symlink(), 'Linked base references')
     raw=path.read_text(encoding='utf-8')
-    require(hashlib.sha256(raw.encode()).hexdigest()=='9ae4b4b61af80d20ff4c6904835282e117c6533fee1b90a3d7888e7666b9366a',
+    require(hashlib.sha256(raw.encode()).hexdigest()=='2c93777d58b28bcd03b64d5b0e6dd60110819fea652cf5be483c302de0f65fdb',
             'Unreviewed 1.0 base references')
     refs=decode(raw)
-    equip_families={'Gloves':('Gloves',65,98),'Helmet':('Helmets',83,125),
+    equip_families={'Gloves':('Gloves',65,98),'Helmet':('Helmets',84,127),
                    'Boots':('Boots',63,95),'Bow':('Bows',15,15)}
     for slot,(_,card_count,attribute_count) in equip_families.items():
         scope=[ref for ref in refs.values() if 'equip_attributes' in ref and ref.get('slot')==slot]
@@ -1500,6 +1519,13 @@ def base_references(items, reviewed, observations, ranges):
         if 'level' in ref or 'level_by_evasion' in ref:
             require(not item.get('equip_requirement') and item['fields'].get('required_level',{}).get('status')!='official'
                     and not any(line[0]=='Required level' for line in reviewed[key]),'Duplicate equip level: '+key)
+        if 'no_listed_base_defence' in ref or 'defence_url' in ref:
+            require(key=='base:featherweight-boots:regular' and item['kind']=='base' and item['variant']=='regular'
+                    and ref=={'name':'Featherweight Boots','slot':'Boots','level':1,
+                              'level_url':'https://www.poe2way.com/db/item/featherweight-boots/en',
+                              'no_listed_base_defence':True,'defence_url':'https://vaal.tools/items/boots_featherweight_boots/'}
+                    and reviewed[key]==[['Inventory size','2 × 2 cells','steam-27351993']]
+                    and not observations.get(key),'Wrong Featherweight base-defence scope: '+key)
         if 'equip_attributes' in ref:
             attr=ref['equip_attributes']
             require(item['slot'] in equip_families and item['variant']=='regular'
@@ -3396,8 +3422,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
     }
     if reviewed:
-        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='a9b6d0915a88208fa83bb9c2a0dcbabcfed253183bb6e15f2c961e879e7848f9',
+        require(hashlib.sha256(json_bytes({k:v for k,v in acquisition_profiles.items() if k not in NEW_REGULAR_UNIQUES15}).rstrip(b'\n')).hexdigest()=='a9b6d0915a88208fa83bb9c2a0dcbabcfed253183bb6e15f2c961e879e7848f9',
                 'Unexpected current item acquisition evidence')
+    if reviewed and set(doc['items'])&set(NEW_REGULAR_UNIQUES15):
+        require(all(reviewed.get(k)==v['reviewed'] for k,v in NEW_REGULAR_UNIQUES15.items()), 'Wrong exact new regular Unique properties')
     for target, lines in reviewed.items():
         flask_requirement=None
         if target in REGULAR_FLASK_REQUIREMENTS and any(
@@ -3423,7 +3451,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Wrong regular Charm equip level or source: '+target)
         if target in acquisition_profiles:
             item=doc['items'][target]
-            if target in BOSS_ACQUISITION_SLOTS:
+            if target in NEW_REGULAR_UNIQUES15:
+                require(item==NEW_REGULAR_UNIQUES15[target]['seed'] and lines==NEW_REGULAR_UNIQUES15[target]['reviewed'], 'Wrong exact new regular Unique acquisition')
+            elif target in BOSS_ACQUISITION_SLOTS:
                 require(item['kind']=='unique' and item['slot']==BOSS_ACQUISITION_SLOTS[target]
                         and item['variant']=='regular'
                         and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
@@ -3627,7 +3657,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             jiquani_case=True
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
-            and (jiquani_case or limb_case or vault_key_case or augment_case or line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
+            and (target in NEW_REGULAR_UNIQUES15 and lines==NEW_REGULAR_UNIQUES15[target]['reviewed'] or jiquani_case or limb_case or vault_key_case or augment_case or line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
                  or line==radius_reference or line in tablet_reference
                  or (persistent and line==persistent[2])
@@ -4299,6 +4329,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             if not envelope['record'].get('ledger_ids'):
                 envelope['record']={**envelope['record'],'ledger_ids':[art_id]}
         if id_ in LATE_NAMED_CARD_ART and id_ in unique_art:
+            current_art=CURRENT_101_DUAL_SOURCE_ART.get(id_)
+            if current_art:
+                r=envelope['record']; delta=patch_deltas.get(id_,{})
+                require(r['name']==current_art['name'] and r['slot']==current_art['slot'] and r['kind']=='unique'
+                        and r['variant']=='regular' and delta.get('version')=='1.0.1'
+                        and delta.get('source')=='https://pathofexile2.com/community/post/24252'
+                        and any(n['anchor']==current_art['anchor'] for n in delta.get('notes',[])),
+                        'Wrong exact current named artwork identity or drop enablement: '+id_)
             dual_art=CURRENT_DUAL_SOURCE_ART.get(id_)
             if dual_art:
                 name,alias,db,vaal,base,slot,witness,raw,url,width,height,sha,vaal_icon,vaal_sha=dual_art
@@ -4338,6 +4376,28 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         # These exact 1.0.1 observations do not change earlier item records or predecessor digests.
         native101=selected_native_101(id_, record, sources)
         if native101: envelope['current_native_101']=native101
+        # Range/charge-only fixture builds intentionally omit the current patch and
+        # canonical slot packs. Full publication or an explicitly requested patch
+        # overlay must retain the exact named predecessor and source guards.
+        if exact_recovery_witnesses or patch_101 is not None:
+            named101=selected_named_observation_101(id_, envelope['record'], envelope['sources'], envelope.get('patch_delta_101'))
+            if named101: envelope['current_named_observation_101']=named101
+        same_name_sceptre=same_name_sceptre_101(id_,envelope)
+        if same_name_sceptre: envelope['current_sands_sceptre_reference']=same_name_sceptre
+        utility101=selected_utility_101(id_, record, sources)
+        if utility101: envelope['current_utility_101']=utility101
+        crafting101=selected_crafting_101(id_, record, sources)
+        if crafting101: envelope['current_crafting_101']=crafting101
+        if exact_recovery_witnesses and id_=='unique:snakebite:regular':
+            # This late artwork witness deliberately leaves the frozen native
+            # profile's historical source payload and bridge predecessor intact.
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='fa5370dcecc30acd395497990e3da8b0d061220926e782e3ecc662812d088cb6'
+                    and envelope.get('unique_art')=={'height': 212, 'historical_source': 'https://pathofmuffins.com/uniques/snakebite', 'image': 'https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Snakebite.webp', 'pixels_sha256': 'dbf74a428915c2c752e0256084aab545a92bc9b26cb3c55a31dca35019e1b205', 'source': 'https://poe2db.tw/us/Snakebite', 'version': '0.5.5', 'width': 212}
+                    and envelope['record']['name']=='Snakebite' and envelope['record']['slot']=='Gloves'
+                    and envelope['record']['kind']=='unique' and envelope['record']['variant']=='regular',
+                    'Exact Snakebite current-art predecessor changed')
+            envelope['current_snakebite_art_101']={'version': '1.0.1', 'name': 'Snakebite', 'unique_id': 83, 'base_id': 2455, 'base_metadata': 'Metadata/Items/Armours/Gloves/FourGlovesDex5', 'source': 'https://vaal.tools/uniques/snakebite/', 'source_sha256': '0e7c4665dff4a32cdf585f99f9e62f5ac0ed4a97175b4b863bbbfdc21c431f74', 'poe2db_sha256': 'bf4efae3a4af04b24682cbf88df26c91e160bccc168e3f8967a826c05b0e1d3a', 'vaal_icon': 'https://vaal.tools/icons/0e025ecf520277c4.webp', 'vaal_icon_sha256': '3ac39ac0b4046830f22b01ca9a5fd5cfc6aab38df93820f39d80d8ed60954dd9', 'shared_alpha_sha256': '44188f668ebc432ffec592046ad78804bada71f1c6e0f9e66b3d67d3ffb5be75'}
+            envelope['unique_art']={**envelope['unique_art'],'version':'1.0.1','historical_source':None}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"

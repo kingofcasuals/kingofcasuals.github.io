@@ -130,7 +130,11 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    ]){
     const pane=await open(key,name);
     assert.equal(await pane.locator('[data-unique-use],[data-unique-roll-source]').count(),0,key);
-    assert.doesNotMatch(await pane.innerText(),/Listed in the 1\.0 item databases as|Suspend in Time/,key);
+    if(key==='the-sands-of-time'){
+     const separate=pane.locator('[data-sands-sceptre-reference="1.0.1"]');await separate.waitFor();
+     assert.match(await separate.innerText(),/Grants Suspend in Time/);
+     assert.doesNotMatch(await pane.locator('[data-unique-use],[data-unique-roll-source]').allTextContents().then(xs=>xs.join(' ')),/Suspend in Time/,key);
+    }else assert.doesNotMatch(await pane.innerText(),/Listed in the 1\.0 item databases as|Suspend in Time/,key);
    }
    for(const name of ['Legacy of Bluetongue',"Legacy of Ervig's Cane"]){
     await page.goto(base+'#items');

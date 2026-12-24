@@ -40,7 +40,31 @@ for (const [slot,n] of [['Spear',13],['One Hand Mace',2],['Two Hand Mace',12],['
      assert.equal(await retireNotice.count(),0,name);
      assert.equal(await heading.getByRole('link').getAttribute('href'),stats[0][2],name);
     }
+    const spearProof={
+     "base:hardwood-spear:regular":["2098","https://vaal.tools/items/spear_hardwood_spear/"],
+     "base:ironhead-spear:regular":["2099","https://vaal.tools/items/spear_ironhead_spear/"],
+     "base:steelhead-spear:regular":["2815","https://vaal.tools/items/spear_steelhead_spear/"],
+     "base:orichalcum-spear:regular":["3695","https://vaal.tools/items/spear_orichalcum_spear/"]
+    }[id],spear=section.locator('[data-spear-throw-frenzy101]');
+    if(spearProof){
+     await spear.waitFor();
+     assert.equal(await spear.count(),1,id);
+     assert.equal(await spear.getAttribute('data-spear-throw-frenzy101'),spearProof[0],id);
+     assert.match(await spear.innerText(),/^Spear Throw is built in\. If you have a Frenzy Charge, throwing consumes it and the spear explodes at the end of its flight\./);
+     assert.deepEqual(await spear.getByRole('link').evaluateAll(xs=>xs.map(a=>[a.textContent,a.href,a.target,a.rel])),[
+      ['Spear Throw · 1.0.1 skill data ↗','https://vaal.tools/skills/spear_throw/','_blank','noopener noreferrer'],
+      ['1.0.1 base data ↗',spearProof[1],'_blank','noopener noreferrer']
+     ],id);
+     assert.doesNotMatch(await spear.innerText(),/Requires level|skill level|obtainable|drop level|DPS/i,id);
+    }else assert.equal(await spear.count(),0,id+' no unverified grant transfer');
     assert.doesNotMatch(await section.innerText(),/obtainable|drops from|drop level/i,name);
+   }
+   for(const [id,name] of [['base:barbed-spear:runeforged','Runeforged Barbed Spear'],['unique:saitha-s-spear:regular',"Saitha's Spear"]]){
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const pane=panel(name);
+    await pane.waitFor();
+    await pane.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
+    assert.equal(await pane.locator('[data-spear-throw-frenzy101]').count(),0,id);
    }
    await p.goto(base+'#items');
    const q=p.getByRole('textbox',{name:'Search item catalogue',exact:true});

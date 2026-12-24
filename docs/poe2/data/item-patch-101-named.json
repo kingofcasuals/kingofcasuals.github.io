@@ -11,7 +11,7 @@
       "summary": "Drop enabled in 1.0.1.",
       "notes": [
         {
-          "text": "Can now drop in 1.0.1. Its drop location and current modifiers are not yet known.",
+          "text": "Can now drop in 1.0.1. Exact drop location is unconfirmed.",
           "anchor": "Enabled the Unique Crossbow Gatecrasher to drop."
         }
       ]
@@ -24,7 +24,7 @@
       "summary": "Drop enabled in 1.0.1.",
       "notes": [
         {
-          "text": "Can now drop in 1.0.1. Its drop location and current modifiers are not yet known.",
+          "text": "Can now drop in 1.0.1. Exact drop location is unconfirmed.",
           "anchor": "Enabled the Unique Talisman Zalatl's Ire to drop."
         }
       ]
@@ -37,11 +37,56 @@
       "summary": "Verisium upgrade added.",
       "notes": [
         {
-          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         }
       ],
-      "scope": "Verisium upgrade only."
+      "scope": "Verisium upgrade only.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/redbeak/",
+        "source_sha256": "c81713938967a8ecf44775c6c19df9b8bdaf83f6c05c79f6f6b2cc988645adb5",
+        "source_name": "Redbeak",
+        "unique_id": 464,
+        "craft_id": 539,
+        "variant": "runeforged",
+        "plain_base_id": 1970,
+        "plain_base_name": "Shortsword",
+        "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+        "base_id": 3667,
+        "base_name": "Runeforged Shortsword",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium1a",
+        "plain_weapon": {
+          "damage_min": 6,
+          "damage_max": 9,
+          "crit_chance_raw": 500
+        },
+        "weapon": {
+          "damage_min": 74,
+          "damage_max": 110,
+          "crit_chance_raw": 500
+        },
+        "ingredients": [
+          {
+            "id": 5193,
+            "qty": 340,
+            "name": "Verisium",
+            "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+            "source": "https://vaal.tools/items/stackable_currency_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5198,
+            "qty": 1,
+            "name": "Medved's Crest of the Circle",
+            "sha256": "60d7e70d0c8cf26b60f3537c77035f90131743b5219e843bb16d418c515111d4",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique1",
+            "source": "https://vaal.tools/items/stackable_currency_medved_s_crest_of_the_circle/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:blue-tongue:regular": {
       "name": "Blue Tongue",
@@ -51,7 +96,7 @@
       "summary": "Verisium upgrade added.",
       "notes": [
         {
-          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         },
         {
@@ -59,7 +104,52 @@
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         }
       ],
-      "scope": "Verisium upgrade only."
+      "scope": "Verisium upgrade only.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/bluetongue/",
+        "source_sha256": "fb21889512022220e0bc48e78dd26d5db559a2ac5a37381f8bcc253bb201ab93",
+        "source_name": "Bluetongue",
+        "unique_id": 465,
+        "craft_id": 540,
+        "variant": "runeforged",
+        "plain_base_id": 1970,
+        "plain_base_name": "Shortsword",
+        "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+        "base_id": 3668,
+        "base_name": "Runeforged Shortsword",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium1b",
+        "plain_weapon": {
+          "damage_min": 6,
+          "damage_max": 9,
+          "crit_chance_raw": 500
+        },
+        "weapon": {
+          "damage_min": 47,
+          "damage_max": 71,
+          "crit_chance_raw": 800
+        },
+        "ingredients": [
+          {
+            "id": 5193,
+            "qty": 310,
+            "name": "Verisium",
+            "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+            "source": "https://vaal.tools/items/stackable_currency_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5198,
+            "qty": 1,
+            "name": "Medved's Crest of the Circle",
+            "sha256": "60d7e70d0c8cf26b60f3537c77035f90131743b5219e843bb16d418c515111d4",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique1",
+            "source": "https://vaal.tools/items/stackable_currency_medved_s_crest_of_the_circle/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:greentusk:regular": {
       "name": "Greentusk",
@@ -69,11 +159,56 @@
       "summary": "Verisium upgrade added.",
       "notes": [
         {
-          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         }
       ],
-      "scope": "Verisium upgrade only."
+      "scope": "Verisium upgrade only.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/greentusk/",
+        "source_sha256": "0b89aec0a9c6febf99dc3d78765fedb2e6fe4de494660f5439a0b1c9db0b7412",
+        "source_name": "Greentusk",
+        "unique_id": 466,
+        "craft_id": 541,
+        "variant": "runeforged",
+        "plain_base_id": 1972,
+        "plain_base_name": "Sanctuary Sword",
+        "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword3",
+        "base_id": 3669,
+        "base_name": "Runeforged Sanctuary Sword",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium3",
+        "plain_weapon": {
+          "damage_min": 10,
+          "damage_max": 17,
+          "crit_chance_raw": 500
+        },
+        "weapon": {
+          "damage_min": 57,
+          "damage_max": 95,
+          "crit_chance_raw": 500
+        },
+        "ingredients": [
+          {
+            "id": 5193,
+            "qty": 1720,
+            "name": "Verisium",
+            "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+            "source": "https://vaal.tools/items/stackable_currency_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5200,
+            "qty": 1,
+            "name": "Uhtred's Crest of the Chalice",
+            "sha256": "1bf24009e7a856606933662849bd88957dfcf1eb786700161ad90562c96ac8ea",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3",
+            "source": "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:edge-of-confluence:regular": {
       "name": "Edge of Confluence",
@@ -83,11 +218,56 @@
       "summary": "Verisium upgrade added.",
       "notes": [
         {
-          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         }
       ],
-      "scope": "Verisium upgrade only."
+      "scope": "Verisium upgrade only.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/edge_of_confluence/",
+        "source_sha256": "2c0d6f2b1da94c0b0051d4f0c8f362f592988fc1599d4927d4c92a3a79213a06",
+        "source_name": "Edge of Confluence",
+        "unique_id": 502,
+        "craft_id": 479,
+        "variant": "runeforged",
+        "plain_base_id": 1999,
+        "plain_base_name": "Arced Blade",
+        "plain_metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword6",
+        "base_id": 3575,
+        "base_name": "Runeforged Arced Blade",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSwordVerisium6b",
+        "plain_weapon": {
+          "damage_min": 30,
+          "damage_max": 55,
+          "crit_chance_raw": 500
+        },
+        "weapon": {
+          "damage_min": 46,
+          "damage_max": 85,
+          "crit_chance_raw": 1000
+        },
+        "ingredients": [
+          {
+            "id": 5193,
+            "qty": 2500,
+            "name": "Verisium",
+            "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+            "source": "https://vaal.tools/items/stackable_currency_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5200,
+            "qty": 1,
+            "name": "Uhtred's Crest of the Chalice",
+            "sha256": "1bf24009e7a856606933662849bd88957dfcf1eb786700161ad90562c96ac8ea",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3",
+            "source": "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:seske-s-spoon:regular": {
       "name": "Seske's Spoon",
@@ -97,11 +277,56 @@
       "summary": "Verisium upgrade added.",
       "notes": [
         {
-          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         }
       ],
-      "scope": "Verisium upgrade only."
+      "scope": "Verisium upgrade only.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/seske_s_spoon/",
+        "source_sha256": "619258b605728c2f7ed4558fafaf3bea75d27220508e1d7bf7a59d1b85768d41",
+        "source_name": "Seske's Spoon",
+        "unique_id": 513,
+        "craft_id": 543,
+        "variant": "runeforged",
+        "plain_base_id": 2125,
+        "plain_base_name": "Crone Knife",
+        "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger2",
+        "base_id": 3671,
+        "base_name": "Runeforged Crone Knife",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium2",
+        "plain_weapon": {
+          "damage_min": 6,
+          "damage_max": 13,
+          "crit_chance_raw": 1700
+        },
+        "weapon": {
+          "damage_min": 27,
+          "damage_max": 55,
+          "crit_chance_raw": 1700
+        },
+        "ingredients": [
+          {
+            "id": 5193,
+            "qty": 450,
+            "name": "Verisium",
+            "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+            "source": "https://vaal.tools/items/stackable_currency_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5199,
+            "qty": 1,
+            "name": "Vorana's Crest of the Scythe",
+            "sha256": "6b47847224ec5a89bfdd67ac4831edaa0e50d2cfb8b07b81d4fd93aaf8fd637a",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique2",
+            "source": "https://vaal.tools/items/stackable_currency_vorana_s_crest_of_the_scythe/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:viper-s-pledge:regular": {
       "name": "Viper's Pledge",
@@ -111,11 +336,56 @@
       "summary": "Verisium upgrade added.",
       "notes": [
         {
-          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         }
       ],
-      "scope": "Verisium upgrade only."
+      "scope": "Verisium upgrade only.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/viper_s_pledge/",
+        "source_sha256": "3c7f41118b810a5cfaa85784fa53129c7196dfa8e6d724d08019e54c86f227dd",
+        "source_name": "Viper's Pledge",
+        "unique_id": 472,
+        "craft_id": 544,
+        "variant": "runeforged",
+        "plain_base_id": 2131,
+        "plain_base_name": "Bloodletting Dagger",
+        "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger8",
+        "base_id": 3672,
+        "base_name": "Runeforged Bloodletting Dagger",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium8",
+        "plain_weapon": {
+          "damage_min": 13,
+          "damage_max": 34,
+          "crit_chance_raw": 1500
+        },
+        "weapon": {
+          "damage_min": 20,
+          "damage_max": 53,
+          "crit_chance_raw": 1600
+        },
+        "ingredients": [
+          {
+            "id": 5193,
+            "qty": 820,
+            "name": "Verisium",
+            "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+            "source": "https://vaal.tools/items/stackable_currency_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5199,
+            "qty": 1,
+            "name": "Vorana's Crest of the Scythe",
+            "sha256": "6b47847224ec5a89bfdd67ac4831edaa0e50d2cfb8b07b81d4fd93aaf8fd637a",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique2",
+            "source": "https://vaal.tools/items/stackable_currency_vorana_s_crest_of_the_scythe/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:ancestral-commander:regular": {
       "name": "Ancestral Commander",
@@ -125,7 +395,7 @@
       "summary": "Verisium upgrade added.",
       "notes": [
         {
-          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         },
         {
@@ -133,7 +403,52 @@
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         }
       ],
-      "scope": "Verisium upgrade only."
+      "scope": "Verisium upgrade only.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/ancestral_arbalest/",
+        "source_sha256": "f56e4246943f0162086b180fedb585e259b04de9c6297fa1803c46c9476aed9c",
+        "source_name": "Ancestral Arbalest",
+        "unique_id": 476,
+        "craft_id": 532,
+        "variant": "runeforged",
+        "plain_base_id": 2241,
+        "plain_base_name": "Piercing Crossbow",
+        "plain_metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow10",
+        "base_id": 3628,
+        "base_name": "Runeforged Piercing Crossbow",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium10",
+        "plain_weapon": {
+          "damage_min": 17,
+          "damage_max": 78,
+          "crit_chance_raw": 850
+        },
+        "weapon": {
+          "damage_min": 27,
+          "damage_max": 129,
+          "crit_chance_raw": 1200
+        },
+        "ingredients": [
+          {
+            "id": 5194,
+            "qty": 15,
+            "name": "Exceptional Verisium",
+            "sha256": "74dfdf7e9a6d17e4ca341331b3269aa114f98a93aff8ebec539ae5ae8d35d0b2",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal2",
+            "source": "https://vaal.tools/items/stackable_currency_exceptional_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5200,
+            "qty": 1,
+            "name": "Uhtred's Crest of the Chalice",
+            "sha256": "1bf24009e7a856606933662849bd88957dfcf1eb786700161ad90562c96ac8ea",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3",
+            "source": "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:winter-s-bite:regular": {
       "name": "Winter's Bite",
@@ -143,7 +458,7 @@
       "summary": "Verisium upgrade added; guaranteed Freeze once per enemy.",
       "notes": [
         {
-          "text": "New Verisium upgrade; recipe and upgraded stats aren’t known yet.",
+          "text": "GGG added a Verisium upgrade for this weapon.",
           "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
         },
         {
@@ -151,7 +466,52 @@
           "anchor": "The Winter's Bite unique dagger can now only cause a guaranteed freeze on each enemy once."
         }
       ],
-      "scope": "Freeze change and separate upgrade."
+      "scope": "Freeze change and separate upgrade.",
+      "observed_runeforged_weapon": {
+        "build": "1.0.1",
+        "source": "https://vaal.tools/uniques/winter_s_bite/",
+        "source_sha256": "237422c847e360b08676a7debebf93cd66e3781ba23630cf48442d0d36a11efc",
+        "source_name": "Winter's Bite",
+        "unique_id": 471,
+        "craft_id": 542,
+        "variant": "runeforged",
+        "plain_base_id": 2124,
+        "plain_base_name": "Glass Shank",
+        "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger1",
+        "base_id": 3670,
+        "base_name": "Runeforged Glass Shank",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium1",
+        "plain_weapon": {
+          "damage_min": 4,
+          "damage_max": 7,
+          "crit_chance_raw": 1500
+        },
+        "weapon": {
+          "damage_min": 30,
+          "damage_max": 56,
+          "crit_chance_raw": 1500
+        },
+        "ingredients": [
+          {
+            "id": 5193,
+            "qty": 3000,
+            "name": "Verisium",
+            "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+            "source": "https://vaal.tools/items/stackable_currency_verisium/",
+            "build": "1.0.1"
+          },
+          {
+            "id": 5201,
+            "qty": 1,
+            "name": "Olroth's Crest of the Sun",
+            "sha256": "b538ae9288be2c559cd2226dc5f646755a3cf5318f6cb0287722276f25fa337c",
+            "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique4",
+            "source": "https://vaal.tools/items/stackable_currency_olroth_s_crest_of_the_sun/",
+            "build": "1.0.1"
+          }
+        ]
+      }
     },
     "unique:pragmatism:regular": {
       "name": "Pragmatism",

@@ -95,6 +95,18 @@ const at=Date.parse;
     assert.match(await tips.textContent(),/Free to play at 1.0. No Early Access purchase needed/);
     assert.match(await tips.textContent(),/Dec 19 at 4:59 a.m./);
     assert.match(await tips.textContent(),/Dec 26 at 4:59 a.m./);
+    await tips.locator(":scope > summary").press("Enter");
+    const signup=tips.locator("#tip-launch-cosmetic-signup");
+    await signup.waitFor({state:"visible"});
+    const launchCosmetics=await signup.innerText();
+    assert.match(launchCosmetics,/Registration has closed\. If you signed up and confirmed your email, watch for one code for both cosmetics\. On Dec 23 \(Central\), GGG staff said reward emails were going out in batches\./);
+    assert.doesNotMatch(launchCosmetics,/hasn’t announced|everyone (?:is eligible|has received)|guaranteed|already redeemed|all (?:codes|emails) (?:have been sent|are delivered)/i);
+    const existing=signup.getByRole("link",{name:"GGG’s launch update ↗",exact:true});
+    const staff=signup.getByRole("link",{name:"GGG staff update ↗",exact:true});
+    assert.equal(await existing.getAttribute("href"),"https://store.steampowered.com/news/app/2694490/view/561424071056687771");
+    assert.equal(await staff.getAttribute("href"),"https://www.reddit.com/r/PathOfExile2/comments/1ys8768/comment/19ukxci1he3mo/");
+    assert.equal(await staff.getAttribute("target"),"_blank");
+    assert.equal(await staff.getAttribute("rel"),"noopener noreferrer");
     for(const url of ["https://pathofexile2.com/community/post/93","https://pathofexile2.com/community/post/995","https://www.twitch.tv/drops/inventory"]){
      assert.equal(await tips.locator('a[href="'+url+'"]').count(),1,url);
     }

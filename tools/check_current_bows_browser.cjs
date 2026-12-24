@@ -25,6 +25,9 @@ assert.ok(!stats[id('Tribal Bow')].some(r=>r[0]==='Base critical hit chance'));
 for(const [n,values] of witness) assert.deepEqual(stats[id(n)].map(x=>x[1]),values);
 for(const n of [...removed,'Heartwood Shortbow']){assert.equal(seeds[id(n)],undefined);assert.equal(stats[id(n)],undefined);}
 const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗',exact:true});
+const mapped=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const exactNewBows=new Set(["base:cavalry-bow:regular", "base:composite-bow:regular", "base:dualstring-bow:regular", "base:gemini-bow:regular", "base:guardian-bow:regular", "base:ironwood-shortbow:regular", "base:protector-bow:regular", "base:recurve-bow:regular", "base:rider-bow:regular", "base:shortbow:regular", "base:snakewood-shortbow:regular", "base:warden-bow:regular"]);
+assert.equal(exactNewBows.size,12);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -50,6 +53,30 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
     const [w,h]=dimensions;
     return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%"/></svg>'});
    });
+   // A visible lazy img can still be selecting its request (Firefox/WebKit).
+   // Observe the exact completed resource across a real frame, then decode it.
+   const loadedArt=async(selector,art)=>{
+    const loc=p.locator(selector),expected={selector,url:art.image,w:art.width,h:art.height};
+    await loc.waitFor({state:'visible'});await loc.scrollIntoViewIfNeeded();
+    try{
+     await p.waitForFunction(async ({selector,url,w,h})=>{
+      const image=document.querySelector(selector);
+      const ready=im=>im?.isConnected&&im.getAttribute('src')===url&&im.currentSrc===new URL(url,document.baseURI).href&&im.complete&&im.naturalWidth===w&&im.naturalHeight===h;
+      if(!ready(image))return false;
+      await new Promise(requestAnimationFrame);
+      return ready(image)&&document.querySelector(selector)===image;
+     },expected,{timeout:15000});
+     await loc.evaluate(async(im,{url,w,h})=>{
+      await im.decode();
+      if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
+       throw Error('Exact loaded Bow artwork changed during decode');
+     },expected);
+    }catch(error){
+     console.error('Bow artwork readiness/decode',engine,width,expected,p.url(),
+      await p.evaluate(selector=>{const im=document.querySelector(selector);return im&&{connected:im.isConnected,src:im.getAttribute('src'),currentSrc:im.currentSrc,complete:im.complete,w:im.naturalWidth,h:im.naturalHeight,rect:im.getBoundingClientRect().toJSON()};},selector).catch(e=>String(e)),offsite);
+     throw error;
+    }
+   };
    const details=n=>p.getByRole('button',{name:'Details for '+n,exact:true});
    const panel=n=>p.getByRole('region',{name:n+' item details',exact:true});
    const open=async(k,n)=>{await p.goto(base+'#item='+encodeURIComponent(k));const t=panel(n);await t.waitFor();return t;};
@@ -60,11 +87,13 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
     await search.fill(value);await details(expected).waitFor();
     assert.equal(await details(expected).getAttribute('data-item-id'),id(expected));
    }
-   await details('Gemini Bow').press('Enter');await artLink(panel('Gemini Bow'),'Gemini Bow').waitFor();
+   await details('Gemini Bow').press('Enter');await panel('Gemini Bow').locator('figure[data-catalogue-art]').waitFor();
    const checked=width===320?arrivals.filter(([,r])=>witness.has(r.name)):arrivals;
    for(const [k,{name}] of checked){
     const pane=await open(k,name),info=pane.locator('[data-reviewed-properties]');
-    const link=artLink(info,name),url=stats[k][0][2];
+    const isMapped=exactNewBows.has(k),art=isMapped?mapped[k]:null;
+    const figure=pane.locator('figure[data-catalogue-art]');
+    const link=isMapped?figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):artLink(info,name),url=stats[k][0][2];
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url);
     assert.equal(await link.getAttribute('target'),'_blank');
@@ -72,11 +101,21 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
     const nums=info.getByRole('link',{name:'PoE2DB stats ↗',exact:true});
     assert.equal(await nums.getAttribute('href'),display);
     assert.notEqual(display,url);
-    await info.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-    assert.equal(await info.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    if(isMapped){
+     await loadedArt('[id="item-panel-'+k+'"] figure[data-catalogue-art] img',art);
+     assert.equal(await figure.locator('img').getAttribute('src'),art.image);
+     assert.equal(await figure.locator('img').getAttribute('referrerpolicy'),'no-referrer');
+     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+     assert.equal(await info.locator('[data-reviewed-base-art]').count(),0);
+    }else{
+     await info.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+     assert.equal(await info.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    }
     assert.deepEqual(await info.locator('dl dt, dl dd').allTextContents(),stats[k].flatMap(a=>a.slice(0,2)));
-    assert.equal(await pane.locator('img,iframe').count(),0);
-    assert.equal(await p.locator('[data-item-card-art="'+k+'"]').count(),0,name+' held thumbnail');
+    assert.equal(await pane.locator('img,iframe').count(),isMapped?1:0);
+    const main=p.locator('[data-item-card-art="'+k+'"]');
+    assert.equal(await main.count(),isMapped?1:0,name+' exact thumbnail scope');
+    if(isMapped){await main.scrollIntoViewIfNeeded();await loadedArt('[data-item-card-art="'+k+'"] img',art);assert.equal(await main.locator('img').getAttribute('src'),art.image);assert.equal(await main.locator('img').getAttribute('referrerpolicy'),'no-referrer');}
     assert.doesNotMatch(await pane.innerText(),/No 1\.0 stats listed|DropLevel|Requires:|Obtainable|Runeforg(ed|ing)/i);
     await link.focus();assert.equal(await link.evaluate(e=>e===document.activeElement),true);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width);

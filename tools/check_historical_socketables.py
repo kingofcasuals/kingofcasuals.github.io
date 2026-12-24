@@ -31,6 +31,19 @@ entries=decode(out[next(p for p in out if p.name=='index.json')].decode())['item
 # be resolved by additional current-profile packs in the full build.
 # The eight exact new 1.0.1 identities are current, not archive socketables.
 assert_current8(cat, entries, 1914, 573)
+# Older range-only builds never attach current named profiles whose exact
+# predecessor includes the official patch overlay and canonical slot pack.
+from item_named_observation_101 import OBSERVED_NAMED_101
+for key in OBSERVED_NAMED_101:
+    row=next(r for r in entries if r['id']==key)
+    assert 'current_named_observation_101' not in decode(out[PurePosixPath(row['detail']['url'])].decode()),key
+try:
+    build(cat,range_observations=raw,patch_101={})
+except ValueError as exc:
+    assert str(exc)=='Wrong exact 1.0.1 named observation predecessor: unique:gatecrasher:regular'
+else:
+    raise AssertionError('Accepted an explicitly requested but incomplete 1.0.1 named overlay')
+
 assert sum(row['kind']=='socketable' and bool(row.get('historical_identity')) for row in entries)==233
 cat_key='unique:cat-o-nine-tails:regular'
 cat_row=next(r for r in entries if r['id']==cat_key)

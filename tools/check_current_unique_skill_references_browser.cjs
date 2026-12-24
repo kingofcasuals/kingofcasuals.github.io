@@ -8,9 +8,17 @@ const base=new URL('/',process.argv[2]).href;
 const engine=process.argv[3]||process.env.GUIDE_BROWSER||'chromium';
 const data=JSON.parse(fs.readFileSync(new URL('../docs/poe2/data/item-catalogue-1.0.0.json','file://'+__filename))).items;
 const changes=Object.entries(data).filter(([,r])=>r.current_item_reference);
-assert.equal(changes.length,86);
-assert.equal(changes.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),92);
-const important=new Set(['sable-edge','stalwart-ode','the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin']);
+const masterReach='unique:the-master-s-reach:regular';
+const priorChanges=changes.filter(([id])=>id!==masterReach);
+assert.equal(priorChanges.length,86);
+assert.equal(priorChanges.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),92);
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(priorChanges.map(([id])=>id).sort())).digest('hex'),
+ '0743a5b3c2879ccc7d93715a7d8e08cd2ebe7e93b1aa07c24558aa92b2d9922b','exact prior reference membership');
+assert.equal(changes.length,87);
+assert.equal(changes.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),93);
+assert.deepEqual(data[masterReach].current_item_reference,{item_id:10040,vaal_name:"The Master's Reach",base:'Tethering Bands',
+ item_url:'https://vaal.tools/uniques/the_master_s_reach/',skills:[{slug:'untether',name:'Untether',base_item_id:4388,skill_gem_id:517,granted_effect_id:9020,role:'item_cast'}]});
+const important=new Set(['sable-edge','stalwart-ode','the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin','the-master-s-reach']);
 const itemKey=s=>'unique:'+s+':regular';
 const namedCasterRefs=new Map([
  [itemKey('enezun-s-charge'),['volatile_dead','enezun_s_charge']],

@@ -13,12 +13,7 @@ async function isolateExpandedArtwork(page){
   };
  });
 }
-const rows=[
- ['Adorned Coat','adorned-coat','Adorned_Coat'],['Belted Coat','belted-coat','Belted_Coat'],
- ['Maji Platemail','maji-platemail','Maji_Platemail'],['Overclad Armour','overclad-armour','Overclad_Armour'],
- ['Reckoner Jacket','reckoner-jacket','Reckoner_Jacket'],["Scholar's Raiment",'scholar-s-raiment','Scholars_Raiment'],
- ['Umbral Garb','umbral-garb','Umbral_Garb']
-];
+const rows=[['Maji Platemail','maji-platemail','Maji_Platemail']];
 (async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
 try{
  const request=await pw.request.newContext();
@@ -36,7 +31,7 @@ try{
    additions.push(...profiles.filter(Boolean));
   }
  }finally{await request.dispose();}
- assert.equal(additions.length,74);
+ assert.equal(additions.length,67);
  for(const width of [320,390,1920]){
  const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),offsite=[],errors=[];
  await isolateExpandedArtwork(page);
@@ -58,7 +53,7 @@ try{
   console.log('PASS',e,width,id);
  }
  assert.deepEqual(offsite,[]);assert.deepEqual(errors,[]);
- const sample=new Set(['Ancient Mail','Ascetic Garb','Knight Armour','Ornate Ringmail','Wyrmscale Coat']);
+ const sample=new Set(['Ancient Mail','Ascetic Garb','Ornate Ringmail','Wyrmscale Coat']);
  for(const row of width===390?additions:additions.filter(r=>sample.has(r.name))){
   const box=await open(row.id,row.name);
   const credit=box.locator('[data-item-icon-links], .item-catalogue-art[data-body-armour-art-source]');
@@ -75,14 +70,28 @@ try{
   if(row.name==='Ascetic Garb'){
    for(const value of ['176 Evasion · 57 Energy Shield','197 Evasion · 63 Energy Shield'])assert.equal(await box.getByText(value,{exact:true}).count(),1);
   }
-  if(row.name==='Knight Armour')assert.match(await box.getByText('Base movement penalty',{exact:true}).locator('xpath=following-sibling::*[1][self::dd]').innerText(),/^4%(?:\s|$)/);
+
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,row.name);
  }
  assert.deepEqual(offsite,[]);assert.deepEqual(errors,[]);
- console.log('PASS',e,width,'body armour artwork credits',width===390?74:sample.size,'plus seven previous links; no extra artwork requests');
+ console.log('PASS',e,width,'body armour artwork credits',width===390?67:sample.size,'plus Maji Platemail; no extra artwork requests');
  // Existing link-only positives above must not make requests; newly promoted
  // exact image cards have a credited fallback when this fixture blocks artwork.
  const promoted=[
+  ["base:adorned-coat:regular", "Adorned Coat"],
+  ["base:belted-coat:regular", "Belted Coat"],
+  ["base:elementalist-robe:regular", "Elementalist Robe"],
+  ["base:juggernaut-plate:regular", "Juggernaut Plate"],
+  ["base:knight-armour:regular", "Knight Armour"],
+  ["base:overclad-armour:regular", "Overclad Armour"],
+  ["base:raider-plate:regular", "Raider Plate"],
+  ["base:reckoner-jacket:regular", "Reckoner Jacket"],
+  ["base:sacrificial-regalia:regular", "Sacrificial Regalia"],
+  ["base:scholar-s-raiment:regular", "Scholar's Raiment"],
+  ["base:scoundrel-jacket:regular", "Scoundrel Jacket"],
+  ["base:shrouded-vest:regular", "Shrouded Vest"],
+  ["base:umbral-garb:regular", "Umbral Garb"],
+
   ["base:altar-robe:regular", "Altar Robe"],
   ["base:anchorite-garb:regular", "Anchorite Garb"],
   ["base:austere-garb:regular", "Austere Garb"],
@@ -103,7 +112,10 @@ try{
   ["base:death-mantle:regular", "Death Mantle"],
   ["base:evangelist-garb:regular", "Evangelist Garb"],
  ];
- for(const [id,name] of width===390?promoted:promoted.slice(0,1)){
+ const sourceOnly=new Set(["base:adorned-coat:regular", "base:belted-coat:regular", "base:knight-armour:regular", "base:overclad-armour:regular", "base:reckoner-jacket:regular", "base:scholar-s-raiment:regular", "base:umbral-garb:regular"]);
+ const samplePromoted=promoted.filter(([id])=>sourceOnly.has(id)||id==="base:altar-robe:regular");
+ const checkedPromoted=width===390?promoted:samplePromoted;
+ for(const [id,name] of checkedPromoted){
   const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
   const box=await open(id,name),fallback=box.locator('.item-catalogue-art p');
   const link=fallback.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
@@ -113,10 +125,11 @@ try{
   assert.equal(await fallback.locator('a').count(),1,id);
   assert.equal(await box.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0,id);
   assert.equal(await box.locator('[data-item-icon-links],[data-body-armour-art-source]').count(),0,id);
-  assert.equal(await box.locator('a[href="'+art.source+'"]').count(),2,id+' stats and separately credited artwork');
+  assert.equal(await box.locator('a[href="'+art.source+'"]').count(),sourceOnly.has(id)?1:2,id+' exact credited source scope');
+  if(id==='base:knight-armour:regular')assert.match(await box.getByText('Base movement penalty',{exact:true}).locator('xpath=following-sibling::*[1][self::dd]').innerText(),/^4%(?:\s|$)/);
   assert.equal(offsite.at(-1),art.image,id);
  }
- assert.deepEqual(offsite,(width===390?promoted:promoted.slice(0,1)).map(([id])=>require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id].image));
+ assert.deepEqual(offsite,checkedPromoted.map(([id])=>require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id].image));
  assert.deepEqual(errors,[]);
  for(const [id,name]of [['unique:husk-of-dreams:regular','Husk of Dreams'],['unique:loreweave:regular','Loreweave']]){
   const box=await open(id,name);assert.equal(await box.locator('[data-body-armour-art-source]').count(),0);

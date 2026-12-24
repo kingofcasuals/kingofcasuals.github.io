@@ -8569,7 +8569,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Zerphi%27s%20Serape",
       "section": "Unique Items",
-      "passage": "Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul. Life Regeneration can overflow Maximum Life. GGG describes the separate regeneration modifier as “-50 to 0% less Life Regeneration Rate”. The armour also grants Soul Eater.",
+      "passage": "Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul. Life Regeneration can overflow Maximum Life. GGG describes the separate regeneration modifier as “-50 to 0% less Life Regeneration Rate”. The armour also grants Soul Eater. Existing copies are unaffected by the rework.",
       "item_keys": [
         "unique:zerphi-s-serape:regular"
       ],
@@ -20716,12 +20716,12 @@
       "fields": {
         "announcement": {
           "status": "official",
-          "value": "GGG announced this Unique body armour in 1.0. The notes do not list its item rolls or where it drops.",
+          "value": "The 1.0 notes list The Sands of Time and separately describe a body armour with this name. They do not give its item rolls or where it drops.",
           "source": "ggg-100-unique-name-only-the-sands-of-time"
         },
         "granted_skill": {
           "status": "official",
-          "value": "Sand Blink has 3 cooldown uses. It replaces Blink in name and appearance only; GGG did not list a cooldown duration.",
+          "value": "1.0 body-armour patch note: Sand Blink has 3 cooldown uses. It replaces Blink in name and appearance only; GGG did not list a cooldown duration.",
           "source": "ggg-100-unique-sands-of-time-sand-blink"
         }
       },
@@ -29257,6 +29257,11 @@
         "documented_update": {
           "status": "official",
           "value": "1.0 patch notes: Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul. Life Regeneration can overflow Maximum Life. GGG describes the separate regeneration modifier as “-50 to 0% less Life Regeneration Rate”. The armour also grants Soul Eater.",
+          "source": "ggg-100-unique-quantified-zerphi-s-serape"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unaffected by the 1.0 rework.",
           "source": "ggg-100-unique-quantified-zerphi-s-serape"
         }
       },
@@ -61308,6 +61313,172 @@
       "item_coverage": "unpublished",
       "change_evidence": "no_documented_change",
       "change_source": null
+    },
+    "unique:clear-skies:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Clear Skies",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:cruel-hegemony:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Cruel Hegemony",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:freedom-of-faith:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Freedom of Faith",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:mastered-domain:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Mastered Domain",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:season-of-the-hunt:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Season of the Hunt",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:the-burden-of-leadership:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "The Burden of Leadership",
+      "slot": "Sanctum Relic",
+      "variant": "regular"
+    },
+    "unique:the-changing-seasons:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "The Changing Seasons",
+      "slot": "Sanctum Relic",
+      "variant": "regular"
+    },
+    "unique:the-desperate-alliance:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "The Desperate Alliance",
+      "slot": "Sanctum Relic",
+      "variant": "regular"
+    },
+    "unique:the-grand-project:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "The Grand Project",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:the-last-flame:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "The Last Flame",
+      "slot": "Sanctum Relic",
+      "variant": "regular"
+    },
+    "unique:the-peacemaker-s-draught:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "The Peacemaker's Draught",
+      "slot": "Sanctum Relic",
+      "variant": "regular"
+    },
+    "unique:unforeseen-consequences:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Unforeseen Consequences",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:visions-of-paradise:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Visions of Paradise",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:wraeclast-besieged:regular": {
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_coverage": "unpublished",
+      "kind": "unique",
+      "name": "Wraeclast Besieged",
+      "slot": "Tablet",
+      "variant": "regular"
+    },
+    "unique:the-master-s-reach:regular": {
+      "name": "The Master's Reach",
+      "kind": "unique",
+      "slot": "Gloves",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "current_item_reference": {
+        "item_id": 10040,
+        "vaal_name": "The Master's Reach",
+        "base": "Tethering Bands",
+        "item_url": "https://vaal.tools/uniques/the_master_s_reach/",
+        "skills": [
+          {
+            "slug": "untether",
+            "name": "Untether",
+            "base_item_id": 4388,
+            "skill_gem_id": 517,
+            "granted_effect_id": 9020,
+            "role": "item_cast"
+          }
+        ]
+      }
     }
   },
   "index_aliases": {

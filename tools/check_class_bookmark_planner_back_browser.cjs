@@ -2,8 +2,12 @@
 const assert=require('node:assert/strict'), pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const o=new URL('/',process.argv[2]).href,c='#page-classes.active',pl=c+' a[href="./passive-map/"]';
-(async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,args:engine==='chromium'?['--disable-back-forward-cache','--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25']:[]});try{
+const launch=()=>pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,args:engine==='chromium'?['--disable-back-forward-cache','--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25']:[]});
+(async()=>{
 for(const [width,height] of [[320,568],[568,320],[1920,900]]){
+ // Each viewport owns a real fresh browser process. A closing WebKit context
+ // must not share the native loader/allocator lifecycle of the next viewport.
+ const b=await launch();try{
  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});p.setDefaultTimeout(10000);
  await p.route('**/*',r=>r.request().url().startsWith(o)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
  await p.goto(o+'#cls-witch');
@@ -103,9 +107,11 @@ for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  assert.equal((await snap()).focused,false);
  console.log('PASS',width,height,'two exact native returns; state, focus, scroll; pointer, reload and same-length detour unchanged');
  await p.close();
+ }finally{await b.close();}
 }
 // An older engine should use its native links and Back without a synthetic
 // return marker when it cannot identify both history entries.
+const b=await launch();try{
 const fallback=await b.newPage({viewport:{width:320,height:568},reducedMotion:'reduce'});
 await fallback.addInitScript(()=>Object.defineProperty(window,'navigation',{value:undefined,configurable:true}));
 const visits=[];

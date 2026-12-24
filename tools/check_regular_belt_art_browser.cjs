@@ -12,6 +12,8 @@ async function approvedThumbnails(){
 const thumbnailRequest=(r,allowed)=>r.resourceType()==='image'&&r.headers().referer===undefined&&allowed.has(r.url());
 const missing='Double Forking Heavy Invoking Loaded Long Mail Ornate Plate Sinew Stalking Utility Wide'.split(' ');
 const witnesses=['Forking','Heavy','Loaded'];
+const newArt={"Wide Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt03.webp", "Long Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt04.webp", "Plate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt05.webp", "Ornate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt06.webp", "Mail Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt07.webp", "Double Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt08.webp", "Utility Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt10.webp"};
+const exactNewImages=new Set(Object.values(newArt));
 const variants=['flask-charge-generation','life-flask-recovery-to-runic-ward','runic-ward-overflow','runic-ward-regeneration'];
 const exactArtwork='Artwork: Grinding Gear Games';
 (async()=>{
@@ -25,7 +27,7 @@ const exactArtwork='Artwork: Grinding Gear Games';
    await p.route('**/*',r=>{
     const url=r.request().url();
     if(url.startsWith(base))return r.continue();
-    const explicit=/^https:\/\/cdn\.poe2db\.tw\/image\/Art\/2DItems\/Belts\/Basetypes\/Belt(?:01|02|11)\.webp$/.test(url)&&r.request().resourceType()==='image'&&r.request().headers().referer===undefined;
+    const explicit=(exactNewImages.has(url)||/^https:\/\/cdn\.poe2db\.tw\/image\/Art\/2DItems\/Belts\/Basetypes\/Belt(?:01|02|11)\.webp$/.test(url))&&r.request().resourceType()==='image'&&r.request().headers().referer===undefined;
     if(explicit)inlineRequests.add(url);
     if(!explicit&&!thumbnailRequest(r.request(),allowed))attempts.push(url);
     return r.abort();
@@ -47,6 +49,22 @@ const exactArtwork='Artwork: Grinding Gear Games';
      assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Loaded_Belt"]').count(),1);
      assert.match(await detail.locator('.item-catalogue-art').innerText(),/Shared base artwork.*Artwork: Grinding Gear Games/s);
      assert.equal(await p.locator('[data-item-card-art="base:loaded-belt:regular"]').count(),1);
+     continue;
+    }
+    if(Object.hasOwn(newArt,name)){
+     await detail.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/).waitFor();
+     const href='https://poe2db.tw/us/'+short+'_Belt';
+     const link=detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+     assert.equal(await link.getAttribute('href'),href);
+     assert.equal(await link.getAttribute('target'),'_blank');
+     assert.equal(await detail.locator('a[href="'+href+'"]').count(),1,name+' duplicate exact destination');
+     assert.equal(await detail.locator('[data-item-icon-links]').count(),0);
+     assert.equal(await detail.locator('img').count(),0,'failed expanded art is removed');
+     const card=p.locator('[data-item-card-art='+JSON.stringify('base:'+short.toLowerCase()+'-belt:regular')+']');
+     // The closed thumb was requested and intentionally aborted in this fixture.
+     // Main-card fixture independently verifies the actual complete thumbnail.
+     assert.ok(allowed.has(newArt[name]),name+' missing exact thumbnail in catalogue index');
+     assert.ok(inlineRequests.has(newArt[name]),name+' missing exact image request');
      continue;
     }
     const credited=detail.locator('[data-item-icon-links]');
@@ -72,11 +90,12 @@ const exactArtwork='Artwork: Grinding Gear Games';
      await detail.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/).waitFor();
      assert.equal(await detail.locator('[data-item-icon-links]').count(),0);
     }
-    assert.equal(inlineRequests.size,3);
+    assert.equal(inlineRequests.size,10);
+    for(const url of exactNewImages)assert.ok(inlineRequests.has(url),url);
     assert.deepEqual(attempts,[]);
    }else assert.deepEqual(attempts,[]);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,width===390?'13 exact regular Belt credits, no unapproved remote fetches, four variants excluded and three existing inline URLs unchanged':'3 exact Belt credited link witnesses, no unapproved remote fetches');
+   console.log('PASS',engine,width,width===390?'13 exact regular Belt credits, seven new mapped art fallback witnesses, no unapproved remote fetches, four variants excluded and three existing inline URLs unchanged':'3 exact Belt credited link witnesses, no unapproved remote fetches');
    await p.close();
   }
  }finally{await b.close();}

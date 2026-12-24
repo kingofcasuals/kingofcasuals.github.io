@@ -24,10 +24,16 @@ const base=new URL('/',process.argv[2]).href;
    a.equal(await stats.getByText('Sombre Gloves · Requires: Level 12, 17 Int',{exact:true}).count(),1);
    a.equal(await stats.getByText("Grants Skill: Candlemaker's Incinerate",{exact:true}).count(),1);
    a.match(await stats.locator('[data-current-glove-skill-payoff]').innerText(),/consume a Fire Infusion/);
+   const current=stats.locator('[data-item-granted-skill-101="candlemaker-incinerate"]');
+   await current.waitFor();
+   a.equal(await current.count(),1);
+   a.match(await current.innerText(),/Candlemaker’s granted Incinerate now builds one stage every 0[.]25 seconds while channelling[.]/);
+   a.deepEqual(await current.getByRole('link').evaluateAll(xs=>xs.map(x=>x.href)),['https://vaal.tools/skills/candlemaker_s_incinerate/','https://pathofexile2.com/community/post/24252']);
+   a.doesNotMatch(await current.innerText(),/50% movement|Level 4|maximum stages/);
    const patch=await card.locator('[data-item-official-changes]').innerText();
    a.match(patch,/existing|older/i);a.doesNotMatch(patch,/Level 4/);
    for(const [id,name] of [['base:sombre-gloves:regular','Sombre Gloves'],['socketable:legacy-of-candlemaker:regular','Legacy of Candlemaker']]){
-    const other=await open(id,name);a.equal(await other.locator(selector).count(),0,id);
+    const other=await open(id,name);a.equal(await other.locator(selector).count(),0,id);a.equal(await other.locator('[data-item-granted-skill-101]').count(),0,id);
    }
    console.log('PASS',e,width,'Candlemaker sampled rank, exact equip/source, payoff, official scope and two negatives');
   }finally{await p.close();}
