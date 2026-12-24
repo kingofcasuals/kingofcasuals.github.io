@@ -56,11 +56,30 @@ jobs:
           printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
       - name: Install original pinned Playwright and selected engine
         shell: bash
+        # SHADOW ONLY: one deliberate timeout before any native receipt.
+        # On the fresh failed-only retry, cap the same real pinned setup at 5 min.
+        # Do not merge this workflow change or treat a synthetic stop as a mirror fix.
+        timeout-minutes: ${{ (github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/noble-setup-wallclock-shadow' && matrix.browser == 'webkit' && matrix.shard == 2) && (github.run_attempt == 1 && 1 || 5) || 65 }}
+        env:
+          SHADOW_SETUP_STOP: ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/noble-setup-wallclock-shadow' && matrix.browser == 'webkit' && matrix.shard == 2 && github.run_attempt == 1 }}
         run: |
           set -euo pipefail
+          printf 'GUIDE_SETUP_START run=%s attempt=%s engine=%s shard=%s t=%s image=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$(date -u +%FT%TZ)" "${ImageVersion:-missing}"
           test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
           npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          printf 'GUIDE_SETUP_NPM_READY t=%s\n' "$(date -u +%FT%TZ)"
+          if [[ "$SHADOW_SETUP_STOP" == true ]]; then
+            # Safe synthetic hold BEFORE OS dependency/browser install. GitHub
+            # must terminate this step at its native timeout, not a fake pass.
+            test ! -e "$RUNNER_TEMP/cross-receipt"
+            printf 'GUIDE_SHADOW_SETUP_STOP_ARMED run=%s attempt=%s engine=%s shard=%s t=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$(date -u +%FT%TZ)"
+            sleep 75
+            echo 'Native step timeout did not terminate the synthetic hold' >&2
+            exit 97
+          fi
+          printf 'GUIDE_SETUP_ENGINE_START t=%s\n' "$(date -u +%FT%TZ)"
           node "$test_dir/node_modules/playwright/cli.js" install --with-deps "$GUIDE_BROWSER"
+          printf 'GUIDE_SETUP_DONE t=%s\n' "$(date -u +%FT%TZ)"
           printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
       - name: Run exact commands and record real executable, timing, result and artifact
         shell: bash
