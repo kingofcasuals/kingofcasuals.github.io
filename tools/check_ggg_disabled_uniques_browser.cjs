@@ -45,6 +45,11 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
    if(named[id]){
    const section=panel.locator('[data-item-current-named101]');
    await section.waitFor();assert.equal(await section.count(),1,id);
+   if(id==='unique:zalatl-s-ire:regular'){
+    const announcement=panel.getByText('Announcement',{exact:true}).locator('+ dd');
+    assert.equal(await announcement.innerText(),'GGG announced this Unique in 1.0. Read official source ↗');
+    assert.equal(await announcement.getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Zalatl%27s%20Ire');
+   }
    assert.equal(await section.getByRole('heading',{name:'1.0.1 item stats · community data',exact:true}).count(),1,id);
    assert.deepEqual(await section.locator('[data-item-named101-regular] li').allTextContents(),c.lines,id);
    const req=['Level '+c.requirements.level,...['str','dex','int'].filter(k=>k in c.requirements).map(k=>c.requirements[k]+' '+({str:'Str',dex:'Dex',int:'Int'})[k])].join(' · ');

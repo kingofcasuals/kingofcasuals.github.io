@@ -27,7 +27,7 @@ async function assertSocketRingProfile(pane,id){
   assert.equal(await gate.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+db+'#:~:text=ItemFoundRarityIncrease',id);
   assert.equal(await hold.count(),0,id);
  }else{
-  assert.equal(await hold.innerText(),'Tooltips show level 40. The level needed to equip this ring is unconfirmed.',id);
+  assert.equal(await hold.innerText(),'Current named tooltips list Level 40 to equip.',id);
   assert.equal(await gate.count(),0,id);
  }
  const review=pane.locator('[data-reviewed-properties]');
