@@ -347,10 +347,16 @@ async function tabToClear(p,clear){
      assert.equal(new URL(moduleHeld.url()).hash,sourceHash);
      assert.ok(await moduleHeld.locator('[data-item-status]').evaluate(e=>e.hidden&&e.inert));
      assert.ok(await moduleHeld.locator('[data-item-list]').evaluate(e=>e.hidden&&e.inert));
-     // Reuse the exact document's already-in-flight import promise as an
-     // evaluation witness. No source changes or second module fetch.
-     const evaluated=moduleHeld.evaluate(async url=>typeof (await import(url)).mountItemCatalogue==='function',moduleURL);
+     // Observe the actual guide's existing promise, not a second import()
+     // call. Concurrent dynamic imports can issue separate WebKit requests.
+     assert.match(new URL(moduleURL).pathname,/\/assets\/item-catalogue\.[a-f0-9]{64}\.js$/);
+     const evaluated=moduleHeld.evaluate(async()=>{
+      const pending=itemCatalogueModule;
+      if(!pending||typeof pending.then!=='function')throw Error('The guide did not start its catalogue module import');
+      return typeof (await pending).mountItemCatalogue==='function';
+     });
      releaseModule();assert.equal(await evaluated,true);
+     assert.equal(moduleRequests,1,'the original guide import was the sole transport before Retry');
      await moduleHeld.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
      assert.equal(await moduleHeld.getByRole('combobox',{name:'Version',exact:true}).count(),0,'abandoned cold import must not mount');
      assert.equal(await moduleHeld.locator('[data-item-list] button[data-item-id]').count(),0);
@@ -368,7 +374,9 @@ async function tabToClear(p,clear){
      assert.equal(await field.inputValue(),'Legacy of Aegis Aurora');
      assert.equal(await moduleHeld.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
      assert.equal(await moduleHeld.evaluate(()=>history.length),depth);
-     assert.equal(moduleRequests,1);assert.equal(indexRequests,1);assert.equal(detailRequests,0);
+     assert.equal(moduleRequests,1,'exactly one guide module transport');
+     assert.equal(indexRequests,1,'exactly one catalogue index transport');
+     assert.equal(detailRequests,0,'closed recovered result did not request details');
      assert.equal(await retry.count(),0);assert.deepEqual(moduleErrors,[]);
      console.log('PASS',engine,width,'rejected cold module import does not mount before explicit exact Retry');
     }finally{releaseModule();await moduleHeld.close();}

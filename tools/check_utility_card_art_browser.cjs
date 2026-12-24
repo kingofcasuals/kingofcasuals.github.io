@@ -19,7 +19,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   p.setDefaultTimeout(15000);
   const historyErrors=[],pageErrors=[];
   p.on('pageerror',error=>{pageErrors.push({name:error.name,message:error.message});if(pageErrors.length>24)pageErrors.shift();});
-  await p.addInitScript(()=>{
+  const installHistoryProbe=()=>{
    const trace=[];window.__utilityHistoryCalls=trace;window.__utilityHistoryCount=0;
    for(const method of ['replaceState','pushState']){
     const original=history[method];
@@ -34,7 +34,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
      finally{record.after=location.hash;trace.push(record);if(trace.length>32)trace.shift();}
     };
    }
-  });
+  };
+  await p.addInitScript(installHistoryProbe);
   const images=[],details=[];let blocked=null;
   await p.route('**/*',async route=>{
    const url=route.request().url();
@@ -928,35 +929,69 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await versionFilter.inputValue(),'current');
    assert.equal(await legacy.getAttribute('aria-expanded'),'false');
    console.log('PASS',engine,width,'forced native History error truthful pending, exact Retry, keyboard focus and Back');
-   // Pending page-2 query must not become a Pages return receipt.
-   await itemSearch.fill('Rune');
-   await p.getByRole('button',{name:'Next results',exact:true}).click();
-   await p.waitForURL(/#items=2$/);
-   assert.equal(await itemSearch.inputValue(),'Rune');
-   const pageTwoDepth=await p.evaluate(()=>history.length);
-   await p.evaluate(()=>{window.__utilityForcedHistoryFailure='pages';});
-   await itemSearch.fill('Legacy of Aegis Aurora');
-   await notice.getByRole('alert').waitFor();
-   assert.equal(new URL(p.url()).hash,'#items=2');
-   assert.equal(await p.evaluate(()=>lookupSearchState().itemCatalogueQuery),'Rune');
-   const pages=p.locator('#mobile-pages-toggle');
-   await pages.evaluate(el=>el.focus({preventScroll:true}));
-   await p.keyboard.press('Enter');
-   await p.waitForFunction(()=>document.activeElement.dataset.page==='search-roadmap');
-   for(let i=0;i<4;i++)await p.keyboard.press('Shift+Tab');
-   assert.equal(await p.evaluate(()=>document.activeElement.dataset.page),'classes');
-   await p.keyboard.press('Enter');
-   await p.locator('#page-classes.active').waitFor();
-   await p.goBack({waitUntil:'commit'});
-   await p.locator('#page-search-roadmap.active [data-item-list] button[data-item-id]').first().waitFor();
-   assert.equal(new URL(p.url()).hash,'#items=2');
-   assert.equal(await itemSearch.inputValue(),'Rune');
-   assert.equal(await versionFilter.inputValue(),'current');
-   assert.equal(await notice.count(),0);
-   assert.equal(await p.evaluate(()=>history.state?.cataloguePagesReturn),undefined);
-   assert.equal(await p.evaluate(()=>history.length),pageTwoDepth+1);
-   await p.evaluate(()=>{window.__utilityForcedHistoryFailure=false;});
-   console.log('PASS',engine,width,'pending mobile Pages navigation discards failed draft and Back preserves committed query');
+   // A fresh tab in the same native browser avoids the 50-entry session-history
+   // cap reached by this long art-inventory journey. Keep an exact depth check,
+   // real keyboard activation, one native push, and both traversal directions.
+   const pagesTest=await browser.newPage({viewport:{width,height:790},hasTouch:true,reducedMotion:'reduce'});
+   try{
+    pagesTest.setDefaultTimeout(15000);
+    await pagesTest.addInitScript(installHistoryProbe);
+    await pagesTest.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await pagesTest.goto(base+'#items');
+    const itemSearch=pagesTest.getByRole('textbox',{name:'Search item catalogue',exact:true});
+    const versionFilter=pagesTest.getByRole('combobox',{name:'Version',exact:true});
+    const notice=pagesTest.locator('[data-item-history-error]');
+    await versionFilter.waitFor();assert.equal(await versionFilter.inputValue(),'current');
+    const initialDepth=await pagesTest.evaluate(()=>history.length);
+    await itemSearch.fill('Rune');
+    await pagesTest.getByRole('button',{name:'Next results',exact:true}).click();
+    await pagesTest.waitForURL(/#items=2$/);
+    assert.equal(await itemSearch.inputValue(),'Rune');
+    const pageTwoDepth=await pagesTest.evaluate(()=>history.length);
+    assert.equal(pageTwoDepth,initialDepth+1,'exact page-two push in the fresh tab');
+    const pushesBefore=await pagesTest.evaluate(()=>window.__utilityHistoryCalls.filter(x=>x.method==='pushState').length);
+    await pagesTest.evaluate(()=>{window.__utilityForcedHistoryFailure='pages';});
+    await itemSearch.fill('Legacy of Aegis Aurora');
+    await notice.getByRole('alert').waitFor();
+    assert.equal(new URL(pagesTest.url()).hash,'#items=2');
+    assert.equal(await pagesTest.evaluate(()=>lookupSearchState().itemCatalogueQuery),'Rune');
+    assert.equal(await pagesTest.evaluate(()=>history.length),pageTwoDepth);
+    const pages=pagesTest.locator('#mobile-pages-toggle');
+    await pages.evaluate(el=>el.focus({preventScroll:true}));
+    await pagesTest.keyboard.press('Enter');
+    await pagesTest.waitForFunction(()=>document.activeElement.dataset.page==='search-roadmap');
+    for(let i=0;i<4;i++)await pagesTest.keyboard.press('Shift+Tab');
+    assert.equal(await pagesTest.evaluate(()=>document.activeElement.dataset.page),'classes');
+    await pagesTest.keyboard.press('Enter');
+    await pagesTest.locator('#page-classes.active').waitFor();
+    assert.equal(new URL(pagesTest.url()).hash,'#page=classes');
+    const checkPush=async()=>{
+     const pushes=await pagesTest.evaluate(()=>window.__utilityHistoryCalls.filter(x=>x.method==='pushState').map(({method,before,target,after,error})=>({method,before,target,after,error})));
+     assert.equal(pushes.length,pushesBefore+1,'exactly one new native Pages push');
+     assert.deepEqual(pushes.at(-1),{method:'pushState',before:'#items=2',target:'#page=classes',after:'#page=classes',error:undefined});
+     assert.equal(await pagesTest.evaluate(()=>history.length),pageTwoDepth+1);
+    };
+    await checkPush();
+    const checkBack=async()=>{
+     await pagesTest.goBack({waitUntil:'commit'});
+     await pagesTest.locator('#page-search-roadmap.active [data-item-list] button[data-item-id]').first().waitFor();
+     assert.equal(new URL(pagesTest.url()).hash,'#items=2');
+     assert.equal(await itemSearch.inputValue(),'Rune');
+     assert.equal(await versionFilter.inputValue(),'current');
+     assert.equal(await notice.count(),0);
+     assert.equal(await pagesTest.evaluate(()=>history.state?.cataloguePagesReturn),undefined);
+     await checkPush();
+    };
+    await checkBack();
+    await pagesTest.goForward({waitUntil:'commit'});
+    await pagesTest.locator('#page-classes.active').waitFor();
+    assert.equal(new URL(pagesTest.url()).hash,'#page=classes');
+    assert.equal(await notice.count(),0);
+    await checkPush();
+    await checkBack();
+    await pagesTest.evaluate(()=>{window.__utilityForcedHistoryFailure=false;});
+    console.log('PASS',engine,width,'pending mobile Pages navigation discards failed draft and Back/Forward/Back preserve committed query in fresh tab');
+   }finally{await pagesTest.close();}
   }
   console.log('UTILITY_HISTORY_RECEIPT',JSON.stringify({engine,width,historyErrors,final:await p.evaluate(()=>({count:window.__utilityHistoryCount,errors:window.__utilityHistoryCalls.filter(x=>x.error)})),pageErrors}));
   assert.ok(images.every(([,referer])=>referer===undefined),'art requests must not send referrer');
