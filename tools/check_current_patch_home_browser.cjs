@@ -10,7 +10,8 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-patch-101-24252','https://pathofexile2.com/community/post/24252',/Latest notes:\s*1\.0\.1/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-24401','https://pathofexile2.com/community/post/24401',/Latest notes:\s*1\.0\.1 Hotfix/i],
+ ['#home-101-hotfix-link','#history-hotfix-101-24401','https://pathofexile2.com/community/post/24401',/Read the hotfix/],
  ['#home-101-notice-title ~ p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
  ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-15409','https://pathofexile2.com/community/post/15409',/1\.0\.0c Hotfix 5/i],
  ['#home-101-notice-link','#history-patch-101-24252','https://pathofexile2.com/community/post/24252',/Read the 1\.0\.1 update/]
@@ -62,7 +63,8 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
-     if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
+     if(hash==='#history-hotfix-101-24401')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24401"] .release-eyebrow').innerText(),'LATEST HOTFIX');
      await p.keyboard.press('Tab');
      const official=p.locator('#page-p100.active section[aria-labelledby="'+hash.slice(1)+'"] a[href="'+source+'"]');
      assert(await official.evaluate(node=>node===document.activeElement));
@@ -72,6 +74,11 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
     }
+    await p.goto(base.href+'#history-hotfix-101-24401',{waitUntil:'commit'});
+    const hf=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24401"]');await hf.waitFor();
+    assert.match(await hf.innerText(),/Pale Sovereign’s stats were not applying in all weapon sets/);
+    assert.equal(await hf.locator('time').getAttribute('datetime'),'2026-12-23T21:54:46Z');
+    assert.equal(await hf.locator('a[href="#item=unique%3Aconqueror-s-demand%3Aregular"]').count(),1);
     await p.goto(base.href+'#history-patch-101-24252',{waitUntil:'commit'});
     const release=p.locator('#page-p100.active section[aria-labelledby="history-patch-101-24252"]');
     await release.waitFor();

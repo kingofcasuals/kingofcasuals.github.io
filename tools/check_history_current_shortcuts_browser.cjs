@@ -7,14 +7,14 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.goto(base+'#page=p100');
   const page=p.locator('#page-p100.active'),start=page.locator('#history-search-jump');
-  const patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
+  const latest=page.locator('#history-101-hotfix-jump'),patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
   const focus=locator=>locator.evaluate(el=>el===document.activeElement);
   const hit=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
   await start.waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');
-  await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(patch),true);
+  await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(latest),true);
   assert.ok(await patch.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await hotfix.evaluate(el=>el.getBoundingClientRect().height>=44));
-  for(const [link,hash] of [[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
+  for(const [link,hash] of [[latest,'#history-hotfix-101-24401'],[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
    const dest=page.locator(hash);
    assert.equal(await link.getAttribute('href'),hash);
    await link.focus();await p.keyboard.press('Enter');
@@ -26,6 +26,10 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    assert.ok(await hit(link),hash);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+  await p.goto(base+'#history-hotfix-101-24401');
+  await p.locator('#history-hotfix-101-24401').waitFor();
+  assert.equal(await p.locator('#history-hotfix-101-24401').innerText(),'1.0.1 Hotfix');
+  assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-24401"] a[href="https://pathofexile2.com/community/post/24401"]').count(),1);
   await p.goto(base+'#history-patch-100c-12865');
   await p.locator('#history-patch-100c-12865').waitFor();
   assert.equal(await p.locator('#history-patch-100c-12865').innerText(),'1.0.0c patch notes');

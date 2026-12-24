@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "version": "1.0.1",
+  "source": "https://pathofexile2.com/community/post/24252",
+  "items": {
+    "unique:gatecrasher:regular": {
+      "name": "Gatecrasher",
+      "kind": "unique",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "summary": "Drop enabled in 1.0.1.",
+      "notes": [
+        {
+          "text": "Can now drop in 1.0.1. Its drop location and current modifiers are not yet known.",
+          "anchor": "Enabled the Unique Crossbow Gatecrasher to drop."
+        }
+      ]
+    },
+    "unique:zalatl-s-ire:regular": {
+      "name": "Zalatl's Ire",
+      "kind": "unique",
+      "slot": "Talisman",
+      "variant": "regular",
+      "summary": "Drop enabled in 1.0.1.",
+      "notes": [
+        {
+          "text": "Can now drop in 1.0.1. Its drop location and current modifiers are not yet known.",
+          "anchor": "Enabled the Unique Talisman Zalatl's Ire to drop."
+        }
+      ]
+    },
+    "unique:redbeak:regular": {
+      "name": "Redbeak",
+      "kind": "unique",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "summary": "Verisium upgrade added.",
+      "notes": [
+        {
+          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        }
+      ],
+      "scope": "Verisium upgrade only."
+    },
+    "unique:blue-tongue:regular": {
+      "name": "Blue Tongue",
+      "kind": "unique",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "summary": "Verisium upgrade added.",
+      "notes": [
+        {
+          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        },
+        {
+          "text": "Also known as Bluetongue.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        }
+      ],
+      "scope": "Verisium upgrade only."
+    },
+    "unique:greentusk:regular": {
+      "name": "Greentusk",
+      "kind": "unique",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "summary": "Verisium upgrade added.",
+      "notes": [
+        {
+          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        }
+      ],
+      "scope": "Verisium upgrade only."
+    },
+    "unique:edge-of-confluence:regular": {
+      "name": "Edge of Confluence",
+      "kind": "unique",
+      "slot": "Two Hand Sword",
+      "variant": "regular",
+      "summary": "Verisium upgrade added.",
+      "notes": [
+        {
+          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        }
+      ],
+      "scope": "Verisium upgrade only."
+    },
+    "unique:seske-s-spoon:regular": {
+      "name": "Seske's Spoon",
+      "kind": "unique",
+      "slot": "Dagger",
+      "variant": "regular",
+      "summary": "Verisium upgrade added.",
+      "notes": [
+        {
+          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        }
+      ],
+      "scope": "Verisium upgrade only."
+    },
+    "unique:viper-s-pledge:regular": {
+      "name": "Viper's Pledge",
+      "kind": "unique",
+      "slot": "Dagger",
+      "variant": "regular",
+      "summary": "Verisium upgrade added.",
+      "notes": [
+        {
+          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        }
+      ],
+      "scope": "Verisium upgrade only."
+    },
+    "unique:ancestral-commander:regular": {
+      "name": "Ancestral Commander",
+      "kind": "unique",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "summary": "Verisium upgrade added.",
+      "notes": [
+        {
+          "text": "This weapon has a new Verisium upgrade. The recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        },
+        {
+          "text": "Also known as Ancestral Arbalest.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        }
+      ],
+      "scope": "Verisium upgrade only."
+    },
+    "unique:winter-s-bite:regular": {
+      "name": "Winter's Bite",
+      "kind": "unique",
+      "slot": "Dagger",
+      "variant": "regular",
+      "summary": "Verisium upgrade added; guaranteed Freeze once per enemy.",
+      "notes": [
+        {
+          "text": "New Verisium upgrade; recipe and upgraded stats aren’t known yet.",
+          "anchor": "Added Verisium Upgrades to the following Unique Weapons:"
+        },
+        {
+          "text": "Winter’s Bite can guarantee Freeze on the same enemy only once. This is not limited to the upgrade.",
+          "anchor": "The Winter's Bite unique dagger can now only cause a guaranteed freeze on each enemy once."
+        }
+      ],
+      "scope": "Freeze change and separate upgrade."
+    },
+    "unique:pragmatism:regular": {
+      "name": "Pragmatism",
+      "kind": "unique",
+      "slot": "Body armour",
+      "variant": "regular",
+      "summary": "Runemastered upgrade uses a level 65 base.",
+      "notes": [
+        {
+          "text": "Only Runemastered Pragmatism moves to a level 65 base. Regular Pragmatism’s equip requirement is unchanged by this change.",
+          "anchor": "The Runemastered upgrade for the Unique body armour Pragmatism"
+        }
+      ],
+      "scope": "Runemastered upgrade only"
+    },
+    "unique:irongrasp:regular": {
+      "name": "Irongrasp",
+      "kind": "unique",
+      "slot": "Body armour",
+      "variant": "regular",
+      "summary": "Runemastered upgrade has 40% more Ward.",
+      "notes": [
+        {
+          "text": "Runemastered Irongrasp gains 40% more Ward. That’s relative to its old Ward, not a new fixed total.",
+          "anchor": "Increased the amount of Ward on the Runemastered upgrade for the Unique body armour Irongrasp"
+        }
+      ],
+      "scope": "Runemastered upgrade only"
+    },
+    "unique:gloomform:regular": {
+      "name": "Gloomform",
+      "kind": "unique",
+      "slot": "Body armour",
+      "variant": "regular",
+      "summary": "Sprint-hit trigger: no cooldown, despite misleading tooltip.",
+      "notes": [
+        {
+          "text": "Keep using Shadow Illusion as before. If you’re hit while sprinting, it still triggers without a cooldown. The tooltip can incorrectly show one second until it’s fixed.",
+          "anchor": "The change to Gloomform present in an earlier version of these patch notes has been removed."
+        }
+      ],
+      "scope": "No functional change."
+    },
+    "unique:candlemaker:regular": {
+      "name": "Candlemaker",
+      "kind": "unique",
+      "slot": "Gloves",
+      "variant": "regular",
+      "summary": "Incinerate can gain stages again.",
+      "notes": [
+        {
+          "text": "Incinerate from these gloves can build stages again.",
+          "anchor": "the Candlemaker's Incinerate skill"
+        }
+      ]
+    },
+    "unique:blueflame-bracers:regular": {
+      "name": "Blueflame Bracers",
+      "kind": "unique",
+      "slot": "Gloves",
+      "variant": "regular",
+      "summary": "Volatile Ice skill-bar display fixed.",
+      "notes": [
+        {
+          "text": "Volatile Ice shouldn’t appear on your skill bar. It still triggers as before.",
+          "anchor": "the Triggered Volatile Ice Skill from the Blueflame Bracers"
+        }
+      ],
+      "scope": "Display fix only."
+    },
+    "unique:keelhaul:regular": {
+      "name": "Keelhaul",
+      "kind": "unique",
+      "slot": "Belt",
+      "variant": "regular",
+      "summary": "Geyser skill-bar display fixed.",
+      "notes": [
+        {
+          "text": "Geyser shouldn’t appear on your skill bar. It still triggers as before.",
+          "anchor": "Keelhaul's Triggered Geyser Skill"
+        }
+      ],
+      "scope": "Display fix only."
+    },
+    "unique:the-whispering-ice:regular": {
+      "name": "The Whispering Ice",
+      "kind": "unique",
+      "slot": "Staff",
+      "variant": "regular",
+      "summary": "Heart of Ice accepts damage-modifying supports again.",
+      "notes": [
+        {
+          "text": "You can use damage-modifying supports with its Heart of Ice again.",
+          "anchor": "the Heart of Ice Skill granted by the Unique staff The Whispering Ice"
+        }
+      ],
+      "scope": "Heart of Ice only."
+    },
+    "unique:the-pandemonius:regular": {
+      "name": "The Pandemonius",
+      "kind": "unique",
+      "slot": "Amulet",
+      "variant": "regular",
+      "summary": "Heart of Ice accepts damage-modifying supports again.",
+      "notes": [
+        {
+          "text": "You can use damage-modifying supports with its Heart of Ice again.",
+          "anchor": "the Heart of Ice Skill granted by the Unique staff The Whispering Ice"
+        }
+      ],
+      "scope": "Heart of Ice only."
+    },
+    "unique:makoto:regular": {
+      "name": "Makoto",
+      "kind": "unique",
+      "slot": "Two Hand Sword",
+      "variant": "regular",
+      "summary": "Cursed Blade no longer debuffs allies.",
+      "notes": [
+        {
+          "text": "Cursed Blade’s Chaos damage debuff no longer affects allies.",
+          "anchor": "Makoto's Cursed Blade chaos damage debuff"
+        }
+      ]
+    },
+    "unique:alpha-s-howl:regular": {
+      "name": "Alpha's Howl",
+      "kind": "unique",
+      "slot": "Helmet",
+      "variant": "regular",
+      "summary": "Squire’s skills no longer disable when it wears this helmet.",
+      "notes": [
+        {
+          "text": "This fixes the bug that disabled the Squire’s own skills when it wore this helmet.",
+          "anchor": "a Squire with an Alpha's Howl would disable his own skills."
+        }
+      ],
+      "scope": "Squire only."
+    },
+    "unique:conqueror-s-demand:regular": {
+      "name": "Conqueror's Demand",
+      "kind": "unique",
+      "slot": "Jewel",
+      "variant": "regular",
+      "summary": "No longer kills undamageable minions.",
+      "notes": [
+        {
+          "text": "Pale Sovereign’s Demand and Last Gasp no longer kill undamageable minions. The weapon-set fix is separate, in the 1.0.1 Hotfix below.",
+          "anchor": "Undamageable minions were able to die via the Last Gasp support gem and the Pale Sovereign's Demand jewel."
+        }
+      ]
+    },
+    "unique:the-last-lament:regular": {
+      "name": "The Last Lament",
+      "kind": "unique",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "summary": "Requiem duration and last-bolt Life sacrifice fixed.",
+      "notes": [
+        {
+          "text": "Requiem now ends even if the ammo swap fails. Life sacrifice starts on the last bolt, not the one before it.",
+          "anchor": "The Last Lament's Requiem skill had infinite duration"
+        }
+      ],
+      "scope": "The crossbow’s Requiem skill, not the Unique sword."
+    },
+    "coin:prospero-s-coin:regular": {
+      "name": "Prospero's Coin",
+      "kind": "coin",
+      "slot": "Coin",
+      "variant": "regular",
+      "summary": "68 changed new-coin rolls; Hulking Form updates older coins.",
+      "notes": [
+        {
+          "text": "New coins have 68 updated rolls. See History for the full list.",
+          "anchor": "Improved various mods found on Prospero's Coin."
+        },
+        {
+          "text": "Hulking Form updates existing coins automatically: 7% increased maximum Life, 10% of damage as extra physical damage, and 10% increased Attack area of effect. This effect doesn’t stack.",
+          "anchor": "Hulking Form now grants"
+        },
+        {
+          "text": "Pyromantic Pact now works on the Coin.",
+          "anchor": "the Pyromantic Pact Prospero's Coin"
+        }
+      ],
+      "scope": "Existing coins keep their old rolls except Hulking Form."
+    }
+  }
+}

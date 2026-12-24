@@ -1615,6 +1615,53 @@ function renderSupportReference(entry){
   (mechanic?' · <a href="'+pin+'data/keywords.json" target="_blank" rel="noopener noreferrer">Mechanic ↗</a>':'')+
   ' (<a href="'+pin+'exported-version.txt" target="_blank" rel="noopener noreferrer">1.0.0.2.8 ↗</a>)</p></div>';
 }
+// Published 1.0.1 deltas only; older ledger and numeric sources remain intact.
+// IDs, entity, category and client/ledger provenance are all exact (no substring matching).
+const publishedSkillDeltas101=Object.freeze({
+ "p100-sk-6-fragmentation-rounds":["Fragmentation Rounds","Skills",false,["Mana cost reduced by approximately 10%."]],
+ "p100-rev1211-ice-shards":["Ice Shards","Skills",false,["Mana cost reduced by approximately 33%."]],
+ "p100-sk-18-rapid-shot":["Rapid Shot","Skills",false,["Mana cost reduced by approximately 50%."]],
+ "p100-sk-3":["Galvanic Rounds","Skills",false,["Mana cost reduced by approximately 62%."]],
+ "p100-rev1211-armour-piercing-rounds":["Armour Piercing Rounds","Skills",false,["Mana cost reduced by approximately 59%."]],
+ "p100-sk-4":["Galvanic Shards → Shockburst Shards","Skills",false,["Mana cost reduced by approximately 20%."]],
+ "p100-sk-sys1":["Crossbow ammo and grenades","Skills",false,["Ammo skill icons show passive reload progress."]],
+ "p100-support-review-streamlined-rounds":["Streamlined Rounds","Support Gems",false,["This support no longer raises Mana cost (was 120% of normal)."]],
+ "p100-sk-new-cyclone":["Cyclone","Skills",false,["You can stop spinning and act sooner. Base damage is about 28% higher at every level."]],
+ "p100-sk-sys4":["Ancestral Boost Overhaul","Skills",false,["Spirits now appear using the same placement rules as Echoing Strikes.","Ancestral Boost no longer wastes its empowerment on skills that cannot be echoed."]],
+ "sg-5a45db264b0e9df0":["Herald of Plague","Skills",true,["Poison on enemies you kill spreads to 3–5 enemies at gem levels 8–20 (was 1)."]],
+ "p100-rev1208-contagion":["Contagion","Skills",false,["Poison spreads to 3–5 enemies at gem levels 1–20 (was 1)."]],
+ "p100-sk-new-concussive-trap":["Concussive Trap","Skills",false,["Hit an Ignited enemy to fire explosive projectiles instead of a cone. Damage and Ignited Ground are unchanged; the explosion happens at the target."]],
+ "p100-sk-new-contingency-plan":["Contingency Plan","Skills",false,["Throws two extra traps instead of one."]],
+ "p100-sup-new-multitrap":["Multitrap","Support Gems",false,["Throws two extra traps instead of one and deals 20% less damage instead of 30% less. You lose one stored cooldown use; a skill with no uses left cannot be used."]],
+ "p100-sk-new-cluster-trap":["Cluster Trap","Skills",false,["Bomb projectiles can be detonated immediately."]],
+ "p100-sk-new-freezing-trap":["Freezing Trap","Skills",false,["Creates an additional Ice Fragment per additional Impale extracted by the hit."]],
+ "p100-sk-new-fire-trap":["Fire Trap","Skills",false,["At gem levels 5–20, Attack Damage 158–398% → 160–449%."]],
+ "p100-sk-new-poison-trap":["Poison Trap","Skills",false,["Gas Explosion inflicts 100% more Flammability Magnitude, helping you Ignite enemies, not increasing Ignite damage."]],
+ "p100-sk-new-detonate":["Detonate","Skills",false,["Now a Spell. Aim near the traps you want to trigger; it triggers traps in a large area around the target instead of all traps."]],
+ "p100-sk-new-cobra-lash":["Cobra Lash","Skills",false,["Poison an enemy first, then use Cobra Lash to spread its regular Poison to other enemies. It no longer removes Poison or inflicts necrotic Poison. Chains on hitting a poisoned enemy instead of from Stealth, then prioritizes enemies without Poison."]],
+ "p100-sk-new-blade-vortex":["Blade Vortex","Skills",false,["Channel movement penalty 70% → 35%; blades last one extra hit at all levels and disintegrate 85% slower vs Normal/Magic enemies (was 65% slower)."]],
+ "p100-sk-new-shadow-extraction":["Shadow Extraction","Skills",false,["Backstab Attack Damage at gem levels 7–20: 147–281% → 197–374%."]],
+ "p100-sk-new-intimidate":["Intimidate","Skills",false,["Shockwaves 70% more → 100% more Stun Buildup; 7 shockwaves at level 20, previously 5 all levels."]],
+ "p100-sk-new-worldcutter":["Worldcutter","Skills",false,["15% more damage all levels; Blood Enhanced Blood Pools deal 40% more damage all levels."]],
+ "p100-checked-living-bomb":["Living Bomb","Skills",false,["Quality grants 30% more Ignite Magnitude instead of 20% more Flammability Magnitude."]],
+ "p100-rev1210-ravenous-swarm":["Ravenous Swarm","Skills",false,["Supports now count Ravenous Swarm as undamageable minions."]],
+ "p100-sk-new-echoing-strikes":["Echoing Strikes","Skills",false,["Echoing Strikes no longer wastes its effect on skills that cannot be echoed."]],
+ "p100-checked-incinerate":["Incinerate","Skills",false,["Movement slowdown has been fixed. Incinerate granted by Candlemaker can now build stages."]],
+ "sg-97c2f889c62e7304":["Last Gasp","Support Gems",true,["Last Gasp no longer kills undamageable minions."]],
+ "p100-sk-spell-totem":["Spell Totem","Skills",false,["Can use Flameblast and correctly consumes Power Charges."]],
+ "sg-3ac3fa243d120c26":["Wolf Pack","Skills",true,["You can now turn Wolf Pack off even when another Pack Companion skill is active."]],
+ "sg-f1256ae143e16c45":["Refraction I","Support Gems",true,["Only works with a placed Supported Banner. The description was corrected; the effect itself did not change."]],
+ "sg-1ecd5433d672e822":["Refraction II","Support Gems",true,["Only works with a placed Supported Banner. The description was corrected; the effect itself did not change."]],
+ "p100-support-review-subjugation":["Subjugation","Support Gems",false,["Only works with a placed Supported Banner. The description was corrected; the effect itself did not change."]],
+});
+function renderPublishedSkillDelta101(row,viewKey,position="main"){
+ if(viewKey!=='global'||row.ver!=='1.0.0'||!Object.hasOwn(publishedSkillDeltas101,row.id))return '';
+ const [name,cat,steam,changes]=publishedSkillDeltas101[row.id];
+ if(row.entity!==name||row.cat!==cat||Boolean(row.steamOnly)!==steam)return '';
+ const link='<a class="entity-link" id="skill-101-'+esc(position)+'-'+esc(row.id)+'" data-skill-101-history="'+esc(position)+'" aria-label="Read 1.0.1 History for '+esc(name)+' ('+(position==='detail'?'Details':'main card')+')" href="#history-patch-101-24252">'+(position==='main'?'History →':'Read 1.0.1 History →')+'</a>';
+ if(position==='main')return '<span data-published-skill-patch="1.0.1">1.0.1 changes in Details · '+link+'</span>';
+ return '<div class="published-skill-delta" data-published-skill-patch="1.0.1"><strong>1.0.1 published notes:</strong> '+esc(changes.join(' '))+' '+link+'<div class="source-tag">Stats below are from earlier patches.</div></div>';
+}
 const announcedGemPatch100c=new Map([
  ['p100-rev1211-explosive-shot',['Explosive Shot',false,'Quality gives 0–20% more Reload Speed instead of 0–30% more Ignite Magnitude. This is a Quality change, not a change to the Mana cost or base reload speed.']],
  ['p100-checked-living-bomb',['Living Bomb',false,'Spell Cascade can support it. A triggered bomb can now explode even if its target dies.']],
@@ -3097,6 +3144,7 @@ function initGuideView(id){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
   document.getElementById('page-analytics').addEventListener('click',rememberMomentumClassOrigin);
   document.getElementById('chart-ascendancy').addEventListener('focusin',revealMomentumScoreFocus);
+  document.getElementById('momentum-changes-list').addEventListener('focusin',revealMomentumChangeFocus);
  }
  initializedGuideViews.add(id);
 }
@@ -4558,7 +4606,7 @@ document.addEventListener('click',event=>{
   if(old)history.replaceState(state,'');
  }
 },true);
-function restoreGlobalSearchVisit(event){
+function restoreGlobalSearchVisit(event,skill101Origin=null){
  const marker=history.state?.globalSearchVisit;
  const origin=history.state?.patchStatsOrigin;
  const exactReturn=!!event?.oldURL&&new URL(event.oldURL).hash===MOLTEN_TENET_STATS_HASH&&
@@ -4608,6 +4656,29 @@ function restoreGlobalSearchVisit(event){
    const target=opener?.querySelector('.toggle-label,.asc-point a')||pagerTarget||document.getElementById('search-global');
    target.focus({preventScroll:true});
    if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
+  }
+  if(skill101Origin){
+   const selector=rolloutSelector('search-roadmap',skill101Origin.to,skill101Origin.openerId);
+   const target=selector&&document.querySelector(selector);
+   if(target){
+    const detail=target.closest('.entry-detail'),owner=target.closest('.entry-row');
+    if(detail&&!owner.classList.contains('open'))setEntryOpen(owner,true,true);
+    target.focus({preventScroll:true});
+    const scroll=()=>window.scrollTo({top:skill101Origin.y,behavior:'instant'});
+    const seq=guideViewSequence,repair=new AbortController(),{signal}=repair;
+    const stop=()=>repair.abort();
+    for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
+     window.addEventListener(type,stop,{capture:true,passive:true,signal});
+    const place=()=>{
+     if(signal.aborted||seq!==guideViewSequence||location.hash!==skill101Origin.from||document.activeElement!==target){stop();return;}
+     scroll();
+     if(detail&&Number.isFinite(state.railScroll))detail.scrollTop=state.railScroll;
+     revealGuideFocus(target);
+    };
+    place();requestAnimationFrame(()=>requestAnimationFrame(place));
+    setTimeout(place,75);setTimeout(()=>{place();stop();},180);
+    return;
+   }
   }
   const seq=guideViewSequence;
   const sameSearch=()=>seq===guideViewSequence&&currentPage==='search-roadmap';
@@ -6771,13 +6842,15 @@ function renderPatchPage(viewKey,opts={}) {
         Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id);
       const rail = r.steamOnly || ['p100','global'].includes(viewKey) && isChecked(r) &&
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
+      const publishedMain=renderPublishedSkillDelta101(r,viewKey);
+      const earlierSummary=esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta));
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent"${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?' data-has-card-thumb':''}>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'<span class="card-art-thumb" data-entry-card-art="'+esc(r.id)+'"></span><div class="card-title-text">':''}${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'</div>':''}</div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
-          <div class="e-delta">${esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
+          <div class="e-delta">${publishedMain||earlierSummary}</div>
           <div class="e-actions">
             ${r.steamOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity+detailSource)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
@@ -6786,6 +6859,8 @@ function renderPatchPage(viewKey,opts={}) {
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
+            ${renderPublishedSkillDelta101(r,viewKey,"detail")}
+            ${publishedMain?'<p data-skill-101-earlier-summary><strong>Earlier 1.0.0 summary:</strong> '+earlierSummary+'</p>':''}
             ${renderAnnouncedGemPatch100c(r)}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
@@ -7230,7 +7305,7 @@ function renderMomentumChanges() {
  document.getElementById('momentum-changes-list').innerHTML=groups.map(row=>group(...row)).join('');
 }
 
-let momentumRestoringScoreLink=null;
+let momentumRestoringScoreLink=null,momentumRestoringChangeLink=null;
 function revealMomentumScoreFocus(event){
  const row=event.target.closest?.('#chart-ascendancy svg a');
  if(!row||row===momentumRestoringScoreLink||!row.matches(':focus-visible'))return;
@@ -7238,6 +7313,28 @@ function revealMomentumScoreFocus(event){
   if(document.activeElement!==row||currentPage!=='analytics'||!row.matches(':focus-visible'))return;
   const box=row.getBoundingClientRect(),top=globalSearchViewportTop(),bottom=window.visualViewport?.height||innerHeight;
   if(box.top<top||box.bottom>bottom)window.scrollBy({top:(box.top+box.bottom-top-bottom)/2,behavior:'instant'});
+ });
+}
+
+// Native Tab can leave a wrapped change-history link behind sticky mobile navigation.
+function revealMomentumChangeFocus(event){
+ const link=event.target.closest?.('#momentum-changes-list a[data-momentum-change]');
+ if(!link||link===momentumRestoringChangeLink||!link.matches(':focus-visible'))return;
+ const controller=new AbortController();
+ for(const type of ['keydown','pointerdown','touchstart','wheel'])
+  window.addEventListener(type,e=>{if(e.isTrusted)controller.abort();},{capture:true,passive:true,signal:controller.signal});
+ const reveal=()=>{
+  if(controller.signal.aborted||currentPage!=='analytics'||document.activeElement!==link||
+     !link.isConnected||!link.matches(':focus-visible')||!link.closest('details[open]'))return;
+  const top=globalSearchViewportTop(),bottom=visualViewport?.height||innerHeight;
+  const rects=[...link.getClientRects()].filter(r=>r.width&&r.height);
+  const fit=rects.some(r=>r.top>=top&&r.bottom<=bottom&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+  const r=rects.find(r=>r.height<=bottom-top);
+  if(!fit&&r)window.scrollBy({top:(r.top+r.bottom-top-bottom)/2,behavior:'instant'});
+ };
+ requestAnimationFrame(()=>{
+  reveal();
+  requestAnimationFrame(()=>{reveal();controller.abort();});
  });
 }
 
@@ -7626,7 +7723,11 @@ function restoreMomentumClassOrigin(event){
    if(seq!==guideViewSequence||location.hash!=='#page=analytics')return;
    const score=key==='momentumClassOrigin';
    if(score)momentumRestoringScoreLink=link;
-   try{link.focus({preventScroll:true});}finally{if(score)momentumRestoringScoreLink=null;}
+   else momentumRestoringChangeLink=link;
+   try{link.focus({preventScroll:true});}finally{
+    if(score)momentumRestoringScoreLink=null;
+    else momentumRestoringChangeLink=null;
+   }
    window.scrollTo({top:origin.y,behavior:'instant'});
    const fit=()=>{
     const top=globalSearchViewportTop(),bottom=visualViewport?.height||innerHeight;
@@ -7705,17 +7806,28 @@ function restoreAnalyticsPatchOrigin(event){
 }
 // Only these exact History links own keyboard Back restoration.
 const rolloutOriginSelectors={
+ classes:null,
  overview:'#page-overview section[aria-labelledby="home-upcoming-title"] a[href="#history-upcoming-11223"]',
  tips:'#page-tips section[aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]',
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
 const topHistoryShortcuts={
+ '#history-hotfix-101-24401':'history-101-hotfix-jump',
  '#history-patch-101-24252':'history-current-patch-jump',
  '#history-patch-100c-12865':'history-100c-patch-jump',
  '#history-hotfix-100c-15409':'history-latest-hotfix-jump'
 };
 function rolloutSelector(page,to,openerId){
- if(page==='overview'&&to==='#history-patch-101-24252'&&['home-101-notice-link','home-latest-patch-notes'].includes(openerId))
+ if(page==='search-roadmap'&&to==='#history-patch-101-24252'){
+  const match=/^skill-101-(main|detail)-([a-z0-9-]+)$/.exec(openerId);
+  if(match&&Object.hasOwn(publishedSkillDeltas101,match[2]))
+   return '#page-search-roadmap #container-global [data-eid="'+match[2]+'"] .entry-'+match[1]+' #'+openerId+'[data-skill-101-history="'+match[1]+'"][href="#history-patch-101-24252"]';
+ }
+ if(page==='classes'&&to==='#history-patch-101-24252'&&openerId==='classes-101-tree-link')
+  return '#page-classes #classes-101-tree-notice #classes-101-tree-link[href="#history-patch-101-24252"]';
+ if(page==='overview'&&to==='#history-hotfix-101-24401'&&['home-latest-patch-notes','home-101-hotfix-link'].includes(openerId))
+  return '#page-overview #'+openerId+'[href="#history-hotfix-101-24401"]';
+ if(page==='overview'&&to==='#history-patch-101-24252'&&openerId==='home-101-notice-link')
   return '#page-overview #'+openerId+'[href="#history-patch-101-24252"]';
  if(page==='p100'&&to==='#p100-sk-lightning-arrow'&&openerId==='synergy-lightning-arrow-patch')
   return '#page-p100 #skill-synergy-picker[open] #synergy-result #synergy-lightning-arrow-patch[href="#p100-sk-lightning-arrow"]';
@@ -7754,6 +7866,10 @@ document.addEventListener('click',event=>{
  const link=rolloutOpenerLink(event);
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  if(!link||(event.detail!==0&&link!==enter)||link.hash===location.hash)return;
+ if(currentPage==='search-roadmap'){
+  if(location.hash!=='#page=search-roadmap')return;
+  rememberGlobalSearchVisit();
+ }
  const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,openerId:link.id,y:scrollY};
  history.replaceState({...history.state,rolloutOrigin:origin},'');
  rolloutPending=origin;
@@ -7775,7 +7891,11 @@ function restoreRolloutOrigin(event){
  const origin=history.state?.rolloutOrigin;
  if(!departed||!origin||departed.document!==rolloutDocument||origin.document!==rolloutDocument||
   departed.key!==origin.key||from!==origin.to||departed.to!==origin.to||
-  location.hash!==origin.from||!Number.isFinite(origin.y)||!Object.hasOwn(rolloutOriginSelectors,origin.page))return false;
+  location.hash!==origin.from||!Number.isFinite(origin.y)||(!Object.hasOwn(rolloutOriginSelectors,origin.page)&&origin.page!=='search-roadmap'))return false;
+ if(origin.page==='search-roadmap'){
+  if(origin.from!=='#page=search-roadmap'||!rolloutSelector(origin.page,origin.to,origin.openerId))return false;
+  return restoreGlobalSearchVisit(event,origin);
+ }
  routeToGuideView(origin.page,()=>{
   goPageReady(origin.page,false,true);
   const link=document.querySelector(rolloutSelector(origin.page,origin.to,origin.openerId));
@@ -7964,7 +8084,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

@@ -303,6 +303,79 @@ for(const width of [320,390,1280,1920]){
    assert.match(await body.innerText(),/0[.]5[.]5/);
   }
  }
+ // Official 1.0.1 item-note overlay: keep older stats and exact identity boundaries.
+ await p.goto(base+'#items');
+ await search.fill('Ruby Ring');
+ const rubyButton=details('Ruby Ring');await rubyButton.waitFor();
+ assert.equal(await rubyButton.locator('..').locator('[data-item-patch101-cue]').count(),1);
+ assert.equal(await rubyButton.getAttribute('aria-expanded'),'false');
+ await rubyButton.press('Enter');
+ const ruby=panel('Ruby Ring'),rubyPatch=ruby.locator('[data-item-patch101]');
+ await rubyPatch.waitFor();
+ assert.equal(await rubyPatch.getByRole('heading',{name:'1.0.1 patch notes',exact:true}).count(),1);
+ const patchDisclosure=rubyPatch.locator('details');
+ assert.equal(await patchDisclosure.getAttribute('open'),null);
+ await patchDisclosure.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+ assert.notEqual(await patchDisclosure.getAttribute('open'),null);
+ assert.match(await rubyPatch.innerText(),/8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%/);
+ assert.match(await rubyPatch.innerText(),/Existing items can be updated with a Divine Orb/);
+ assert.match(await rubyPatch.innerText(),/not this base’s built-in effects/);
+ assert.equal(await rubyPatch.getByRole('link',{name:'GGG’s note for The Searing Modifier on Rings',exact:true}).getAttribute('href'),
+  'https://pathofexile2.com/community/post/24252#:~:text=The%20Searing%20Modifier%20on%20Rings');
+ assert.equal(await rubyPatch.getByRole('link',{name:'Full 1.0.1 History ↗',exact:true}).getAttribute('href'),'#history-patch-101-24252');
+ assert.match(await ruby.locator('.entry-detail-inner [aria-live="polite"]').innerText(),/Fire Resistance/);
+ if(width===390||width===1920){
+  const cases=[
+   ['base:amber-amulet:regular','Amber Amulet',/42–48%/,/\+10–15 Strength/],
+   ['base:clasped-sceptre:regular','Clasped Sceptre',/two Puppet Master modifiers/i,/Heart of Ice/],
+   ['base:colosseum-plate:regular','Colosseum Plate',/roughly 8% lower/,/Requires level 54/i],
+   ['currency:bloodvial-of-eldra:regular','Bloodvial of Eldra',/Shield, Focus and Buckler/,/20/]
+  ];
+  for(const [id,name,patchText,oldText] of cases){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=panel(name),overlay=pane.locator('[data-item-patch101]');
+   await overlay.waitFor();
+   await overlay.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+   assert.match(await overlay.innerText(),patchText,id);
+   assert.match(await pane.innerText(),oldText,id);
+  }
+  for(const [id,name] of [
+   ['base:refined-breach-ring:regular','Refined Breach Ring'],
+   ['base:exquisite-vest:regular','Exquisite Vest'],
+   ['base:veridical-chain-cold-skill-levels:runemastered','Runemastered Veridical Chain (Cold Skill Levels)'],
+  ]){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=p.locator('[id="item-panel-'+id+'"]');
+   await pane.locator('[aria-live="polite"]').waitFor();
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
+   assert.equal(await pane.locator('[data-item-patch101]').count(),0,id);
+   assert.equal(await p.locator('[data-item-id='+JSON.stringify(id)+']').locator('..').locator('[data-item-patch101-cue]').count(),0,name);
+  }
+ }
+ if(width===390||width===1920){
+  for(const [id,name,summary,detail] of [
+   ['unique:gloomform:regular','Gloomform',/no cooldown, despite misleading tooltip/,/incorrectly show one second/],
+   ["unique:winter-s-bite:regular","Winter's Bite",/guaranteed Freeze once per enemy/,/not limited to the upgrade/],
+   ["coin:prospero-s-coin:regular","Prospero's Coin",/68 changed new-coin rolls; Hulking Form updates older coins/,/updates existing coins automatically/],
+   ['unique:gatecrasher:regular','Gatecrasher',/Drop enabled in 1[.]0[.]1/,/current modifiers are not yet known/],
+  ]){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=panel(name),patch=pane.locator('[data-item-patch101]');
+   await patch.waitFor();assert.match(await patch.innerText(),summary,id);
+   const disclosure=patch.locator('details');
+   assert.equal(await disclosure.getAttribute('open'),null,id);
+   await disclosure.locator('summary').press('Enter');
+   assert.match(await patch.innerText(),detail,id);
+   for(const url of await patch.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))))
+    assert.ok(url==='#history-patch-101-24252'||url.startsWith('https://pathofexile2.com/community/post/24252#:~:text='),id);
+   if(id==='coin:prospero-s-coin:regular')assert.match(await pane.innerText(),/1[.]0[.]0c patch notes/);
+  }
+  const legacyId='socketable:legacy-of-seske-s-spoon:regular';
+  await p.goto(base+'#item='+encodeURIComponent(legacyId));
+  const legacyPane=p.locator('[id="item-panel-'+legacyId+'"]');
+  await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},legacyId);
+  assert.equal(await legacyPane.locator('[data-item-patch101]').count(),0);
+ }
  await p.goto(base+'#item=unique%3Asylvan-s-effigy%3Aregular');
  const sylvan=panel("Sylvan's Effigy");
  await sylvan.locator('[data-current-item-reference]').getByRole('link',{name:'Azmerian Wolf ↗'}).waitFor();
