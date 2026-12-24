@@ -80,24 +80,59 @@ try{for(const width of [320,1920]){
    const id='p100-sk-3',name='Galvanic Rounds',row=await rowFor(name,id);
    if(position==='detail')await row.locator('.toggle-label').press('Enter');
    const link=p.locator('#page-search-roadmap.active #skill-101-'+position+'-'+id);
-   await link.scrollIntoViewIfNeeded();await link.focus();
-   const start=await p.evaluate(()=>scrollY);
-   await link.press('Enter');
-   await p.waitForFunction(()=>location.hash==='#history-patch-101-24252'&&document.activeElement.id==='history-patch-101-24252'&&document.activeElement.closest('#page-p100.active'));
+   // The same content-visibility:auto row paint guard is needed for
+   // measuring the origin, not just for reading the main card note.
+   await paintedNote(row,name,id,position);
+   const selector='#page-search-roadmap.active #skill-101-'+position+'-'+id;
    const visible=sel=>p.waitForFunction(s=>{
     const el=document.querySelector(s),r=el?.getBoundingClientRect();
     const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
     const rail=el?.closest('.entry-detail'),header=rail&&getComputedStyle(rail).position==='fixed'?rail.querySelector('.entry-rail-header')?.getBoundingClientRect().bottom||0:0;
     return r&&r.height>0&&r.top>=Math.max(top,header)-1&&r.bottom<=(visualViewport?.height||innerHeight)+1;
    },sel);
+   // An actually focused link must be exposed below the sticky chrome before
+   // recording scrollY; an immediate focus() may still be settling in WebKit.
+   await link.evaluate(el=>{
+    const r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+    if(r.top<top||r.bottom>(visualViewport?.height||innerHeight))el.scrollIntoView({block:'center',behavior:'instant'});
+   });
+   await visible(selector);
+   const sample=sel=>{
+    const el=document.querySelector(sel),r=el?.getBoundingClientRect();
+    const chrome=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+    return {y:scrollY,top:r?.top,bottom:r?.bottom,chrome,height:visualViewport?.height||innerHeight,scrollHeight:document.documentElement.scrollHeight,focus:document.activeElement?.id,receipt:history.state?.rolloutOrigin?.y,hash:location.hash};
+   };
+   await p.waitForFunction(s=>{
+    const el=document.querySelector(s),r=el?.getBoundingClientRect();
+    if(!r||!r.height||document.activeElement!==el)return false;
+    const current=[scrollY,r.top,r.bottom,document.documentElement.scrollHeight];
+    const prior=window.__skill101OriginPaint;
+    window.__skill101OriginPaint={selector:s,current,count:prior?.selector===s&&prior.current.every((n,i)=>Math.abs(n-current[i])<=1)?prior.count+1:1};
+    return window.__skill101OriginPaint.count>=3;
+   },selector,{polling:'raf'});
+   const before=await p.evaluate(sample,selector),start=before.y;
+   a.equal(before.focus,'skill-101-'+position+'-'+id);
+   await p.keyboard.press('Enter');
+   await p.waitForFunction(()=>location.hash==='#history-patch-101-24252'&&document.activeElement.id==='history-patch-101-24252'&&document.activeElement.closest('#page-p100.active'));
    await visible('#page-p100.active #history-patch-101-24252');
    a.equal(await p.locator('#page-p100.active [data-published-skill-patch]').count(),0);
    await p.goBack();
    await p.waitForFunction(id=>location.hash==='#page=search-roadmap'&&document.activeElement.id===id,'skill-101-'+position+'-'+id);
    a.equal(await search.inputValue(),name);
-   await visible('#page-search-roadmap.active #skill-101-'+position+'-'+id);
-   if(position==='main')a.ok(Math.abs((await p.evaluate(()=>scrollY))-start)<=96,'main card scroll restored near exact origin');
-   else a.equal(await row.locator('.toggle-label').getAttribute('aria-expanded'),'true');
+   await visible(selector);
+   if(position==='main'){
+    // Give the existing guarded restoration (native Back, rAF and 75/180ms
+    // corrections) the same bounded readiness opportunity as focus/paint.
+    try{
+     await p.waitForFunction(({selector,start})=>document.activeElement===document.querySelector(selector)&&Math.abs(scrollY-start)<=96,{selector,start});
+     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     const after=await p.evaluate(sample,selector);
+     a.ok(Math.abs(after.y-start)<=96,'main card scroll restored near exact origin');
+    }catch(error){
+     console.error('Exact skill History Back geometry',JSON.stringify({engine,width,position,before,after:await p.evaluate(sample,selector)}));
+     throw error;
+    }
+   }else a.equal(await row.locator('.toggle-label').getAttribute('aria-expanded'),'true');
   }
   await roundtrip('main');await roundtrip('detail');
   console.log('PASS',engine,width,'exact published changes, retained earlier summaries and older patch note, unrelated and history negatives');

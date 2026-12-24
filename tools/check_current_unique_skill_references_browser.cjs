@@ -143,7 +143,17 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await s.locator('a[href="'+ref.item_url+'"]').count(),1,id);
     assert.equal(await card.locator('a[href="'+ref.item_url+'"]').count(),2,id);
    }
-   if([503,513,472].includes(ref.item_id)){
+   if([503,513].includes(ref.item_id)){
+    const art=card.locator('.item-catalogue-art');
+    const fallback=art.locator('p');
+    await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
+    assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+record.name.replaceAll("'","").replaceAll(' ','_'),id);
+    assert.equal(await fallback.textContent(),'Artwork · PoE2DB · © Grinding Gear Games',id);
+    assert.equal(await fallback.locator('a').count(),1,id);
+    assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
+    assert.equal(await art.locator('img,iframe').count(),0,id);
+   }
+   if(ref.item_id===472){
     const icons=card.locator('[data-item-icon-links]');
     await icons.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     await icons.getByText('1.0 artwork',{exact:true}).waitFor();
@@ -263,11 +273,11 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    if(id===itemKey('screamcatcher'))assert.match(await s.textContent(),/Base skill.*Eternal Screams.*Triggered effect/s);
    if(id===itemKey('grasp-of-undeath'))assert.doesNotMatch(await s.textContent(),/Mana Drain|Galvanic Field/);
   }
-  // Exact alias card artwork is credited on the existing database link, not embedded.
+  // Exact alias cards now carry separate credit alongside their native comparison links.
   for(const [key,slug] of [['ervig-s-ruin','Ervigs_Cane'],['ancestral-commander','Ancestral_Arbalest'],['conqueror-s-demand','Pale_Sovereigns_Demand']]){
    const id=itemKey(key),card=await open(id),credit=card.locator('[data-current-projected-tooltip] [data-item-icon-links]');
    const href='https://poe2db.tw/us/'+slug;
-   if(key==='ervig-s-ruin'){
+   if(['ervig-s-ruin','ancestral-commander','conqueror-s-demand'].includes(key)){
     const art=card.locator('.item-catalogue-art');
     const fallback=art.locator('p');
     await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();

@@ -94,6 +94,10 @@ async function noPageErrors(p,errors,width,height,phase){
  }
  assert.deepEqual(errors,[]);
  assert.deepEqual(writes,[],'dock/header layout writes must not occur during native ResizeObserver delivery');
+ if(width===900||width===1080){
+  const targets=await p.evaluate(()=>Array.from(window.__twitchResizeTargets||[]));
+  assert.ok(!targets.includes('twitch-watch-panel'),'inline player must not deliver fixed-dock resize observations: '+JSON.stringify(targets));
+ }
  if(width===1920&&phase==='watchlist native Back and fixed rail'){
   const targets=await p.evaluate(()=>Array.from(window.__twitchResizeTargets||[]));
   assert.ok(targets.includes('twitch-watch-panel')&&targets.some(t=>t.split(' ').includes('top-chrome')),JSON.stringify(targets));

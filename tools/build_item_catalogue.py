@@ -1082,6 +1082,14 @@ def catalogue_art_ids(doc, entries, artwork):
 
 # Presentation-only additions: keep artwork out of the exact native predecessor proofs.
 LATE_NAMED_CARD_ART = frozenset((
+    'unique:ancestral-commander:regular',
+    'unique:conqueror-s-demand:regular',
+    'unique:grasp-of-undeath:regular',
+    'unique:seske-s-spoon:regular',
+    'unique:kalandra-s-touch:regular',
+    'unique:megalomaniac:regular',
+    'unique:penance:regular',
+
     'unique:eshtera-s-path:regular',
     'unique:safrin-s-resolve:regular',
     'unique:zaida-s-longevity:regular',
@@ -1101,6 +1109,19 @@ LATE_NAMED_CARD_ART = frozenset((
 # 1.0.0.4 data commit 70f3cab9de23ffec9f1f514741074f02380405ab. WebP and
 # PNG pixel digests are different, but dimensions and full alpha channels agree.
 # This verifies current artwork evidence, not the first appearance of artwork.
+# The exact named PoE2DB card icons match the independently decoded icons
+# on the same named, current 1.0.0c Vaal cards (dimensions and each alpha pixel).
+# Each data row pins both decoded RGBA hashes. Vaal is evidence, never an embed host.
+# Artwork provenance does not imply first art appearance or item obtainability.
+CURRENT_DUAL_SOURCE_ART = {
+    'unique:ancestral-commander:regular': ('Ancestral Commander', 'Ancestral Arbalest', 'Ancestral_Arbalest', 'ancestral_arbalest', 'Piercing Crossbow', 'Crossbow', 'current_projected_tooltip', 476, 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/IronCommander.webp', 212, 420, '5fcf801e086b789fcd259499dcea4cdab22a83a52c907a40d04e4ce49b51902f', 'https://vaal.tools/icons/365e0d8e78fe9a6b.webp', 'bff4c445a01196385792078e820dba6f65994ae6b4dc239dcca8c52dee610848'),
+    'unique:conqueror-s-demand:regular': ("Conqueror's Demand", "Pale Sovereign's Demand", 'Pale_Sovereigns_Demand', 'pale_sovereign_s_demand', 'Diamond', 'Jewel', 'current_projected_tooltip', 460, 'https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/ConquerorsDemand.webp', 108, 108, 'c1d18c33856ca9c23a4d575c8b741798fc0c99404fdd2b040c8cb39c07086eb7', 'https://vaal.tools/icons/92ca9af2dd0268ca.webp', '678b833c1879e518525db2a039e8004dd52ba1cd539b71d0c6fca77b92333b0f'),
+    'unique:grasp-of-undeath:regular': ('Grasp of Undeath', 'Grasp of Undeath', 'Grasp_of_Undeath', 'grasp_of_undeath', 'Galvanic Wand', 'Wand', 'current_weapon_tooltip', 503, 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/RodOfEnervation.webp', 108, 316, 'aab6e0de78dbf19ed0bbae534217c4f128f8861d6407c175550427002b2b73db', 'https://vaal.tools/icons/69593d176ec0bb92.webp', 'c3dadbf06886cbcf5580a944f1e9d8b04c031416cb0a44c08aa5d8870076b6ce'),
+    'unique:seske-s-spoon:regular': ("Seske's Spoon", "Seske's Spoon", 'Seskes_Spoon', 'seske_s_spoon', 'Crone Knife', 'Dagger', 'current_weapon_tooltip', 513, 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Headscrambler.webp', 108, 316, '6524d994917ee9c320c0199edfc74475ad48e9929d624299390b16951308a190', 'https://vaal.tools/icons/8c4224969ac2253b.webp', 'ceec641047eeda8411d37f8a319c1bef6bd6bef92232821fcc81a7acd80a93ad'),
+    'unique:kalandra-s-touch:regular': ("Kalandra's Touch", "Kalandra's Touch", 'Kalandras_Touch', 'kalandra_s_touch', 'Ring', 'Ring', 'current_named_ring_copies', 179, 'https://cdn.poe2db.tw/image/Art/2DItems/Rings/MirrorRing.webp', 84, 84, 'd69887512cf5543c3d60a3cfefa37a134fbbef108c841d1941994832e43dbbc5', 'https://vaal.tools/icons/7064e436e51e5d9f.webp', '695ee36e78f0aee608fbf3ed3e3ae44a759f900471cbd363a18b274dad8ff5ba'),
+    'unique:megalomaniac:regular': ('Megalomaniac', 'Megalomaniac', 'Megalomaniac', 'megalomaniac', 'Diamond', 'Jewel', 'current_accessory_base', None, 'https://cdn.poe2db.tw/image/Art/2DItems/Jewels/DeliriumJewel.webp', 108, 108, 'ddbc130d37aff690b55ec79da10a8ee090673e444031f85c707c9714c2a38f7a', 'https://vaal.tools/icons/19a41353fb37e256.webp', '57d5920307c6ed02d8f95b59dcc63702adfa16d17e61adf953c0cf239395ff78'),
+    'unique:penance:regular': ('Penance', 'Penance', 'Penance', 'penance', 'Conscripted Instrument', 'Crossbow', 'current_projected_tooltip', 454, 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/VampiricCrossbow.webp', 212, 420, '758987c6ff7b15b148a5205eb0d9e6cd58843853a2dd4b7cc86c01c84f6c954f', 'https://vaal.tools/icons/18b64f4ac19c4884.webp', '71365e690a7c7b1c438b7baae71da9bb4fb061825ac1ac2b4fe44d36c5a60087'),
+}
 CURRENT_NAMED_RING_ART = {
     'unique:eshtera-s-path:regular': ("Eshtera's Path", 'Eshteras_Path', 'RimeveilSeal', 'afab4b7ccf8f295f4739b18bf0889692de01b4512a1cfa121146cdca33ac159a', '4fec7e8de64e32e472d96ce913d85f80877f1461ff55a1a6a9227fef721f1438', 'eshtera_s_path', 'Sapphire', 'cold'),
     'unique:safrin-s-resolve:regular': ("Safrin's Resolve", 'Safrins_Resolve', 'EmberheartSeal', 'fc457c73611fe806cce08fbe36ba854a76e1fdc0d2c2a44fb5c2646554fc5f3e', '33636e65742ed76da35fc4b2d6043cfe2eeb4664bf7701f020cb66dfab7a1bad', 'safrin_s_resolve', 'Ruby', 'fire'),
@@ -1241,9 +1262,18 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                     ==HISTORICAL_PICTURE_WITNESSES.get(key), 'Unpinned historical named artwork: '+key)
         else:
             require(img.scheme=='https' and img.netloc=='cdn.poe2db.tw' and not img.query and not img.fragment
-                    and (direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
+                    and (key in CURRENT_DUAL_SOURCE_ART or direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
                     'Not standalone PoE2DB Unique artwork: '+key)
         source_name='Splinter of Lorrata' if key=='unique:the-splinter-of-lorrata:regular' else r['name']
+        dual_art=CURRENT_DUAL_SOURCE_ART.get(key)
+        if dual_art:
+            name,alias,db,vaal,base,slot,witness,raw,url,width,height,sha,vaal_icon,vaal_sha=dual_art
+            require(r['name']==name and r.get('aliases',[])==([alias] if alias!=name else [])
+                    and r['slot'] in (slot,'Unverified slot')
+                    and art=={'image':url,'source':'https://poe2db.tw/us/'+db,'version':'1.0.0',
+                              'width':width,'height':height,'pixels_sha256':sha,'historical_source':None},
+                    'Wrong independently corroborated current named art: '+key)
+            source_name=alias
         exact_alias=EXACT_ALIAS_ART_IDENTITY.get(key)
         if exact_alias:
             name,alias,item_id,base=exact_alias
@@ -1262,7 +1292,12 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                 'Invalid decoded artwork metadata: '+key)
         hist=r.get('identity_evidence')
         ring_art=CURRENT_NAMED_RING_ART.get(key)
-        if ring_art:
+        if dual_art:
+            if hist:
+                require(hist['status']=='historical' and hist['archive_name']==r['name'] and hist['version']=='0.5.5'
+                        and hist['build']=='0.5.5.5' and r['change_evidence']=='no_documented_change',
+                        'Current art cannot alter archived identity: '+key)
+        elif ring_art:
             name,slug,file,webp_sha,png_sha,vaal,jewel,ancestor=ring_art
             require(not art.get('edition') and r['name']==name and r['slot']=='Ring'
                     and hist and hist['status']=='historical' and hist['archive_name']==name
@@ -1285,7 +1320,7 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
             require(ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0."
                     and (not showcase_picture or art['announcement_source']==ann.get('url')),
                     'Missing GGG named 1.0 announcement: '+key)
-        if not hist and not official and not archive_picture and not teaser_picture and not showcase_picture:
+        if not dual_art and not hist and not official and not archive_picture and not teaser_picture and not showcase_picture:
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})
@@ -4240,6 +4275,30 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             if not envelope['record'].get('ledger_ids'):
                 envelope['record']={**envelope['record'],'ledger_ids':[art_id]}
         if id_ in LATE_NAMED_CARD_ART and id_ in unique_art:
+            dual_art=CURRENT_DUAL_SOURCE_ART.get(id_)
+            if dual_art:
+                name,alias,db,vaal,base,slot,witness,raw,url,width,height,sha,vaal_icon,vaal_sha=dual_art
+                p=envelope.get(witness,{})
+                r=envelope['record']
+                source='https://vaal.tools/uniques/'+vaal+'/'
+                require(r['name']==name and r['slot']==slot and r['kind']=='unique' and r['variant']=='regular',
+                        'Wrong emitted current named art identity: '+id_)
+                if witness in ('current_projected_tooltip','current_weapon_tooltip'):
+                    require(p.get('primary_source')==source and p.get('secondary_source')=='https://poe2db.tw/us/'+db
+                            and p.get('base')==base and p.get('slot')==slot
+                            and p.get('source_name',name)==alias
+                            and p.get('build')=='1.0.0b',
+                            'Missing current exact item tooltip for artwork: '+id_)
+                    ref=r.get('current_item_reference')
+                    if ref:
+                        require(ref['item_id']==raw and ref['vaal_name']==alias and ref['base']==base and ref['item_url']==source,
+                                'Wrong exact named art item ID: '+id_)
+                elif witness=='current_accessory_base':
+                    require(p.get('source')==source and p.get('base')==base and p.get('slot')==slot,
+                            'Missing current exact Jewel witness: '+id_)
+                else:
+                    require(witness=='current_named_ring_copies' and p.get('source')==source and p.get('observations'),
+                            'Missing current exact Ring witness: '+id_)
             ring_art=CURRENT_NAMED_RING_ART.get(id_)
             if ring_art:
                 name,slug,file,webp_sha,png_sha,vaal,jewel,ancestor=ring_art

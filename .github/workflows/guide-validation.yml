@@ -19,11 +19,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
     env:
       PYTHON: python
       PLAYWRIGHT_VERSION: 1.62.1
       GUIDE_TEST_SHARD: ${{ matrix.shard }}
+      GUIDE_TEST_SHARDS: 4
     steps:
       - name: Check out candidate
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -111,10 +112,13 @@ jobs:
             exit 1
           fi
           test "${#tests[@]}" -ge 550
+          test "$GUIDE_TEST_SHARDS" -eq 4
+          test "$GUIDE_TEST_SHARD" -ge 0
+          test "$GUIDE_TEST_SHARD" -lt "$GUIDE_TEST_SHARDS"
           assigned=0
           failures=0
           for i in "${!tests[@]}"; do
-            if (( i % 3 != GUIDE_TEST_SHARD )); then
+            if (( i % GUIDE_TEST_SHARDS != GUIDE_TEST_SHARD )); then
               continue
             fi
             test_file="${tests[i]}"
@@ -136,7 +140,7 @@ jobs:
             fi
             echo "::endgroup::"
           done
-          expected=$(( (${#tests[@]} + 2 - GUIDE_TEST_SHARD) / 3 ))
+          expected=$(( (${#tests[@]} + GUIDE_TEST_SHARDS - 1 - GUIDE_TEST_SHARD) / GUIDE_TEST_SHARDS ))
           printf 'Chromium shard %s: %s of %s checks assigned; %s failed.\n' "$GUIDE_TEST_SHARD" "$assigned" "${#tests[@]}" "$failures"
           test "$assigned" -gt 0
           test "$assigned" -eq "$expected"

@@ -68,7 +68,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      const primary='https://vaal.tools/uniques/'+vaalSlug+'/',href='https://poe2db.tw/us/'+slug;
      assert.equal(await stats.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),primary);
      const credit=stats.locator('[data-item-icon-links]');
-     if(['blue-tongue','ervig-s-ruin'].includes(key)){
+     if(['blue-tongue','ervig-s-ruin','ancestral-commander','conqueror-s-demand'].includes(key)){
       assert.equal(await credit.count(),0);
       assert.equal(await stats.getByRole('link',{name:'Compare on PoE2DB ↗',exact:true}).getAttribute('href'),href);
      }else{
@@ -77,7 +77,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
       assert.equal(await credit.locator('a[data-unique-artwork-reference]').count(),1);
      }
      assert.equal(await stats.locator('a[href="'+href+'"]').count(),1);
-     const embedded=['blue-tongue','ervig-s-ruin'].includes(key);
+     const embedded=['blue-tongue','ervig-s-ruin','ancestral-commander','conqueror-s-demand'].includes(key);
      if(embedded){
       const fallback=pane.locator('.item-catalogue-art p');
       await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();

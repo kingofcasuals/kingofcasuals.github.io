@@ -84,6 +84,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:ancestral-commander:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/IronCommander.webp",
+    "pixels_sha256": "5fcf801e086b789fcd259499dcea4cdab22a83a52c907a40d04e4ce49b51902f",
+    "source": "https://poe2db.tw/us/Ancestral_Arbalest",
+    "version": "1.0.0",
+    "width": 212
+  },
   "unique:andvarius:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/andvarius",
@@ -698,6 +707,15 @@
     "pixels_sha256": "a9b49fe8c851fe61c9cf9d3663742ce7fe5b55c3645b9cfd9a86314406d67559",
     "source": "https://poe2db.tw/us/Collapsing_Horizon",
     "version": "0.5.5",
+    "width": 108
+  },
+  "unique:conqueror-s-demand:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/ConquerorsDemand.webp",
+    "pixels_sha256": "c1d18c33856ca9c23a4d575c8b741798fc0c99404fdd2b040c8cb39c07086eb7",
+    "source": "https://poe2db.tw/us/Pale_Sovereigns_Demand",
+    "version": "1.0.0",
     "width": 108
   },
   "unique:constricting-command:regular": {
@@ -1518,6 +1536,15 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:grasp-of-undeath:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/RodOfEnervation.webp",
+    "pixels_sha256": "aab6e0de78dbf19ed0bbae534217c4f128f8861d6407c175550427002b2b73db",
+    "source": "https://poe2db.tw/us/Grasp_of_Undeath",
+    "version": "1.0.0",
+    "width": 108
+  },
   "unique:gravebind:regular": {
     "height": 212,
     "historical_source": "https://pathofmuffins.com/uniques/gravebind",
@@ -1811,6 +1838,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:kalandra-s-touch:regular": {
+    "height": 84,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/MirrorRing.webp",
+    "pixels_sha256": "d69887512cf5543c3d60a3cfefa37a134fbbef108c841d1941994832e43dbbc5",
+    "source": "https://poe2db.tw/us/Kalandras_Touch",
+    "version": "1.0.0",
+    "width": 84
+  },
   "unique:kaltenhalt:regular": {
     "height": 212,
     "historical_source": "https://pathofmuffins.com/uniques/kaltenhalt",
@@ -2018,6 +2054,15 @@
     "pixels_sha256": "d86bfed80bf5881c33a211063de3447709c27fec5db9a3244911a0d973d70d8e",
     "source": "https://poe2db.tw/us/Matsya",
     "version": "0.5.5",
+    "width": 108
+  },
+  "unique:megalomaniac:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/DeliriumJewel.webp",
+    "pixels_sha256": "ddbc130d37aff690b55ec79da10a8ee090673e444031f85c707c9714c2a38f7a",
+    "source": "https://poe2db.tw/us/Megalomaniac",
+    "version": "1.0.0",
     "width": 108
   },
   "unique:melting-maelstrom:regular": {
@@ -2277,6 +2322,15 @@
     "pixels_sha256": "e94041d14bc4e0a78244fcfd332e4e6145666c2454acb7784f23ebab55901853",
     "source": "https://poe2db.tw/us/Pariahs_Embrace",
     "version": "0.5.5",
+    "width": 212
+  },
+  "unique:penance:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/VampiricCrossbow.webp",
+    "pixels_sha256": "758987c6ff7b15b148a5205eb0d9e6cd58843853a2dd4b7cc86c01c84f6c954f",
+    "source": "https://poe2db.tw/us/Penance",
+    "version": "1.0.0",
     "width": 212
   },
   "unique:perandus-seal:regular": {
@@ -2669,6 +2723,15 @@
     "source": "https://poe2db.tw/us/Serpents_Lesson",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:seske-s-spoon:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Headscrambler.webp",
+    "pixels_sha256": "6524d994917ee9c320c0199edfc74475ad48e9929d624299390b16951308a190",
+    "source": "https://poe2db.tw/us/Seskes_Spoon",
+    "version": "1.0.0",
+    "width": 108
   },
   "unique:seven-league-step:regular": {
     "height": 212,

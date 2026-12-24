@@ -18,10 +18,10 @@ jobs:
     timeout-minutes: 65
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 8
       matrix:
         browser: [firefox, webkit]
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
     env:
       GUIDE_BROWSER: ${{ matrix.browser }}
       GUIDE_CROSS_SHARD: ${{ matrix.shard }}
@@ -123,7 +123,7 @@ jobs:
           npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
           node "$test_dir/node_modules/playwright/cli.js" install "$GUIDE_BROWSER"
           printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
-      - name: Download all three engine receipts from this attempt
+      - name: Download all four engine receipts from this attempt
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: cross-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.browser }}-*
@@ -134,7 +134,10 @@ jobs:
         run: |
           set -euo pipefail
           prefix="$RUNNER_TEMP/cross-receipts/cross-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GUIDE_BROWSER"
-          python -B tools/guide_cross_runner.py verify . "$GUIDE_BROWSER" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$PLAYWRIGHT_MODULE" "$prefix-0" "$prefix-1" "$prefix-2"
+          shopt -s nullglob
+          receipts=("$prefix"-*)
+          test "${#receipts[@]}" -eq 4
+          python -B tools/guide_cross_runner.py verify . "$GUIDE_BROWSER" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$PLAYWRIGHT_MODULE" "$prefix-0" "$prefix-1" "$prefix-2" "$prefix-3"
           test "$SHARDS_RESULT" = success
         env:
           SHARDS_RESULT: ${{ needs.cross-shards.result }}

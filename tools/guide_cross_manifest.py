@@ -6,6 +6,8 @@ from pathlib import Path
 EXPECTED='1b0060050f5536a2e86ffd68bc90942902cb0fb5bdbf8d8816b2b47fad1c5ecb'
 COMMAND=re.compile(r'(?:[A-Z_][A-Z0-9_]*=[^ ]+ )*node tools/[\w.-]+\.cjs "\$base_url"(?: .+)?')
 ENGINES={'firefox':342,'webkit':350}
+SHARD_COUNT=4
+CUTS={'firefox':(186,280,360),'webkit':(187,266,355)}
 def digest(value):
     return hashlib.sha256(json.dumps(value,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def extract(path):
@@ -27,11 +29,10 @@ def assigned(rows,engine):
     assert engine in ENGINES
     commands=[row for row in rows if row[1] in ('both',engine)]
     assert len(commands)==ENGINES[engine]
-    left,right={"firefox":(209,322),"webkit":(210,323)}[engine]
     ids=[row[0] for row in commands]
-    i,j=ids.index(left)+1,ids.index(right)+1
-    chunks=[commands[:i],commands[i:j],commands[j:]]
-    assert all(chunks) and [row for chunk in chunks for row in chunk]==commands
+    cuts=[0,*[ids.index(n)+1 for n in CUTS[engine]],len(commands)]
+    chunks=[commands[i:j] for i,j in zip(cuts,cuts[1:])]
+    assert len(chunks)==SHARD_COUNT and all(chunks) and [row for chunk in chunks for row in chunk]==commands
     return chunks
 def artifact(root):
     files=[]
@@ -49,14 +50,15 @@ def expectations(rows,engine,artifact_sha,checkout):
             for i,chunks in enumerate(assigned(rows,engine))]
 def verify(actual,rows,engine,artifact_sha,checkout):
     expected=expectations(rows,engine,artifact_sha,checkout)
-    assert len(actual)==3 and sorted(v['shard'] for v in actual)==[0,1,2], 'missing or duplicate shard'
+    assert len(actual)==SHARD_COUNT and sorted(v['shard'] for v in actual)==list(range(SHARD_COUNT)), 'missing or duplicate shard'
     assert sorted(actual,key=lambda v:v['shard'])==expected,'missing, wrong, failed or reordered command/artifact/checkout'
 def tests(rows,artifact_sha,checkout):
     for engine in ENGINES:
         good=expectations(rows,engine,artifact_sha,checkout)
         verify(list(reversed(good)),rows,engine,artifact_sha,checkout)
         wrong=[]
-        wrong.extend([good[:2],[good[0],good[0],good[2]]])
+        wrong.extend([good[:-1],[good[0],good[0],*good[2:]],good+[good[-1]]])
+        out_of_range=copy.deepcopy(good);out_of_range[-1]['shard']=SHARD_COUNT;wrong.append(out_of_range)
         for mutation in ('failed','omitted','reordered','artifact','other_head','other_engine','wrong_id','wrong_command'):
             bad=copy.deepcopy(good)
             if mutation=='failed':bad[0]['commands'][0][2]=1
@@ -72,7 +74,7 @@ def tests(rows,artifact_sha,checkout):
             try:verify(bad,rows,engine,artifact_sha,checkout)
             except AssertionError:continue
             raise AssertionError('accepted corrupt receipt')
-    print('PASS 2 valid exact three-shard partitions; 20 corrupt receipt scenarios rejected')
+    print('PASS 2 valid exact four-shard partitions; 24 corrupt receipt scenarios rejected')
 if __name__=='__main__':
     src,preview=map(Path,sys.argv[1:3]); checkout=sys.argv[3]
     rows=extract(src/'tools/guide_cross_browser_commands.json'); sha=artifact(preview)

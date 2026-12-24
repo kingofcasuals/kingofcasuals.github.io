@@ -11,6 +11,7 @@ const cases=[
  ["Sevira's First Signet",'Seviras_First_Signet'],["Sevira's Second Signet",'Seviras_Second_Signet'],["Sevira's Third Signet",'Seviras_Third_Signet']
 ].map(([name,page],i)=>[name,page,(i<12?'currency:':'fragment:')+name.toLowerCase().replace(/[ ']/g,'-')+':regular']);
 cases.push(...[["Lesser Life Flask","Lesser_Life_Flask","flask:lesser-life-flask:regular"],["Medium Life Flask","Medium_Life_Flask","flask:medium-life-flask:regular"],["Greater Life Flask","Greater_Life_Flask","flask:greater-life-flask:regular"],["Grand Life Flask","Grand_Life_Flask","flask:grand-life-flask:regular"],["Giant Life Flask","Giant_Life_Flask","flask:giant-life-flask:regular"],["Colossal Life Flask","Colossal_Life_Flask","flask:colossal-life-flask:regular"],["Gargantuan Life Flask","Gargantuan_Life_Flask","flask:gargantuan-life-flask:regular"],["Transcendent Life Flask","Transcendent_Life_Flask","flask:transcendent-life-flask:regular"],["Ultimate Life Flask","Ultimate_Life_Flask","flask:ultimate-life-flask:regular"],["Lesser Mana Flask","Lesser_Mana_Flask","flask:lesser-mana-flask:regular"],["Medium Mana Flask","Medium_Mana_Flask","flask:medium-mana-flask:regular"],["Greater Mana Flask","Greater_Mana_Flask","flask:greater-mana-flask:regular"],["Grand Mana Flask","Grand_Mana_Flask","flask:grand-mana-flask:regular"],["Giant Mana Flask","Giant_Mana_Flask","flask:giant-mana-flask:regular"],["Colossal Mana Flask","Colossal_Mana_Flask","flask:colossal-mana-flask:regular"],["Gargantuan Mana Flask","Gargantuan_Mana_Flask","flask:gargantuan-mana-flask:regular"],["Transcendent Mana Flask","Transcendent_Mana_Flask","flask:transcendent-mana-flask:regular"],["Ultimate Mana Flask","Ultimate_Mana_Flask","flask:ultimate-mana-flask:regular"],["Anemic Flask","Anemic_Flask","flask:anemic-flask:regular"]]);
+const inlineFlasks=new Set(["flask:lesser-life-flask:regular","flask:medium-life-flask:regular","flask:greater-life-flask:regular","flask:grand-life-flask:regular","flask:giant-life-flask:regular","flask:colossal-life-flask:regular","flask:gargantuan-life-flask:regular","flask:transcendent-life-flask:regular","flask:ultimate-life-flask:regular","flask:lesser-mana-flask:regular","flask:medium-mana-flask:regular","flask:greater-mana-flask:regular","flask:grand-mana-flask:regular","flask:giant-mana-flask:regular","flask:colossal-mana-flask:regular","flask:gargantuan-mana-flask:regular","flask:transcendent-mana-flask:regular"]);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -26,6 +27,19 @@ cases.push(...[["Lesser Life Flask","Lesser_Life_Flask","flask:lesser-life-flask
    };
    for(const [name,page,id] of cases){
     const panel=await open(name,id);
+    if(inlineFlasks.has(id)){
+     const fallback=panel.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/);
+     await fallback.waitFor();
+     const exact=panel.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+     await exact.waitFor();
+     const href='https://poe2db.tw/us/'+page;
+     assert.equal(await exact.getAttribute('href'),href,id);
+     assert.equal(await panel.locator('a[href="'+href+'"]').count(),1,id);
+     assert.equal(await panel.locator('[data-item-icon-links], .item-catalogue-art img').count(),0,id);
+     await exact.focus();
+     assert.equal(await exact.evaluate(el=>el===document.activeElement),true,id+' keyboard focus');
+     continue;
+    }
     const art=panel.locator('[data-item-icon-links]');
     const label=id.startsWith('unique:')?'View '+name+' on PoE2DB ↗':name+' artwork on PoE2DB';
     const link=art.getByRole('link',{name:label,exact:true});
