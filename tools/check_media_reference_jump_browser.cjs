@@ -110,6 +110,11 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    const link=api.getByRole('link',{name:label,exact:true});
    assert.equal(await link.evaluate(el=>el===document.activeElement),true,label+' is next after the reference jump');
   }
+  const factionMap=api.getByRole('link',{name:'Faction War map →',exact:true});
+  assert.equal(await factionMap.getAttribute('href'),'./faction-war/');
+  await p.keyboard.press('Tab');
+  assert.equal(await factionMap.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+  if(mobile)assert.ok((await factionMap.boundingBox()).height>=44);
   const wallpapers=media.locator('#media-ggg-wallpapers');
   const wallpaper=wallpapers.getByRole('link',{name:'Get the wallpapers from GGG ↗',exact:true});
   await exactExternal(wallpapers,'Get the wallpapers from GGG ↗','https://pathofexile2.com/community/post/14762');

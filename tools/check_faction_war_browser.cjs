@@ -7,7 +7,8 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const base=new URL('/',process.argv[2]).href;
 const origin=new URL(base).origin;
 const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/poe2/faction-war/snapshot.json'),'utf8'));
-const first=structuredClone(raw),second=structuredClone(raw);
+const first=structuredClone(raw),second=structuredClone(raw),earlier=structuredClone(raw);
+earlier.meta.last_update=new Date(Date.parse(first.meta.last_update)-1000).toISOString();
 const initialWeapon=first.data.find(c=>c.flags.HasWeapon),other=second.data.find(c=>c.index!==initialWeapon.index);
 const initialTime=Date.parse(first.meta.last_update)+1000;
 second.meta.last_update=new Date(initialTime+300000).toISOString();
@@ -16,9 +17,10 @@ former.flags={};delete former.weapon_ready_at;other.flags={HasWeapon:true,Weapon
 other.weapon_ready_at=initialWeapon.weapon_ready_at;
 other.faction=other.faction==='Karui'?'Maraketh':'Karui';
 const counts=s=>Object.fromEntries(['Karui','Ezomyte','Maraketh'].map(f=>[f,s.data.filter(c=>c.faction===f).length]));
-const history=[first,second].map(s=>({at:s.meta.last_update,total:s.data.length,counts:counts(s)}));
-const endpoint='https://war-cache.example.test/api';
-const json=(route,value,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':origin,'Cache-Control':'no-store'},body:JSON.stringify(value)});
+const history=[earlier,first,second].map(s=>({at:s.meta.last_update,total:s.data.length,counts:counts(s)}));
+const apiEndpoint='https://war-cache.example.test/api';
+const staticEndpoint='https://raw.githubusercontent.com/kingofcasuals/kingofcasuals.github.io/faction-cache';
+const json=(route,value,status=200,contentType='application/json')=>route.fulfill({status,contentType,headers:{'Access-Control-Allow-Origin':origin,'Cache-Control':'no-store'},body:JSON.stringify(value)});
 async function noOverflow(p){const pair=await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);assert.ok(pair[1]<=pair[0]+1,JSON.stringify(pair));}
 async function waitText(p,selector,expected){await p.waitForFunction(([s,v])=>document.querySelector(s)?.textContent.includes(v),[selector,expected]);}
 (async()=>{
@@ -26,14 +28,17 @@ async function waitText(p,selector,expected){await p.waitForFunction(([s,v])=>do
  try{
   for(const width of [320,390,1440]){
    const page=await browser.newPage({viewport:{width,height:width<400?844:1000},hasTouch:width<400,reducedMotion:'reduce'});
-   let current=first,fail=false,latestCalls=0;const errors=[],requests=[];
+   const staticMode=width!==320,endpoint=staticMode?staticEndpoint:apiEndpoint;
+   const type=staticMode?'text/plain; charset=utf-8':'application/json';
+   let current=first,fail=false,latestCalls=0,archiveCalls=0;const errors=[],requests=[];
    page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
    await page.route('**/*',r=>{
     const u=r.request().url();
-    if(u===base+'faction-war/runtime.json')return json(r,{endpoint});
-    if(u===endpoint+'/latest'){latestCalls++;return json(r,fail?{error:'unavailable'}:current,fail?503:200);}
-    if(u===endpoint+'/history')return json(r,history);
-    if(u.startsWith(endpoint+'/snapshot?at=')){const at=new URL(u).searchParams.get('at');const frame=[first,second].find(s=>s.meta.last_update===at);return json(r,frame||{},frame?200:404);}
+    if(u===base+'faction-war/runtime.json')return json(r,staticMode?{endpoint,transport:'github-static'}:{endpoint});
+    if(u===endpoint+(staticMode?'/latest.json':'/latest')){latestCalls++;return json(r,fail?{error:'unavailable'}:current,fail?503:200,type);}
+    if(u===endpoint+(staticMode?'/history.json':'/history'))return json(r,history,200,type);
+    if(staticMode&&u.startsWith(endpoint+'/snapshots/')){archiveCalls++;const frame=[earlier,first,second].find(s=>u===endpoint+'/snapshots/'+s.meta.last_update.replaceAll(':','-')+'.json');return json(r,frame||{},frame?200:404,type);}
+    if(u.startsWith(endpoint+'/snapshot?at=')){const at=new URL(u).searchParams.get('at');const frame=[earlier,first,second].find(s=>s.meta.last_update===at);return json(r,frame||{},frame?200:404);}
     return u.startsWith(base)?r.continue():r.abort();
    });
    await page.clock.install({time:new Date(initialTime)});
@@ -67,8 +72,11 @@ async function waitText(p,selector,expected){await p.waitForFunction(([s,v])=>do
     await waitText(page,'#details',other.faction);
     await page.locator('#load-history').click();
     await waitText(page,'#history-status','Shared source observations');
-    await page.locator('#history-select').selectOption(first.meta.last_update);
+    await page.locator('#history-select').selectOption(earlier.meta.last_update);
     await waitText(page,'#view-label','Historical observation');
+    assert.equal(archiveCalls,1,'shared historical file must be fetched when absent locally');
+    await page.locator('#history-select').selectOption(first.meta.last_update);
+    await page.waitForFunction(at=>document.querySelector('#history-select').value===at,first.meta.last_update);
     await page.locator('#live').click();await waitText(page,'#view-label','Latest available');
     await waitText(page,'#changes','Observed ownership changes');
     fail=true;await page.clock.fastForward(16*60*1000);
@@ -86,7 +94,8 @@ async function waitText(p,selector,expected){await p.waitForFunction(([s,v])=>do
   await nav.goto(base,{waitUntil:'domcontentloaded'});
   const home=nav.locator('#page-overview.active a[href="./faction-war/"]');await home.waitFor();await home.click();
   await nav.getByRole('heading',{name:'Faction War',exact:true}).waitFor();
-  await waitText(nav,'#status','Live delivery not configured');
+  await waitText(nav,'#status','Refresh failed');
+  await waitText(nav,'#status','Scheduled cache');
   await nav.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
   await nav.locator('#page-media.active a[href="./faction-war/"]').waitFor();
   await nav.close();

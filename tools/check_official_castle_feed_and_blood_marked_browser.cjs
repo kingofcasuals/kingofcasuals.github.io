@@ -18,7 +18,8 @@ const base=new URL('/',process.argv[2]).href;
     assert.equal(await strip.count(),1);
     assert.match(await strip.innerText(),/who holds each castle.*when it changed hands.*under attack.*data feed, not a map/s);
     assert.deepEqual(await strip.locator('a').evaluateAll(a=>a.map(x=>x.href)),[
-     'https://pathofexile2.com/news/13210','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast']);
+     'https://pathofexile2.com/news/13210','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast',base+'faction-war/']);
+    assert.equal(await strip.getByRole('link',{name:'Faction War map →',exact:true}).getAttribute('href'),'./faction-war/');
     assert.ok(await strip.evaluate(el=>!el.closest('.media-strip')&&!el.querySelector('img,iframe')));
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     await p.goto(base+'#history-patch-100c-12865');

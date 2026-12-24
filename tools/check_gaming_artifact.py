@@ -63,8 +63,10 @@ def faction_war_files(authored):
     require(raw == checked, "Faction snapshot must contain only the normalized public fields")
     require(len(checked["data"]) > 0, "Empty faction war snapshot")
     config = json.loads((root / "runtime.json").read_bytes())
-    require(set(config) == {"endpoint"} and (config["endpoint"] is None or
-            isinstance(config["endpoint"], str) and re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?/api", config["endpoint"])),
+    from faction_war_static_cache import CACHE_ENDPOINT
+    require(config == {"endpoint": CACHE_ENDPOINT, "transport": "github-static"} or
+            (set(config) == {"endpoint"} and (config["endpoint"] is None or
+            isinstance(config["endpoint"], str) and re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?/api", config["endpoint"]))),
             "Unreviewed faction war cache endpoint")
     for view in ("overview.html", "media.html"):
         require('href="./faction-war/"' in (authored / "views" / view).read_text(encoding="utf-8"),

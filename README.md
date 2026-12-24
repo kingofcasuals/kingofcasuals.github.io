@@ -43,27 +43,24 @@ Source: `docs/poe2/faction-war/`. The Home event panel and Media reference secti
 - **P1:** Responsive layout, pan/zoom, click and keyboard-selectable castles, shape + color legend, fullscreen where supported, visible focus, mobile touch and reduced-motion behavior.
 - **P2:** Observed castle-control shares, cross-faction edges, degree, optional commander density and bounded history playback. This is not a land-area estimate, live combat telemetry, player count or complete capture log.
 
-The upstream endpoint returned HTTP 200 JSON and `Cache-Control: max-age=300` on Dec 24, 2026, but no `Access-Control-Allow-Origin` for the Pages origin. **Do not set the runtime endpoint to GGG's CDN or use third-party public CORS proxies.** The candidate's `runtime.json` has a null endpoint and therefore explicitly displays a bundled/locally retained snapshot until a reviewed HTTPS shared cache is in service.
+The upstream endpoint returned HTTP 200 JSON and `Cache-Control: max-age=300` on Dec 24, 2026, but no `Access-Control-Allow-Origin` for the Pages origin. **Do not set the runtime endpoint to GGG's CDN or use third-party public CORS proxies.**
 
-### Shared cache (not a Pages artifact)
+### GitHub-hosted scheduled cache (no new paid service)
 
-`tools/faction_war_cache.py` is a separately hosted Python standard-library HTTP service. It pulls only GGG's fixed URL every 300 seconds, with error backoff; visitor requests never trigger upstream fetches. It atomically stores up to 576 distinct source observations (about two days at full cadence), rejects older/conflicting timestamps, and retains the last good on failure. It exposes only normalized JSON, no account names. CORS is restricted to the approved Pages origin; additional local origins can be supplied for testing. Deploy only on an approved host; configure a durable storage location if historical persistence across restarts is required. A sleeping/ephemeral service cannot guarantee continuous collection.
+The map uses `https://raw.githubusercontent.com/kingofcasuals/kingofcasuals.github.io/faction-cache`, a dedicated data-only branch. GitHub Raw serves files cross-origin with a five-minute edge cache and may serve JSON as text/plain. The browser accepts that content type only for this reviewed location and still validates the entire response. This is not an always-on service or a guaranteed five-minute feed: the scheduled collection and GitHub's edge cache can both delay delivery, and GitHub may skip scheduled runs. Source time and stale/failed status remain visible.
 
-```bash
-# Local development using an external state file (do not commit state files):
-python -B tools/faction_war_cache.py --state /tmp/koc-war-history.json \
-  --origin http://127.0.0.1:8769
-# Production: --host 0.0.0.0, environment PORT supplied by host,
-# FACTION_WAR_STATE pointing to a durable writable path where available.
-```
+The public repository's standard GitHub-hosted Ubuntu runners do not incur compute charges; the collector uses no Actions cache, uploaded artifacts, paid runner, external service or database. The workflow refuses to collect in a private repository. Raw delivery has no freshness or availability SLA. Keep the raw-data branch small: `latest.json`, `history.json`, and up to 576 source-timestamped normalized snapshots; retain only the last good on upstream errors and never fabricate an observation. No accounts are included.
 
-The fixed endpoints are `/api/latest`, `/api/history`, `/api/snapshot?at=<exact source UTC timestamp>`, and `/health`. After testing the chosen HTTPS host and exact CORS origin, set `runtime.json` endpoint to its verified `https://HOST/api` URL, build a fresh candidate, and rerun all validation before publishing. The map shows actual upstream source time; five-minute polling is not a real-time guarantee. Local browser history (maximum 48 snapshots) is clearly labeled when shared archive is unavailable. No live configuration or host is assumed in this source candidate.
+**Release order:** verify the source PR on all browsers; seed the independent `faction-cache` branch with validated live data, verify exact HTTPS files and CORS; install the reviewed `.github/workflows/faction-cache.yml` on the repository's default branch (`main`) through its own reviewed change. GitHub schedules run only from the default branch. The scheduler checks out the reviewed `guide-source` collector, then commits exclusively to `faction-cache`; it never edits the Pages artifact. Do not enable the collector before the source implementation is reviewed and merged. Preserve this single operational workflow on subsequent generated-Pages publications (it is not a page artifact); verify scheduled execution and the data-only ref before releasing the map. Disable the workflow in Actions to stop polling; never delete the last good data branch as a recovery step. GitHub may disable scheduled public workflows after 60 days of inactivity.
+
+`tools/faction_war_cache.py` still provides a standard-library local HTTP service for development or a separately approved host. Its API remains tested, but the website's reviewed transport is now the GitHub static cache.
 
 ### Acceptance / release gate
 
 ```bash
 node tools/check_faction_war_model.mjs
 python -B tools/check_faction_war_cache.py
+python -B tools/check_faction_war_static_cache.py
 python -B tools/build_gaming.py /tmp/koc-war-fresh-site
 python -m http.server --bind 127.0.0.1 --directory /tmp/koc-war-fresh-site 8769
 # In a second shell, with the pinned browser installed:

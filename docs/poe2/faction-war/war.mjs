@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const COLORS={Karui:'#ee8a76',Ezomyte:'#72bdfa',Maraketh:'#8cdaa6'};
 const SYMBOLS={Karui:'▲',Ezomyte:'■',Maraketh:'●'};
 const STORE='koc.faction-war.history.v1', MIN_MANUAL_MS=30_000;
+const GITHUB_CACHE='https://raw.githubusercontent.com/kingofcasuals/kingofcasuals.github.io/faction-cache';
 let latest=null,view=null,network=null,localHistory=[],remoteFrames=new Map(),remoteIndex=[],endpoint=null,mode='live',selection=null,filter='all';
 let initialized=false,busy=false,lastAttempt=0,lastError='',delivery='bundled snapshot',historyRequest=0,historyBusy=false,indexBusy=false;
 let geometrySignature='', bounds=null, zoom=1, pan={x:0,y:0}, pointers=new Map(),gesture=null,canvas=$('map'),ctx=canvas.getContext('2d'),width=0,height=0;
@@ -10,17 +11,23 @@ const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undef
 function setText(id,text){const el=$(id);if(el.textContent!==text)el.textContent=text;}
 function configEndpoint(raw){
   if(!raw||!raw.endpoint)return null;
+  if(raw.transport==='github-static'){if(raw.endpoint!==GITHUB_CACHE)throw Error('Unreviewed static cache');return GITHUB_CACHE;}
+  if(raw.transport!==undefined)throw Error('Unknown cache transport');
   const url=new URL(raw.endpoint,location.href);
   if((url.protocol!=='https:'&&url.origin!==location.origin)||url.username||url.password||url.search||url.hash)throw Error('Invalid live endpoint');
   return url.href.replace(/\/$/,'');
 }
+const staticCache=()=>endpoint===GITHUB_CACHE;
+const latestURL=()=>endpoint?(staticCache()?endpoint+'/latest.json':endpoint+'/latest'):'./snapshot.json';
+const historyURL=()=>endpoint+(staticCache()?'/history.json':'/history');
+const snapshotURL=at=>staticCache()?endpoint+'/snapshots/'+at.replaceAll(':','-')+'.json':endpoint+'/snapshot?at='+encodeURIComponent(at);
 async function request(url,{max=1_500_000}={}){
   const controller=new AbortController(),t=setTimeout(()=>controller.abort(),12_000);
   try{
     const res=await fetch(url,{signal:controller.signal,cache:'no-cache',credentials:'omit',redirect:'error'});
     if(!res.ok)throw Error('HTTP '+res.status);
     const type=res.headers.get('content-type')||'';
-    if(!type.includes('json'))throw Error('Response is not JSON');
+    if(!type.includes('json')&&!(url.startsWith(GITHUB_CACHE+'/')&&/^text\/plain(?:;|$)/i.test(type)))throw Error('Response is not JSON');
     const body=await res.text();if(body.length>max)throw Error('Response too large');
     return JSON.parse(body);
   }finally{clearTimeout(t);}
@@ -44,16 +51,15 @@ async function refresh({force=false}={}){
   if(!initialized||busy||(!force&&Date.now()-lastAttempt<MIN_MANUAL_MS))return;
   busy=true;lastAttempt=Date.now();$('refresh').disabled=true;lastError='';
   try{
-    const url=endpoint?endpoint+'/latest':'./snapshot.json';
-    adopt(validateSnapshot(await request(url)),endpoint?'shared cache':'bundled snapshot');
+    adopt(validateSnapshot(await request(latestURL())),endpoint?(staticCache()?'GitHub cache':'shared cache'):'bundled snapshot');
   }catch(err){lastError='Refresh failed; '+(latest?'showing last verified snapshot.':'no verified snapshot available.');}
   finally{busy=false;updateStatus();if(endpoint&&mode==='live'&&remoteIndex.length)loadSharedHistory({silent:true});}
 }
 function updateStatus(){
   const state=freshness(latest);
-  const qualifier=state==='stale'?'Stale data':state==='unavailable'?'Data unavailable':endpoint&&delivery==='shared cache'&&!lastError?'Latest cached GGG data':'Verified snapshot';
+  const qualifier=state==='stale'?'Stale data':state==='unavailable'?'Data unavailable':endpoint&&['GitHub cache','shared cache'].includes(delivery)&&!lastError?'Latest cached GGG data':'Verified snapshot';
   const date=latest?' · Source updated '+formatTime(latest.meta.last_update)+' · '+delivery:'';
-  const config=!endpoint?' · Live delivery not configured.':'';
+  const config=!endpoint?' · Live delivery not configured.':staticCache()?' · Scheduled cache (updates can be delayed).':'';
   const historical=mode==='live'?'':' · Viewing historical observation.';
   setText('status',qualifier+date+config+historical+(lastError?' · '+lastError:'')+(busy?' · Refreshing…':''));
   $('status').dataset.state=state;
@@ -236,7 +242,7 @@ async function goHistory(at){
   const ticket=++historyRequest;historyBusy=true;refreshHistory();
   let snapshot=localHistory.find(s=>s.meta.last_update===at)||remoteFrames.get(at);
   try{
-    if(!snapshot&&endpoint){snapshot=validateSnapshot(await request(endpoint+'/snapshot?at='+encodeURIComponent(at)));if(snapshot.meta.last_update!==at)throw Error('Wrong historical identity');remoteFrames.set(at,snapshot);if(remoteFrames.size>16)remoteFrames.delete(remoteFrames.keys().next().value);}
+    if(!snapshot&&endpoint){snapshot=validateSnapshot(await request(snapshotURL(at)));if(snapshot.meta.last_update!==at)throw Error('Wrong historical identity');remoteFrames.set(at,snapshot);if(remoteFrames.size>16)remoteFrames.delete(remoteFrames.keys().next().value);}
     if(!snapshot)throw Error('Snapshot no longer available');
     if(ticket!==historyRequest)return;
     mode=at;showSnapshot(snapshot);setText('history-status','Historical observation · '+formatTime(at)+'. Source observations, not a complete capture log.');updateStatus();
@@ -246,7 +252,7 @@ async function goHistory(at){
 async function loadSharedHistory({silent=false}={}){
   if(!endpoint||indexBusy)return;indexBusy=true;
   try{
-    const raw=await request(endpoint+'/history',{max:250_000});if(!Array.isArray(raw)||raw.length>600)throw Error('Invalid history');
+    const raw=await request(historyURL(),{max:250_000});if(!Array.isArray(raw)||raw.length>600)throw Error('Invalid history');
     const seen=new Set();
     remoteIndex=raw.map(r=>{if(!r||!Number.isFinite(timeOf(r.at))||seen.has(r.at)||!Number.isSafeInteger(r.total)||r.total<=0||r.total>1000||timeOf(r.at)>Date.now()+300000||!r.counts||FACTIONS.some(f=>!Number.isSafeInteger(r.counts[f])||r.counts[f]<0)||FACTIONS.reduce((n,f)=>n+r.counts[f],0)!==r.total)throw Error('Invalid history entry');seen.add(r.at);return r;});
     if(mode==='live')setText('history-status','Shared source observations plus this browser’s saved snapshots. Captures between observations may be missed.');refreshHistory();
