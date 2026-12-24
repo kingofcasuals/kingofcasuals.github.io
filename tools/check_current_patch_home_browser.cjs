@@ -103,6 +103,11 @@ const visible=loc=>loc.evaluate(n=>{
     assert.match(await release.locator('#history-101-skill-changes #p101-sk-rapid-shot').innerText(),/approximately 50%/);
     assert.match(await release.locator('#history-101-supports').innerText(),/Toxic Residue and Scattered Fragments/);
     assert.match(await release.locator('#history-101-combat').innerText(),/Default active limit 5 → 7/);
+    const feral=release.locator('#p101-fix-feral-shapeshift');
+    assert.equal(await feral.count(),1);
+    assert.match(await feral.innerText(),/Feral weapon damage now counts with a non-martial offhand/);
+    assert.match(await feral.innerText(),/GGG removed the separate fix for losing Shapeshift form from the notes; that fix isn’t confirmed/);
+    assert.doesNotMatch(await feral.innerText(),/Shapeshift form no longer lost/);
     assert.match(await release.locator('#history-101-ascendancies').innerText(),/re-allocate at least one Ascendancy point/);
     assert.match(await release.locator('#history-101-uniques').innerText(),/tooltip may incorrectly show a one-second cooldown/);
     const coin=release.locator('#history-101-uniques details').filter({hasText:'Prospero’s Coin: 69 changed options and existing copies'});
