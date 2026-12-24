@@ -2176,10 +2176,12 @@
         ]
       ],
       "evidenceHolds": [
-        "Named current Vaal 61 differs from named Poe2k 62 and effective PoE2DB modifier 62; do not infer equip from drop. The exact tooltip has no independent extra Energy Shield cap or duration. No claim that a slower rate reduces the total recovered."
+        "The earlier named-level discrepancy is resolved in the 1.0.1 named tooltips; the raw equip field stays unset, and the ordinary base drop level remains separate. The exact tooltip has no independent extra Energy Shield cap or duration. No claim that a slower rate reduces the total recovered."
       ],
       "typed": {
-        "equip": {},
+        "equip": {
+          "level": 62
+        },
         "implicits": [
           "Has 1–2 Charm Slots",
           "Flasks gain 0.25–0.33 charges per second"
@@ -2195,13 +2197,31 @@
           "secondary_named_source": "https://poe2k.com/db/uniques/shavronnes-satchel",
           "ordinary_base_source": "https://poe2db.tw/us/Fine_Belt",
           "slot_patch_source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
-          "source_equipped_display": 61,
+          "source_equipped_display": 62,
           "independent_display": 62,
           "raw_mod_req": 78,
           "effective_mod_req": 62,
           "raw_base_drop_level": 61,
           "equip_source": "https://poe2db.tw/us/Shavronnes_Satchel#:~:text=FlaskChargeGeneration",
-          "duplicate_facts": []
+          "duplicate_facts": [],
+          "equip_101": {
+            "version": "1.0.1",
+            "unique_id": 190,
+            "base_id": 2659,
+            "metadata": "Metadata/Items/Belts/FourBelt11",
+            "current_variant": 2,
+            "named_level": 62,
+            "base_drop_level": 61,
+            "raw_named_req_level": 0,
+            "raw_base_req_level": 0,
+            "previous_reported_level": 61,
+            "vaal_source": "https://vaal.tools/uniques/shavronne_s_satchel/",
+            "vaal_page_sha256": "51fd49f8d1593327ec0ca769e0ab10406b67289610b0e72847668b08eb601ef6",
+            "db_source": "https://poe2db.tw/us/Shavronnes_Satchel",
+            "db_page_sha256": "cf8d29f49ec4562e3a74eae7c9b576829a4a399bfeba2920d6babd7dd3b9c72e",
+            "poe2k_source": "https://poe2k.com/db/uniques/shavronnes-satchel",
+            "poe2k_page_sha256": "c618b2ecec200027248536780982d3bf3834ec389b3d2f3e867e0489615e2f43"
+          }
         }
       }
     },

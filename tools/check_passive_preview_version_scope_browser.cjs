@@ -47,8 +47,22 @@ async function exactVisibleLink(link,context){
    await exactVisibleLink(topLink,{engine,w,h,opener:'top',beforeY:topY});
    // The current viewer owns a distinct link to the same History section.
    const currentViewer=p.locator('#page-classes.active #passive-export-viewer-101');
-   await currentViewer.locator(':scope > summary').press('Enter');
+   // Verify current-version loading and failure text through a real Retry.
+   let releaseCurrentTree,currentRequests=0;
+   const currentTreeHeld=new Promise(resolve=>releaseCurrentTree=resolve);
+   await p.route('**/data/passive-tree-1.0.1.*.json',async route=>{
+    if(++currentRequests===1){await currentTreeHeld;return route.fulfill({status:503,body:'temporary error'});}
+    return route.continue();
+   });
+   const currentStatus=currentViewer.locator('[data-export-status]');
+   try{
+    await currentViewer.locator(':scope > summary').press('Enter');
+    await currentStatus.getByText('Loading the 1.0.1 passive tree…',{exact:true}).waitFor();
+   }finally{releaseCurrentTree();}
+   await currentStatus.getByText('Couldn’t load the 1.0.1 passive tree.',{exact:true}).waitFor();
+   await currentViewer.getByRole('button',{name:'Retry loading the tree',exact:true}).press('Enter');
    const currentQuery=currentViewer.locator('[data-export-query]');await currentQuery.waitFor();
+   a.equal(currentRequests,2,'current tree loads after one genuine Retry');
    await currentQuery.fill('Avatar of Fire');
    await currentViewer.locator('[data-export-choice="18684"]').waitFor();
    const nested=currentViewer.getByRole('link',{name:'Read the 1.0.1 passive changes ↗',exact:true});
@@ -95,7 +109,7 @@ async function exactVisibleLink(link,context){
    await p.goto(base+'#passive-node-101=27417');
    const now=p.locator('#passive-export-viewer-101 [data-export-detail]');
    await now.getByRole('heading',{name:'Explosives Expert',exact:true}).waitFor();
-   a.equal(await now.getByRole('link',{name:'Link to this preview record',includeHidden:true}).getAttribute('href'),'#passive-node-101=27417');
+   a.equal(await now.getByRole('link',{name:'Link to this 1.0.1 passive',includeHidden:true}).getAttribute('href'),'#passive-node-101=27417');
    a.match(await now.innerText(),/15% reduced.*Detonation Time/);
    await p.goBack();await old.getByRole('heading',{name:"Prospero's Pact",exact:true}).waitFor();
    await p.goForward();await now.getByRole('heading',{name:'Explosives Expert',exact:true}).waitFor();

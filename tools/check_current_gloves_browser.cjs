@@ -120,6 +120,13 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
     }else if(['Stocky Mitts','Suede Bracers','Torn Gloves'].includes(name)) {
      assert.equal(await panelR.locator('[data-base-reference]').count(),0,name);
     }
+    const rarityNote=panelR.locator('[data-item-plain-base-availability]');
+    const onlyUnique={"Tethering Bands": "The Master's Reach"};
+    if(Object.hasOwn(onlyUnique,name)){
+     await rarityNote.waitFor();
+     assert.equal(await rarityNote.innerText(),'Vaal Tools lists this base only as '+onlyUnique[name]+', not as a regular drop. Vaal 1.0.1 item data ↗',name);
+     assert.equal(await rarityNote.getByRole('link',{name:'Vaal 1.0.1 item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/items/classes/gloves/',name);
+    }else assert.equal(await rarityNote.count(),0,name+' no cross-base acquisition transfer');
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }

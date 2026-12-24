@@ -6,12 +6,14 @@ const base=new URL('/',process.argv[2]).href,width=Number(process.argv[3])||390;
 const profiles=require('../docs/poe2/data/item-current-accessory-observations.json').items;
 const yes=['waistgate'];
 const sockets=['eshtera-s-path','safrin-s-resolve','zaida-s-longevity'];
-const held=['darkness-enthroned','igniferis','mageblood','shavronne-s-satchel'];
+const held=['darkness-enthroned','igniferis','mageblood'];
+const freshBelt=['shavronne-s-satchel'];
+const {assertNamedBeltProfile}=require('./named_belt_profile_witness.cjs');
 const namedBelts={'cat-o-nine-tails':'cat_o_nine_tails',ingenuity:'ingenuity'};
 (async()=>{
  const b=await type.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
- for(const slug of [...yes,...held,...sockets,...Object.keys(namedBelts),'utility-belt']){
+ for(const slug of [...yes,...held,...freshBelt,...sockets,...Object.keys(namedBelts),'utility-belt']){
   const key=(slug==='utility-belt'?'base:':'unique:')+slug+':regular',data=profiles[key],p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
   try{
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -20,6 +22,8 @@ const namedBelts={'cat-o-nine-tails':'cat_o_nine_tails',ingenuity:'ingenuity'};
    const properties=pane.locator('[data-reviewed-properties]');
    if(sockets.includes(slug)){
     await assertSocketRingProfile(pane,key);
+   }else if(freshBelt.includes(slug)){
+    await assertNamedBeltProfile(pane,key);
    }else if(Object.hasOwn(namedBelts,slug)){
     const facts=pane.locator('[data-unique-verified-facts]');
     await facts.getByText('Required level: 55',{exact:false}).waitFor();

@@ -113,7 +113,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
         }
       }
       item.append(effects);
-    } else item.append(el('p', node.pending?'Effect not listed. One point spent; not added to totals.':'The preview doesn’t list stats for this passive.'));
+    } else item.append(el('p', node.pending?'Effect not listed. One point spent; not added to totals.':'No stats are listed for this passive.'));
     list.append(item);
   }
   const grouped = disclosure('totals', 'Combined passive stats', true);

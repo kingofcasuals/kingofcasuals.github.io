@@ -5923,7 +5923,7 @@ function initPassiveExportViewer(current=false){
    detail.append(list,add('p','These connections don’t show what your character can allocate.'));
   }
   const technical=add('details');technical.append(add('summary','Technical details'),add('p','Export node '+id+(asc&&!publishedAsc(asc)?' · Export class key '+asc:'')));
-  const link=add('a','Link to this preview record');link.href=prefix+encodeURIComponent(id);technical.append(link);
+  const link=add('a',current?'Link to this 1.0.1 passive':'Link to this preview record');link.href=prefix+encodeURIComponent(id);technical.append(link);
   for(const key of connected.filter(key=>!named.includes(key)))technical.append(button('Export connection '+key,()=>show(key)));
   detail.append(technical);
   title.focus({preventScroll:true});
@@ -5972,7 +5972,7 @@ function initPassiveExportViewer(current=false){
   prev.disabled=offset===0;next.disabled=offset+pageSize>=hits.length;
  }
  async function load(){
-  if(started)return;started=true;retry.hidden=true;status.textContent='Loading passive-tree preview…';
+  if(started)return;started=true;retry.hidden=true;status.textContent=current?'Loading the 1.0.1 passive tree…':'Loading passive-tree preview…';
   try{
    const res=await fetch('./data/'+file,{cache:hadError?'reload':'default'});
    if(!res.ok)throw Error('Tree unavailable');
@@ -5992,7 +5992,7 @@ function initPassiveExportViewer(current=false){
    controls.hidden=false;status.textContent='';list();
    if(pendingID){const pending=pendingID;pendingID=null;if(currentPage==='classes'&&panel.open&&location.hash===pending.hash)show(pending.id);}
   }catch{
-   started=false;hadError=true;status.textContent='The passive-tree preview couldn’t load.';retry.hidden=false;
+   started=false;hadError=true;status.textContent=current?'Couldn’t load the 1.0.1 passive tree.':'The passive-tree preview couldn’t load.';retry.hidden=false;
   }
  }
  const refine=()=>{status.textContent='';offset=0;selected=null;detail.hidden=true;detail.replaceChildren();list();};

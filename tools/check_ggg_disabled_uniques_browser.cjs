@@ -54,6 +54,7 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
 
    const w=section.locator('[data-item-named101-base-weapon]');
    const baseExpected={
+    'unique:goldshaper:regular':['10042','2072','Physical damage: 37–45 · Attack time: 0.769 s · Critical hit chance: 5% · Weapon range: 1.3 m','https://vaal.tools/uniques/goldshaper/'],
     'unique:gatecrasher:regular':['504','2234','Physical damage: 11–25 · Attack time: 0.69 s · Critical hit chance: 5% · Reload time: 0.75 s','https://vaal.tools/uniques/gatecrasher/'],
     'unique:zalatl-s-ire:regular':['493','2295','Physical damage: 63–106 · Attack time: 0.87 s · Critical hit chance: 9% · Weapon range: 1.2 m','https://vaal.tools/uniques/zalatl_s_ire/']
    }[id];
@@ -64,6 +65,8 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
     assert.equal(await w.getByRole('heading',{name:'Base weapon stats before quality and modifiers',exact:true}).count(),1,id);
     assert.equal(await w.locator('p').innerText(),baseExpected[2],id);
     assert.equal(await w.getByRole('link',{name:'Vaal Tools · regular base data ↗',exact:true}).getAttribute('href'),baseExpected[3],id);
+    if(id==='unique:goldshaper:regular')assert.equal(await w.getByRole('link',{name:'PoE2DB · Construct Hammer base ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Construct_Hammer');
+    else assert.equal(await w.getByRole('link',{name:'PoE2DB · Construct Hammer base ↗',exact:true}).count(),0,id);
    }else assert.equal(await w.count(),0,id);
    const transform=section.locator('[data-item-named101-transformed]');
    if(c.transformed){
@@ -270,5 +273,5 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
    assert.deepEqual(errors,[]);
    console.log('PASS',e,width,'exact Snakebite upgrade group and ordinary control');
  }finally{await p.close();}
- } }finally{await b.close();}
+ } await require('./check_standard_upgrade_art_reference.cjs')(b,base); }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

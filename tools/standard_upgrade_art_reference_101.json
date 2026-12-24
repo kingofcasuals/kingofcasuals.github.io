@@ -1,0 +1,495 @@
+{
+  "unique:aegis-aurora:runemastered": {
+    "parent": "unique:aegis-aurora:regular",
+    "name": "Aegis Aurora",
+    "slot": "Shield",
+    "variant": "runemastered",
+    "parent_sha": "e29e80d2f5c238731cc89ff8a041019ed3a41bd12dcdb92760c6da079c115a51",
+    "upgrade_sha": "6a27568f2c83bd8b0a99447cf3e208eeb1296f611cbc2c01eb2e4b1be8a42a3b",
+    "unique_id": 501,
+    "source": "https://poe2db.tw/us/Aegis_Aurora",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/AegisAurora.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourShieldStrInt11VerisiumUnique1"
+    ]
+  },
+  "unique:ancestral-commander:runeforged": {
+    "parent": "unique:ancestral-commander:regular",
+    "name": "Ancestral Commander",
+    "slot": "Crossbow",
+    "variant": "runeforged",
+    "parent_sha": "3fdcad5478cd1b6ab81d422e7a23f0b1037f70374cfb60d0007c0fb50e5587b8",
+    "upgrade_sha": "92b5e9d695dafe832a2d3befa085f6eb8f20c725edd1c69fe501112f3874b357",
+    "unique_id": 476,
+    "source": "https://poe2db.tw/us/Ancestral_Arbalest",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/IronCommander.webp",
+    "width": 212,
+    "height": 420,
+    "outcomes": [
+      "FourCrossbowVerisium10"
+    ]
+  },
+  "unique:blue-tongue:runeforged": {
+    "parent": "unique:blue-tongue:regular",
+    "name": "Blue Tongue",
+    "slot": "One Hand Sword",
+    "variant": "runeforged",
+    "parent_sha": "a10a3439a8cb619eb4d996a1a066596a9e1719d8a8bfb574288addd81a2c8976",
+    "upgrade_sha": "b7aa7a6637ca1f1faefe87e59b2e55428ad26dc2f0a91eac0503417ed9753a62",
+    "unique_id": 465,
+    "source": "https://poe2db.tw/us/Bluetongue",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourOneHandSwordVerisium1b"
+    ]
+  },
+  "unique:daresso-s-defiance:runemastered": {
+    "parent": "unique:daresso-s-defiance:regular",
+    "name": "Daresso's Defiance",
+    "slot": "Body armour",
+    "variant": "runemastered",
+    "parent_sha": "e1895cded40197b9386772af9383d588aff44755ac110429336b79b17f1d21ba",
+    "upgrade_sha": "2fdb16fd784e6eceaaa62013f3079209ce065d2cefdc11e404e879081feb15e7",
+    "unique_id": 477,
+    "source": "https://poe2db.tw/us/Daressos_Defiance",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DaressosDefiance.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourBodyStrDex10VerisiumUnique1"
+    ]
+  },
+  "unique:doryani-s-prototype:runemastered": {
+    "parent": "unique:doryani-s-prototype:regular",
+    "name": "Doryani's Prototype",
+    "slot": "Body armour",
+    "variant": "runemastered",
+    "parent_sha": "663b460d76ca3bda4bd72723e1bcf5850dec5cc9b3a39caceae4d0629f3f6330",
+    "upgrade_sha": "130166a83ce4ea7fc938855dc3a339982104a9d8d360e8521e39ac6c7becedca",
+    "unique_id": 31,
+    "source": "https://poe2db.tw/us/Doryanis_Prototype",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DoryanisPrototype.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourBodyStrDex6VerisiumUnique1"
+    ]
+  },
+  "unique:dreamer-s-benediction:runemastered": {
+    "parent": "unique:dreamer-s-benediction:regular",
+    "name": "Dreamer's Benediction",
+    "slot": "Gloves",
+    "variant": "runemastered",
+    "parent_sha": "5ed16421d9e99e0e2540dcf71b7225b63367629cc13cbfaddf83a256e9f9d0dd",
+    "upgrade_sha": "a71fdd5f8ea1ff6d8d318af02b5286a54ce0da17675d6dae2d70189b721cd23e",
+    "unique_id": 507,
+    "source": "https://poe2db.tw/us/Dreamers_Benediction",
+    "version": "1.0.1",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/HandOfTheLords.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourGlovesDexInt3VerisiumUnique2"
+    ]
+  },
+  "unique:duskblight:runemastered": {
+    "parent": "unique:duskblight:regular",
+    "name": "Duskblight",
+    "slot": "Boots",
+    "variant": "runemastered",
+    "parent_sha": "166d8520da10f5b4551d9a7b8f9e542d80a4bb9378a6c69fc5de93e540b8fa2b",
+    "upgrade_sha": "78d7bdc33e385aed838597e26ff3ab4502205898eb6060b320942432ecdf25c7",
+    "unique_id": 486,
+    "source": "https://poe2db.tw/us/Duskblight",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Duskblight.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourBootsStrDex6VerisiumUnique1"
+    ]
+  },
+  "unique:edge-of-confluence:runeforged": {
+    "parent": "unique:edge-of-confluence:regular",
+    "name": "Edge of Confluence",
+    "slot": "Two Hand Sword",
+    "variant": "runeforged",
+    "parent_sha": "45c446e416c52224abfacae82a8b6156fb495908de0e0a94b747489dcc28a5c4",
+    "upgrade_sha": "c58ec571c402670d43a6b1730fc6014f025969fdbcda0e406306fd1a68d7a84c",
+    "unique_id": 502,
+    "source": "https://poe2db.tw/us/Edge_of_Confluence",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/EdgeOfConfluence.webp",
+    "width": 212,
+    "height": 420,
+    "outcomes": [
+      "FourTwoHandSwordVerisium6b"
+    ]
+  },
+  "unique:edyrn-s-tusks:runemastered": {
+    "parent": "unique:edyrn-s-tusks:regular",
+    "name": "Edyrn's Tusks",
+    "slot": "Body armour",
+    "variant": "runemastered",
+    "parent_sha": "35956a01abdf68244204719fb17397b940e6cb209124237b144cafc87a3aa9b8",
+    "upgrade_sha": "813eb1b0e963e930daf156354544174362e2ea2eb99f03c8083d40a9acfbf45e",
+    "unique_id": 2,
+    "source": "https://poe2db.tw/us/Edyrns_Tusks",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/EdyrnsTusks.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourBodyStr3VerisiumUnique1"
+    ]
+  },
+  "unique:gatecrasher:runeforged": {
+    "parent": "unique:gatecrasher:regular",
+    "name": "Gatecrasher",
+    "slot": "Crossbow",
+    "variant": "runeforged",
+    "parent_sha": "7c60f6298f3a11bb6081470f1f14c175d10decb98a38845c737aaf1517d8138f",
+    "upgrade_sha": "082b2ed10b3accac94de9fb3fd98efa9eba5778b4570426b5cdb23e9ba9d1414",
+    "unique_id": 504,
+    "source": "https://poe2db.tw/us/Gatecrasher",
+    "version": "1.0.1",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/ImpactCrossbow.webp",
+    "width": 212,
+    "height": 420,
+    "outcomes": [
+      "FourCrossbowVerisium3"
+    ]
+  },
+  "unique:greentusk:runeforged": {
+    "parent": "unique:greentusk:regular",
+    "name": "Greentusk",
+    "slot": "One Hand Sword",
+    "variant": "runeforged",
+    "parent_sha": "a02e1576e28e8448c9bf93bc0b20b25fafd1cd6e08d4ac7a189f9fa1f53ebf64",
+    "upgrade_sha": "22848a80c5fe225ebc94a4e8d1ac5d51099c8d668a3c6790e59af6615a4a0e10",
+    "unique_id": 466,
+    "source": "https://poe2db.tw/us/Greentusk",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Greentusk.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourOneHandSwordVerisium3"
+    ]
+  },
+  "unique:hrimnor-s-hymn:runeforged": {
+    "parent": "unique:hrimnor-s-hymn:regular",
+    "name": "Hrimnor's Hymn",
+    "slot": "Two Hand Mace",
+    "variant": "runeforged",
+    "parent_sha": "b485c14b06df6e93348bbaf5b49e5accde12ce7d6f7cd2872f851697bd3985ce",
+    "upgrade_sha": "9643de5df66e236cd0358046cb98b75f68990686d6c5965604fc0c262c26bfc2",
+    "unique_id": 197,
+    "source": "https://poe2db.tw/us/Hrimnors_Hymn",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/HrimnorsHymn.webp",
+    "width": 212,
+    "height": 420,
+    "outcomes": [
+      "FourTwoHandMaceVerisium2a"
+    ]
+  },
+  "unique:hrimnor-s-hymn:runemastered": {
+    "parent": "unique:hrimnor-s-hymn:regular",
+    "name": "Hrimnor's Hymn",
+    "slot": "Two Hand Mace",
+    "variant": "runemastered",
+    "parent_sha": "b485c14b06df6e93348bbaf5b49e5accde12ce7d6f7cd2872f851697bd3985ce",
+    "upgrade_sha": "b9a46b9d67488f275e4f2423471b5163b44a32d39cfe139261406dd3a79358b4",
+    "unique_id": 197,
+    "source": "https://poe2db.tw/us/Hrimnors_Hymn",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/HrimnorsHymn.webp",
+    "width": 212,
+    "height": 420,
+    "outcomes": [
+      "FourTwoHandMaceVerisium2b"
+    ]
+  },
+  "unique:quatl-s-molt:runemastered": {
+    "parent": "unique:quatl-s-molt:regular",
+    "name": "Quatl's Molt",
+    "slot": "Body armour",
+    "variant": "runemastered",
+    "parent_sha": "b3d0e7b78d4fa9658a6d47c41df5b130d2db8dc0dcc4af4e115e40b303d68e09",
+    "upgrade_sha": "b7d6d03760c1c3c113e38442eeadaa75a8b46d53ab67d5ec50202bfba90158ef",
+    "unique_id": 16,
+    "source": "https://poe2db.tw/us/Quatls_Molt",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/QuatlsMolt.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourBodyDex8VerisiumUnique1"
+    ]
+  },
+  "unique:redbeak:runeforged": {
+    "parent": "unique:redbeak:regular",
+    "name": "Redbeak",
+    "slot": "One Hand Sword",
+    "variant": "runeforged",
+    "parent_sha": "ceabd2ecdca2c06478ea8f1a52aae2161b35665e1c694b94434d2cb3713634e6",
+    "upgrade_sha": "66f3fe15e942964c628af02818204e481cd0ec583c76d1b4436bc3a565acbdd4",
+    "unique_id": 464,
+    "source": "https://poe2db.tw/us/Redbeak",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Redbeak.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourOneHandSwordVerisium1a"
+    ]
+  },
+  "unique:rise-of-the-phoenix:runemastered": {
+    "parent": "unique:rise-of-the-phoenix:regular",
+    "name": "Rise of the Phoenix",
+    "slot": "Shield",
+    "variant": "runemastered",
+    "parent_sha": "78eb2a3025af2cded259d072b41c86ba3fe3379d0dca0fde215f7011735ce077",
+    "upgrade_sha": "b31814c50200b9a44da5746d2592c56f453247e1b77fcf78e11da634262de643",
+    "unique_id": 132,
+    "source": "https://poe2db.tw/us/Rise_of_the_Phoenix",
+    "version": "1.0.1",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/RisenPhoenix.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourShieldStrInt6VerisiumUnique1"
+    ]
+  },
+  "unique:seske-s-spoon:runeforged": {
+    "parent": "unique:seske-s-spoon:regular",
+    "name": "Seske's Spoon",
+    "slot": "Dagger",
+    "variant": "runeforged",
+    "parent_sha": "d585ce05513ed40020ce5d3864392494e3e086f296fb501f28a4ae0ffc692034",
+    "upgrade_sha": "3212cb1d0f1bb3e01d42db3feedb0a4b9be994a81571ad8b6530616055e252d4",
+    "unique_id": 513,
+    "source": "https://poe2db.tw/us/Seskes_Spoon",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Headscrambler.webp",
+    "width": 108,
+    "height": 316,
+    "outcomes": [
+      "FourDaggerVerisium2"
+    ]
+  },
+  "unique:seven-league-step:runemastered": {
+    "parent": "unique:seven-league-step:regular",
+    "name": "Seven-League Step",
+    "slot": "Boots",
+    "variant": "runemastered",
+    "parent_sha": "b3dbc2032a4c78e0d87e533379f01a857c31ed4fcad1a5a75757f1a7838574b7",
+    "upgrade_sha": "dd7e440b5d9af445d4d977c53f66fe2d407a8d509712c5dcd99a979cdab192ac",
+    "unique_id": 479,
+    "source": "https://poe2db.tw/us/Seven-League_Step",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/SevenLeagueStep.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourBootsDexUnique1VerisiumUnique1"
+    ]
+  },
+  "unique:shiversting:runeforged": {
+    "parent": "unique:shiversting:regular",
+    "name": "Shiversting",
+    "slot": "Two Hand Sword",
+    "variant": "runeforged",
+    "parent_sha": "26d38a618f36949e5f11d5d0c65a1bc157d91a706d31ebd788006de940130926",
+    "upgrade_sha": "bffcd829d3cd1b8076f4b999874714f30100ff07605b0f1ea6b038e613bd4fc6",
+    "unique_id": 516,
+    "source": "https://poe2db.tw/us/Shiversting",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/Shiversting.webp",
+    "width": 212,
+    "height": 420,
+    "outcomes": [
+      "FourTwoHandSwordVerisium2"
+    ]
+  },
+  "unique:snakebite:runemastered": {
+    "parent": "unique:snakebite:regular",
+    "name": "Snakebite",
+    "slot": "Gloves",
+    "variant": "runemastered",
+    "parent_sha": "23f79d0bfdad574194ea8143c07864dd97fece52310ccf6492cc1555a9d30982",
+    "upgrade_sha": "59fda2e7579b43b712b762c76462527b981d941a25a57b59105196674fd5d583",
+    "unique_id": 83,
+    "source": "https://poe2db.tw/us/Snakebite",
+    "version": "1.0.1",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Snakebite.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourGlovesDex5VerisiumUnique1"
+    ]
+  },
+  "unique:sorrowshroud:runemastered": {
+    "parent": "unique:sorrowshroud:regular",
+    "name": "Sorrowshroud",
+    "slot": "Body armour",
+    "variant": "runemastered",
+    "parent_sha": "8716358a6bfe8d66f04cfe144e39d04c123d094e0545b6fb8f72590d8547d191",
+    "upgrade_sha": "b79c3874ab07c4e5d0d544b0d838405cee4fd417cd3d0cc79fc27ead8186c881",
+    "unique_id": 495,
+    "source": "https://poe2db.tw/us/Sorrowshroud",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Sorrowshroud.webp",
+    "width": 212,
+    "height": 316,
+    "outcomes": [
+      "FourBodyDexInt8VerisiumUnique1"
+    ]
+  },
+  "unique:stalwart-ode:runemastered": {
+    "parent": "unique:stalwart-ode:regular",
+    "name": "Stalwart Ode",
+    "slot": "Buckler",
+    "variant": "runemastered",
+    "parent_sha": "83180d0d795ae519b20f1372d37421aa8cff07746b233933702cde038598bf17",
+    "upgrade_sha": "70b6b6a00f1626e7a23223cdefd1c6ef49ca352f6737bd063610429c1d4662a2",
+    "unique_id": 480,
+    "source": "https://poe2db.tw/us/Stalwart_Ode",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Mageguard.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourShieldDex9VerisiumUnique1"
+    ]
+  },
+  "unique:the-celestial-brace:runemastered": {
+    "parent": "unique:the-celestial-brace:regular",
+    "name": "The Celestial Brace",
+    "slot": "Gloves",
+    "variant": "runemastered",
+    "parent_sha": "16a67fa399290e3d9643f52d0741a4afd5c03fbad9e7db89df09d8db9e074fef",
+    "upgrade_sha": "28b4c5a773579122c1209d921470810785761ace8d067cb008dd4b3fdb12c80c",
+    "unique_id": 499,
+    "source": "https://poe2db.tw/us/The_Celestial_Brace",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/TheCelestialBrace.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourGlovesStr8VerisiumUnique1"
+    ]
+  },
+  "unique:the-hallowed-monarch:runemastered": {
+    "parent": "unique:the-hallowed-monarch:regular",
+    "name": "The Hallowed Monarch",
+    "slot": "Helmet",
+    "variant": "runemastered",
+    "parent_sha": "d4446e5a006c1a13d95242c71096cad3fa8ade218e1182a75a4c2004c7b30912",
+    "upgrade_sha": "bd9043187989c3d655190dcd74330be6daf449ca3148b5dffef39f8d39380d4f",
+    "unique_id": 510,
+    "source": "https://poe2db.tw/us/The_Hallowed_Monarch",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheHallowedMonarch.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourHelmetStrInt7VerisiumUnique1"
+    ]
+  },
+  "unique:the-honoured-dead:runemastered": {
+    "parent": "unique:the-honoured-dead:regular",
+    "name": "The Honoured Dead",
+    "slot": "Helmet",
+    "variant": "runemastered",
+    "parent_sha": "ab0565afed4e2a836b3104a3d2b28c07adec6ef1ff89c4d5d9eb0dcf3837e093",
+    "upgrade_sha": "a2cd11f700124ae97048beaccf954cf5d706512fa80427256595259c04ff412f",
+    "unique_id": 478,
+    "source": "https://poe2db.tw/us/The_Honoured_Dead",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/DevotionHelm.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourHelmetStrDex6VerisiumUnique1"
+    ]
+  },
+  "unique:the-splinter-of-lorrata:runeforged": {
+    "parent": "unique:the-splinter-of-lorrata:regular",
+    "name": "The Splinter of Lorrata",
+    "slot": "Spear",
+    "variant": "runeforged",
+    "parent_sha": "68c30235e461d910cdd4cfa300b25eba874517df8a56a31d83c4dae1033a393a",
+    "upgrade_sha": "ffa963c29b1b264b3daa8fdfd33e89ced36af171a48e8b01870453ecc065f799",
+    "unique_id": 336,
+    "source": "https://poe2db.tw/us/Splinter_of_Lorrata",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/SplinterOfLorrata.webp",
+    "width": 108,
+    "height": 420,
+    "outcomes": [
+      "FourSpearVerisium1"
+    ]
+  },
+  "unique:torchoak-step:runemastered": {
+    "parent": "unique:torchoak-step:regular",
+    "name": "Torchoak Step",
+    "slot": "Boots",
+    "variant": "runemastered",
+    "parent_sha": "30ff325d7c8c27c2ad82538e4c29d87760846bdc1a203bf4084877e7bfec4d0d",
+    "upgrade_sha": "ed9212e53edddf01606f0e6ecf4abd23bb9157b0b1441ea737e8d7023d310664",
+    "unique_id": 515,
+    "source": "https://poe2db.tw/us/Torchoak_Step",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/TorchoakStep.webp",
+    "width": 212,
+    "height": 212,
+    "outcomes": [
+      "FourBootsStr6VerisiumUnique1"
+    ]
+  },
+  "unique:viper-s-pledge:runeforged": {
+    "parent": "unique:viper-s-pledge:regular",
+    "name": "Viper's Pledge",
+    "slot": "Dagger",
+    "variant": "runeforged",
+    "parent_sha": "6d565806b54a24721caf5131ff84738761829a1e48887fb66a1c4fdf91cf2621",
+    "upgrade_sha": "3b1bcc911038986f3bba91bb05058731a6cf358c4b6e57c8e612361faa69d063",
+    "unique_id": 472,
+    "source": "https://poe2db.tw/us/Vipers_Pledge",
+    "version": "1.0.1",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/TheRiver.webp",
+    "width": 108,
+    "height": 316,
+    "outcomes": [
+      "FourDaggerVerisium8"
+    ]
+  },
+  "unique:winter-s-bite:runeforged": {
+    "parent": "unique:winter-s-bite:regular",
+    "name": "Winter's Bite",
+    "slot": "Dagger",
+    "variant": "runeforged",
+    "parent_sha": "ac803a0d63597d0a3c9d8f0eea2f6aa3a3d469f870338d2da7f22810ea67fd4e",
+    "upgrade_sha": "17e810f6525185c826cfda252034fc9945428b67c87178c8d1493c27fd82e1a9",
+    "unique_id": 471,
+    "source": "https://poe2db.tw/us/Winters_Bite",
+    "version": "1.0.0",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Nevermelt.webp",
+    "width": 108,
+    "height": 316,
+    "outcomes": [
+      "FourDaggerVerisium1"
+    ]
+  }
+}
