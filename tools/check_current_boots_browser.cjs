@@ -122,6 +122,12 @@ for(const name of [...removed,'Studded Boots','Golden Caligae','Golden Greaves']
    const lightArt=light.locator('figure[data-catalogue-art]');await lightArt.waitFor();
    assert.equal(await lightArt.locator('img').getAttribute('src'),exactArt[id('Featherweight Boots')].image);
    assert.equal(await lightArt.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Featherweight_Boots');
+   const defence=light.locator('[data-item-featherweight-defence]');
+   await defence.waitFor();
+   assert.equal(await defence.count(),1);
+   assert.equal(await defence.innerText(),'No built-in defence value is listed for this base before modifiers. 1.0.1 base data ↗');
+   assert.equal(await defence.getByRole('link').getAttribute('href'),'https://vaal.tools/items/boots_featherweight_boots/');
+   assert.equal(await light.locator('[data-base-reference]').innerText(),'Requires level 1 · PoE2Way ↗');
    assert.equal(await light.locator('dt').getByText(/^(Base )?(Armour|Evasion( Rating)?|Energy Shield)$/i).count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS',engine,width,checks.length,'regular Boots with exact sole cited item link; removals, Studded hold and old stats retained');

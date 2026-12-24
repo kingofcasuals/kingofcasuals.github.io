@@ -213,7 +213,9 @@ async function itemSources(b,width){
    const launchArt=id==='currency:sovereign-iron:regular'||id==='flask:anemic-flask:regular';
    const existingArt=id==='base:scarlet-pendant:regular';
    const featherweight=id==='base:featherweight-boots:regular';
-   const link=region.getByRole('link',{name:featherweight?'Exact item on PoE2DB':(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
+   const inlineNew={"base:monument-greaves:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr07.webp", "base:leatherplate-boots:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex07.webp", "base:studded-sandals:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt07.webp", "base:elaborate-sandals:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt08.webp", "base:flexile-sabatons:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex05.webp", "base:destroyer-mitts:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr08.webp", "base:adorned-coat:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex15.webp", "base:belted-coat:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex14.webp", "base:overclad-armour:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex13.webp", "base:reckoner-jacket:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt11.webp", "base:scholar-s-raiment:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt12.webp", "base:umbral-garb:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt12.webp", "base:plumed-cap:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDex11.webp"};
+   const inlineMapped=featherweight||Object.hasOwn(inlineNew,id);
+   const link=region.getByRole('link',{name:inlineMapped?'Exact item on PoE2DB':(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
@@ -224,11 +226,11 @@ async function itemSources(b,width){
    }
    assert.equal(await link.getAttribute('target'),'_blank');
    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
-   if(featherweight){
+   if(inlineMapped){
     const art=region.locator('figure[data-catalogue-art]');await art.waitFor();
-    assert.equal(await art.locator('img').getAttribute('src'),'https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp');
+    assert.equal(await art.locator('img').getAttribute('src'),featherweight?'https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp':inlineNew[id]);
     assert.match(await art.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
-    assert.equal(await region.locator('[data-boot-art-source]').count(),0);
+    assert.equal(await region.locator('[data-boot-art-source],[data-glove-art-source],[data-body-armour-art-source],[data-helmet-art-source]').count(),0);
    }else{
    assert.equal(await region.locator('.item-catalogue-art img, .item-catalogue-art picture, .item-catalogue-art iframe').count(),0);
    }
@@ -241,8 +243,8 @@ async function itemSources(b,width){
     const refs=region.locator('[data-item-icon-links]');
     await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await refs.getByRole('link').getAttribute('href'),'https://cdn.poe2db.tw/image/Art/2DItems/'+icon+'.webp');
-   }else if(bodyArt)await region.locator('[data-body-armour-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-   else if(featherweight){
+   }else if(bodyArt&&!inlineMapped)await region.locator('[data-body-armour-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   else if(inlineMapped){
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }else if(helmetArt||gloveArt||bootArt){
     await region.locator(bootArt?'[data-boot-art-source]':gloveArt?'[data-glove-art-source]':'[data-helmet-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
@@ -252,7 +254,7 @@ async function itemSources(b,width){
     await region.locator('[data-item-icon-links]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
-   assert.equal(await p.locator('[data-item-card-reference]').count(),launchArt||featherweight?0:1);
+   assert.equal(await p.locator('[data-item-card-reference]').count(),launchArt||inlineMapped?0:1);
    await link.focus();assert.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
    if(width===390){
     await p.evaluate(()=>{delete document.body.dataset.activatedCard;delete document.body.dataset.trustedCard;});

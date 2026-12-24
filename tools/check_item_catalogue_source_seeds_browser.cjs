@@ -118,7 +118,8 @@ const base=new URL('/',process.argv[2]).href;
  const orb=await text('currency:fracturing-orb:regular','Fracturing Orb');
  assert.match(orb,/at least four Fracturable Modifiers/);
  assert.doesNotMatch(orb,/Strength requirement|Required level/);
- assert.match(await text('crafting:ancient-liquid-despair:regular','Ancient Liquid Despair'),/Sapphires\. Amount not published/);
+ assert.match(await text('crafting:ancient-liquid-despair:regular','Ancient Liquid Despair'),/Sapphires\. Amount not listed in the 1\.0\.0 patch notes/);
+ assert.match(await p.locator('[data-item-current-crafting101]').innerText(),/Sapphire: 3–5% increased Skill Effect Duration/);
  assert.match(await text('socketable:idol-of-maxarius:regular','Idol of Maxarius'),/0\.30 Flask Charges per Second when socketed into a Sceptre/);
  assert.match(await text('fragment:origin-cradle:regular','Origin Cradle'),/No drop rate was published/);
  // Linen Wraps now has sourced 1.0 defences; verify the exact card without assuming requirements.

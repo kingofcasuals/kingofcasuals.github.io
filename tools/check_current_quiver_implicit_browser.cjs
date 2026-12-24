@@ -4,6 +4,9 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const base=new URL('/',process.argv[2]).href;
 const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const promoted=new Set(['Penetrating','Broadhead','Fire','Sacral','Two-Point','Blunt','Primed','Visceral','Volant'].map(n=>nameToId(n+' Quiver')));
+const promotedURLs=new Map([...promoted].map(id=>[exactArt[id].image,exactArt[id]]));
 (async()=>{
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
@@ -11,7 +14,14 @@ const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
    const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
    page.setDefaultTimeout(12000);
    try {
-    await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await page.route('**/*',r=>{
+     const request=r.request(),url=request.url();
+     if(url.startsWith(base))return r.continue();
+     const art=promotedURLs.get(url);
+     if(art&&request.resourceType()==='image'&&request.headers().referer===undefined)
+      return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
+     return r.abort();
+    });
     await page.goto(base+'#item='+encodeURIComponent(nameToId('Penetrating Quiver')),{waitUntil:'domcontentloaded'});
     const textbox=page.getByRole('textbox',{name:'Search item catalogue'});
     const version=page.getByRole('combobox',{name:'Version'});
@@ -19,8 +29,20 @@ const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
     const details=name=>page.getByRole('button',{name:'Details for '+name,exact:true});
     const panel=name=>page.getByRole('region',{name:name+' item details',exact:true});
     const checkLink=async name=>{
-     const link=panel(name).getByRole('link',{name:'View '+name+' on PoE2DB ↗',exact:true});
+     const id=nameToId(name),scope=panel(name),mapped=promoted.has(id);
+     const figure=scope.locator('figure[data-catalogue-art]');
+     const link=mapped?figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):scope.getByRole('link',{name:'View '+name+' on PoE2DB ↗',exact:true});
      await link.waitFor();
+     if(mapped){
+      const art=exactArt[id],img=figure.locator('img');
+      await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
+      assert.equal(await figure.count(),1);
+      assert.equal(await img.getAttribute('src'),art.image);
+      assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer');
+      assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+      const thumb=page.locator('[data-item-card-art='+JSON.stringify(id)+'] img');
+      assert.equal(await thumb.getAttribute('src'),art.image);
+     }
      assert.equal(await link.getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));
      assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
      assert.equal(await link.getAttribute('target'),'_blank');
@@ -30,7 +52,8 @@ const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
      const scope=panel(name), current=scope.locator('[data-item-current-implicits]');
      await current.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files',exact:true}).waitFor();
      assert.deepEqual(await current.getByRole('listitem').allTextContents(),[exact]);
-     assert.equal(await scope.locator('[data-item-historical-ranges],[data-item-charge-observation],[data-entry-art],figure img').count(),0);
+     assert.equal(await scope.locator('[data-item-historical-ranges],[data-item-charge-observation],[data-entry-art],figure:not([data-catalogue-art]) img').count(),0);
+     assert.equal(await scope.locator('figure[data-catalogue-art] img').count(),1);
      assert.equal(await scope.getByRole('link',{name:'Read official source ↗'}).count(),0);
      assert.doesNotMatch(await scope.innerText(),/always pierces|now obtainable|confirmed drop/i);
     };

@@ -1684,6 +1684,18 @@ function typedSkillObservation101(row){
    main='Level 20: spreads Poison to '+f[1].value+' enemies.';
    detail='Each Poison spreads to '+f[0].value+' enemies at level '+f[0].level+' and '+f[1].value+' at level '+f[1].level+'. Previously one. This is not the Chaos damage-over-time spread count.';
    break;
+  case 'p100-sk-new-detonate':
+   main='Base trap trigger radius: '+f[0].value+' m.';
+   detail=main+' Aim near the traps you want to trigger. This is not the traps’ own explosion radius.';
+   break;
+  case 'p100-sk-new-concussive-trap':
+   main='Level 20: '+f[0].value+'% Ignite-triggered projectile damage.';
+   detail=main+' The earlier ember payoff had the same level-20 Attack Damage. The cone was replaced by projectiles.';
+   break;
+  case 'p100-checked-incinerate':
+   main='Ordinary Incinerate: '+f[0].value+'% movement penalty.';
+   detail=main+' Applies while performing this skill, not to ordinary walking or Candlemaker’s granted skill.';
+   break;
   default:return null;
  }
  return {main,detail,url:rec.source.url};
@@ -2930,8 +2942,16 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
        : art.edition==='showcase' ? '1.0 showcase artwork · '
        : (art.version==='0.5.5'
           ? (art.historical_name?'0.5.5 artwork (as '+art.historical_name+') · ':'0.5.5 artwork · ')
-          : galleryImage?'PoE2DB gallery artwork (1.0 client match not verified) · ':'Artwork · ');
+          : galleryImage?'PoE2DB gallery artwork (1.0 client match not verified) · ':art.version==='1.0.1'?'Artwork matched to 1.0.1 item · ':'Artwork · ');
       cap.append(artLabel,link,' · © Grinding Gear Games');
+      const snakebite=profile.current_snakebite_art_101;
+      if(item.id==='unique:snakebite:regular'&&item.name==='Snakebite'&&item.slot==='Gloves'&&art.version==='1.0.1'&&
+         art.image==='https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Snakebite.webp'&&
+         snakebite?.version==='1.0.1'&&snakebite.unique_id===83&&snakebite.base_id===2455&&
+         snakebite.source==='https://vaal.tools/uniques/snakebite/'){
+       const source=document.createElement('a');source.href=snakebite.source;source.target='_blank';source.rel='noopener noreferrer';
+       source.textContent='1.0.1 item reference ↗';cap.append(' · ',source);
+      }
       if(officialImage){
        const source=document.createElement('a');source.href=art.image;source.target='_blank';
        source.rel='noopener noreferrer';source.textContent='Open GGG announcement image ↗';cap.append(' · ',source);

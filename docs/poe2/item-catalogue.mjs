@@ -443,6 +443,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      ref.url==='https://poe2db.tw/us/One_Hand_Swords#:~:text='+fireAnchor)
    parts.push('30% of this weapon’s base damage is Fire');
   add(parts,ref.url);
+  if(row.id==='base:featherweight-boots:regular'&&row.kind==='base'&&record.kind==='base'&&
+     row.variant==='regular'&&record.variant==='regular'&&row.name==='Featherweight Boots'&&
+     ref.name===row.name&&row.slot==='Boots'&&ref.slot===row.slot&&ref.level===1&&
+     ref.level_url==='https://www.poe2way.com/db/item/featherweight-boots/en'&&
+     ref.no_listed_base_defence===true&&ref.defence_url==='https://vaal.tools/items/boots_featherweight_boots/'){
+   const note=create('p','No built-in defence value is listed for this base before modifiers. ');
+   const link=create('a','1.0.1 base data ↗');
+   link.href=ref.defence_url;link.target='_blank';link.rel='noopener noreferrer';
+   note.dataset.itemFeatherweightDefence='';note.append(link);lines.push(note);
+  }
   const fireCrossbows={
    'base:blackfire-crossbow:regular':['Blackfire%20Crossbow','blackfire'],
    'base:infernal-crossbow:regular':['Infernal%20Crossbow','infernal'],
@@ -946,6 +956,33 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   note.append(witness);
   matches[0].nextElementSibling.append(create('br'),note);
  }
+ // Exact ordinary Spear Throw grant and action, current 1.0.1 named game-file rows only.
+ // Skill source: gem 563 / base 4441 / granted effect 40 / active 672.
+ // Direct source SHA256 af8504c575aa412705fc5acdb923ea1d32dcaf1061b1d24cf4460ed3dafcf874.
+ function appendExactSpearThrowFrenzy101(section,envelope,row){
+  const record=envelope.record;
+  const evidence={
+   "base:hardwood-spear:regular":["Hardwood Spear",2098,"https://vaal.tools/items/spear_hardwood_spear/","1ae5a581d6846edb1d883bd447f51bd32f522f0e4070335520e3423be10875bd"],
+   "base:ironhead-spear:regular":["Ironhead Spear",2099,"https://vaal.tools/items/spear_ironhead_spear/","becbf0581db2f1d819b37716c74d596798be022b00f79b007739048bb5972960"],
+   "base:steelhead-spear:regular":["Steelhead Spear",2815,"https://vaal.tools/items/spear_steelhead_spear/","6a24772b5807311b5dcb688a007ac6c71ca876ece8edc95d6e7de43a6afba36c"],
+   "base:orichalcum-spear:regular":["Orichalcum Spear",3695,"https://vaal.tools/items/spear_orichalcum_spear/","b8748515d9a2ae6859f0d5d71fef54340369d01d0218b44ce23ff0c19e9a8e84"]
+  }[row.id];
+  if(!evidence||envelope.id!==row.id||![row,record].every(x=>x.name===evidence[0]&&x.kind==='base'&&x.slot==='Spear'&&
+    x.variant==='regular'&&!x.historical_identity&&!x.identity_evidence&&!x.renamed_to&&!x.withdrawn_filter_notice&&
+    !x.filter_statuses?.includes('removed')&&!x.filter_notices?.some(n=>n.type==='removed')))return;
+  const href='https://poe2db.tw/us/'+evidence[0].replaceAll(' ','_');
+  const grants=envelope.reviewed?.filter(([label,value,source])=>label==='Granted skill'&&value==='Spear Throw'&&source===href);
+  const match=[...section.querySelectorAll('dt')].filter(dt=>dt.textContent==='Granted skill'&&
+    dt.nextElementSibling?.tagName==='DD'&&dt.nextElementSibling.textContent==='Spear Throw');
+  if(grants?.length!==1||match.length!==1)return;
+  const note=create('p','Spear Throw is built in. If you have a Frenzy Charge, throwing consumes it and the spear explodes at the end of its flight. ');
+  note.dataset.spearThrowFrenzy101=String(evidence[1]);
+  const skill=create('a','Spear Throw · 1.0.1 skill data ↗');
+  skill.href='https://vaal.tools/skills/spear_throw/';skill.target='_blank';skill.rel='noopener noreferrer';
+  const base=create('a','1.0.1 base data ↗');
+  base.href=evidence[2];base.target='_blank';base.rel='noopener noreferrer';
+  note.append(skill,' · ',base);section.append(note);
+ }
  function appendExactShrineGrantAlternatives(section,envelope,row){
   const proof=envelope.current_shrine_grant_alternatives, record=envelope.record;
   const skills=['Purity of Fire','Purity of Ice','Purity of Lightning'];
@@ -971,10 +1008,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  }
  function reviewedProperties(lines,row) {
   const acquisition=lines.find(([label])=>label==='How to get it');
+  const masterReach=row.id==='unique:the-master-s-reach:regular'&&row.kind==='unique'&&row.slot==='Gloves'&&row.variant==='regular'&&row.name==="The Master's Reach"&&!row.historical_identity;
   if(acquisition){
    const facts=lines.filter(line=>line!==acquisition);
    const section=facts.length?reviewedProperties(facts,row):create('section');
-   const note=create('p',acquisition[1]),link=create('a','PoE2DB ↗');
+   const note=create('p',acquisition[1]),link=create('a',masterReach&&acquisition[2]==='https://www.pathofexile.com/forum/view-thread/3975218'?'GGG 0.5.4 ↗':'PoE2DB ↗');
    link.href=acquisition[2];link.target='_blank';link.rel='noopener noreferrer';
    note.dataset.itemAcquisition='';note.append(' ',link);
    section.dataset.reviewedProperties='';
@@ -1002,7 +1040,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(hasUniqueStats(row,lines)){
    const link=create('a','PoE2DB ↗'),heading=create('h4'),list=document.createElement('ul');
    link.href=lines[0][2];link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
-   heading.append(row.fixed_unique_effects?'Fixed 1.0 effects · ':'Selected 1.0 rolls · ',link);
+   const newNamedUtility=["unique:clear-skies:regular","unique:cruel-hegemony:regular","unique:freedom-of-faith:regular","unique:mastered-domain:regular","unique:season-of-the-hunt:regular","unique:the-burden-of-leadership:regular","unique:the-changing-seasons:regular","unique:the-desperate-alliance:regular","unique:the-grand-project:regular","unique:the-last-flame:regular","unique:the-peacemaker-s-draught:regular","unique:unforeseen-consequences:regular","unique:visions-of-paradise:regular","unique:wraeclast-besieged:regular"].includes(row.id)&&['Tablet','Sanctum Relic'].includes(row.slot);
+   heading.append(newNamedUtility?'Item effects · ':row.fixed_unique_effects?'Fixed 1.0 effects · ':'Selected 1.0 rolls · ',link);
    const fixed=row.fixed_effect_count||0;
    for(const [label,value] of lines.slice(0,lines.length-fixed))list.append(create('li',label+': '+value));
    section.dataset[row.fixed_unique_effects?'uniqueFixedSource':'uniqueRollSource']=link.href;
@@ -1106,7 +1145,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     label==='Map Device use'&&value==='Opens the Reliquary Vault when used in the Map Device.'&&
     source==='https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-'+slug;
   };
-  const references=([label,value,source])=>exactZarokhKeySource(label,value,source)||fallNamedSource(label,source)||source.startsWith('https://vaal.tools/items/')||
+  const masterReachProperty=(label,value,source)=>masterReach&&((source==='https://poe2db.tw/us/The_Masters_Reach'&&['Base','Armour and Energy Shield','Maximum Life','Intelligence','Reveal Weaknesses','Soul Eater','Life Recoup'].includes(label))||(source==='https://vaal.tools/uniques/the_master_s_reach/'&&['Required level (1.0.1 item data)','Strength required (1.0.1 item data)','Intelligence required (1.0.1 item data)'].includes(label)));
+  const references=([label,value,source])=>masterReachProperty(label,value,source)||exactZarokhKeySource(label,value,source)||fallNamedSource(label,source)||source.startsWith('https://vaal.tools/items/')||
     source.startsWith('https://poe2db.tw/us/')||namedGrandVariant(source)||exactEshteraVariant(label,value,source)||exactNamedProperty(label,source);
   const initial=lines.filter(line=>!references(line));
   const itemReferences=lines.filter(line=>line[0]!=='How to get it'&&references(line));
@@ -1124,7 +1164,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      const ref=create('a','Vaal item data ↗');ref.href='https://vaal.tools/items/ring_iron_ring/';
      ref.target='_blank';ref.rel='noopener noreferrer';dd.append(' ',ref);
     }
-    const caption=source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
+    const caption=masterReachProperty(label,value,source)?(source.startsWith('https://vaal.tools/')?'Vaal 1.0.1 item data':'PoE2DB'):source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
      :(source.startsWith('https://vaal.tools/items/')||namedGrandVariant(source)||exactEshteraVariant(label,value,source)||exactNamedProperty(label,source))?'Vaal item data'
      :source.startsWith('https://poe2db.tw/us/')?'PoE2DB':fallNamedSource(label,source)?'Mobalytics':exactZarokhKeySource(label,value,source)?'1.0.0.2.4 item data':null;
     const linkedCharmRequirement=row.kind==='charm'&&row.variant==='regular'&&label==='Required level'&&
@@ -2548,6 +2588,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     }
     if(row.id==='unique:candlemaker:regular'&&envelope.id===row.id&&
        profile.requirements==='Requires: Level 12, 17 Int'&&profile.patch_source_id==='ggg-100-unique-quantified-candlemaker'){
+     // The granted skill is distinct from ordinary Incinerate. Exact reviewed
+     // Vaal v1.0.1 raw game-data page, observed 2026-12-24T02:07:53Z:
+     // SHA256 14de9b77d059cd8b5aa49ff38c09f1c3487efb7fd92b6aebd30e831b49510d06
+     // gem 81 / base 538 / GE 108 / CandlemakersIncineratePlayer;
+     // incinerate_gain_stage_every_x_ms 250. GGG #24252 fixed stage gain.
+     if(row.kind==='unique'&&row.variant==='regular'&&envelope.record?.kind==='unique'&&envelope.record?.variant==='regular'&&envelope.record?.name===name&&envelope.record?.slot==='Gloves'){
+      const current=create('p','Candlemaker’s granted Incinerate now builds one stage every 0.25 seconds while channelling. ');
+      current.dataset.itemGrantedSkill101='candlemaker-incinerate';
+      const sourceLink=create('a','1.0.1 granted skill data ↗');sourceLink.href='https://vaal.tools/skills/candlemaker_s_incinerate/';sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';
+      const patchLink=create('a','GGG 1.0.1 ↗');patchLink.href='https://pathofexile2.com/community/post/24252';patchLink.target='_blank';patchLink.rel='noopener noreferrer';
+      current.append(sourceLink,' · ',patchLink);block.append(current);
+     }
      const rank=create('p',"Named item tooltips show Level 4 Candlemaker's Incinerate. ");
      rank.dataset.itemReportedGrantLevel='candlemaker-incinerate';
      for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Sombre_Gloves#:~:text=Candlemaker%20Sombre%20Gloves'],
@@ -4715,6 +4767,559 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   link.href=o.source;link.target='_blank';link.rel='noopener noreferrer';section.append(link);
   return section;
  }
+ // Separate exact 1.0.1 observations, checked against two current community item pages.
+ function renderSelectedNamed101(envelope,row){
+  const o=envelope.current_named_observation_101,r=envelope.record;
+  const pin={"unique:goldshaper:regular":["Goldshaper","One Hand Mace","Construct Hammer","https://poe2db.tw/us/Goldshaper","https://exilenexus.com/poe2/uniques/goldshaper",9,{"level":36,"str":65}],"unique:gatecrasher:regular":["Gatecrasher","Crossbow","Sturdy Crossbow","https://poe2db.tw/us/Gatecrasher","https://exilenexus.com/poe2/uniques/gatecrasher",6,{"level":10,"str":13,"dex":13}],"unique:zalatl-s-ire:regular":["Zalatl's Ire","Talisman","Condemned Talisman","https://poe2db.tw/us/Zalatls_Ire","https://exilenexus.com/poe2/uniques/zalatls-ire",8,{"level":61,"str":69,"int":49}],"unique:caged-mammoth:regular":["Caged Mammoth","Gloves","Titan Mitts","https://poe2db.tw/us/Caged_Mammoth","https://exilenexus.com/poe2/uniques/caged-mammoth",6,{"level":54,"str":67}]}[row.id];
+  if(!pin||!o||envelope.id!==row.id||row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||
+     row.kind!=='unique'||row.variant!=='regular'||row.name!==pin[0]||row.slot!==pin[1]||o.base!==pin[2]||
+     !['name','kind','slot','variant'].every(k=>o[k]===r?.[k]&&r[k]===row[k])||
+     o.version!=='1.0.1'||r.item_card_reference!==pin[3]||o.db?.url!==pin[3]||o.nexus?.url!==pin[4]||
+     !Array.isArray(o.lines)||o.lines.length!==pin[5]||!o.lines.every(t=>typeof t==='string'&&t.trim())||
+     Object.keys(o.requirements||{}).length!==Object.keys(pin[6]).length||
+     !Object.keys(pin[6]).every(k=>o.requirements[k]===pin[6][k])||typeof o.plain!=='string')return null;
+  const transformed=row.id==='unique:caged-mammoth:regular';
+  if(transformed?(!o.transformed||o.transformed.condition!=='Martial Artist · Way of the Stonefist'||
+     o.transformed.passive_id!==39595||o.transformed.passive_source!=='https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json'||
+     !Array.isArray(o.transformed.lines)||o.transformed.lines.length!==6||!o.transformed.lines.every(t=>typeof t==='string'&&t.trim())||
+     o.raw_identity?.unique_id!==10041||o.raw_identity?.base_id!==2449||o.raw_identity?.base_armour!==137):o.transformed)return null;
+  const section=create('section');section.dataset.itemCurrentNamed101='';
+  const heading=create('h4','1.0.1 item stats · community data');
+  const req=['Level '+pin[6].level,...['str','dex','int'].filter(k=>k in pin[6]).map(k=>pin[6][k]+' '+({str:'Str',dex:'Dex',int:'Int'})[k])].join(' · ');
+  section.append(heading,create('p',pin[2]+' · Reported requirements: '+req));
+  if(transformed)section.append(create('p','137 base Armour before quality and modifiers.'));
+  const list=create('ul');list.className='cheat-list';list.dataset.itemNamed101Regular='';
+  for(const line of o.lines)list.append(create('li',line));
+  section.append(list,create('p',o.plain));
+  if(transformed){
+   const block=create('div');block.dataset.itemNamed101Transformed='';
+   block.append(create('h5',o.transformed.condition),create('p','With Way of the Stonefist, the gloves become Fists of Stone while equipped. These six modifiers replace the regular ones above.'));
+   const lines=create('ul');lines.className='cheat-list';
+   for(const line of o.transformed.lines)lines.append(create('li',line));
+   block.append(lines);
+   const link=create('a','GGG passive tree ↗');link.href=o.transformed.passive_source;link.target='_blank';link.rel='noopener noreferrer';
+   block.append(link);section.append(block);
+  }
+  const links=create('p');
+  for(const [label,url] of [['PoE2DB · item stats ↗',pin[3]],['Exile Nexus · item stats ↗',pin[4]],...(transformed?[['Vaal Tools · regular data ↗','https://vaal.tools/uniques/caged_mammoth_10041/']]:[])]){
+   if(links.childNodes.length)links.append(' · ');
+   const link=create('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);
+  }
+  section.append(links);return section;
+ }
+ const namedRuneforgedWeapon101=Object.freeze({
+   "unique:redbeak:regular": {
+    "name": "Redbeak",
+    "slot": "One Hand Sword",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/redbeak/",
+     "source_sha256": "c81713938967a8ecf44775c6c19df9b8bdaf83f6c05c79f6f6b2cc988645adb5",
+     "source_name": "Redbeak",
+     "unique_id": 464,
+     "craft_id": 539,
+     "variant": "runeforged",
+     "plain_base_id": 1970,
+     "plain_base_name": "Shortsword",
+     "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+     "base_id": 3667,
+     "base_name": "Runeforged Shortsword",
+     "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium1a",
+     "plain_weapon": {
+      "damage_min": 6,
+      "damage_max": 9,
+      "crit_chance_raw": 500
+     },
+     "weapon": {
+      "damage_min": 74,
+      "damage_max": 110,
+      "crit_chance_raw": 500
+     },
+     "ingredients": [
+      {
+       "id": 5193,
+       "qty": 340,
+       "name": "Verisium",
+       "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+       "source": "https://vaal.tools/items/stackable_currency_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5198,
+       "qty": 1,
+       "name": "Medved's Crest of the Circle",
+       "sha256": "60d7e70d0c8cf26b60f3537c77035f90131743b5219e843bb16d418c515111d4",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique1",
+       "source": "https://vaal.tools/items/stackable_currency_medved_s_crest_of_the_circle/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   },
+   "unique:blue-tongue:regular": {
+    "name": "Blue Tongue",
+    "slot": "One Hand Sword",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/bluetongue/",
+     "source_sha256": "fb21889512022220e0bc48e78dd26d5db559a2ac5a37381f8bcc253bb201ab93",
+     "source_name": "Bluetongue",
+     "unique_id": 465,
+     "craft_id": 540,
+     "variant": "runeforged",
+     "plain_base_id": 1970,
+     "plain_base_name": "Shortsword",
+     "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+     "base_id": 3668,
+     "base_name": "Runeforged Shortsword",
+     "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium1b",
+     "plain_weapon": {
+      "damage_min": 6,
+      "damage_max": 9,
+      "crit_chance_raw": 500
+     },
+     "weapon": {
+      "damage_min": 47,
+      "damage_max": 71,
+      "crit_chance_raw": 800
+     },
+     "ingredients": [
+      {
+       "id": 5193,
+       "qty": 310,
+       "name": "Verisium",
+       "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+       "source": "https://vaal.tools/items/stackable_currency_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5198,
+       "qty": 1,
+       "name": "Medved's Crest of the Circle",
+       "sha256": "60d7e70d0c8cf26b60f3537c77035f90131743b5219e843bb16d418c515111d4",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique1",
+       "source": "https://vaal.tools/items/stackable_currency_medved_s_crest_of_the_circle/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   },
+   "unique:greentusk:regular": {
+    "name": "Greentusk",
+    "slot": "One Hand Sword",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/greentusk/",
+     "source_sha256": "0b89aec0a9c6febf99dc3d78765fedb2e6fe4de494660f5439a0b1c9db0b7412",
+     "source_name": "Greentusk",
+     "unique_id": 466,
+     "craft_id": 541,
+     "variant": "runeforged",
+     "plain_base_id": 1972,
+     "plain_base_name": "Sanctuary Sword",
+     "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword3",
+     "base_id": 3669,
+     "base_name": "Runeforged Sanctuary Sword",
+     "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium3",
+     "plain_weapon": {
+      "damage_min": 10,
+      "damage_max": 17,
+      "crit_chance_raw": 500
+     },
+     "weapon": {
+      "damage_min": 57,
+      "damage_max": 95,
+      "crit_chance_raw": 500
+     },
+     "ingredients": [
+      {
+       "id": 5193,
+       "qty": 1720,
+       "name": "Verisium",
+       "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+       "source": "https://vaal.tools/items/stackable_currency_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5200,
+       "qty": 1,
+       "name": "Uhtred's Crest of the Chalice",
+       "sha256": "1bf24009e7a856606933662849bd88957dfcf1eb786700161ad90562c96ac8ea",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3",
+       "source": "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   },
+   "unique:edge-of-confluence:regular": {
+    "name": "Edge of Confluence",
+    "slot": "Two Hand Sword",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/edge_of_confluence/",
+     "source_sha256": "2c0d6f2b1da94c0b0051d4f0c8f362f592988fc1599d4927d4c92a3a79213a06",
+     "source_name": "Edge of Confluence",
+     "unique_id": 502,
+     "craft_id": 479,
+     "variant": "runeforged",
+     "plain_base_id": 1999,
+     "plain_base_name": "Arced Blade",
+     "plain_metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword6",
+     "base_id": 3575,
+     "base_name": "Runeforged Arced Blade",
+     "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSwordVerisium6b",
+     "plain_weapon": {
+      "damage_min": 30,
+      "damage_max": 55,
+      "crit_chance_raw": 500
+     },
+     "weapon": {
+      "damage_min": 46,
+      "damage_max": 85,
+      "crit_chance_raw": 1000
+     },
+     "ingredients": [
+      {
+       "id": 5193,
+       "qty": 2500,
+       "name": "Verisium",
+       "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+       "source": "https://vaal.tools/items/stackable_currency_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5200,
+       "qty": 1,
+       "name": "Uhtred's Crest of the Chalice",
+       "sha256": "1bf24009e7a856606933662849bd88957dfcf1eb786700161ad90562c96ac8ea",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3",
+       "source": "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   },
+   "unique:seske-s-spoon:regular": {
+    "name": "Seske's Spoon",
+    "slot": "Dagger",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/seske_s_spoon/",
+     "source_sha256": "619258b605728c2f7ed4558fafaf3bea75d27220508e1d7bf7a59d1b85768d41",
+     "source_name": "Seske's Spoon",
+     "unique_id": 513,
+     "craft_id": 543,
+     "variant": "runeforged",
+     "plain_base_id": 2125,
+     "plain_base_name": "Crone Knife",
+     "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger2",
+     "base_id": 3671,
+     "base_name": "Runeforged Crone Knife",
+     "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium2",
+     "plain_weapon": {
+      "damage_min": 6,
+      "damage_max": 13,
+      "crit_chance_raw": 1700
+     },
+     "weapon": {
+      "damage_min": 27,
+      "damage_max": 55,
+      "crit_chance_raw": 1700
+     },
+     "ingredients": [
+      {
+       "id": 5193,
+       "qty": 450,
+       "name": "Verisium",
+       "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+       "source": "https://vaal.tools/items/stackable_currency_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5199,
+       "qty": 1,
+       "name": "Vorana's Crest of the Scythe",
+       "sha256": "6b47847224ec5a89bfdd67ac4831edaa0e50d2cfb8b07b81d4fd93aaf8fd637a",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique2",
+       "source": "https://vaal.tools/items/stackable_currency_vorana_s_crest_of_the_scythe/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   },
+   "unique:viper-s-pledge:regular": {
+    "name": "Viper's Pledge",
+    "slot": "Dagger",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/viper_s_pledge/",
+     "source_sha256": "3c7f41118b810a5cfaa85784fa53129c7196dfa8e6d724d08019e54c86f227dd",
+     "source_name": "Viper's Pledge",
+     "unique_id": 472,
+     "craft_id": 544,
+     "variant": "runeforged",
+     "plain_base_id": 2131,
+     "plain_base_name": "Bloodletting Dagger",
+     "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger8",
+     "base_id": 3672,
+     "base_name": "Runeforged Bloodletting Dagger",
+     "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium8",
+     "plain_weapon": {
+      "damage_min": 13,
+      "damage_max": 34,
+      "crit_chance_raw": 1500
+     },
+     "weapon": {
+      "damage_min": 20,
+      "damage_max": 53,
+      "crit_chance_raw": 1600
+     },
+     "ingredients": [
+      {
+       "id": 5193,
+       "qty": 820,
+       "name": "Verisium",
+       "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+       "source": "https://vaal.tools/items/stackable_currency_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5199,
+       "qty": 1,
+       "name": "Vorana's Crest of the Scythe",
+       "sha256": "6b47847224ec5a89bfdd67ac4831edaa0e50d2cfb8b07b81d4fd93aaf8fd637a",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique2",
+       "source": "https://vaal.tools/items/stackable_currency_vorana_s_crest_of_the_scythe/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   },
+   "unique:winter-s-bite:regular": {
+    "name": "Winter's Bite",
+    "slot": "Dagger",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/winter_s_bite/",
+     "source_sha256": "237422c847e360b08676a7debebf93cd66e3781ba23630cf48442d0d36a11efc",
+     "source_name": "Winter's Bite",
+     "unique_id": 471,
+     "craft_id": 542,
+     "variant": "runeforged",
+     "plain_base_id": 2124,
+     "plain_base_name": "Glass Shank",
+     "plain_metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger1",
+     "base_id": 3670,
+     "base_name": "Runeforged Glass Shank",
+     "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium1",
+     "plain_weapon": {
+      "damage_min": 4,
+      "damage_max": 7,
+      "crit_chance_raw": 1500
+     },
+     "weapon": {
+      "damage_min": 30,
+      "damage_max": 56,
+      "crit_chance_raw": 1500
+     },
+     "ingredients": [
+      {
+       "id": 5193,
+       "qty": 3000,
+       "name": "Verisium",
+       "sha256": "412837bac37f4525f07631a9dc92ea2400af146dd16808bd4fd65a534aa0e44e",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+       "source": "https://vaal.tools/items/stackable_currency_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5201,
+       "qty": 1,
+       "name": "Olroth's Crest of the Sun",
+       "sha256": "b538ae9288be2c559cd2226dc5f646755a3cf5318f6cb0287722276f25fa337c",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique4",
+       "source": "https://vaal.tools/items/stackable_currency_olroth_s_crest_of_the_sun/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   },
+   "unique:ancestral-commander:regular": {
+    "name": "Ancestral Commander",
+    "slot": "Crossbow",
+    "witness": {
+     "build": "1.0.1",
+     "source": "https://vaal.tools/uniques/ancestral_arbalest/",
+     "source_sha256": "f56e4246943f0162086b180fedb585e259b04de9c6297fa1803c46c9476aed9c",
+     "source_name": "Ancestral Arbalest",
+     "unique_id": 476,
+     "craft_id": 532,
+     "variant": "runeforged",
+     "plain_base_id": 2241,
+     "plain_base_name": "Piercing Crossbow",
+     "plain_metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow10",
+     "base_id": 3628,
+     "base_name": "Runeforged Piercing Crossbow",
+     "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium10",
+     "plain_weapon": {
+      "damage_min": 17,
+      "damage_max": 78,
+      "crit_chance_raw": 850
+     },
+     "weapon": {
+      "damage_min": 27,
+      "damage_max": 129,
+      "crit_chance_raw": 1200
+     },
+     "ingredients": [
+      {
+       "id": 5194,
+       "qty": 15,
+       "name": "Exceptional Verisium",
+       "sha256": "74dfdf7e9a6d17e4ca341331b3269aa114f98a93aff8ebec539ae5ae8d35d0b2",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetal2",
+       "source": "https://vaal.tools/items/stackable_currency_exceptional_verisium/",
+       "build": "1.0.1"
+      },
+      {
+       "id": 5200,
+       "qty": 1,
+       "name": "Uhtred's Crest of the Chalice",
+       "sha256": "1bf24009e7a856606933662849bd88957dfcf1eb786700161ad90562c96ac8ea",
+       "metadata_id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3",
+       "source": "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/",
+       "build": "1.0.1"
+      }
+     ]
+    }
+   }
+  });
+ // Exact 1.0.1 utility item observations. These are item-page values, not a raw export or acquisition assertion.
+ function renderSelectedUtility101(envelope,row){
+  const pins={"socketable:bat-idol:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","kind":"socketable","name":"Bat Idol","slot":"Idol","variant":"regular","metadata_id":"Metadata/Items/SoulCores/IdolBat","official_source":"ggg-101-bat-idol","source":"https://vaal.tools/currency/bat_idol/","source_sha256":"cbfd6a071c602b19a5e3c86d367aeb702d0ead6f6233199eeff2edcbbc6e6e6f","corroboration":"https://poe2db.tw/us/Bat_Idol","corroboration_sha256":"0538ef4d166c743cdc66ca57249995a536b31ba8a6479fbc1e88bb035639249f","required_level":50,"limit":1,"socket_effects":[{"slot":"Boots","role":"ordinary","effect":"blood_ground_while_moving_physical_damage_percent_max_life_per_second","value":25},{"slot":"Boots","role":"bonded","effect":"life_regeneration_percent_per_second_while_sprinting","value":2},{"slot":"Sceptre","role":"ordinary","effect":"minions_leech_percent_physical_attack_damage_as_life","value":8},{"slot":"Sceptre","role":"bonded","effect":"wearer_leeches_percent_of_minion_life_leech_from_hits","value":25}]},"record":{"name":"Bat Idol","kind":"socketable","slot":"Idol","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-101-bat-idol","fields":{"documented_update":{"status":"official","value":"New Hunting Grounds reward.","source":"ggg-101-bat-idol"}}},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"Added the Bat Idol, a new Hunting Grounds reward.","item_keys":["socketable:bat-idol:regular"],"change_assertion":"documented_change"}},"crafting:essence-of-the-sanguar:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","kind":"crafting","name":"Essence of the Sanguar","slot":"Essence","variant":"regular","metadata_id":"Metadata/Items/Currency/CurrencyConquerorsSanguarEssence","official_source":"ggg-101-essence-sanguar","source":"https://vaal.tools/currency/essence_of_the_sanguar/","source_sha256":"9f85c7717e5c37368027e1b40c637f0a2a05019ddeb0a532c7b2a33026b6c4a8","corroboration":"https://poe2db.tw/us/Essence_of_the_Sanguar","corroboration_sha256":"6a1b3e727265f858427c2a90e44324740daaa8b24a4ff7e8df31ab0aa568e917","stack_max":10,"craft":{"rarity":"Rare","target":"caster_weapon","classes":["Staff","Wand"],"operation":"replace_random_modifier_with_guaranteed_modifier","modifier":"empowered_spell_hits_corrupted_blood_percent_damage_dealt","min":20,"max":30}},"record":{"name":"Essence of the Sanguar","kind":"crafting","slot":"Essence","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-101-essence-sanguar","fields":{"documented_update":{"status":"official","value":"New Sanguar-exclusive Essence.","source":"ggg-101-essence-sanguar"}}},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"New Essence: Essence of the Sanguar.","item_keys":["crafting:essence-of-the-sanguar:regular"],"change_assertion":"documented_change"}},"crafting:bloodbound-essence:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","kind":"crafting","name":"Bloodbound Essence","slot":"Essence","variant":"regular","metadata_id":"Metadata/Items/Currency/CurrencyConquerorsBloodboundEssence","official_source":"ggg-101-bloodbound-essence","source":"https://vaal.tools/currency/bloodbound_essence/","source_sha256":"44d56471e9546da58107728887fedc0bdbfc1182d50887d194c4ec82102d91f8","corroboration":"https://poe2db.tw/us/Bloodbound_Essence","corroboration_sha256":"d68d5ed3af030472dd96401d6282cb0b562606060c6a5889a06dae497aa0b2bd","stack_max":10,"craft":{"rarity":"Rare","target":"martial_weapon","operation":"replace_random_modifier_with_guaranteed_modifier","modifier":"critical_hits_with_this_weapon_corrupted_blood_percent_damage_dealt","min":21,"max":27}},"record":{"name":"Bloodbound Essence","kind":"crafting","slot":"Essence","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-101-bloodbound-essence","fields":{"documented_update":{"status":"official","value":"New Sanguar-exclusive Essence.","source":"ggg-101-bloodbound-essence"}}},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"New Essence: Bloodbound Essence.","item_keys":["crafting:bloodbound-essence:regular"],"change_assertion":"documented_change"}}};
+  const pin=pins[row.id],o=envelope.current_utility_101,r=envelope.record;
+  const same=(a,b)=>{
+   if(a===b)return true;
+   if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+   const keys=Object.keys(b);return Object.keys(a).length===keys.length&&keys.every(k=>Object.hasOwn(a,k)&&same(a[k],b[k]));
+  };
+  if(!pin||!o||!r||envelope.id!==row.id||envelope.version!=='1.0.0'||row.historical_identity||
+     row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed')||
+     !['name','kind','slot','variant'].every(k=>row[k]===r[k])||
+     !same(o,pin.observation)||!same(r,pin.record)||!same(envelope.sources?.[o.official_source],pin.source))return null;
+  const section=create('section');section.dataset.itemCurrentUtility101='';
+  section.append(create('h4','What it does · 1.0.1'));
+  if(row.id==='socketable:bat-idol:regular'){
+   const effects=o.socket_effects;
+   section.append(create('p','Requires level '+o.required_level+' · Limit '+o.limit+'.'));
+   const list=document.createElement('ul');list.className='cheat-list';
+   list.append(
+    create('li','Boots: While moving, leave Blood Ground that deals '+effects[0].value+'% of your maximum Life per second as Physical Damage.'),
+    create('li','Bonded · Boots: Regenerate '+effects[1].value+'% of maximum Life per second while Sprinting.'),
+    create('li','Sceptre: Minions leech '+effects[2].value+'% of Physical Attack Damage as Life.'),
+    create('li','Bonded · Sceptre: When your minions leech Life from Hits, you also leech '+effects[3].value+'% of that amount.'));
+   section.append(list);
+  }else{
+   const craft=o.craft,range=craft.min+'–'+craft.max+'%';
+   const caster=craft.target==='caster_weapon';
+   section.append(create('p','Removes a random modifier from a Rare '+(caster?'Staff or Wand':'martial weapon')+' and guarantees a new modifier:'));
+   section.append(create('p',caster?'Empowered Spells inflict Corrupted Blood on Hit equal to '+range+' of damage dealt.':'Critical Hits with this weapon inflict Corrupted Blood on Hit equal to '+range+' of damage dealt.'));
+   section.append(create('p','Maximum stack size: '+o.stack_max+'.'));
+  }
+  const sources=create('p');const a=create('a','Vaal Tools · 1.0.1 item data ↗'),b=create('a','PoE2DB · exact item ↗');
+  a.href=o.source;b.href=o.corroboration;
+  for(const link of [a,b]){link.target='_blank';link.rel='noopener noreferrer';}
+  sources.append(a,' · ',b);section.append(sources);
+  return section;
+ }
+ // An exact same-name sceptre report is separate from the official body-armour announcement.
+ function renderSandsSceptreReference(envelope,row){
+  const o=envelope.current_sands_sceptre_reference,r=envelope.record,official=envelope.sources?.['ggg-100-unique-sands-of-time-sand-blink'];
+  if(row.id!=='unique:the-sands-of-time:regular'||envelope.id!==row.id||row.historical_identity||
+     row.kind!=='unique'||row.variant!=='regular'||row.slot!=='Body armour'||row.name!=='The Sands of Time'||
+     !['name','kind','slot','variant'].every(k=>r?.[k]===row[k])||r.aliases?.length||r.current_item_reference||
+     envelope.unique_art||envelope.art_id||envelope.nonunique_art||row.thumbnail||
+     official?.version!=='1.0.0'||official.kind!=='official'||r.fields?.granted_skill?.source!=='ggg-100-unique-sands-of-time-sand-blink'||
+     o?.version!=='1.0.1'||o.name!==row.name||o.source_slot!=='Sceptre'||o.base!=='Chronal Sceptre'||o.source_unique_id!==491||o.source_base_id!==2258||
+     o.raw_source!=='https://vaal.tools/uniques/the_sands_of_time/'||o.db_source!=='https://poe2db.tw/us/The_Sands_of_Time'||
+     o.nexus_source!=='https://exilenexus.com/poe2/uniques/the-sands-of-time'||!Array.isArray(o.lines)||o.lines.length!==7||
+     !o.lines.every(t=>typeof t==='string'&&t.trim())||typeof o.plain!=='string')return null;
+  const section=create('section');section.dataset.sandsSceptreReference='1.0.1';
+  section.append(create('h4','Same name: Chronal Sceptre · 1.0.1 community data'));
+  const note=create('p','The 1.0 patch notes describe a body armour with this name. Current item data shows a sceptre with different skills. No exact armour artwork is confirmed.');
+  note.dataset.sandsNoArmourArt='';section.append(note);
+  const list=create('ul');list.className='cheat-list';list.dataset.sandsSceptreStats='';
+  for(const line of o.lines)list.append(create('li',line));
+  section.append(list,create('p',o.plain));
+  const sources=create('p');
+  for(const [label,url] of [['Vaal Tools · sceptre data ↗',o.raw_source],['PoE2DB · sceptre stats ↗',o.db_source],['Exile Nexus · sceptre stats ↗',o.nexus_source]]){
+   if(sources.childNodes.length)sources.append(' · ');
+   const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a);
+  }
+  section.append(sources);
+  const other=create('p','Looking for Sand Blink armour? ');
+  const a=create('a','See Sands of Silk ↗');a.href='#item=unique%3Asands-of-silk%3Aregular';other.append(a);section.append(other);
+  return section;
+ }
+ // Exact 1.0.1 crafting item observations supplement, never replace, the 1.0.0 notes.
+ function validatedCrafting101(envelope,row){
+  if(!envelope?.current_crafting_101)return null;
+  const pins={"crafting:ancient-concentrated-liquid-fear:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","name":"Ancient Concentrated Liquid Fear","kind":"crafting","variant":"regular","metadata_id":"Metadata/Items/Currency/DistilledEmotionTimeLost8","source":"https://vaal.tools/currency/ancient_concentrated_liquid_fear/","source_sha256":"b221b3e90f61555d064ea37b9e8ea529090c33d5c77431a3d31ad812b5cdbb16","corroboration":"https://poe2db.tw/us/Ancient_Concentrated_Liquid_Fear","corroboration_sha256":"c9e29ffa9628bcc5722853d8f6c88d74c07b86de801d3a1be879291c436340fd","craft":{"target":"rare_time_lost_jewel","operation":"replace_random_modifier","affix":"crafted_suffix","outcomes":[{"jewels":["Ruby","Sapphire","Emerald"],"scope":"notable_passives_in_radius","effect":"increased_critical_damage_bonus_percent","min":6,"max":9}]},"slot":"Liquid Emotion"},"record":{"name":"Ancient Concentrated Liquid Fear","kind":"crafting","slot":"Liquid Emotion","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-100-crafting-ancient-concentrated-liquid-fear","aliases":[],"ledger_ids":[],"fields":{"crafting_outcome":{"status":"official","value":"Grants Critical Hit Damage when used on any Jewel. Amount not published.","source":"ggg-100-crafting-ancient-concentrated-liquid-fear"}}},"sources":{"ggg-100-crafting-ancient-concentrated-liquid-fear":{"kind":"official","version":"1.0.0","section":"Item Changes","url":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Ancient%20Concentrated%20Liquid%20Fear%20now%20grants%20Critical%20Hit%20Damage","passage":"Grants Critical Hit Damage when used on any Jewel. Amount not published.","change_assertion":"documented_change","item_keys":["crafting:ancient-concentrated-liquid-fear:regular"]}}},"crafting:concentrated-liquid-fear:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","name":"Concentrated Liquid Fear","kind":"crafting","variant":"regular","metadata_id":"Metadata/Items/Currency/DistilledEmotion8","source":"https://vaal.tools/currency/concentrated_liquid_fear/","source_sha256":"ef6cddc1356e2f3fb9132a367c21f65000e9924881ea48a02527dccd0bf43cb0","corroboration":"https://poe2db.tw/us/Concentrated_Liquid_Fear","corroboration_sha256":"88ca90a28fa4d4f9f2d37e29d1341df2e20b9248a79899fde5f658a5b5bf992b","craft":{"target":"rare_basic_jewel","operation":"replace_random_modifier","affix":"crafted_suffix","outcomes":[{"jewels":["Ruby","Sapphire","Emerald"],"scope":"jewel","effect":"increased_critical_damage_bonus_percent","min":12,"max":18}],"instil_amulet_at_withered_willow":true},"slot":"Liquid Emotion"},"record":{"name":"Concentrated Liquid Fear","kind":"crafting","slot":"Liquid Emotion","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-100-crafting-concentrated-liquid-fear","aliases":[],"ledger_ids":[],"fields":{"crafting_outcome":{"status":"official","value":"Grants Critical Hit Damage when used on any Jewel. Amount not published.","source":"ggg-100-crafting-concentrated-liquid-fear"}}},"sources":{"ggg-100-crafting-concentrated-liquid-fear":{"kind":"official","version":"1.0.0","section":"Item Changes","url":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Concentrated%20Liquid%20Fear%20now%20grants%20Critical%20Hit%20Damage","passage":"Grants Critical Hit Damage when used on any Jewel. Amount not published.","change_assertion":"documented_change","item_keys":["crafting:concentrated-liquid-fear:regular"]}}},"crafting:ancient-liquid-despair:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","name":"Ancient Liquid Despair","kind":"crafting","variant":"regular","metadata_id":"Metadata/Items/Currency/DistilledEmotionTimeLost7","source":"https://vaal.tools/currency/ancient_liquid_despair/","source_sha256":"e09c7aa8f8259d4122b3050321361efbc51da96dd318354e8f6091ad95e442c4","corroboration":"https://poe2db.tw/us/Ancient_Liquid_Despair","corroboration_sha256":"b5b330632eaf52076b7cef41856cf73872969a0cd4cf27ff2caa65fba209a258","craft":{"target":"rare_time_lost_jewel","operation":"replace_random_modifier","outcomes":[{"jewels":["Ruby"],"scope":"notable_passives_in_radius","affix":"crafted_suffix","effect":"rage_on_melee_hit","value":1},{"jewels":["Sapphire"],"scope":"notable_passives_in_radius","affix":"crafted_suffix","effect":"increased_skill_effect_duration_percent","min":3,"max":5},{"jewels":["Emerald"],"scope":"notable_passives_in_radius","affix":"crafted_prefix","effect":"increased_ailment_magnitude_percent","min":4,"max":6}]},"slot":"Liquid Emotion"},"record":{"name":"Ancient Liquid Despair","kind":"crafting","slot":"Liquid Emotion","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-100-crafting-ancient-liquid-despair","aliases":[],"ledger_ids":[],"fields":{"emerald_outcome":{"status":"official","value":"Adds increased Ailment Magnitude to Emeralds. Amount not published.","source":"ggg-100-crafting-ancient-liquid-despair"},"sapphire_outcome":{"status":"official","value":"Adds increased Skill Effect Duration to Sapphires. Amount not published.","source":"ggg-100-crafting-ancient-liquid-despair-sapphire"}}},"sources":{"ggg-100-crafting-ancient-liquid-despair":{"kind":"official","version":"1.0.0","section":"Item Changes","url":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Ancient%20Liquid%20Despair%20now%20grants%20increased%20Ailment%20Magnitude","passage":"Adds increased Ailment Magnitude to Emeralds. Amount not published.","change_assertion":"documented_change","item_keys":["crafting:ancient-liquid-despair:regular"]},"ggg-100-crafting-ancient-liquid-despair-sapphire":{"kind":"official","version":"1.0.0","section":"Item Changes","url":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Ancient%20Liquid%20Despair%20now%20grants%20Increased%20Skill%20Effect%20Duration","passage":"Adds increased Skill Effect Duration to Sapphires. Amount not published.","change_assertion":"documented_change","item_keys":["crafting:ancient-liquid-despair:regular"]}}},"crafting:ancient-potent-liquid-melancholy:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","name":"Ancient Potent Liquid Melancholy","kind":"crafting","variant":"regular","metadata_id":"Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1","source":"https://vaal.tools/currency/ancient_potent_liquid_melancholy/","source_sha256":"4360fd820f2b1c8f84adb857aad5b57470391783065152b96b749d7419b0567b","corroboration":"https://poe2db.tw/us/Ancient_Potent_Liquid_Melancholy","corroboration_sha256":"1633ed0118c14ed225b1cd4f5156395e23cdf0b035f803ea44a711ccd3888c63","craft":{"target":"rare_time_lost_jewel","operation":"replace_random_modifier","affix":"crafted_prefix","outcomes":[{"jewels":["Ruby","Sapphire","Emerald","Diamond"],"scope":"jewel_radius","effect":"upgrade_to_large_and_reduce_small_passive_effect_percent","radius":"Large","reduced":25}]},"slot":"Liquid Emotion"},"record":{"name":"Ancient Potent Liquid Melancholy","kind":"crafting","slot":"Liquid Emotion","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-100-crafting-ancient-potent-liquid-melancholy","aliases":["Ancient Potent Liquid Melancholy Emotion"],"ledger_ids":[],"fields":{"crafted_jewel_radius":{"status":"official","value":"Upgrades a Time-Lost Jewel’s radius to Large.","source":"ggg-100-crafting-ancient-potent-liquid-melancholy"},"crafted_small_passive_effect":{"status":"official","value":"25% reduced effect of Small Passive Skills in radius on the crafted Time-Lost Jewel.","source":"ggg-100-crafting-ancient-potent-liquid-melancholy"}}},"sources":{"ggg-100-crafting-ancient-potent-liquid-melancholy":{"kind":"official","version":"1.0.0","section":"Item Changes","url":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Ancient%20Potent%20Liquid%20Melancholy%20now%20grants","passage":"Upgrades a Time-Lost Jewel’s radius to Large. 25% reduced effect of Small Passive Skills in radius on the crafted Time-Lost Jewel.","change_assertion":"documented_change","item_keys":["crafting:ancient-potent-liquid-melancholy:regular"]}}},"currency:fracturing-orb:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","name":"Fracturing Orb","kind":"currency","variant":"regular","metadata_id":"Metadata/Items/Currency/CurrencyFractureRare","source":"https://vaal.tools/currency/fracturing_orb/","source_sha256":"1697bd24e4ec620089b7e257155f8dc0d01c9c4b7ebcbd82fae716db135ea352","corroboration":"https://poe2db.tw/us/Fracturing_Orb","corroboration_sha256":"d1226708b5fcf37d42af8e96287e629c4bef13dde2050dbb884ec7c786b4d43d","craft":{"target":"rare_not_fractured","operation":"fracture_random_eligible_modifier","min_fracturable_modifiers":4},"slot":"Orb"},"record":{"name":"Fracturing Orb","kind":"currency","slot":"Orb","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-100-currency-fracturing-orb","aliases":["Fracturing Orbs"],"ledger_ids":[],"fields":{"target_requirement":{"status":"official","value":"Rare item with at least four Fracturable Modifiers.","source":"ggg-100-currency-fracturing-orb"}}},"sources":{"ggg-100-currency-fracturing-orb":{"kind":"official","version":"1.0.0","section":"Item Changes","url":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Fracturing%20Orbs%20can%20now%20only%20be%20used","passage":"Rare item with at least four Fracturable Modifiers.","change_assertion":"documented_change","item_keys":["currency:fracturing-orb:regular"]}}},"crafting:essence-of-the-breach:regular":{"observation":{"version":"1.0.1","snapshot":"320dfed2fa05","version_source":"https://vaal.tools/version.json","version_sha256":"aac13c81efd638008383c8a494c9e5238b5f0229a766a450acd8e9b84163dfda","name":"Essence of the Breach","kind":"crafting","variant":"regular","metadata_id":"Metadata/Items/Currency/CurrencyCorruptedEssenceBreach","source":"https://vaal.tools/currency/essence_of_the_breach/","source_sha256":"4951afdad9e69557b5afa11939b28a5ef9777437d67ded7da3192d3847b03014","corroboration":"https://poe2db.tw/us/Essence_of_the_Breach","corroboration_sha256":"bbab8d8c923db074d8b285c9d5db268dbf596c13d91268d070035012580c1b3e","craft":{"target":"rare_ring_or_amulet","operation":"replace_random_modifier","affix":"fractured_crafted_prefix","outcomes":[{"effect":"maximum_quality_percent","value":20}]},"slot":"Essence"},"record":{"name":"Essence of the Breach","kind":"crafting","slot":"Essence","variant":"regular","item_coverage":"partial","change_evidence":"documented_change","change_source":"ggg-100-crafting-essence-of-the-breach","aliases":[],"ledger_ids":[],"fields":{"crafting_outcome":{"status":"official","value":"Applies +20% to Maximum Quality as a Fractured Modifier.","source":"ggg-100-crafting-essence-of-the-breach"}}},"sources":{"ggg-100-crafting-essence-of-the-breach":{"kind":"official","version":"1.0.0","section":"Item Changes","url":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Essence%20of%20the%20Breach%20now%20applies","passage":"Applies +20% to Maximum Quality as a Fractured Modifier.","change_assertion":"documented_change","item_keys":["crafting:essence-of-the-breach:regular"]}}}};
+  const pin=pins[row.id],o=envelope?.current_crafting_101,r=envelope?.record;
+  const same=(a,b)=>{
+   if(a===b)return true;
+   if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+   const keys=Object.keys(b);return Object.keys(a).length===keys.length&&keys.every(k=>Object.hasOwn(a,k)&&same(a[k],b[k]));
+  };
+  if(!pin||!o||!r||envelope.id!==row.id||envelope.version!=='1.0.0'||row.historical_identity||
+     row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed')||
+     !['name','kind','slot','variant'].every(k=>row[k]===r[k])||
+     !same(o,pin.observation)||!same(r,pin.record)||
+     !Object.entries(pin.sources).every(([sid,proof])=>same(envelope.sources?.[sid],proof)))return null;
+  return o;
+ }
+ function renderSelectedCrafting101(envelope,row){
+  const o=validatedCrafting101(envelope,row);
+  if(!o)return null;
+  const craft=o.craft,segments=craft.outcomes;
+  const section=create('section');section.dataset.itemCurrentCrafting101='';
+  section.append(create('h4','What it does · 1.0.1'));
+  const range=v=>v.min+'–'+v.max+'%';
+  if(craft.target==='rare_not_fractured'){
+   section.append(create('p','Randomly fractures one eligible modifier on a Rare item with at least '+craft.min_fracturable_modifiers+' Fracturable Modifiers, locking it in place. Cannot be used on already Fractured items.'));
+  }else if(craft.target==='rare_ring_or_amulet'){
+   section.append(create('p','On a Rare ring or amulet, replaces a random modifier with a guaranteed Fractured Crafted prefix: +'+segments[0].value+'% to Maximum Quality.'));
+  }else if(craft.target==='rare_basic_jewel'){
+   section.append(create('p','On a Rare Basic Ruby, Sapphire or Emerald Jewel, replaces a random modifier with a guaranteed Crafted suffix: '+range(segments[0])+' increased Critical Damage Bonus.'));
+   section.append(create('p','Can also be used to Instil Amulets at The Withered Willow.'));
+  }else if(segments[0].effect==='upgrade_to_large_and_reduce_small_passive_effect_percent'){
+   section.append(create('p','On a Rare Time-Lost Ruby, Sapphire, Emerald or Diamond, replaces a random modifier with a guaranteed Crafted prefix.'));
+  }else{
+   section.append(create('p','On a Rare Time-Lost Jewel, replaces a random modifier with a guaranteed Crafted modifier. Notable Passive Skills in Radius also grant:'));
+   const list=document.createElement('ul');list.className='cheat-list';
+   for(const v of segments){
+    const jewels=v.jewels.join(', ');
+    const text=v.effect==='increased_critical_damage_bonus_percent'?range(v)+' increased Critical Damage Bonus (suffix).':
+      v.effect==='rage_on_melee_hit'?'Gain '+v.value+' Rage on Melee Hit (suffix).':
+      v.effect==='increased_skill_effect_duration_percent'?range(v)+' increased Skill Effect Duration (suffix).':
+      range(v)+' increased Magnitude of Ailments you inflict (prefix).';
+    list.append(create('li',jewels+': '+text));
+   }
+   section.append(list);
+  }
+  const refs=create('p'),a=create('a','Vaal Tools · 1.0.1 item data ↗'),b=create('a','PoE2DB · exact item ↗');
+  a.href=o.source;b.href=o.corroboration;
+  for(const link of [a,b]){link.target='_blank';link.rel='noopener noreferrer';}
+  refs.append(a,' · ',b);section.append(refs);
+  return section;
+ }
  // Versioned official patch notes supplement, never replace, pinned item stats.
  function renderItemPatch101(envelope,row){
   const d=envelope.patch_delta_101,r=envelope.record;
@@ -4747,6 +5352,35 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const link=create('a','Vaal Tools · 1.0.1 base data ↗');
    link.href=observed.source;link.target='_blank';link.rel='noopener noreferrer';
    base.dataset.itemRunemasteredBase101='';base.append(link);section.append(base);
+  }
+  // Exact named 1.0.1 Runeforged weapon observations; never promote an ordinary/finished tooltip.
+  const runeforged=d.observed_runeforged_weapon;
+  const forgeExpected=namedRuneforgedWeapon101[row.id];
+  const exactForgeJSON=v=>JSON.stringify(v,(_k,value)=>value&&typeof value==='object'&&!Array.isArray(value)
+    ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+  if(forgeExpected&&runeforged&&row.kind==='unique'&&row.variant==='regular'&&
+     row.name===forgeExpected.name&&row.slot===forgeExpected.slot&&
+     exactForgeJSON(runeforged)===exactForgeJSON(forgeExpected.witness)){
+   const sub=create('section');sub.dataset.itemRuneforgedWeapon101='';
+   const title=create('h5','Runeforged upgrade · 1.0.1 game-file data');
+   sub.append(title);
+   const plain=runeforged.plain_weapon,forged=runeforged.weapon;
+   sub.append(create('p','Base damage: '+plain.damage_min+'–'+plain.damage_max+' → '+forged.damage_min+'–'+forged.damage_max+
+    '. Base critical chance: '+plain.crit_chance_raw/100+'% → '+forged.crit_chance_raw/100+'%. Before quality and Unique item modifiers.'));
+   const ingredients=runeforged.ingredients;
+   const recipe=create('p');recipe.dataset.itemRuneforgedRecipe101='';
+   recipe.append('Recipe: ');
+   ingredients.forEach((ingredient,i)=>{
+    if(i)recipe.append(' + ');
+    recipe.append(ingredient.qty+' ');
+    const link=create('a',ingredient.name);link.href=ingredient.source;link.target='_blank';link.rel='noopener noreferrer';
+    recipe.append(link);
+   });
+   recipe.append('. Check the in-game Anvil before spending.');
+   sub.append(recipe);
+   const link=create('a','Vaal Tools · 1.0.1 weapon base and recipe data ↗');
+   link.href=runeforged.source;link.target='_blank';link.rel='noopener noreferrer';sub.append(link);
+   section.append(sub);
   }
   const details=document.createElement('details');
   details.append(create('summary','Read exact changes and sources'));
@@ -5798,7 +6432,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):
     carnageOldCopy?'Check your old copy for increased Damage while Leeching before spending a Divine Orb. If it already has that modifier, a Divine can update it to 50%. It won’t add the new 25% Physical Attack Damage life leech; that requires a new copy. Older copies keep their old Life Leech modifiers.':
     alphasOldCopy?'If your old Alpha’s Howl has +100 Spirit, keep it as-is to keep that bonus. A Divine Orb changes it to +60 Spirit; it won’t add Werewolf Pack or apply the other rework changes.':message;
-   const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':displayed);
+   const earlierCraftAmount=validatedCrafting101(envelope,row)&&
+    ((['crafting:ancient-concentrated-liquid-fear:regular','crafting:concentrated-liquid-fear:regular'].includes(row.id)&&key==='crafting_outcome')||
+     (row.id==='crafting:ancient-liquid-despair:regular'&&['emerald_outcome','sapphire_outcome'].includes(key)));
+   const officialDisplay=earlierCraftAmount?displayed.replace('Amount not published.','Amount not listed in the 1.0.0 patch notes.'):displayed;
+   const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':officialDisplay);
    const source=field?.source&&sources?.[field.source];
    const soulProof=envelope?.current_caster_grant_baseline;
    if(key==='granted_skill'&&row.id==='base:rending-staff:regular'&&envelope?.id===row.id&&!row.historical_identity&&
@@ -6988,7 +7626,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        const currentShown=namedIdolReplaceability(record,row,exactOxIdolTargets(record,row,currentAncientRuneRules(record,row,shown)));
        const ringImplicit=namedRingImplicitWitness(record,row,currentShown);
        const section=reviewedProperties(ringImplicit?.lines||currentShown,row);
+       if(record.record.kind==='base'&&record.record.variant==='regular'&&row.slot==='Bow'&&
+         record.nonunique_art?.image&&record.nonunique_art.image===row.thumbnail?.image){
+        const oldArt=section.querySelector('[data-reviewed-base-art]');
+        if(oldArt?.getAttribute('href')===record.nonunique_art.source)oldArt.closest('p')?.remove();
+       }
        appendExactCasterGrantBaseline(section,record,row);
+       appendExactSpearThrowFrenzy101(section,record,row);
        appendExactShrineGrantAlternatives(section,record,row);
        if(ringImplicit)section.prepend(ringImplicit.block);
        section.append(...currentSoulCoreTargetNotes(record,row,shown));
@@ -7532,7 +8176,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       const rollout=record.official_launch_status;
       if(rollout&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&row.name===rollout.name&&
           rollout.source==='https://pathofexile2.com/news/11223'&&rollout.announced==='2026-12-16T04:45:35Z'){
-       const copy=rollout.state==='disabled_at_launch_reenable_planned'?
+       const returnedAnchor={'unique:gatecrasher:regular':'Enabled the Unique Crossbow Gatecrasher to drop.','unique:zalatl-s-ire:regular':"Enabled the Unique Talisman Zalatl's Ire to drop."}[row.id];
+       const delta=record.patch_delta_101;
+       const returned=rollout.state==='disabled_at_launch_reenable_planned'&&returnedAnchor&&row.patch101===true&&
+        delta?.version==='1.0.1'&&delta.source==='https://pathofexile2.com/community/post/24252'&&
+        ['name','kind','slot','variant'].every(k=>delta[k]===row[k]&&record.record[k]===row[k])&&
+        delta.notes?.some(n=>n.anchor===returnedAnchor);
+       const copy=returned?'GGG disabled this for the 1.0 launch; the 1.0.1 notes enabled it to drop. ':rollout.state==='disabled_at_launch_reenable_planned'?
         (row.id==='unique:gatecrasher:regular'&&rollout.name==='Gatecrasher'?
          'GGG disabled Gatecrasher at the 1.0 launch and said it would return. We haven’t verified that it’s back, so don’t plan a farm around it yet. ':
          'GGG plans to bring this back. Its return hasn’t been confirmed yet. '):
@@ -7561,6 +8211,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       if(patch101)body.prepend(patch101);
       const native101=renderSelectedNative101(record,row);
       if(native101)body.prepend(native101);
+      const named101=renderSelectedNamed101(record,row);
+      if(named101)body.prepend(named101);
+      const sameNameSceptre=renderSandsSceptreReference(record,row);
+      if(sameNameSceptre)body.prepend(sameNameSceptre);
+      const utility101=renderSelectedUtility101(record,row);
+      if(utility101)body.prepend(utility101);
+      const crafting101=renderSelectedCrafting101(record,row);
+      if(crafting101)body.prepend(crafting101);
       readyForReveal=true;
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.

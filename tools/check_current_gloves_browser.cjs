@@ -124,17 +124,29 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
    }
    for(const [name,nums] of [['Destroyer Mitts',['153']],['Buckled Wraps',['58','19']]]){
     await p.goto(base+'#item='+encodeURIComponent(id(name)));
-    const detail=panel(name), credited=detail.locator('[data-glove-art-source]');
+    const mapped=name==='Destroyer Mitts',detail=panel(name), credited=detail.locator(mapped?'figure[data-catalogue-art]':'[data-glove-art-source]');
     const url='https://poe2db.tw/us/'+name.replaceAll(' ','_');
-    const link=credited.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
+    const link=credited.getByRole('link',{name:mapped?'Exact item on PoE2DB':name+' stats and artwork on PoE2DB ↗',exact:true});
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url);
     assert.equal(await detail.locator('a[href="'+url+'"]').count(),1);
-    await credited.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-    assert.equal(await credited.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    if(mapped){
+     await credited.locator('figcaption').waitFor();
+     assert.match(await credited.locator('figcaption').innerText(),/^Artwork: Grinding Gear Games · Exact item on PoE2DB$/);
+     assert.equal(await credited.locator('figcaption a').count(),1);
+    }else{
+     await credited.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+     assert.equal(await credited.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    }
     const facts=detail.locator(name==='Buckled Wraps'?'[data-reviewed-properties]':'[data-item-base-observation]');
     for(const n of nums)await facts.getByText(n,{exact:true}).waitFor();
-    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    if(mapped){
+     const art=exactArt[id(name)];await credited.locator('img').evaluate(i=>i.decode());
+     assert.equal(await credited.locator('img').getAttribute('src'),art.image);
+     assert.equal(await credited.locator('img').getAttribute('referrerpolicy'),'no-referrer');
+     assert.equal(await detail.locator('[data-glove-art-source]').count(),0);
+    }
+    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),mapped?1:0);
    }
    assert.deepEqual(offsite,[]);
    await p.goto(base+'#item='+encodeURIComponent('unique:facebreaker:regular'));

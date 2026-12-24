@@ -1,0 +1,151 @@
+"""Selected 1.0.1 named item facts corroborated by two current community sources.
+Not a client-tested tooltip, source record promotion or availability assertion.
+"""
+from copy import deepcopy
+import hashlib,json
+
+SOURCE_101 = 'https://pathofexile2.com/community/post/24252'
+OBSERVED_NAMED_101 = {'unique:goldshaper:regular': {'name': 'Goldshaper',
+                               'slot': 'One Hand Mace',
+                               'base': 'Construct Hammer',
+                               'requirements': {'level': 36, 'str': 65},
+                               'db': {'url': 'https://poe2db.tw/us/Goldshaper',
+                                      'sha256': 'eaa9fd08e1634e0b6a419639b1901b53bb354ee57fd96e7489f8586d9df7197d'},
+                               'nexus': {'url': 'https://exilenexus.com/poe2/uniques/goldshaper',
+                                         'sha256': 'b4293b130b6dd58fcbc165a297bc2f8e03db889a07758f60a39628ec20a0b4c6'},
+                               'lines': ['25% chance for Slam Skills to create Jagged Ground.',
+                                         '125–150% increased Physical Damage.',
+                                         'Attacks gain 10–20% of Damage as Extra Physical Damage.',
+                                         'Attacks gain 10–20% of Damage as Extra Fire Damage.',
+                                         '+300 Armour.',
+                                         '+30–40% Fire Resistance.',
+                                         '40–50% increased Stun Buildup.',
+                                         'Inflicts Molten Gold on Hit if you Heavy Stunned a target in the past 10 '
+                                         'seconds.',
+                                         'Unaffected by Ignite.'],
+                               'plain': 'Heavy Stun first, then hit within 10 seconds to apply Molten Gold.',
+                               'version': '1.0.1',
+                               'kind': 'unique',
+                               'variant': 'regular',
+                               'observed_date': '2026-12-24'},
+ 'unique:gatecrasher:regular': {'name': 'Gatecrasher',
+                                'slot': 'Crossbow',
+                                'base': 'Sturdy Crossbow',
+                                'requirements': {'level': 10, 'str': 13, 'dex': 13},
+                                'db': {'url': 'https://poe2db.tw/us/Gatecrasher',
+                                       'sha256': '1f98c0855d06f44dba6adeb63009adbb0f8ee1f990fe2321d92ba738dedb3be6'},
+                                'nexus': {'url': 'https://exilenexus.com/poe2/uniques/gatecrasher',
+                                          'sha256': '6dba7e7975da4ee34ae3fd6767d4e3411dab3d5b8d263f38785e1733a50e72d4'},
+                                'lines': ['Grants Kinetic Overload.',
+                                          'Adds 1 to 41–52 Physical Damage.',
+                                          '7–14% increased Reload speed.',
+                                          'Loads additional bolts (exact roll unconfirmed).',
+                                          '+25% Block chance.',
+                                          'Physical Damage from Hits also contributes to Shock Chance.'],
+                                'plain': 'Physical hits can contribute to Shock Chance. The granted skill level is '
+                                         'unconfirmed.',
+                                'raw_identity': {'url': 'https://vaal.tools/uniques/gatecrasher/',
+                                                 'sha256': '8081010882bdd4c47b7afce240afcc0b17e0a5f45bb62a5a9dbb983373a1e762',
+                                                 'snapshot': '320dfed2fa05',
+                                                 'unique_id': 504,
+                                                 'base_id': 2234},
+                                'version': '1.0.1',
+                                'kind': 'unique',
+                                'variant': 'regular',
+                                'observed_date': '2026-12-24'},
+ 'unique:zalatl-s-ire:regular': {'name': "Zalatl's Ire",
+                                 'slot': 'Talisman',
+                                 'base': 'Condemned Talisman',
+                                 'requirements': {'level': 61, 'str': 69, 'int': 49},
+                                 'db': {'url': 'https://poe2db.tw/us/Zalatls_Ire',
+                                        'sha256': '9c3ece6e0a1908c4cc39a2bea011e8ff6dac40b8812f5ebf8cfa183336f8ebff'},
+                                 'nexus': {'url': 'https://exilenexus.com/poe2/uniques/zalatls-ire',
+                                           'sha256': '122ee7dd736a268fb6463fc20b79a7e2b14b8470a35c552d70bb95fd1fffe8ba'},
+                                 'lines': ['Grants Stormhunt.',
+                                           '10–20% increased effect of Mark Skills.',
+                                           'Adds 1–7 to 931–1117 Lightning Damage.',
+                                           '11–18% increased Attack Speed.',
+                                           'Lightning damage from Hits contributes to Electrocution Buildup.',
+                                           'Skills treat Electrocuted targets as though Frozen.',
+                                           'Can consume Electrocution from targets as though it was Freeze.',
+                                           '100% of Damage with Werewolf and Ice Fragment Skills converted to '
+                                           'Lightning.'],
+                                 'plain': 'This lets your skills use Electrocution like Freeze. The conversion affects '
+                                          'Werewolf and Ice Fragment skills; the granted skill level is unconfirmed.',
+                                 'raw_identity': {'url': 'https://vaal.tools/uniques/zalatl_s_ire/',
+                                                  'sha256': '09b5b48af21a6c759a1b12d401e0cbafb682fb26f214f6c5d4a91114396ba6b1',
+                                                  'snapshot': '320dfed2fa05',
+                                                  'unique_id': 493},
+                                 'version': '1.0.1',
+                                 'kind': 'unique',
+                                 'variant': 'regular',
+                                 'observed_date': '2026-12-24'},
+ 'unique:caged-mammoth:regular': {'name': 'Caged Mammoth',
+                                  'slot': 'Gloves',
+                                  'base': 'Titan Mitts',
+                                  'requirements': {'level': 54, 'str': 67},
+                                  'db': {'url': 'https://poe2db.tw/us/Caged_Mammoth',
+                                         'sha256': 'b2c48a88a6fcf3664e7e676da0ab93a3f71cb9955060c6c6523cea24b9a9cc06'},
+                                  'nexus': {'url': 'https://exilenexus.com/poe2/uniques/caged-mammoth',
+                                            'sha256': '4ac0a03db57f16025a44c7d1e57d7bab7a2af5bd382a64a7cd833d227331eb1a'},
+                                  'lines': ['80–110% increased Armour.',
+                                            'Adds 10 to 15 Physical Damage to Attacks.',
+                                            'Slam Aftershocks have a 10–20% chance to create Jagged Ground.',
+                                            '20–30% increased Glory generation.',
+                                            'Melee Skills have 25–75% reduced Detonation Time.',
+                                            '10% Surpassing chance for Slam Skills you use yourself to cause an '
+                                            'Aftershock.'],
+                                  'plain': 'These are the regular Titan Mitts modifiers.',
+                                  'raw_identity': {'url': 'https://vaal.tools/uniques/caged_mammoth_10041/',
+                                                   'sha256': '5d86ee88337af641b6a4fbcad30c0de6a7549d28e3f0d6c9d5c151521c996275',
+                                                   'snapshot': '320dfed2fa05',
+                                                   'unique_id': 10041,
+                                                   'base_id': 2449,
+                                                   'base_armour': 137,
+                                                   'corroborating_raw_url': 'https://vaal.tools/uniques/caged_mammoth_517/',
+                                                   'corroborating_raw_sha256': '06d22b505942968af733f65cf560309346fd384760df08da9bdf7ae22a26cea2'},
+                                  'transformed': {'condition': 'Martial Artist · Way of the Stonefist',
+                                                  'passive_id': 39595,
+                                                  'passive_source': 'https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json',
+                                                  'lines': ['15–20% more Global Evasion Rating and Energy Shield.',
+                                                            'Attacks gain 10–20% of Damage as Extra Physical Damage.',
+                                                            'Gain 3–5 Rage on Melee Hit.',
+                                                            '50% less Rage effect.',
+                                                            'Gain 15–25 Glory on reaching maximum Rage.',
+                                                            'Lose all Rage on reaching maximum Rage.']},
+                                  'version': '1.0.1',
+                                  'kind': 'unique',
+                                  'variant': 'regular',
+                                  'observed_date': '2026-12-24'}}
+PREDECESSORS = {'unique:caged-mammoth:regular': '5b0275c7ac7081a3441ebebdc2a4a84aaccd91a7b1cce2d4fc755e0fdaf16434',
+ 'unique:gatecrasher:regular': '50d07468a1815d132163e9854bce27a5b81271abfe87bbdf32663eafdf8b07fe',
+ 'unique:goldshaper:regular': 'ae28ff2cdfd2883d10184765a601a4f34c275b559fcbf2dee8dcd83172e297e7',
+ 'unique:zalatl-s-ire:regular': 'f3571133625688ee67ec6295df16c2b0071f9f893d880e605e9fb7ddbe498312'}
+DROP_ANCHORS = {'unique:gatecrasher:regular': 'Enabled the Unique Crossbow Gatecrasher to '
+                               'drop.',
+ 'unique:zalatl-s-ire:regular': "Enabled the Unique Talisman Zalatl's Ire to "
+                                'drop.'}
+
+def _digest(x):
+    return hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+
+def selected_named_observation_101(key,record,sources,delta=None):
+    obs=OBSERVED_NAMED_101.get(key)
+    if obs is None:
+        return None
+    if not (all(record.get(k)==obs[k] for k in ('name','kind','slot','variant'))
+            and record.get('item_card_reference')==obs['db']['url']
+            and record.get('item_coverage')=='partial'
+            and record.get('change_evidence')=='documented_change'
+            and not any(record.get(k) for k in ('identity_evidence','aliases','historical_accessory_only','renamed_to','withdrawn_filter_notice'))
+            and _digest([record,sources])==PREDECESSORS[key]):
+        raise ValueError('Wrong exact 1.0.1 named observation predecessor: '+key)
+    if key in DROP_ANCHORS:
+        if not (delta and delta.get('version')=='1.0.1' and delta.get('source')==SOURCE_101
+                and all(delta.get(k)==record.get(k) for k in ('name','kind','slot','variant'))
+                and delta.get('summary')=='Drop enabled in 1.0.1.'
+                and delta.get('notes')==[{'anchor':DROP_ANCHORS[key],'text':'Can now drop in 1.0.1. Exact drop location is unconfirmed.'}]):
+            raise ValueError('Wrong exact 1.0.1 named drop anchor: '+key)
+    elif delta:
+        raise ValueError('Unexpected overlay on 1.0.1 named seed: '+key)
+    return deepcopy(obs)

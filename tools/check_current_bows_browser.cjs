@@ -25,6 +25,9 @@ assert.ok(!stats[id('Tribal Bow')].some(r=>r[0]==='Base critical hit chance'));
 for(const [n,values] of witness) assert.deepEqual(stats[id(n)].map(x=>x[1]),values);
 for(const n of [...removed,'Heartwood Shortbow']){assert.equal(seeds[id(n)],undefined);assert.equal(stats[id(n)],undefined);}
 const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗',exact:true});
+const mapped=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const exactNewBows=new Set(["base:cavalry-bow:regular", "base:composite-bow:regular", "base:dualstring-bow:regular", "base:gemini-bow:regular", "base:guardian-bow:regular", "base:ironwood-shortbow:regular", "base:protector-bow:regular", "base:recurve-bow:regular", "base:rider-bow:regular", "base:shortbow:regular", "base:snakewood-shortbow:regular", "base:warden-bow:regular"]);
+assert.equal(exactNewBows.size,12);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -60,11 +63,13 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
     await search.fill(value);await details(expected).waitFor();
     assert.equal(await details(expected).getAttribute('data-item-id'),id(expected));
    }
-   await details('Gemini Bow').press('Enter');await artLink(panel('Gemini Bow'),'Gemini Bow').waitFor();
+   await details('Gemini Bow').press('Enter');await panel('Gemini Bow').locator('figure[data-catalogue-art]').waitFor();
    const checked=width===320?arrivals.filter(([,r])=>witness.has(r.name)):arrivals;
    for(const [k,{name}] of checked){
     const pane=await open(k,name),info=pane.locator('[data-reviewed-properties]');
-    const link=artLink(info,name),url=stats[k][0][2];
+    const isMapped=exactNewBows.has(k),art=isMapped?mapped[k]:null;
+    const figure=pane.locator('figure[data-catalogue-art]');
+    const link=isMapped?figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):artLink(info,name),url=stats[k][0][2];
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url);
     assert.equal(await link.getAttribute('target'),'_blank');
@@ -72,11 +77,21 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
     const nums=info.getByRole('link',{name:'PoE2DB stats ↗',exact:true});
     assert.equal(await nums.getAttribute('href'),display);
     assert.notEqual(display,url);
-    await info.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-    assert.equal(await info.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    if(isMapped){
+     await figure.locator('img').evaluate(i=>i.decode());
+     assert.equal(await figure.locator('img').getAttribute('src'),art.image);
+     assert.equal(await figure.locator('img').getAttribute('referrerpolicy'),'no-referrer');
+     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+     assert.equal(await info.locator('[data-reviewed-base-art]').count(),0);
+    }else{
+     await info.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+     assert.equal(await info.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    }
     assert.deepEqual(await info.locator('dl dt, dl dd').allTextContents(),stats[k].flatMap(a=>a.slice(0,2)));
-    assert.equal(await pane.locator('img,iframe').count(),0);
-    assert.equal(await p.locator('[data-item-card-art="'+k+'"]').count(),0,name+' held thumbnail');
+    assert.equal(await pane.locator('img,iframe').count(),isMapped?1:0);
+    const main=p.locator('[data-item-card-art="'+k+'"]');
+    assert.equal(await main.count(),isMapped?1:0,name+' exact thumbnail scope');
+    if(isMapped){await main.locator('img').evaluate(i=>i.decode());assert.equal(await main.locator('img').getAttribute('src'),art.image);assert.equal(await main.locator('img').getAttribute('referrerpolicy'),'no-referrer');}
     assert.doesNotMatch(await pane.innerText(),/No 1\.0 stats listed|DropLevel|Requires:|Obtainable|Runeforg(ed|ing)/i);
     await link.focus();assert.equal(await link.evaluate(e=>e===document.activeElement),true);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width);

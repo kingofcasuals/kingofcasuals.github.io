@@ -1437,6 +1437,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:gatecrasher:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/ImpactCrossbow.webp",
+    "pixels_sha256": "8f1ca109a15654d507e555af775e775f01880b6a8d274df0151072291731a5f2",
+    "source": "https://poe2db.tw/us/Gatecrasher",
+    "version": "1.0.1",
+    "width": 212
+  },
   "unique:geofri-s-sanctuary:regular": {
     "height": 316,
     "historical_source": "https://pathofmuffins.com/uniques/geofris-sanctuary",
@@ -2287,14 +2296,14 @@
     "width": 105
   },
   "unique:original-sin:regular": {
+    "edition": "historical",
     "height": 108,
     "historical_source": "https://exiledb.com/uniques/original-sin",
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/OriginalSin.webp",
     "pixels_sha256": "e2e6a00ab0a603807efbe8b9794cf69dd35e5cefcb4cbf1cf5f604331a6b639d",
     "source": "https://poe2db.tw/us/Original_Sin",
     "version": "0.5.5",
-    "width": 108,
-    "edition": "historical"
+    "width": 108
   },
   "unique:oro-s-sacrifice:regular": {
     "edition": "announcement",
@@ -3023,14 +3032,14 @@
     "width": 108
   },
   "unique:sunsplinter:regular": {
+    "edition": "historical",
     "height": 212,
     "historical_source": "https://exiledb.com/uniques/sunsplinter",
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Sunsplinter.webp",
     "pixels_sha256": "278b2b12b8063ac77300f651dd52641bc2d4ff2344cc0be6294c07c16d1efead",
     "source": "https://poe2db.tw/us/Sunsplinter",
     "version": "0.5.5",
-    "width": 212,
-    "edition": "historical"
+    "width": 212
   },
   "unique:surge-of-the-tide:regular": {
     "height": 212,
@@ -3461,15 +3470,6 @@
     "source": "https://poe2db.tw/us/The_Ravens_Flock",
     "version": "0.5.5",
     "width": 108
-  },
-  "unique:the-sands-of-time:regular": {
-    "height": 316,
-    "historical_source": null,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/TheSandsOfTime.webp",
-    "pixels_sha256": "734ff952adbcbf2d9649e85643764228b2cf4a9054c31000d09ef2a51ff7d31e",
-    "source": "https://poe2db.tw/us/The_Sands_of_Time",
-    "version": "1.0.0",
-    "width": 212
   },
   "unique:the-searing-touch:regular": {
     "height": 420,
@@ -4041,6 +4041,15 @@
     "source": "https://poe2db.tw/us/Zaidas_Longevity",
     "version": "1.0.0",
     "width": 108
+  },
+  "unique:zalatl-s-ire:regular": {
+    "height": 212,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/VaalWolfTalisman.webp",
+    "pixels_sha256": "bfc59b2219905756db1bc41dc476c58492a77f149aedf5c61ff4259c0ad9dbbe",
+    "source": "https://poe2db.tw/us/Zalatls_Ire",
+    "version": "1.0.1",
+    "width": 212
   },
   "unique:zerphi-s-genesis:regular": {
     "height": 108,

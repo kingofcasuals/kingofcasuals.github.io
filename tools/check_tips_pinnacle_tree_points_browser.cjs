@@ -20,6 +20,13 @@ const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20Leagu
    const previous=card.locator('xpath=preceding-sibling::article[1]');
    A.equal((await previous.locator('p').first().innerText()).trim(),coreCopy);
    A.equal(await card.getByRole('link').getAttribute('href'),ggg);
+   const hideout=p.locator('#tip-101-hideout-restart');
+   await hideout.waitFor();
+   A.match(await hideout.innerText(),/Can’t load into your hideout after 1[.]0[.]1[?] Restart the game[.] GGG confirmed the fix on Dec[.] 23[.]/);
+   const support=hideout.getByRole('link',{name:'GGG support update ↗',exact:true});
+   A.equal(await support.getAttribute('href'),'https://www.reddit.com/r/PathOfExile2/comments/1ys4y16/comment/19uktttaeqc5g/?context=3');
+   A.equal(await support.getAttribute('target'),'_blank');
+   A.equal(await support.getAttribute('rel'),'noopener noreferrer');
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS',engine,width,'Tips keyboard disclosure, distinct league points, unchanged Core Atlas and exact source');
   }finally{await p.close();}

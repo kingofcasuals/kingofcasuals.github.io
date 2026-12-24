@@ -37,6 +37,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:adorned-coat:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex15.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Adorned_Coat",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:adorned-gloves:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesInt01.webp",
@@ -447,6 +455,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:barbed-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear07.webp",
+    "shared_with": [
+      "base:spiked-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Barbed_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:baroque-targe:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Shield04.webp",
@@ -508,6 +526,14 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr02.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Bearskin_Mantle",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:belted-coat:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex14.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Belted_Coat",
     "version": "1.0.0",
     "width": 212
   },
@@ -600,6 +626,14 @@
     "source": "https://poe2db.tw/us/Bloodletting_Dagger",
     "version": "1.0.0",
     "width": 108
+  },
+  "base:blunt-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBlunt.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Blunt_Quiver",
+    "version": "1.0.0",
+    "width": 212
   },
   "base:bold-sabatons:regular": {
     "height": 212,
@@ -694,6 +728,25 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:broad-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear08.webp",
+    "shared_with": [
+      "base:grand-spear:regular",
+      "base:massive-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Broad_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:broadhead-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBroadhead.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Broadhead_Quiver",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:broadsword:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword02.webp",
@@ -730,6 +783,17 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Shield08.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Carved_Targe",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:cavalry-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow05.webp",
+    "shared_with": [
+      "base:composite-bow:regular",
+      "base:rider-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Cavalry_Bow",
     "version": "1.0.0",
     "width": 212
   },
@@ -919,6 +983,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:composite-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow05.webp",
+    "shared_with": [
+      "base:cavalry-bow:regular",
+      "base:rider-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Composite_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:condemned-talisman:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/CondemnedTalisman.webp",
@@ -1009,6 +1084,17 @@
     "source": "https://poe2db.tw/us/Corsair_Vest",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:coursing-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear03.webp",
+    "shared_with": [
+      "base:hunting-spear:regular",
+      "base:stalking-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Coursing_Spear",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:covert-hood:regular": {
     "height": 212,
@@ -1246,6 +1332,22 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:destroyer-mitts:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Destroyer_Mitts",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:double-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Double_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:double-limb-bow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow12.webp",
@@ -1298,6 +1400,16 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:dualstring-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow06.webp",
+    "shared_with": [
+      "base:gemini-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Dualstring_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:dyad-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
@@ -1344,6 +1456,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:elaborate-sandals:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Elaborate_Sandals",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:elegant-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow10.webp",
@@ -1351,6 +1471,14 @@
       "base:piercing-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Elegant_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:elementalist-robe:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt09.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Elementalist_Robe",
     "version": "1.0.0",
     "width": 212
   },
@@ -1492,6 +1620,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:fierce-greathelm:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Fierce_Greathelm",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:fine-belt:regular": {
     "height": 108,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt11.webp",
@@ -1499,6 +1635,14 @@
       "base:loaded-belt:regular"
     ],
     "source": "https://poe2db.tw/us/Fine_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:fire-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverFire.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Fire_Quiver",
     "version": "1.0.0",
     "width": 212
   },
@@ -1541,6 +1685,14 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow02.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Flexed_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:flexile-sabatons:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex05.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Flexile_Sabatons",
     "version": "1.0.0",
     "width": 212
   },
@@ -1674,6 +1826,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:gemini-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow06.webp",
+    "shared_with": [
+      "base:dualstring-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Gemini_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:gemini-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
@@ -1735,6 +1897,14 @@
     "source": "https://poe2db.tw/us/Gold_Amulet",
     "version": "1.0.0",
     "width": 108
+  },
+  "base:gold-circlet:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetInt06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Gold_Circlet",
+    "version": "1.0.0",
+    "width": 212
   },
   "base:gold-ring:regular": {
     "height": 108,
@@ -1807,6 +1977,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:grand-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear08.webp",
+    "shared_with": [
+      "base:broad-spear:regular",
+      "base:massive-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Grand_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:grand-targe:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Shield11.webp",
@@ -1839,6 +2020,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:guardian-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow03.webp",
+    "shared_with": [
+      "base:protector-bow:regular",
+      "base:warden-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Guardian_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:guardian-greathelm:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr11.webp",
@@ -1846,6 +2038,14 @@
     "source": "https://poe2db.tw/us/Guardian_Greathelm",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:guardian-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear09.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Guardian_Spear",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:hardened-bracers:regular": {
     "height": 212,
@@ -1865,6 +2065,14 @@
     "source": "https://poe2db.tw/us/Hardleather_Coat",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:hardwood-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Hardwood_Spear",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:hardwood-targe:regular": {
     "height": 316,
@@ -1960,6 +2168,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:hunting-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear03.webp",
+    "shared_with": [
+      "base:coursing-spear:regular",
+      "base:stalking-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Hunting_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:imperial-robe:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt11.webp",
@@ -2010,6 +2229,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:ironhead-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear02.webp",
+    "shared_with": [
+      "base:orichalcum-spear:regular",
+      "base:steelhead-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Ironhead_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:ironmail-gauntlets:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex01.webp",
@@ -2031,6 +2261,17 @@
       "base:oak-greathammer:runemastered"
     ],
     "source": "https://poe2db.tw/us/Ironwood_Greathammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:ironwood-shortbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow02.webp",
+    "shared_with": [
+      "base:shortbow:regular",
+      "base:snakewood-shortbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Ironwood_Shortbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -2080,6 +2321,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:juggernaut-plate:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr09.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Juggernaut_Plate",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:kalguuran-shortsword:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword10.webp",
@@ -2097,6 +2346,14 @@
       "base:ritual-sword:regular"
     ],
     "source": "https://poe2db.tw/us/Khanda",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:knight-armour:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Knight_Armour",
     "version": "1.0.0",
     "width": 212
   },
@@ -2171,6 +2428,22 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:leatherbound-hood:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDex08.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Leatherbound_Hood",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:leatherplate-boots:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Leatherplate_Boots",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:lethal-trap:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Traps/Trap06.webp",
@@ -2204,6 +2477,14 @@
       "base:fine-belt:regular"
     ],
     "source": "https://poe2db.tw/us/Loaded_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:long-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Long_Belt",
     "version": "1.0.0",
     "width": 212
   },
@@ -2255,6 +2536,14 @@
       "base:slaughter-blade:regular"
     ],
     "source": "https://poe2db.tw/us/Machete",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:mail-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Mail_Belt",
     "version": "1.0.0",
     "width": 212
   },
@@ -2313,6 +2602,17 @@
     "source": "https://poe2db.tw/us/Runeforged_Marching_Mace",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:massive-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear08.webp",
+    "shared_with": [
+      "base:broad-spear:regular",
+      "base:grand-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Massive_Spear",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:masterwork-trap:regular": {
     "height": 212,
@@ -2405,6 +2705,14 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword13.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Montante",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:monument-greaves:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Monument_Greaves",
     "version": "1.0.0",
     "width": 212
   },
@@ -2541,6 +2849,25 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:orichalcum-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear02.webp",
+    "shared_with": [
+      "base:ironhead-spear:regular",
+      "base:steelhead-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Orichalcum_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:ornate-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ornate_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:ornate-knife:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger06.webp",
@@ -2559,6 +2886,14 @@
       "base:twilight-longsword:regular"
     ],
     "source": "https://poe2db.tw/us/Ornate_Longsword",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:overclad-armour:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex13.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Overclad_Armour",
     "version": "1.0.0",
     "width": 212
   },
@@ -2631,6 +2966,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:penetrating-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPenetrating.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Penetrating_Quiver",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:phalanx-tower-shield:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Tower01.webp",
@@ -2670,6 +3013,14 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:plate-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt05.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Plate_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:plate-piercer:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger09.webp",
@@ -2692,6 +3043,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:plumed-cap:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDex11.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Plumed_Cap",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:portent-amulet:regular": {
     "height": 108,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/PortentAmulet.webp",
@@ -2705,6 +3064,14 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace12.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Precise_Greathammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:primed-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPrimed.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Primed_Quiver",
     "version": "1.0.0",
     "width": 212
   },
@@ -2739,11 +3106,30 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:protector-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow03.webp",
+    "shared_with": [
+      "base:guardian-bow:regular",
+      "base:warden-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Protector_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:radiant-focus:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Basetypes/Focus12.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Radiant_Focus",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:raider-plate:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Raider_Plate",
     "version": "1.0.0",
     "width": 212
   },
@@ -2783,6 +3169,22 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:reckoner-jacket:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt11.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Reckoner_Jacket",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:recurve-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Recurve_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:refined-trap:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Traps/Trap08.webp",
@@ -2809,6 +3211,17 @@
     "source": "https://poe2db.tw/us/Rending_Staff",
     "version": "1.0.0",
     "width": 108
+  },
+  "base:rider-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow05.webp",
+    "shared_with": [
+      "base:cavalry-bow:regular",
+      "base:composite-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Rider_Bow",
+    "version": "1.0.0",
+    "width": 212
   },
   "base:righteous-cuffs:regular": {
     "height": 212,
@@ -2975,6 +3388,22 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:sacral-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverSacral.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Sacral_Quiver",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:sacrificial-regalia:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDexInt02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Sacrificial_Regalia",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:sanctuary-sword:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword03.webp",
@@ -3001,6 +3430,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:scholar-s-raiment:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt12.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Scholars_Raiment",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:scimitar:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword04.webp",
@@ -3009,6 +3446,14 @@
       "base:temporal-blade:regular"
     ],
     "source": "https://poe2db.tw/us/Scimitar",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:scoundrel-jacket:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Scoundrel_Jacket",
     "version": "1.0.0",
     "width": 212
   },
@@ -3082,11 +3527,30 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:shortbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow02.webp",
+    "shared_with": [
+      "base:ironwood-shortbow:regular",
+      "base:snakewood-shortbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Shortbow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:shortsword:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword01.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Shortsword",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:shrouded-vest:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Shrouded_Vest",
     "version": "1.0.0",
     "width": 212
   },
@@ -3235,6 +3699,17 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:snakewood-shortbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow02.webp",
+    "shared_with": [
+      "base:ironwood-shortbow:regular",
+      "base:shortbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Snakewood_Shortbow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:snare-trap:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Traps/Trap09.webp",
@@ -3312,6 +3787,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:spiked-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear07.webp",
+    "shared_with": [
+      "base:barbed-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Spiked_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:splintered-tower-shield:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Tower01.webp",
@@ -3322,6 +3807,28 @@
     "source": "https://poe2db.tw/us/Splintered_Tower_Shield",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:stalking-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear03.webp",
+    "shared_with": [
+      "base:coursing-spear:regular",
+      "base:hunting-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Stalking_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:steelhead-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear02.webp",
+    "shared_with": [
+      "base:ironhead-spear:regular",
+      "base:orichalcum-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Steelhead_Spear",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:steelmail-gauntlets:regular": {
     "height": 212,
@@ -3496,6 +4003,14 @@
       "base:studded-greatclub:runeforged"
     ],
     "source": "https://poe2db.tw/us/Runemastered_Studded_Greatclub",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:studded-sandals:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Studded_Sandals",
     "version": "1.0.0",
     "width": 212
   },
@@ -3707,6 +4222,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:two-point-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverTwoPoint.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Two-Point_Quiver",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:tyrant-blade:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword15.webp",
@@ -3717,6 +4240,14 @@
       "base:primordial-blade:regular"
     ],
     "source": "https://poe2db.tw/us/Tyrant_Blade",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:umbral-garb:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt12.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Umbral_Garb",
     "version": "1.0.0",
     "width": 212
   },
@@ -3733,6 +4264,14 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Traps/Trap03.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Urn_Trap",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:utility-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt10.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Utility_Belt",
     "version": "1.0.0",
     "width": 212
   },
@@ -3803,6 +4342,38 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:vermeil-circlet:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetInt07.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Vermeil_Circlet",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:viper-cap:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDex06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Viper_Cap",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:visceral-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVisceral.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Visceral_Quiver",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:volant-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVolant.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Volant_Quiver",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:voltaic-trap:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Traps/Trap08.webp",
@@ -3859,6 +4430,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:warden-bow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow03.webp",
+    "shared_with": [
+      "base:guardian-bow:regular",
+      "base:protector-bow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Warden_Bow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:warpick:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
@@ -3883,6 +4465,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:warrior-greathelm:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Warrior_Greathelm",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:wayward-crest-shield:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Crest07.webp",
@@ -3890,6 +4480,14 @@
       "base:blacksteel-crest-shield:regular"
     ],
     "source": "https://poe2db.tw/us/Wayward_Crest_Shield",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:wide-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt03.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Wide_Belt",
     "version": "1.0.0",
     "width": 212
   },

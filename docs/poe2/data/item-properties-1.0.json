@@ -29054,5 +29054,440 @@
       "When you reload, alternately gain (2–6) Cold Surges or (2–6) Fire Surges",
       "https://poe2db.tw/us/Double_Vision"
     ]
+  ],
+  "unique:clear-skies:regular": [
+    [
+      "Base",
+      "Delirium Tablet",
+      "https://poe2db.tw/us/Clear_Skies"
+    ],
+    [
+      "Map effect",
+      "Adds a Mirror of Delirium to a Map.",
+      "https://poe2db.tw/us/Clear_Skies"
+    ],
+    [
+      "Delirium Fog",
+      "Does not dissipate in your Maps.",
+      "https://poe2db.tw/us/Clear_Skies"
+    ],
+    [
+      "Deliriousness applied",
+      "−10% to +10% increased Deliriousness to Players.",
+      "https://poe2db.tw/us/Clear_Skies"
+    ],
+    [
+      "How to get it",
+      "Dropped by Delirium encounters.",
+      "https://poe2db.tw/us/Clear_Skies"
+    ]
+  ],
+  "unique:cruel-hegemony:regular": [
+    [
+      "Base",
+      "Overseer Tablet",
+      "https://poe2db.tw/us/Cruel_Hegemony"
+    ],
+    [
+      "Map effect",
+      "Empowers the Map Boss.",
+      "https://poe2db.tw/us/Cruel_Hegemony"
+    ],
+    [
+      "Map bosses",
+      "Have 1 additional modifier.",
+      "https://poe2db.tw/us/Cruel_Hegemony"
+    ]
+  ],
+  "unique:freedom-of-faith:regular": [
+    [
+      "Base",
+      "Ritual Tablet",
+      "https://poe2db.tw/us/Freedom_of_Faith"
+    ],
+    [
+      "Map effect",
+      "Adds Ritual Altars to a Map.",
+      "https://poe2db.tw/us/Freedom_of_Faith"
+    ],
+    [
+      "Tribute cost",
+      "Favours cost 10–15% increased Tribute.",
+      "https://poe2db.tw/us/Freedom_of_Faith"
+    ],
+    [
+      "Rerolls",
+      "You can reroll Favours at Ritual Altars in your Maps twice as many times.",
+      "https://poe2db.tw/us/Freedom_of_Faith"
+    ],
+    [
+      "How to get it",
+      "Dropped by Ritual encounters.",
+      "https://poe2db.tw/us/Freedom_of_Faith"
+    ]
+  ],
+  "unique:mastered-domain:regular": [
+    [
+      "Base",
+      "Irradiated Tablet",
+      "https://poe2db.tw/us/Mastered_Domain"
+    ],
+    [
+      "Map effect",
+      "Adds Irradiated to a Map.",
+      "https://poe2db.tw/us/Mastered_Domain"
+    ],
+    [
+      "Uses remaining",
+      "1",
+      "https://poe2db.tw/us/Mastered_Domain"
+    ],
+    [
+      "Biome effect",
+      "Makes the Map count as another biome.",
+      "https://poe2db.tw/us/Mastered_Domain"
+    ]
+  ],
+  "unique:season-of-the-hunt:regular": [
+    [
+      "Base",
+      "Overseer Tablet",
+      "https://poe2db.tw/us/Season_of_the_Hunt"
+    ],
+    [
+      "Map effect",
+      "Empowers the Map Boss.",
+      "https://poe2db.tw/us/Season_of_the_Hunt"
+    ],
+    [
+      "Map bosses",
+      "Are hunted by Azmeri Spirits.",
+      "https://poe2db.tw/us/Season_of_the_Hunt"
+    ]
+  ],
+  "unique:the-burden-of-leadership:regular": [
+    [
+      "Base",
+      "Tapestry Relic",
+      "https://poe2db.tw/us/The_Burden_of_Leadership"
+    ],
+    [
+      "Trial reward",
+      "Zarokh, the Temporal drops Sekhema’s Resolve.",
+      "https://poe2db.tw/us/The_Burden_of_Leadership"
+    ],
+    [
+      "Trial restriction",
+      "Rooms are unknown on the Trial Map.",
+      "https://poe2db.tw/us/The_Burden_of_Leadership"
+    ],
+    [
+      "Use",
+      "Place on the Relic Altar at the start of the Trial of the Sekhemas. Consumed when applied.",
+      "https://poe2db.tw/us/The_Burden_of_Leadership"
+    ],
+    [
+      "How to get it",
+      "Dropped by Zarokh, the Temporal.",
+      "https://poe2db.tw/us/The_Burden_of_Leadership"
+    ]
+  ],
+  "unique:the-changing-seasons:regular": [
+    [
+      "Base",
+      "Seal Relic",
+      "https://poe2db.tw/us/The_Changing_Seasons"
+    ],
+    [
+      "Trial reward",
+      "Zarokh, the Temporal drops Sandstorm Visage.",
+      "https://poe2db.tw/us/The_Changing_Seasons"
+    ],
+    [
+      "Trial restriction",
+      "Cannot restore Honour.",
+      "https://poe2db.tw/us/The_Changing_Seasons"
+    ],
+    [
+      "Use",
+      "Place on the Relic Altar at the start of the Trial of the Sekhemas. Consumed when applied.",
+      "https://poe2db.tw/us/The_Changing_Seasons"
+    ],
+    [
+      "How to get it",
+      "Dropped by Zarokh, the Temporal.",
+      "https://poe2db.tw/us/The_Changing_Seasons"
+    ]
+  ],
+  "unique:the-desperate-alliance:regular": [
+    [
+      "Base",
+      "Vase Relic",
+      "https://poe2db.tw/us/The_Desperate_Alliance"
+    ],
+    [
+      "Trial reward",
+      "Zarokh, the Temporal drops Against the Darkness.",
+      "https://poe2db.tw/us/The_Desperate_Alliance"
+    ],
+    [
+      "Boss damage",
+      "Zarokh deals 100% more Damage.",
+      "https://poe2db.tw/us/The_Desperate_Alliance"
+    ],
+    [
+      "Boss damage taken",
+      "Zarokh takes 75% less Damage.",
+      "https://poe2db.tw/us/The_Desperate_Alliance"
+    ],
+    [
+      "Use",
+      "Place on the Relic Altar at the start of the Trial of the Sekhemas. Consumed when applied.",
+      "https://poe2db.tw/us/The_Desperate_Alliance"
+    ],
+    [
+      "How to get it",
+      "Dropped by Zarokh, the Temporal.",
+      "https://poe2db.tw/us/The_Desperate_Alliance"
+    ]
+  ],
+  "unique:the-grand-project:regular": [
+    [
+      "Base",
+      "Irradiated Tablet",
+      "https://poe2db.tw/us/The_Grand_Project"
+    ],
+    [
+      "Map effect",
+      "Adds Irradiated to a Map.",
+      "https://poe2db.tw/us/The_Grand_Project"
+    ],
+    [
+      "Uses remaining",
+      "1",
+      "https://poe2db.tw/us/The_Grand_Project"
+    ],
+    [
+      "Map restriction",
+      "Can only be applied to Precursor Tower Maps.",
+      "https://poe2db.tw/us/The_Grand_Project"
+    ],
+    [
+      "Tower completion",
+      "Makes all nearby Maps accessible.",
+      "https://poe2db.tw/us/The_Grand_Project"
+    ]
+  ],
+  "unique:the-last-flame:regular": [
+    [
+      "Base",
+      "Incense Relic",
+      "https://poe2db.tw/us/The_Last_Flame"
+    ],
+    [
+      "Trial reward",
+      "Zarokh, the Temporal drops Temporalis.",
+      "https://poe2db.tw/us/The_Last_Flame"
+    ],
+    [
+      "Damage taken",
+      "Cannot be absorbed.",
+      "https://poe2db.tw/us/The_Last_Flame"
+    ],
+    [
+      "Maximum Honour",
+      "1.",
+      "https://poe2db.tw/us/The_Last_Flame"
+    ],
+    [
+      "Trial restriction",
+      "Cannot be used with Trials below level 80.",
+      "https://poe2db.tw/us/The_Last_Flame"
+    ],
+    [
+      "Use",
+      "Place on the Relic Altar at the start of the Trial of the Sekhemas. Consumed when applied.",
+      "https://poe2db.tw/us/The_Last_Flame"
+    ],
+    [
+      "How to get it",
+      "Dropped by Zarokh, the Temporal.",
+      "https://poe2db.tw/us/The_Last_Flame"
+    ]
+  ],
+  "unique:the-peacemaker-s-draught:regular": [
+    [
+      "Base",
+      "Amphora Relic",
+      "https://poe2db.tw/us/The_Peacemakers_Draught"
+    ],
+    [
+      "Trial reward",
+      "Zarokh, the Temporal drops 1 additional Barya.",
+      "https://poe2db.tw/us/The_Peacemakers_Draught"
+    ],
+    [
+      "Trial restriction",
+      "Your Armour, Evasion and Energy Shield are zero.",
+      "https://poe2db.tw/us/The_Peacemakers_Draught"
+    ],
+    [
+      "Use",
+      "Place on the Relic Altar at the start of the Trial of the Sekhemas. Consumed when applied.",
+      "https://poe2db.tw/us/The_Peacemakers_Draught"
+    ],
+    [
+      "How to get it",
+      "Dropped by Zarokh, the Temporal.",
+      "https://poe2db.tw/us/The_Peacemakers_Draught"
+    ]
+  ],
+  "unique:unforeseen-consequences:regular": [
+    [
+      "Base",
+      "Abyss Tablet",
+      "https://poe2db.tw/us/Unforeseen_Consequences"
+    ],
+    [
+      "Map effect",
+      "Adds Abysses to a Map.",
+      "https://poe2db.tw/us/Unforeseen_Consequences"
+    ],
+    [
+      "Uses remaining",
+      "1",
+      "https://poe2db.tw/us/Unforeseen_Consequences"
+    ],
+    [
+      "Additional Abysses",
+      "14–18.",
+      "https://poe2db.tw/us/Unforeseen_Consequences"
+    ],
+    [
+      "Map condition",
+      "Map is overrun by the Abyssal.",
+      "https://poe2db.tw/us/Unforeseen_Consequences"
+    ],
+    [
+      "How to get it",
+      "Dropped by Abyss encounters.",
+      "https://poe2db.tw/us/Unforeseen_Consequences"
+    ]
+  ],
+  "unique:visions-of-paradise:regular": [
+    [
+      "Base",
+      "Irradiated Tablet",
+      "https://poe2db.tw/us/Visions_of_Paradise"
+    ],
+    [
+      "Map effect",
+      "Adds Irradiated to a Map.",
+      "https://poe2db.tw/us/Visions_of_Paradise"
+    ],
+    [
+      "Uses remaining",
+      "1",
+      "https://poe2db.tw/us/Visions_of_Paradise"
+    ],
+    [
+      "Completion",
+      "If the Map was not previously Irradiated, completing it adds Irradiation instead.",
+      "https://poe2db.tw/us/Visions_of_Paradise"
+    ]
+  ],
+  "unique:wraeclast-besieged:regular": [
+    [
+      "Base",
+      "Breach Tablet",
+      "https://poe2db.tw/us/Wraeclast_Besieged"
+    ],
+    [
+      "Map effect",
+      "Adds an Otherworldly Breach to a Map.",
+      "https://poe2db.tw/us/Wraeclast_Besieged"
+    ],
+    [
+      "Hiveborn waves",
+      "Breach Hives gain 2–5 additional waves of Hiveborn Monsters.",
+      "https://poe2db.tw/us/Wraeclast_Besieged"
+    ],
+    [
+      "Breach pack size",
+      "−20% to +10% increased Pack Size.",
+      "https://poe2db.tw/us/Wraeclast_Besieged"
+    ],
+    [
+      "Unstable Breaches",
+      "120 additional seconds to collapse after the timer fills.",
+      "https://poe2db.tw/us/Wraeclast_Besieged"
+    ],
+    [
+      "When stabilised",
+      "2–5 additional Rare Monsters spawn in Unstable Breaches.",
+      "https://poe2db.tw/us/Wraeclast_Besieged"
+    ],
+    [
+      "How to get it",
+      "Dropped by Breach encounters.",
+      "https://poe2db.tw/us/Wraeclast_Besieged"
+    ]
+  ],
+  "unique:the-master-s-reach:regular": [
+    [
+      "Base",
+      "Tethering Bands",
+      "https://poe2db.tw/us/The_Masters_Reach"
+    ],
+    [
+      "Required level (1.0.1 item data)",
+      "65",
+      "https://vaal.tools/uniques/the_master_s_reach/"
+    ],
+    [
+      "Strength required (1.0.1 item data)",
+      "55",
+      "https://vaal.tools/uniques/the_master_s_reach/"
+    ],
+    [
+      "Intelligence required (1.0.1 item data)",
+      "55",
+      "https://vaal.tools/uniques/the_master_s_reach/"
+    ],
+    [
+      "Armour and Energy Shield",
+      "200–300% increased",
+      "https://poe2db.tw/us/The_Masters_Reach"
+    ],
+    [
+      "Maximum Life",
+      "+75–125",
+      "https://poe2db.tw/us/The_Masters_Reach"
+    ],
+    [
+      "Intelligence",
+      "+15–25",
+      "https://poe2db.tw/us/The_Masters_Reach"
+    ],
+    [
+      "Reveal Weaknesses",
+      "Against Rare and Unique enemies.",
+      "https://poe2db.tw/us/The_Masters_Reach"
+    ],
+    [
+      "Soul Eater",
+      "Eat a Soul when you hit an enemy with an Open Weakness.",
+      "https://poe2db.tw/us/The_Masters_Reach"
+    ],
+    [
+      "Life Recoup",
+      "80–100% of damage taken from enemies with an Open Weakness.",
+      "https://poe2db.tw/us/The_Masters_Reach"
+    ],
+    [
+      "How to get it",
+      "Chance to drop from the fully empowered Vessel of Kulemak.",
+      "https://www.pathofexile.com/forum/view-thread/3975218"
+    ]
   ]
 }

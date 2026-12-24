@@ -46,7 +46,14 @@ const positive=[
     const pane=p.getByRole('region',{name:name+' item details',exact:true});
     await pane.getByText(new RegExp(text)).first().waitFor();
     assert.equal(await pane.locator('[data-current-armour-variant]').count(),0,name);
-    assert.doesNotMatch(await pane.innerText(),/Chronal Sceptre|Reckoner Jacket/);
+    if(slug==='the-sands-of-time'){
+     const observation=pane.locator('[data-sands-sceptre-reference="1.0.1"]');await observation.waitFor();
+     assert.match(await observation.innerText(),/Same name: Chronal Sceptre/);
+     assert.equal(await pane.locator('[data-current-armour-variant]').count(),0);
+    }else{
+     assert.doesNotMatch(await pane.innerText(),/Chronal Sceptre|Reckoner Jacket/);
+     assert.match(await pane.innerText(),/Existing copies are unaffected by the 1[.]0 rework/);
+    }
     await p.close();
    }
    console.log('PASS',engine,width,'four scoped armour observations and two exact held controls');

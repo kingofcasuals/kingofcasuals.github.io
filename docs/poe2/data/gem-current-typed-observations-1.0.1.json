@@ -164,6 +164,108 @@
           "column": "Spreads Poison enemi"
         }
       ]
+    },
+    "p100-sk-new-detonate": {
+      "entity": "Detonate",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-detonate",
+      "source": {
+        "url": "https://vaal.tools/skills/detonate/",
+        "observed_utc": "2026-12-24T02:07:48Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "eb9654d971deb3dbe20ebd047fa51fd3811384586e16a3bf0d31f95997e9bb07",
+        "gem_id": 1381,
+        "internal_id": "Metadata/Items/Gems/SkillGemDetonate",
+        "base_item_id": 5787,
+        "granted_effect_id": 735
+      },
+      "facts": [
+        {
+          "component": "Trap trigger",
+          "field": "base_trigger_radius",
+          "unit": "metres",
+          "level": null,
+          "value": 5.5,
+          "previous": null,
+          "condition": "around target location",
+          "source_kind": "raw-primary-constant",
+          "column": "Trigger radius",
+          "stat_name": "active_skill_base_area_of_effect_radius",
+          "stat_value": 55,
+          "stat_set": "DetonatePlayer"
+        }
+      ]
+    },
+    "p100-sk-new-concussive-trap": {
+      "entity": "Concussive Trap",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-sk-concussive-trap",
+      "source": {
+        "url": "https://vaal.tools/skills/concussive_trap/",
+        "observed_utc": "2026-12-24T02:07:53Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "8cbdbe499275570c73edea40e65c7d9f6f90e778c90b5ef4b1d5ed63c2d4f31d",
+        "gem_id": 1370,
+        "internal_id": "Metadata/Items/Gems/SkillGemConcussiveTrap",
+        "base_item_id": 5776,
+        "granted_effect_id": 721
+      },
+      "facts": [
+        {
+          "component": "Ignite-triggered projectile",
+          "field": "attack_damage",
+          "unit": "percent",
+          "level": 20,
+          "value": 290,
+          "previous": {
+            "value": 290,
+            "condition": "embers on consuming Ignite",
+            "source": "earlier 1.0 community component note"
+          },
+          "condition": "Ignited target",
+          "source_kind": "rendered-level-table",
+          "column": "Projectiles Dmg%",
+          "triggered_effect_id": 722,
+          "stat_set": "ConcussiveTrapFireProjectilesPlayer"
+        }
+      ]
+    },
+    "p100-checked-incinerate": {
+      "entity": "Incinerate",
+      "category": "Skills",
+      "anchor_version": "1.0.0",
+      "official_url": "https://pathofexile2.com/community/post/24252",
+      "history_id": "p101-fix-incinerate",
+      "source": {
+        "url": "https://vaal.tools/skills/incinerate/",
+        "observed_utc": "2026-12-24T02:07:53Z",
+        "raw_version": "1.0.1",
+        "page_sha256": "cf949ddc18e058f0c8c62aead85d7bbd214e4a188938c9b26043c7ab98f166cc",
+        "gem_id": 80,
+        "internal_id": "Metadata/Items/Gems/SkillGemIncinerate",
+        "base_item_id": 537,
+        "granted_effect_id": 107
+      },
+      "facts": [
+        {
+          "component": "Ordinary Incinerate action",
+          "field": "movement_speed_penalty",
+          "unit": "percent",
+          "level": null,
+          "value": 50,
+          "previous": null,
+          "condition": "while performing the action",
+          "source_kind": "raw-primary-constant",
+          "column": "Movement speed penalty",
+          "stat_name": "movement_speed_+%_final_while_performing_action",
+          "stat_value": -50,
+          "stat_set": "IncineratePlayer"
+        }
+      ]
     }
   }
 }

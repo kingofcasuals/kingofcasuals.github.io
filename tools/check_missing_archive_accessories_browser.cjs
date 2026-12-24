@@ -31,7 +31,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1902],['historic',20],['all',1922]]){
+   for(const [v,count] of [['current',1917],['historic',20],['all',1937]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    await scope.selectOption('current');await q.fill('Fox Idol');
@@ -86,8 +86,10 @@ const reviewed={
    for(const slug of ['the-wailing-wall','wylund-s-stake','loreweave'])
     assert.equal(props['unique:'+slug+':regular'],undefined,slug);
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
-   const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
-   assert.deepEqual([gloves.length,currentGloves.length],[38,24]);
+   assert.equal(gloves.length,39);
+   const priorGloves=gloves.filter(([id])=>id!=='unique:the-master-s-reach:regular');
+   const currentGloves=priorGloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
+   assert.deepEqual([priorGloves.length,currentGloves.length],[38,24]);
    const rings=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
    const held=new Set("Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s));
    const existing=rings.filter(([,r])=>r.change_evidence==='documented_change');
@@ -435,7 +437,7 @@ const reviewed={
     assert.equal(await scope.inputValue(),'current');
    }
    assert.equal(berekAdditions,6);assert.equal(lines-berekAdditions,108);assert.equal(gloveLines,79);
-   const exceptions=gloves.filter(([id])=>!currentGloves.some(([key])=>key===id));
+   const exceptions=priorGloves.filter(([id])=>!currentGloves.some(([key])=>key===id));
    assert.deepEqual(exceptions.map(([id])=>id).sort(),["unique:atziri-s-acuity:regular","unique:blessed-bonds:regular","unique:blueflame-bracers:regular","unique:caged-mammoth:regular","unique:candlemaker:regular","unique:deathblow:regular","unique:doedre-s-tenure:regular","unique:dreadfist:regular","unique:empire-s-grasp:regular","unique:idle-hands:regular","unique:killjoy:regular","unique:nightscale:regular","unique:pledge-of-absolution:regular","unique:treefingers:regular"]);
    assert.equal(exceptions.length,14);
    for(const [id,{name}] of exceptions){
@@ -562,6 +564,50 @@ const reviewed={
    for(const slug of ['two-stone-ring','runemastered-heavy-belt','runemastered-veridical-chain']){
     await p.goto(base+'#item='+encodeURIComponent('base:'+slug+':regular'));
     await p.getByText(/Item link not found\./).waitFor();
+   }
+
+   const new15=[["unique:clear-skies:regular","Clear Skies","Tablet"],["unique:cruel-hegemony:regular","Cruel Hegemony","Tablet"],["unique:freedom-of-faith:regular","Freedom of Faith","Tablet"],["unique:mastered-domain:regular","Mastered Domain","Tablet"],["unique:season-of-the-hunt:regular","Season of the Hunt","Tablet"],["unique:the-burden-of-leadership:regular","The Burden of Leadership","Sanctum Relic"],["unique:the-changing-seasons:regular","The Changing Seasons","Sanctum Relic"],["unique:the-desperate-alliance:regular","The Desperate Alliance","Sanctum Relic"],["unique:the-grand-project:regular","The Grand Project","Tablet"],["unique:the-last-flame:regular","The Last Flame","Sanctum Relic"],["unique:the-peacemaker-s-draught:regular","The Peacemaker's Draught","Sanctum Relic"],["unique:unforeseen-consequences:regular","Unforeseen Consequences","Tablet"],["unique:visions-of-paradise:regular","Visions of Paradise","Tablet"],["unique:wraeclast-besieged:regular","Wraeclast Besieged","Tablet"],["unique:the-master-s-reach:regular","The Master's Reach","Gloves"]];
+   const addedIds=new Set(new15.map(([id])=>id));
+   assert.equal(addedIds.size,15);
+   assert.equal(items.filter(([id])=>addedIds.has(id)).length,15);
+   const actualIndex=await (await p.request.get(base+'data/item-catalogue/index.json')).json();
+   const actualRows=new Map(actualIndex.items.map(row=>[row.id,row]));
+   assert.equal(actualRows.size,1937);
+   for(const [id,name,slot] of new15){
+    const row=actualRows.get(id);
+    assert.deepEqual([row.id,row.name,row.kind,row.slot,row.variant,row.change_evidence],[id,name,'unique',slot,'regular','no_documented_change']);
+    assert.equal(row.historical_identity,undefined);
+    assert.equal(row.thumbnail,undefined,id+' current art remains separate');
+    const expected=props[id];assert.ok(expected?.length,id);
+    if(width!==390&&!['unique:the-master-s-reach:regular','unique:the-last-flame:regular','unique:wraeclast-besieged:regular'].includes(id))continue;
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const detail=panel(name),review=detail.locator('[data-reviewed-properties]');await review.waitFor();
+    if(slot==='Gloves'){
+     const facts=expected.filter(([label])=>label!=='How to get it');
+     const actual=await review.locator('dl dt').evaluateAll(ts=>ts.map(t=>[t.textContent,[...t.nextElementSibling.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim(),t.nextElementSibling.querySelector('a')?.href]));
+     assert.deepEqual(actual,facts,id);
+     assert.deepEqual(actual.slice(1,4),[
+      ['Required level (1.0.1 item data)','65','https://vaal.tools/uniques/the_master_s_reach/'],
+      ['Strength required (1.0.1 item data)','55','https://vaal.tools/uniques/the_master_s_reach/'],
+      ['Intelligence required (1.0.1 item data)','55','https://vaal.tools/uniques/the_master_s_reach/']]);
+     assert.equal(await review.getByRole('link',{name:'Vaal 1.0.1 item data ↗',exact:true}).count(),3,id);
+     assert.doesNotMatch(await review.innerText(),/1\.0\.0c tooltip/);
+
+     await detail.getByText('Untether',{exact:true}).first().waitFor();
+    }else{
+     assert.deepEqual(await review.locator('li').allTextContents(),expected.filter(([label])=>label!=='How to get it').map(([label,value])=>label+': '+value),id);
+     assert.equal(await review.getByRole('link',{name:'PoE2DB ↗',exact:true}).first().getAttribute('href'),expected[0][2],id);
+     await review.getByText('Item effects',{exact:false}).first().waitFor();
+    }
+    const acquire=expected.find(([label])=>label==='How to get it');
+    const note=detail.locator('[data-item-acquisition]');
+    assert.equal(await note.count(),acquire?1:0,id);
+    if(acquire){assert.ok((await note.innerText()).startsWith(acquire[1]),id);assert.equal(await note.getByRole('link').getAttribute('href'),acquire[2],id);}
+    assert.equal(await detail.locator('figure[data-catalogue-art]').count(),0,id);
+   }
+   for(const id of ['unique:forgotten-by-time:regular','unique:the-remembered-tales:regular','unique:dreamer-s-benediction:regular']){
+    assert.equal(actualRows.has(id),false,id);
+    await p.goto(base+'#item='+encodeURIComponent(id));await p.getByText(/Item link not found\./).waitFor();
    }
    assert.deepEqual(fixtureErrors,[],'Version scope fixtures must not throw page errors');
    await p.close();

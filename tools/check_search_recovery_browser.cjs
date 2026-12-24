@@ -157,11 +157,15 @@ async function tabToClear(p,clear){
     const icon=exact.locator('.card-art-thumb img');await icon.waitFor();
     await items.waitForFunction(url=>{const im=document.querySelector('[data-exact-catalogue-match="unique:snakebite:regular"] .card-art-thumb img');return im?.complete&&im.currentSrc===url&&im.naturalWidth===212&&im.naturalHeight===212;},artUrl);
     assert.equal(await icon.getAttribute('referrerpolicy'),'no-referrer');assert.equal(await icon.getAttribute('loading'),'lazy');
-    assert.equal(await exact.locator('.card-art-badge').innerText(),'0.5.5 art');assert.deepEqual(artRequests,[undefined]);assert.deepEqual(details,[]);
+    assert.equal(await exact.locator('.card-art-badge').count(),0);assert.deepEqual(artRequests,[undefined]);assert.deepEqual(details,[]);
     assert.ok(await items.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await items.keyboard.press('Enter');
     await items.waitForURL('**/#item=unique%3Asnakebite%3Aregular');
     const card=items.getByRole('region',{name:'Snakebite item details',exact:true});await card.waitFor();
+    const caption=card.locator('.item-catalogue-art figcaption');await caption.waitFor();
+    assert.match(await caption.innerText(),/Artwork matched to 1[.]0[.]1 item.*Grinding Gear Games/);
+    assert.equal(await caption.getByRole('link',{name:'1.0.1 item reference ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/snakebite/');
+    assert.equal(await caption.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Snakebite');
     assert.equal(await field.inputValue(),'Snakebite gloves');assert.equal(manifests.length,1);
     await items.goBack();await exact.waitFor();
     assert.equal(new URL(items.url()).hash,'#page=search-roadmap');assert.equal(await field.inputValue(),'Snakebite gloves');

@@ -2,12 +2,20 @@ const a=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromiu
 const driver=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const exactCurrentMana={"p100-sk-6-fragmentation-rounds":[42,47,"https://vaal.tools/skills/fragmentation_rounds/"],"p100-rev1211-ice-shards":[6,9,"https://vaal.tools/skills/ice_shards/"],"p100-sk-18-rapid-shot":[5,10,"https://vaal.tools/skills/rapid_shot/"],"p100-sk-3":[7,18,"https://vaal.tools/skills/galvanic_rounds/"],"p100-rev1211-armour-piercing-rounds":[7,17,"https://vaal.tools/skills/armour_piercing_rounds/"],"p100-sk-4":[35,44,"https://vaal.tools/skills/shockburst_shards/"]};
 const exactTyped={
+ 'p100-sk-new-detonate':['Base trap trigger radius: 5.5 m.','This is not the traps’ own explosion radius.','https://vaal.tools/skills/detonate/'],
+ 'p100-sk-new-concussive-trap':['Level 20: 290% Ignite-triggered projectile damage.','The earlier ember payoff had the same level-20 Attack Damage.','https://vaal.tools/skills/concussive_trap/'],
+ 'p100-checked-incinerate':['Ordinary Incinerate: 50% movement penalty.','Applies while performing this skill, not to ordinary walking or Candlemaker’s granted skill.','https://vaal.tools/skills/incinerate/'],
+
  'p100-sk-new-cobra-lash':['Level 20: +6 chains on poisoned hit.','Previously +6 while Ambushing','https://vaal.tools/skills/cobra_lash/'],
  'p100-sk-new-worldcutter':['Level 20: 333% Strike damage.','Blood-enhanced pool: 176.9 base Physical damage per second.','https://vaal.tools/skills/worldcutter/'],
  'p100-sk-new-cyclone':['Level 20: 72% Cyclone damage.','Main Cyclone damage: 38% at level 7; 72% at level 20.','https://vaal.tools/skills/cyclone/'],
  'p100-rev1208-contagion':['Level 20: spreads Poison to 5 enemies.','Each Poison spreads to 3 enemies at level 1 and 5 at level 20.','https://vaal.tools/skills/contagion/']
 };
 const notes=[
+ ['Detonate','p100-sk-new-detonate',/triggers traps in a large area/],
+ ['Concussive Trap','p100-sk-new-concussive-trap',/Damage and Ignited Ground are unchanged/],
+ ['Incinerate','p100-checked-incinerate',/Movement slowdown has been fixed/],
+
  ['Cobra Lash','p100-sk-new-cobra-lash',/prioritizes enemies without Poison/],
  ['Worldcutter','p100-sk-new-worldcutter',/15% more damage all levels; Blood Enhanced Blood Pools deal 40%/],
  ['Cyclone','p100-sk-new-cyclone',/Base damage is about 28% higher/],
@@ -111,6 +119,7 @@ try{for(const width of [320,1920]){
     a.equal(await typed.getByRole('link').getAttribute('href'),exactTyped[id][2],name);
     a.match(await typed.getByRole('link').innerText(),/1[.]0[.]1 community game data/);
     a.equal(await observation.count(),0,'typed fact is not a Mana observation');
+    a.equal(await row.locator('[data-item-granted-skill-101]').count(),0,'named item observation must not appear on ordinary skills');
    }else a.equal(await typed.count(),0,name+' cannot inherit a different typed observation');
    if(name==='Living Bomb')a.equal(await row.locator('[data-announced-gem-patch="1.0.0c"]').count(),1);
    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);

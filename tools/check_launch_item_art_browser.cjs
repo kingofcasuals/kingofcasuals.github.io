@@ -52,6 +52,45 @@ const inlineFlasks=new Set(["flask:lesser-life-flask:regular","flask:medium-life
     await link.focus();
     assert.equal(await link.evaluate(el=>el===document.activeElement),true,name+' keyboard focus');
    }
+   // Exact 1.0.1 utility values must render in native engines before artwork is added.
+   for(const [name,id,slug,page,official,expected] of [
+    ['Bat Idol','socketable:bat-idol:regular','bat_idol','Bat_Idol','New Hunting Grounds reward',[
+     /Requires level 50 · Limit 1/, /Boots: While moving, leave Blood Ground.*25% of your maximum Life per second as Physical Damage/,
+     /Bonded · Boots: Regenerate 2% of maximum Life per second while Sprinting/, /Sceptre: Minions leech 8% of Physical Attack Damage as Life/,
+     /Bonded · Sceptre: When your minions leech Life from Hits, you also leech 25% of that amount/]],
+    ['Essence of the Sanguar','crafting:essence-of-the-sanguar:regular','essence_of_the_sanguar','Essence_of_the_Sanguar','New Sanguar-exclusive Essence',[
+     /Removes a random modifier from a Rare Staff or Wand and guarantees a new modifier/, /Empowered Spells inflict Corrupted Blood on Hit equal to 20–30% of damage dealt/, /Maximum stack size: 10/]],
+    ['Bloodbound Essence','crafting:bloodbound-essence:regular','bloodbound_essence','Bloodbound_Essence','New Sanguar-exclusive Essence',[
+     /Removes a random modifier from a Rare martial weapon and guarantees a new modifier/, /Critical Hits with this weapon inflict Corrupted Blood on Hit equal to 21–27% of damage dealt/, /Maximum stack size: 10/]]
+   ]){
+    const panel=await open(name,id),utility=panel.locator('[data-item-current-utility101]');
+    await utility.waitFor();
+    assert.equal(await utility.count(),1,id);
+    assert.equal(await utility.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).count(),1,id);
+    const text=await utility.innerText();
+    for(const pattern of expected)assert.match(text,pattern,id);
+    assert.doesNotMatch(text,id==='socketable:bat-idol:regular'?/Belt|Level 65|drop level/i:/Requires level|drop level|Elemental Damage|Guaranteed roll/i,id);
+    for(const [label,href] of [['Vaal Tools · 1.0.1 item data ↗','https://vaal.tools/currency/'+slug+'/'],['PoE2DB · exact item ↗','https://poe2db.tw/us/'+page]]){
+     const link=utility.getByRole('link',{name:label,exact:true});
+     assert.equal(await link.count(),1,id);
+     assert.equal(await link.getAttribute('href'),href,id);
+     assert.equal(await link.getAttribute('target'),'_blank',id);
+     assert.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+     await link.focus();assert.equal(await link.evaluate(el=>el===document.activeElement),true,id+' keyboard focus');
+    }
+    assert.equal(await utility.locator('a').count(),2,id);
+    await panel.getByText(official,{exact:false}).first().waitFor();
+    assert.ok(await panel.locator('a[href^="https://pathofexile2.com/community/post/24252"]').count(),id+' official new-item note');
+    assert.equal(await panel.locator('[data-item-current-native101], [data-item-patch101]').count(),0,id);
+    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),0,id+' no art before approved utility batch');
+    assert.equal(await panel.locator('figure[data-catalogue-art], .item-catalogue-art img, .item-catalogue-art iframe').count(),0,id);
+   }
+   for(const [name,id] of [['Essence of the Breach','crafting:essence-of-the-breach:regular'],['Celestial Alloy','crafting:celestial-alloy:regular'],['Primate Idol','socketable:primate-idol:regular']]){
+    const panel=await open(name,id);
+    await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
+    assert.equal(await panel.locator('[data-item-current-utility101]').count(),0,id+' no new item effects on older sibling');
+    assert.equal(await panel.locator('a[href^="https://vaal.tools/currency/bat_idol"],a[href^="https://vaal.tools/currency/essence_of_the_sanguar"],a[href^="https://vaal.tools/currency/bloodbound_essence"]').count(),0,id);
+   }
    for(const [name,slug,id] of [
     ['Gatecrasher','Gatecrasher','unique:gatecrasher:regular'],
     ["Zalatl's Ire",'Zalatls_Ire','unique:zalatl-s-ire:regular'],
@@ -62,8 +101,11 @@ const inlineFlasks=new Set(["flask:lesser-life-flask:regular","flask:medium-life
     assert.equal(await named.count(),1,id+' exact named page');
     const phase=panel.locator('[data-official-launch-availability="11223"]');
     assert.equal(await phase.locator('a[href="https://pathofexile2.com/news/11223"]').count(),1,id+' published statement, not artwork');
-    assert.equal(await panel.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe, a[href*="2hcrossbow03"]').count(),0,id+' do not reuse generic art');
-    assert.doesNotMatch(await panel.innerText(),/Artwork: Grinding Gear Games/,id);
+    const art=panel.locator('.item-catalogue-art');
+    const fallback=art.getByText(/Artwork matched to 1[.]0[.]1 item · .*Grinding Gear Games/);
+    await fallback.waitFor();
+    assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug,id+' exact artwork source');
+    assert.equal(await panel.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe, a[href*="2hcrossbow03"]').count(),0,id+' no generic or failed image');
    }
    for(const [name,id] of [["Prospero's Coin",'coin:prospero-s-coin:regular']]){
     const panel=await open(name,id);

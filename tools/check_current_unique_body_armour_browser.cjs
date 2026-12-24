@@ -79,15 +79,42 @@ try{
    }
    if(item.name==='The Sands of Time'){
     A.equal(await group.count(),0);A.match(await d.innerText(),/Sand Blink has 3 cooldown uses/);
-    A.equal(await d.locator('a[href$="/The_Sands_of_Time"]').count(),0);
+    const sceptre=d.locator('[data-sands-sceptre-reference="1.0.1"]');
+    await sceptre.waitFor();
+    A.equal(await sceptre.count(),1);
+    A.equal(await sceptre.getByRole('heading',{name:'Same name: Chronal Sceptre · 1.0.1 community data',exact:true}).count(),1);
+    A.deepEqual(await sceptre.locator('[data-sands-sceptre-stats] li').allTextContents(),["Grants Transience.","Grants Suspend in Time.","70% reduced Spirit.","4–6% increased Cast Speed for each different non-instant Spell cast Recently.","3–4% increased Mana Regeneration Rate per 10 Reserved Spirit.","10% increased Spell Damage per 10 Unreserved Spirit.","Triggers Suspend in Time when you cast a Spell."]);
+    A.match(await sceptre.locator('[data-sands-no-armour-art]').innerText(),/No exact armour artwork is confirmed/);
+    A.deepEqual(await sceptre.locator('a').evaluateAll(xs=>xs.map(a=>a.getAttribute('href'))),[
+     'https://vaal.tools/uniques/the_sands_of_time/','https://poe2db.tw/us/The_Sands_of_Time','https://exilenexus.com/poe2/uniques/the-sands-of-time','#item=unique%3Asands-of-silk%3Aregular'
+    ]);
+    A.doesNotMatch(await sceptre.locator('[data-sands-sceptre-stats]').innerText(),/Sand Blink|Level|1–20|30 Spirit|100 Spirit|Requires|drop/);
+    A.equal(await d.locator('a[href$="/The_Sands_of_Time"]').count(),1);
+    A.equal(await p.locator('[data-item-card-art="unique:the-sands-of-time:regular"]').count(),0);
+    A.equal(await root.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0);
+    A.equal(await d.locator('[data-current-item-reference],[data-item-acquisition]').count(),0);
+    A.match(await d.innerText(),/1[.]0 body-armour patch note: Sand Blink has 3 cooldown uses/);
    }
-   if(item.name==="Zerphi's Serape")A.equal(await group.count(),0);
+   if(item.name==="Zerphi's Serape"){
+    A.equal(await group.count(),0);
+    A.match(await d.innerText(),/Existing copies are unaffected by the 1[.]0 rework[.]/);
+    A.match(await d.innerText(),/Requires level 65 on the Torment Jacket base/);
+    A.doesNotMatch(await d.innerText(),/Reckoner Jacket/);
+    A.equal(await d.locator('[data-sands-sceptre-reference]').count(),0);
+   }
    if(item.name==='Apron of Emiran')A.doesNotMatch(shown.join(' '),/Bleeding|40–60/);
    if(item.name==='The Mutable Star'){
     A.doesNotMatch(shown.join(' '),/per 1%|Defend against Hits|effective Armour/);
     A.match(await d.innerText(),/no longer gives too much effective Armour/);
    }
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),item.name);
+  }
+  for(const [id,name] of [['base:chronal-sceptre:regular','Chronal Sceptre'],['unique:sands-of-silk:regular','Sands of Silk']]){
+   await p.goto(site+'#item='+encodeURIComponent(id));
+   const pane=p.getByRole('region',{name:name+' item details',exact:true});
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
+   A.equal(await pane.locator('[data-sands-sceptre-reference]').count(),0,id);
+   A.doesNotMatch(await pane.innerText(),/70% reduced Spirit|10% increased Spell Damage per 10 Unreserved Spirit/,id);
   }
   await p.goto(site+'#item='+encodeURIComponent('base:ancient-mail:regular'));
   const ordinary=p.getByRole('region',{name:'Ancient Mail item details',exact:true});

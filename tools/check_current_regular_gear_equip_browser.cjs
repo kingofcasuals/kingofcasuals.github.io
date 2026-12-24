@@ -68,7 +68,13 @@ const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular
     await page.goto(base+'#item='+encodeURIComponent(id));
     const pane=detail(items[id].name);
     await pane.locator('[data-reviewed-properties]').waitFor();
-    assert.equal(await pane.locator('[data-base-reference]').filter({hasText:'Requires level'}).count(),0,id);
+    const requirement=pane.locator('[data-base-reference]').filter({hasText:'Requires level'});
+    if(id==='base:skulking-mask:regular'){
+     await requirement.waitFor();
+     assert.equal(await requirement.count(),1,id);
+     assert.equal(await requirement.innerText(),'Requires level 51 · 40 Dexterity · 40 Intelligence · PoE2DB ↗',id);
+     assert.equal(await requirement.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Helmets#:~:text=Skulking%20Mask',id);
+    }else assert.equal(await requirement.count(),0,id);
     assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),0,id);
     assert.equal(await pane.locator('img,iframe').count(),0,id);
    }

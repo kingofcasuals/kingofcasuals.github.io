@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1902,HISTORICAL=20,TOTAL=1922;
+const CURRENT=1917,HISTORICAL=20,TOTAL=1937;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
@@ -398,6 +398,28 @@ for(const width of [320,390,1280,1920]){
     assert.equal(await native.locator('a').getAttribute('href'),'https://vaal.tools/items/'+evidence[1]+'/',id);
     assert.doesNotMatch(await native.innerText(),/Requires|Level 65/,id);
    }else assert.equal(await native.count(),0,id);
+   const utility=pane.locator('[data-item-current-utility101]');
+   const utilityExpected={
+    'socketable:bat-idol:regular':['bat_idol','Bat_Idol',[/Requires level 50 · Limit 1/,/Boots: While moving, leave Blood Ground.*25% of your maximum Life per second as Physical Damage/,/Bonded · Boots: Regenerate 2% of maximum Life per second while Sprinting/,/Sceptre: Minions leech 8% of Physical Attack Damage as Life/,/Bonded · Sceptre: When your minions leech Life from Hits, you also leech 25% of that amount/]],
+    'crafting:essence-of-the-sanguar:regular':['essence_of_the_sanguar','Essence_of_the_Sanguar',[/Rare Staff or Wand/,/Empowered Spells inflict Corrupted Blood on Hit equal to 20–30% of damage dealt/,/Maximum stack size: 10/]],
+    'crafting:bloodbound-essence:regular':['bloodbound_essence','Bloodbound_Essence',[/Rare martial weapon/,/Critical Hits with this weapon inflict Corrupted Blood on Hit equal to 21–27% of damage dealt/,/Maximum stack size: 10/]]
+   }[id];
+   if(utilityExpected){
+    await utility.waitFor();
+    assert.equal(await utility.count(),1,id);
+    const copy=await utility.innerText();
+    for(const expected of utilityExpected[2])assert.match(copy,expected,id);
+    assert.equal(await utility.getByRole('link',{name:'Vaal Tools · 1.0.1 item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/currency/'+utilityExpected[0]+'/',id);
+    assert.equal(await utility.getByRole('link',{name:'PoE2DB · exact item ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+utilityExpected[1],id);
+    assert.doesNotMatch(copy,id==='socketable:bat-idol:regular'?/Belt|Level 65|drop level/i:/Requires level|Drop level|Elemental Damage|Guaranteed roll/i,id);
+   }else assert.equal(await utility.count(),0,id);
+  }
+  // Old essence and historical sibling Idol must not inherit the new exact item effects.
+  for(const id of ['crafting:essence-of-the-breach:regular','crafting:celestial-alloy:regular','socketable:primate-idol:regular']){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=p.locator('[id="item-panel-'+id+'"]');
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
+   assert.equal(await pane.locator('[data-item-current-utility101]').count(),0,id);
   }
   for(const [id,name] of [
    ['base:refined-breach-ring:regular','Refined Breach Ring'],
@@ -418,7 +440,7 @@ for(const width of [320,390,1280,1920]){
    ['unique:gloomform:regular','Gloomform',/no cooldown, despite misleading tooltip/,/incorrectly show one second/],
    ["unique:winter-s-bite:regular","Winter's Bite",/guaranteed Freeze once per enemy/,/not limited to the upgrade/],
    ["coin:prospero-s-coin:regular","Prospero's Coin",/68 changed new-coin rolls; Hulking Form updates older coins/,/updates existing coins automatically/],
-   ['unique:gatecrasher:regular','Gatecrasher',/Drop enabled in 1[.]0[.]1/,/current modifiers are not yet known/],
+   ['unique:gatecrasher:regular','Gatecrasher',/Drop enabled in 1[.]0[.]1/,/Exact drop location is unconfirmed/],
   ]){
    await p.goto(base+'#item='+encodeURIComponent(id));
    const pane=panel(name),patch=pane.locator('[data-item-patch101]');
@@ -430,6 +452,33 @@ for(const width of [320,390,1280,1920]){
    for(const url of await patch.getByRole('link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))))
     assert.ok(url==='#history-patch-101-24252'||url.startsWith('https://pathofexile2.com/community/post/24252#:~:text='),id);
    if(id==='coin:prospero-s-coin:regular')assert.match(await pane.innerText(),/1[.]0[.]0c patch notes/);
+  }
+  for(const [id,c] of Object.entries({"unique:goldshaper:regular":{"name":"Goldshaper","requirements":{"level":36,"str":65},"base":"Construct Hammer","lines":["25% chance for Slam Skills to create Jagged Ground.","125–150% increased Physical Damage.","Attacks gain 10–20% of Damage as Extra Physical Damage.","Attacks gain 10–20% of Damage as Extra Fire Damage.","+300 Armour.","+30–40% Fire Resistance.","40–50% increased Stun Buildup.","Inflicts Molten Gold on Hit if you Heavy Stunned a target in the past 10 seconds.","Unaffected by Ignite."],"links":["https://poe2db.tw/us/Goldshaper","https://exilenexus.com/poe2/uniques/goldshaper"]},"unique:gatecrasher:regular":{"name":"Gatecrasher","requirements":{"level":10,"str":13,"dex":13},"base":"Sturdy Crossbow","lines":["Grants Kinetic Overload.","Adds 1 to 41–52 Physical Damage.","7–14% increased Reload speed.","Loads additional bolts (exact roll unconfirmed).","+25% Block chance.","Physical Damage from Hits also contributes to Shock Chance."],"links":["https://poe2db.tw/us/Gatecrasher","https://exilenexus.com/poe2/uniques/gatecrasher"]},"unique:zalatl-s-ire:regular":{"name":"Zalatl's Ire","requirements":{"level":61,"str":69,"int":49},"base":"Condemned Talisman","lines":["Grants Stormhunt.","10–20% increased effect of Mark Skills.","Adds 1–7 to 931–1117 Lightning Damage.","11–18% increased Attack Speed.","Lightning damage from Hits contributes to Electrocution Buildup.","Skills treat Electrocuted targets as though Frozen.","Can consume Electrocution from targets as though it was Freeze.","100% of Damage with Werewolf and Ice Fragment Skills converted to Lightning."],"links":["https://poe2db.tw/us/Zalatls_Ire","https://exilenexus.com/poe2/uniques/zalatls-ire"]},"unique:caged-mammoth:regular":{"name":"Caged Mammoth","requirements":{"level":54,"str":67},"base":"Titan Mitts","lines":["80–110% increased Armour.","Adds 10 to 15 Physical Damage to Attacks.","Slam Aftershocks have a 10–20% chance to create Jagged Ground.","20–30% increased Glory generation.","Melee Skills have 25–75% reduced Detonation Time.","10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock."],"links":["https://poe2db.tw/us/Caged_Mammoth","https://exilenexus.com/poe2/uniques/caged-mammoth"],"transformed":["15–20% more Global Evasion Rating and Energy Shield.","Attacks gain 10–20% of Damage as Extra Physical Damage.","Gain 3–5 Rage on Melee Hit.","50% less Rage effect.","Gain 15–25 Glory on reaching maximum Rage.","Lose all Rage on reaching maximum Rage."]}})){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=panel(c.name),section=pane.locator('[data-item-current-named101]');
+   await section.waitFor();assert.equal(await section.count(),1,id);
+   assert.equal(await section.getByRole('heading',{name:'1.0.1 item stats · community data',exact:true}).count(),1,id);
+   assert.deepEqual(await section.locator('[data-item-named101-regular] li').allTextContents(),c.lines,id);
+   const req=['Level '+c.requirements.level,...['str','dex','int'].filter(k=>k in c.requirements).map(k=>c.requirements[k]+' '+({str:'Str',dex:'Dex',int:'Int'})[k])].join(' · ');
+   assert.ok((await section.innerText()).includes(c.base+' · Reported requirements: '+req),id);
+   const links=await section.getByRole('link').evaluateAll(xs=>xs.map(a=>a.href));
+   for(const url of c.links)assert.equal(links.filter(u=>u===url).length,1,id);
+   const transform=section.locator('[data-item-named101-transformed]');
+   if(c.transformed){
+    assert.deepEqual(await transform.locator('li').allTextContents(),c.transformed,id);
+    assert.match(await transform.innerText(),/while equipped[\s\S]*replace the regular ones/);
+    assert.match(await section.innerText(),/137 base Armour before quality and modifiers/);
+    assert.doesNotMatch(await section.innerText(),/295|296|345/);
+   }else assert.equal(await transform.count(),0,id);
+   if(id==='unique:gatecrasher:regular')assert.doesNotMatch(await section.innerText(),/Level (4|1–20) Kinetic Overload|Loads (1|1–3) additional bolts/);
+   if(id==='unique:zalatl-s-ire:regular')assert.doesNotMatch(await section.innerText(),/Level (14|1–20) Stormhunt/);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+  }
+  for(const [id,name] of [['base:construct-hammer:regular','Construct Hammer'],['base:sturdy-crossbow:regular','Sturdy Crossbow'],['base:condemned-talisman:regular','Condemned Talisman'],['base:titan-mitts:regular','Titan Mitts']]){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=panel(name);
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
+   assert.equal(await pane.locator('[data-item-current-named101]').count(),0,id);
   }
   const legacyId='socketable:legacy-of-seske-s-spoon:regular';
   await p.goto(base+'#item='+encodeURIComponent(legacyId));

@@ -703,7 +703,7 @@ try{
    }
    const details=await body.innerText();
    if(item.name==='Thunderstep'){A.equal(shown.length,0);A.match(details,/\+10–15 Dexterity/);A.doesNotMatch(details,/\+3–5% to Maximum Lightning Resistance/);}
-   if(item.name==='Seven-League Step'){A.equal(shown.length,0);A.match(details,/40% increased Movement Speed/);}
+   if(item.name==='Seven-League Step'){A.equal(shown.length,0);A.match(details,/40% increased Movement Speed/);A.equal(await body.locator('[data-item-featherweight-defence]').count(),0);}
    if(item.name==='Beetlebite'){A.match(details,/low endpoint 5–7 · high endpoint 10–14/);A.doesNotMatch(shown.join(' '),/Runemastered|5–7|15–25/);}
    if(item.name==='The Infinite Pursuit'){A.match(details,/10–20% increased Hazard Critical Hit Chance/);A.doesNotMatch(shown.join(' '),/Hazard|ailment/i);}
    if(item.name==='The Knight-errant'){A.match(details,/30–50 to Stun and Ailment Threshold/);A.doesNotMatch(shown.join(' '),/Stun|100% increased Armour/);}

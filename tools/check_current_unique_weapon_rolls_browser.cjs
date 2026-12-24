@@ -174,6 +174,180 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
   await ordinaryImplicit.first().waitFor();
   assert.equal(await ordinaryImplicit.count(),1);
   assert.doesNotMatch(await ordinary.innerText(),/Contributes to Shock Chance/);
+  // Eight exact named 1.0.1 Runeforged recipes; regular stats and separate forged identities must remain untouched.
+  const upgradeCases=[
+   [
+    "unique:redbeak:regular",
+    "Redbeak",
+    "Base damage: 6–9 → 74–110. Base critical chance: 5% → 5%. Before quality and Unique item modifiers.",
+    [
+     [
+      340,
+      "Verisium",
+      "https://vaal.tools/items/stackable_currency_verisium/"
+     ],
+     [
+      1,
+      "Medved's Crest of the Circle",
+      "https://vaal.tools/items/stackable_currency_medved_s_crest_of_the_circle/"
+     ]
+    ],
+    "https://vaal.tools/uniques/redbeak/"
+   ],
+   [
+    "unique:blue-tongue:regular",
+    "Blue Tongue",
+    "Base damage: 6–9 → 47–71. Base critical chance: 5% → 8%. Before quality and Unique item modifiers.",
+    [
+     [
+      310,
+      "Verisium",
+      "https://vaal.tools/items/stackable_currency_verisium/"
+     ],
+     [
+      1,
+      "Medved's Crest of the Circle",
+      "https://vaal.tools/items/stackable_currency_medved_s_crest_of_the_circle/"
+     ]
+    ],
+    "https://vaal.tools/uniques/bluetongue/"
+   ],
+   [
+    "unique:greentusk:regular",
+    "Greentusk",
+    "Base damage: 10–17 → 57–95. Base critical chance: 5% → 5%. Before quality and Unique item modifiers.",
+    [
+     [
+      1720,
+      "Verisium",
+      "https://vaal.tools/items/stackable_currency_verisium/"
+     ],
+     [
+      1,
+      "Uhtred's Crest of the Chalice",
+      "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/"
+     ]
+    ],
+    "https://vaal.tools/uniques/greentusk/"
+   ],
+   [
+    "unique:edge-of-confluence:regular",
+    "Edge of Confluence",
+    "Base damage: 30–55 → 46–85. Base critical chance: 5% → 10%. Before quality and Unique item modifiers.",
+    [
+     [
+      2500,
+      "Verisium",
+      "https://vaal.tools/items/stackable_currency_verisium/"
+     ],
+     [
+      1,
+      "Uhtred's Crest of the Chalice",
+      "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/"
+     ]
+    ],
+    "https://vaal.tools/uniques/edge_of_confluence/"
+   ],
+   [
+    "unique:seske-s-spoon:regular",
+    "Seske's Spoon",
+    "Base damage: 6–13 → 27–55. Base critical chance: 17% → 17%. Before quality and Unique item modifiers.",
+    [
+     [
+      450,
+      "Verisium",
+      "https://vaal.tools/items/stackable_currency_verisium/"
+     ],
+     [
+      1,
+      "Vorana's Crest of the Scythe",
+      "https://vaal.tools/items/stackable_currency_vorana_s_crest_of_the_scythe/"
+     ]
+    ],
+    "https://vaal.tools/uniques/seske_s_spoon/"
+   ],
+   [
+    "unique:viper-s-pledge:regular",
+    "Viper's Pledge",
+    "Base damage: 13–34 → 20–53. Base critical chance: 15% → 16%. Before quality and Unique item modifiers.",
+    [
+     [
+      820,
+      "Verisium",
+      "https://vaal.tools/items/stackable_currency_verisium/"
+     ],
+     [
+      1,
+      "Vorana's Crest of the Scythe",
+      "https://vaal.tools/items/stackable_currency_vorana_s_crest_of_the_scythe/"
+     ]
+    ],
+    "https://vaal.tools/uniques/viper_s_pledge/"
+   ],
+   [
+    "unique:winter-s-bite:regular",
+    "Winter's Bite",
+    "Base damage: 4–7 → 30–56. Base critical chance: 15% → 15%. Before quality and Unique item modifiers.",
+    [
+     [
+      3000,
+      "Verisium",
+      "https://vaal.tools/items/stackable_currency_verisium/"
+     ],
+     [
+      1,
+      "Olroth's Crest of the Sun",
+      "https://vaal.tools/items/stackable_currency_olroth_s_crest_of_the_sun/"
+     ]
+    ],
+    "https://vaal.tools/uniques/winter_s_bite/"
+   ],
+   [
+    "unique:ancestral-commander:regular",
+    "Ancestral Commander",
+    "Base damage: 17–78 → 27–129. Base critical chance: 8.5% → 12%. Before quality and Unique item modifiers.",
+    [
+     [
+      15,
+      "Exceptional Verisium",
+      "https://vaal.tools/items/stackable_currency_exceptional_verisium/"
+     ],
+     [
+      1,
+      "Uhtred's Crest of the Chalice",
+      "https://vaal.tools/items/stackable_currency_uhtred_s_crest_of_the_chalice/"
+     ]
+    ],
+    "https://vaal.tools/uniques/ancestral_arbalest/"
+   ]
+  ];
+  const sampled=new Set(['unique:redbeak:regular','unique:blue-tongue:regular','unique:winter-s-bite:regular','unique:ancestral-commander:regular']);
+  for(const [id,name,baseCopy,ingredients,source] of width===390?upgradeCases:upgradeCases.filter(([id])=>sampled.has(id))){
+   const card=await bow(name,id),proof=card.locator('[data-item-runeforged-weapon101]');
+   await proof.waitFor();
+   assert.equal(await card.locator('[data-item-patch101] [data-item-runeforged-weapon101]').count(),1,id);
+   assert.equal(await proof.getByRole('heading',{name:'Runeforged upgrade · 1.0.1 game-file data',exact:true}).count(),1,id);
+   assert.equal(await proof.getByText(baseCopy,{exact:true}).count(),1,id);
+   const recipe=proof.locator('[data-item-runeforged-recipe101]');
+   assert.equal(await recipe.innerText(),'Recipe: '+ingredients.map(([qty,n])=>qty+' '+n).join(' + ')+'. Check the in-game Anvil before spending.',id);
+   assert.deepEqual(await recipe.getByRole('link').evaluateAll(xs=>xs.map(a=>[a.textContent,a.href,a.target,a.rel])),ingredients.map(([,n,h])=>[n,h,'_blank','noopener noreferrer']),id);
+   const link=proof.getByRole('link',{name:'Vaal Tools · 1.0.1 weapon base and recipe data ↗',exact:true});
+   assert.equal(await link.getAttribute('href'),source,id);
+   assert.equal(await link.getAttribute('target'),'_blank',id);
+   assert.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+   assert.doesNotMatch(await proof.innerText(),/Requires level|Drops from|DPS|finished damage/);
+   if(id==='unique:winter-s-bite:regular'){
+    const official=card.locator('[data-item-patch101] details');
+    await official.locator('summary').press('Enter');
+    assert.match(await official.innerText(),/guarantee Freeze on the same enemy only once/);
+   }
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+  }
+  for(const [id,name] of [['base:shortsword:regular','Shortsword'],['base:long-quarterstaff:runeforged','Runeforged Long Quarterstaff'],['base:glass-shank:regular','Glass Shank'],['base:piercing-crossbow:regular','Piercing Crossbow'],['unique:shiversting:regular','Shiversting']]){
+   const card=await bow(name,id);
+   await card.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
+   assert.equal(await card.locator('[data-item-runeforged-weapon101]').count(),0,id);
+  }
   await p.close();
   console.log('PASS',browser,width,'current Unique weapon rolls, exact links, keyboard and width');
  }

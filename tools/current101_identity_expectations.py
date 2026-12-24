@@ -4,6 +4,7 @@ Historical identities and their compiled detail hashes are pinned from the exact
 """
 import hashlib
 import json
+from item_new_regular_uniques15 import NEW_REGULAR_UNIQUES15
 
 CURRENT8 = {
     'base:enriched-bloodstone-amulet:regular': ('Enriched Bloodstone Amulet','base','Amulet','regular','ggg-101-enriched-bloodstone'),
@@ -35,6 +36,10 @@ def assert_current8(cat, rows, predecessor_count, historical_count):
         assert len(rows)==len({r['id'] for r in rows})
         rows={r['id']:r for r in rows}
     assert len(CURRENT8)==8
+    assert set(NEW_REGULAR_UNIQUES15)<=set(rows)
+    for k,pin in NEW_REGULAR_UNIQUES15.items():
+        assert cat['items'][k]==pin['seed'] and all(rows[k][x]==pin['seed'][x] for x in ('name','kind','slot','variant','change_evidence')) and not rows[k].get('historical_identity'),k
+    rows={k:v for k,v in rows.items() if k not in NEW_REGULAR_UNIQUES15}
     assert len(rows)==predecessor_count+len(CURRENT8)
     assert set(CURRENT8)<=set(rows)
     assert _digest(sorted(set(rows)-set(CURRENT8)))==PREDECESSOR_IDS[predecessor_count]
