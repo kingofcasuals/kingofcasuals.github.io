@@ -534,7 +534,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  function hasUniqueStats(row,lines){
   lines=lines?.filter(([label])=>label!=='How to get it');
   return lines?.length&&row.kind==='unique'&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
-     row.change_evidence==='no_documented_change'&&lines.every(line=>line[2]==='https://poe2db.tw/us/'+row.name.replaceAll("'","").replaceAll(' ','_'));
+     (row.change_evidence==='no_documented_change'||(row.id==='unique:mastered-domain:regular'&&row.name==='Mastered Domain'&&row.slot==='Tablet'&&row.change_evidence==='documented_change'))&&lines.every(line=>line[2]==='https://poe2db.tw/us/'+row.name.replaceAll("'","").replaceAll(' ','_'));
  }
  // Same displayed icon on each exact regular card, matched by metadata ID
  // to RePoE 1.0.0.4 (70f3cab9de23ffec9f1f514741074f02380405ab).

@@ -7186,7 +7186,7 @@ function renderPatchCoverageChart() {
   const barSlot=plotW/Math.max(1,bars.length),barW=Math.min(50,barSlot*.66);
   // Keep the original plot area and native hit-slot widths. Only add room
   // beneath the bars so complete version labels remain readable even on phones.
-  const labelPitch=34;
+  const labelPitch=42;
   const longestVersion=Math.max(5,...bars.map(bar=>bar.ver.length));
   const labelRows=Math.max(2,Math.ceil((longestVersion*15+12)/barSlot));
   const B=18+labelRows*labelPitch,H=311+B;
@@ -7905,6 +7905,8 @@ function restoreAnalyticsPatchOrigin(event){
  const origin=history.state?.analyticsPatchOrigin;
  if(location.hash!=='#page=analytics'||origin?.document!==performance.timeOrigin||
     !event?.oldURL||new URL(event.oldURL).hash!==origin.to||!origin.to.startsWith('#patch='))return false;
+ const departingFocus=document.activeElement;
+ const fromHistory=departingFocus?.closest('#page-p100.active')===document.getElementById('page-p100');
  routeToGuideView('analytics',()=>{
   goPageReady('analytics',false,true);
   const chart=document.querySelector('#page-analytics #chart-volatility');
@@ -7920,10 +7922,14 @@ function restoreAnalyticsPatchOrigin(event){
   for(const type of ['pointerdown','touchstart','wheel','keydown']){
    window.addEventListener(type,cancel,{capture:true,passive:true,signal:controller.signal});
   }
+  const exactBar=chart.querySelector('[data-patch-plot="'+CSS.escape(origin.to.slice(7))+'"]');
+  const routeOwnsFocus=()=>document.activeElement===link||document.activeElement===document.body||
+   (fromHistory&&document.activeElement===departingFocus&&!departingFocus.getClientRects().length)||
+   document.activeElement===exactBar;
   const restore=()=>{
    if(controller.signal.aborted||seq!==guideViewSequence||location.hash!=='#page=analytics'||link.hidden||
-      link.hash!==origin.to||(document.activeElement!==link&&document.activeElement!==document.body)){cancel();return;}
-   if(document.activeElement===document.body)link.focus({preventScroll:true});
+      link.hash!==origin.to||!routeOwnsFocus()){cancel();return;}
+   if(document.activeElement!==link)link.focus({preventScroll:true});
    const r=link.getBoundingClientRect(),top=globalSearchViewportTop()+3;
    const bottom=(window.visualViewport?.height||innerHeight)-3;
    if(r.top<top||r.bottom>bottom)window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
@@ -7939,6 +7945,9 @@ function restoreAnalyticsPatchOrigin(event){
   for(const type of ['scroll','resize']){
    window.addEventListener(type,queueRestore,{passive:true,signal:controller.signal});
   }
+  // Claim the exact keyboard return before the browser's delayed native focus/scroll.
+  // The hidden departing control and the same patch bar are the only extra owners.
+  restore();
   requestAnimationFrame(()=>requestAnimationFrame(restore));
   setTimeout(restore,75);
   setTimeout(()=>{restore();cancel();},650);

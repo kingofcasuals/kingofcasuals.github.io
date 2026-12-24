@@ -182,7 +182,14 @@ const solos = [
       assert.equal(await cNote.getAttribute('data-announced-picker-patch'),s.id);
       assert.equal(await cNote.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
      }
-     assert.deepEqual(await result.locator('a[target="_blank"]').evaluateAll(a=>a.map(x=>x.href)),isVortex?['https://pathofexile2.com/community/post/12865',...s.urls]:s.urls);
+     const hotfix=result.locator('[data-tornado-hotfix101]');
+     assert.equal(await hotfix.count(),isVortex?1:0,s.item+' scoped 1.0.1 Hotfix 3 note');
+     if(isVortex){
+      assert.equal(await hotfix.getAttribute('data-tornado-hotfix101'),s.id);
+      assert.equal(await hotfix.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/25208');
+      assert.match(await hotfix.innerText(),/Chaining projectiles can be copied again.*Returning projectiles still cannot be copied/);
+     }
+     assert.deepEqual(await result.locator('a[target="_blank"]').evaluateAll(a=>a.map(x=>x.href)),isVortex?['https://pathofexile2.com/community/post/12865','https://pathofexile2.com/community/post/25208',...s.urls]:s.urls);
      if(s.gear==='shiversting'){
       const itemLink=result.getByRole('link',{name:'Exact Unique item (Vaal Tools) ↗',exact:true});
       assert.equal(await itemLink.getAttribute('href'),'https://vaal.tools/uniques/shiversting/');

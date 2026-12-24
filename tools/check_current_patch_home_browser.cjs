@@ -23,7 +23,10 @@ const paint=p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>req
 const visible=loc=>loc.evaluate(n=>{
  const vv=window.visualViewport,top=vv?.offsetTop||0,right=vv?.width||innerWidth,bottom=top+(vv?.height||innerHeight);
  const rs=[...n.getClientRects()].filter(r=>r.width>0&&r.height>0);
- return rs.length>0&&rs.every(r=>r.top>=top&&r.bottom<=bottom&&r.left>=0&&r.right<=right&&n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+ // Focus scroll offsets and DOMRect edges can differ by a fractional CSS pixel.
+ // Permit at most one CSS pixel at the viewport edge; every real rect center must still hit the link.
+ const edgeTolerance=1;
+ return rs.length>0&&rs.every(r=>r.top>=top-edgeTolerance&&r.bottom<=bottom+edgeTolerance&&r.left>=-edgeTolerance&&r.right<=right+edgeTolerance&&n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
 });
 (async()=>{
  const b=await browserType.launch(options);

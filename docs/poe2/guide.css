@@ -521,6 +521,7 @@
   .entity-refs:is([data-item-icon-links],[data-support-icon]) { display:flex; align-items:center; flex-wrap:wrap; gap:0 12px; font-size:13px; line-height:1.5; }
   .entity-refs:is([data-item-icon-links],[data-support-icon]) > span:last-child { color:var(--text-secondary); }
   .entity-refs:is([data-item-icon-links],[data-support-icon]) > a, .item-catalogue-art > a:has(+ [data-item-icon-links]),
+  [data-shield-rolls] > h4 > a,
   [data-support-entry] [data-support-card-reference] > a, [data-support-entry]:has([data-support-card-reference]) .entry-art figcaption a {
     color:var(--gold); text-underline-offset:3px;
     display:inline-flex; align-items:center; min-block-size:44px; min-inline-size:44px; max-inline-size:100%;

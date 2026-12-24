@@ -190,8 +190,16 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
    }
    await query.fill('');await category.selectOption('ALL');await exactMembership();
-   await p.goBack();await chart.waitFor();await tip.waitFor();
-   await p.waitForFunction(()=>document.activeElement?.matches('#page-analytics.active .patch-plot-open')&&document.activeElement.hash==='#patch=1.0.1');
+   assert.equal(new URL(p.url()).hash,'#patch=1.0.1');
+   const beforeBack=await p.evaluate(()=>({hash:location.hash,historyLength:history.length,state:history.state,owner:document.activeElement?.id,tag:document.activeElement?.tagName,dataset:document.documentElement.dataset.analyticsPatchReturn}));
+   try{
+    await p.goBack();await chart.waitFor();await tip.waitFor();
+    await p.waitForFunction(()=>document.activeElement?.matches('#page-analytics.active .patch-plot-open')&&document.activeElement.hash==='#patch=1.0.1');
+   }catch(err){
+    const afterBack=await p.evaluate(()=>({hash:location.hash,historyLength:history.length,state:history.state,owner:document.activeElement?.outerHTML?.slice(0,400),activePage:document.querySelector('.page-view.active')?.id,popup:document.querySelector('#patch-plot-tooltip')?.innerText,href:document.querySelector('.patch-plot-open')?.hash,dataset:document.documentElement.dataset.analyticsPatchReturn,documentTime:performance.timeOrigin}));
+    console.error('Analytics exact partial-patch Back focus evidence',JSON.stringify({engine,width,beforeBack,afterBack}));
+    throw err;
+   }
    assert.ok(await open.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
    await open.press('Escape');await tip.waitFor({state:'hidden'});
    assert.equal(await view.locator('#chart-growth').innerHTML(),growth);

@@ -166,11 +166,17 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await art.locator('img,iframe').count(),0,id);
    }
    if(ref.item_id===472){
-    const icons=card.locator('[data-item-icon-links]');
-    await icons.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-    await icons.getByText('1.0 artwork',{exact:true}).waitFor();
-    assert.equal(await icons.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+record.name.replaceAll("'","").replaceAll(' ','_'),id);
-    assert.equal(await card.locator('.item-catalogue-art img').count(),0,id);
+    // Exact Viper's Pledge 1.0.1 artwork is now mapped. External bytes are
+    // intentionally blocked above, so the credited fallback replaces link-only art.
+    assert.equal(id,itemKey('viper-s-pledge'));
+    const art=card.locator('.item-catalogue-art'),fallback=art.locator('p');
+    await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
+    assert.equal(await fallback.textContent(),'Artwork matched to 1.0.1 item · PoE2DB · © Grinding Gear Games',id);
+    assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Vipers_Pledge',id);
+    assert.equal(await fallback.locator('a').count(),1,id);
+    assert.equal(await art.locator('img,iframe').count(),0,id);
+    assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
+    assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),0,id);
    }
    const list=s.locator('dl');
    assert.equal(await list.locator('dt a').count(),ref.skills.length,id);
