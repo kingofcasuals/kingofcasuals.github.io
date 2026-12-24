@@ -53,7 +53,6 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
       assert.ok(accessory[id].replaceReviewed.some(old=>JSON.stringify(old)===JSON.stringify(line)),id+' unmapped '+line[0]);
      await assertNamedBeltProfile(pane,id);
      n+=e.rows.length;remaps+=Object.keys(e.labels).length;profiles++;
-     if(id==='unique:shavronne-s-satchel:regular')holds++;
      continue;
     }
     if(Object.hasOwn(socketRings,id)){
@@ -238,7 +237,7 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
     if (e.name==='Ingenuity') assert.ok(!known.includes('Required level'));
    }
    await page.close();
-   assert.equal(n,249); assert.equal(remaps,12); assert.equal(profiles,58); assert.equal(holds,21);
+   assert.equal(n,249); assert.equal(remaps,12); assert.equal(profiles,58); assert.equal(holds,20);
    console.log('PASS '+engine+' '+width+': '+n+' original fields reconciled; '+remaps+' implicit remaps, '+profiles+' exact profile migrations and '+holds+' explicit equip holds.');
   }
  } finally {await browser.close()}

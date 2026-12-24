@@ -1512,6 +1512,8 @@ html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
  display:grid;grid-template-rows:var(--card-art-size) var(--card-art-label-size);place-items:center;
  flex:none;position:relative;box-sizing:border-box;min-inline-size:0;pointer-events:none;
 }
+.card-art-thumb.standard-item-reference-thumb {--card-art-label-size:0px}
+.standard-item-reference-label {margin-block:.2rem;overflow-wrap:anywhere}
 .card-art-thumb img {grid-row:1;display:block;inline-size:100%;block-size:100%;object-fit:contain;min-block-size:0}
 .card-art-thumb .card-art-badge {
  grid-row:2;font-size:clamp(10px,.65rem,11px);line-height:1.15;color:var(--text-muted);

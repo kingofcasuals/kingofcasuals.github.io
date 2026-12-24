@@ -64,7 +64,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  await q.fill('Avatar of Fire');await q.press('Enter');
  await p.locator('#results').getByRole('button',{name:/^Avatar of Fire/}).first().press('Enter');
  await p.getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
- const text=p.getByRole('link',{name:'Open this node in the text preview'});const href=await text.getAttribute('href');assert.match(href,/^\.\.\/#passive-node-101=[0-9]+$/);
+ const text=p.getByRole('link',{name:'See this passive in the 1.0.1 text viewer'});const href=await text.getAttribute('href');assert.match(href,/^\.\.\/#passive-node-101=[0-9]+$/);
  await text.press('Enter');await p.locator('#passive-export-viewer-101 [data-export-detail]').getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
  assert.equal(new URL(p.url()).pathname,'/');assert.ok(p.url().endsWith(href.slice(3)));
  assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();

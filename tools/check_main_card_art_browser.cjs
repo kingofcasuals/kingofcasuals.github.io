@@ -20,10 +20,14 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
  }
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of widths){
-  const p=await browser.newPage({viewport:{width,height:790},hasTouch:width<600,reducedMotion:'reduce'});
-  p.setDefaultTimeout(15000);
-  const images=[],details=[];let blocked=null;
-  await p.route('**/*',async route=>{
+  const images=[],details=[],pageErrors=[];let blocked=null;
+  const historyErrors=()=>pageErrors.filter(e=>/Attempt to (?:use history[.](?:pushState|replaceState)[(][)] more than|store more data than allowed using history)/i.test(e.message));
+  const assertNoHistoryError=()=>assert.deepEqual(historyErrors(),[],'native History quota error in main-card fixture');
+  const freshPage=async()=>{
+   const page=await browser.newPage({viewport:{width,height:790},hasTouch:width<600,reducedMotion:'reduce'});
+   page.setDefaultTimeout(15000);
+   page.on('pageerror',e=>pageErrors.push({url:page.url(),message:e.message}));
+   await page.route('**/*',async route=>{
    const url=route.request().url();
    if(url.startsWith(base)){
     if(/\/data\/item-catalogue\/(?!index\.)[^/]+\.[a-f0-9]{64}\.json$/.test(url))details.push(url);
@@ -36,7 +40,10 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
     return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%" fill="#dcae61"/></svg>'});
    }
    return route.abort();
-  });
+   });
+   return page;
+  };
+  let p=await freshPage();
   // A mounted lazy <img> may be visible before the engine selects its
   // resource (WebKit can reject an immediate decode as the source changes).
   // Require the exact loaded image on the current row, then real decoding.
@@ -109,7 +116,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await p.locator(row+' .entry-main [data-entry-card-art] img').getAttribute('referrerpolicy'),'no-referrer',id);
   }
   await p.goto(base+'#items');
-  const itemSearch=p.getByRole('textbox',{name:'Search item catalogue'});
+  let itemSearch=p.getByRole('textbox',{name:'Search item catalogue'});
   // Test exact current named equip hints in the closed card at 200% and on a short phone,
   // without fetching any detail shard or borrowing base requirements.
   const hints=[
@@ -533,7 +540,26 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   for(const [id,name] of [['unique:facebreaker:regular','Stocky Mitts'],['unique:seven-league-step:regular','Featherweight Boots'],['unique:northpaw:regular','Suede Bracers'],['unique:luminous-pace:regular','Straw Sandals']])
    assert.notEqual(byId.get(id).thumbnail.image,newArmour[name],id+' must not borrow ordinary artwork');
   const newAccessories={"Lesser Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife01.webp","Medium Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife02.webp","Greater Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife03.webp","Grand Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife04.webp","Giant Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife05.webp","Colossal Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife06.webp","Gargantuan Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife07.webp","Transcendent Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife08.webp","Ultimate Life Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife09.webp","Lesser Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana01.webp","Medium Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana02.webp","Greater Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana03.webp","Grand Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana04.webp","Giant Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana05.webp","Colossal Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana06.webp","Gargantuan Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana07.webp","Transcendent Mana Flask":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana08.webp","Crimson Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/CrimsonAmulet.webp","Azure Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/AzureAmulet.webp","Amber Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/AmberAmulet.webp","Jade Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/JadeAmulet.webp","Lapis Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LapisAmulet.webp","Lunar Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LunarAmulet.webp","Stellar Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/StellarAmulet.webp","Solar Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/SolarAmulet.webp","Gold Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/GoldAmulet.webp","Pearlescent Amulet":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/PearlescentAmulet.webp"};
-  for(const name of ['Twig Focus','Descry Crest Shield','Engraved Crest Shield','Painted Crest Shield','Loaded Belt','Aged Tower Shield','Cultist Tower Shield','Metalworked Tower Shield','Fur-lined Targe','Ironwood Targe','Mercenary Targe','Ruby Ring','Lazuli Ring','Sapphire Ring','Topaz Ring','Amethyst Ring','Emerald Ring','Pearl Ring','Prismatic Ring','Gold Ring','Unset Ring','Thawing Charm','Staunching Charm','Antidote Charm','Dousing Charm','Grounding Charm','Stone Charm','Silver Charm','Ruby Charm','Sapphire Charm','Topaz Charm','Golden Charm',...(width===390?Object.keys(newArmour):['Rough Greaves','Stocky Mitts']),...(width===390?Object.keys(newAccessories):['Ultimate Life Flask','Gold Amulet']),...(width===390?Object.keys(newBeltsQuivers):['Wide Belt','Broadhead Quiver'])]){
+  // This large independent inventory opens a different item each time. A
+  // fresh real page every 20 journeys avoids accumulating a synthetic burst
+  // of History writes across unrelated rows; actual History navigation has
+  // its own native fixtures. Keep image/detail traffic cumulative.
+  const inventoryNames=['Twig Focus','Descry Crest Shield','Engraved Crest Shield','Painted Crest Shield','Loaded Belt','Aged Tower Shield','Cultist Tower Shield','Metalworked Tower Shield','Fur-lined Targe','Ironwood Targe','Mercenary Targe','Ruby Ring','Lazuli Ring','Sapphire Ring','Topaz Ring','Amethyst Ring','Emerald Ring','Pearl Ring','Prismatic Ring','Gold Ring','Unset Ring','Thawing Charm','Staunching Charm','Antidote Charm','Dousing Charm','Grounding Charm','Stone Charm','Silver Charm','Ruby Charm','Sapphire Charm','Topaz Charm','Golden Charm',...(width===390?Object.keys(newArmour):['Rough Greaves','Stocky Mitts']),...(width===390?Object.keys(newAccessories):['Ultimate Life Flask','Gold Amulet']),...(width===390?Object.keys(newBeltsQuivers):['Wide Belt','Broadhead Quiver'])];
+  assert.equal(inventoryNames.length,width===390?98:38);
+  assert.equal(new Set(inventoryNames).size,inventoryNames.length);
+  let inventoryCompleted=0,inventoryPages=0;
+  for(const name of inventoryNames){
+   if(inventoryCompleted%20===0){
+    assertNoHistoryError();
+    const before=details.length;
+    await p.close();
+    p=await freshPage();
+    await p.goto(base+'#items');
+    itemSearch=p.getByRole('textbox',{name:'Search item catalogue'});
+    await itemSearch.waitFor();assert.equal(await itemSearch.inputValue(),'');
+    assert.equal(details.length,before,'fresh catalogue must not fetch item details');
+    inventoryPages++;
+   }
    const charm=name.endsWith(' Charm');
    const flask=name.endsWith(' Flask');
    const id=(charm?'charm:':flask?'flask:':'base:')+name.toLowerCase().replaceAll(' ','-')+':regular';
@@ -575,9 +601,22 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal((await shared.locator('..').getAttribute('data-art-era'))||'',plainRing?'':'Shared art',id);
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
    assert.equal(details.length,before,id+' loaded details before Expand');
-   await toggle.press('Enter');
    const panel=p.locator('#item-catalogue-list').getByRole('region',{name:name+' item details',exact:true});
-   await panel.waitFor();assert.equal(await panel.getAttribute('id'),'item-panel-'+id);
+   try{
+    await toggle.press('Enter');
+    await panel.waitFor();assert.equal(await panel.getAttribute('id'),'item-panel-'+id);
+   }catch(error){
+    console.error('Main-card exact inventory Enter',JSON.stringify({engine,width,id,inventoryCompleted,inventoryPages,
+     pageErrors,state:await p.evaluate(id=>{
+      const button=[...document.querySelectorAll('button[data-item-id]')].find(x=>x.dataset.itemId===id);
+      const region=document.getElementById('item-panel-'+id);
+      return {href:location.href,history:history.state,depth:history.length,query:document.getElementById('search-global')?.value,
+       button:button&&{expanded:button.getAttribute('aria-expanded'),focused:button===document.activeElement},
+       region:region&&{hidden:region.hidden,role:region.getAttribute('role'),label:region.getAttribute('aria-label'),rects:region.getClientRects().length},
+       pending:document.querySelector('[data-item-history-error]')?.innerText,focus:document.activeElement?.outerHTML?.slice(0,200)};
+     },id)}));
+    throw error;
+   }
    const figure=panel.locator('figure[data-catalogue-art]');
    await figure.waitFor();await figure.locator('img').evaluate(i=>i.decode());
    assert.equal(await figure.locator('img').getAttribute('src'),art.image,id);
@@ -586,7 +625,12 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(details.length,before+1,id+' must request exactly one detail shard on Expand');
    assert.ok(details.at(-1).includes(id.replaceAll(':','--')+'.'),id+' fetched the wrong detail shard');
    await itemSearch.fill('');
+   inventoryCompleted++;
   }
+  assertNoHistoryError();
+  assert.equal(inventoryCompleted,inventoryNames.length);
+  assert.equal(inventoryPages,Math.ceil(inventoryNames.length/20));
+  console.log('Main-card fresh inventory coverage',JSON.stringify({engine,width,completed:inventoryCompleted,pages:inventoryPages}));
   // These three formerly unmapped bases now have exact 1.0.1 shared-art witnesses.
   // The dedicated 28-entry fixture verifies their expanded art and acquisition scope.
   const sharedAmuletIds=['base:bloodstone-amulet:regular','base:scarlet-pendant:regular',
@@ -641,6 +685,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   assert.ok(await adonia.isVisible());
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no horizontal overflow at 200%');
   assert.ok(images.every(([,referer])=>referer===undefined),'art requests must not send referrer');
+  assertNoHistoryError();
   console.log('PASS',engine,width,'exact visible collapsed thumbnails, retained detail art/credit, no detail fanout, ordinary negative, broken thumbnail fallback');
   await p.close();
  }}finally{await browser.close();}

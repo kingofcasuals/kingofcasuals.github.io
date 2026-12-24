@@ -706,17 +706,17 @@ SHRINE_SCEPTRE_REVIEW=['Granted skill','Purity of Fire, Purity of Ice or Purity 
 
 @lru_cache(maxsize=1)
 def shrine_sceptre_authority():
-    raw=INPUT.with_name('shrine-sceptre-ordinary-alternatives-1.0.0c.json').read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='1a15eaf0a479aed76abe4ca6571a920725c3b873223639d7496568fe7d9af7d2',
+    raw=INPUT.with_name('shrine-sceptre-ordinary-alternatives-1.0.1.json').read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='eb7bd0d06d5027d79dd8de3d0a9513b5aad7ce6788b9f31a921cda3cee1ab9ad',
             'Shrine Sceptre ordinary alternatives authority digest mismatch')
     doc=json.loads(raw)
     require(doc['schema_version']==1 and len(doc['records'])==3,'Invalid Shrine Sceptre ordinary roster')
     projected=[]
     for index,r in enumerate(doc['records']):
-        id_=2247+index
+        id_=2250+index
         md='Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6'+'abc'[index]
-        require(r['game_version']=='1.0.0c' and r['base_id']==id_ and r['metadata_id']==md and
-                r['skill']==SHRINE_SCEPTRE_SKILLS[index] and r['skill_id']==538+index and r['level']==7 and
+        require(r['game_version']=='1.0.1' and r['base_id']==id_ and r['metadata_id']==md and
+                r['skill']==SHRINE_SCEPTRE_SKILLS[index] and r['skill_id']==540+index and r['level']==7 and
                 r['source']==f'https://vaal.tools/items/sceptre_shrine_sceptre_{id_}/' and re.fullmatch(r'[0-9a-f]{64}',r['page_sha256']),
                 'Invalid Shrine Sceptre ordinary variant evidence')
         projected.append({k:r[k] for k in ('game_version','base_id','metadata_id','skill','skill_id','level','source')})
@@ -3180,7 +3180,7 @@ def load_current_accessory_base13(authored):
     p=authored/'data/item-current-accessory-base13.json'
     require(p.is_file() and not p.is_symlink(),'Missing exact accessory base evidence')
     raw=p.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='a0afbe0a81a353c4e5c145c48378aa5ce2254aab2753a965843613f4e8889a79','Changed exact accessory base evidence')
+    require(hashlib.sha256(raw).hexdigest()=='a9e816848446379e4fa94ea825351bc9ddde80035df100b4a214e1bcb8a69ad6','Changed exact accessory base evidence')
     data=decode(raw.decode('utf-8'))
     require(data['schema']==1 and data['build']=='1.0.0b' and set(data['rows'])=={'unique:from-nothing:regular', 'unique:heart-of-the-well:regular', 'unique:prism-of-belief:regular', 'unique:controlled-metamorphosis:regular', 'unique:eventide-petals:regular', 'unique:against-the-darkness:regular', 'unique:split-personality:regular', 'unique:voices:regular', 'unique:megalomaniac:regular', 'unique:flesh-crucible:regular', 'unique:the-adorned:regular', 'unique:nighthowl:regular', 'unique:blistering-bond:regular','unique:siegebreaker:regular','unique:keelhaul:regular','unique:undying-hate:regular','unique:grand-spectrum:regular','unique:ryslatha-s-coil:regular','unique:coward-s-legacy:regular','unique:umbilicus-immortalis:regular','unique:midnight-braid:regular','unique:the-gnashing-sash:regular','unique:zerphi-s-genesis:regular','unique:bijouborne:regular','unique:glowswarm:regular','unique:stone-of-lazhwar:regular','unique:ngamahu-s-chosen:regular','unique:opportunity:regular','unique:blackflame:regular','unique:ventor-s-gamble:regular','unique:evergrasping-ring:regular','unique:ligurium-talisman:regular','unique:heartbound-loop:regular','unique:prized-pain:regular','unique:cracklecreep:regular','unique:cat-o-nine-tails:regular','unique:rite-of-passage:regular','unique:heroic-tragedy:regular','unique:veilpiercer:regular','unique:the-burrower:regular','unique:idol-of-uldurn:regular','unique:gifts-from-above:regular','unique:waistgate:regular','unique:goregirdle:regular','unique:shavronne-s-satchel:regular','unique:uhtred-s-chalice:regular','unique:olroth-s-resolve:regular','unique:melting-maelstrom:regular','unique:birthright-buckle:regular','unique:venopuncture:regular','unique:fixation-of-yix:regular','unique:surefooted-sigil:regular','unique:immaculate-adherence:regular','unique:icefang-s-orbit:regular','unique:beira-s-anguish:regular','unique:for-utopia:regular','unique:nascent-hope:regular','unique:valako-s-roar:regular','unique:sanguis-heroum:regular','unique:breath-of-the-mountains:regular','unique:forsaken-bangle:regular','unique:the-black-cat:regular','unique:the-fall-of-the-axe:regular','unique:arakaali-s-gift:regular','unique:molten-tenet:regular','unique:darkness-enthroned:regular','unique:ingenuity:regular','unique:mageblood:regular','unique:soul-tether:regular','unique:blood-of-the-warrior:regular'},
             'Wrong accessory base scope')
@@ -3277,11 +3277,16 @@ def attach_current_accessory_base13(envelope, proof):
         'unique:molten-tenet:regular':('Plate Belt',24,31,25,24,'IncreasedPhysicalDamageReductionRating','molten-tenet'),
         'unique:birthright-buckle:regular':('Wide Belt',14,18,14,14,'BeltFlaskChargesGained','birthright-buckle'),
         'unique:goregirdle:regular':('Plate Belt',24,31,25,24,'IncreasedPhysicalDamageReductionRating','goregirdle'),
-        'unique:shavronne-s-satchel:regular':('Fine Belt',None,78,61,62,'FlaskChargeGeneration','shavronnes-satchel'),
+        'unique:shavronne-s-satchel:regular':('Fine Belt',62,78,61,62,'FlaskChargeGeneration','shavronnes-satchel'),
     }.get(key)
     if belt_witness:
         base,gate,raw,drop,effective,family,slug=belt_witness
         b=typed['belt_current']
+        if key=='unique:shavronne-s-satchel:regular':
+            require(b.get('equip_101')=={'version': '1.0.1', 'unique_id': 190, 'base_id': 2659, 'metadata': 'Metadata/Items/Belts/FourBelt11', 'current_variant': 2, 'named_level': 62, 'base_drop_level': 61, 'raw_named_req_level': 0, 'raw_base_req_level': 0, 'previous_reported_level': 61, 'vaal_source': 'https://vaal.tools/uniques/shavronne_s_satchel/', 'vaal_page_sha256': '51fd49f8d1593327ec0ca769e0ab10406b67289610b0e72847668b08eb601ef6', 'db_source': 'https://poe2db.tw/us/Shavronnes_Satchel', 'db_page_sha256': 'cf8d29f49ec4562e3a74eae7c9b576829a4a399bfeba2920d6babd7dd3b9c72e', 'poe2k_source': 'https://poe2k.com/db/uniques/shavronnes-satchel', 'poe2k_page_sha256': 'c618b2ecec200027248536780982d3bf3834ec389b3d2f3e867e0489615e2f43'} and proof['pinUniqueId']==190,
+                    'Wrong exact Shavronne 1.0.1 named equip witness')
+        else:
+            require('equip_101' not in b,'Unexpected current equip witness for another Belt')
         require(r['slot']=='Belt' and proof['base']==base and typed['equip']==({'level':gate} if gate else {})
                 and typed['implicits'][0]=='Has 1–2 Charm Slots' and len(typed['implicits'])==2 and not typed['grants']
                 and (b['raw_mod_req'],b['raw_base_drop_level'],b['effective_mod_req'],b['independent_display'],

@@ -89,8 +89,13 @@ for(const width of [320,390,1280,1920]){
    'Strength required','17','Intelligence required','38','Base Spirit','100']);
   const shrineGrant=shrine.locator('[data-shrine-ordinary-grant-level]');
   assert.equal(await shrineGrant.count(),1);
-  assert.match(await shrineGrant.innerText(),/^Base skill level: 7 on each variant/);
-  assert.deepEqual(await shrineGrant.locator('a').evaluateAll(as=>as.map(a=>a.href)),[2247,2248,2249].map(id=>'https://vaal.tools/items/sceptre_shrine_sceptre_'+id+'/'));
+  assert.equal(await shrineGrant.evaluate(n=>n.firstChild.textContent),'Base skill level: 7 on each variant · 1.0.1 game files: ');
+  assert.deepEqual(await shrineGrant.locator('a').evaluateAll(as=>as.map(a=>[a.innerText,a.href])),
+   ['Fire','Ice','Lightning'].map((s,i)=>['Purity of '+s+' ↗','https://vaal.tools/items/sceptre_shrine_sceptre_'+(2250+i)+'/']));
+  // The earlier 1.0.0c witness is retained in source, not offered as a current link.
+  for(const oldId of [2247,2248,2249])assert.equal(await shrineGrant.locator('a[href="https://vaal.tools/items/sceptre_shrine_sceptre_'+oldId+'/"]').count(),0);
+  assert.equal(await shrineGrant.locator('a[href*="sceptre_shrine_sceptre_2260"]').count(),0);
+  assert.doesNotMatch(await shrineGrant.innerText(),/Impurity|Required level/i);
   await search.fill('Impurity');
   await details('Shrine Sceptre').waitFor({state:'detached'});
   await search.fill('Rattling Sceptre');await details('Rattling Sceptre').press('Enter');

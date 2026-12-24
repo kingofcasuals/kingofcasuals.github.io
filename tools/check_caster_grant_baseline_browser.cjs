@@ -41,9 +41,11 @@ const rows=[
       await shrine.waitFor();
       assert.equal(await shrine.count(),1);
       assert.equal(await shrine.evaluate(n=>n.parentElement.firstChild.textContent),'Purity of Fire, Purity of Ice or Purity of Lightning (one per variant)');
-      assert.equal(await shrine.evaluate(n=>n.firstChild.textContent),'Base skill level: 7 on each variant · 1.0.0c game files: ');
+      assert.equal(await shrine.evaluate(n=>n.firstChild.textContent),'Base skill level: 7 on each variant · 1.0.1 game files: ');
       assert.deepEqual(await shrine.locator('a').evaluateAll(els=>els.map(a=>[a.innerText,a.href])),
-       ['Fire','Ice','Lightning'].map((s,i)=>['Purity of '+s+' ↗','https://vaal.tools/items/sceptre_shrine_sceptre_'+(2247+i)+'/']));
+       ['Fire','Ice','Lightning'].map((s,i)=>['Purity of '+s+' ↗','https://vaal.tools/items/sceptre_shrine_sceptre_'+(2250+i)+'/']));
+      assert.equal(await shrine.locator('a[href*="sceptre_shrine_sceptre_224"]').count(),0);
+      assert.equal(await shrine.locator('a[href*="sceptre_shrine_sceptre_2260"]').count(),0);
       const equip=pane.locator('dt').evaluateAll(ds=>ds.map(d=>[d.textContent,d.nextElementSibling.textContent]));
       const values=await equip;
       for(const [k,v] of [['Strength required','17'],['Intelligence required','38'],['Base Spirit','100']])

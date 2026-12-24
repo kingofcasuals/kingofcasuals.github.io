@@ -15,7 +15,8 @@ try{
    const cradle=p.getByRole('region',{name:'Cradle of Blood item details',exact:true});
    const followup=cradle.locator('[data-item-official-followup="15301"]');
    await followup.waitFor();
-   assert.match(await followup.innerText(),/at most once per second.*tooltip.*next restart patch/);
+   assert.equal(await followup.innerText(),'1.0.0c Hotfix 4: You can use Cradle of Blood at most once per second. GGG’s hotfix notes ↗');
+   assert.doesNotMatch(await followup.innerText(),/next restart patch|will show the limit/);
    assert.match(await cradle.innerText(),/8[–-]12 seconds/i);
    assert.equal(await followup.locator('a').getAttribute('href'),link);
    await p.goto(base+'#item='+encodeURIComponent('flask:anemic-flask:regular'),{waitUntil:'commit'});

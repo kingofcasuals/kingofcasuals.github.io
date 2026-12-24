@@ -362,7 +362,7 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
   placeAttributeChooser(chooser);
  }
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':effect.pending?pendingPassiveText:'The preview does not give enough information to spend a point here.'));
- const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','The preview doesn’t list stats for this passive.'));
+ const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No stats are listed for this passive.'));
  if(!effect)appendOfficialPreviewOptions(target,id,el,clean);
  const requirements=planner?.previewUnlockRecords(id);
  if(requirements?.length){
@@ -375,7 +375,7 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  addJewelRadiusControl(target,id);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
- if(!effect){const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node-101='+encodeURIComponent(id);textLink.title='1.0.1 text export';textLink.onclick=rememberPassiveTextReturn;target.append(textLink);}
+ if(!effect){const textLink=el('a','See this passive in the 1.0.1 text viewer');textLink.href='../#passive-node-101='+encodeURIComponent(id);textLink.title='1.0.1 text export';textLink.onclick=rememberPassiveTextReturn;target.append(textLink);}
  if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
  updatePlannerActions();
  if(focus)heading.focus({preventScroll:keyboardAction&&(matchMedia('(max-width:840px)').matches||$('planner-preview-route').hidden)});

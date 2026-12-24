@@ -41,6 +41,7 @@ async function run(engine){
  assert.equal(await legend.evaluate(e=>getComputedStyle(e).color),'rgb(255, 213, 114)');
  assert.equal(await legend.evaluate(e=>Boolean(e.closest('[aria-hidden="true"]'))),false);
  await p.getByText('Starting points are free. Pick a passive connected to this starting point.').waitFor();
+ await p.locator('#node').getByText('No stats are listed for this passive.',{exact:true}).waitFor();
  assert(await p.locator('#planner-allocate').isDisabled());
  await search(56651);
  assert.equal(await p.locator('#planner-base-budget').count(),0);
@@ -90,7 +91,7 @@ async function run(engine){
   assert.equal(await p.locator('#node h2').textContent(),name);
   assert.equal(await p.locator('#node').getByText('Class-specific effect at this position.').count(),Number(overridden));
   await p.locator('#node').getByText(stat,{exact:true}).waitFor();
-  if(overridden)assert.equal(await p.locator('#node').getByRole('link',{name:'Open this node in the text preview'}).count(),0,'do not link to the wrong base effect');
+  if(overridden)assert.equal(await p.locator('#node').getByRole('link',{name:'See this passive in the 1.0.1 text viewer'}).count(),0,'do not link to the wrong base effect');
   if(classId==='1'){
    await p.locator('#query').fill('Spell and Minion Damage');await p.locator('#query').press('Enter');
    assert(await p.locator('#results button').first().innerText().then(t=>t.startsWith(name)));
