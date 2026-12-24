@@ -580,12 +580,29 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.ok(details.at(-1).includes(id.replaceAll(':','--')+'.'),id+' fetched the wrong detail shard');
    await itemSearch.fill('');
   }
-  for(const held of ['Bloodstone Amulet','Scarlet Pendant','Veridical Chain']){
-   const id=(held.endsWith(' Charm')?'charm:':held.endsWith(' Flask')?'flask:':'base:')+held.toLowerCase().replaceAll(' ','-')+':regular';
-   assert.equal(byId.get(id).thumbnail,undefined);
-   await itemSearch.fill(held);
-   const control=p.getByRole('button',{name:'Details for '+held,exact:true});
-   await control.waitFor();assert.equal(await control.locator('..').locator('[data-item-card-art]').count(),0,id);
+  // These three formerly unmapped bases now have exact 1.0.1 shared-art witnesses.
+  // The dedicated 28-entry fixture verifies their expanded art and acquisition scope.
+  const sharedAmuletIds=['base:bloodstone-amulet:regular','base:scarlet-pendant:regular',
+   'base:veridical-chain-cold-skill-levels:runemastered','base:veridical-chain-increased-maximum-runic-ward:runemastered',
+   'base:veridical-chain-maximum-cold-resistance:runemastered','base:veridical-chain:regular'];
+  const sharedAmuletImage='https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp';
+  const amuletArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+  for(const name of ['Bloodstone Amulet','Scarlet Pendant','Veridical Chain']){
+   const id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular',row=byId.get(id);
+   assert.equal(row.historical_identity,undefined,id);
+   assert.deepEqual(amuletArt[id],{height:108,image:sharedAmuletImage,shared_with:sharedAmuletIds.filter(peer=>peer!==id),
+    source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.1',width:108},id);
+   for(const peer of amuletArt[id].shared_with)assert.ok(amuletArt[peer].shared_with.includes(id),id+' reciprocal '+peer);
+   assert.deepEqual(row.thumbnail,{image:sharedAmuletImage,width:108,height:108,badge:'Shared art'},id);
+   const before=details.length;
+   await itemSearch.fill(name);
+   const control=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await control.waitFor();assert.equal(await control.getAttribute('data-item-id'),id);
+   await control.scrollIntoViewIfNeeded();
+   await loadedArt('#page-search-roadmap.active [data-item-card-art="'+id+'"] img',sharedAmuletImage);
+   assert.equal(await control.locator('..').locator('[data-item-card-art]').getAttribute('data-art-era'),'Shared art',id);
+   assert.equal(await control.getAttribute('aria-expanded'),'false',id);
+   assert.equal(details.length,before,id+' closed art must not fetch detail');
   }
   // Prism exact current artwork and retained provenance, no ordinary/other Jewel transfer.
   const prismId='unique:prism-of-belief:regular',prismArt=require('../docs/poe2/data/item-catalogue-unique-art.json')[prismId];
