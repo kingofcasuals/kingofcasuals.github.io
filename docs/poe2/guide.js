@@ -4041,6 +4041,8 @@ function openSkillSynergy(deliberate=false){
 }
 let homePatchVisitSequence=0,renderedHomePatchVisit=null;
 const HOME_PLAYSTYLE_ACTION='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]';
+// A native history event can round timeOrigin differently within the same document.
+const homeStarterClassDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let homePlaystyleSequence=0,activeHomePlaystyleVisit=null;
 const HOME_PLANNER_OPEN='#page-overview .home-entry-actions a[href="./passive-map/"]';
 function initHomePlannerBack(){
@@ -4274,7 +4276,7 @@ function showClassesFromHash(focusPlaystyle=false,push=false,homeTrigger=null){
  const fromPlanner=!push&&!initializedGuideViews.has('classes')&&saved?.hash===location.hash&&
   performance.getEntriesByType('navigation')[0]?.type==='back_forward';
  const origin=history.state?.homeStarterClassOrigin;
- const restore=currentPage==='classes'&&origin?.documentTime===performance.timeOrigin;
+ const restore=currentPage==='classes'&&origin?.documentId===homeStarterClassDocumentId;
  routeToGuideView('classes',()=>{
   if(push&&location.hash!=='#home-playstyle-paths'){
    const visit=currentPage==='overview'&&homeTrigger?.from===location.hash&&homeTrigger.link===document.activeElement
@@ -4336,7 +4338,7 @@ function showHomeFromHash(){
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
  const classOrigin=history.state?.homeStarterClassOrigin;
- const classReturn=currentPage==='classes'&&classOrigin?.documentTime===performance.timeOrigin?classOrigin.id:'';
+ const classReturn=currentPage==='classes'&&classOrigin?.documentId===homeStarterClassDocumentId?classOrigin.id:'';
  const watchOrigin=history.state?.watchlistHomeOrigin;
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
@@ -5318,12 +5320,12 @@ function jumpToClass(clsId,fromStarter=false,mediaActivation=null){
 }
 function jumpToClassReady(clsId,fromStarter=false,mediaActivation=null) {
   if(fromStarter&&currentPage==='classes'&&location.hash!=='#'+clsId){
-    const starterClass={documentTime:performance.timeOrigin,id:clsId};
+    const starterClass={documentId:homeStarterClassDocumentId,id:clsId};
     history.replaceState({...history.state,homeStarterClassOrigin:starterClass},'');
     history.pushState({homeStarterClassDestination:starterClass},'','#'+clsId);
   }
   const starterClass=history.state?.homeStarterClassDestination;
-  const focusClass=starterClass?.documentTime===performance.timeOrigin&&starterClass.id===clsId;
+  const focusClass=starterClass?.documentId===homeStarterClassDocumentId&&starterClass.id===clsId;
   classFilter = 'ALL';
   document.getElementById('classSearch').value = '';
   renderClasses();
