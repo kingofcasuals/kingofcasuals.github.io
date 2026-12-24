@@ -1,5 +1,6 @@
 const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const map=new URL('passive-map/',process.argv[2]).href;
+const currentMap=new URL('passive-map/',process.argv[2]).href;
+const map=new URL('passive-map/preview-1.0.0.html',process.argv[2]).href;
 const digest='367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5';
 const link=arr=>'#build=2.'+digest+'.'+Buffer.from(JSON.stringify(arr)).toString('base64url');
 const ranger=link(['2','Ranger1',null,['56651'],[],'s']);
@@ -8,6 +9,53 @@ const shadow=link(['4',null,null,['52980','44343'],[['44343','d']],'d']);
 const invalid=link(['4',null,null,['44343'],[['44343','d']],'d']); // exact node is disconnected
 const select=async(p,id)=>{const input=p.locator('#query');await input.fill(id);await input.press('Enter');await p.locator('#results button').first().press('Enter');};
 const run=async browser=>{
+ // The old public shared URL must select the exact archived immutable graph,
+ // not reinterpret a reused node ID using the current allocation graph.
+ for(const width of [390,1280]){
+  const p=await browser.newPage({viewport:{width,height:900}});
+  try{
+   await p.goto(currentMap+witch);
+   await p.waitForURL(map+witch);
+   await p.locator('#planner-build-status').getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
+   a.match(await p.locator('#title').innerText(),/Archived 1\.0 passive tree map/);
+   a.equal(await p.locator('#planner-summary .planner-pick').count(),2);
+   const legacyKey='kingofcasuals.passive-planner.draft.v1';
+   await p.evaluate(({legacyKey,witch})=>localStorage.setItem(legacyKey,witch),{legacyKey,witch});
+   const newDigest='e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
+   const newFragment='#build=2.'+newDigest+'.'+Buffer.from(JSON.stringify(['1',null,null,['4739'],[],'s'])).toString('base64url');
+   await p.goto(currentMap+newFragment);
+   await p.locator('#planner-build-status').getByText('Linked build loaded · GGG 1.0.1 tree export.',{exact:true}).waitFor();
+   a.equal(new URL(p.url()).pathname,new URL(currentMap).pathname);
+   a.match(await p.locator('#title').innerText(),/1\.0\.1 passive tree map/);
+   a.match(await p.locator('.preview-source').innerText(),/not a verified 1\.0\.1 limit/);
+   a.equal(await p.locator('#planner-summary .planner-pick').count(),1);
+   await select(p,'64037');
+   a.match(await p.locator('#node h2').innerText(),/Infinite Incantation/);
+   a.equal(await p.locator('#node a[href*="passive-node="]').count(),0);
+   await select(p,'27417');
+   a.match(await p.locator('#node h2').innerText(),/Explosives Expert/);
+   a.match(await p.locator('#node').innerText(),/15% reduced.*Detonation Time/);
+   a.equal(await p.locator('#node a[href*="passive-node="]').count(),0);
+   await select(p,'9609');a.match(await p.locator('#node h2').innerText(),/Prospero's Pact/);
+   a.equal(await p.locator('#node a[href*="passive-node="]').count(),0);
+   await select(p,'43250');a.match(await p.locator('#node').innerText(),/\+2% to Maximum Resistances/);
+   a.equal(await p.locator('#node a[href*="passive-node="]').count(),0);
+   await select(p,'18684');a.equal(await p.locator('#node a[href*="passive-node="]').getAttribute('href'),'../#passive-node=18684');
+   await select(p,'44871');await p.locator('#planner-allocate').press('Enter');
+   const key=legacyKey+'.'+newDigest;
+   a.equal(await p.evaluate(k=>localStorage.getItem(k),legacyKey),witch);
+   a.match(await p.evaluate(k=>localStorage.getItem(k),key),new RegExp('^#build=2\\.'+newDigest));
+   await p.goto(map);
+   await p.locator('#planner-draft-status').getByText('Restored your draft from this browser.',{exact:true}).waitFor();
+   a.equal(await p.locator('#planner-summary .planner-pick').count(),2);
+   a.equal(await p.evaluate(k=>localStorage.getItem(k),legacyKey),witch);
+   await p.goto(currentMap);
+   await p.locator('#planner-draft-status').getByText('Restored your draft from this browser.',{exact:true}).waitFor();
+   a.equal(await p.locator('#planner-summary .planner-pick').count(),2);
+   a.equal(await p.evaluate(k=>localStorage.getItem(k),legacyKey),witch);
+  }finally{await p.close();}
+ }
+
  for(const width of [390,1280]){
   const p=await browser.newPage({viewport:{width,height:900}});p.setDefaultTimeout(9000);
   await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copied=value;}}}));

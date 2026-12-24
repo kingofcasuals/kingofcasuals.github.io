@@ -40,7 +40,7 @@ const base=new URL('passive-map/',process.argv[2]).href;
     return {scroll:scrollY,canvas:box(map),rail:box(rail),confirm:box(confirm),label:text(confirm),words,caption,
       cancel:box(cancel),cancelLabel:text(cancel),preview:box(id('planner-map-preview')),docWidth:document.documentElement.scrollWidth,
       captionHit:document.elementFromPoint(caption.x+caption.w/2,caption.y+caption.h/2)?.id,
-      status:status.textContent,focus:document.activeElement.id,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1'),
+      status:status.textContent,focus:document.activeElement.id,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'),
       picks:document.querySelectorAll('#planner-summary .planner-pick').length};
    });
    await q('planner-map-preview').press('Enter');await q('planner-map-confirm').waitFor();

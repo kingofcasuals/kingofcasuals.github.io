@@ -64,9 +64,9 @@ function drawJewelRadius(){
  ctx.fill();ctx.stroke();ctx.restore();
 }
 const attributeColors=Object.freeze({s:'#ff7d82',d:'#71db99',i:'#81b8ff'});
-const treeFile='./tree.147bf8c035cc8653517f70c4e5b3236417f13e2371b29e1b2d30a68f2dbf59f3.json';
+const treeFile='./tree.8c789c53f7a022c27b1589961323b8085a24ce1e6264ea50ad57257424fbb9c9.json';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
-const source='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18', colors={standard:'#c8a65b',ascendancy:'#68aebd',special:'#b28098'};
+const source='1a72b08b75823aae3110523a81f164a99511e7e7', colors={standard:'#c8a65b',ascendancy:'#68aebd',special:'#b28098'};
 let data, ids, edges, node, lookup=new Map(), mode='core', scale=1,fitScale=1,cx=0,cy=0,w=0,h=0,ratio=1,raf=0, atlas;
 const clean=t=>String(t).replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,name,alias)=>alias||name).replace(/<underline>\{([^{}]+)\}(?:<\/underline>)?/g,'$1');
 const inView=id=>Boolean(data?.nodes[id]&&(mode==='whole'||!data.nodes[id][5]&&data.nodes[id][4]!=='ascendancy'));
@@ -242,11 +242,11 @@ const masteryText='Mastery marker · No selectable effect in this preview.';
 const isMastery=id=>Boolean(planner?.isMastery(id));
 function planAttribute(id){return planVisible&&planState?planState.attributes[id]:null;}
 function statsOf(id){const att=planAttribute(id);if(att)return ['+5 to '+planner.attributeNames[att]];const effect=planEffect(id);return effect?(effect.supported?effect.stats:[]):data.nodes[id][3];}
-const OFFICIAL_PREVIEW_OPTIONS={"60287":["AscendancyMercenary3Notable2",[[32952,["+2 to Level of all Skills with a [Strength] requirement"],false],[63259,["+2 to Level of all Skills with a [Dexterity] requirement"],false],[37397,["+2 to Level of all Skills with an [Intelligence] requirement"],false]]],"36189":["AscendancyDuelist2Notable6",[[20710,["Grants Skill: <underline>{Maraketh Standard}"],true],[21650,["Grants Skill: <underline>{Karui Standard}"],true],[44073,["Grants Skill: <underline>{Vaal Standard}"],true],[55212,["Grants Skill: <underline>{Ezomyte Standard}"],true],[4106,["Grants Skill: <underline>{Kalguuran Standard}"],true]]],"18158":["AscendancyWitch1Notable8",[[60556,["Grants Skill: <underline>{Covenant of Beidat}"],true],[14424,["Grants Skill: <underline>{Covenant of Ghorr}"],true],[10155,["Grants Skill: <underline>{Covenant of K'Tash}"],true]]],"57008":["AscendancyDuelist1Style3Choice2Notable3",[[60964,["Prevent 0.5% of Life Loss from [Hit|Hits] per [Rage], up to a maximum of 50%, then lose\nthat much Life over 4 seconds","30% less effects of [Rage]"],false],[14514,["[LifeLeech|Life Leech] can [Overflow|Overflow] maximum Life","80% less amount of [LifeLeech|Life Leeched] while on Full Life"],false],[25284,["[Deflect] [Hit|Hits] you take if you haven't [Deflect|Deflected] [Recently]","[Deflect|Deflecting] grants a Frenzy [Charges|Charge] if you haven't [Deflect|Deflected] [Recently]"],false]]],"42151":["AscendancyShadow2Notable4",[[15108,["Grants Item: <underline>{Maligaro's Perfection}"],true],[42117,["Grants Skill: <underline>{Izaro's Prototype}"],true],[54955,["Grants Skill: <underline>{Cadigan's Masterwork}"],true]]],"42416":["AscendancyRanger1Notable2_Choice",[[59542,["[Projectile|Projectiles] deal 0% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres"],false],[41875,["[Projectile|Projectiles] deal 20% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"],false]]],"57141":["AscendancyRanger3Notable7_Choice",[[38004,["Grants Skill: <underline>{Explosive Concoction}"],true],[18940,["Grants Skill: <underline>{Shattering Concoction}"],true],[56618,["Grants Skill: <underline>{Fulminating Concoction}"],true],[58379,["Grants Skill: <underline>{Acidic Concoction}"],true],[9710,["Grants Skill: <underline>{Bleeding Concoction}"],true]]],"16433":["AscendancyRanger3Notable8_Choice_",[[12795,["Can Allocate Passive Skills from the Sorceress's starting point"],false],[57253,["Can Allocate Passive Skills from the Warrior's starting point"],false]]],"3781":["AscendancyMonk3Notable2",[[63530,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Flammability] and [Ignite] [BuffMagnitude|Magnitudes]"],false],[48096,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Freeze] Buildup"],false],[53592,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Shock] Chance"],false],[42427,["Grants [UnravellingBuff|Unravelling]"],false]]]};
+const OFFICIAL_PREVIEW_OPTIONS={"60287":["AscendancyMercenary3Notable2",[[32952,["+2 to Level of all Skills with a [Strength] requirement"],false],[63259,["+2 to Level of all Skills with a [Dexterity] requirement"],false],[37397,["+2 to Level of all Skills with an [Intelligence] requirement"],false]]],"36189":["AscendancyDuelist2Notable6",[[20710,["Grants Skill: <underline>{Maraketh Standard}"],true],[21650,["Grants Skill: <underline>{Karui Standard}"],true],[44073,["Grants Skill: <underline>{Vaal Standard}"],true],[55212,["Grants Skill: <underline>{Ezomyte Standard}"],true],[4106,["Grants Skill: <underline>{Kalguuran Standard}"],true]]],"18158":["AscendancyWitch1Notable8",[[60556,["Grants Skill: <underline>{Covenant of Beidat}"],true],[14424,["Grants Skill: <underline>{Covenant of Ghorr}"],true],[10155,["Grants Skill: <underline>{Covenant of K'Tash}"],true]]],"57008":["AscendancyDuelist1Style3Choice2Notable3",[[60964,["Prevent 0.5% of Life Loss from [Hit|Hits] per [Rage], up to a maximum of 50%, then lose\nthat much Life over 4 seconds","30% less effects of [Rage]"],false],[14514,["[LifeLeech|Life Leech] can [Overflow|Overflow] maximum Life","80% less amount of [LifeLeech|Life Leeched] while on Full Life"],false],[25284,["[Deflect] [Hit|Hits] you take if you haven't [Deflect|Deflected] [Recently]","[Deflect|Deflecting] grants a Frenzy [Charges|Charge] if you haven't [Deflect|Deflected] [Recently]"],false]]],"42151":["AscendancyShadow2Notable4",[[15108,["Grants Item: <underline>{Maligaro's Perfection}"],true],[42117,["Grants Skill: <underline>{Izaro's Prototype}"],true],[54955,["Grants Skill: <underline>{Cadigan's Masterwork}"],true]]],"42416":["AscendancyRanger1Notable2_Choice",[[59542,["[Projectile|Projectiles] deal 0% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres"],false],[41875,["[Projectile|Projectiles] deal 20% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"],false]]],"57141":["AscendancyRanger3Notable7_Choice",[[38004,["Grants Skill: <underline>{Explosive Concoction}"],true],[18940,["Grants Skill: <underline>{Shattering Concoction}"],true],[56618,["Grants Skill: <underline>{Fulminating Concoction}"],true],[58379,["Grants Skill: <underline>{Acidic Concoction}"],true],[9710,["Grants Skill: <underline>{Bleeding Concoction}"],true]]],"16433":["AscendancyRanger3Notable8_Choice_",[[12795,["Can Allocate Passive Skills from the Sorceress's starting point","Grants 4 Passive Skill Points"],false],[57253,["Can Allocate Passive Skills from the Warrior's starting point","Grants 4 Passive Skill Points"],false]]],"3781":["AscendancyMonk3Notable2",[[63530,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Flammability] and [Ignite] [BuffMagnitude|Magnitudes]"],false],[48096,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Freeze] Buildup"],false],[53592,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Shock] Chance"],false],[42427,["Grants [UnravellingBuff|Unravelling]"],false]]]};
 function appendOfficialPreviewOptions(parent,id,make,clean){
  const options=OFFICIAL_PREVIEW_OPTIONS[id]?.[1];if(!options)return false;
  const box=make('details');box.dataset.previewOptionCount=options.length;
- box.append(make('summary','View '+options.length+' choices · GGG 1.0 preview'));
+ box.append(make('summary','View '+options.length+' choices · GGG 1.0.1 tree export'));
  const list=make('ol');
  for(const [id,lines,grant] of options){
   const item=make('li');item.dataset.previewOptionId=id;const effects=make('ul');
@@ -344,7 +344,7 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  const showMap=el('button','Show on map');showMap.type='button';showMap.id='planner-show-selected-map';
  showMap.setAttribute('aria-controls','map');showMap.onclick=revealSelectedPassive;
  $('planner-map-attribute').querySelector('#planner-attribute-chooser')?.remove();
- target.replaceChildren(heading,showMap,el('p',context+' · GGG 1.0 preview'));
+ target.replaceChildren(heading,showMap,el('p',context+' · GGG 1.0.1 tree export'));
  const effect=planEffect(id),stats=statsOf(id);
  if(isMastery(id))target.append(el('p',masteryText));
  if(!effect&&planVisible&&planState&&planner.attribute(id)){
@@ -375,7 +375,8 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  addJewelRadiusControl(target,id);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
- const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);textLink.onclick=rememberPassiveTextReturn;if(!effect)target.append(textLink);
+ const olderTextDiff=new Set(["11366","12795","13333","13511","13515","14354","14363","15622","16395","16433","1700","17025","17044","17057","17386","18086","19125","21486","21560","21855","22031","22820","24655","25763","26821","27417","29398","30762","31918","32427","32905","33964","34570","35324","36499","37084","38300","38646","39192","39228","3936","39640","39696","39716","41573","42127","42781","43250","44745","44871","4534","46213","46300","47168","4739","4776","48343","48699","49123","49308","49751","5084","51728","5252","52548","52660","52774","5284","53287","54612","54911","55060","55540","55625","57253","57373","57710","57906","58418","58815","59154","61170","61338","61529","61559","61963","62603","62844","62963","64037","64295","64768","6505","722","7753","7855","8618","8782","9609","9654"]);
+ if(!effect){if(olderTextDiff.has(String(id)))target.append(el('p','The older 1.0 text preview does not include this exact 1.0.1 record.'));else{const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);textLink.title='Earlier 1.0 text preview; unchanged record';textLink.onclick=rememberPassiveTextReturn;target.append(textLink);}}
  if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
  updatePlannerActions();
  if(focus)heading.focus({preventScroll:keyboardAction&&(matchMedia('(max-width:840px)').matches||$('planner-preview-route').hidden)});
@@ -429,7 +430,7 @@ async function open({focus=false}={}){
   const f=new URL(treeFile,import.meta.url),res=await fetch(f);if(!res.ok)throw Error('download');
   const bytes=await res.arrayBuffer(),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(!f.pathname.endsWith('.'+digest+'.json'))throw Error('digest');
-  data=JSON.parse(new TextDecoder().decode(bytes));if(data.commit!==source||Object.keys(data.nodes).length!==5592)throw Error('source');
+  data=JSON.parse(new TextDecoder().decode(bytes));if(data.commit!==source||Object.keys(data.nodes).length!==5629)throw Error('source');
   ids=Object.keys(data.nodes);
   // GGG includes layout tethers between distant domains, not spendable paths.
   edges=data.edges.filter(([a,b])=>(data.nodes[a][4]==='ascendancy')===(data.nodes[b][4]==='ascendancy'));
@@ -703,7 +704,7 @@ const blockedReasons={
  'points-unverified':'This preview can’t confirm how many of these points your build can spend.',
  'disconnected':'Connect this passive to your class start or to an allocated passive first.',
  'point-cap':'You don’t have enough points left for this pick.',
- 'budget-above-sourced-max':'That point total exceeds the verified game limit.',
+ 'budget-above-sourced-max':'That point total exceeds this planner’s budget.',
  'unknown-node':'This is a map reference, not an allocatable passive.',
  'free-root':'Starting points are free. Pick a passive connected to this starting point.',
  'foreign-root':'That is a different starting point, not a passive you spend a point on.',
@@ -777,7 +778,7 @@ function buildMessage(message){
 }
 // Reuse the versioned share codec and its validation; local drafts are never put in the URL.
 let rejectedBuildHash=null,openedBuildHash=null,lastObservedDraft=null;
-const localDraftKey='kingofcasuals.passive-planner.draft.v1';
+const localDraftKey='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
 let triedLocalDraft=false;
 let draftRecoveryKey=null;
 function draftMessage(text,recoveryKey=null){
@@ -882,7 +883,7 @@ function restoreLinkedBuild(hash){
  draftMessage('');
  planContext={classId:restored.classId,ascendancyId:restored.ascendancyId};
  $('planner-apply').textContent='Apply class settings';
- buildMessage('Linked build loaded · GGG 1.0 preview.');
+ buildMessage('Linked build loaded · GGG 1.0.1 tree export.');
  return true;
 }
 function setClassSettings(){
@@ -922,7 +923,7 @@ async function copyBuild(){
   if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
   await navigator.clipboard.writeText(url.href);
   if(token!==copyEpoch)return;
-  buildMessage('Build link copied · GGG 1.0 preview.');
+  buildMessage('Build link copied · GGG 1.0.1 tree export.');
  }catch{
   if(token!==copyEpoch)return;
   const input=$('planner-build-url');input.value=url.href;$('planner-build-fallback').hidden=false;
@@ -1248,7 +1249,7 @@ async function loadPlannerController(){
  if(loader.plannerGraphMeta?.commit!==source||plannerGraphFile!=='./planner-graph.'+loader.plannerGraphMeta?.digest+'.json')throw Error('planner metadata');
  const raw=await loader.loadPlannerGraph();
  const graph=api.adaptAllocationGraph(raw);
- if(pointCaps.graphCommit!==raw.source?.commit||pointCaps.version!=='1.0.0')throw Error('Planner point cap scope');
+ if(pointCaps.graphCommit!==raw.source?.commit||pointCaps.version!=='1.0.1')throw Error('Planner point cap scope');
  const maxima={regular:pointCaps.regular,ascendancy:pointCaps.ascendancy};
  const engine=api.createAllocationPlanner(graph,{...maxima,trackRegular:true});
  const startIds=new Set([...Object.values(graph.classes),...Object.values(graph.ascendancies)].map(x=>x.root));
@@ -1316,7 +1317,7 @@ async function loadPlannerController(){
   render(container,s,handlers){
    const check=engine.validateState(s);if(!check.ok)return;
    const nodes=s.allocated.map(id=>{const n=raw.nodes[id],pending=engine.hasPendingEffect(s,id),effect=pending?{name:'Class passive · Effect not listed',stats:[]}:engine.projectNode(s,id)||n;return {id,pending,name:s.attributes[id]?'Attribute · '+api.attributeNames[s.attributes[id]]:effect.name,stats:s.attributes[id]?['+5 to '+api.attributeNames[s.attributes[id]]]:effect.stats.map(text=>clean(text).replace(/[ \t]+/g,' ').trim()),kind:n.kind}});
-   summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed,provenance:check.limits.regular.playerEntered!==null?'your budget':check.limits.regular.sourcedMaximum?'verified cap':null},ascendancy:{used:check.points.ascendancy,cap:s.ascendancyId?check.limits.ascendancy.allowed:null,provenance:check.limits.ascendancy.sourcedMaximum?.status==='preview_standard'?'preview cap':null},nodes},handlers);
+   summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed,provenance:check.limits.regular.playerEntered!==null?'your budget':check.limits.regular.sourcedMaximum?'verified cap':null},ascendancy:{used:check.points.ascendancy,cap:s.ascendancyId?check.limits.ascendancy.allowed:null,provenance:check.limits.ascendancy.sourcedMaximum?.status==='preview_standard'?'1.0 planning budget':null},nodes},handlers);
    const {regular,ascendancy}=check.points;
    return s.ascendancyId?regular+' passive · '+ascendancy+' Ascendancy points used'
     :regular+' '+(regular===1?'point':'points')+' used';

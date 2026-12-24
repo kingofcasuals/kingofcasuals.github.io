@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('passive-map/',process.argv[2]).href;
-const key='kingofcasuals.passive-planner.draft.v1';
+const key='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
 async function check(browser,width){
  const touch=width===390,ctx=await browser.newContext({viewport:{width,height:touch?844:1080},hasTouch:touch,isMobile:touch});
  try{

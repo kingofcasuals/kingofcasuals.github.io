@@ -1,13 +1,14 @@
+async function checkVersion(archive){
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
-const base=new URL('passive-map/',process.argv[2]).href,executablePath=process.env.GUIDE_BROWSER_EXECUTABLE;
+const base=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href,executablePath=process.env.GUIDE_BROWSER_EXECUTABLE;
 const files=path.resolve(__dirname,'../docs/poe2/passive-map');
-const {nodes}=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(f=>f.startsWith('tree.147bf8c')))));
+const {nodes}=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(f=>f.startsWith(archive?'tree.147bf8c':'tree.8c789c53')))));
 const core=Object.values(nodes).filter(n=>!n[5]&&n[4]!=='ascendancy');
 const span=axis=>Math.max(...core.map(n=>n[axis]))-Math.min(...core.map(n=>n[axis]))+1800;
-(async()=>{const browser=await pw.launch({executablePath});try{
+return (async()=>{const browser=await pw.launch({executablePath});try{
  for(const [width,height,method] of [[320,568,'tap'],[390,844,'mouse'],[390,844,'Enter'],[390,844,'Space'],[390,844,'pointerless']]){
   const touch=engine!=='firefox';
   const ctx=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:'reduce'});
@@ -56,3 +57,6 @@ const span=axis=>Math.max(...core.map(n=>n[axis]))-Math.min(...core.map(n=>n[axi
   }finally{await ctx.close();}
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});

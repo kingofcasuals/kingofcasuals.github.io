@@ -8,7 +8,7 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
  await p.goto(base+'passive-map/');if(engine==='webkit')await p.addStyleTag({content:'html{font-size:200%!important}'});const toggle=p.locator('#planner-focus');
  if(loaded){await p.locator('#planner-class').selectOption('2');await p.locator('#planner-ascendancy').selectOption('Ranger1');await p.locator('#planner-apply').press('Enter');await p.locator('#planner-summary h2').waitFor();if(w===568){await p.locator('#query').fill('56651');await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#planner-allocate').press('Enter');}}
  const snap=()=>p.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,230));const e=document.activeElement,r=e.getBoundingClientRect();return [e.id,e.textContent.trim().slice(0,50),r.top,r.bottom,e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),scrollY]});
- const draft=()=>p.evaluate(()=>localStorage.getItem('kingofcasuals.passive-planner.draft.v1'));
+ const draft=()=>p.evaluate(()=>localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'));
  await toggle.focus();const orig=await snap();const saved=await draft();await p.keyboard.press('Enter');await p.locator('#planner-focus-stats').press('Enter');
  const head=await snap();A.equal(head[1],loaded?'Summary of stats':'Selected passive and actions');A.ok(head[2]>=0&&head[3]<=h+.5&&head[4],JSON.stringify(head));
  await p.keyboard.press('Tab');const next=await snap();A.ok(next[4],JSON.stringify(next));

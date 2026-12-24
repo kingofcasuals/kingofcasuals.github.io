@@ -26,6 +26,14 @@ const base=new URL('/',process.argv[2]).href, samples=[[60287,3],[36189,5],[1815
   a.equal(await box.getByText(/Full item or skill details are not shown/).count(),2);
  };
  for(const [id,n] of samples){await filter.fill(String(id));await filter.press('Enter');await p.locator('#results button').first().click();await check(p.locator('#node [data-preview-option-count]'),n);}
+ await filter.fill('16433');await filter.press('Enter');await p.locator('#results button').first().click();
+ const currentPath=p.locator('#node [data-preview-option-count]');await check(currentPath,2);
+ for(const id of ['12795','57253']){
+  const option=currentPath.locator('[data-preview-option-id="'+id+'"]');
+  a.equal(await option.getByText('Grants 4 Passive Skill Points',{exact:true}).count(),1);
+ }
+ a.equal(await p.locator('#node a[href*="passive-node="]').count(),0,'Path Seeker changed; do not send player to older text preview');
+
  await filter.fill('42151');await filter.press('Enter');await p.locator('#results button').first().click();let box=p.locator('#node [data-preview-option-count]');await check(box,3);await box.getByText('Grants Item: Maligaro\'s Perfection',{exact:true}).waitFor();a.equal(await box.getByText(/Full item or skill details are not shown/).count(),3);a.equal(await box.locator('[data-maligaro-perfection-item]').count(),0);
  await p.locator('#node').getByRole('link',{name:'Open this node in the text preview'}).click();
  const detail=p.locator('#passive-export-viewer [data-export-detail]');await detail.getByRole('heading',{name:'The Grand Heist'}).waitFor();await check(detail.locator('[data-preview-option-count]'),3);await checkMaligaro(detail.locator('[data-preview-option-count]'));

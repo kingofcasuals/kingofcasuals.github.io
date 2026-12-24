@@ -12,8 +12,8 @@ from urllib.parse import urlsplit
 TOOLS = Path(__file__).resolve().parent
 SOURCE = TOOLS / "passive_planner"
 PUBLIC = TOOLS.parent / "docs" / "poe2" / "passive-map"
-GRAPH_SOURCE = "765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966"
-GRAPH_DIGEST = "367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5"
+GRAPH_SOURCE = "568b170cc9eccdefd9a83aef051d8e047eafca1badd6016e0e77e22a839e4e9b"
+GRAPH_DIGEST = "e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a"
 
 
 def digest(content):
@@ -37,7 +37,7 @@ def graph_data(raw):
         content = (PUBLIC / name).read_bytes()
     else:
         if digest(raw.read_bytes()) != GRAPH_SOURCE:
-            raise SystemExit("Input is not the exact pinned GGG preview data.json")
+            raise SystemExit("Input is not the exact pinned GGG 1.0.1 data.json")
         with tempfile.TemporaryDirectory() as temp:
             subprocess.run([sys.executable, str(SOURCE / "build_graph.py"), str(raw), temp], check=True)
             manifest = json.loads((Path(temp) / "manifest.json").read_bytes())
@@ -52,7 +52,7 @@ def point_caps():
     caps = json.loads((SOURCE / "point-caps.json").read_text(encoding="utf-8"))
     if set(caps) != {"version", "graphCommit", "regular", "ascendancy"} or (
         caps["version"], caps["graphCommit"]
-    ) != ("1.0.0", "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18"):
+    ) != ("1.0.1", "1a72b08b75823aae3110523a81f164a99511e7e7"):
         raise SystemExit("Point caps need the exact guide version and graph commit")
     for pool in ("regular", "ascendancy"):
         rule = caps[pool]
@@ -64,7 +64,7 @@ def point_caps():
                 or rule["source"] != "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/45fa34211c8f920adbe704b239be1159bfb96861/src/Modules/Build.lua#L1026-L1063"
                 or rule["corroboration"] != "https://poe2db.tw/us/Ascendancy_Points"
                 or not isinstance(rule["evidence"], str) or not rule["evidence"].strip()):
-                raise SystemExit("Preview Ascendancy cap must match both pinned witnesses and the reviewed eight-point limit")
+                raise SystemExit("Earlier 1.0 planning budget must match both pinned witnesses and the reviewed eight-point limit")
             continue
         if not isinstance(rule, dict) or set(rule) != {"limit", "source", "evidence"}:
             raise SystemExit(f"Point cap {pool} needs limit, official source and exact evidence")
@@ -99,7 +99,7 @@ def release_promo():
 
 def jewel_radius_metadata(graph):
     records = json.loads((SOURCE / "jewel-radii.json").read_text(encoding="utf-8"))
-    if set(records) != {"version", "tiers"} or records["version"] != "1.0.0":
+    if set(records) != {"version", "tiers"} or records["version"] != "1.0.1":
         raise SystemExit("Jewel radius entries must match the planner game version")
     tiers = records["tiers"]
     if not isinstance(tiers, list):

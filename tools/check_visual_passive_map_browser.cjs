@@ -9,7 +9,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  await p.goto(base);await p.locator('#home-build-query').waitFor();assert.deepEqual(navRequests(),[]);
  await p.goto(base+'#page=classes');const link=p.getByRole('link',{name:/Open visual passive map/});await link.waitFor();
  assert.deepEqual(navRequests(),[]);assert.deepEqual(graphRequests(),[]);
- await link.press('Enter');await p.getByRole('heading',{name:'1.0 passive tree map'}).waitFor();
+ await link.press('Enter');await p.getByRole('heading',{name:'1.0.1 passive tree map'}).waitFor();
  assert.equal(new URL(p.url()).pathname,'/passive-map/');
  const map=p.locator('canvas');await map.waitFor();assert.equal(graphRequests().filter(x=>x.includes('/tree.')).length,1);
  const dismissChooser=async (page,returnFocus='planner-choose')=>{

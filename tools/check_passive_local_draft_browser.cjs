@@ -1,7 +1,7 @@
 const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 (async()=>{const b=await pw.chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{for(const width of [390,1280]){
  const c=await b.newContext({viewport:{width,height:900}}),p=await c.newPage(),base=new URL('/passive-map/',process.argv[2]).href;
- const q=(id,page=p)=>page.locator('#'+id),key='kingofcasuals.passive-planner.draft.v1';
+ const q=(id,page=p)=>page.locator('#'+id),key='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
  const start=async(className,page=p)=>{await q('planner-class',page).selectOption({label:className});await q('planner-apply',page).click();};
  const draft=page=>page.evaluate(k=>localStorage.getItem(k),key);
  await p.goto(base);await start('Ranger');

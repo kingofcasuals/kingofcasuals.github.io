@@ -50,48 +50,54 @@ def passive_map_files(authored):
     root = authored / "passive-map"
     if not root.exists():
         return set()
-    shell = root / "index.html"
-    require(not root.is_symlink() and shell.is_file() and not shell.is_symlink(), "Missing standalone visual passive map shell")
-    html = shell.read_text(encoding="utf-8")
-    script = re.findall(r'<script type="module" src="(map\.[a-f0-9]{64}\.js)">', html)
-    style = re.findall(r'<link rel="stylesheet" href="(map\.[a-f0-9]{64}\.css)">', html)
-    require(len(script) == len(style) == 1 and 'href="../#page=classes"' in html, "Visual map assets or return link missing")
-    source_js = (root / script[0]).read_text(encoding="utf-8")
-    data = re.findall(r"const treeFile='\./(tree\.[a-f0-9]{64}\.json)';", source_js)
-    require(len(data) == 1, "Visual map must use one exact immutable graph asset")
-    files = {"passive-map/index.html"}
-    planner_deps = re.findall(r"const planner(?:Summary|Engine|Graph|Loader)File='\./(planner-(?:summary|engine|graph|loader)\.[a-f0-9]{64}\.(?:mjs|json))';", source_js)
-    require(not planner_deps or (len(planner_deps) == 4 and len({n.split(".")[0] for n in planner_deps}) == 4), "Incomplete immutable planner modules")
-    for name in (*script, *style, *data, *planner_deps):
+    require(not root.is_symlink(), "Unexpected passive map root link")
+    versions = {
+        "index.html": ("1a72b08b75823aae3110523a81f164a99511e7e7", "568b170cc9eccdefd9a83aef051d8e047eafca1badd6016e0e77e22a839e4e9b", 5629, 6630, 1999),
+        "preview-1.0.0.html": ("73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18", "765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966", 5592, 6604, 1995),
+    }
+    files = set()
+    def immutable(name):
         path = root / name
-        expected = name.split(".")[1]
-        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected, "Unexpected visual map asset bytes: " + name)
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == name.split(".")[1], "Unexpected visual map asset bytes: " + name)
         files.add("passive-map/" + name)
-    if planner_deps:
-        planner_graph = next(n for n in planner_deps if n.startswith("planner-graph."))
-        planner_loader = next(n for n in planner_deps if n.startswith("planner-loader."))
+        return path
+    def closure(source_js):
+        data = re.findall(r"const treeFile='\./(tree\.[a-f0-9]{64}\.json)';", source_js)
+        deps = re.findall(r"const planner(?:Summary|Engine|Graph|Loader)File='\./(planner-(?:summary|engine|graph|loader)\.[a-f0-9]{64}\.(?:mjs|json))';", source_js)
+        atlas = re.findall(r"new URL\('\.\./assets/(passive-icons-normal\.[a-f0-9]{64}\.webp)',import\.meta\.url\)", source_js)
+        require(len(data) == 1 and len(deps) == 4 and len({n.split(".")[0] for n in deps}) == 4, "Incomplete immutable planner module closure")
+        require(len(atlas) == 1 and (authored / "assets" / atlas[0]).is_file(), "Visual map must reuse exact atlas")
+        for name in (*data, *deps):
+            immutable(name)
+        return data, deps, atlas
+    archived = None
+    for shell_name, (commit, raw_sha, nodes, edges, arcs) in versions.items():
+        shell = root / shell_name
+        require(shell.is_file() and not shell.is_symlink(), "Missing planner shell: " + shell_name)
+        files.add("passive-map/" + shell_name)
+        html = shell.read_text(encoding="utf-8")
+        script = re.findall(r'<script type="module" src="(map\.[a-f0-9]{64}\.js)">', html)
+        style = re.findall(r'<link rel="stylesheet" href="(map\.[a-f0-9]{64}\.css)">', html)
+        require(len(script) == len(style) == 1 and 'href="../#page=classes"' in html, "Visual map assets or return link missing")
+        source_js = immutable(script[0]).read_text(encoding="utf-8")
+        immutable(style[0])
+        data, deps, atlas = closure(source_js)
+        graph = json.loads((root / data[0]).read_bytes())
+        require(graph.get("commit") == commit and graph.get("sourceSha256") == raw_sha, "Visual map source changed")
+        require(len(graph.get("nodes", {})) == nodes and len(graph.get("edges", [])) == edges, "Visual map coordinates/edges changed")
+        require(sum(len(edge) == 7 for edge in graph["edges"]) == arcs, "Visual map supplied orbit edges changed")
+        planner_graph = next(n for n in deps if n.startswith("planner-graph."))
+        planner_loader = next(n for n in deps if n.startswith("planner-loader."))
         planned = json.loads((root / planner_graph).read_bytes())
-        require(planned.get("schemaVersion") == 1 and planned.get("source", {}).get("commit") == "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18", "Visual planner graph source changed")
+        require(planned.get("schemaVersion") == 1 and planned.get("source", {}).get("commit") == commit and planned.get("source", {}).get("sha256") == raw_sha, "Visual planner graph source changed")
         require(planner_graph.split(".")[1] in (root / planner_loader).read_text(encoding="utf-8"), "Planner loader and graph differ")
-    graph = json.loads((root / data[0]).read_bytes())
-    require(graph.get("commit") == "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18" and graph.get("sourceSha256") == "765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966", "Visual map source changed")
-    require(len(graph.get("nodes", {})) == 5592 and len(graph.get("edges", [])) == 6604, "Visual map coordinates/edges changed")
-    require(sum(len(edge) == 7 for edge in graph["edges"]) == 1995, "Visual map supplied orbit edges changed")
-    atlas = re.findall(r"new URL\('\.\./assets/(passive-icons-normal\.[a-f0-9]{64}\.webp)',import\.meta\.url\)", source_js)
-    require(len(atlas) == 1 and (authored / "assets" / atlas[0]).is_file(), "Visual map must reuse the exact atlas")
+        if shell_name != "index.html":
+            archived = (data, set(deps), atlas)
     require('href="./passive-map/"' in (authored / "views/classes.html").read_text(encoding="utf-8"), "Visual map Classes link missing")
-    # Keep the immediately preceding deployed shell's immutable script alive.
-    # Its exact dependency closure is unchanged in this release; fail closed if
-    # a future change needs a distinct retained closure instead of dropping it.
-    legacy_name = "map.d37560479afc2973853556d08e3ff118d9baf7d42c098ca28b3c5e7c0e63eb6d.js"
-    legacy = root / legacy_name
-    require(legacy.is_file() and not legacy.is_symlink() and hashlib.sha256(legacy.read_bytes()).hexdigest() == legacy_name.split(".")[1], "Missing or changed deployed planner script")
-    legacy_js = legacy.read_text(encoding="utf-8")
-    legacy_data = re.findall(r"const treeFile='\./(tree\.[a-f0-9]{64}\.json)';", legacy_js)
-    legacy_deps = re.findall(r"const planner(?:Summary|Engine|Graph|Loader)File='\./(planner-(?:summary|engine|graph|loader)\.[a-f0-9]{64}\.(?:mjs|json))';", legacy_js)
-    legacy_atlas = re.findall(r"new URL\('\.\./assets/(passive-icons-normal\.[a-f0-9]{64}\.webp)',import\.meta\.url\)", legacy_js)
-    require(legacy_data == data and set(legacy_deps) == set(planner_deps) and legacy_atlas == atlas and style == ["map.1c0dcf032e692c62080f6de251ccea1e621e2cb9b8b3a6515192a7393f8d9532.css"], "Deployed planner has a distinct dependency closure; explicitly retain it")
-    files.add("passive-map/" + legacy_name)
+    for legacy_name in ("map.d37560479afc2973853556d08e3ff118d9baf7d42c098ca28b3c5e7c0e63eb6d.js", "map.e2e33689b033beaed1c786edd7084d45ea13837c6b60ff14f3a53eb95f82c8d7.js"):
+        legacy_data, legacy_deps, legacy_atlas = closure(immutable(legacy_name).read_text(encoding="utf-8"))
+        require(archived == (legacy_data, set(legacy_deps), legacy_atlas), "Deployed planner has distinct historical dependency closure")
+    immutable("map.1c0dcf032e692c62080f6de251ccea1e621e2cb9b8b3a6515192a7393f8d9532.css")
     return files
 
 def release_promo_files(authored):

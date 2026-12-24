@@ -1,16 +1,17 @@
+async function checkVersion(archive){
 const fs=require('node:fs'),path=require('node:path'),a=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-(async()=>{
+return (async()=>{
  const b=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{for(const touch of [false,true]){
   const p=await b.newPage({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
   const q=id=>p.locator('#'+id), pane=q('node'), pickCount=()=>q('planner-summary').locator('.planner-pick').count();
-  await p.goto(new URL('passive-map/',process.argv[2]).href);
+  await p.goto(new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href);
   await q('planner-class').selectOption('4');await q('planner-apply').press('Enter');
   a.equal(await pane.locator('h2').textContent(),'Shadow starting point');
   const files=path.resolve(__dirname,'../docs/poe2/passive-map');
-  const tree=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(f=>f.startsWith('tree.147bf8c')))));
+  const tree=JSON.parse(fs.readFileSync(path.join(files,fs.readdirSync(files).find(f=>f.startsWith(archive?'tree.147bf8c':'tree.8c789c53')))));
   const core=Object.entries(tree.nodes).filter(([,n])=>!n[5]&&n[4]!=='ascendancy'),start=tree.nodes['44683'];
   const xlist=core.map(([,n])=>n[0]), ylist=core.map(([,n])=>n[1]);
   const k=()=>q('map').boundingBox();let zooms=0;
@@ -57,3 +58,6 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
+
+}
+(async()=>{for(const archive of [true,false]){console.log("Planner version",archive?"1.0 archive":"1.0.1 current");await checkVersion(archive);if(process.exitCode)break;}})().catch(e=>{console.error(e);process.exitCode=1;});

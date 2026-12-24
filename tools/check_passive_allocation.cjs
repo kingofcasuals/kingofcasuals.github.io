@@ -28,7 +28,7 @@ assert.equal(unknown.allocate(entered,'fork').code,'points-unverified');const us
 console.log('PASS synthetic caps/null, entered budget vs sourced cap, dual pools, exact choice, foreign roots, alternate reconnect, removal blocked, tampered state');
 const directory=require('node:path').join(__dirname,'../docs/poe2/passive-map');
 const graphFiles=fs.readdirSync(directory).filter(name=>/^planner-graph\.[a-f0-9]{64}\.json$/.test(name));
-assert.deepEqual(graphFiles,['planner-graph.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.json']);
+assert.deepEqual(graphFiles.sort(),['planner-graph.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.json','planner-graph.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a.json']);
 const graphPath=require('node:path').join(directory,graphFiles[0]);
 const {groupPlannerStats}=await import('./passive_planner/summary.mjs');
 assert.deepEqual(groupPlannerStats([{stats:['10% increased [Projectile] Damage','50% more Spell Damage','15% increased Attack Damage while Moving','20% increased Fire Damage\nwhile on Full Life']},{kind:'choice',stats:['+5 to Strength']}]),[{type:'increased',stat:'Projectile Damage',amount:10,lines:1}]);

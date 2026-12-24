@@ -1,6 +1,6 @@
 const meta = Object.freeze({
   schemaVersion: 1,
-  commit: '73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18',
+  commit: '1a72b08b75823aae3110523a81f164a99511e7e7',
   digest: '@GRAPH_DIGEST@'
 });
 let pending;
