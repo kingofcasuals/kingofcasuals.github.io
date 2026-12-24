@@ -214,6 +214,12 @@ async function itemSources(b,width){
    const existingArt=id==='base:scarlet-pendant:regular';
    const featherweight=id==='base:featherweight-boots:regular';
    const inlineNew={"base:monument-greaves:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr07.webp", "base:leatherplate-boots:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex07.webp", "base:studded-sandals:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt07.webp", "base:elaborate-sandals:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt08.webp", "base:flexile-sabatons:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex05.webp", "base:destroyer-mitts:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr08.webp", "base:adorned-coat:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex15.webp", "base:belted-coat:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex14.webp", "base:overclad-armour:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex13.webp", "base:reckoner-jacket:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt11.webp", "base:scholar-s-raiment:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt12.webp", "base:umbral-garb:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt12.webp", "base:plumed-cap:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDex11.webp"};
+   Object.assign(inlineNew,{'base:rattling-sceptre:regular':'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre01.webp','base:hallowed-sceptre:regular':'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre13.webp'});
+   inlineNew['base:maji-platemail:regular']="https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex02.webp";
+   const newBootArt={"base:bladed-shoes:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDexInt06.webp", "base:embroidered-boots:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp", "base:gilt-leggings:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr05.webp", "base:pious-leggings:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr06.webp", "base:threaded-shoes:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDexInt02.webp", "base:velour-shoes:regular": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDexInt05.webp"};
+   Object.assign(inlineNew,newBootArt);
+   Object.assign(inlineNew,{"currency:sovereign-iron:regular":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectCrimsonIron.webp","flask:anemic-flask:regular":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana09.webp"});
+   if(id==='socketable:legacy-of-horns-of-brynden:regular')inlineNew[id]="https://cdn.poe2db.tw/image/Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.webp";
    const inlineMapped=featherweight||Object.hasOwn(inlineNew,id);
    const link=region.getByRole('link',{name:inlineMapped?'Exact item on PoE2DB':(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
@@ -230,13 +236,19 @@ async function itemSources(b,width){
     const art=region.locator('figure[data-catalogue-art]');await art.waitFor();
     assert.equal(await art.locator('img').getAttribute('src'),featherweight?'https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp':inlineNew[id]);
     assert.match(await art.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+    if(id==='base:maji-platemail:regular')assert.match(await art.locator('figcaption').innerText(),/Shared base artwork.*Artwork: Grinding Gear Games/s);
+    if(id==='flask:anemic-flask:regular')assert.match(await art.locator('figcaption').innerText(),/Shared base artwork.*Artwork: Grinding Gear Games/s);
+    if(id==='socketable:legacy-of-horns-of-brynden:regular')assert.match(await art.locator('figcaption').innerText(),/Shared base artwork.*Artwork: Grinding Gear Games/s);
+    if(featherweight||Object.hasOwn(newBootArt,id)){
+     const expectedShared=["base:embroidered-boots:regular", "base:pious-leggings:regular", "base:threaded-shoes:regular", "base:featherweight-boots:regular"];
+     const caption=await art.locator('figcaption').innerText();assert.equal(caption.includes('Shared base artwork'),expectedShared.includes(id),id);
+    }
+    assert.equal(await art.locator('img').getAttribute('referrerpolicy'),'no-referrer');
     assert.equal(await region.locator('[data-boot-art-source],[data-glove-art-source],[data-body-armour-art-source],[data-helmet-art-source]').count(),0);
    }else{
    assert.equal(await region.locator('.item-catalogue-art img, .item-catalogue-art picture, .item-catalogue-art iframe').count(),0);
    }
    const icon={
-    'Rattling Sceptre':'Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre01',
-    'Hallowed Sceptre':'Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre13',
     'Chieftain Sword':'Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword10'
    }[name];
    if(icon){
@@ -297,10 +309,21 @@ async function itemSources(b,width){
    const held=p.getByRole('region',{name:name+' item details',exact:true});
    const loaded=held.getByRole('link',{name:'Read GGG filter notice ↗',exact:true});
    await loaded.waitFor();
-   const art=held.locator('[data-item-icon-links]');
-   await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-   assert.equal(await art.getByRole('link',{name:name+' artwork on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
-   assert.equal(await held.locator('[data-item-card-reference], .item-catalogue-art img').count(),0,id);
+   if(id==='fragment:sevira-s-first-signet:regular'){
+    const art=held.locator('figure[data-catalogue-art]');
+    await art.waitFor();
+    assert.equal(await art.locator('img').getAttribute('src'),"https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/SevirasFirstSignet.webp");
+    assert.equal(await art.locator('img').getAttribute('referrerpolicy'),'no-referrer');
+    assert.equal(await art.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
+    assert.match(await art.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+    assert.equal(await held.locator('[data-item-card-reference],[data-item-icon-links]').count(),0,id);
+    assert.equal(await held.locator('a[href="https://poe2db.tw/us/'+slug+'"]').count(),1,id);
+   }else{
+    const art=held.locator('[data-item-icon-links]');
+    await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await art.getByRole('link',{name:name+' artwork on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
+    assert.equal(await held.locator('[data-item-card-reference], .item-catalogue-art img').count(),0,id);
+   }
   }
   for(const [slug,name,version,file] of [
    ["echo-of-kalandra","Echo of Kalandra","1.0","https://vaal.tools/uniques/echo_of_kalandra/"],

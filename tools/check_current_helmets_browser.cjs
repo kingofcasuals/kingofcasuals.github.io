@@ -10,7 +10,7 @@ async function approvedThumbnails(){
  return new Set(index.items.flatMap(({thumbnail:t})=>t?.image?[t.image]:t?.entry_id&&authoredArt[t.entry_id]?[authoredArt[t.entry_id][0]]:[]));
 }
 const thumbnailRequest=(r,allowed)=>r.resourceType()==='image'&&r.headers().referer===undefined&&allowed.has(r.url());
-const promoted=new Set(["base:ancient-visor:regular", "base:druidic-circlet:regular", "base:rotted-hood:regular", "base:tenebrous-crown:regular", "base:twig-circlet:regular", "base:fierce-greathelm:regular", "base:gold-circlet:regular", "base:leatherbound-hood:regular", "base:vermeil-circlet:regular", "base:viper-cap:regular", "base:warrior-greathelm:regular"]);
+const promoted=new Set(["base:ancestral-tiara:regular","base:ancient-visor:regular","base:avian-tiara:regular","base:bandit-mask:regular","base:beaded-circlet:regular","base:brigand-mask:regular","base:brimmed-helm:regular","base:chain-tiara:regular","base:champion-helm:regular","base:closed-helm:regular","base:commander-greathelm:regular","base:corroded-greathelm:regular","base:corsair-cap:regular","base:cowled-helm:regular","base:cryptic-crown:regular","base:cryptic-helm:regular","base:cultist-crown:regular","base:desert-cap:regular","base:desert-circlet:regular","base:divine-crown:regular","base:domed-helm:regular","base:druidic-circlet:regular","base:druidic-crown:regular","base:elite-greathelm:regular","base:engraved-helm:regular","base:face-mask:regular","base:faridun-mask:regular","base:feathered-tiara:regular","base:felt-cap:regular","base:fierce-greathelm:regular","base:forest-crown:regular","base:freebooter-cap:regular","base:gladiatorial-helm:regular","base:gold-circlet:regular","base:grand-visage:regular","base:grinning-mask:regular","base:guarded-helm:regular","base:heavy-crown:regular","base:hewn-mask:regular","base:homeguard-greathelm:regular","base:hooded-mask:regular","base:horned-crown:regular","base:hunter-hood:regular","base:imperial-greathelm:regular","base:iron-crown:regular","base:jade-tiara:regular","base:kamasan-tiara:regular","base:lace-hood:regular","base:leatherbound-hood:regular","base:mailed-crown:regular","base:martyr-crown:regular","base:masked-greathelm:regular","base:mercenary-greathelm:regular","base:narrow-hood:regular","base:oak-mask:regular","base:paragon-greathelm:regular","base:rotted-hood:regular","base:rusted-greathelm:regular","base:saintly-crown:regular","base:shielded-helm:regular","base:skulking-mask:regular","base:skycrown-tiara:regular","base:soaring-mask:regular","base:soldier-greathelm:regular","base:soldier-helm:regular","base:solid-mask:regular","base:sorcerous-tiara:regular","base:spired-greathelm:regular","base:spiritbone-crown:regular","base:swathed-cap:regular","base:tenebrous-crown:regular","base:trapper-hood:regular","base:tribal-mask:regular","base:twig-circlet:regular","base:veiled-mask:regular","base:vermeil-circlet:regular","base:viper-cap:regular","base:visored-helm:regular","base:warded-helm:regular","base:warmonger-greathelm:regular","base:warrior-greathelm:regular","base:wicker-tiara:regular","base:wool-cap:regular","base:woven-cap:regular","base:wrapped-greathelm:regular","base:zealot-crown:regular"]);
 const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
@@ -37,6 +37,9 @@ const fixtures=baseHelms.filter(([key])=>stats[key]?.length&&stats[key].every(([
 const removed=['Elegant Greathelm','Wrapped Cap','Hallowed Crown','Avian Mask'];
 assert.equal(baseHelms.length,102);
 assert.equal(fixtures.length,86);
+assert.equal(promoted.size,86);
+assert.deepEqual([...promoted].sort(),fixtures.map(([id])=>id).sort());
+assert.ok([...promoted].every(id=>exactArt[id]));
 assert.equal(fixtures.reduce((n,[key])=>n+stats[key].length,0),129);
 for(const [name,rows] of Object.entries(witness))assert.deepEqual(stats[id(name)].map(x=>x.slice(0,2)),rows);
 for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seeds[id(name)],undefined);
@@ -90,7 +93,8 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
      assert.equal(await image.getAttribute('src'),art.image,key);
      const source=figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
      assert.equal(await source.getAttribute('href'),art.source,key);
-     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+     assert.match(await figure.locator('figcaption').innerText(),art.shared_with.length?/^Shared base artwork · Artwork: Grinding Gear Games/:/^Artwork: Grinding Gear Games/);
+     assert.equal(await image.getAttribute('referrerpolicy'),'no-referrer');
      assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1,key);
     }else{
     assert.equal(await panelR.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);

@@ -2441,6 +2441,28 @@ function revealGuideFocus(target){
  align();
  requestAnimationFrame(align);
 }
+// Native footer Tab focus may be clipped while the sticky header or promo
+// settles, even when the CSS scroll behavior is instant. Reveal only an
+// actually clipped keyboard link; the user keeps control of any later scroll.
+document.addEventListener('focusin',event=>{
+ const link=event.target;
+ if(!event.isTrusted||!link.matches?.('.guide-end :is(footer a,.release-streamer-promo a):focus-visible'))return;
+ const guard=new AbortController(),cancel=e=>{if(e.isTrusted)guard.abort();};
+ for(const type of ['pointerdown','touchstart','wheel','keydown','pagehide'])
+  window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
+ const reveal=()=>{
+  if(guard.signal.aborted||document.activeElement!==link||!link.isConnected||!link.matches(':focus-visible'))return;
+  const v=window.visualViewport;
+  const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+   .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+  const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+  const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+  if(fragments.length&&fragments.some(r=>r.top<top-.5||r.bottom>bottom+.5))
+   link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ };
+ reveal();
+ requestAnimationFrame(()=>{reveal();guard.abort();});
+});
 function handleEntryRailKey(event){
  if(event.key!=='Escape'||event.defaultPrevented||getComputedStyle(event.currentTarget).position!=='fixed')return;
  if(event.target.closest('dialog,[role="dialog"],input,select,textarea,[contenteditable="true"]'))return;
@@ -2870,7 +2892,47 @@ function showExactCatalogueHint(button,rawQuery){
 }
 
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
+// A browser may reject rapid History API writes. Keep the requested controls
+// separate from the committed route/results, and offer an explicit retry.
+let pendingItemCatalogueHistory=null;
+function clearItemCatalogueHistoryError(){
+ const pending=pendingItemCatalogueHistory;
+ pendingItemCatalogueHistory=null;
+ if(!pending)return;
+ pending.notice.remove();
+ if(pending.resume)pending.resume();
+ else {pending.list.hidden=pending.wasHidden;pending.list.inert=pending.wasInert;pending.status.hidden=pending.wasStatusHidden;pending.status.inert=pending.wasStatusInert;}
+}
+function reportItemCatalogueHistoryError(request){
+ const panel=document.querySelector('#page-search-roadmap.active [data-item-results]');
+ const list=panel?.querySelector('[data-item-list]');
+ const status=panel?.querySelector('[data-item-status]');
+ if(!list||!status)return false;
+ const hash=location.hash,sequence=itemCatalogueSequence,wasInert=list.inert,wasHidden=list.hidden,wasStatusHidden=status.hidden,wasStatusInert=status.inert;
+ const resume=itemCatalogueController?.suspendHistoryUpdate?.();
+ const notice=document.createElement('div');
+ notice.dataset.itemHistoryError='';
+ const message=document.createElement('p');
+ message.setAttribute('role','alert');
+ message.textContent='Couldn’t update your search. Try again.';
+ const button=document.createElement('button');
+ button.type='button';button.className='btn';button.textContent='Retry item search';
+ notice.append(message,button);status.before(notice);
+ if(!resume){list.hidden=true;list.inert=true;status.hidden=true;status.inert=true;}
+ const pending={notice,list,status,wasInert,wasHidden,wasStatusHidden,wasStatusInert,resume,hash,sequence,request};
+ pendingItemCatalogueHistory=pending;
+ button.onclick=event=>{
+  if(pendingItemCatalogueHistory!==pending||location.hash!==hash||
+     sequence!==itemCatalogueSequence||currentPage!=='search-roadmap')return;
+  // A keyboard Retry restores meaningful focus before the notice is removed.
+  if(event.detail===0&&document.activeElement===button)
+   document.getElementById('search-global')?.focus({preventScroll:true});
+  changeItemCatalogue({...pending.request,explicitRetry:true});
+ };
+ return true;
+}
 function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn,phoneReveal,pagesReturn}={}){
+ clearItemCatalogueHistoryError();
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
@@ -2896,17 +2958,46 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
     status.textContent='Loading item catalogue…';
     itemCatalogueModule ||= import(new URL(GUIDE_ITEM_CATALOGUE_ASSET || './item-catalogue.mjs',location.href).href).catch(error=>{itemCatalogueModule=null;throw error;});
     const {mountItemCatalogue}=await itemCatalogueModule;
-    if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||currentPage!=='search-roadmap')return;
+    if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||currentPage!=='search-roadmap'||pendingItemCatalogueHistory)return;
     let manifest;
     const read=readCatalogueJSON;
     const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
+    const NONUNIQUE_101_ART = {"base:enriched-bloodstone-amulet:regular":{"identity":{"name":"Enriched Bloodstone Amulet","kind":"base","slot":"Amulet","variant":"regular","change_source":"ggg-101-enriched-bloodstone","change_evidence":"documented_change"},"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/RogueExileAmulet2.webp","source":"https://poe2db.tw/us/Enriched_Bloodstone_Amulet","version":"1.0.1","width":108},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"New Amulet: Enriched Bloodstone Amulet.","item_keys":["base:enriched-bloodstone-amulet:regular"],"change_assertion":"documented_change"}},"base:enriched-crimson-amulet:regular":{"identity":{"name":"Enriched Crimson Amulet","kind":"base","slot":"Amulet","variant":"regular","change_source":"ggg-101-enriched-crimson","change_evidence":"documented_change"},"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Amulets/RogueExileAmulet1.webp","source":"https://poe2db.tw/us/Enriched_Crimson_Amulet","version":"1.0.1","width":108},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"New Amulet: Enriched Crimson Amulet.","item_keys":["base:enriched-crimson-amulet:regular"],"change_assertion":"documented_change"}},"crafting:bloodbound-essence:regular":{"identity":{"name":"Bloodbound Essence","kind":"crafting","slot":"Essence","variant":"regular","change_source":"ggg-101-bloodbound-essence","change_evidence":"documented_change"},"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/Essence/BloodboundEssence.webp","source":"https://poe2db.tw/us/Bloodbound_Essence","version":"1.0.1","width":108},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"New Essence: Bloodbound Essence.","item_keys":["crafting:bloodbound-essence:regular"],"change_assertion":"documented_change"}},"crafting:essence-of-the-sanguar:regular":{"identity":{"name":"Essence of the Sanguar","kind":"crafting","slot":"Essence","variant":"regular","change_source":"ggg-101-essence-sanguar","change_evidence":"documented_change"},"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/Essence/SanguarEssence.webp","source":"https://poe2db.tw/us/Essence_of_the_Sanguar","version":"1.0.1","width":108},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"New Essence: Essence of the Sanguar.","item_keys":["crafting:essence-of-the-sanguar:regular"],"change_assertion":"documented_change"}},"socketable:bat-idol:regular":{"identity":{"name":"Bat Idol","kind":"socketable","slot":"Idol","variant":"regular","change_source":"ggg-101-bat-idol","change_evidence":"documented_change"},"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdolofBat.webp","source":"https://poe2db.tw/us/Bat_Idol","version":"1.0.1","width":108},"source":{"kind":"official","version":"1.0.1","url":"https://pathofexile2.com/community/post/24252","section":"Conquerors of Wraeclast Improvements","passage":"Added the Bat Idol, a new Hunting Grounds reward.","item_keys":["socketable:bat-idol:regular"],"change_assertion":"documented_change"}}};
+    const CURRENT_SOCKETABLE_101_ART={"socketable:adept-rune:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/Runes/DexRune.webp","shared_with":[],"source":"https://poe2db.tw/us/Adept_Rune","version":"1.0.1","width":108},"currency_id":1115,"metadata":"Metadata/Items/SoulCores/RuneDexterity","name":"Adept Rune","predecessor_sha256":"1dd4190b65c79f6537bfaf1fac3cb19275979b6c91d57539f5ec811c8ed54a68","slot":"Rune","source":"https://vaal.tools/currency/adept_rune/","vaal_icon":"https://vaal.tools/icons/9b8e145e6df6b4ec.webp","db_image_sha256":"f2887304ca64b5be0e87bc96245275c1b604b79af73ea9ee5ea85ca0e15a0d0d","vaal_image_sha256":"9b8e145e6df6b4ecfa2064c1d9d5f8468d8820d929ec901b177994f543ea18c9","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"d5802df4bc713adbc5d6d5a0f39a81d1b1ed4ae90dc9d0219359cf8efb0d924a","vaal_page_sha256":"6608aa520047a81ac4efd70fa90f9cea104a4335ee93898bbb223698ed240f43"},"socketable:bear-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableBear.webp","shared_with":[],"source":"https://poe2db.tw/us/Bear_Idol","version":"1.0.1","width":108},"currency_id":1201,"metadata":"Metadata/Items/SoulCores/TalismanBear","name":"Bear Idol","predecessor_sha256":"96761eaa663d55cc399876b07af9045b87519ecfb83c2ac94e6044d80440ba1e","slot":"Idol","source":"https://vaal.tools/currency/bear_idol/","vaal_icon":"https://vaal.tools/icons/c42d7f29784fc646.webp","db_image_sha256":"d56e8b024cc47e38bb281184bf8a5895d38acf9f6b88d7a565ac7179f29ad27e","vaal_image_sha256":"c42d7f29784fc646896f00a0816b494fea42d123974026efd6b97f27a55b5adf","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"ee1c75386f53a03bfff33992a944d0dd08d2e2a955756c7dbbefe3a984c26522","vaal_page_sha256":"ed5da99dde25f5505b727424cff45d05425d8ed5997ac45a0c25582730b9d5a0"},"socketable:boar-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableBoar.webp","shared_with":[],"source":"https://poe2db.tw/us/Boar_Idol","version":"1.0.1","width":108},"currency_id":1200,"metadata":"Metadata/Items/SoulCores/TalismanBoar","name":"Boar Idol","predecessor_sha256":"1c09bdbfdd456db278d51163112b5a89f5dbe40d4bfa82a8b568a921981fa8c8","slot":"Idol","source":"https://vaal.tools/currency/boar_idol/","vaal_icon":"https://vaal.tools/icons/6cc14f33f7eb41b4.webp","db_image_sha256":"be3064fcbaabd005f2d7fee54e5080070a14416c48e60654fa0782ca9348bd09","vaal_image_sha256":"6cc14f33f7eb41b4888ee7fb2785642e739ca05bee0bb8aed39ce4887fdff582","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"7840d91b55da884eb0598a22288566b46a031d0447d431adff6ec2610e1153b1","vaal_page_sha256":"371348b26f41a0d6cf8e15ae7a577cdc093b73ca0a65583ec103286f703f3cd5"},"socketable:cat-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableCat.webp","shared_with":[],"source":"https://poe2db.tw/us/Cat_Idol","version":"1.0.1","width":108},"currency_id":1197,"metadata":"Metadata/Items/SoulCores/TalismanCat","name":"Cat Idol","predecessor_sha256":"8fcea50c527f0e3d685d370bc0e583cfa7fd4171cf535438dc9f6f7ec69f97dc","slot":"Idol","source":"https://vaal.tools/currency/cat_idol/","vaal_icon":"https://vaal.tools/icons/4ced9116b75b3340.webp","db_image_sha256":"6196273c423594e4db6e5fa4d076911f518eac76796aa2bcf5e56367bc8574ed","vaal_image_sha256":"4ced9116b75b33408a7ea6bcabb3bbe361e3547f39b1d7897f865b2b34b3d8be","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"6402eff2047ecab9d925162cad6c1c1d35e780a31cc8d2965da545e0396e8768","vaal_page_sha256":"70ec849487e22a3705323e765f2ac8b8c8ed384e290bc57660b6b17c996337e3"},"socketable:hawk-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableHawk.webp","shared_with":[],"source":"https://poe2db.tw/us/Hawk_Idol","version":"1.0.1","width":108},"currency_id":1223,"metadata":"Metadata/Items/SoulCores/IdolHawk","name":"Hawk Idol","predecessor_sha256":"42ccaab3061202f481b2fd83eb8a7e87098c4b36f5760a531772b4d8afa4cb17","slot":"Idol","source":"https://vaal.tools/currency/hawk_idol/","vaal_icon":"https://vaal.tools/icons/693a65aff74af43c.webp","db_image_sha256":"883672772399917d5327da34153a70382e56746dab60d67dcfd4969f3151d17b","vaal_image_sha256":"693a65aff74af43c84003dd284c508094a027c3ee02c3f775813b22192fbcab3","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"fa3472c97eb4bda5d11659d02be980d7873a822f8c41bfa622a9759e2a3b0dd9","vaal_page_sha256":"08a4a005f9c1bf0b69683e520324bbe725c006d3b39bbf121b950976fd93b3f8"},"socketable:idol-of-alira:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdoloAlira.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Alira","version":"1.0.1","width":108},"currency_id":1216,"metadata":"Metadata/Items/SoulCores/IdolSpecial5","name":"Idol of Alira","predecessor_sha256":"0575b117001e5c686ee2950a299b6df2181d3ea87a5fdd23a23138dfe1bfe39f","slot":"Idol","source":"https://vaal.tools/currency/idol_of_alira/","vaal_icon":"https://vaal.tools/icons/6ec9b68874156c66.webp","db_image_sha256":"78eb0568e1af27a12733c43da5e5feb5defea2bb0f9d6a46dca5bf246dce1c70","vaal_image_sha256":"6ec9b68874156c66955e5b40d71149573a7c055c62a717b30d9a18010176133b","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"8528cd0c012723c56cf61e813a0d71f39d30651df5b7536cda6dc3805d73e5c7","vaal_page_sha256":"2a9aa222f3b90b6cf6a388deba2fb4768bafa826dca283578d732217e3083d4b"},"socketable:idol-of-eeshta:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableOwlSpecial.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Eeshta","version":"1.0.1","width":108},"currency_id":1208,"metadata":"Metadata/Items/SoulCores/TalismanSpecial4","name":"Idol of Eeshta","predecessor_sha256":"cc75af210446ac32c7f09a852a05c884eaaf92009cb311e641395cffb08c4f3d","slot":"Idol","source":"https://vaal.tools/currency/idol_of_eeshta/","vaal_icon":"https://vaal.tools/icons/5687f1b54528e9ed.webp","db_image_sha256":"a1b724d25216c889da0b701d4537e9372c93224aa5ee0ca2b1c3f42302871be6","vaal_image_sha256":"5687f1b54528e9eda9504198750976fc57f1157267d8da13defa101e0ded1af4","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"e5c1c1f21ae61b9817a1553e1fdcf3a4ee8629603e2e21a4837872c23999dec4","vaal_page_sha256":"7107814f870666e6602bea6d823f9a50a6906859c3a396609c4a48d13bdcf78d"},"socketable:idol-of-egrin:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableCatSpecial.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Egrin","version":"1.0.1","width":108},"currency_id":1209,"metadata":"Metadata/Items/SoulCores/TalismanSpecial5","name":"Idol of Egrin","predecessor_sha256":"b716de81f7f6fa622c64f5bdd1ae66fe6c22472b4d123608a9942bce0f040d3f","slot":"Idol","source":"https://vaal.tools/currency/idol_of_egrin/","vaal_icon":"https://vaal.tools/icons/fb1c20c494175c23.webp","db_image_sha256":"87cd7d59db6308953a5d62cf31a93aada312048cfb8fb1458ab1d02a7019fd93","vaal_image_sha256":"fb1c20c494175c2375eb859793e24b2142e8ca76b60d9e648001390e6f7ef88d","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"204fc6afe8a06e5070bd6662bcf00028e90b6c170f0e3ab2314093b151aeb6cc","vaal_page_sha256":"71d5eb1999eb0563e3ae8fdd8de5009aade00537c231d26937a507ccf752c3af"},"socketable:idol-of-eramir:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdolofEramir.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Eramir","version":"1.0.1","width":108},"currency_id":1214,"metadata":"Metadata/Items/SoulCores/IdolSpecial3","name":"Idol of Eramir","predecessor_sha256":"4529a01f24747959fde1d61a10c4383fe23bd44c4bad7be3d0c10978582d3d35","slot":"Idol","source":"https://vaal.tools/currency/idol_of_eramir/","vaal_icon":"https://vaal.tools/icons/bde4bfc1b14c7138.webp","db_image_sha256":"2b1eeb94b8bd1b6ac785dbd116b0c2bbfb893750f8971c92c765bb76fc709dd7","vaal_image_sha256":"bde4bfc1b14c71384c076370eda3746bc398eecb823e341b927719fc38b5805e","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"67181a060900e1f692064589d441fddc23888ed1554b8b004649b02dc3218eee","vaal_page_sha256":"5bba518945f611cedea05ed97db3e29f36a83ca37e75f89a318c183f7d25a8d2"},"socketable:idol-of-greust:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdolofGreust.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Greust","version":"1.0.1","width":108},"currency_id":1212,"metadata":"Metadata/Items/SoulCores/IdolSpecial1","name":"Idol of Greust","predecessor_sha256":"5ecb3a318a6136fc378f9c7668a18fb502e2f8214cf817c0c1d50f218d91a4e7","slot":"Idol","source":"https://vaal.tools/currency/idol_of_greust/","vaal_icon":"https://vaal.tools/icons/aab4fcb05ef8941d.webp","db_image_sha256":"fff91a6464d07862c271bcf8ac49c9204c6eda3aa0199831811cab5471928377","vaal_image_sha256":"aab4fcb05ef8941dc604d0d47ee5054358658148ce72d7a7464ed2c831c7fb96","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"1b0830567b172442d679823b76e292f06a9f2e264a7337b28562cdca6fd83488","vaal_page_sha256":"580a0b52953151ad56571a0f33c549fe783e1a44d8ba9524f9a830fa2d1b7d75"},"socketable:idol-of-grold:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableBearSpecial.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Grold","version":"1.0.1","width":108},"currency_id":1207,"metadata":"Metadata/Items/SoulCores/TalismanSpecial3","name":"Idol of Grold","predecessor_sha256":"9f324f1f8e76d96248e9efaad6f70dac736d4c1853fe2a499e3340d7e3e7c1cf","slot":"Idol","source":"https://vaal.tools/currency/idol_of_grold/","vaal_icon":"https://vaal.tools/icons/0a8e8fc6202bf78d.webp","db_image_sha256":"31bdf5afff1afbeb084b1c5a972641ab62fb329502a71d6cd9cd7c8736462e7e","vaal_image_sha256":"0a8e8fc6202bf78dc58ccc9e8066fc064982ebd47fc355f24c30cb8c0af5b226","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"a823d673bfad3985338cdae6392d43a4bc08c2ba5695dfff6218e7ee778e99a5","vaal_page_sha256":"79870a00fb23ca79be458356d577f86791ce08c2297a3e05ddf960c582edb2de"},"socketable:idol-of-kraityn:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdoloKraityn.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Kraityn","version":"1.0.1","width":108},"currency_id":1217,"metadata":"Metadata/Items/SoulCores/IdolSpecial6","name":"Idol of Kraityn","predecessor_sha256":"b71d3babc257ac1fa2ba3996fc3d5146e2bbd9ce3d74ab17895ce9a2caf80a12","slot":"Idol","source":"https://vaal.tools/currency/idol_of_kraityn/","vaal_icon":"https://vaal.tools/icons/7a7658de32ee4ebc.webp","db_image_sha256":"0cbb806f4f55f342e81299487287d13dd52b9601e41fa13a6b4c0f69e6466d93","vaal_image_sha256":"7a7658de32ee4ebcb1b5db7649865ec366e2842ac35c9f2306b4f365a9f46627","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"ca7e38c94f1d9b45244737f633a552799fd52494d8e0d1bd7c0b492a51d1183e","vaal_page_sha256":"63397170b13d1578b8820c90f7494b6e7ff0b1f6c7f8720d8ba95f1921afdc3c"},"socketable:idol-of-oak:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdolofOak.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Oak","version":"1.0.1","width":108},"currency_id":1215,"metadata":"Metadata/Items/SoulCores/IdolSpecial4","name":"Idol of Oak","predecessor_sha256":"c9326b84d9909f8b3c49c885c2c943cf4c67fcccee6210707a6dba9c75c4e1bf","slot":"Idol","source":"https://vaal.tools/currency/idol_of_oak/","vaal_icon":"https://vaal.tools/icons/eb8e72cb0b70e518.webp","db_image_sha256":"f0baabebe78fc327ef42b914b7d21b093e7327d4a982c89e773fcf5a3ad94fb3","vaal_image_sha256":"eb8e72cb0b70e5180df20458c78aa5045ae6dbd3c8a8dc42f23e4f627a2d24e4","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"18981341e04030c45e903393bcb1e55f8e7e27d73117e5e8b0b0c0f9179b26bc","vaal_page_sha256":"74b770af26452a6c8784aca0c4c4dcc507bf72921ffe2d3899ac55280b2869e5"},"socketable:idol-of-ralakesh:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableMonkeySpecial.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Ralakesh","version":"1.0.1","width":108},"currency_id":1211,"metadata":"Metadata/Items/SoulCores/TalismanSpecial7","name":"Idol of Ralakesh","predecessor_sha256":"d2378a95eb705351fd39b1908e2fe761a6c605588a6830c23b4bd2bc78e13e3a","slot":"Idol","source":"https://vaal.tools/currency/idol_of_ralakesh/","vaal_icon":"https://vaal.tools/icons/46989d7600fa05a4.webp","db_image_sha256":"20d16501a8c3bc43aeca14b98284881b847602181a2b5586fe0123ff5319033a","vaal_image_sha256":"46989d7600fa05a44db2d3c295c153bb368480ff8486e045fbfe79f24929c952","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"75f9012889777599e97c9488f57959c883d61ed8c50b93b20bc4ca5fba4ca248","vaal_page_sha256":"0513ae66156a05eb51c33b6ad3b0d786c5c105ab4a794ff3b2a2c248840fac15"},"socketable:idol-of-silk:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdolofSilk.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Silk","version":"1.0.1","width":108},"currency_id":1218,"metadata":"Metadata/Items/SoulCores/IdolSpecial7","name":"Idol of Silk","predecessor_sha256":"666de11cea8ff78b4ee0f0a060790b19200761bb2c5ade3e943f465469f969f4","slot":"Idol","source":"https://vaal.tools/currency/idol_of_silk/","vaal_icon":"https://vaal.tools/icons/047264fdd8256abd.webp","db_image_sha256":"e41e84d3a5f702c2cc92d1575bbc53856d150792984ebebc7c09fa56de37f519","vaal_image_sha256":"047264fdd8256abdf6503198d5efff60e57db794c758944d0da6620b180d96da","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"64f19cec231c00d8fdc78ea3d8ee4d74de49162bc4b7237ef98b30b13d3cafd2","vaal_page_sha256":"2f56eac87d3b17601c07ad8da7107f8646db5a901153893e096575062571d9f1"},"socketable:idol-of-sirrius:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableWolfSpecial.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_Sirrius","version":"1.0.1","width":108},"currency_id":1205,"metadata":"Metadata/Items/SoulCores/TalismanSpecial1","name":"Idol of Sirrius","predecessor_sha256":"794395c63e18263566dbf7f703bb70e3027f69a87c0bd618a7deddb714753d52","slot":"Idol","source":"https://vaal.tools/currency/idol_of_sirrius/","vaal_icon":"https://vaal.tools/icons/93e629f2245faea0.webp","db_image_sha256":"7154c61c1f81b69c4d9b923c6dde2c1a4089f1f4f9956da4a8be529de59bdfa1","vaal_image_sha256":"93e629f2245faea0f8ba4681698dc97d4d49e5ded3d6b1b9447fd1144dcd3ca5","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"482b7ebb9f0286b82d67a648f71373c4ae87a77b142fa3d7813905850acaa4b0","vaal_page_sha256":"dff9d95ddeaa611d3923cbc34e784a0d5cf64c42b419ecf7b5331b0fa34ba2fe"},"socketable:idol-of-the-martyr:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/RitualCorruptedIdol2.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_the_Martyr","version":"1.0.1","width":108},"currency_id":1220,"metadata":"Metadata/Items/SoulCores/IdolCorrupted2","name":"Idol of the Martyr","predecessor_sha256":"830d93cf133cd5e6986473e65010ce189510dc070b2ec8f2d77918e86bf01ed0","slot":"Idol","source":"https://vaal.tools/currency/idol_of_the_martyr/","vaal_icon":"https://vaal.tools/icons/01b6a414c654948a.webp","db_image_sha256":"547e5fafe401a504a29b5e7d0e77ad1c440083a715616a09c9a4c6e98df15be8","vaal_image_sha256":"01b6a414c654948a1f7f34bcf723e66a0527fafd31aaaf28f479d1f3cc23886c","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"89fb5130455633439fe5f12ee1206d423aa2356516c43576d7a4fee3736b83f8","vaal_page_sha256":"7557a550397219196970640ec56ab653998c8b906fb52cb2e55f7afff5326ccf"},"socketable:idol-of-the-pharisee:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/RitualCorruptedIdol3.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_the_Pharisee","version":"1.0.1","width":108},"currency_id":1221,"metadata":"Metadata/Items/SoulCores/IdolCorrupted3","name":"Idol of the Pharisee","predecessor_sha256":"d1f08c46f5e66cd19cb982a43967679816b688eaffb00de04a100ab26765e3d9","slot":"Idol","source":"https://vaal.tools/currency/idol_of_the_pharisee/","vaal_icon":"https://vaal.tools/icons/bbfe36ecca99ca08.webp","db_image_sha256":"9b87be93e0e7faa074df82584d5d9733f1ee0e6dd3843efebf264e99d0b4a8bb","vaal_image_sha256":"bbfe36ecca99ca08d68a05d841bcc1516b77c6211be7cd48569301d961b21c4d","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"70315d7dcc6027c58f1a0df34927a91e9c9292a8c214b41f56a748a6dac0ae15","vaal_page_sha256":"950286ee78b4828c014176de46c6d2c295b92a310970b2d3826697da672ecee0"},"socketable:idol-of-the-sycophant:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/RitualCorruptedIdol1.webp","shared_with":[],"source":"https://poe2db.tw/us/Idol_of_the_Sycophant","version":"1.0.1","width":108},"currency_id":1219,"metadata":"Metadata/Items/SoulCores/IdolCorrupted1","name":"Idol of the Sycophant","predecessor_sha256":"1ff72ff99e76dbd5af32820711f5f42e91b80fc96f7af0a19f5febaa18dd7c85","slot":"Idol","source":"https://vaal.tools/currency/idol_of_the_sycophant/","vaal_icon":"https://vaal.tools/icons/532c755e91e327db.webp","db_image_sha256":"48e07ba162bf480289c3d0f1bced2ce6ab00bceaa74016405c8a1bd17114a088","vaal_image_sha256":"532c755e91e327dbe5ca10465c847be13c57c04aec0f35bd058850e4176c41fd","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"4a34afcabe9e83d0bdb32bff43233e35905108d0a8987fa5a743e79f5c6e666e","vaal_page_sha256":"a751c032f4d82dc38f8ebd82a8344de39716685673387c30b0a78ee5f7800961"},"socketable:owl-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableOwl.webp","shared_with":[],"source":"https://poe2db.tw/us/Owl_Idol","version":"1.0.1","width":108},"currency_id":1196,"metadata":"Metadata/Items/SoulCores/TalismanOwl","name":"Owl Idol","predecessor_sha256":"09881350356717d73f15566daa3a73f1dbbda03555a97cf76606c4800d60b566","slot":"Idol","source":"https://vaal.tools/currency/owl_idol/","vaal_icon":"https://vaal.tools/icons/d79935e8d7fa436a.webp","db_image_sha256":"e4b21320dde8865153ba80d94dd36cd48203d37cfa67d290cef2ee21cb3ba504","vaal_image_sha256":"d79935e8d7fa436a740218bea2ada5c44de29022edd6017d47720af5b11e5a83","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"af14a3a36baabbbdc69b57c93336518e42f281305a6eb1b3e990c6332c912528","vaal_page_sha256":"9b40de20102b8283bcca71c92ac69c8625305e4dda1393822303922a3f35ba09"},"socketable:ox-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableOx.webp","shared_with":[],"source":"https://poe2db.tw/us/Ox_Idol","version":"1.0.1","width":108},"currency_id":1202,"metadata":"Metadata/Items/SoulCores/TalismanOx","name":"Ox Idol","predecessor_sha256":"0b12fd2a1ad4d65dbf6ac5a9b91115689a3ff9a5dc39b073dea1c5d74abf4514","slot":"Idol","source":"https://vaal.tools/currency/ox_idol/","vaal_icon":"https://vaal.tools/icons/d7e7c02db6975bbb.webp","db_image_sha256":"82a4f6beb03bee14da30941cb21594a836f9e903e85169515155c5675045e374","vaal_image_sha256":"d7e7c02db6975bbbf0d26d646b853ed711896220f0cf7dabc5aabc07f39d1cc9","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"ac2da88d240eb9db9495aeb3e0e5a131f5f70c3e2701455b4ee6e830cf4da6fc","vaal_page_sha256":"40d9158435f146fa5119f9c18a7521bb0f0fa673f7bbbff09c98fd14efe81d8b"},"socketable:panther-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketablePanther.webp","shared_with":[],"source":"https://poe2db.tw/us/Panther_Idol","version":"1.0.1","width":108},"currency_id":1222,"metadata":"Metadata/Items/SoulCores/IdolPanther","name":"Panther Idol","predecessor_sha256":"bb9033d0cf10ea1a73fa0b204f855fe31284ce35077c67d36027206e17a8c872","slot":"Idol","source":"https://vaal.tools/currency/panther_idol/","vaal_icon":"https://vaal.tools/icons/85f772b445409fab.webp","db_image_sha256":"140788811cda4d170c07c09fa60f4796ef706af16957a8d14c54aec7d301b8b4","vaal_image_sha256":"85f772b445409fabd5ec8740f5e302c1f85c7b8efdd9d725333429a624b8ce87","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"7e59db40cb4fbbf38962294b18c58520a5723f96360f2f3290afb6e5b030421b","vaal_page_sha256":"ddf81f919d235d5fbb9dbd0fb78156893b08d746fb13db16853ed4a001aa588f"},"socketable:primate-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableMonkey.webp","shared_with":[],"source":"https://poe2db.tw/us/Primate_Idol","version":"1.0.1","width":108},"currency_id":1195,"metadata":"Metadata/Items/SoulCores/TalismanMonkey","name":"Primate Idol","predecessor_sha256":"6286c2f19d62a296b540792991eb19bb7041e3907238cbc5234f256e5eb9ba43","slot":"Idol","source":"https://vaal.tools/currency/primate_idol/","vaal_icon":"https://vaal.tools/icons/abc3c417829d9bd8.webp","db_image_sha256":"3e5b110ad285628c9f859f2528d768734135062f60dc6bb0e51af509f91cc7ee","vaal_image_sha256":"abc3c417829d9bd8ade7e418e2ce64a2d044ebff6bcc815e21639c0c4d8b9015","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"c9d812189db2c366faffea335a23104915dfd2007d8eae68857d35da9d0b503c","vaal_page_sha256":"2428c27f3d8281206792e6c20ea83df0231385323dcf0b7d0cce43dc9f368f3b"},"socketable:snake-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableSnake.webp","shared_with":[],"source":"https://poe2db.tw/us/Snake_Idol","version":"1.0.1","width":108},"currency_id":1194,"metadata":"Metadata/Items/SoulCores/TalismanSnake","name":"Snake Idol","predecessor_sha256":"f1bd961131dfad88fa6948b8893ee19cde3251a5ff4d23221028797740b87167","slot":"Idol","source":"https://vaal.tools/currency/snake_idol/","vaal_icon":"https://vaal.tools/icons/6a630e47f309a172.webp","db_image_sha256":"400061ff43ef1b479f4a15f0f78f75f8183d9d4244321d4be59e6a659bfe09d4","vaal_image_sha256":"6a630e47f309a172cd54b1f12b86b276759100eb08e8fe98586956d9b1c07428","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"3fc77a9ff63584c21d1626dbdff1f13ce6cb3207bfe0925ef9223b64b2d8e57a","vaal_page_sha256":"20a0c7f32741fbf86b4cecaa7908212b52955dfa285eb1dda37cda7e234529ec"},"socketable:stoat-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableStoat.webp","shared_with":[],"source":"https://poe2db.tw/us/Stoat_Idol","version":"1.0.1","width":108},"currency_id":1224,"metadata":"Metadata/Items/SoulCores/IdolStoat","name":"Stoat Idol","predecessor_sha256":"8c298f3d16373a1533b738aaa159f0453a8692af644ab04456c3f20e054c6d59","slot":"Idol","source":"https://vaal.tools/currency/stoat_idol/","vaal_icon":"https://vaal.tools/icons/db6a3d6692aa76aa.webp","db_image_sha256":"85789a7f9878470a056387b5d87a3f9fc20c1cd2fbd72c055cfe5f0c16bc31b4","vaal_image_sha256":"db6a3d6692aa76aa3f2ec6cd68896b762f5db9357044551530c8a42ccba9940c","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"8526e429f9a846f703315fa04aa43371782cb76cde31f70e0be24497fa00e19e","vaal_page_sha256":"6a31813684fcccab1341b695743986dc39a9fa37d4fcb37a001ebb1ecb9e18ff"},"socketable:wolf-idol:regular":{"art":{"height":108,"image":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableWolf.webp","shared_with":[],"source":"https://poe2db.tw/us/Wolf_Idol","version":"1.0.1","width":108},"currency_id":1198,"metadata":"Metadata/Items/SoulCores/TalismanWolf","name":"Wolf Idol","predecessor_sha256":"f40d589b152fbd04502cbda5a2d605f2bc4b0454b810d0799d23bc8e9b917d5c","slot":"Idol","source":"https://vaal.tools/currency/wolf_idol/","vaal_icon":"https://vaal.tools/icons/a0bdd72d9ad85f31.webp","db_image_sha256":"6bdee6fef542eb4a3b2fac0e9645c7867dd431444e6cafc86b545a5610f3a6b0","vaal_image_sha256":"a0bdd72d9ad85f31eb333255bdf8e9d945854baf32879bf965a44b285dd46ef5","full_alpha_equal":true,"source_version":"1.0.1","db_page_sha256":"c955f0aac4f0959cccb6f3fb7ebb28c73f85e8e2cf7d7ba9d031fdb01ad5b65d","vaal_page_sha256":"a83f0950d5fa275139c71d76dcd42a5f494bb122f3008bb30897d3ed6f3794a9"}};
+    const currentSocketable101ArtMatches=(item,profile)=>{
+     const pin=CURRENT_SOCKETABLE_101_ART[item.id],r=profile.record,art=profile.nonunique_art,proof=profile.current_socketable_art_101;
+     const same=(a,b)=>!!a&&Object.keys(a).length===Object.keys(b).length&&Object.entries(b).every(([k,v])=>a[k]===v);
+     if(!pin||!r||!art||!proof||profile.version!=='1.0.0'||profile.id!==item.id||item.historical_identity||
+        item.renamed_to||item.withdrawn_filter_notice||item.filter_statuses?.includes('removed')||
+        item.kind!=='socketable'||item.variant!=='regular'||!item.reviewed_properties||
+        r.kind!==item.kind||r.variant!==item.variant||r.name!==item.name||r.slot!==item.slot||
+        r.name!==pin.name||r.slot!==pin.slot||r.historical_socketable_only!==true||r.identity_evidence||
+        r.change_evidence!=='no_documented_change'||r.change_source!==null||
+        profile.range_observations?.historical_only_socketable!==true||
+        profile.range_observations?.historical_build!=='0.5.5.10'||!profile.reviewed?.length)return false;
+     const {art:expectedArt,...expectedProof}=pin;
+     const {shared_with,...exactArt}=expectedArt;
+     return shared_with.length===0&&same(art,exactArt)&&same(proof,expectedProof);
+    };
+    const nonunique101ArtMatches=(item,profile)=>{
+     const pin=NONUNIQUE_101_ART[item.id], art=profile.nonunique_art, r=profile.record;
+     if(!pin||!art||!r||profile.version!=='1.0.0'||profile.id!==item.id||
+        item.historical_identity||item.variant!=='regular'||item.renamed_to||
+        item.withdrawn_filter_notice||item.filter_statuses?.includes('removed')||r.identity_evidence)return false;
+     const sid=pin.identity.change_source, src=profile.sources?.[sid], update=r.fields?.documented_update;
+     const same=(obj,expected)=>!!obj&&Object.keys(obj).length===Object.keys(expected).length&&
+       Object.entries(expected).every(([k,v])=>Array.isArray(v)?Array.isArray(obj[k])&&obj[k].length===v.length&&v.every((x,i)=>obj[k][i]===x):Object.hasOwn(obj,k)&&obj[k]===v);
+     return ['name','kind','slot','variant'].every(k=>item[k]===pin.identity[k])&&
+       Object.entries(pin.identity).every(([k,v])=>r[k]===v)&&update?.status==='official'&&update.source===sid&&
+       same(art,pin.art)&&same(src,pin.source);
+    };
     const attachArt=(slot,item,profile,isCurrent)=>{
      const status=slot.querySelector('p');
      const loading=()=>{slot.dataset.itemArtPending='';status.textContent='Loading artwork…';};
      const settled=()=>delete slot.dataset.itemArtPending;
      if(profile.nonunique_art && item.kind!=='unique' && item.variant!=='legacy'
        && profile.record.kind===item.kind && profile.record.variant===item.variant && profile.record.name===item.name
-       && profile.nonunique_art.version===profile.version){
+       && (Object.hasOwn(CURRENT_SOCKETABLE_101_ART,item.id)?currentSocketable101ArtMatches(item,profile):Object.hasOwn(NONUNIQUE_101_ART,item.id)?nonunique101ArtMatches(item,profile):profile.nonunique_art.version===profile.version)){
       const art=profile.nonunique_art;
       const fig=document.createElement('figure'), img=document.createElement('img'), cap=document.createElement('figcaption');
       const source=document.createElement('a');
@@ -2918,7 +3009,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
       img.referrerPolicy='no-referrer';
       source.href=art.source;source.target='_blank';source.rel='noopener noreferrer';
       source.textContent='Exact item on PoE2DB';
-      const edition=art.edition==='announcement'?'1.0 announcement artwork · ':art.shared_art?'Shared base artwork · ':'';
+      const edition=art.version==='1.0.1'?'Artwork matched to 1.0.1 item · ':art.edition==='announcement'?'1.0 announcement artwork · ':art.shared_art?'Shared base artwork · ':'';
       const announcement=art.announcement_source?Object.assign(document.createElement('a'),{href:art.announcement_source,target:'_blank',rel:'noopener noreferrer',textContent:'GGG 1.0 item filter notice'}):null;
       const imageSource=art.edition==='announcement'?Object.assign(document.createElement('a'),{href:art.image,target:'_blank',rel:'noopener noreferrer',textContent:'Open announcement image ↗'}):null;
       cap.append(edition+'Artwork: Grinding Gear Games · ',source);
@@ -3091,7 +3182,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
     toggle.focus({preventScroll:true});
    }));
   }catch{
-   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
+   if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||pendingItemCatalogueHistory)return;
    status.textContent='Item catalogue couldn’t load.';
    const retry=document.createElement('button');
    retry.type='button';retry.textContent='Retry item catalogue';
@@ -3103,13 +3194,28 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
   }
  });
 }
-function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneReveal=false,replace=false,open,version,typing=false}){
+function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneReveal=false,replace=false,open,version,typing=false,explicitRetry=false}){
  const next=scope==='items'?(id?'#item='+encodeURIComponent(id):page>1?'#items='+page:'#items'):'#page=search-roadmap';
  const current=location.hash;
+ const pending=pendingItemCatalogueHistory;
+ if(!explicitRetry&&pending&&scope==='items'&&replace&&!id&&page===1&&
+    pending.hash===current&&pending.sequence===itemCatalogueSequence&&currentPage==='search-roadmap'){
+  // Input/version changes replace only the pending draft; they cannot flood History.
+  pending.request={scope,id,q,page,focusId,focusPager,phoneReveal,replace,open:open??pending.request.open,version:version??pending.request.version,typing};
+  return;
+ }
  if(scope==='items'&&!itemCatalogueHash(current))rememberGlobalSearchVisit();
  const state=scope==='items'?{itemCatalogueQuery:q,itemCataloguePage:page,itemCatalogueOpen:open,itemCatalogueVersion:version}:{};
- if(typing&&scope==='items'&&current===next)rememberLookupSearchInput(state);
- else history[replace||current===next?'replaceState':'pushState'](state,'',next);
+ clearItemCatalogueHistoryError();
+ try{
+  if(typing&&scope==='items'&&current===next)rememberLookupSearchInput(state);
+  else history[replace||current===next?'replaceState':'pushState'](state,'',next);
+ }catch(error){
+  if(scope!=='items'||!replace||id||page!==1||!itemCatalogueHash(current)||error?.name!=='SecurityError'||
+     !/^Attempt to use history\.replaceState\(\) more than \d+ times per \d+(?:\.\d+)? seconds\.?$/.test(error.message)||
+     !reportItemCatalogueHistoryError({scope,id,q,page,focusId,focusPager,phoneReveal,replace,open,version,typing}))throw error;
+  return;
+ }
  if(scope==='items')routeItemCatalogue({focusId,focusPager,phoneReveal:phoneReveal&&id?itemArrival(next,true):null});
  else goPage('search-roadmap',false);
 }
@@ -3935,6 +4041,8 @@ function openSkillSynergy(deliberate=false){
 }
 let homePatchVisitSequence=0,renderedHomePatchVisit=null;
 const HOME_PLAYSTYLE_ACTION='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]';
+// A native history event can round timeOrigin differently within the same document.
+const homeStarterClassDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let homePlaystyleSequence=0,activeHomePlaystyleVisit=null;
 const HOME_PLANNER_OPEN='#page-overview .home-entry-actions a[href="./passive-map/"]';
 function initHomePlannerBack(){
@@ -4168,7 +4276,7 @@ function showClassesFromHash(focusPlaystyle=false,push=false,homeTrigger=null){
  const fromPlanner=!push&&!initializedGuideViews.has('classes')&&saved?.hash===location.hash&&
   performance.getEntriesByType('navigation')[0]?.type==='back_forward';
  const origin=history.state?.homeStarterClassOrigin;
- const restore=currentPage==='classes'&&origin?.documentTime===performance.timeOrigin;
+ const restore=currentPage==='classes'&&origin?.documentId===homeStarterClassDocumentId;
  routeToGuideView('classes',()=>{
   if(push&&location.hash!=='#home-playstyle-paths'){
    const visit=currentPage==='overview'&&homeTrigger?.from===location.hash&&homeTrigger.link===document.activeElement
@@ -4230,7 +4338,7 @@ function showHomeFromHash(){
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
  const classOrigin=history.state?.homeStarterClassOrigin;
- const classReturn=currentPage==='classes'&&classOrigin?.documentTime===performance.timeOrigin?classOrigin.id:'';
+ const classReturn=currentPage==='classes'&&classOrigin?.documentId===homeStarterClassDocumentId?classOrigin.id:'';
  const watchOrigin=history.state?.watchlistHomeOrigin;
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
@@ -4514,8 +4622,11 @@ function restoreEntryAnalyticsOrigin(event){
  return true;
 }
 function goPage(pageId,updateHash=true){
- const choice=cataloguePagesChoice;
+ // A failed edit was never committed; do not persist its visible draft as an
+ // optional Pages return receipt nor leave its Retry capable of rerouting us.
+ const choice=pendingItemCatalogueHistory?null:cataloguePagesChoice;
  cataloguePagesChoice=null;
+ if(pendingItemCatalogueHistory)clearItemCatalogueHistoryError();
  routeToGuideView(pageId,()=>{
   if(choice){
    const {allowed,button,...origin}=choice;
@@ -4582,6 +4693,11 @@ function toggleGuideResult(row,open=!row.classList.contains('open')){
 }
 // Two visits to this same URL don't produce a hashchange.
 window.addEventListener('popstate',()=>{
+ const historyError=pendingItemCatalogueHistory;
+ if(historyError){
+  clearItemCatalogueHistoryError();
+  if(location.hash===historyError.hash&&itemCatalogueHash()){routeItemCatalogue({preserveScroll:true});return;}
+ }
  if(currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
     document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]'))restoreGlobalSearchVisit();
  // Searching from page 2 replaces its URL with #items, leaving two distinct #items entries.
@@ -5029,6 +5145,7 @@ function restoreMediaVisit(event){
 }
 
 function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false) {
+ if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
   if(pageId!=='search-roadmap'||updateHash||!filterRecordHash())
@@ -5203,12 +5320,12 @@ function jumpToClass(clsId,fromStarter=false,mediaActivation=null){
 }
 function jumpToClassReady(clsId,fromStarter=false,mediaActivation=null) {
   if(fromStarter&&currentPage==='classes'&&location.hash!=='#'+clsId){
-    const starterClass={documentTime:performance.timeOrigin,id:clsId};
+    const starterClass={documentId:homeStarterClassDocumentId,id:clsId};
     history.replaceState({...history.state,homeStarterClassOrigin:starterClass},'');
     history.pushState({homeStarterClassDestination:starterClass},'','#'+clsId);
   }
   const starterClass=history.state?.homeStarterClassDestination;
-  const focusClass=starterClass?.documentTime===performance.timeOrigin&&starterClass.id===clsId;
+  const focusClass=starterClass?.documentId===homeStarterClassDocumentId&&starterClass.id===clsId;
   classFilter = 'ALL';
   document.getElementById('classSearch').value = '';
   renderClasses();
@@ -7194,7 +7311,10 @@ function renderPatchCoverageChart() {
   const y=v=>broke?(v<=lowEnd?base-155*v/lowEnd:highBottom-(highBottom-T)*(v-200)/(ceiling-200)):
     base-(base-T)*v/ceiling;
   const lowStep=Math.max(10,Math.ceil(lowEnd/50)*10);
-  const lowerTicks=[...new Set([lowEnd,...Array.from({length:Math.floor(lowEnd/lowStep)+1},(_,i)=>i*lowStep)])].sort((a,b)=>b-a);
+  // The exact lower endpoint marks the axis break. Skip only a regular
+  // tick too close to that endpoint for its 16px SVG label to fit.
+  const lowerTicks=[lowEnd,...Array.from({length:Math.floor(lowEnd/lowStep)+1},(_,i)=>i*lowStep)
+    .filter(v=>v<lowEnd&&(v===0||155*(lowEnd-v)/lowEnd>=24)).reverse()];
   const ticks=broke?[...Array.from({length:Math.floor(ceiling/step)},(_,i)=>ceiling-i*step)
     .filter(v=>v>200),200,...lowerTicks]:
     Array.from({length:ceiling/step+1},(_,i)=>ceiling-i*step);

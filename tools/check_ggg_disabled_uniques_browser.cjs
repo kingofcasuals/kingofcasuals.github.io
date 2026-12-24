@@ -130,6 +130,31 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
     }
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
    }
+   // Exact current output values, not the ordinary base or final Unique block.
+   for(const [id,name,expected] of [
+    ['unique:eyes-of-the-runefather:runemastered','Runemastered Eyes of the Runefather',[26,25,20]],
+    ['unique:svalinn:runemastered','Runemastered Svalinn',[26,26,26,26]],
+    ['unique:bloodbarrier:runemastered','Runemastered Bloodbarrier',[20]],
+    ['unique:aegis-aurora:runemastered','Runemastered Aegis Aurora',[null]],
+    ['unique:stalwart-ode:runemastered','Runemastered Stalwart Ode',[null]]
+   ]){
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const panel=p.getByRole('region',{name:name+' item details',exact:true}),section=panel.locator('[data-current-named-upgrade]');
+    await section.waitFor();const options=section.locator('[data-outcome-id]');
+    assert.equal(await options.count(),expected.length,id);
+    for(let i=0;i<expected.length;i++){
+     const value=options.nth(i).locator('[data-named-upgrade-base-block]');
+     assert.equal(await value.count(),expected[i]===null?0:1,id);
+     if(expected[i]!==null)assert.equal(await value.textContent(),'Base chance to block: '+expected[i]+'%',id);
+    }
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+   }
+   for(const [id,name] of [['unique:svalinn:regular','Svalinn'],['base:crucible-tower-shield:regular','Crucible Tower Shield']]){
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const panel=p.getByRole('region',{name:name+' item details',exact:true});await panel.waitFor();
+    await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
+    assert.equal(await panel.locator('[data-named-upgrade-base-block]').count(),0,id);
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS',e,width,'exact Snakebite upgrade group and ordinary control');
  }finally{await p.close();}

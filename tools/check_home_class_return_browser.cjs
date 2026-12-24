@@ -12,8 +12,22 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
    await c.route('**/*',r=>r.request().url()===base+'__qa_origin__'?r.fulfill({contentType:'text/html',body:'<h1>Previous page</h1>'}):r.request().url().startsWith(base)?r.continue():r.abort());
    await c.addInitScript(()=>{const scroll=Element.prototype.scrollIntoView;window.guideScrollChecks=[];Element.prototype.scrollIntoView=function(opts){window.guideScrollChecks.push([this.id||this.className,opts?.behavior]);return scroll.call(this,opts);};});
    const p=await c.newPage();p.setDefaultTimeout(7000);
-   const active=selector=>p.waitForFunction(s=>document.activeElement.matches(s),selector);
-   const clearOfSticky=sel=>p.locator(sel).evaluate(n=>{const r=n.getBoundingClientRect(),bar=document.querySelector('.mobile-bar');return r.top>=Math.floor(bar?.offsetHeight?bar.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;});
+   const active=async(selector,page=p)=>{
+    try{await page.waitForFunction(s=>document.activeElement.matches(s),selector);}
+    catch(error){
+     const diagnostic=await Promise.race([page.evaluate(s=>{
+      const target=document.querySelector(s),r=target?.getBoundingClientRect(),active=document.activeElement;
+      return {hash:location.hash,page:typeof currentPage==='string'?currentPage:null,focus:active?.outerHTML?.slice(0,400),
+       target:target&&{id:target.id,top:r.top,bottom:r.bottom,visible:!!target.getClientRects().length},
+       filters:[...document.querySelectorAll('#starter-filters [aria-pressed=true]')].map(x=>x.textContent.trim()),
+       origin:history.state?.homeStarterClassOrigin,destination:history.state?.homeStarterClassDestination,
+       documentId:typeof homeStarterClassDocumentId==='string'?homeStarterClassDocumentId:null,timeOrigin:performance.timeOrigin};
+     },selector).catch(e=>({inspectionError:String(e)})),new Promise(resolve=>setTimeout(()=>resolve({inspectionError:'diagnostic timed out'}),500))]);
+     console.error('HOME_STARTER_CLASS_FOCUS_DIAG',JSON.stringify({engine,width,height,selector,diagnostic}));
+     throw error;
+    }
+   };
+   const clearOfSticky=(sel,page=p)=>page.locator(sel).evaluate(n=>{const r=n.getBoundingClientRect(),bar=document.querySelector('.mobile-bar');return r.top>=Math.floor(bar?.offsetHeight?bar.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;});
    await p.goto(base+'__qa_origin__');await p.goto(base);
    await p.locator('#page-overview.active [href="#home-playstyle-paths"]').press('Enter');await active('#home-playstyle-paths');
    const before=await p.evaluate(()=>history.length);
@@ -73,6 +87,53 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
    assert.equal(await fresh.locator('#starter-filters [aria-pressed=true]').innerText(),'Start here');
    assert.equal(await fresh.locator('#starter-minion-routes').evaluate(el=>el.open),false);
    assert.equal(await fresh.locator(tree).evaluate(el=>el===document.activeElement),false);
+   if(width===390){
+    // Force the known same-document clock precision hazard separately from the
+    // ordinary natural keyboard/Back/Forward/cold/modified/touch paths above.
+    const drift=await c.newPage();drift.setDefaultTimeout(7000);
+    try{
+     await drift.addInitScript(()=>{
+      const descriptor=Object.getOwnPropertyDescriptor(Performance.prototype,'timeOrigin');
+      if(typeof descriptor?.get!=='function')throw Error('Cannot observe native timeOrigin');
+      const nativeTimeOrigin=descriptor.get.bind(performance);
+      window.__homeStarterClockOverride=null;
+      Object.defineProperty(performance,'timeOrigin',{configurable:true,get:()=>window.__homeStarterClockOverride??nativeTimeOrigin()});
+     });
+     await drift.goto(base);
+     await drift.locator('#page-overview.active [href="#home-playstyle-paths"]').press('Enter');
+     await active('#home-playstyle-paths',drift);
+     const driftFilter=drift.getByRole('button',{name:'Let minions help',exact:true});
+     await driftFilter.press('Space');assert.equal(await driftFilter.getAttribute('aria-pressed'),'true');
+     const initial=await drift.evaluate(()=>{
+      window.__homeStarterClockOverride=performance.timeOrigin;
+      return {clock:performance.timeOrigin,depth:history.length};
+     });
+     await drift.locator(witch).press('Enter');await active(destination,drift);
+     assert.equal(new URL(drift.url()).hash,'#cls-witch');
+     assert.equal(await drift.evaluate(()=>history.length),initial.depth+1);
+     const owner=await drift.evaluate(()=>history.state?.homeStarterClassDestination?.documentId);
+     assert.equal(typeof owner,'string');assert.ok(owner.length>0);
+     await drift.evaluate(()=>{window.__homeStarterClockOverride+=1;});
+     assert.equal(await drift.evaluate(()=>performance.timeOrigin),initial.clock+1);
+     await drift.goBack();await active(witch,drift);
+     assert.equal(new URL(drift.url()).hash,'#home-playstyle-paths');
+     assert.equal(await driftFilter.getAttribute('aria-pressed'),'true');
+     assert.equal(await drift.evaluate(()=>history.state?.homeStarterClassOrigin?.documentId),owner);
+     assert.equal(await clearOfSticky(witch,drift),true);
+     await drift.goForward();await active(destination,drift);
+     assert.equal(new URL(drift.url()).hash,'#cls-witch');
+     assert.equal(await drift.evaluate(()=>history.length),initial.depth+1);
+     assert.equal(await drift.evaluate(()=>history.state?.homeStarterClassDestination?.documentId),owner);
+     assert.equal(await drift.evaluate(()=>performance.timeOrigin),initial.clock+1);
+     assert.equal(await clearOfSticky(destination,drift),true);
+     // Reload retains the URL, not the previous document's focus receipt.
+     await drift.reload();await drift.locator(destination).waitFor();
+     assert.equal(await drift.locator(destination).evaluate(n=>n===document.activeElement),false);
+     assert.notEqual(await drift.evaluate(()=>homeStarterClassDocumentId),owner);
+     assert.ok(await drift.locator('#cls-witch .asc-box.open').count()>0);
+     console.log('PASS',engine,width,'Home starter receipt survives forced +1ms same-document precision shift; reload cannot reuse old owner');
+    }finally{await drift.close();}
+   }
    console.log('PASS '+engine+' '+width+'×'+height+': Home card keyboard, history/focus/filtered Home return, cold fragment, modified link and reduced motion');
   }finally{await c.close();}
  }

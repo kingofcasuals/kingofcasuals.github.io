@@ -6427,6 +6427,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
  }
  return result;
 }
+// Block is a native output-base value, not the named item's final chance to block.
+function namedUpgradeBaseBlock(g,o){
+ const b=o?.output_base,c=o?.craft,w=o?.base_block;
+ if(!b||!c||!w||g?.category!=='Shield'||g.variant!=='runemastered'||
+    !['CrestShield','TowerShield','Targe','Buckler'].includes(b.item_class_name)||
+    c.unique_item_id!==g.unique_id||c.variant!==g.variant||c.new_base_id!==b.id||
+    c.plain_base_id!==o?.input_base?.id||o.outcome_id!==b.internal_id?.split('/').at(-1)||
+    w.unique_id!==g.unique_id||w.craft_id!==c.id||w.input_base_id!==c.plain_base_id||
+    w.output_base_id!==b.id||w.outcome_id!==o.outcome_id||w.base_class!==b.item_class_name||
+    w.source?.url!==g.source?.url||w.source?.version!=='1.0.1'||g.source?.version!=='1.0.1'||
+    !/^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(w.source.url)||
+    !/^[0-9a-f]{64}$/.test(w.source.sha256)||!Number.isInteger(w.base_block)||w.base_block<0||w.base_block>100)return null;
+ return w.base_block;
+}
 // Only exact output-bound rows or separately versioned bundle-listed output text.
 function listedNamedUpgradeModifiers(g,o){
  const b=o?.output_base,c=o?.craft;
@@ -6468,6 +6482,8 @@ function renderNamedUpgrade(envelope,row){
    for(const [key,label] of [['armour','Armour'],['evasion','Evasion'],['energy_shield','Energy Shield'],['ward','Runic Ward']])
     if(Number.isInteger(n[key])&&n[key]>0){facts.append(create('li',label+': '+n[key]));defences++;}
   }
+  const block=namedUpgradeBaseBlock(g,o);
+  if(block!==null){const li=create('li','Base chance to block: '+block+'%');li.dataset.namedUpgradeBaseBlock='';facts.append(li);defences++;}
   if(defences)entry.append(create('p','Base defences (before modifiers)'),facts);
   const extra=namedUpgradeOutputFacts(g,o), listed=listedNamedUpgradeModifiers(g,o);
   for(const [title,lines] of [['Base weapon stats (before modifiers)',extra.weapon],['Built-in modifiers',extra.implicit],['Built-in skills (base item)',extra.grants],['Listed built-in modifiers',listed]]) {
@@ -7607,6 +7623,8 @@ function renderNamedUpgrade(envelope,row){
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,phoneReveal,olderComparison} = {}) {
   if (!mode) return;
   const generation = ++ticket;
+  // A pending index response may only publish the controls committed at render start.
+  const committedQuery=search.value, committedVersion=evidenceFilter.value;
   olderDisclosureObserver?.disconnect();
   otherVersion.hidden=true;
   if(!index) status.textContent = 'Loading catalogue…';
@@ -7624,7 +7642,7 @@ function renderNamedUpgrade(envelope,row){
    refreshItemCount=()=>{};disclosure.set(true); list.replaceChildren(retry); return;
   }
   if (generation !== ticket) return;
-  const literal=trim(search.value), loose=x=>trim(x).replace(/'/g,'');
+  const literal=trim(committedQuery), loose=x=>trim(x).replace(/'/g,'');
   const normalized=loose(literal),tokens = normalized.split(/\s+/).filter(Boolean);
   const displayName=r=>{
    const native=r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
@@ -7645,7 +7663,7 @@ function renderNamedUpgrade(envelope,row){
     return text.includes(t)||(t.endsWith('s')&&slotWords.includes(t.slice(0,-1)));
    });
   };
-  const matches=index.filter(r=>(evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic'))&&matchesQuery(r));
+  const matches=index.filter(r=>(committedVersion==='all'||!!r.historical_identity===(committedVersion==='historic'))&&matchesQuery(r));
   const rank=r=>{
    if(r.renamed_to)return -1;
    const display=displayName(r),name=loose(display);
@@ -7667,8 +7685,8 @@ function renderNamedUpgrade(envelope,row){
   // An explicit item link wins over an incompatible saved query without adding a 26th row.
   const unfiltered=!!exact&&exactIndex<0;
   const results=unfiltered?[exact]:ordered;
-  if(!results.length&&tokens.length&&!openId&&evidenceFilter.value!=='all'){
-   const showHistorical=evidenceFilter.value==='current';
+  if(!results.length&&tokens.length&&!openId&&committedVersion!=='all'){
+   const showHistorical=committedVersion==='current';
    if(index.some(r=>!!r.historical_identity===showHistorical&&matchesQuery(r))){
     otherVersion.hidden=false;
     otherVersionNote.textContent=showHistorical?'Matching items are under Older gear.':'These matches are under 1.0 gear. Some cards also list older stats separately.';
@@ -7694,7 +7712,7 @@ function renderNamedUpgrade(envelope,row){
   const linkedPage=exactIndex<0?1:Math.floor(exactIndex/PAGE_SIZE)+1;
   const page=exact?linkedPage:Math.min(pageCount,Math.max(1,requestedPage||1));
   const start=(page-1)*PAGE_SIZE, shown=results.slice(start,start+PAGE_SIZE);
-  refreshItemCount=()=>{status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(evidenceFilter.value!=='all'&&!!exact.historical_identity!==(evidenceFilter.value==='historic')?'This link opened an item from a different version. Your filter hasn’t changed.':'This link opened an item outside your search. Your search hasn’t changed.'):
+  refreshItemCount=()=>{status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(committedVersion!=='all'&&!!exact.historical_identity!==(committedVersion==='historic')?'This link opened an item from a different version. Your filter hasn’t changed.':'This link opened an item outside your search. Your search hasn’t changed.'):
    disclosure.results.hidden?results.length+(results.length===1?' matching item.':' matching items.'):
    'Showing '+(start+1)+'–'+(start+shown.length)+' of '+results.length+(results.length===1?' matching item.':' matching items.');
   if(openId&&!exact)status.textContent+=' Item link not found.';};
@@ -7857,7 +7875,10 @@ function renderNamedUpgrade(envelope,row){
        const currentShown=namedIdolReplaceability(record,row,exactOxIdolTargets(record,row,currentAncientRuneRules(record,row,shown)));
        const ringImplicit=namedRingImplicitWitness(record,row,currentShown);
        const section=reviewedProperties(ringImplicit?.lines||currentShown,row);
-       if(record.record.kind==='base'&&record.record.variant==='regular'&&row.slot==='Bow'&&
+       if(record.record.kind==='base'&&record.record.variant==='regular'&&
+         row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
+         record.record.name===row.name&&record.record.slot===row.slot&&
+         ['Bow','Buckler','Crossbow'].includes(row.slot)&&
          record.nonunique_art?.image&&record.nonunique_art.image===row.thumbnail?.image){
         const oldArt=section.querySelector('[data-reviewed-base-art]');
         if(oldArt?.getAttribute('href')===record.nonunique_art.source)oldArt.closest('p')?.remove();
@@ -8595,6 +8616,21 @@ function renderNamedUpgrade(envelope,row){
    else search.focus({preventScroll:true});
   });
  }
+ // A rejected history write must not publish stale controls or allow an
+ // in-flight index/detail render to replace the honest pending state.
+ function suspendHistoryUpdate(){
+  ++ticket;
+  olderDisclosureObserver?.disconnect();
+  const controls=[status,disclosure.toggle,disclosure.results,otherVersion,pager];
+  const saved=controls.map(node=>({node,hidden:node.hidden,inert:node.inert}));
+  for(const {node} of saved){node.hidden=true;node.inert=true;}
+  let resumed=false;
+  return ()=>{
+   if(resumed)return;
+   resumed=true;
+   for(const {node,hidden,inert} of saved){node.hidden=hidden;node.inert=inert;}
+  };
+ }
  function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, phoneReveal, olderComparison, open, version} = {}) {
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
@@ -8620,5 +8656,5 @@ function renderNamedUpgrade(envelope,row){
  });
  // In integration, call this rather than the existing inline patch handler when item mode is active.
  function input() { if(!mode) return false; selection=null; navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value,typing:true}); return true; }
- return {apply,input};
+ return {apply,input,suspendHistoryUpdate};
 }

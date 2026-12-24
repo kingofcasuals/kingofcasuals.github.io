@@ -56,7 +56,20 @@ const cases=[
    const first=p.locator('[data-eid="'+firstId+'"]');
    await first.waitFor();
    const thumb=first.locator('[data-entry-card-art="'+firstId+'"] img');
-   await first.scrollIntoViewIfNeeded();await thumb.waitFor();await thumb.evaluate(n=>n.decode());
+   await first.scrollIntoViewIfNeeded();await thumb.waitFor();
+   const lazyProof={selector:'[data-eid="'+firstId+'"] [data-entry-card-art="'+firstId+'"] img',url:authoredArt[firstId][0],w:firstWidth,h:firstHeight,real:false};
+   await p.waitForFunction(async ({selector,url,w,h,real})=>{
+    const im=document.querySelector(selector);
+    const ready=i=>i?.isConnected&&i.getAttribute('src')===url&&i.currentSrc===new URL(url,document.baseURI).href&&i.complete&&(real?(i.naturalWidth>0&&i.naturalHeight>0):(i.naturalWidth===w&&i.naturalHeight===h));
+    if(!ready(im))return false;
+    await new Promise(requestAnimationFrame);
+    return ready(im)&&document.querySelector(selector)===im;
+   },lazyProof,{timeout:8000});
+   await thumb.evaluate(async (im,{url,w,h,real})=>{
+    await im.decode();
+    if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||!(real?(im.naturalWidth>0&&im.naturalHeight>0):(im.naturalWidth===w&&im.naturalHeight===h)))
+     throw Error('Exact closed artwork changed during decode');
+   },lazyProof);
    assert.equal(await thumb.getAttribute('src'),authoredArt[firstId][0]);
    assert.equal(await thumb.getAttribute('alt'),'');
    assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer');

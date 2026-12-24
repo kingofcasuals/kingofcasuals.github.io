@@ -6,6 +6,7 @@ const base=new URL('/',process.argv[2]).href;
 const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
 const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const promoted=new Set(['Penetrating','Broadhead','Fire','Sacral','Two-Point','Blunt','Primed','Visceral','Volant'].map(n=>nameToId(n+' Quiver')));
+promoted.add(nameToId('Totemic Greatclub'));
 const promotedURLs=new Map([...promoted].map(id=>[exactArt[id].image,exactArt[id]]));
 (async()=>{
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});

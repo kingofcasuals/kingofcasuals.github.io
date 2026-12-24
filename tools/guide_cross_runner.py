@@ -256,7 +256,7 @@ def proof(src):
                 try:verify(b,rows,engine,checkout,art,exe,paths,'c'*64,context)
                 except AssertionError:continue
                 raise AssertionError('accepted corrupt aggregate')
-    print('STATIC ONLY: parsed exact 350 ordered commands; rejected unsafe command variants, missing/wrong browser traces and 52 corrupt aggregate receipts. No native execution.')
+    print('STATIC ONLY: parsed exact 351 ordered commands; rejected unsafe command variants, missing/wrong browser traces and 52 corrupt aggregate receipts. No native execution.')
 if __name__=='__main__':
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='mode',required=True)
     a=sub.add_parser('proof');a.add_argument('source',type=Path)

@@ -27,6 +27,7 @@ const rowStats=(name,es)=>[['Energy Shield',String(es),url(name)],...(equip[name
  [['Required level',String(equip[name][0]),url(name)],['Intelligence required',String(equip[name][1]),url(name)]]:[])];
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
 const url=name=>'https://poe2db.tw/us/'+name.replaceAll(' ','_');
 const existing=['Attuned Focus','Oracular Focus','Radiant Focus'];
@@ -90,21 +91,29 @@ for(const [name,es] of Object.entries(expected)){
     await p.goto(base+'#item='+encodeURIComponent(id(name)));
     const detail=panel(name),r=detail.locator('[data-reviewed-properties]');
     const art=r.locator('[data-item-icon-links]');
-    const promoted=name==='Twig Focus';
-    const link=promoted?detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):art.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
-    if(!promoted)await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-    else await detail.getByText(/Shared base artwork.*Artwork: Grinding Gear Games/s).first().waitFor();
+    const mapped=exactArt[id(name)],figure=detail.locator('figure[data-catalogue-art]');
+    assert.ok(mapped,name+' exact regular art required');
+    const link=figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+    await figure.waitFor();
+    await figure.locator('img').evaluate(i=>i.decode());
+    assert.equal(await figure.locator('img').getAttribute('src'),mapped.image,name);
+    assert.equal(await figure.locator('img').getAttribute('referrerpolicy'),'no-referrer');
+    const credit=await figure.locator('figcaption').innerText();
+    assert.match(credit,/Artwork: Grinding Gear Games/);
+    assert.equal(credit.includes('Shared base artwork'),mapped.shared_with.length>0,name);
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url(name));
     assert.equal(await link.getAttribute('target'),'_blank');
-    assert.equal(await detail.locator('a[href="'+url(name)+'"]').count(),promoted?2:1);
-    if(promoted){assert.equal(await r.locator('a[href="'+url(name)+'"]').count(),1,'one independent reviewed stats source');assert.equal(await detail.locator('.item-catalogue-art a[href="'+url(name)+'"]').count(),1,'one exact shared artwork source');}
+    assert.equal(await detail.locator('a[href="'+url(name)+'"]').count(),2);
+    assert.equal(await r.locator('a[href="'+url(name)+'"]').count(),1,'one independent reviewed stats source');
+    assert.equal(await figure.locator('a[href="'+url(name)+'"]').count(),1,'one exact artwork source');
+    assert.equal(await art.count(),0);
     const expect=rowStats(name,es);
     assert.deepEqual(await r.locator('dl dt').allTextContents(),expect.map(([label])=>label));
     assert.deepEqual(await r.locator('dl dd').allTextContents(),expect.map(([,value])=>value));
     assert.equal(await detail.locator('dt').getByText(/^(Drop level|Runic Ward)$/i).count(),0);
-    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),promoted?1:0);
-    assert.equal(await p.locator('[data-item-card-art="'+id(name)+'"]').count(),promoted?1:0,name+' exact thumbnail scope');
+    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),1);
+    assert.equal(await p.locator('[data-item-card-art="'+id(name)+'"]').count(),1,name+' exact thumbnail scope');
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }
@@ -115,7 +124,8 @@ for(const [name,es] of Object.entries(expected)){
     const ggg='https://pathofexile2.com/news/1420#:~:text='+encodeURIComponent(name);
     assert.equal(await detail.locator('a[href="'+ggg+'"]').count(),1);
     assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
-    assert.equal(await detail.locator('[data-item-icon-links]').count(),0);
+    assert.equal(await detail.locator('[data-item-icon-links],figure[data-catalogue-art]').count(),0);
+    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(removedId(name))+']').count(),0);
     assert.equal(await detail.getByRole('link',{name:'PoE2DB ↗',exact:true}).count(),0);
    }
    assert.deepEqual(offsite,[]);
@@ -132,7 +142,7 @@ for(const [name,es] of Object.entries(expected)){
    }
    await p.close();
    assert.deepEqual(offsite,[]);
-   console.log('PASS',engine,width,'17 regular 1.0 Foci; exact credited sources, no added image requests, keyboard, 3 GGG removals, existing and forged controls');
+   console.log('PASS',engine,width,'17 regular 1.0 Foci; exact mapped artwork and independent stats links, keyboard, 3 GGG removals, existing and forged controls');
   }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -14,6 +14,10 @@ const rows=[
  ['Wand','Acrid Attuned Bone Critical Galvanic Offering Primordial Siphoning Torture Volatile Withered'],
  ['Staff','Ashen Chiming Dark Gelid Icicle Pyrophyte Ravenous Reaping Roaring Voltaic'],
 ].flatMap(([slot,group])=>group.split(' ').map(prefix=>prefix+' '+slot));
+const mapped=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const promoted=new Map(rows.map(n=>{const id='base:'+n.toLowerCase().replaceAll(' ','-')+':regular';return [id,mapped[id]];}));
+assert.equal(promoted.size,21);assert.ok([...promoted.values()].every(Boolean));
+const promotedImages=new Map([...promoted.values()].map(a=>[a.image,a]));
 const inline=new Map([
  ['Frigid Wand','OneHandWeapons/Wands/Basetypes/Wand10'],
  ['Searing Wand','OneHandWeapons/Wands/Basetypes/Wand10b'],
@@ -36,10 +40,39 @@ const knownInline=new Set(inline.values());
    const url=r.request().url();
    if(url.startsWith(base))return r.continue();
    if(!thumbnailRequest(r.request(),allowed)&&!(knownInline.has(url)&&r.request().resourceType()==='image'&&r.request().headers().referer===undefined))offsite.push(url);
+   const art=promotedImages.get(url);
+   if(art&&thumbnailRequest(r.request(),allowed))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
    if(knownInline.has(url)){inlineRequests.add(url);return r.fulfill({status:200,contentType:'image/svg+xml',
     body:'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="316"><rect width="108" height="316" fill="#555"/></svg>'});}
    return r.abort();
   });
+  async function exactDecodedArt(proof){
+   // Keep the exact readiness witness and real decode in the same browser
+   // evaluation. A later locator evaluation can select a different lazy node.
+   try{
+    const ready=await page.waitForFunction(async ({selector,url,w,h})=>{
+     const im=document.querySelector(selector),absolute=new URL(url,document.baseURI).href;
+     const same=i=>i?.isConnected&&document.querySelector(selector)===i&&i.getAttribute('src')===url&&i.currentSrc===absolute&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
+     const state=i=>({sameNode:document.querySelector(selector)===i,connected:i?.isConnected,src:i?.getAttribute('src'),currentSrc:i?.currentSrc,complete:i?.complete,w:i?.naturalWidth,h:i?.naturalHeight,loading:i?.loading,visibility:document.visibilityState,hash:location.hash});
+     if(!same(im))return false;
+     await new Promise(requestAnimationFrame);
+     if(!same(im))return false;
+     const before=state(im);
+     try{await im.decode();}
+     catch(error){
+      // A real rejection remains a failure, including EncodingError on a
+      // seemingly loaded image. Capture the actual same-node state at failure.
+      throw Error('Exact caster native decode rejected: '+JSON.stringify({name:error.name,message:error.message,before,after:state(im)}));
+     }
+     if(!same(im))throw Error('Exact caster artwork changed during decode: '+JSON.stringify({before,after:state(im)}));
+     return true;
+    },proof,{timeout:12000});
+    await ready.dispose();
+   }catch(error){
+    console.error('Caster art readiness/decode',engine,width,proof,error.message);
+    throw error;
+   }
+  }
   async function open(name,itemId){
    if(engine==='webkit')await page.goto('about:blank');
    const id=itemId||'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
@@ -47,18 +80,40 @@ const knownInline=new Set(inline.values());
    return page.getByRole('region',{name:name+' item details',exact:true});
   }
   for(const name of width===390?rows:['Withered Wand','Torture Wand','Ashen Staff','Ravenous Staff']){
-   const panel=await open(name),head=panel.locator('[data-reviewed-properties] h4[data-item-icon-links]');
-   const a=head.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
-   await a.waitFor();
+   const id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular',art=promoted.get(id),panel=await open(name),head=panel.locator('[data-reviewed-properties] h4');
+   const a=head.getByRole('link',{name:'PoE2DB ↗',exact:true});await a.waitFor();
    const href='https://poe2db.tw/us/'+name.replaceAll(' ','_');
    assert.equal(await a.getAttribute('href'),href);
-   assert.equal(await panel.locator('a[href="'+href+'"]').count(),1);
-   assert.equal(await panel.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
-   assert.equal(await panel.locator('img,iframe').count(),0);
-   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify('base:'+name.toLowerCase().replaceAll(' ','-')+':regular')+']').count(),0,name);
+   assert.equal(await head.locator('a[href="'+href+'"]').count(),1);
+   const fig=panel.locator('figure[data-catalogue-art]'),img=fig.locator('img');
+   await fig.waitFor();await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
+   assert.equal(await img.getAttribute('src'),art.image);
+   assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer');
+   assert.equal(await fig.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),href);
+   assert.equal(await panel.locator('a[href="'+href+'"]').count(),2);
+   assert.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+   assert.equal(await panel.locator('[data-item-icon-links]').count(),0);
+   assert.equal(await panel.locator('img,iframe').count(),1);
    assert.equal(await panel.getByText(/No exact artwork verified|Item card reference/).filter({visible:true}).count(),0,name);
    assert.ok(await panel.getByText('Granted skill',{exact:true}).count());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   // Direct-item Details may scroll its large picture ahead of the background
+   // card's lazy IntersectionObserver. Check the actual closed card in view.
+   const toggle=page.locator('[data-item-id='+JSON.stringify(id)+']');
+   assert.equal(await toggle.count(),1,id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true',id);
+   await toggle.press('Enter');
+   await page.locator('[data-item-id='+JSON.stringify(id)+'][aria-expanded="false"]').waitFor();
+   const slot=page.locator('[data-item-card-art='+JSON.stringify(id)+']');
+   assert.equal(await slot.count(),1,id);
+   await slot.scrollIntoViewIfNeeded();
+   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});
+   const thumbProof={selector:'[data-item-card-art='+JSON.stringify(id)+'] img',url:art.image,w:art.width,h:art.height};
+   await exactDecodedArt(thumbProof);
+   assert.equal(await thumb.getAttribute('src'),art.image,id);
+   assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
   const old=await open("Prospero's Coin",'coin:prospero-s-coin:regular');
   // Wait for the real item and its final artwork state, not the transient placeholder.
@@ -75,7 +130,11 @@ const knownInline=new Set(inline.values());
     const img=figure.locator('img');
     await img.waitFor();
     await img.scrollIntoViewIfNeeded();
-    await img.evaluate(node=>node.decode());
+    // Inline entry art is also lazy for ledger-backed rows. All seven routes
+    // above return the same controlled 108×316 SVG, not the authored size.
+    const inlineID='base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+    const inlineProof={selector:'#page-search-roadmap.active [id='+JSON.stringify('item-panel-'+inlineID)+'] .item-catalogue-art :is([data-entry-art],[data-catalogue-art]) img',url:href,w:108,h:316};
+    await exactDecodedArt(inlineProof);
     assert.equal(await img.getAttribute('src'),href);
     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
     assert.equal(await figure.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));

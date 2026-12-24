@@ -13,7 +13,7 @@ async function isolateExpandedArtwork(page){
   };
  });
 }
-const rows=[['Maji Platemail','maji-platemail','Maji_Platemail']];
+const held=['base:ancient-mail:regular','base:ascetic-garb:regular','base:ornate-ringmail:regular'];
 (async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
 try{
  const request=await pw.request.newContext();
@@ -26,34 +26,20 @@ try{
   for(let i=0;i<current.length;i+=4){
    const profiles=await Promise.all(current.slice(i,i+4).map(async r=>{
     const p=await (await request.get(base+r.detail.url)).json();
-    return p.art_id||p.nonunique_art||p.unique_art||rows.some(([,id])=>r.id==='base:'+id+':regular')?null:r;
+    return p.art_id||p.nonunique_art||p.unique_art?null:r;
    }));
    additions.push(...profiles.filter(Boolean));
   }
  }finally{await request.dispose();}
- assert.equal(additions.length,67);
+ assert.equal(additions.length,3);
+ assert.deepEqual(additions.map(r=>r.id).sort(),held);
  for(const width of [320,390,1920]){
  const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),offsite=[],errors=[];
  await isolateExpandedArtwork(page);
  page.setDefaultTimeout(12000);page.on('pageerror',x=>errors.push(x.message));
  await page.route('**/*',r=>{const url=r.request().url();if(url.startsWith(base))return r.continue();offsite.push(url);return r.abort()});
  const open=async(id,name)=>{await page.goto(base+'#item='+encodeURIComponent(id));const box=page.getByRole('region',{name:name+' item details',exact:true});await box.locator('.entry-rail-header').waitFor();await box.getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});return box;};
- for(const [name,id,slug]of rows){
-  const box=await open('base:'+id+':regular',name);
-  const art=box.locator('.item-catalogue-art[data-body-armour-art-source]');
-  const a=art.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});await a.waitFor();
-  const url='https://poe2db.tw/us/'+slug;
-  assert.equal(await a.getAttribute('href'),url);
-  assert.equal(await box.locator('a[href="'+url+'"]').count(),1);
-  assert.equal(await art.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
-  assert.equal(await box.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0);
-  assert.equal(await box.getByText(/No exact artwork verified|Item card reference/).count(),0);
-  await a.focus();assert.equal(await a.evaluate(x=>x===document.activeElement),true);
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  console.log('PASS',e,width,id);
- }
- assert.deepEqual(offsite,[]);assert.deepEqual(errors,[]);
- const sample=new Set(['Ancient Mail','Ascetic Garb','Ornate Ringmail','Wyrmscale Coat']);
+ const sample=new Set(['Ancient Mail','Ascetic Garb','Ornate Ringmail']);
  for(const row of width===390?additions:additions.filter(r=>sample.has(r.name))){
   const box=await open(row.id,row.name);
   const credit=box.locator('[data-item-icon-links], .item-catalogue-art[data-body-armour-art-source]');
@@ -74,7 +60,7 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,row.name);
  }
  assert.deepEqual(offsite,[]);assert.deepEqual(errors,[]);
- console.log('PASS',e,width,'body armour artwork credits',width===390?67:sample.size,'plus Maji Platemail; no extra artwork requests');
+ console.log('PASS',e,width,'three exact held ordinary body armour artwork credits, no artwork requests');
  // Existing link-only positives above must not make requests; newly promoted
  // exact image cards have a credited fallback when this fixture blocks artwork.
  const promoted=[
@@ -111,9 +97,75 @@ try{
   ["base:death-mail:regular", "Death Mail"],
   ["base:death-mantle:regular", "Death Mantle"],
   ["base:evangelist-garb:regular", "Evangelist Garb"],
+  ["base:ancestral-mail:regular", "Ancestral Mail"],
+  ["base:explorer-armour:regular", "Explorer Armour"],
+  ["base:falconer-s-jacket:regular", "Falconer's Jacket"],
+  ["base:feathered-raiment:regular", "Feathered Raiment"],
+  ["base:feathered-robe:regular", "Feathered Robe"],
+  ["base:flowing-raiment:regular", "Flowing Raiment"],
+  ["base:full-plate:regular", "Full Plate"],
+  ["base:fur-plate:regular", "Fur Plate"],
+  ["base:grasping-mail:regular", "Grasping Mail"],
+  ["base:hexer-s-robe:regular", "Hexer's Robe"],
+  ["base:hunting-coat:regular", "Hunting Coat"],
+  ["base:iron-cuirass:regular", "Iron Cuirass"],
+  ["base:ironclad-vestments:regular", "Ironclad Vestments"],
+  ["base:keth-raiment:regular", "Keth Raiment"],
+  ["base:luxurious-robe:regular", "Luxurious Robe"],
+  ["base:mail-vestments:regular", "Mail Vestments"],
+  ["base:maji-platemail:regular", "Maji Platemail"],
+  ["base:marabout-garb:regular", "Marabout Garb"],
+  ["base:maraketh-cuirass:regular", "Maraketh Cuirass"],
+  ["base:mystic-raiment:regular", "Mystic Raiment"],
+  ["base:oiled-jacket:regular", "Oiled Jacket"],
+  ["base:ornate-plate:regular", "Ornate Plate"],
+  ["base:patchwork-vest:regular", "Patchwork Vest"],
+  ["base:pathfinder-coat:regular", "Pathfinder Coat"],
+  ["base:pelt-mantle:regular", "Pelt Mantle"],
+  ["base:pilgrim-vestments:regular", "Pilgrim Vestments"],
+  ["base:primal-markings:regular", "Primal Markings"],
+  ["base:quilted-vest:regular", "Quilted Vest"],
+  ["base:rambler-jacket:regular", "Rambler Jacket"],
+  ["base:rhoahide-coat:regular", "Rhoahide Coat"],
+  ["base:riding-coat:regular", "Riding Coat"],
+  ["base:rogue-armour:regular", "Rogue Armour"],
+  ["base:rugged-cuirass:regular", "Rugged Cuirass"],
+  ["base:sacramental-robe:regular", "Sacramental Robe"],
+  ["base:sacrificial-mantle:regular", "Sacrificial Mantle"],
+  ["base:sandsworn-cuirass:regular", "Sandsworn Cuirass"],
+  ["base:scale-mail:regular", "Scale Mail"],
+  ["base:scalper-s-jacket:regular", "Scalper's Jacket"],
+  ["base:scoundrel-armour:regular", "Scoundrel Armour"],
+  ["base:scout-s-vest:regular", "Scout's Vest"],
+  ["base:seastorm-mantle:regular", "Seastorm Mantle"],
+  ["base:serpentscale-coat:regular", "Serpentscale Coat"],
+  ["base:shaman-mantle:regular", "Shaman Mantle"],
+  ["base:silk-robe:regular", "Silk Robe"],
+  ["base:sleek-jacket:regular", "Sleek Jacket"],
+  ["base:slipstrike-vest:regular", "Slipstrike Vest"],
+  ["base:smuggler-coat:regular", "Smuggler Coat"],
+  ["base:soldier-cuirass:regular", "Soldier Cuirass"],
+  ["base:steel-plate:regular", "Steel Plate"],
+  ["base:studded-vest:regular", "Studded Vest"],
+  ["base:swiftstalker-coat:regular", "Swiftstalker Coat"],
+  ["base:templar-vestments:regular", "Templar Vestments"],
+  ["base:thane-mail:regular", "Thane Mail"],
+  ["base:tideseer-mantle:regular", "Tideseer Mantle"],
+  ["base:utzaal-cuirass:regular", "Utzaal Cuirass"],
+  ["base:vaal-cuirass:regular", "Vaal Cuirass"],
+  ["base:vagabond-armour:regular", "Vagabond Armour"],
+  ["base:vile-robe:regular", "Vile Robe"],
+  ["base:votive-raiment:regular", "Votive Raiment"],
+  ["base:wanderer-armour:regular", "Wanderer Armour"],
+  ["base:warlord-cuirass:regular", "Warlord Cuirass"],
+  ["base:waxed-jacket:regular", "Waxed Jacket"],
+  ["base:wayfarer-jacket:regular", "Wayfarer Jacket"],
+  ["base:wolfskin-mantle:regular", "Wolfskin Mantle"],
+  ["base:wyrmscale-coat:regular", "Wyrmscale Coat"],
  ];
- const sourceOnly=new Set(["base:adorned-coat:regular", "base:belted-coat:regular", "base:knight-armour:regular", "base:overclad-armour:regular", "base:reckoner-jacket:regular", "base:scholar-s-raiment:regular", "base:umbral-garb:regular"]);
- const samplePromoted=promoted.filter(([id])=>sourceOnly.has(id)||id==="base:altar-robe:regular");
+ const sourceOnly=new Set(["base:adorned-coat:regular", "base:belted-coat:regular", "base:knight-armour:regular", "base:overclad-armour:regular", "base:reckoner-jacket:regular", "base:scholar-s-raiment:regular", "base:umbral-garb:regular", "base:maji-platemail:regular"]);
+ assert.equal(promoted.length,97);
+ const samplePromoted=promoted.filter(([id])=>sourceOnly.has(id)||id==="base:altar-robe:regular"||id==="base:wyrmscale-coat:regular");
  const checkedPromoted=width===390?promoted:samplePromoted;
  for(const [id,name] of checkedPromoted){
   const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
@@ -121,7 +173,7 @@ try{
   const link=fallback.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
   await link.waitFor();
   assert.equal(await link.getAttribute('href'),art.source,id);
-  assert.equal(await fallback.textContent(),'Exact artwork could not load. Exact item on PoE2DB · Artwork: Grinding Gear Games',id);
+  assert.equal(await fallback.textContent(),'Exact artwork could not load. '+(art.shared_with.length?'Shared base artwork · ':'')+'Exact item on PoE2DB · Artwork: Grinding Gear Games',id);
   assert.equal(await fallback.locator('a').count(),1,id);
   assert.equal(await box.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0,id);
   assert.equal(await box.locator('[data-item-icon-links],[data-body-armour-art-source]').count(),0,id);

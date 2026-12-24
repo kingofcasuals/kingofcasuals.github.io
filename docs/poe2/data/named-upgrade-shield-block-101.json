@@ -1,0 +1,539 @@
+{
+  "schema": 1,
+  "version": "1.0.1",
+  "groups": [
+    {
+      "id": "unique:aegis-aurora:runemastered",
+      "unique_id": 501,
+      "source": "https://vaal.tools/uniques/aegis_aurora/",
+      "source_sha256": "4c49b2c53667ccdc3f59d779ecbbc814cefad8ffa11e41416b4302e987704b3e",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrInt11VerisiumUnique1",
+          "craft_id": 836,
+          "input_base_id": 2564,
+          "output_base_id": 5657,
+          "base_block": null,
+          "base_class": "CrestShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:alkem-eira:runemastered",
+      "unique_id": 128,
+      "source": "https://vaal.tools/uniques/alkem_eira/",
+      "source_sha256": "cf62903f99a2eba8ba89d0558a47521ad0fa48df4fde1a39f9f5900278e6aea4",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrInt1VerisiumUnique1",
+          "craft_id": 737,
+          "input_base_id": 2554,
+          "output_base_id": 5614,
+          "base_block": 25,
+          "base_class": "CrestShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:arvil-s-wheel:runemastered",
+      "unique_id": 125,
+      "source": "https://vaal.tools/uniques/arvil_s_wheel/",
+      "source_sha256": "c81bd903cc4f429eb26fd170a1afdbf12e74c1b663a533ca7b2bfeb306c0be71",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrDex1VerisiumUnique1",
+          "craft_id": 735,
+          "input_base_id": 2543,
+          "output_base_id": 5612,
+          "base_block": 25,
+          "base_class": "Targe"
+        }
+      ]
+    },
+    {
+      "id": "unique:bloodbarrier:runemastered",
+      "unique_id": 322,
+      "source": "https://vaal.tools/uniques/bloodbarrier/",
+      "source_sha256": "d6b3391e040015e7b603730c4da746e00c16b5100aa5ce06bb8e4e4938038d2c",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex4VerisiumUnique1",
+          "craft_id": 746,
+          "input_base_id": 2568,
+          "output_base_id": 5622,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:calgyra-s-arc:runemastered",
+      "unique_id": 324,
+      "source": "https://vaal.tools/uniques/calgyra_s_arc/",
+      "source_sha256": "d50d7e6d4fd868b6a34c98b5b4d9a9a29df49e4d3a6e3dc818610bdb03c3a406",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex11VerisiumUnique1",
+          "craft_id": 749,
+          "input_base_id": 2575,
+          "output_base_id": 5625,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:chernobog-s-pillar:runemastered",
+      "unique_id": 318,
+      "source": "https://vaal.tools/uniques/chernobog_s_pillar/",
+      "source_sha256": "0560c56bcfd2ccf7428cf46cd8fc2b806d45536bb84a2132b8b99b9048d5ef02",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr13VerisiumUnique1",
+          "craft_id": 734,
+          "input_base_id": 2542,
+          "output_base_id": 5609,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:crest-of-ardura:runemastered",
+      "unique_id": 131,
+      "source": "https://vaal.tools/uniques/crest_of_ardura/",
+      "source_sha256": "dc319528168252d07e1e76bf434e71dbe4f59878e970b44a91a3abad2ea849a8",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrInt4VerisiumUnique1",
+          "craft_id": 740,
+          "input_base_id": 2557,
+          "output_base_id": 5617,
+          "base_block": 25,
+          "base_class": "CrestShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:dionadair:runemastered",
+      "unique_id": 119,
+      "source": "https://vaal.tools/uniques/dionadair/",
+      "source_sha256": "6ecc15c306e4322194c56b419b458b2b9c4ff8eb52dd6f603d966a3e29069ce1",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr1VerisiumUnique1",
+          "craft_id": 725,
+          "input_base_id": 2530,
+          "output_base_id": 5597,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:doomgate:runemastered",
+      "unique_id": 121,
+      "source": "https://vaal.tools/uniques/doomgate/",
+      "source_sha256": "ce78525195724ed8027df1cdcc614a364ad878ba33f82f835cfb59c2fc983f4d",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr3VerisiumUnique1",
+          "craft_id": 727,
+          "input_base_id": 2532,
+          "output_base_id": 5599,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:dunkelhalt:runemastered",
+      "unique_id": 319,
+      "source": "https://vaal.tools/uniques/dunkelhalt/",
+      "source_sha256": "6687394516c3dc11003d9cd2fe73189fa442bd061946da1fb4510e8f56f1e378",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex1VerisiumUnique1",
+          "craft_id": 743,
+          "input_base_id": 2565,
+          "output_base_id": 5619,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:eyes-of-the-runefather:runemastered",
+      "unique_id": 420,
+      "source": "https://vaal.tools/uniques/eyes_of_the_runefather/",
+      "source_sha256": "a283a222217892f1d02de1533031834753b40e771824ed6254433bed481ea53d",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrDexUnique1VerisiumUnique1",
+          "craft_id": 790,
+          "input_base_id": 3074,
+          "output_base_id": 5627,
+          "base_block": 26,
+          "base_class": "Targe"
+        },
+        {
+          "outcome_id": "FourShieldStrDexUnique1VerisiumUnique2",
+          "craft_id": 791,
+          "input_base_id": 3074,
+          "output_base_id": 5628,
+          "base_block": 25,
+          "base_class": "Targe"
+        },
+        {
+          "outcome_id": "FourShieldStrDexUnique1VerisiumUnique3",
+          "craft_id": 792,
+          "input_base_id": 3074,
+          "output_base_id": 5629,
+          "base_block": 20,
+          "base_class": "Targe"
+        }
+      ]
+    },
+    {
+      "id": "unique:feathered-fortress:runemastered",
+      "unique_id": 127,
+      "source": "https://vaal.tools/uniques/feathered_fortress/",
+      "source_sha256": "db9ea84df6d3aac46b5e9d2018f064c918c2da235179846a00be11b18c417e9f",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrDex4VerisiumUnique1",
+          "craft_id": 736,
+          "input_base_id": 2546,
+          "output_base_id": 5613,
+          "base_block": 25,
+          "base_class": "Targe"
+        }
+      ]
+    },
+    {
+      "id": "unique:kaltenhalt:runemastered",
+      "unique_id": 380,
+      "source": "https://vaal.tools/uniques/kaltenhalt/",
+      "source_sha256": "9cdfa76643fe7b28175be9dd092749335243a86de542ee886fe5fe408260aeca",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex5VerisiumUnique1",
+          "craft_id": 747,
+          "input_base_id": 2569,
+          "output_base_id": 5623,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:lycosidae:runemastered",
+      "unique_id": 123,
+      "source": "https://vaal.tools/uniques/lycosidae/",
+      "source_sha256": "44bbedc1d174ea78b97468ff8367a84cf2488f100fbcf2a61b1639585729846e",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr6VerisiumUnique1",
+          "craft_id": 730,
+          "input_base_id": 2535,
+          "output_base_id": 5602,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:nightfall:runemastered",
+      "unique_id": 419,
+      "source": "https://vaal.tools/uniques/nightfall/",
+      "source_sha256": "e3735df71a6f006b1d2ccf267c573d176178094fe9dbcf2d3b9d108afdbc59c0",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrUnique1VerisiumUnique1",
+          "craft_id": 732,
+          "input_base_id": 3069,
+          "output_base_id": 5611,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:nocturne:runemastered",
+      "unique_id": 320,
+      "source": "https://vaal.tools/uniques/nocturne/",
+      "source_sha256": "63b5d911aa0176d0d51ccf6daab451335543c767f211487b140703f0dc0b5f17",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex2VerisiumUnique1",
+          "craft_id": 744,
+          "input_base_id": 2566,
+          "output_base_id": 5620,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:oaksworn:runemastered",
+      "unique_id": 129,
+      "source": "https://vaal.tools/uniques/oaksworn/",
+      "source_sha256": "ecc7dc493603810a0bc27fa7ddbe922b9b8b2ba8c5bdf8261ba0685115c6f06c",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrInt2VerisiumUnique1",
+          "craft_id": 738,
+          "input_base_id": 2555,
+          "output_base_id": 5615,
+          "base_block": 25,
+          "base_class": "CrestShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:prism-guardian:runemastered",
+      "unique_id": 315,
+      "source": "https://vaal.tools/uniques/prism_guardian/",
+      "source_sha256": "15c42eb45b86752e8c8e89f7251459f517b3498bbef8c2d8ffbdba753b0017b2",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrInt2EndgameVerisiumUnique1",
+          "craft_id": 741,
+          "input_base_id": 3075,
+          "output_base_id": 5631,
+          "base_block": 25,
+          "base_class": "CrestShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:redblade-banner:runemastered",
+      "unique_id": 317,
+      "source": "https://vaal.tools/uniques/redblade_banner/",
+      "source_sha256": "b6eb092352b6322785562ff012776337e6d5eede5226b06c991428910b658f98",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr7VerisiumUnique1",
+          "craft_id": 731,
+          "input_base_id": 2536,
+          "output_base_id": 5603,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:rise-of-the-phoenix:runemastered",
+      "unique_id": 132,
+      "source": "https://vaal.tools/uniques/rise_of_the_phoenix/",
+      "source_sha256": "8b94efedb8c52c2ca8fd32a3b19f6dd51183fe1b48644975658cf8a013f58ec3",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrInt6VerisiumUnique1",
+          "craft_id": 742,
+          "input_base_id": 2559,
+          "output_base_id": 5618,
+          "base_block": 25,
+          "base_class": "CrestShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:rondel-de-ezo:runemastered",
+      "unique_id": 321,
+      "source": "https://vaal.tools/uniques/rondel_de_ezo/",
+      "source_sha256": "0e3ea93cff39cc66a48149d8d294012978d0ab1d39dd9c8b94c8ca7f8478d160",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex3VerisiumUnique1",
+          "craft_id": 745,
+          "input_base_id": 2567,
+          "output_base_id": 5621,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:saffell-s-frame:runemastered",
+      "unique_id": 130,
+      "source": "https://vaal.tools/uniques/saffell_s_frame/",
+      "source_sha256": "209eb1a2ce6bcbade295fc9989bc5cec596775bb3604fff9969b93bc5e110d77",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStrInt3VerisiumUnique1",
+          "craft_id": 739,
+          "input_base_id": 2556,
+          "output_base_id": 5616,
+          "base_block": 25,
+          "base_class": "CrestShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:silverthorne:runemastered",
+      "unique_id": 323,
+      "source": "https://vaal.tools/uniques/silverthorne/",
+      "source_sha256": "a70e444cdd156367e730b89f9743b298fca71c4634fd081dc744d205f0c7ae98",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex6VerisiumUnique1",
+          "craft_id": 748,
+          "input_base_id": 2570,
+          "output_base_id": 5624,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:stalwart-ode:runemastered",
+      "unique_id": 480,
+      "source": "https://vaal.tools/uniques/stalwart_ode/",
+      "source_sha256": "13bad19dd10a17b35c78015556b5ddee2e9d6cb640a4a39ada2ceb14c15e080d",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex9VerisiumUnique1",
+          "craft_id": 837,
+          "input_base_id": 2573,
+          "output_base_id": 5658,
+          "base_block": null,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:sunsplinter:runemastered",
+      "unique_id": 325,
+      "source": "https://vaal.tools/uniques/sunsplinter/",
+      "source_sha256": "02d70f5f18609e7d36e0325e8ccc5ea97b38ae8ea207e1866dae12628f4d1c87",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldDex12VerisiumUnique1",
+          "craft_id": 750,
+          "input_base_id": 2576,
+          "output_base_id": 5626,
+          "base_block": 20,
+          "base_class": "Buckler"
+        }
+      ]
+    },
+    {
+      "id": "unique:svalinn:runemastered",
+      "unique_id": 240,
+      "source": "https://vaal.tools/uniques/svalinn/",
+      "source_sha256": "8ba843873c842cc94652efb69e6d62d153f13f0deff57ad05221885814538bcb",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr9VerisiumUnique1",
+          "craft_id": 768,
+          "input_base_id": 2538,
+          "output_base_id": 5605,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        },
+        {
+          "outcome_id": "FourShieldStr9VerisiumUnique2",
+          "craft_id": 769,
+          "input_base_id": 2538,
+          "output_base_id": 5606,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        },
+        {
+          "outcome_id": "FourShieldStr9VerisiumUnique3",
+          "craft_id": 770,
+          "input_base_id": 2538,
+          "output_base_id": 5607,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        },
+        {
+          "outcome_id": "FourShieldStr9VerisiumUnique4",
+          "craft_id": 771,
+          "input_base_id": 2538,
+          "output_base_id": 5608,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:the-surrender:runemastered",
+      "unique_id": 124,
+      "source": "https://vaal.tools/uniques/the_surrender/",
+      "source_sha256": "62665543b19325d10fd8eef4fddc9a898151e023df57caed1c1238fdcceff2a4",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr8EndgameVerisiumUnique1",
+          "craft_id": 733,
+          "input_base_id": 3067,
+          "output_base_id": 5610,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:window-to-paradise:runemastered",
+      "unique_id": 316,
+      "source": "https://vaal.tools/uniques/window_to_paradise/",
+      "source_sha256": "4d468fa2f11e67a02af46bfcd389492a919a80e9df56fa5dfb267b18df29640e",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr4VerisiumUnique1",
+          "craft_id": 728,
+          "input_base_id": 2533,
+          "output_base_id": 5600,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    },
+    {
+      "id": "unique:wulfsbane:runemastered",
+      "unique_id": 120,
+      "source": "https://vaal.tools/uniques/wulfsbane/",
+      "source_sha256": "397fef24b3217add27a74c75262d19f080d57f3ce34bc593de6a7ae66d901331",
+      "version": "1.0.1",
+      "outcomes": [
+        {
+          "outcome_id": "FourShieldStr2VerisiumUnique1",
+          "craft_id": 726,
+          "input_base_id": 2531,
+          "output_base_id": 5598,
+          "base_block": 26,
+          "base_class": "TowerShield"
+        }
+      ]
+    }
+  ]
+}
