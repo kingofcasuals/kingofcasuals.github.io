@@ -1702,7 +1702,7 @@
   [
     416,
     "both",
-    "node tools/check_main_card_art_browser.cjs \"$base_url\""
+    "node tools/check_main_card_art_browser.cjs \"$base_url\" 320"
   ],
   [
     420,
@@ -1768,5 +1768,20 @@
     432,
     "both",
     "node tools/check_utility_rune_art_part3_browser.cjs \"$base_url\""
+  ],
+  [
+    433,
+    "both",
+    "node tools/check_verified_accessory_art_28_browser.cjs \"$base_url\""
+  ],
+  [
+    434,
+    "both",
+    "node tools/check_main_card_art_browser.cjs \"$base_url\" 390"
+  ],
+  [
+    435,
+    "both",
+    "node tools/check_main_card_art_browser.cjs \"$base_url\" 1920"
   ]
 ]

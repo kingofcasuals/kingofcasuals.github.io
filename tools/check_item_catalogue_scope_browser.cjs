@@ -243,6 +243,10 @@ for(const width of [320,390,1280,1920]){
   const belt=panel('Loaded Belt');
   await belt.getByText('2 × 1 cells',{exact:true}).waitFor();
   await belt.getByText(/100–150% increased number of bolts/).waitFor();
+  const plain=belt.locator('[data-item-plain-base-availability]');
+  await plain.waitFor();
+  assert.equal(await plain.innerText(),"Vaal Tools lists this base only as Belmund's Bandolier, not as a regular drop. Vaal 1.0.1 item data ↗");
+  assert.equal(await plain.getByRole('link',{name:'Vaal 1.0.1 item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/items/classes/belt/');
   assert.doesNotMatch(await belt.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
   await search.fill('Clasped Sceptre');await details('Clasped Sceptre').press('Enter');
   const clasped=panel('Clasped Sceptre');

@@ -54,4 +54,61 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  a.ok(tapField.hit&&tapField.top>=tapField.edge-.5&&tapField.bottom<=tapField.height+.5,JSON.stringify(tapField));
  await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls');
 }
+// The Home search box can deliberately mean a broad unique item category.
+// Each actual category journey still has one native Back/Forward entry.
+for(const [width,height,phone] of [[320,700,true],[1920,900,false]]){
+ const p=await b.newPage({viewport:{width,height},isMobile:phone&&e!=='firefox',hasTouch:phone,reducedMotion:'reduce'});
+ try{
+  await p.route('**/*',r=>r.request().url().startsWith(url)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
+  await p.goto(url);
+  const home=p.locator('#page-overview.active #home-build-query'),submit=p.locator('#home-build-search button[type=submit]');
+  const view=p.locator('#page-search-roadmap.active'),search=view.locator('#search-global');
+  const catalog=view.locator('[data-item-scope] button[value=items]'),patch=view.locator('[data-item-scope] button[value=patch]');
+  const status=view.locator('[data-item-status]'),version=view.getByRole('combobox',{name:'Version',exact:true});
+  const entryDepth=await p.evaluate(()=>history.length);
+  async function catalogue(term,count){
+   await home.fill(term);
+   if(phone)await submit.tap();else await home.press('Enter');
+   await p.waitForFunction(count=>document.querySelector('#page-search-roadmap.active [data-item-status]')?.textContent==='Showing 1–25 of '+count+' matching items.',count);
+   a.equal(new URL(p.url()).hash,'#items');
+   a.equal(await search.getAttribute('aria-label'),'Search item catalogue');
+   a.equal(await search.inputValue(),term);
+   a.equal(await catalog.getAttribute('aria-pressed'),'true');
+   a.equal(await version.inputValue(),'current');
+   a.equal(await search.evaluate(el=>el===document.activeElement),true);
+   a.equal(await p.evaluate(()=>history.length),entryDepth+1);
+   a.equal(await view.locator('[data-item-list] button[data-item-id]').count(),25);
+  }
+  await catalogue('unique rings',39);
+  await view.getByRole('button',{name:'Details for Dream Fragments',exact:true}).waitFor();
+  await p.goBack({waitUntil:'commit'});await home.waitFor();
+  a.equal(await home.inputValue(),'unique rings');a.equal(await home.evaluate(el=>el===document.activeElement),true);
+  await p.goForward({waitUntil:'commit'});await p.waitForFunction(()=>document.querySelector('#page-search-roadmap.active [data-item-status]')?.textContent==='Showing 1–25 of 39 matching items.');
+  a.equal(await search.inputValue(),'unique rings');a.equal(await search.evaluate(el=>el===document.activeElement),true);
+  a.equal(await p.evaluate(()=>history.length),entryDepth+1);
+  // Repeat the native cycle: Back clears generic Home ownership; Forward must re-arm it.
+  await p.goBack({waitUntil:'commit'});await home.waitFor();
+  a.equal(await home.inputValue(),'unique rings');a.equal(await home.evaluate(el=>el===document.activeElement),true);
+  await p.goForward({waitUntil:'commit'});await p.waitForFunction(()=>document.querySelector('#page-search-roadmap.active [data-item-status]')?.textContent==='Showing 1–25 of 39 matching items.');
+  a.equal(await search.inputValue(),'unique rings');a.equal(await search.evaluate(el=>el===document.activeElement),true);
+  a.equal(await p.evaluate(()=>history.length),entryDepth+1);
+  // The player's explicit Patch changes scope has authority even for this phrase.
+  if(phone)await patch.tap();else await patch.press('Enter');
+  await p.waitForFunction(()=>location.hash==='#page=search-roadmap'&&document.querySelector('#page-search-roadmap.active [data-item-scope] button[value=patch]')?.getAttribute('aria-pressed')==='true'&&/matches/.test(document.getElementById('count-global')?.textContent||''));
+  a.equal(new URL(p.url()).hash,'#page=search-roadmap');a.equal(await search.inputValue(),'unique rings');
+  a.equal(await patch.getAttribute('aria-pressed'),'true');
+  await search.fill('unique gloves');
+  a.equal(new URL(p.url()).hash,'#page=search-roadmap');a.equal(await patch.getAttribute('aria-pressed'),'true');
+  await p.goBack({waitUntil:'commit'});await status.waitFor();
+  await p.goBack({waitUntil:'commit'});await home.waitFor();
+  await catalogue('unique gloves',77);
+  await view.locator('button[data-item-id="unique:atziri-s-acuity:regular"]').waitFor();
+  await p.goBack({waitUntil:'commit'});await home.waitFor();
+  await home.fill('Fragmentation Rounds');await home.press('Enter');
+  await view.locator('#container-global [data-eid="p100-sk-6-fragmentation-rounds"]').waitFor();
+  a.equal(new URL(p.url()).hash,'#page=search-roadmap');a.equal(await search.inputValue(),'Fragmentation Rounds');
+  a.equal(await patch.getAttribute('aria-pressed'),'true');
+  console.log('PASS',e,width,'Home explicit Unique category, exact current scope, Back/Forward, manual Patch and skill negative');
+ }finally{await p.close();}
+}
 }finally{await b.close()}})().catch(err=>{console.error(err);process.exitCode=1});

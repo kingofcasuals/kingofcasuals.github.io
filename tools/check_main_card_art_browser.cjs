@@ -1,6 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
+// Required Chromium still executes all three widths; cross-browser commands
+// each own one explicit width, keeping every native assertion in a bounded run.
+const requested=process.argv.slice(3);
+assert.ok(requested.length===0||requested.length===1&&['320','390','1920'].includes(requested[0]),'expected one optional exact viewport: 320, 390 or 1920');
+const widths=requested.length?[Number(requested[0])]:[320,390,1920];
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const ledgerArt=require('../docs/poe2/entry-art.json');
@@ -14,7 +19,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   if(art?.image)allowed.set(art.image,art);
  }
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
- try{for(const width of [320,390,1920]){
+ try{for(const width of widths){
   const p=await browser.newPage({viewport:{width,height:790},hasTouch:width<600,reducedMotion:'reduce'});
   p.setDefaultTimeout(15000);
   const images=[],details=[];let blocked=null;
@@ -523,7 +528,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   const newArmour={"Featherweight Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp", "Rawhide Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex01.webp", "Rough Greaves": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr01.webp", "Straw Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt01.webp", "Adherent Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr01.webp", "Ancient Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr06.webp", "Apostle Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr02.webp", "Bangled Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt03.webp", "Blacksteel Sabatons": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex04.webp", "Stocky Mitts": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr01.webp", "Suede Bracers": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex01.webp", "Adherent Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr04.webp", "Aged Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp", "Ancient Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp", "Ancient Gauntlets": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex06.webp", "Barbed Bracers": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex05.webp", "Monument Greaves": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr07.webp", "Leatherplate Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex07.webp", "Studded Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt07.webp", "Elaborate Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt08.webp", "Flexile Sabatons": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex05.webp", "Destroyer Mitts": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr08.webp"};
   const newBeltsQuivers={"Wide Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt03.webp", "Long Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt04.webp", "Plate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt05.webp", "Ornate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt06.webp", "Mail Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt07.webp", "Double Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt08.webp", "Utility Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt10.webp", "Broadhead Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBroadhead.webp", "Fire Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverFire.webp", "Sacral Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverSacral.webp", "Two-Point Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverTwoPoint.webp", "Blunt Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBlunt.webp", "Primed Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPrimed.webp", "Penetrating Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPenetrating.webp", "Volant Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVolant.webp", "Visceral Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVisceral.webp", "Heavy Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt09.webp"};
 
-  for(const id of ['unclassified:studded-boots:regular','base:blacksteel-gauntlets:regular','base:captain-gauntlets:regular','base:commander-gauntlets:regular','base:cultist-gauntlets:regular','base:doubled-gauntlets:regular','base:kalguuran-cuffs:regular','base:layered-gauntlets:regular','base:pauascale-gloves:regular','base:plate-gauntlets:regular','base:sirenscale-gloves:regular','base:tethering-bands:regular','base:bound-sandals:regular','base:feathered-sandals:regular','base:flax-sandals:regular','base:laced-sandals:regular','base:lattice-sandals:regular','base:luxurious-slippers:regular','base:sandsworn-sandals:regular','base:sekhema-sandals:regular','base:silk-slippers:regular','base:wrapped-sandals:regular','base:forking-belt:regular','base:invoking-belt:regular','base:sinew-belt:regular','base:stalking-belt:regular'])
+  for(const id of ['unclassified:studded-boots:regular','base:blacksteel-gauntlets:regular','base:captain-gauntlets:regular','base:commander-gauntlets:regular','base:cultist-gauntlets:regular','base:doubled-gauntlets:regular','base:kalguuran-cuffs:regular','base:layered-gauntlets:regular','base:pauascale-gloves:regular','base:plate-gauntlets:regular','base:sirenscale-gloves:regular','base:tethering-bands:regular','base:bound-sandals:regular','base:feathered-sandals:regular','base:flax-sandals:regular','base:laced-sandals:regular','base:lattice-sandals:regular','base:luxurious-slippers:regular','base:sandsworn-sandals:regular','base:sekhema-sandals:regular','base:silk-slippers:regular','base:wrapped-sandals:regular'])
    assert.equal(byId.get(id).thumbnail,undefined,id+' remains unmapped');
   for(const [id,name] of [['unique:facebreaker:regular','Stocky Mitts'],['unique:seven-league-step:regular','Featherweight Boots'],['unique:northpaw:regular','Suede Bracers'],['unique:luminous-pace:regular','Straw Sandals']])
    assert.notEqual(byId.get(id).thumbnail.image,newArmour[name],id+' must not borrow ordinary artwork');
@@ -561,7 +566,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.deepEqual(row.thumbnail,{image:art.image,width:art.width,height:art.height,badge:plainRing?'':'Shared art'},id);
    const before=details.length;
    await itemSearch.fill(name);
-   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   const toggle=p.locator('#item-catalogue-list').getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();assert.equal(await toggle.getAttribute('data-item-id'),id);
    await toggle.scrollIntoViewIfNeeded();
    const shared=toggle.locator('..').locator('[data-item-card-art] img');
    await loadedArt('#page-search-roadmap.active [data-item-card-art="'+id+'"] img',art.image);
@@ -570,7 +576,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
    assert.equal(details.length,before,id+' loaded details before Expand');
    await toggle.press('Enter');
-   const panel=p.getByRole('region',{name:name+' item details',exact:true});
+   const panel=p.locator('#item-catalogue-list').getByRole('region',{name:name+' item details',exact:true});
+   await panel.waitFor();assert.equal(await panel.getAttribute('id'),'item-panel-'+id);
    const figure=panel.locator('figure[data-catalogue-art]');
    await figure.waitFor();await figure.locator('img').evaluate(i=>i.decode());
    assert.equal(await figure.locator('img').getAttribute('src'),art.image,id);
@@ -580,12 +587,29 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.ok(details.at(-1).includes(id.replaceAll(':','--')+'.'),id+' fetched the wrong detail shard');
    await itemSearch.fill('');
   }
-  for(const held of ['Bloodstone Amulet','Scarlet Pendant','Veridical Chain']){
-   const id=(held.endsWith(' Charm')?'charm:':held.endsWith(' Flask')?'flask:':'base:')+held.toLowerCase().replaceAll(' ','-')+':regular';
-   assert.equal(byId.get(id).thumbnail,undefined);
-   await itemSearch.fill(held);
-   const control=p.getByRole('button',{name:'Details for '+held,exact:true});
-   await control.waitFor();assert.equal(await control.locator('..').locator('[data-item-card-art]').count(),0,id);
+  // These three formerly unmapped bases now have exact 1.0.1 shared-art witnesses.
+  // The dedicated 28-entry fixture verifies their expanded art and acquisition scope.
+  const sharedAmuletIds=['base:bloodstone-amulet:regular','base:scarlet-pendant:regular',
+   'base:veridical-chain-cold-skill-levels:runemastered','base:veridical-chain-increased-maximum-runic-ward:runemastered',
+   'base:veridical-chain-maximum-cold-resistance:runemastered','base:veridical-chain:regular'];
+  const sharedAmuletImage='https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp';
+  const amuletArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+  for(const name of ['Bloodstone Amulet','Scarlet Pendant','Veridical Chain']){
+   const id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular',row=byId.get(id);
+   assert.equal(row.historical_identity,undefined,id);
+   assert.deepEqual(amuletArt[id],{height:108,image:sharedAmuletImage,shared_with:sharedAmuletIds.filter(peer=>peer!==id),
+    source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.1',width:108},id);
+   for(const peer of amuletArt[id].shared_with)assert.ok(amuletArt[peer].shared_with.includes(id),id+' reciprocal '+peer);
+   assert.deepEqual(row.thumbnail,{image:sharedAmuletImage,width:108,height:108,badge:'Shared art'},id);
+   const before=details.length;
+   await itemSearch.fill(name);
+   const control=p.locator('#item-catalogue-list').getByRole('button',{name:'Details for '+name,exact:true});
+   await control.waitFor();assert.equal(await control.getAttribute('data-item-id'),id);
+   await control.scrollIntoViewIfNeeded();
+   await loadedArt('#page-search-roadmap.active [data-item-card-art="'+id+'"] img',sharedAmuletImage);
+   assert.equal(await control.locator('..').locator('[data-item-card-art]').getAttribute('data-art-era'),'Shared art',id);
+   assert.equal(await control.getAttribute('aria-expanded'),'false',id);
+   assert.equal(details.length,before,id+' closed art must not fetch detail');
   }
   // Prism exact current artwork and retained provenance, no ordinary/other Jewel transfer.
   const prismId='unique:prism-of-belief:regular',prismArt=require('../docs/poe2/data/item-catalogue-unique-art.json')[prismId];

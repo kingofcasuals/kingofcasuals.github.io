@@ -711,6 +711,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:biostatic-ring:regular": {
+    "height": 84,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/BreachlordRing_Tul.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Biostatic_Ring",
+    "version": "1.0.1",
+    "width": 84
+  },
   "base:blackfire-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow09.webp",
@@ -809,6 +817,20 @@
     ],
     "source": "https://poe2db.tw/us/Bloodletting_Dagger",
     "version": "1.0.0",
+    "width": 108
+  },
+  "base:bloodstone-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
+    "shared_with": [
+      "base:scarlet-pendant:regular",
+      "base:veridical-chain-cold-skill-levels:runemastered",
+      "base:veridical-chain-increased-maximum-runic-ward:runemastered",
+      "base:veridical-chain-maximum-cold-resistance:runemastered",
+      "base:veridical-chain:regular"
+    ],
+    "source": "https://poe2db.tw/us/Bloodstone_Amulet",
+    "version": "1.0.1",
     "width": 108
   },
   "base:blunt-quiver:regular": {
@@ -973,6 +995,16 @@
     "source": "https://poe2db.tw/us/Brazier_Trap",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:breach-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/BreachRing.webp",
+    "shared_with": [
+      "base:refined-breach-ring:regular"
+    ],
+    "source": "https://poe2db.tw/us/Breach_Ring",
+    "version": "1.0.1",
+    "width": 108
   },
   "base:breach-tablet:regular": {
     "height": 108,
@@ -2069,6 +2101,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:distorted-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/DistortedAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Distorted_Amulet",
+    "version": "1.0.1",
+    "width": 108
+  },
   "base:divine-crown:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr05.webp",
@@ -2210,6 +2250,24 @@
     "source": "https://poe2db.tw/us/Runeforged_Dualstring_Bow",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:dusk-amulet:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/HeistAmulet1.webp",
+    "shared_with": [
+      "base:gloam-amulet:regular"
+    ],
+    "source": "https://poe2db.tw/us/Dusk_Amulet",
+    "version": "1.0.1",
+    "width": 80
+  },
+  "base:dusk-ring:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/LakeRing1.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Dusk_Ring",
+    "version": "1.0.1",
+    "width": 80
   },
   "base:dyad-crossbow:regular": {
     "height": 420,
@@ -2923,6 +2981,14 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:forking-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/ForkingBelt.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Forking_Belt",
+    "version": "1.0.1",
+    "width": 212
+  },
   "base:fortified-hammer:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
@@ -3160,6 +3226,24 @@
     "source": "https://poe2db.tw/us/Gleaming_Cuffs",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:gloam-amulet:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/HeistAmulet1.webp",
+    "shared_with": [
+      "base:dusk-amulet:regular"
+    ],
+    "source": "https://poe2db.tw/us/Gloam_Amulet",
+    "version": "1.0.1",
+    "width": 80
+  },
+  "base:gloam-ring:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/LakeRing2.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Gloam_Ring",
+    "version": "1.0.1",
+    "width": 80
   },
   "base:glorious-plate:regular": {
     "height": 316,
@@ -3873,6 +3957,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:invoking-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/InvokingBelt.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Invoking_Belt",
+    "version": "1.0.1",
+    "width": 212
+  },
   "base:iron-buckler:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Buckler04.webp",
@@ -3912,6 +4004,18 @@
     "source": "https://poe2db.tw/us/Iron_Greaves",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:iron-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/IronRing.webp",
+    "shared_with": [
+      "base:two-stone-ring-cold-and-lightning-resistance:regular",
+      "base:two-stone-ring-fire-and-cold-resistance:regular",
+      "base:two-stone-ring-fire-and-lightning-resistance:regular"
+    ],
+    "source": "https://poe2db.tw/us/Iron_Ring",
+    "version": "1.0.1",
+    "width": 108
   },
   "base:ironclad-vestments:regular": {
     "height": 316,
@@ -4119,6 +4223,14 @@
     "source": "https://poe2db.tw/us/Khanda",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:kinetic-ring:regular": {
+    "height": 84,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/BreachlordRing_UulNetol.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Kinetic_Ring",
+    "version": "1.0.1",
+    "width": 84
   },
   "base:knight-armour:regular": {
     "height": 316,
@@ -4750,6 +4862,14 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:mnemonic-ring:regular": {
+    "height": 84,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/BreachlordRing_Esh.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Mnemonic_Ring",
+    "version": "1.0.1",
+    "width": 84
+  },
   "base:molten-hammer:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace02.webp",
@@ -5066,6 +5186,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:oneiric-ring:regular": {
+    "height": 84,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/BreachlordRing_Chayula.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Oneiric_Ring",
+    "version": "1.0.1",
+    "width": 84
+  },
   "base:opulent-gloves:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesInt04.webp",
@@ -5327,6 +5455,24 @@
     "source": "https://poe2db.tw/us/Penetrating_Quiver",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:penumbra-amulet:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/HeistAmulet2.webp",
+    "shared_with": [
+      "base:tenebrous-amulet:regular"
+    ],
+    "source": "https://poe2db.tw/us/Penumbra_Amulet",
+    "version": "1.0.1",
+    "width": 80
+  },
+  "base:penumbra-ring:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/LakeRing3.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Penumbra_Ring",
+    "version": "1.0.1",
+    "width": 80
   },
   "base:phalanx-tower-shield:regular": {
     "height": 420,
@@ -5756,6 +5902,16 @@
     "source": "https://poe2db.tw/us/Reefsteel_Greaves",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:refined-breach-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/BreachRing.webp",
+    "shared_with": [
+      "base:breach-ring:regular"
+    ],
+    "source": "https://poe2db.tw/us/Refined_Breach_Ring",
+    "version": "1.0.1",
+    "width": 108
   },
   "base:refined-trap:regular": {
     "height": 212,
@@ -6203,6 +6359,20 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:scarlet-pendant:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
+    "shared_with": [
+      "base:bloodstone-amulet:regular",
+      "base:veridical-chain-cold-skill-levels:runemastered",
+      "base:veridical-chain-increased-maximum-runic-ward:runemastered",
+      "base:veridical-chain-maximum-cold-resistance:runemastered",
+      "base:veridical-chain:regular"
+    ],
+    "source": "https://poe2db.tw/us/Scarlet_Pendant",
+    "version": "1.0.1",
+    "width": 108
+  },
   "base:scholar-s-raiment:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt12.webp",
@@ -6490,6 +6660,14 @@
     "source": "https://poe2db.tw/us/Simple_Dagger",
     "version": "1.0.0",
     "width": 108
+  },
+  "base:sinew-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/SinewBelt.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Sinew_Belt",
+    "version": "1.0.1",
+    "width": 212
   },
   "base:sinister-quarterstaff:regular": {
     "height": 420,
@@ -6957,6 +7135,14 @@
     ],
     "source": "https://poe2db.tw/us/Staghorn_Focus",
     "version": "1.0.0",
+    "width": 212
+  },
+  "base:stalking-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/StalkingBelt.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Stalking_Belt",
+    "version": "1.0.1",
     "width": 212
   },
   "base:stalking-bracers:regular": {
@@ -7433,6 +7619,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:tenebrous-amulet:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/HeistAmulet2.webp",
+    "shared_with": [
+      "base:penumbra-amulet:regular"
+    ],
+    "source": "https://poe2db.tw/us/Tenebrous_Amulet",
+    "version": "1.0.1",
+    "width": 80
+  },
   "base:tenebrous-crown:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr08.webp",
@@ -7442,6 +7638,14 @@
     "source": "https://poe2db.tw/us/Tenebrous_Crown",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:tenebrous-ring:regular": {
+    "height": 80,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/LakeRing4.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Tenebrous_Ring",
+    "version": "1.0.1",
+    "width": 80
   },
   "base:tense-crossbow:runeforged": {
     "height": 420,
@@ -7720,6 +7924,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:twisted-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/TwistedAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Twisted_Amulet",
+    "version": "1.0.1",
+    "width": 108
+  },
   "base:two-point-quiver:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverTwoPoint.webp",
@@ -7727,6 +7939,42 @@
     "source": "https://poe2db.tw/us/Two-Point_Quiver",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:two-stone-ring-cold-and-lightning-resistance:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/IronRing.webp",
+    "shared_with": [
+      "base:iron-ring:regular",
+      "base:two-stone-ring-fire-and-cold-resistance:regular",
+      "base:two-stone-ring-fire-and-lightning-resistance:regular"
+    ],
+    "source": "https://poe2db.tw/us/Two-Stone_Ring",
+    "version": "1.0.1",
+    "width": 108
+  },
+  "base:two-stone-ring-fire-and-cold-resistance:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/IronRing.webp",
+    "shared_with": [
+      "base:iron-ring:regular",
+      "base:two-stone-ring-cold-and-lightning-resistance:regular",
+      "base:two-stone-ring-fire-and-lightning-resistance:regular"
+    ],
+    "source": "https://poe2db.tw/us/Two-Stone_Ring",
+    "version": "1.0.1",
+    "width": 108
+  },
+  "base:two-stone-ring-fire-and-lightning-resistance:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/IronRing.webp",
+    "shared_with": [
+      "base:iron-ring:regular",
+      "base:two-stone-ring-cold-and-lightning-resistance:regular",
+      "base:two-stone-ring-fire-and-cold-resistance:regular"
+    ],
+    "source": "https://poe2db.tw/us/Two-Stone_Ring",
+    "version": "1.0.1",
+    "width": 108
   },
   "base:tyrant-blade:regular": {
     "height": 420,
@@ -7932,8 +8180,11 @@
     "height": 108,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
     "shared_with": [
+      "base:bloodstone-amulet:regular",
+      "base:scarlet-pendant:regular",
       "base:veridical-chain-increased-maximum-runic-ward:runemastered",
-      "base:veridical-chain-maximum-cold-resistance:runemastered"
+      "base:veridical-chain-maximum-cold-resistance:runemastered",
+      "base:veridical-chain:regular"
     ],
     "source": "https://poe2db.tw/us/Runemastered_Veridical_Chain",
     "version": "1.0.1",
@@ -7943,8 +8194,11 @@
     "height": 108,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
     "shared_with": [
+      "base:bloodstone-amulet:regular",
+      "base:scarlet-pendant:regular",
       "base:veridical-chain-cold-skill-levels:runemastered",
-      "base:veridical-chain-maximum-cold-resistance:runemastered"
+      "base:veridical-chain-maximum-cold-resistance:runemastered",
+      "base:veridical-chain:regular"
     ],
     "source": "https://poe2db.tw/us/Runemastered_Veridical_Chain",
     "version": "1.0.1",
@@ -7954,10 +8208,27 @@
     "height": 108,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
     "shared_with": [
+      "base:bloodstone-amulet:regular",
+      "base:scarlet-pendant:regular",
       "base:veridical-chain-cold-skill-levels:runemastered",
-      "base:veridical-chain-increased-maximum-runic-ward:runemastered"
+      "base:veridical-chain-increased-maximum-runic-ward:runemastered",
+      "base:veridical-chain:regular"
     ],
     "source": "https://poe2db.tw/us/Runemastered_Veridical_Chain",
+    "version": "1.0.1",
+    "width": 108
+  },
+  "base:veridical-chain:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
+    "shared_with": [
+      "base:bloodstone-amulet:regular",
+      "base:scarlet-pendant:regular",
+      "base:veridical-chain-cold-skill-levels:runemastered",
+      "base:veridical-chain-increased-maximum-runic-ward:runemastered",
+      "base:veridical-chain-maximum-cold-resistance:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Veridical_Chain",
     "version": "1.0.1",
     "width": 108
   },
@@ -8038,6 +8309,14 @@
     "source": "https://poe2db.tw/us/Visored_Helm",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:vitalic-ring:regular": {
+    "height": 84,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/BreachlordRing_Xoph.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Vitalic_Ring",
+    "version": "1.0.1",
+    "width": 84
   },
   "base:volant-quiver:regular": {
     "height": 316,

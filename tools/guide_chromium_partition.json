@@ -3256,6 +3256,12 @@
       "shard": 3
     },
     {
+      "path": "tools/check_verified_accessory_art_28_browser.cjs",
+      "ms": null,
+      "launches": null,
+      "shard": 0
+    },
+    {
       "path": "tools/check_verified_three_accessory_equip_browser.cjs",
       "ms": 1750,
       "launches": 1,
