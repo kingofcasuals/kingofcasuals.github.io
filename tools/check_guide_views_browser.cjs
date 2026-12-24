@@ -354,6 +354,29 @@ try{
  for(const width of [390,1280]){
   const nav=await ctx.newPage();
   await nav.setViewportSize({width,height:850});
+  // Passive native event evidence only; retain the same focus assertion and timeout.
+  const amendmentRequests=[],amendmentErrors=[];
+  for(const type of ['request','requestfinished','requestfailed'])nav.on(type,request=>{
+   const url=request.url();
+   if(!url.startsWith(base+'views/'))return;
+   amendmentRequests.push({type,url,failure:type==='requestfailed'?request.failure()?.errorText:null});
+   if(amendmentRequests.length>40)amendmentRequests.shift();
+  });
+  nav.on('pageerror',error=>{amendmentErrors.push(error.message);if(amendmentErrors.length>12)amendmentErrors.shift();});
+  await nav.addInitScript(()=>{
+   const trail=window.__guideAmendmentTrail=[];
+   const ident=el=>el?.tagName?{tag:el.tagName,id:el.id,cls:String(el.className).slice(0,120),href:el.getAttribute?.('href')}:null;
+   const record=(e,phase)=>{
+    const link=e.target?.closest?.('a');
+    if((e.type==='click'||e.type==='keydown')&&!link?.getAttribute('href')?.startsWith('#updates='))return;
+    trail.push({at:performance.now(),type:e.type,phase,trusted:e.isTrusted,prevented:e.defaultPrevented,key:e.key,detail:e.detail,button:e.button,
+     target:ident(e.target),active:ident(document.activeElement),hash:location.hash,page:document.querySelector('.page-view.active')?.id,
+     oldURL:e.oldURL,newURL:e.newURL});
+    if(trail.length>40)trail.shift();
+   };
+   for(const type of ['keydown','click','focusin','hashchange','popstate'])window.addEventListener(type,e=>record(e,'capture'),true);
+   for(const type of ['keydown','click'])window.addEventListener(type,e=>record(e,'bubble'));
+  });
   const cold=await ctx.newPage();
   await cold.setViewportSize({width,height:850});
   await cold.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});
@@ -365,7 +388,24 @@ try{
   const amended=nav.locator('details.note-revision-roll[open]');
   const homeAmendments=nav.getByRole('link',{name:/Latest patch note updates/});
   if(width===1280)await homeAmendments.press('Enter');else await homeAmendments.click();
-  await nav.waitForFunction(()=>document.activeElement?.matches("details.note-revision-roll[open] > summary"));
+  try{
+   await nav.waitForFunction(()=>document.activeElement?.matches("details.note-revision-roll[open] > summary"));
+  }catch(error){
+   let timer;const diagnostic=await Promise.race([
+    nav.evaluate(()=>{
+     const info=el=>{if(!el?.tagName)return null;const r=el.getBoundingClientRect();return {tag:el.tagName,id:el.id,cls:String(el.className).slice(0,120),
+      href:el.getAttribute?.('href'),text:el.innerText?.slice(0,180),rect:[r.x,r.y,r.width,r.height]};};
+     return {url:location.href,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],active:info(document.activeElement),
+      page:document.querySelector('.page-view.active')?.id,historyLength:history.length,scrollY,
+      opener:[...document.querySelectorAll('a[href^="#updates="]')].slice(0,8).map(info),
+      summaries:[...document.querySelectorAll('details.note-revision-roll')].slice(0,8).map(el=>({id:el.id,open:el.open,summary:info(el.querySelector('summary'))})),
+      message:document.getElementById('guide-view-message')?.innerText?.slice(0,200),trail:window.__guideAmendmentTrail||[]};
+    }).catch(e=>({error:e.message})),
+    new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'diagnostic evaluation unavailable after 1 second'}),1000);})
+   ]).finally(()=>clearTimeout(timer));
+   console.error('Home amendments focus diagnostic',JSON.stringify({engine,width,url:nav.url(),requests:amendmentRequests,errors:amendmentErrors,...diagnostic}));
+   throw error;
+  }
   await amended.waitFor();
   await visibleAmendmentSummary(nav);
   assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
