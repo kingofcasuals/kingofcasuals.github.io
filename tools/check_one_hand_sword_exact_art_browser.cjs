@@ -2,6 +2,7 @@
 const A=require('node:assert/strict'), e=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const corrected=['Messer','Falchion','Dark Blade'];
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const stem='https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/';
 const keep={'Kopis':stem+'1HSword11.webp','Machete':stem+'1HSword07.webp','Slaughter Blade':stem+'1HSword07.webp'};
 const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
@@ -33,13 +34,18 @@ const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    await p.goto(base+'#item='+encodeURIComponent('base:'+name.toLowerCase().replaceAll(' ','-')+':regular'));
    return p.getByRole('region',{name:name+' item details',exact:true});};
   for(const name of corrected){
-   const card=await open(name),credit=card.locator('[data-item-icon-links]');
-   await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-   const link=credit.getByRole('link',{name:name+' artwork on PoE2DB',exact:true});
+   const card=await open(name),id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular',art=exactArt[id];
+   const fig=card.locator('figure[data-catalogue-art]'),img=fig.locator('img');
+   await fig.waitFor();await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
+   const link=fig.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
    A.equal(await link.getAttribute('href'),nameUrl(name),name);
    A.equal(await card.locator('a[href="'+nameUrl(name)+'"]').count(),1,name);
-   A.equal(await p.locator('[data-item-card-art="base:'+name.toLowerCase().replaceAll(' ','-')+':regular"]').count(),0,name+' held thumbnail');
-   A.equal(await card.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0,name);
+   A.equal(await img.getAttribute('src'),art.image,name);
+   A.equal(await img.getAttribute('referrerpolicy'),'no-referrer',name);
+   A.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+   A.equal(await card.locator('[data-item-icon-links]').count(),0,name);
+   A.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
+   A.equal(await card.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),1,name);
   }
   A.deepEqual(off,[]);
   for(const [name,url] of Object.entries(keep)){

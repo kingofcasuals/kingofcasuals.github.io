@@ -4,7 +4,7 @@ const {groups}=require('../docs/poe2/data/named-upgrade-variants-101.json');
 const source=fs.readFileSync(require.resolve('../docs/poe2/item-catalogue.mjs'),'utf8');
 const start=source.indexOf('function namedUpgradeOutputFacts('),end=source.indexOf('function renderNamedUpgrade(',start);
 A.ok(start>=0&&end>start);
-const {project,listed}=vm.runInNewContext(source.slice(start,end)+'\n({project:namedUpgradeOutputFacts,listed:listedNamedUpgradeModifiers})');
+const {project,listed,baseBlock}=vm.runInNewContext(source.slice(start,end)+'\n({project:namedUpgradeOutputFacts,listed:listedNamedUpgradeModifiers,baseBlock:namedUpgradeBaseBlock})');
 const weaponGroups=groups.filter(g=>['Bow','Crossbow','Sword','Mace','Dagger','Spear','Quarterstaff','Talisman','Wand','Focus','Shield'].includes(g.category));
 function checkNamedUpgradeOutputProjection(groups,project){
  const plain=x=>JSON.parse(JSON.stringify(x));
@@ -86,3 +86,35 @@ A.equal(group('unique:seven-league-step:runemastered').outcomes[0].native.some(n
 A.equal(group('unique:the-unleashed:runemastered').outcomes[0].implicit,null);
 A.equal(group('unique:the-unleashed:runemastered').outcomes[0].inherent,null);
 console.log('PASS exact armour/accesory separate modifier outcomes and null scope guards.');
+// Independent exact expected output block, including nonuniform parallel options.
+const blockExpected={"unique:aegis-aurora:runemastered":[null],"unique:alkem-eira:runemastered":[25],"unique:arvil-s-wheel:runemastered":[25],"unique:bloodbarrier:runemastered":[20],"unique:calgyra-s-arc:runemastered":[20],"unique:chernobog-s-pillar:runemastered":[26],"unique:crest-of-ardura:runemastered":[25],"unique:dionadair:runemastered":[26],"unique:doomgate:runemastered":[26],"unique:dunkelhalt:runemastered":[20],"unique:eyes-of-the-runefather:runemastered":[26,25,20],"unique:feathered-fortress:runemastered":[25],"unique:kaltenhalt:runemastered":[20],"unique:lycosidae:runemastered":[26],"unique:nightfall:runemastered":[26],"unique:nocturne:runemastered":[20],"unique:oaksworn:runemastered":[25],"unique:prism-guardian:runemastered":[25],"unique:redblade-banner:runemastered":[26],"unique:rise-of-the-phoenix:runemastered":[25],"unique:rondel-de-ezo:runemastered":[20],"unique:saffell-s-frame:runemastered":[25],"unique:silverthorne:runemastered":[20],"unique:stalwart-ode:runemastered":[null],"unique:sunsplinter:runemastered":[20],"unique:svalinn:runemastered":[26,26,26,26],"unique:the-surrender:runemastered":[26],"unique:window-to-paradise:runemastered":[26],"unique:wulfsbane:runemastered":[26]};
+const blockManifest=require('../docs/poe2/data/named-upgrade-shield-block-101.json');
+A.equal(blockManifest.version,'1.0.1');
+A.deepEqual(blockManifest.groups.map(g=>g.id).sort(),Object.keys(blockExpected).sort());
+let checkedBlock=0,heldBlock=0;
+for(const g of groups){
+ const w=blockManifest.groups.find(x=>x.id===g.id);
+ if(!w){for(const o of g.outcomes)A.equal(baseBlock(g,o),null);continue;}
+ A.equal(w.unique_id,g.unique_id);A.equal(w.source,g.source.url);
+ A.deepEqual(w.outcomes.map(z=>z.base_block),blockExpected[g.id]);
+ for(const o of g.outcomes){
+  const z=w.outcomes.find(x=>x.outcome_id===o.outcome_id);
+  A.ok(z);A.equal(z.output_base_id,o.output_base.id);A.equal(z.craft_id,o.craft.id);
+  A.equal(baseBlock(g,o),null);
+  if(z.base_block===null){heldBlock++;continue;}
+  const proof={...z,unique_id:w.unique_id,source:{url:w.source,version:w.version,sha256:w.source_sha256}};
+  const projected={...o,base_block:proof};
+  A.equal(baseBlock(g,projected),z.base_block);
+  for(const altered of [{...proof,unique_id:-1},{...proof,craft_id:-1},{...proof,input_base_id:-1},
+    {...proof,output_base_id:o.input_base.id},{...proof,outcome_id:'wrong'},{...proof,base_class:'Bow'},
+    {...proof,base_block:null},{...proof,base_block:101},{...proof,source:{...proof.source,version:'1.0.0c'}},
+    {...proof,source:{...proof.source,url:'https://vaal.tools/uniques/other/'}}]){
+   A.equal(baseBlock(g,{...o,base_block:altered}),null);
+  }
+  A.equal(baseBlock({...g,variant:'regular'},projected),null);
+  A.equal(baseBlock({...g,category:'Bow'},projected),null);
+  checkedBlock++;
+ }
+}
+A.equal(checkedBlock,32);A.equal(heldBlock,2);
+console.log('PASS 32 exact output base-block values, 2 held absent values, 384 scope mutations and unrelated upgrade controls.');

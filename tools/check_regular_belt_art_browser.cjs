@@ -12,7 +12,7 @@ async function approvedThumbnails(){
 const thumbnailRequest=(r,allowed)=>r.resourceType()==='image'&&r.headers().referer===undefined&&allowed.has(r.url());
 const missing='Double Forking Heavy Invoking Loaded Long Mail Ornate Plate Sinew Stalking Utility Wide'.split(' ');
 const witnesses=['Forking','Heavy','Loaded'];
-const newArt={"Wide Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt03.webp", "Long Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt04.webp", "Plate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt05.webp", "Ornate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt06.webp", "Mail Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt07.webp", "Double Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt08.webp", "Utility Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt10.webp"};
+const newArt={"Wide Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt03.webp", "Long Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt04.webp", "Plate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt05.webp", "Ornate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt06.webp", "Mail Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt07.webp", "Double Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt08.webp", "Utility Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt10.webp", "Heavy Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt09.webp"};
 const exactNewImages=new Set(Object.values(newArt));
 const variants=['flask-charge-generation','life-flask-recovery-to-runic-ward','runic-ward-overflow','runic-ward-regeneration'];
 const exactArtwork='Artwork: Grinding Gear Games';
@@ -90,12 +90,12 @@ const exactArtwork='Artwork: Grinding Gear Games';
      await detail.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/).waitFor();
      assert.equal(await detail.locator('[data-item-icon-links]').count(),0);
     }
-    assert.equal(inlineRequests.size,10);
+    assert.equal(inlineRequests.size,11);
     for(const url of exactNewImages)assert.ok(inlineRequests.has(url),url);
     assert.deepEqual(attempts,[]);
    }else assert.deepEqual(attempts,[]);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,width===390?'13 exact regular Belt credits, seven new mapped art fallback witnesses, no unapproved remote fetches, four variants excluded and three existing inline URLs unchanged':'3 exact Belt credited link witnesses, no unapproved remote fetches');
+   console.log('PASS',engine,width,width===390?'13 exact regular Belt credits, eight new mapped art fallback witnesses, no unapproved remote fetches, four variants excluded and three existing inline URLs unchanged':'3 exact Belt credited link witnesses, no unapproved remote fetches');
    await p.close();
   }
  }finally{await b.close();}

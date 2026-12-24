@@ -35,7 +35,19 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(ticks[0],upper);
    assert.equal(ticks.at(-1),0);
    assert.ok(ticks.every((n,i)=>i===0||ticks[i-1]>n));
+   const tickRects=await chart.locator('[data-axis-tick]').evaluateAll(els=>els.map(el=>{
+    const r=el.getBoundingClientRect();return {value:+el.dataset.axisTick,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
+   }));
+   assert.ok(tickRects.every(r=>r.width>0&&r.height>0),JSON.stringify({engine,width,tickRects}));
+   for(let i=1;i<tickRects.length;i++)assert.ok(tickRects[i].top>=tickRects[i-1].bottom-.5,
+    'Adjacent y-axis labels must not overlap: '+JSON.stringify({engine,width,tickRects}));
    if(broken){
+    const regularStep=Math.max(10,Math.ceil(cutoff/50)*10);
+    const regularTicks=Array.from({length:Math.floor(cutoff/regularStep)+1},(_,i)=>i*regularStep)
+      .filter(v=>v<cutoff&&(v===0||155*(cutoff-v)/cutoff>=24)).reverse();
+    assert.deepEqual(ticks.filter(v=>v<=cutoff),[cutoff,...regularTicks]);
+    if(cutoff===130)assert.deepEqual(ticks.filter(v=>v<=cutoff),[130,90,60,30,0]);
+
     assert.equal(await chart.locator('[data-axis-break="'+cutoff+'-200"]').count(),1);
     assert.ok(ticks.includes(200)&&ticks.includes(cutoff)&&!ticks.some(n=>n>cutoff&&n<200));
     assert.match(await view.locator('#patch-chart-scale').textContent(),new RegExp((cutoff+1)+'–199 are skipped'));

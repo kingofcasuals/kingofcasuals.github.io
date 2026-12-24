@@ -1,1752 +1,1757 @@
 [
- [
-  74,
-  "both",
-  "node tools/check_casual_copy_dec19_browser.cjs \"$base_url\""
- ],
- [
-  75,
-  "both",
-  "node tools/check_ervig_cursecarver_grants_browser.cjs \"$base_url\""
- ],
- [
-  76,
-  "both",
-  "node tools/check_mobile_pages_observer_browser.cjs \"$base_url\""
- ],
- [
-  77,
-  "both",
-  "node tools/check_guide_views_browser.cjs \"$base_url\""
- ],
- [
-  78,
-  "both",
-  "node tools/check_archive_removals_copy_browser.cjs \"$base_url\""
- ],
- [
-  79,
-  "both",
-  "node tools/check_two_older_named_unique_notes_browser.cjs \"$base_url\""
- ],
- [
-  80,
-  "both",
-  "node tools/check_killjoy_and_two_dated_uniques_browser.cjs \"$base_url\""
- ],
- [
-  81,
-  "both",
-  "node tools/check_empty_reset_focus_browser.cjs \"$base_url\""
- ],
- [
-  82,
-  "both",
-  "node tools/check_view_retry_focus_browser.cjs \"$base_url\""
- ],
- [
-  83,
-  "both",
-  "node tools/check_guide_boot_retry_browser.cjs \"$base_url\""
- ],
- [
-  84,
-  "both",
-  "node tools/check_priority_search_browser.cjs \"$base_url\""
- ],
- [
-  85,
-  "both",
-  "node tools/check_release_facets_closeout_browser.cjs \"$base_url\""
- ],
- [
-  86,
-  "both",
-  "node tools/check_exact_support_rank_search_browser.cjs \"$base_url\""
- ],
- [
-  87,
-  "both",
-  "node tools/check_global_search_return_browser.cjs \"$base_url\""
- ],
- [
-  88,
-  "both",
-  "node tools/check_catalogue_pages_back_browser.cjs \"$base_url\""
- ],
- [
-  89,
-  "both",
-  "node tools/check_tips_filter_return_browser.cjs \"$base_url\""
- ],
- [
-  90,
-  "both",
-  "node tools/check_media_death_recap_return_browser.cjs \"$base_url\""
- ],
- [
-  91,
-  "both",
-  "node tools/check_media_active_pause_return_browser.cjs \"$base_url\""
- ],
- [
-  92,
-  "both",
-  "node tools/check_media_league_return_browser.cjs \"$base_url\""
- ],
- [
-  93,
-  "both",
-  "node tools/check_media_reference_focus_visibility_browser.cjs \"$base_url\""
- ],
- [
-  94,
-  "both",
-  "node tools/check_search_filter_notes_back_browser.cjs \"$base_url\""
- ],
- [
-  95,
-  "both",
-  "node tools/check_414_source_scopes_browser.cjs \"$base_url\""
- ],
- [
-  96,
-  "both",
-  "node tools/check_soul_context_browser.cjs \"$base_url\""
- ],
- [
-  97,
-  "both",
-  "node tools/check_sanguis_ground_payoff_browser.cjs \"$base_url\""
- ],
- [
-  98,
-  "both",
-  "node tools/check_buckler_forge_browser.cjs \"$base_url\""
- ],
- [
-  99,
-  "both",
-  "node tools/check_amor_drop_level_scope_browser.cjs \"$base_url\""
- ],
- [
-  100,
-  "both",
-  "node tools/check_official_castle_feed_and_blood_marked_browser.cjs \"$base_url\""
- ],
- [
-  101,
-  "both",
-  "node tools/check_named_belt_spear_evidence_browser.cjs \"$base_url\""
- ],
- [
-  102,
-  "both",
-  "node tools/check_search_historical_back_browser.cjs \"$base_url\""
- ],
- [
-  103,
-  "both",
-  "node tools/check_search_phone_preview_back_browser.cjs \"$base_url\""
- ],
- [
-  104,
-  "both",
-  "node tools/check_search_keyboard_reflow_browser.cjs \"$base_url\""
- ],
- [
-  105,
-  "both",
-  "node tools/check_search_details_source_browser.cjs \"$base_url\""
- ],
- [
-  106,
-  "both",
-  "node tools/check_current_unique_skill_references_browser.cjs \"$base_url\""
- ],
- [
-  107,
-  "both",
-  "node tools/check_spire_chaotic_surge_browser.cjs \"$base_url\""
- ],
- [
-  108,
-  "both",
-  "node tools/check_screamcatcher_eternal_screams_browser.cjs \"$base_url\""
- ],
- [
-  109,
-  "both",
-  "node tools/check_serle_runic_tempering_browser.cjs \"$base_url\""
- ],
- [
-  110,
-  "both",
-  "node tools/check_current_named_weapon_skill_detail_browser.cjs \"$base_url\""
- ],
- [
-  111,
-  "both",
-  "node tools/check_current_weapon_skill_conditions_browser.cjs \"$base_url\""
- ],
- [
-  112,
-  "both",
-  "node tools/check_elemental_unique_conditions_browser.cjs \"$base_url\""
- ],
- [
-  113,
-  "both",
-  "node tools/check_corpse_wand_mechanics_browser.cjs \"$base_url\""
- ],
- [
-  114,
-  "both",
-  "node tools/check_named_combat_payoffs_browser.cjs \"$base_url\""
- ],
- [
-  115,
-  "both",
-  "node tools/check_persistent_unique_weapon_skills_browser.cjs \"$base_url\""
- ],
- [
-  116,
-  "both",
-  "node tools/check_manual_unique_weapon_skills_browser.cjs \"$base_url\""
- ],
- [
-  117,
-  "both",
-  "node tools/check_projectile_unique_grants_browser.cjs \"$base_url\""
- ],
- [
-  118,
-  "both",
-  "node tools/check_sword_grant_mechanics_browser.cjs \"$base_url\""
- ],
- [
-  119,
-  "both",
-  "node tools/check_caster_grant_baseline_browser.cjs \"$base_url\""
- ],
- [
-  120,
-  "both",
-  "node tools/check_caster_grant_remainder_browser.cjs \"$base_url\""
- ],
- [
-  121,
-  "both",
-  "node tools/check_named_offhand_quality_defence_browser.cjs \"$base_url\""
- ],
- [
-  122,
-  "both",
-  "node tools/check_weapon_skill_timing_comparisons_browser.cjs \"$base_url\""
- ],
- [
-  123,
-  "both",
-  "node tools/check_atziri_skill_source_conflicts_browser.cjs \"$base_url\""
- ],
- [
-  124,
-  "both",
-  "node tools/check_riptide_equip_sources_browser.cjs \"$base_url\""
- ],
- [
-  125,
-  "both",
-  "node tools/check_shield_level_one_display_browser.cjs \"$base_url\""
- ],
- [
-  126,
-  "both",
-  "node tools/check_named_forge_outcomes_browser.cjs \"$base_url\""
- ],
- [
-  127,
-  "both",
-  "node tools/check_sacrificial_regalia_forge_browser.cjs \"$base_url\""
- ],
- [
-  128,
-  "both",
-  "node tools/check_named_current_skill_and_armour_forge_browser.cjs \"$base_url\""
- ],
- [
-  129,
-  "both",
-  "node tools/check_scoped_belt_armour_and_skill_details_browser.cjs \"$base_url\""
- ],
- [
-  130,
-  "both",
-  "node tools/check_exact_item_payoffs_browser.cjs \"$base_url\""
- ],
- [
-  131,
-  "both",
-  "node tools/check_named_equip_attribution_browser.cjs \"$base_url\""
- ],
- [
-  132,
-  "both",
-  "node tools/check_horror_flight_fear_incarnate_browser.cjs \"$base_url\""
- ],
- [
-  133,
-  "both",
-  "node tools/check_enduring_legacy_banner_scope_browser.cjs \"$base_url\""
- ],
- [
-  134,
-  "both",
-  "node tools/check_auspex_mist_raven_browser.cjs \"$base_url\""
- ],
- [
-  135,
-  "both",
-  "node tools/check_watchlist_unwatch_results_focus_browser.cjs \"$base_url\""
- ],
- [
-  136,
-  "both",
-  "node tools/check_watchlist_result_announcement_browser.cjs \"$base_url\""
- ],
- [
-  137,
-  "both",
-  "node tools/check_current_flask_recovery_headers_browser.cjs \"$base_url\""
- ],
- [
-  138,
-  "both",
-  "node tools/check_current_birthright_venopuncture_scope_browser.cjs \"$base_url\""
- ],
- [
-  139,
-  "both",
-  "node tools/check_current_accessory_mechanic_scopes_browser.cjs \"$base_url\""
- ],
- [
-  140,
-  "both",
-  "node tools/check_current_named_charm_profiles_browser.cjs \"$base_url\""
- ],
- [
-  141,
-  "both",
-  "node tools/check_current_berek_rings_browser.cjs \"$base_url\""
- ],
- [
-  142,
-  "both",
-  "node tools/check_current_named_belt_profiles_browser.cjs \"$base_url\""
- ],
- [
-  143,
-  "both",
-  "node tools/check_nine_named_belt_slots_browser.cjs \"$base_url\""
- ],
- [
-  144,
-  "both",
-  "node tools/check_darkness_augment_sockets_browser.cjs \"$base_url\""
- ],
- [
-  145,
-  "both",
-  "node tools/check_exact_belt_base_slots_and_silks_browser.cjs \"$base_url\""
- ],
- [
-  146,
-  "both",
-  "node tools/check_named_ring_socket_browser.cjs \"$base_url\""
- ],
- [
-  147,
-  "both",
-  "node tools/check_named_ring_archive_back_browser.cjs \"$base_url\" 390"
- ],
- [
-  148,
-  "both",
-  "node tools/check_current_copy_amulet_profiles_browser.cjs \"$base_url\""
- ],
- [
-  149,
-  "both",
-  "node tools/check_current_ailment_iron_rings_browser.cjs \"$base_url\""
- ],
- [
-  150,
-  "both",
-  "node tools/check_current_conditional_amulets_browser.cjs \"$base_url\""
- ],
- [
-  151,
-  "both",
-  "node tools/check_shield_movement_and_knight_errant_browser.cjs \"$base_url\""
- ],
- [
-  152,
-  "both",
-  "node tools/check_dreadroar_fellflight_grants_browser.cjs \"$base_url\""
- ],
- [
-  153,
-  "both",
-  "node tools/check_alphas_howl_grant_browser.cjs \"$base_url\""
- ],
- [
-  154,
-  "both",
-  "node tools/check_radiant_grief_grant_browser.cjs \"$base_url\""
- ],
- [
-  155,
-  "both",
-  "node tools/check_reverie_grant_browser.cjs \"$base_url\""
- ],
- [
-  156,
-  "both",
-  "node tools/check_candlemaker_grant_browser.cjs \"$base_url\""
- ],
- [
-  157,
-  "both",
-  "node tools/check_nightscale_grant_browser.cjs \"$base_url\""
- ],
- [
-  158,
-  "both",
-  "node tools/check_catalogue_version_visibility_browser.cjs \"$base_url\""
- ],
- [
-  159,
-  "both",
-  "node tools/check_original_sin_amendment_browser.cjs \"$base_url\""
- ],
- [
-  160,
-  "both",
-  "node tools/check_analytics_campaign_and_picker_choices_browser.cjs \"$base_url\""
- ],
- [
-  161,
-  "both",
-  "node tools/check_tips_pinnacle_tree_points_browser.cjs \"$base_url\""
- ],
- [
-  162,
-  "both",
-  "node tools/check_watchlist_desktop_heading_browser.cjs \"$base_url\""
- ],
- [
-  163,
-  "both",
-  "node tools/check_passive_preview_version_scope_browser.cjs \"$base_url\""
- ],
- [
-  164,
-  "both",
-  "node tools/check_item_ggg_unique_rolls_browser.cjs \"$base_url\""
- ],
- [
-  165,
-  "both",
-  "node tools/check_ggg_disabled_uniques_browser.cjs \"$base_url\""
- ],
- [
-  166,
-  "both",
-  "node tools/check_lifesprig_scope_browser.cjs \"$base_url\""
- ],
- [
-  167,
-  "both",
-  "node tools/check_forgotten_warden_grant_browser.cjs \"$base_url\""
- ],
- [
-  168,
-  "both",
-  "node tools/check_parrying_dagger_browser.cjs \"$base_url\""
- ],
- [
-  169,
-  "both",
-  "node tools/check_catalogue_sticky_reverse_tab_browser.cjs \"$base_url\""
- ],
- [
-  170,
-  "both",
-  "node tools/check_media_reference_keyboard_back_browser.cjs \"$base_url\""
- ],
- [
-  171,
-  "both",
-  "node tools/check_media_historical_stats_back_browser.cjs \"$base_url\""
- ],
- [
-  172,
-  "both",
-  "node tools/check_media_campaign_and_forge_browser.cjs \"$base_url\""
- ],
- [
-  173,
-  "both",
-  "node tools/check_media_patch_labels_and_future_past_browser.cjs \"$base_url\""
- ],
- [
-  174,
-  "both",
-  "node tools/check_exact_rondel_death_and_strugglescream_browser.cjs \"$base_url\""
- ],
- [
-  175,
-  "both",
-  "node tools/check_media_trailer_single_link_browser.cjs \"$base_url\""
- ],
- [
-  176,
-  "both",
-  "node tools/check_twitch_player_browser.cjs \"$base_url\""
- ],
- [
-  177,
-  "both",
-  "node tools/check_home_search_touch_size_browser.cjs \"$base_url\""
- ],
- [
-  178,
-  "both",
-  "node tools/check_home_search_miss_focus_browser.cjs \"$base_url\""
- ],
- [
-  179,
-  "both",
-  "node tools/check_home_hideout_search_browser.cjs \"$base_url\""
- ],
- [
-  180,
-  "both",
-  "node tools/check_entry_class_return_browser.cjs \"$base_url\""
- ],
- [
-  181,
-  "both",
-  "node tools/check_classes_search_recovery_browser.cjs \"$base_url\""
- ],
- [
-  182,
-  "both",
-  "node tools/check_exact_patch_stats_handoff_browser.cjs \"$base_url\""
- ],
- [
-  183,
-  "both",
-  "node tools/check_skill_synergy_choice_status_browser.cjs \"$base_url\""
- ],
- [
-  184,
-  "both",
-  "node tools/check_exact_rune_availability_browser.cjs \"$base_url\""
- ],
- [
-  185,
-  "both",
-  "node tools/check_momentum_score_exact_back_browser.cjs \"$base_url\""
- ],
- [
-  186,
-  "both",
-  "node tools/check_class_copy_accessible_browser.cjs \"$base_url\""
- ],
- [
-  187,
-  "both",
-  "node tools/check_history_search_jump_browser.cjs \"$base_url\""
- ],
- [
-  188,
-  "both",
-  "node tools/check_history_current_shortcuts_browser.cjs \"$base_url\""
- ],
- [
-  189,
-  "both",
-  "node tools/check_classes_patch_history_focus_browser.cjs \"$base_url\""
- ],
- [
-  190,
-  "both",
-  "node tools/check_picker_empty_prompt_browser.cjs \"$base_url\""
- ],
- [
-  191,
-  "both",
-  "node tools/check_ancient_runes_named_armour_browser.cjs \"$base_url\""
- ],
- [
-  192,
-  "both",
-  "node tools/check_exact_reliquary_key_use_browser.cjs \"$base_url\""
- ],
- [
-  193,
-  "both",
-  "node tools/check_transcendent_limb_rolls_browser.cjs \"$base_url\""
- ],
- [
-  194,
-  "both",
-  "node tools/check_jiquani_soul_core_and_vow_browser.cjs \"$base_url\""
- ],
- [
-  195,
-  "both",
-  "node tools/check_archive_keep_query_browser.cjs \"$base_url\""
- ],
- [
-  196,
-  "both",
-  "node tools/check_body_armour_movement_browser.cjs \"$base_url\""
- ],
- [
-  197,
-  "both",
-  "node tools/check_shield_level_one_display_browser.cjs \"$base_url\""
- ],
- [
-  198,
-  "both",
-  "node tools/check_lightning_dagger_implicits_browser.cjs \"$base_url\""
- ],
- [
-  199,
-  "both",
-  "node tools/check_redemption_implicit_priority_browser.cjs \"$base_url\""
- ],
- [
-  200,
-  "both",
-  "node tools/check_item_catalogue_phone_reveal_browser.cjs \"$base_url\""
- ],
- [
-  201,
-  "both",
-  "node tools/check_passive_preview_paging_browser.cjs \"$base_url\""
- ],
- [
-  202,
-  "both",
-  "node tools/check_time_lost_jewels_browser.cjs \"$base_url\""
- ],
- [
-  203,
-  "both",
-  "node tools/check_ordinary_tablet_uses_browser.cjs \"$base_url\""
- ],
- [
-  204,
-  "both",
-  "node tools/check_historical_renames_browser.cjs \"$base_url\""
- ],
- [
-  205,
-  "both",
-  "node tools/check_1_0_belt_notes_browser.cjs \"$base_url\""
- ],
- [
-  206,
-  "both",
-  "node tools/check_reviewed_gear_variants_browser.cjs \"$base_url\""
- ],
- [
-  207,
-  "both",
-  "node tools/check_search_recovery_browser.cjs \"$base_url\""
- ],
- [
-  208,
-  "both",
-  "node tools/check_patch_csv_browser.cjs \"$base_url\""
- ],
- [
-  209,
-  "both",
-  "node tools/check_historical_socketables_browser.cjs \"$base_url\""
- ],
- [
-  210,
-  "both",
-  "node tools/check_implicit_union_browser.cjs \"$base_url\""
- ],
- [
-  211,
-  "both",
-  "node tools/check_combined_native_followup_browser.cjs \"$base_url\""
- ],
- [
-  212,
-  "both",
-  "node tools/check_acuity_temple_sacred_browser.cjs \"$base_url\""
- ],
- [
-  213,
-  "both",
-  "node tools/check_classes_copy_and_current_item_context_browser.cjs \"$base_url\""
- ],
- [
-  214,
-  "both",
-  "node tools/check_mobile_search_results_jump_browser.cjs \"$base_url\""
- ],
- [
-  215,
-  "both",
-  "node tools/check_home_launch_hotfix_browser.cjs \"$base_url\""
- ],
- [
-  216,
-  "both",
-  "node tools/check_coop_sevira_browser.cjs \"$base_url\""
- ],
- [
-  217,
-  "both",
-  "node tools/check_momentum_lab_browser.cjs \"$base_url\""
- ],
- [
-  218,
-  "both",
-  "node tools/check_forged_damage_search_browser.cjs \"$base_url\""
- ],
- [
-  219,
-  "both",
-  "node tools/check_crossbow_base_conversion_browser.cjs \"$base_url\""
- ],
- [
-  220,
-  "both",
-  "node tools/check_crude_bow_conversion_browser.cjs \"$base_url\""
- ],
- [
-  221,
-  "both",
-  "node tools/check_voltfang_implicit_browser.cjs \"$base_url\""
- ],
- [
-  222,
-  "both",
-  "node tools/check_forged_winged_spear_implicit_browser.cjs \"$base_url\""
- ],
- [
-  223,
-  "both",
-  "node tools/check_named_focus_equip_browser.cjs \"$base_url\""
- ],
- [
-  224,
-  "both",
-  "node tools/check_named_ranged_equip_browser.cjs \"$base_url\""
- ],
- [
-  225,
-  "both",
-  "node tools/check_named_held_armour_equip_browser.cjs \"$base_url\""
- ],
- [
-  226,
-  "both",
-  "node tools/check_named_talisman_shyaba_equip_browser.cjs \"$base_url\""
- ],
- [
-  227,
-  "both",
-  "node tools/check_current_belt_variants_order_browser.cjs \"$base_url\""
- ],
- [
-  228,
-  "both",
-  "node tools/check_shattered_moon_grants_browser.cjs \"$base_url\""
- ],
- [
-  229,
-  "both",
-  "node tools/check_named_ring_full_browser.cjs \"$base_url\""
- ],
- [
-  230,
-  "both",
-  "node tools/check_original_sin_resistance_roles_browser.cjs \"$base_url\""
- ],
- [
-  231,
-  "both",
-  "node tools/check_analytics_count_layout_browser.cjs \"$base_url\""
- ],
- [
-  232,
-  "both",
-  "node tools/check_accessory_level_one_holds_browser.cjs \"$base_url\""
- ],
- [
-  233,
-  "both",
-  "node tools/check_named_amulet_full_browser.cjs \"$base_url\""
- ],
- [
-  234,
-  "both",
-  "node tools/check_guiding_palm_effects_browser.cjs \"$base_url\""
- ],
- [
-  235,
-  "both",
-  "node tools/check_ashcaller_inherited_browser.cjs \"$base_url\""
- ],
- [
-  236,
-  "both",
-  "node tools/check_adonia_inherited_browser.cjs \"$base_url\""
- ],
- [
-  237,
-  "both",
-  "node tools/check_effigy_crit_context_browser.cjs \"$base_url\""
- ],
- [
-  238,
-  "both",
-  "node tools/check_rathpith_single_citation_browser.cjs \"$base_url\""
- ],
- [
-  239,
-  "both",
-  "node tools/check_serpent_hatch_browser.cjs \"$base_url\""
- ],
- [
-  240,
-  "both",
-  "node tools/check_rite_spirit_payoffs_browser.cjs \"$base_url\""
- ],
- [
-  241,
-  "both",
-  "node tools/check_verified_three_accessory_equip_browser.cjs \"$base_url\""
- ],
- [
-  242,
-  "both",
-  "node tools/check_named_jewel_examples_browser.cjs \"$base_url\""
- ],
- [
-  243,
-  "both",
-  "node tools/check_cadiro_arrow_modes_browser.cjs \"$base_url\""
- ],
- [
-  244,
-  "both",
-  "node tools/check_unborn_his_branches_browser.cjs \"$base_url\""
- ],
- [
-  245,
-  "both",
-  "node tools/check_charm_jewel_current_groups_browser.cjs \"$base_url\""
- ],
- [
-  246,
-  "both",
-  "node tools/check_tips_starter_focus_browser.cjs \"$base_url\""
- ],
- [
-  247,
-  "both",
-  "node tools/check_accessory_base_13_browser.cjs \"$base_url\""
- ],
- [
-  248,
-  "both",
-  "node tools/check_mobile_search_patch_header_browser.cjs \"$base_url\""
- ],
- [
-  249,
-  "both",
-  "node tools/check_forge_and_shield_profiles_browser.cjs \"$base_url\""
- ],
- [
-  250,
-  "both",
-  "node tools/check_forged_gothic_fire_browser.cjs \"$base_url\""
- ],
- [
-  251,
-  "both",
-  "node tools/check_forged_barbed_long_conversion_browser.cjs \"$base_url\""
- ],
- [
-  252,
-  "both",
-  "node tools/check_forged_mace_ratios_browser.cjs \"$base_url\""
- ],
- [
-  253,
-  "both",
-  "node tools/check_named_mace_forge_identity_browser.cjs \"$base_url\""
- ],
- [
-  254,
-  "both",
-  "node tools/check_named_spear_forge_identity_browser.cjs \"$base_url\""
- ],
- [
-  255,
-  "both",
-  "node tools/check_named_sword_crossbow_amulet_mechanics_browser.cjs \"$base_url\""
- ],
- [
-  256,
-  "both",
-  "node tools/check_benevolence_incarnate_browser.cjs \"$base_url\""
- ],
- [
-  257,
-  "both",
-  "node tools/check_runeseeker_starfall_browser.cjs \"$base_url\""
- ],
- [
-  258,
-  "both",
-  "node tools/check_liminal_coiling_bolts_browser.cjs \"$base_url\""
- ],
- [
-  259,
-  "both",
-  "node tools/check_adjusted_charm_flask_stats_browser.cjs \"$base_url\""
- ],
- [
-  260,
-  "both",
-  "node tools/check_auspex_vow_exact_browser.cjs \"$base_url\""
- ],
- [
-  261,
-  "both",
-  "node tools/check_analytics_growth_reading_browser.cjs \"$base_url\""
- ],
- [
-  262,
-  "both",
-  "node tools/check_analytics_patch_back_browser.cjs \"$base_url\""
- ],
- [
-  263,
-  "both",
-  "node tools/check_analytics_pinned_patch_pointer_browser.cjs \"$base_url\""
- ],
- [
-  264,
-  "both",
-  "node tools/check_analytics_change_list_back_browser.cjs \"$base_url\""
- ],
- [
-  265,
-  "both",
-  "node tools/check_analytics_change_list_back_browser.cjs \"$base_url\" 320"
- ],
- [
-  266,
-  "both",
-  "node tools/check_footer_back_to_top_focus_browser.cjs \"$base_url\""
- ],
- [
-  267,
-  "both",
-  "node tools/check_footer_promo_tab_browser.cjs \"$base_url\""
- ],
- [
-  268,
-  "both",
-  "node tools/check_exact_zombie_ring_and_tips_browser.cjs \"$base_url\""
- ],
- [
-  269,
-  "both",
-  "node tools/check_exact_impurity_anvil_browser.cjs \"$base_url\""
- ],
- [
-  270,
-  "both",
-  "node tools/check_classes_bulk_open_roster_browser.cjs \"$base_url\""
- ],
- [
-  271,
-  "both",
-  "node tools/check_tidebreaker_cooldown_browser.cjs \"$base_url\""
- ],
- [
-  272,
-  "both",
-  "node tools/check_windripper_reported_level_browser.cjs \"$base_url\""
- ],
- [
-  273,
-  "both",
-  "node tools/check_redblade_ferocity_browser.cjs \"$base_url\""
- ],
- [
-  274,
-  "both",
-  "node tools/check_deaths_hand_unholy_might_browser.cjs \"$base_url\""
- ],
- [
-  275,
-  "both",
-  "node tools/check_stonefist_transformation_browser.cjs \"$base_url\""
- ],
- [
-  276,
-  "both",
-  "node tools/check_search_landscape_targets_browser.cjs \"$base_url\""
- ],
- [
-  277,
-  "both",
-  "node tools/check_current_heartbound_prized_browser.cjs \"$base_url\""
- ],
- [
-  278,
-  "both",
-  "node tools/check_runefather_terms_browser.cjs \"$base_url\""
- ],
- [
-  279,
-  "both",
-  "node tools/check_current_cracklecreep_cat_browser.cjs \"$base_url\""
- ],
- [
-  280,
-  "both",
-  "node tools/check_rite_cat_variant_browser.cjs \"$base_url\""
- ],
- [
-  281,
-  "both",
-  "node tools/check_heroic_tragedy_lineages_browser.cjs \"$base_url\""
- ],
- [
-  282,
-  "both",
-  "node tools/check_duality_finality_browser.cjs \"$base_url\""
- ],
- [
-  283,
-  "both",
-  "node tools/check_palm_dreamer_gloom_browser.cjs \"$base_url\""
- ],
- [
-  284,
-  "both",
-  "node tools/check_current_idol_of_uldurn_browser.cjs \"$base_url\""
- ],
- [
-  285,
-  "both",
-  "node tools/check_loreweave_glowswarm_example_browser.cjs \"$base_url\""
- ],
- [
-  286,
-  "both",
-  "node tools/check_current_veilpiercer_burrower_browser.cjs \"$base_url\""
- ],
- [
-  287,
-  "both",
-  "node tools/check_evergrasping_ligurium_browser.cjs \"$base_url\""
- ],
- [
-  288,
-  "both",
-  "node tools/check_tips_first_action_browser.cjs \"$base_url\""
- ],
- [
-  289,
-  "both",
-  "node tools/check_official_castle_feed_and_blood_marked_browser.cjs \"$base_url\""
- ],
- [
-  290,
-  "both",
-  "node tools/check_media_reference_jump_browser.cjs \"$base_url\""
- ],
- [
-  291,
-  "both",
-  "node tools/check_patch_100c_preview_browser.cjs \"$base_url\""
- ],
- [
-  292,
-  "both",
-  "node tools/check_hotfix_100c4_exact_cards_browser.cjs \"$base_url\""
- ],
- [
-  293,
-  "both",
-  "node tools/check_patch_100c_hotfix_reflow_browser.cjs \"$base_url\""
- ],
- [
-  294,
-  "both",
-  "node tools/check_tips_video_focus_browser.cjs \"$base_url\""
- ],
- [
-  295,
-  "both",
-  "node tools/check_flesh_mega_named_browser.cjs \"$base_url\""
- ],
- [
-  296,
-  "both",
-  "node tools/check_blackflame_ventor_scope_browser.cjs \"$base_url\""
- ],
- [
-  297,
-  "both",
-  "node tools/check_glowswarm_lazhwar_browser.cjs \"$base_url\""
- ],
- [
-  298,
-  "both",
-  "node tools/check_vertex_atziri_exact_browser.cjs \"$base_url\""
- ],
- [
-  299,
-  "both",
-  "node tools/check_item_rename_return_browser.cjs \"$base_url\""
- ],
- [
-  300,
-  "both",
-  "node tools/check_forged_talisman_family_browser.cjs \"$base_url\""
- ],
- [
-  301,
-  "both",
-  "GUIDE_WIDTHS=320,390,1920 node tools/check_accessory_observations_browser.cjs \"$base_url\""
- ],
- [
-  302,
-  "both",
-  "node tools/check_frozen_armour_profiles_browser.cjs \"$base_url\""
- ],
- [
-  303,
-  "both",
-  "node tools/check_reading_views_reflow_browser.cjs \"$base_url\""
- ],
- [
-  304,
-  "both",
-  "node tools/check_archive_touch_filters_browser.cjs \"$base_url\""
- ],
- [
-  305,
-  "both",
-  "node tools/check_home_patch_keyboard_browser.cjs \"$base_url\""
- ],
- [
-  306,
-  "both",
-  "node tools/check_item_history_copy_browser.cjs \"$base_url\""
- ],
- [
-  307,
-  "both",
-  "node tools/check_patch_explanation_copy_browser.cjs \"$base_url\""
- ],
- [
-  310,
-  "both",
-  "GUIDE_FILTER_TRUSTED_ONLY=1 node tools/check_filter_record_back_scroll_browser.cjs \"$base_url\""
- ],
- [
-  311,
-  "both",
-  "node tools/check_filter_exact_link_accessible_names_browser.cjs \"$base_url\""
- ],
- [
-  312,
-  "both",
-  "node tools/check_tips_plan_class_history_browser.cjs \"$base_url\""
- ],
- [
-  313,
-  "both",
-  "node tools/check_tips_starter_clipboard_focus_browser.cjs \"$base_url\""
- ],
- [
-  314,
-  "both",
-  "node tools/check_passive_preview_focus_browser.cjs \"$base_url\""
- ],
- [
-  315,
-  "both",
-  "node tools/check_current_gifts_from_above_browser.cjs \"$base_url\""
- ],
- [
-  316,
-  "both",
-  "node tools/check_undying_hate_browser.cjs \"$base_url\""
- ],
- [
-  317,
-  "both",
-  "node tools/check_catalogue_readability_browser.cjs \"$base_url\""
- ],
- [
-  318,
-  "both",
-  "node tools/check_mobile_header_width_browser.cjs \"$base_url\""
- ],
- [
-  319,
-  "both",
-  "node tools/check_class_guide_links_browser.cjs \"$base_url\""
- ],
- [
-  320,
-  "both",
-  "node tools/check_home_class_return_browser.cjs \"$base_url\""
- ],
- [
-  321,
-  "both",
-  "node tools/check_home_planner_keyboard_back_browser.cjs \"$base_url\""
- ],
- [
-  322,
-  "both",
-  "node tools/check_missing_archive_accessories_browser.cjs \"$base_url\""
- ],
- [
-  323,
-  "both",
-  "node tools/check_historical_consumables_browser.cjs \"$base_url\""
- ],
- [
-  324,
-  "both",
-  "node tools/check_item_version_discovery_browser.cjs \"$base_url\""
- ],
- [
-  325,
-  "both",
-  "node tools/check_archived_accessory_variants_browser.cjs \"$base_url\""
- ],
- [
-  326,
-  "both",
-  "node tools/check_component_skill_values_browser.cjs \"$base_url\""
- ],
- [
-  327,
-  "both",
-  "node tools/check_current_skill_effect_notes_browser.cjs \"$base_url\""
- ],
- [
-  328,
-  "both",
-  "node tools/check_vaal_skill_notes_browser.cjs \"$base_url\""
- ],
- [
-  329,
-  "both",
-  "node tools/check_database_gem_notes_browser.cjs \"$base_url\""
- ],
- [
-  330,
-  "both",
-  "node tools/check_pinned_support_effects_browser.cjs \"$base_url\""
- ],
- [
-  331,
-  "both",
-  "node tools/check_support_safety_copy_browser.cjs \"$base_url\""
- ],
- [
-  332,
-  "both",
-  "node tools/check_exact_eight_unique_evidence_browser.cjs \"$base_url\""
- ],
- [
-  333,
-  "both",
-  "node tools/check_unique_ggg_residual_evidence_browser.cjs \"$base_url\""
- ],
- [
-  334,
-  "both",
-  "node tools/check_item_poe2db_unique_rolls_browser.cjs \"$base_url\""
- ],
- [
-  335,
-  "both",
-  "node tools/check_current_unique_weapon_rolls_browser.cjs \"$base_url\""
- ],
- [
-  336,
-  "both",
-  "node tools/check_current_unique_endgame_browser.cjs \"$base_url\""
- ],
- [
-  337,
-  "both",
-  "node tools/check_item_source_contrast_browser.cjs \"$base_url\""
- ],
- [
-  338,
-  "both",
-  "node tools/check_sceptre_base_requirements_browser.cjs \"$base_url\""
- ],
- [
-  339,
-  "both",
-  "node tools/check_patch_introduction_labels_browser.cjs \"$base_url\""
- ],
- [
-  340,
-  "both",
-  "node tools/check_greatwolf_bloodmoon_radii_browser.cjs \"$base_url\""
- ],
- [
-  341,
-  "both",
-  "node tools/check_ggg_umbrella_reference_links_browser.cjs \"$base_url\""
- ],
- [
-  342,
-  "both",
-  "node tools/check_unique_catalogue_caption_sources_browser.cjs \"$base_url\""
- ],
- [
-  343,
-  "both",
-  "node tools/check_ggg_current_skill_lookup_browser.cjs \"$base_url\""
- ],
- [
-  344,
-  "both",
-  "node tools/check_support_card_links_browser.cjs \"$base_url\""
- ],
- [
-  345,
-  "both",
-  "node tools/check_penetration_historical_art_browser.cjs \"$base_url\""
- ],
- [
-  346,
-  "both",
-  "node tools/check_steam_support_properties_browser.cjs \"$base_url\""
- ],
- [
-  347,
-  "both",
-  "node tools/check_artwork_source_links_browser.cjs \"$base_url\""
- ],
- [
-  348,
-  "both",
-  "node tools/check_item_link_arrival_browser.cjs \"$base_url\""
- ],
- [
-  349,
-  "both",
-  "node tools/check_archived_weapon_client_browser.cjs \"$base_url\""
- ],
- [
-  350,
-  "both",
-  "node tools/check_skill_synergy_browser.cjs \"$base_url\""
- ],
- [
-  351,
-  "both",
-  "node tools/check_skill_synergy_home_browser.cjs \"$base_url\""
- ],
- [
-  352,
-  "both",
-  "node tools/check_advanced_skill_setups_browser.cjs \"$base_url\""
- ],
- [
-  353,
-  "both",
-  "node tools/check_skill_synergy_sword_browser.cjs \"$base_url\""
- ],
- [
-  354,
-  "both",
-  "node tools/check_skill_synergy_item_browser.cjs \"$base_url\""
- ],
- [
-  355,
-  "both",
-  "node tools/check_skill_synergy_current_item_browser.cjs \"$base_url\""
- ],
- [
-  356,
-  "both",
-  "node tools/check_passive_planner_browser.cjs \"$base_url\""
- ],
- [
-  357,
-  "both",
-  "node tools/check_planner_chooser_ownership_browser.cjs \"$base_url\""
- ],
- [
-  358,
-  "both",
-  "node tools/check_planner_share_rejection_browser.cjs \"$base_url\""
- ],
- [
-  359,
-  "both",
-  "node tools/check_passive_short_class_dialog_browser.cjs \"$base_url\""
- ],
- [
-  360,
-  "both",
-  "node tools/check_passive_focus_search_browser.cjs \"$base_url\""
- ],
- [
-  361,
-  "both",
-  "node tools/check_passive_start_view_browser.cjs \"$base_url\""
- ],
- [
-  362,
-  "both",
-  "node tools/check_passive_attribute_overlap_browser.cjs \"$base_url\""
- ],
- [
-  363,
-  "both",
-  "node tools/check_item_catalogue_active_scope_browser.cjs \"$base_url\""
- ],
- [
-  364,
-  "both",
-  "node tools/check_named_caster_grant_ranges_browser.cjs \"$base_url\""
- ],
- [
-  365,
-  "both",
-  "node tools/check_current_talismans_browser.cjs \"$base_url\""
- ],
- [
-  366,
-  "both",
-  "node tools/check_current_foci_browser.cjs \"$base_url\""
- ],
- [
-  367,
-  "both",
-  "node tools/check_deathrattle_spell_conflict_browser.cjs \"$base_url\""
- ],
- [
-  368,
-  "both",
-  "node tools/check_jewelry_acquisition_browser.cjs \"$base_url\""
- ],
- [
-  369,
-  "both",
-  "node tools/check_charm_item_references_browser.cjs \"$base_url\""
- ],
- [
-  370,
-  "both",
-  "node tools/check_current_body_armour_browser.cjs \"$base_url\""
- ],
- [
-  371,
-  "both",
-  "node tools/check_current_unique_profiles_browser.cjs \"$base_url\""
- ],
- [
-  372,
-  "both",
-  "node tools/check_current_unique_profile_import_browser.cjs \"$base_url\""
- ],
- [
-  373,
-  "both",
-  "node tools/check_verified_unique_facts_browser.cjs \"$base_url\""
- ],
- [
-  374,
-  "both",
-  "node tools/check_visual_controls_browser.cjs \"$base_url\""
- ],
- [
-  375,
-  "both",
-  "node tools/check_home_earlier_hotfix_fragments_browser.cjs \"$base_url\""
- ],
- [
-  376,
-  "both",
-  "node tools/check_current_regular_gear_equip_browser.cjs \"$base_url\""
- ],
- [
-  377,
-  "both",
-  "node tools/check_current_helmets_browser.cjs \"$base_url\""
- ],
- [
-  378,
-  "both",
-  "node tools/check_current_gloves_browser.cjs \"$base_url\""
- ],
- [
-  379,
-  "both",
-  "node tools/check_current_boots_browser.cjs \"$base_url\""
- ],
- [
-  380,
-  "both",
-  "node tools/check_current_shields_browser.cjs \"$base_url\""
- ],
- [
-  381,
-  "both",
-  "node tools/check_current_bows_browser.cjs \"$base_url\""
- ],
- [
-  382,
-  "both",
-  "node tools/check_current_crossbows_browser.cjs \"$base_url\""
- ],
- [
-  383,
-  "both",
-  "node tools/check_launch_item_art_browser.cjs \"$base_url\""
- ],
- [
-  384,
-  "both",
-  "node tools/check_regular_belt_art_browser.cjs \"$base_url\""
- ],
- [
-  385,
-  "both",
-  "node tools/check_regular_jewelry_art_browser.cjs \"$base_url\""
- ],
- [
-  386,
-  "both",
-  "node tools/check_regular_caster_art_browser.cjs \"$base_url\""
- ],
- [
-  387,
-  "both",
-  "node tools/check_one_hand_mace_art_browser.cjs \"$base_url\""
- ],
- [
-  388,
-  "both",
-  "node tools/check_crossbow_exact_art_browser.cjs \"$base_url\""
- ],
- [
-  389,
-  "both",
-  "node tools/check_one_hand_sword_exact_art_browser.cjs \"$base_url\""
- ],
- [
-  390,
-  "both",
-  "node tools/check_regular_weapon_inventory_browser.cjs \"$base_url\""
- ],
- [
-  391,
-  "both",
-  "node tools/check_current_unique_body_armour_browser.cjs \"$base_url\""
- ],
- [
-  392,
-  "both",
-  "node tools/check_current_unique_helmets_browser.cjs \"$base_url\""
- ],
- [
-  393,
-  "both",
-  "node tools/check_current_unique_boots_browser.cjs \"$base_url\""
- ],
- [
-  394,
-  "both",
-  "node tools/check_body_armour_art_links_browser.cjs \"$base_url\""
- ],
- [
-  395,
-  "both",
-  "node tools/check_unique_dagger_search_browser.cjs \"$base_url\""
- ],
- [
-  396,
-  "both",
-  "node tools/check_unique_slot_search_browser.cjs \"$base_url\""
- ],
- [
-  397,
-  "both",
-  "node tools/check_unique_slot_metadata_browser.cjs \"$base_url\""
- ],
- [
-  398,
-  "both",
-  "node tools/check_item_catalogue_dock_browser.cjs \"$base_url\""
- ],
- [
-  399,
-  "both",
-  "node tools/check_history_gem_tip_return_browser.cjs \"$base_url\""
- ],
- [
-  400,
-  "both",
-  "node tools/check_history_copy_rule_return_browser.cjs \"$base_url\""
- ],
- [
-  401,
-  "both",
-  "node tools/check_entry_analytics_return_browser.cjs \"$base_url\""
- ],
- [
-  402,
-  "both",
-  "node tools/check_archive_tips_viewport_browser.cjs \"$base_url\""
- ],
- [
-  403,
-  "both",
-  "node tools/check_media_drops_browser.cjs \"$base_url\""
- ],
- [
-  404,
-  "both",
-  "node tools/check_passive_map_feedback_browser.cjs \"$base_url\""
- ],
- [
-  405,
-  "both",
-  "node tools/check_passive_tap_legend_browser.cjs \"$base_url\""
- ],
- [
-  406,
-  "both",
-  "node tools/check_passive_remove_point_browser.cjs \"$base_url\""
- ],
- [
-  407,
-  "both",
-  "node tools/check_passive_focus_stats_heading_browser.cjs \"$base_url\""
- ],
- [
-  408,
-  "both",
-  "node tools/check_passive_share_undo_browser.cjs \"$base_url\""
- ],
- [
-  409,
-  "both",
-  "node tools/check_passive_copy_focus_browser.cjs \"$base_url\""
- ],
- [
-  410,
-  "both",
-  "node tools/check_class_bookmark_planner_back_browser.cjs \"$base_url\""
- ],
- [
-  411,
-  "both",
-  "node tools/check_passive_manual_copy_label_browser.cjs \"$base_url\""
- ],
- [
-  412,
-  "both",
-  "node tools/check_patch_100b_browser.cjs \"$base_url\""
- ],
- [
-  413,
-  "both",
-  "node tools/check_100b_exact_hotfix_search_browser.cjs \"$base_url\""
- ],
- [
-  414,
-  "both",
-  "node tools/check_grip_kulemak_history_browser.cjs \"$base_url\""
- ],
- [
-  415,
-  "both",
-  "node tools/check_temple_tablet_browser.cjs \"$base_url\""
- ],
- [
-  416,
-  "both",
-  "node tools/check_main_card_art_browser.cjs \"$base_url\""
- ],
- [
-  420,
-  "webkit",
-  "node tools/check_launch_skill_numbers_browser.cjs \"$base_url\""
- ],
- [
-  421,
-  "webkit",
-  "node tools/check_current_quiver_implicit_browser.cjs \"$base_url\""
- ],
- [
-  422,
-  "webkit",
-  "node tools/check_snipe_herald_current_scope_browser.cjs \"$base_url\""
- ],
- [
-  423,
-  "webkit",
-  "node tools/check_item_catalogue_late_focus_browser.cjs \"$base_url\""
- ],
- [
-  424,
-  "webkit",
-  "node tools/check_mobile_pages_focus_browser.cjs \"$base_url\""
- ],
- [
-  425,
-  "webkit",
-  "node tools/check_search_version_return_browser.cjs \"$base_url\""
- ],
- [
-  426,
-  "webkit",
-  "node tools/check_skill_synergy_phone_heading_browser.cjs \"$base_url\""
- ],
- [
-  427,
-  "webkit",
-  "node tools/check_entry_details_rail_browser.cjs \"$base_url\""
- ],
- [
-  428,
-  "both",
-  "node tools/check_published_skill_deltas_101_browser.cjs \"$base_url\""
- ]
+  [
+    74,
+    "both",
+    "node tools/check_casual_copy_dec19_browser.cjs \"$base_url\""
+  ],
+  [
+    75,
+    "both",
+    "node tools/check_ervig_cursecarver_grants_browser.cjs \"$base_url\""
+  ],
+  [
+    76,
+    "both",
+    "node tools/check_mobile_pages_observer_browser.cjs \"$base_url\""
+  ],
+  [
+    77,
+    "both",
+    "node tools/check_guide_views_browser.cjs \"$base_url\""
+  ],
+  [
+    78,
+    "both",
+    "node tools/check_archive_removals_copy_browser.cjs \"$base_url\""
+  ],
+  [
+    79,
+    "both",
+    "node tools/check_two_older_named_unique_notes_browser.cjs \"$base_url\""
+  ],
+  [
+    80,
+    "both",
+    "node tools/check_killjoy_and_two_dated_uniques_browser.cjs \"$base_url\""
+  ],
+  [
+    81,
+    "both",
+    "node tools/check_empty_reset_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    82,
+    "both",
+    "node tools/check_view_retry_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    83,
+    "both",
+    "node tools/check_guide_boot_retry_browser.cjs \"$base_url\""
+  ],
+  [
+    84,
+    "both",
+    "node tools/check_priority_search_browser.cjs \"$base_url\""
+  ],
+  [
+    85,
+    "both",
+    "node tools/check_release_facets_closeout_browser.cjs \"$base_url\""
+  ],
+  [
+    86,
+    "both",
+    "node tools/check_exact_support_rank_search_browser.cjs \"$base_url\""
+  ],
+  [
+    87,
+    "both",
+    "node tools/check_global_search_return_browser.cjs \"$base_url\""
+  ],
+  [
+    88,
+    "both",
+    "node tools/check_catalogue_pages_back_browser.cjs \"$base_url\""
+  ],
+  [
+    89,
+    "both",
+    "node tools/check_tips_filter_return_browser.cjs \"$base_url\""
+  ],
+  [
+    90,
+    "both",
+    "node tools/check_media_death_recap_return_browser.cjs \"$base_url\""
+  ],
+  [
+    91,
+    "both",
+    "node tools/check_media_active_pause_return_browser.cjs \"$base_url\""
+  ],
+  [
+    92,
+    "both",
+    "node tools/check_media_league_return_browser.cjs \"$base_url\""
+  ],
+  [
+    93,
+    "both",
+    "node tools/check_media_reference_focus_visibility_browser.cjs \"$base_url\""
+  ],
+  [
+    94,
+    "both",
+    "node tools/check_search_filter_notes_back_browser.cjs \"$base_url\""
+  ],
+  [
+    95,
+    "both",
+    "node tools/check_414_source_scopes_browser.cjs \"$base_url\""
+  ],
+  [
+    96,
+    "both",
+    "node tools/check_soul_context_browser.cjs \"$base_url\""
+  ],
+  [
+    97,
+    "both",
+    "node tools/check_sanguis_ground_payoff_browser.cjs \"$base_url\""
+  ],
+  [
+    98,
+    "both",
+    "node tools/check_buckler_forge_browser.cjs \"$base_url\""
+  ],
+  [
+    99,
+    "both",
+    "node tools/check_amor_drop_level_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    100,
+    "both",
+    "node tools/check_official_castle_feed_and_blood_marked_browser.cjs \"$base_url\""
+  ],
+  [
+    101,
+    "both",
+    "node tools/check_named_belt_spear_evidence_browser.cjs \"$base_url\""
+  ],
+  [
+    102,
+    "both",
+    "node tools/check_search_historical_back_browser.cjs \"$base_url\""
+  ],
+  [
+    103,
+    "both",
+    "node tools/check_search_phone_preview_back_browser.cjs \"$base_url\""
+  ],
+  [
+    104,
+    "both",
+    "node tools/check_search_keyboard_reflow_browser.cjs \"$base_url\""
+  ],
+  [
+    105,
+    "both",
+    "node tools/check_search_details_source_browser.cjs \"$base_url\""
+  ],
+  [
+    106,
+    "both",
+    "node tools/check_current_unique_skill_references_browser.cjs \"$base_url\""
+  ],
+  [
+    107,
+    "both",
+    "node tools/check_spire_chaotic_surge_browser.cjs \"$base_url\""
+  ],
+  [
+    108,
+    "both",
+    "node tools/check_screamcatcher_eternal_screams_browser.cjs \"$base_url\""
+  ],
+  [
+    109,
+    "both",
+    "node tools/check_serle_runic_tempering_browser.cjs \"$base_url\""
+  ],
+  [
+    110,
+    "both",
+    "node tools/check_current_named_weapon_skill_detail_browser.cjs \"$base_url\""
+  ],
+  [
+    111,
+    "both",
+    "node tools/check_current_weapon_skill_conditions_browser.cjs \"$base_url\""
+  ],
+  [
+    112,
+    "both",
+    "node tools/check_elemental_unique_conditions_browser.cjs \"$base_url\""
+  ],
+  [
+    113,
+    "both",
+    "node tools/check_corpse_wand_mechanics_browser.cjs \"$base_url\""
+  ],
+  [
+    114,
+    "both",
+    "node tools/check_named_combat_payoffs_browser.cjs \"$base_url\""
+  ],
+  [
+    115,
+    "both",
+    "node tools/check_persistent_unique_weapon_skills_browser.cjs \"$base_url\""
+  ],
+  [
+    116,
+    "both",
+    "node tools/check_manual_unique_weapon_skills_browser.cjs \"$base_url\""
+  ],
+  [
+    117,
+    "both",
+    "node tools/check_projectile_unique_grants_browser.cjs \"$base_url\""
+  ],
+  [
+    118,
+    "both",
+    "node tools/check_sword_grant_mechanics_browser.cjs \"$base_url\""
+  ],
+  [
+    119,
+    "both",
+    "node tools/check_caster_grant_baseline_browser.cjs \"$base_url\""
+  ],
+  [
+    120,
+    "both",
+    "node tools/check_caster_grant_remainder_browser.cjs \"$base_url\""
+  ],
+  [
+    121,
+    "both",
+    "node tools/check_named_offhand_quality_defence_browser.cjs \"$base_url\""
+  ],
+  [
+    122,
+    "both",
+    "node tools/check_weapon_skill_timing_comparisons_browser.cjs \"$base_url\""
+  ],
+  [
+    123,
+    "both",
+    "node tools/check_atziri_skill_source_conflicts_browser.cjs \"$base_url\""
+  ],
+  [
+    124,
+    "both",
+    "node tools/check_riptide_equip_sources_browser.cjs \"$base_url\""
+  ],
+  [
+    125,
+    "both",
+    "node tools/check_shield_level_one_display_browser.cjs \"$base_url\""
+  ],
+  [
+    126,
+    "both",
+    "node tools/check_named_forge_outcomes_browser.cjs \"$base_url\""
+  ],
+  [
+    127,
+    "both",
+    "node tools/check_sacrificial_regalia_forge_browser.cjs \"$base_url\""
+  ],
+  [
+    128,
+    "both",
+    "node tools/check_named_current_skill_and_armour_forge_browser.cjs \"$base_url\""
+  ],
+  [
+    129,
+    "both",
+    "node tools/check_scoped_belt_armour_and_skill_details_browser.cjs \"$base_url\""
+  ],
+  [
+    130,
+    "both",
+    "node tools/check_exact_item_payoffs_browser.cjs \"$base_url\""
+  ],
+  [
+    131,
+    "both",
+    "node tools/check_named_equip_attribution_browser.cjs \"$base_url\""
+  ],
+  [
+    132,
+    "both",
+    "node tools/check_horror_flight_fear_incarnate_browser.cjs \"$base_url\""
+  ],
+  [
+    133,
+    "both",
+    "node tools/check_enduring_legacy_banner_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    134,
+    "both",
+    "node tools/check_auspex_mist_raven_browser.cjs \"$base_url\""
+  ],
+  [
+    135,
+    "both",
+    "node tools/check_watchlist_unwatch_results_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    136,
+    "both",
+    "node tools/check_watchlist_result_announcement_browser.cjs \"$base_url\""
+  ],
+  [
+    137,
+    "both",
+    "node tools/check_current_flask_recovery_headers_browser.cjs \"$base_url\""
+  ],
+  [
+    138,
+    "both",
+    "node tools/check_current_birthright_venopuncture_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    139,
+    "both",
+    "node tools/check_current_accessory_mechanic_scopes_browser.cjs \"$base_url\""
+  ],
+  [
+    140,
+    "both",
+    "node tools/check_current_named_charm_profiles_browser.cjs \"$base_url\""
+  ],
+  [
+    141,
+    "both",
+    "node tools/check_current_berek_rings_browser.cjs \"$base_url\""
+  ],
+  [
+    142,
+    "both",
+    "node tools/check_current_named_belt_profiles_browser.cjs \"$base_url\""
+  ],
+  [
+    143,
+    "both",
+    "node tools/check_nine_named_belt_slots_browser.cjs \"$base_url\""
+  ],
+  [
+    144,
+    "both",
+    "node tools/check_darkness_augment_sockets_browser.cjs \"$base_url\""
+  ],
+  [
+    145,
+    "both",
+    "node tools/check_exact_belt_base_slots_and_silks_browser.cjs \"$base_url\""
+  ],
+  [
+    146,
+    "both",
+    "node tools/check_named_ring_socket_browser.cjs \"$base_url\""
+  ],
+  [
+    147,
+    "both",
+    "node tools/check_named_ring_archive_back_browser.cjs \"$base_url\" 390"
+  ],
+  [
+    148,
+    "both",
+    "node tools/check_current_copy_amulet_profiles_browser.cjs \"$base_url\""
+  ],
+  [
+    149,
+    "both",
+    "node tools/check_current_ailment_iron_rings_browser.cjs \"$base_url\""
+  ],
+  [
+    150,
+    "both",
+    "node tools/check_current_conditional_amulets_browser.cjs \"$base_url\""
+  ],
+  [
+    151,
+    "both",
+    "node tools/check_shield_movement_and_knight_errant_browser.cjs \"$base_url\""
+  ],
+  [
+    152,
+    "both",
+    "node tools/check_dreadroar_fellflight_grants_browser.cjs \"$base_url\""
+  ],
+  [
+    153,
+    "both",
+    "node tools/check_alphas_howl_grant_browser.cjs \"$base_url\""
+  ],
+  [
+    154,
+    "both",
+    "node tools/check_radiant_grief_grant_browser.cjs \"$base_url\""
+  ],
+  [
+    155,
+    "both",
+    "node tools/check_reverie_grant_browser.cjs \"$base_url\""
+  ],
+  [
+    156,
+    "both",
+    "node tools/check_candlemaker_grant_browser.cjs \"$base_url\""
+  ],
+  [
+    157,
+    "both",
+    "node tools/check_nightscale_grant_browser.cjs \"$base_url\""
+  ],
+  [
+    158,
+    "both",
+    "node tools/check_catalogue_version_visibility_browser.cjs \"$base_url\""
+  ],
+  [
+    159,
+    "both",
+    "node tools/check_original_sin_amendment_browser.cjs \"$base_url\""
+  ],
+  [
+    160,
+    "both",
+    "node tools/check_analytics_campaign_and_picker_choices_browser.cjs \"$base_url\""
+  ],
+  [
+    161,
+    "both",
+    "node tools/check_tips_pinnacle_tree_points_browser.cjs \"$base_url\""
+  ],
+  [
+    162,
+    "both",
+    "node tools/check_watchlist_desktop_heading_browser.cjs \"$base_url\""
+  ],
+  [
+    163,
+    "both",
+    "node tools/check_passive_preview_version_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    164,
+    "both",
+    "node tools/check_item_ggg_unique_rolls_browser.cjs \"$base_url\""
+  ],
+  [
+    165,
+    "both",
+    "node tools/check_ggg_disabled_uniques_browser.cjs \"$base_url\""
+  ],
+  [
+    166,
+    "both",
+    "node tools/check_lifesprig_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    167,
+    "both",
+    "node tools/check_forgotten_warden_grant_browser.cjs \"$base_url\""
+  ],
+  [
+    168,
+    "both",
+    "node tools/check_parrying_dagger_browser.cjs \"$base_url\""
+  ],
+  [
+    169,
+    "both",
+    "node tools/check_catalogue_sticky_reverse_tab_browser.cjs \"$base_url\""
+  ],
+  [
+    170,
+    "both",
+    "node tools/check_media_reference_keyboard_back_browser.cjs \"$base_url\""
+  ],
+  [
+    171,
+    "both",
+    "node tools/check_media_historical_stats_back_browser.cjs \"$base_url\""
+  ],
+  [
+    172,
+    "both",
+    "node tools/check_media_campaign_and_forge_browser.cjs \"$base_url\""
+  ],
+  [
+    173,
+    "both",
+    "node tools/check_media_patch_labels_and_future_past_browser.cjs \"$base_url\""
+  ],
+  [
+    174,
+    "both",
+    "node tools/check_exact_rondel_death_and_strugglescream_browser.cjs \"$base_url\""
+  ],
+  [
+    175,
+    "both",
+    "node tools/check_media_trailer_single_link_browser.cjs \"$base_url\""
+  ],
+  [
+    176,
+    "both",
+    "node tools/check_twitch_player_browser.cjs \"$base_url\""
+  ],
+  [
+    177,
+    "both",
+    "node tools/check_home_search_touch_size_browser.cjs \"$base_url\""
+  ],
+  [
+    178,
+    "both",
+    "node tools/check_home_search_miss_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    179,
+    "both",
+    "node tools/check_home_hideout_search_browser.cjs \"$base_url\""
+  ],
+  [
+    180,
+    "both",
+    "node tools/check_entry_class_return_browser.cjs \"$base_url\""
+  ],
+  [
+    181,
+    "both",
+    "node tools/check_classes_search_recovery_browser.cjs \"$base_url\""
+  ],
+  [
+    182,
+    "both",
+    "node tools/check_exact_patch_stats_handoff_browser.cjs \"$base_url\""
+  ],
+  [
+    183,
+    "both",
+    "node tools/check_skill_synergy_choice_status_browser.cjs \"$base_url\""
+  ],
+  [
+    184,
+    "both",
+    "node tools/check_exact_rune_availability_browser.cjs \"$base_url\""
+  ],
+  [
+    185,
+    "both",
+    "node tools/check_momentum_score_exact_back_browser.cjs \"$base_url\""
+  ],
+  [
+    186,
+    "both",
+    "node tools/check_class_copy_accessible_browser.cjs \"$base_url\""
+  ],
+  [
+    187,
+    "both",
+    "node tools/check_history_search_jump_browser.cjs \"$base_url\""
+  ],
+  [
+    188,
+    "both",
+    "node tools/check_history_current_shortcuts_browser.cjs \"$base_url\""
+  ],
+  [
+    189,
+    "both",
+    "node tools/check_classes_patch_history_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    190,
+    "both",
+    "node tools/check_picker_empty_prompt_browser.cjs \"$base_url\""
+  ],
+  [
+    191,
+    "both",
+    "node tools/check_ancient_runes_named_armour_browser.cjs \"$base_url\""
+  ],
+  [
+    192,
+    "both",
+    "node tools/check_exact_reliquary_key_use_browser.cjs \"$base_url\""
+  ],
+  [
+    193,
+    "both",
+    "node tools/check_transcendent_limb_rolls_browser.cjs \"$base_url\""
+  ],
+  [
+    194,
+    "both",
+    "node tools/check_jiquani_soul_core_and_vow_browser.cjs \"$base_url\""
+  ],
+  [
+    195,
+    "both",
+    "node tools/check_archive_keep_query_browser.cjs \"$base_url\""
+  ],
+  [
+    196,
+    "both",
+    "node tools/check_body_armour_movement_browser.cjs \"$base_url\""
+  ],
+  [
+    197,
+    "both",
+    "node tools/check_shield_level_one_display_browser.cjs \"$base_url\""
+  ],
+  [
+    198,
+    "both",
+    "node tools/check_lightning_dagger_implicits_browser.cjs \"$base_url\""
+  ],
+  [
+    199,
+    "both",
+    "node tools/check_redemption_implicit_priority_browser.cjs \"$base_url\""
+  ],
+  [
+    200,
+    "both",
+    "node tools/check_item_catalogue_phone_reveal_browser.cjs \"$base_url\""
+  ],
+  [
+    201,
+    "both",
+    "node tools/check_passive_preview_paging_browser.cjs \"$base_url\""
+  ],
+  [
+    202,
+    "both",
+    "node tools/check_time_lost_jewels_browser.cjs \"$base_url\""
+  ],
+  [
+    203,
+    "both",
+    "node tools/check_ordinary_tablet_uses_browser.cjs \"$base_url\""
+  ],
+  [
+    204,
+    "both",
+    "node tools/check_historical_renames_browser.cjs \"$base_url\""
+  ],
+  [
+    205,
+    "both",
+    "node tools/check_1_0_belt_notes_browser.cjs \"$base_url\""
+  ],
+  [
+    206,
+    "both",
+    "node tools/check_reviewed_gear_variants_browser.cjs \"$base_url\""
+  ],
+  [
+    207,
+    "both",
+    "node tools/check_search_recovery_browser.cjs \"$base_url\""
+  ],
+  [
+    208,
+    "both",
+    "node tools/check_patch_csv_browser.cjs \"$base_url\""
+  ],
+  [
+    209,
+    "both",
+    "node tools/check_historical_socketables_browser.cjs \"$base_url\""
+  ],
+  [
+    210,
+    "both",
+    "node tools/check_implicit_union_browser.cjs \"$base_url\""
+  ],
+  [
+    211,
+    "both",
+    "node tools/check_combined_native_followup_browser.cjs \"$base_url\""
+  ],
+  [
+    212,
+    "both",
+    "node tools/check_acuity_temple_sacred_browser.cjs \"$base_url\""
+  ],
+  [
+    213,
+    "both",
+    "node tools/check_classes_copy_and_current_item_context_browser.cjs \"$base_url\""
+  ],
+  [
+    214,
+    "both",
+    "node tools/check_mobile_search_results_jump_browser.cjs \"$base_url\""
+  ],
+  [
+    215,
+    "both",
+    "node tools/check_home_launch_hotfix_browser.cjs \"$base_url\""
+  ],
+  [
+    216,
+    "both",
+    "node tools/check_coop_sevira_browser.cjs \"$base_url\""
+  ],
+  [
+    217,
+    "both",
+    "node tools/check_momentum_lab_browser.cjs \"$base_url\""
+  ],
+  [
+    218,
+    "both",
+    "node tools/check_forged_damage_search_browser.cjs \"$base_url\""
+  ],
+  [
+    219,
+    "both",
+    "node tools/check_crossbow_base_conversion_browser.cjs \"$base_url\""
+  ],
+  [
+    220,
+    "both",
+    "node tools/check_crude_bow_conversion_browser.cjs \"$base_url\""
+  ],
+  [
+    221,
+    "both",
+    "node tools/check_voltfang_implicit_browser.cjs \"$base_url\""
+  ],
+  [
+    222,
+    "both",
+    "node tools/check_forged_winged_spear_implicit_browser.cjs \"$base_url\""
+  ],
+  [
+    223,
+    "both",
+    "node tools/check_named_focus_equip_browser.cjs \"$base_url\""
+  ],
+  [
+    224,
+    "both",
+    "node tools/check_named_ranged_equip_browser.cjs \"$base_url\""
+  ],
+  [
+    225,
+    "both",
+    "node tools/check_named_held_armour_equip_browser.cjs \"$base_url\""
+  ],
+  [
+    226,
+    "both",
+    "node tools/check_named_talisman_shyaba_equip_browser.cjs \"$base_url\""
+  ],
+  [
+    227,
+    "both",
+    "node tools/check_current_belt_variants_order_browser.cjs \"$base_url\""
+  ],
+  [
+    228,
+    "both",
+    "node tools/check_shattered_moon_grants_browser.cjs \"$base_url\""
+  ],
+  [
+    229,
+    "both",
+    "node tools/check_named_ring_full_browser.cjs \"$base_url\""
+  ],
+  [
+    230,
+    "both",
+    "node tools/check_original_sin_resistance_roles_browser.cjs \"$base_url\""
+  ],
+  [
+    231,
+    "both",
+    "node tools/check_analytics_count_layout_browser.cjs \"$base_url\""
+  ],
+  [
+    232,
+    "both",
+    "node tools/check_accessory_level_one_holds_browser.cjs \"$base_url\""
+  ],
+  [
+    233,
+    "both",
+    "node tools/check_named_amulet_full_browser.cjs \"$base_url\""
+  ],
+  [
+    234,
+    "both",
+    "node tools/check_guiding_palm_effects_browser.cjs \"$base_url\""
+  ],
+  [
+    235,
+    "both",
+    "node tools/check_ashcaller_inherited_browser.cjs \"$base_url\""
+  ],
+  [
+    236,
+    "both",
+    "node tools/check_adonia_inherited_browser.cjs \"$base_url\""
+  ],
+  [
+    237,
+    "both",
+    "node tools/check_effigy_crit_context_browser.cjs \"$base_url\""
+  ],
+  [
+    238,
+    "both",
+    "node tools/check_rathpith_single_citation_browser.cjs \"$base_url\""
+  ],
+  [
+    239,
+    "both",
+    "node tools/check_serpent_hatch_browser.cjs \"$base_url\""
+  ],
+  [
+    240,
+    "both",
+    "node tools/check_rite_spirit_payoffs_browser.cjs \"$base_url\""
+  ],
+  [
+    241,
+    "both",
+    "node tools/check_verified_three_accessory_equip_browser.cjs \"$base_url\""
+  ],
+  [
+    242,
+    "both",
+    "node tools/check_named_jewel_examples_browser.cjs \"$base_url\""
+  ],
+  [
+    243,
+    "both",
+    "node tools/check_cadiro_arrow_modes_browser.cjs \"$base_url\""
+  ],
+  [
+    244,
+    "both",
+    "node tools/check_unborn_his_branches_browser.cjs \"$base_url\""
+  ],
+  [
+    245,
+    "both",
+    "node tools/check_charm_jewel_current_groups_browser.cjs \"$base_url\""
+  ],
+  [
+    246,
+    "both",
+    "node tools/check_tips_starter_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    247,
+    "both",
+    "node tools/check_accessory_base_13_browser.cjs \"$base_url\""
+  ],
+  [
+    248,
+    "both",
+    "node tools/check_mobile_search_patch_header_browser.cjs \"$base_url\""
+  ],
+  [
+    249,
+    "both",
+    "node tools/check_forge_and_shield_profiles_browser.cjs \"$base_url\""
+  ],
+  [
+    250,
+    "both",
+    "node tools/check_forged_gothic_fire_browser.cjs \"$base_url\""
+  ],
+  [
+    251,
+    "both",
+    "node tools/check_forged_barbed_long_conversion_browser.cjs \"$base_url\""
+  ],
+  [
+    252,
+    "both",
+    "node tools/check_forged_mace_ratios_browser.cjs \"$base_url\""
+  ],
+  [
+    253,
+    "both",
+    "node tools/check_named_mace_forge_identity_browser.cjs \"$base_url\""
+  ],
+  [
+    254,
+    "both",
+    "node tools/check_named_spear_forge_identity_browser.cjs \"$base_url\""
+  ],
+  [
+    255,
+    "both",
+    "node tools/check_named_sword_crossbow_amulet_mechanics_browser.cjs \"$base_url\""
+  ],
+  [
+    256,
+    "both",
+    "node tools/check_benevolence_incarnate_browser.cjs \"$base_url\""
+  ],
+  [
+    257,
+    "both",
+    "node tools/check_runeseeker_starfall_browser.cjs \"$base_url\""
+  ],
+  [
+    258,
+    "both",
+    "node tools/check_liminal_coiling_bolts_browser.cjs \"$base_url\""
+  ],
+  [
+    259,
+    "both",
+    "node tools/check_adjusted_charm_flask_stats_browser.cjs \"$base_url\""
+  ],
+  [
+    260,
+    "both",
+    "node tools/check_auspex_vow_exact_browser.cjs \"$base_url\""
+  ],
+  [
+    261,
+    "both",
+    "node tools/check_analytics_growth_reading_browser.cjs \"$base_url\""
+  ],
+  [
+    262,
+    "both",
+    "node tools/check_analytics_patch_back_browser.cjs \"$base_url\""
+  ],
+  [
+    263,
+    "both",
+    "node tools/check_analytics_pinned_patch_pointer_browser.cjs \"$base_url\""
+  ],
+  [
+    264,
+    "both",
+    "node tools/check_analytics_change_list_back_browser.cjs \"$base_url\""
+  ],
+  [
+    265,
+    "both",
+    "node tools/check_analytics_change_list_back_browser.cjs \"$base_url\" 320"
+  ],
+  [
+    266,
+    "both",
+    "node tools/check_footer_back_to_top_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    267,
+    "both",
+    "node tools/check_footer_promo_tab_browser.cjs \"$base_url\""
+  ],
+  [
+    268,
+    "both",
+    "node tools/check_exact_zombie_ring_and_tips_browser.cjs \"$base_url\""
+  ],
+  [
+    269,
+    "both",
+    "node tools/check_exact_impurity_anvil_browser.cjs \"$base_url\""
+  ],
+  [
+    270,
+    "both",
+    "node tools/check_classes_bulk_open_roster_browser.cjs \"$base_url\""
+  ],
+  [
+    271,
+    "both",
+    "node tools/check_tidebreaker_cooldown_browser.cjs \"$base_url\""
+  ],
+  [
+    272,
+    "both",
+    "node tools/check_windripper_reported_level_browser.cjs \"$base_url\""
+  ],
+  [
+    273,
+    "both",
+    "node tools/check_redblade_ferocity_browser.cjs \"$base_url\""
+  ],
+  [
+    274,
+    "both",
+    "node tools/check_deaths_hand_unholy_might_browser.cjs \"$base_url\""
+  ],
+  [
+    275,
+    "both",
+    "node tools/check_stonefist_transformation_browser.cjs \"$base_url\""
+  ],
+  [
+    276,
+    "both",
+    "node tools/check_search_landscape_targets_browser.cjs \"$base_url\""
+  ],
+  [
+    277,
+    "both",
+    "node tools/check_current_heartbound_prized_browser.cjs \"$base_url\""
+  ],
+  [
+    278,
+    "both",
+    "node tools/check_runefather_terms_browser.cjs \"$base_url\""
+  ],
+  [
+    279,
+    "both",
+    "node tools/check_current_cracklecreep_cat_browser.cjs \"$base_url\""
+  ],
+  [
+    280,
+    "both",
+    "node tools/check_rite_cat_variant_browser.cjs \"$base_url\""
+  ],
+  [
+    281,
+    "both",
+    "node tools/check_heroic_tragedy_lineages_browser.cjs \"$base_url\""
+  ],
+  [
+    282,
+    "both",
+    "node tools/check_duality_finality_browser.cjs \"$base_url\""
+  ],
+  [
+    283,
+    "both",
+    "node tools/check_palm_dreamer_gloom_browser.cjs \"$base_url\""
+  ],
+  [
+    284,
+    "both",
+    "node tools/check_current_idol_of_uldurn_browser.cjs \"$base_url\""
+  ],
+  [
+    285,
+    "both",
+    "node tools/check_loreweave_glowswarm_example_browser.cjs \"$base_url\""
+  ],
+  [
+    286,
+    "both",
+    "node tools/check_current_veilpiercer_burrower_browser.cjs \"$base_url\""
+  ],
+  [
+    287,
+    "both",
+    "node tools/check_evergrasping_ligurium_browser.cjs \"$base_url\""
+  ],
+  [
+    288,
+    "both",
+    "node tools/check_tips_first_action_browser.cjs \"$base_url\""
+  ],
+  [
+    289,
+    "both",
+    "node tools/check_official_castle_feed_and_blood_marked_browser.cjs \"$base_url\""
+  ],
+  [
+    290,
+    "both",
+    "node tools/check_media_reference_jump_browser.cjs \"$base_url\""
+  ],
+  [
+    291,
+    "both",
+    "node tools/check_patch_100c_preview_browser.cjs \"$base_url\""
+  ],
+  [
+    292,
+    "both",
+    "node tools/check_hotfix_100c4_exact_cards_browser.cjs \"$base_url\""
+  ],
+  [
+    293,
+    "both",
+    "node tools/check_patch_100c_hotfix_reflow_browser.cjs \"$base_url\""
+  ],
+  [
+    294,
+    "both",
+    "node tools/check_tips_video_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    295,
+    "both",
+    "node tools/check_flesh_mega_named_browser.cjs \"$base_url\""
+  ],
+  [
+    296,
+    "both",
+    "node tools/check_blackflame_ventor_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    297,
+    "both",
+    "node tools/check_glowswarm_lazhwar_browser.cjs \"$base_url\""
+  ],
+  [
+    298,
+    "both",
+    "node tools/check_vertex_atziri_exact_browser.cjs \"$base_url\""
+  ],
+  [
+    299,
+    "both",
+    "node tools/check_item_rename_return_browser.cjs \"$base_url\""
+  ],
+  [
+    300,
+    "both",
+    "node tools/check_forged_talisman_family_browser.cjs \"$base_url\""
+  ],
+  [
+    301,
+    "both",
+    "GUIDE_WIDTHS=320,390,1920 node tools/check_accessory_observations_browser.cjs \"$base_url\""
+  ],
+  [
+    302,
+    "both",
+    "node tools/check_frozen_armour_profiles_browser.cjs \"$base_url\""
+  ],
+  [
+    303,
+    "both",
+    "node tools/check_reading_views_reflow_browser.cjs \"$base_url\""
+  ],
+  [
+    304,
+    "both",
+    "node tools/check_archive_touch_filters_browser.cjs \"$base_url\""
+  ],
+  [
+    305,
+    "both",
+    "node tools/check_home_patch_keyboard_browser.cjs \"$base_url\""
+  ],
+  [
+    306,
+    "both",
+    "node tools/check_item_history_copy_browser.cjs \"$base_url\""
+  ],
+  [
+    307,
+    "both",
+    "node tools/check_patch_explanation_copy_browser.cjs \"$base_url\""
+  ],
+  [
+    310,
+    "both",
+    "GUIDE_FILTER_TRUSTED_ONLY=1 node tools/check_filter_record_back_scroll_browser.cjs \"$base_url\""
+  ],
+  [
+    311,
+    "both",
+    "node tools/check_filter_exact_link_accessible_names_browser.cjs \"$base_url\""
+  ],
+  [
+    312,
+    "both",
+    "node tools/check_tips_plan_class_history_browser.cjs \"$base_url\""
+  ],
+  [
+    313,
+    "both",
+    "node tools/check_tips_starter_clipboard_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    314,
+    "both",
+    "node tools/check_passive_preview_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    315,
+    "both",
+    "node tools/check_current_gifts_from_above_browser.cjs \"$base_url\""
+  ],
+  [
+    316,
+    "both",
+    "node tools/check_undying_hate_browser.cjs \"$base_url\""
+  ],
+  [
+    317,
+    "both",
+    "node tools/check_catalogue_readability_browser.cjs \"$base_url\""
+  ],
+  [
+    318,
+    "both",
+    "node tools/check_mobile_header_width_browser.cjs \"$base_url\""
+  ],
+  [
+    319,
+    "both",
+    "node tools/check_class_guide_links_browser.cjs \"$base_url\""
+  ],
+  [
+    320,
+    "both",
+    "node tools/check_home_class_return_browser.cjs \"$base_url\""
+  ],
+  [
+    321,
+    "both",
+    "node tools/check_home_planner_keyboard_back_browser.cjs \"$base_url\""
+  ],
+  [
+    322,
+    "both",
+    "node tools/check_missing_archive_accessories_browser.cjs \"$base_url\""
+  ],
+  [
+    323,
+    "both",
+    "node tools/check_historical_consumables_browser.cjs \"$base_url\""
+  ],
+  [
+    324,
+    "both",
+    "node tools/check_item_version_discovery_browser.cjs \"$base_url\""
+  ],
+  [
+    325,
+    "both",
+    "node tools/check_archived_accessory_variants_browser.cjs \"$base_url\""
+  ],
+  [
+    326,
+    "both",
+    "node tools/check_component_skill_values_browser.cjs \"$base_url\""
+  ],
+  [
+    327,
+    "both",
+    "node tools/check_current_skill_effect_notes_browser.cjs \"$base_url\""
+  ],
+  [
+    328,
+    "both",
+    "node tools/check_vaal_skill_notes_browser.cjs \"$base_url\""
+  ],
+  [
+    329,
+    "both",
+    "node tools/check_database_gem_notes_browser.cjs \"$base_url\""
+  ],
+  [
+    330,
+    "both",
+    "node tools/check_pinned_support_effects_browser.cjs \"$base_url\""
+  ],
+  [
+    331,
+    "both",
+    "node tools/check_support_safety_copy_browser.cjs \"$base_url\""
+  ],
+  [
+    332,
+    "both",
+    "node tools/check_exact_eight_unique_evidence_browser.cjs \"$base_url\""
+  ],
+  [
+    333,
+    "both",
+    "node tools/check_unique_ggg_residual_evidence_browser.cjs \"$base_url\""
+  ],
+  [
+    334,
+    "both",
+    "node tools/check_item_poe2db_unique_rolls_browser.cjs \"$base_url\""
+  ],
+  [
+    335,
+    "both",
+    "node tools/check_current_unique_weapon_rolls_browser.cjs \"$base_url\""
+  ],
+  [
+    336,
+    "both",
+    "node tools/check_current_unique_endgame_browser.cjs \"$base_url\""
+  ],
+  [
+    337,
+    "both",
+    "node tools/check_item_source_contrast_browser.cjs \"$base_url\""
+  ],
+  [
+    338,
+    "both",
+    "node tools/check_sceptre_base_requirements_browser.cjs \"$base_url\""
+  ],
+  [
+    339,
+    "both",
+    "node tools/check_patch_introduction_labels_browser.cjs \"$base_url\""
+  ],
+  [
+    340,
+    "both",
+    "node tools/check_greatwolf_bloodmoon_radii_browser.cjs \"$base_url\""
+  ],
+  [
+    341,
+    "both",
+    "node tools/check_ggg_umbrella_reference_links_browser.cjs \"$base_url\""
+  ],
+  [
+    342,
+    "both",
+    "node tools/check_unique_catalogue_caption_sources_browser.cjs \"$base_url\""
+  ],
+  [
+    343,
+    "both",
+    "node tools/check_ggg_current_skill_lookup_browser.cjs \"$base_url\""
+  ],
+  [
+    344,
+    "both",
+    "node tools/check_support_card_links_browser.cjs \"$base_url\""
+  ],
+  [
+    345,
+    "both",
+    "node tools/check_penetration_historical_art_browser.cjs \"$base_url\""
+  ],
+  [
+    346,
+    "both",
+    "node tools/check_steam_support_properties_browser.cjs \"$base_url\""
+  ],
+  [
+    347,
+    "both",
+    "node tools/check_artwork_source_links_browser.cjs \"$base_url\""
+  ],
+  [
+    348,
+    "both",
+    "node tools/check_item_link_arrival_browser.cjs \"$base_url\""
+  ],
+  [
+    349,
+    "both",
+    "node tools/check_archived_weapon_client_browser.cjs \"$base_url\""
+  ],
+  [
+    350,
+    "both",
+    "node tools/check_skill_synergy_browser.cjs \"$base_url\""
+  ],
+  [
+    351,
+    "both",
+    "node tools/check_skill_synergy_home_browser.cjs \"$base_url\""
+  ],
+  [
+    352,
+    "both",
+    "node tools/check_advanced_skill_setups_browser.cjs \"$base_url\""
+  ],
+  [
+    353,
+    "both",
+    "node tools/check_skill_synergy_sword_browser.cjs \"$base_url\""
+  ],
+  [
+    354,
+    "both",
+    "node tools/check_skill_synergy_item_browser.cjs \"$base_url\""
+  ],
+  [
+    355,
+    "both",
+    "node tools/check_skill_synergy_current_item_browser.cjs \"$base_url\""
+  ],
+  [
+    356,
+    "both",
+    "node tools/check_passive_planner_browser.cjs \"$base_url\""
+  ],
+  [
+    357,
+    "both",
+    "node tools/check_planner_chooser_ownership_browser.cjs \"$base_url\""
+  ],
+  [
+    358,
+    "both",
+    "node tools/check_planner_share_rejection_browser.cjs \"$base_url\""
+  ],
+  [
+    359,
+    "both",
+    "node tools/check_passive_short_class_dialog_browser.cjs \"$base_url\""
+  ],
+  [
+    360,
+    "both",
+    "node tools/check_passive_focus_search_browser.cjs \"$base_url\""
+  ],
+  [
+    361,
+    "both",
+    "node tools/check_passive_start_view_browser.cjs \"$base_url\""
+  ],
+  [
+    362,
+    "both",
+    "node tools/check_passive_attribute_overlap_browser.cjs \"$base_url\""
+  ],
+  [
+    363,
+    "both",
+    "node tools/check_item_catalogue_active_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    364,
+    "both",
+    "node tools/check_named_caster_grant_ranges_browser.cjs \"$base_url\""
+  ],
+  [
+    365,
+    "both",
+    "node tools/check_current_talismans_browser.cjs \"$base_url\""
+  ],
+  [
+    366,
+    "both",
+    "node tools/check_current_foci_browser.cjs \"$base_url\""
+  ],
+  [
+    367,
+    "both",
+    "node tools/check_deathrattle_spell_conflict_browser.cjs \"$base_url\""
+  ],
+  [
+    368,
+    "both",
+    "node tools/check_jewelry_acquisition_browser.cjs \"$base_url\""
+  ],
+  [
+    369,
+    "both",
+    "node tools/check_charm_item_references_browser.cjs \"$base_url\""
+  ],
+  [
+    370,
+    "both",
+    "node tools/check_current_body_armour_browser.cjs \"$base_url\""
+  ],
+  [
+    371,
+    "both",
+    "node tools/check_current_unique_profiles_browser.cjs \"$base_url\""
+  ],
+  [
+    372,
+    "both",
+    "node tools/check_current_unique_profile_import_browser.cjs \"$base_url\""
+  ],
+  [
+    373,
+    "both",
+    "node tools/check_verified_unique_facts_browser.cjs \"$base_url\""
+  ],
+  [
+    374,
+    "both",
+    "node tools/check_visual_controls_browser.cjs \"$base_url\""
+  ],
+  [
+    375,
+    "both",
+    "node tools/check_home_earlier_hotfix_fragments_browser.cjs \"$base_url\""
+  ],
+  [
+    376,
+    "both",
+    "node tools/check_current_regular_gear_equip_browser.cjs \"$base_url\""
+  ],
+  [
+    377,
+    "both",
+    "node tools/check_current_helmets_browser.cjs \"$base_url\""
+  ],
+  [
+    378,
+    "both",
+    "node tools/check_current_gloves_browser.cjs \"$base_url\""
+  ],
+  [
+    379,
+    "both",
+    "node tools/check_current_boots_browser.cjs \"$base_url\""
+  ],
+  [
+    380,
+    "both",
+    "node tools/check_current_shields_browser.cjs \"$base_url\""
+  ],
+  [
+    381,
+    "both",
+    "node tools/check_current_bows_browser.cjs \"$base_url\""
+  ],
+  [
+    382,
+    "both",
+    "node tools/check_current_crossbows_browser.cjs \"$base_url\""
+  ],
+  [
+    383,
+    "both",
+    "node tools/check_launch_item_art_browser.cjs \"$base_url\""
+  ],
+  [
+    384,
+    "both",
+    "node tools/check_regular_belt_art_browser.cjs \"$base_url\""
+  ],
+  [
+    385,
+    "both",
+    "node tools/check_regular_jewelry_art_browser.cjs \"$base_url\""
+  ],
+  [
+    386,
+    "both",
+    "node tools/check_regular_caster_art_browser.cjs \"$base_url\""
+  ],
+  [
+    387,
+    "both",
+    "node tools/check_one_hand_mace_art_browser.cjs \"$base_url\""
+  ],
+  [
+    388,
+    "both",
+    "node tools/check_crossbow_exact_art_browser.cjs \"$base_url\""
+  ],
+  [
+    389,
+    "both",
+    "node tools/check_one_hand_sword_exact_art_browser.cjs \"$base_url\""
+  ],
+  [
+    390,
+    "both",
+    "node tools/check_regular_weapon_inventory_browser.cjs \"$base_url\""
+  ],
+  [
+    391,
+    "both",
+    "node tools/check_current_unique_body_armour_browser.cjs \"$base_url\""
+  ],
+  [
+    392,
+    "both",
+    "node tools/check_current_unique_helmets_browser.cjs \"$base_url\""
+  ],
+  [
+    393,
+    "both",
+    "node tools/check_current_unique_boots_browser.cjs \"$base_url\""
+  ],
+  [
+    394,
+    "both",
+    "node tools/check_body_armour_art_links_browser.cjs \"$base_url\""
+  ],
+  [
+    395,
+    "both",
+    "node tools/check_unique_dagger_search_browser.cjs \"$base_url\""
+  ],
+  [
+    396,
+    "both",
+    "node tools/check_unique_slot_search_browser.cjs \"$base_url\""
+  ],
+  [
+    397,
+    "both",
+    "node tools/check_unique_slot_metadata_browser.cjs \"$base_url\""
+  ],
+  [
+    398,
+    "both",
+    "node tools/check_item_catalogue_dock_browser.cjs \"$base_url\""
+  ],
+  [
+    399,
+    "both",
+    "node tools/check_history_gem_tip_return_browser.cjs \"$base_url\""
+  ],
+  [
+    400,
+    "both",
+    "node tools/check_history_copy_rule_return_browser.cjs \"$base_url\""
+  ],
+  [
+    401,
+    "both",
+    "node tools/check_entry_analytics_return_browser.cjs \"$base_url\""
+  ],
+  [
+    402,
+    "both",
+    "node tools/check_archive_tips_viewport_browser.cjs \"$base_url\""
+  ],
+  [
+    403,
+    "both",
+    "node tools/check_media_drops_browser.cjs \"$base_url\""
+  ],
+  [
+    404,
+    "both",
+    "node tools/check_passive_map_feedback_browser.cjs \"$base_url\""
+  ],
+  [
+    405,
+    "both",
+    "node tools/check_passive_tap_legend_browser.cjs \"$base_url\""
+  ],
+  [
+    406,
+    "both",
+    "node tools/check_passive_remove_point_browser.cjs \"$base_url\""
+  ],
+  [
+    407,
+    "both",
+    "node tools/check_passive_focus_stats_heading_browser.cjs \"$base_url\""
+  ],
+  [
+    408,
+    "both",
+    "node tools/check_passive_share_undo_browser.cjs \"$base_url\""
+  ],
+  [
+    409,
+    "both",
+    "node tools/check_passive_copy_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    410,
+    "both",
+    "node tools/check_class_bookmark_planner_back_browser.cjs \"$base_url\""
+  ],
+  [
+    411,
+    "both",
+    "node tools/check_passive_manual_copy_label_browser.cjs \"$base_url\""
+  ],
+  [
+    412,
+    "both",
+    "node tools/check_patch_100b_browser.cjs \"$base_url\""
+  ],
+  [
+    413,
+    "both",
+    "node tools/check_100b_exact_hotfix_search_browser.cjs \"$base_url\""
+  ],
+  [
+    414,
+    "both",
+    "node tools/check_grip_kulemak_history_browser.cjs \"$base_url\""
+  ],
+  [
+    415,
+    "both",
+    "node tools/check_temple_tablet_browser.cjs \"$base_url\""
+  ],
+  [
+    416,
+    "both",
+    "node tools/check_main_card_art_browser.cjs \"$base_url\""
+  ],
+  [
+    420,
+    "webkit",
+    "node tools/check_launch_skill_numbers_browser.cjs \"$base_url\""
+  ],
+  [
+    421,
+    "webkit",
+    "node tools/check_current_quiver_implicit_browser.cjs \"$base_url\""
+  ],
+  [
+    422,
+    "webkit",
+    "node tools/check_snipe_herald_current_scope_browser.cjs \"$base_url\""
+  ],
+  [
+    423,
+    "webkit",
+    "node tools/check_item_catalogue_late_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    424,
+    "webkit",
+    "node tools/check_mobile_pages_focus_browser.cjs \"$base_url\""
+  ],
+  [
+    425,
+    "webkit",
+    "node tools/check_search_version_return_browser.cjs \"$base_url\""
+  ],
+  [
+    426,
+    "webkit",
+    "node tools/check_skill_synergy_phone_heading_browser.cjs \"$base_url\""
+  ],
+  [
+    427,
+    "webkit",
+    "node tools/check_entry_details_rail_browser.cjs \"$base_url\""
+  ],
+  [
+    428,
+    "both",
+    "node tools/check_published_skill_deltas_101_browser.cjs \"$base_url\""
+  ],
+  [
+    429,
+    "both",
+    "node tools/check_utility_card_art_browser.cjs \"$base_url\""
+  ]
 ]

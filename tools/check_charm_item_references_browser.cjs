@@ -5,7 +5,7 @@ const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwrigh
 const base=new URL('/',process.argv[2]).href;
 const authoredArt=require('../docs/poe2/entry-art.json');
 const charmArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
-const mappedNames=new Set(['Antidote Charm','Dousing Charm','Golden Charm','Grounding Charm','Ruby Charm','Sapphire Charm','Silver Charm','Staunching Charm','Stone Charm','Thawing Charm','Topaz Charm']);
+const mappedNames=new Set(['Amethyst Charm','Cleansing Charm','Antidote Charm','Dousing Charm','Golden Charm','Grounding Charm','Ruby Charm','Sapphire Charm','Silver Charm','Staunching Charm','Stone Charm','Thawing Charm','Topaz Charm']);
 async function approvedThumbnails(){
  const r=await fetch(new URL('data/item-catalogue/index.json',base));assert.ok(r.ok);
  const index=await r.json();
@@ -38,24 +38,19 @@ const equip={"Amethyst Charm":40,"Antidote Charm":24,"Cleansing Charm":40,"Dousi
     const linkOnly=detail.locator('[data-item-icon-links]');
     let link;
     if(mappedNames.has(name)){
-     const image='https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/'+name.replaceAll(' ','')+'.webp';
-     assert.deepEqual(charmArt[id],{height:108,width:108,image,source:href,version:'1.0.0',shared_with:[]},id);
-     assert.deepEqual(byId.get(id).thumbnail,{image,width:108,height:108,badge:''},id);
+     const shared=name==='Amethyst Charm'||name==='Cleansing Charm';
+     const image='https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/'+(shared?'AmethystCharm':name.replaceAll(' ',''))+'.webp';
+     const peers=shared?[name==='Amethyst Charm'?'charm:cleansing-charm:regular':'charm:amethyst-charm:regular']:[];
+     assert.deepEqual(charmArt[id],{height:108,width:108,image,source:href,version:'1.0.0',shared_with:peers},id);
+     assert.deepEqual(byId.get(id).thumbnail,{image,width:108,height:108,badge:shared?'Shared art':''},id);
      const fallback=detail.locator('.item-catalogue-art');
      await fallback.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/).waitFor();
+     assert.equal((await fallback.innerText()).includes('Shared base artwork'),shared,id);
      assert.ok(approvedAttempts.includes(image),id+' exact artwork request was exercised');
      assert.equal(await linkOnly.count(),0,id);
      await thumb.waitFor({state:'attached'});
      link=fallback.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
-    }else{
-     assert.ok(['Amethyst Charm','Cleansing Charm'].includes(name),id);
-     assert.equal(charmArt[id],undefined,id);
-     assert.equal(byId.get(id).thumbnail,undefined,id);
-     link=linkOnly.getByRole('link',{name:name+' artwork on PoE2DB',exact:true});
-     await link.waitFor();
-     await linkOnly.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-     assert.equal(await thumb.count(),0,id);
-    }
+    }else throw Error('Unreviewed Charm identity: '+id);
     assert.equal(await link.count(),1,id);
     assert.equal(await link.getAttribute('href'),href,id);
     assert.equal(await detail.locator('a[href="'+href+'"]').count(),1,id);
@@ -83,7 +78,7 @@ const equip={"Amethyst Charm":40,"Antidote Charm":24,"Cleansing Charm":40,"Dousi
    assert.equal(await unique.locator('[data-item-card-reference]').count(),0);
    assert.deepEqual(attempts,[]);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,'11 exact mapped Charm artwork fallbacks and 2 link-only controls, exact equip levels and artwork credit, current charges and effects, no unapproved remote fetch, unchanged Headhunter');
+   console.log('PASS',engine,width,'13 exact mapped Charm artwork fallbacks including reciprocal Amethyst/Cleansing, exact equip levels and artwork credit, current charges and effects, no unapproved remote fetch, unchanged Headhunter');
    await p.close();
   }
  }finally{await b.close();}

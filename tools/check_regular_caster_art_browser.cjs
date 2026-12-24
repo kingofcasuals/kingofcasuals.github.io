@@ -14,6 +14,10 @@ const rows=[
  ['Wand','Acrid Attuned Bone Critical Galvanic Offering Primordial Siphoning Torture Volatile Withered'],
  ['Staff','Ashen Chiming Dark Gelid Icicle Pyrophyte Ravenous Reaping Roaring Voltaic'],
 ].flatMap(([slot,group])=>group.split(' ').map(prefix=>prefix+' '+slot));
+const mapped=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const promoted=new Map(rows.map(n=>{const id='base:'+n.toLowerCase().replaceAll(' ','-')+':regular';return [id,mapped[id]];}));
+assert.equal(promoted.size,21);assert.ok([...promoted.values()].every(Boolean));
+const promotedImages=new Map([...promoted.values()].map(a=>[a.image,a]));
 const inline=new Map([
  ['Frigid Wand','OneHandWeapons/Wands/Basetypes/Wand10'],
  ['Searing Wand','OneHandWeapons/Wands/Basetypes/Wand10b'],
@@ -36,6 +40,8 @@ const knownInline=new Set(inline.values());
    const url=r.request().url();
    if(url.startsWith(base))return r.continue();
    if(!thumbnailRequest(r.request(),allowed)&&!(knownInline.has(url)&&r.request().resourceType()==='image'&&r.request().headers().referer===undefined))offsite.push(url);
+   const art=promotedImages.get(url);
+   if(art&&thumbnailRequest(r.request(),allowed))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
    if(knownInline.has(url)){inlineRequests.add(url);return r.fulfill({status:200,contentType:'image/svg+xml',
     body:'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="316"><rect width="108" height="316" fill="#555"/></svg>'});}
    return r.abort();
@@ -47,15 +53,21 @@ const knownInline=new Set(inline.values());
    return page.getByRole('region',{name:name+' item details',exact:true});
   }
   for(const name of width===390?rows:['Withered Wand','Torture Wand','Ashen Staff','Ravenous Staff']){
-   const panel=await open(name),head=panel.locator('[data-reviewed-properties] h4[data-item-icon-links]');
-   const a=head.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
-   await a.waitFor();
+   const id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular',art=promoted.get(id),panel=await open(name),head=panel.locator('[data-reviewed-properties] h4');
+   const a=head.getByRole('link',{name:'PoE2DB ↗',exact:true});await a.waitFor();
    const href='https://poe2db.tw/us/'+name.replaceAll(' ','_');
    assert.equal(await a.getAttribute('href'),href);
-   assert.equal(await panel.locator('a[href="'+href+'"]').count(),1);
-   assert.equal(await panel.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
-   assert.equal(await panel.locator('img,iframe').count(),0);
-   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify('base:'+name.toLowerCase().replaceAll(' ','-')+':regular')+']').count(),0,name);
+   assert.equal(await head.locator('a[href="'+href+'"]').count(),1);
+   const fig=panel.locator('figure[data-catalogue-art]'),img=fig.locator('img');
+   await fig.waitFor();await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
+   assert.equal(await img.getAttribute('src'),art.image);
+   assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer');
+   assert.equal(await fig.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),href);
+   assert.equal(await panel.locator('a[href="'+href+'"]').count(),2);
+   assert.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+   assert.equal(await panel.locator('[data-item-icon-links]').count(),0);
+   assert.equal(await panel.locator('img,iframe').count(),1);
+   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image);
    assert.equal(await panel.getByText(/No exact artwork verified|Item card reference/).filter({visible:true}).count(),0,name);
    assert.ok(await panel.getByText('Granted skill',{exact:true}).count());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

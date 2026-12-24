@@ -6427,6 +6427,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
  }
  return result;
 }
+// Block is a native output-base value, not the named item's final chance to block.
+function namedUpgradeBaseBlock(g,o){
+ const b=o?.output_base,c=o?.craft,w=o?.base_block;
+ if(!b||!c||!w||g?.category!=='Shield'||g.variant!=='runemastered'||
+    !['CrestShield','TowerShield','Targe','Buckler'].includes(b.item_class_name)||
+    c.unique_item_id!==g.unique_id||c.variant!==g.variant||c.new_base_id!==b.id||
+    c.plain_base_id!==o?.input_base?.id||o.outcome_id!==b.internal_id?.split('/').at(-1)||
+    w.unique_id!==g.unique_id||w.craft_id!==c.id||w.input_base_id!==c.plain_base_id||
+    w.output_base_id!==b.id||w.outcome_id!==o.outcome_id||w.base_class!==b.item_class_name||
+    w.source?.url!==g.source?.url||w.source?.version!=='1.0.1'||g.source?.version!=='1.0.1'||
+    !/^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(w.source.url)||
+    !/^[0-9a-f]{64}$/.test(w.source.sha256)||!Number.isInteger(w.base_block)||w.base_block<0||w.base_block>100)return null;
+ return w.base_block;
+}
 // Only exact output-bound rows or separately versioned bundle-listed output text.
 function listedNamedUpgradeModifiers(g,o){
  const b=o?.output_base,c=o?.craft;
@@ -6468,6 +6482,8 @@ function renderNamedUpgrade(envelope,row){
    for(const [key,label] of [['armour','Armour'],['evasion','Evasion'],['energy_shield','Energy Shield'],['ward','Runic Ward']])
     if(Number.isInteger(n[key])&&n[key]>0){facts.append(create('li',label+': '+n[key]));defences++;}
   }
+  const block=namedUpgradeBaseBlock(g,o);
+  if(block!==null){const li=create('li','Base chance to block: '+block+'%');li.dataset.namedUpgradeBaseBlock='';facts.append(li);defences++;}
   if(defences)entry.append(create('p','Base defences (before modifiers)'),facts);
   const extra=namedUpgradeOutputFacts(g,o), listed=listedNamedUpgradeModifiers(g,o);
   for(const [title,lines] of [['Base weapon stats (before modifiers)',extra.weapon],['Built-in modifiers',extra.implicit],['Built-in skills (base item)',extra.grants],['Listed built-in modifiers',listed]]) {

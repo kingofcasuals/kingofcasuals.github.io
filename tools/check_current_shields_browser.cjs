@@ -5,6 +5,7 @@ const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwrigh
 const base=new URL('/',process.argv[2]).href;
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
 const profiles=new Map([
  ['Buckler',['Evasion','Base block chance']],
@@ -106,20 +107,34 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
    const check=width===390?arrivals:arrivals.filter(([,r])=>witness.has(r.name));
    for(const [key,{name}] of check){
     const box=await open(key,name),section=box.locator('[data-reviewed-properties]');
-    const promoted=otherShieldEquip.has(name);
+    const promoted=otherShieldEquip.has(name)||seeds[key].slot==='Buckler';
     const url=stats[key][0][2], link=promoted?box.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):releaseLink(section,name);
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url);
     assert.equal(await link.getAttribute('target'),'_blank');
     assert.match(await link.getAttribute('rel'),/\bnoopener\b/);
-    assert.equal(await box.locator('a[href="'+url+'"]').count(),promoted?2:1);
-    if(promoted){assert.equal(await section.locator('a[href="'+url+'"]').count(),1,'one independent reviewed stats source');assert.equal(await box.locator('.item-catalogue-art a[href="'+url+'"]').count(),1,'one exact shared artwork source');}
+    const mappedBuckler=promoted&&seeds[key].slot==='Buckler';
+    assert.equal(await box.locator('a[href="'+url+'"]').count(),promoted&&!mappedBuckler?2:1);
+    if(promoted){
+     assert.equal(await section.locator('a[href="'+url+'"]').count(),mappedBuckler?0:1,'separate stats source retained without duplicate exact art link');
+     assert.equal(await box.locator('.item-catalogue-art a[href="'+url+'"]').count(),1,'one exact artwork source');
+     if(mappedBuckler)assert.equal(await section.locator('[data-reviewed-base-art]').count(),0);
+    }
     const numbers=section.getByRole('link',{name:'PoE2DB stats â†—',exact:true});
     assert.equal(await numbers.getAttribute('href'),'https://poe2db.tw/us/'+statsClass[seeds[key].slot]);
     assert.notEqual(await numbers.getAttribute('href'),await link.getAttribute('href'));
-    const credit=promoted?box.locator('.item-catalogue-art').getByText(/Shared base artwork.*Artwork: Grinding Gear Games/s).first():section.getByText('Artwork: Grinding Gear Games',{exact:true});
+    const credit=promoted?box.locator('figure[data-catalogue-art] figcaption'):section.getByText('Artwork: Grinding Gear Games',{exact:true});
     await credit.waitFor();
     assert.equal(await credit.count(),1);
+    if(promoted){
+     const mapped=exactArt[key],figure=box.locator('figure[data-catalogue-art]');assert.ok(mapped,key);
+     await figure.locator('img').evaluate(i=>i.decode());
+     assert.equal(await figure.locator('img').getAttribute('src'),mapped.image);
+     assert.equal(await figure.locator('img').getAttribute('referrerpolicy'),'no-referrer');
+     const caption=await credit.innerText();assert.match(caption,/Artwork: Grinding Gear Games/);
+     assert.equal(caption.includes('Shared base artwork'),mapped.shared_with.length>0,key);
+     assert.equal(await section.locator('[data-item-icon-links]').count(),0);
+    }
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(x=>x.slice(0,2)));
     const rows=await section.locator('dl dt, dl dd').allTextContents();
     assert.deepEqual(rows.slice(profiles.get(seeds[key].slot).length*2),equipRows(name).flat());
@@ -131,9 +146,7 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
     assert.equal(await box.getByText(/^(Drop level|Runic Ward|Movement speed|Strength requirement|Dexterity requirement|Intelligence requirement)$/i).count(),0);
     assert.equal(await box.locator('img,iframe').count(),promoted?1:0);
     if(promoted)assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1);
-    if(key==='base:leather-buckler:regular'){
-     assert.equal(await p.locator('[data-item-card-art="base:leather-buckler:regular"]').count(),0,'exact held thumbnail');
-    }
+
     assert.doesNotMatch(await box.innerText(),/Can be obtained|drops? from|No 1\.0 stats listed/);
     await link.focus();
     assert.equal(await link.evaluate(a=>a===document.activeElement),true);
@@ -157,6 +170,8 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
    await ornate.getByText(/124 Evasion/).first().waitFor();
    await ornate.getByText(/148 Evasion/).first().waitFor();
    assert.equal(await releaseLink(ornate,'Ornate Buckler').count(),0);
+   assert.equal(await ornate.locator('figure[data-catalogue-art]').count(),0);
+   assert.equal(await p.locator('[data-item-card-art="base:ornate-buckler:regular"]').count(),0,'ambiguous exact held thumbnail');
    assert.deepEqual(outside,[]);
    console.log('PASS',engine,width,check.length,'current regular shields; credited exact links, search, old variants and official removal controls');
    await p.close();

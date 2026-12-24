@@ -12,6 +12,8 @@ const cases=[
 ].map(([name,page],i)=>[name,page,(i<12?'currency:':'fragment:')+name.toLowerCase().replace(/[ ']/g,'-')+':regular']);
 cases.push(...[["Lesser Life Flask","Lesser_Life_Flask","flask:lesser-life-flask:regular"],["Medium Life Flask","Medium_Life_Flask","flask:medium-life-flask:regular"],["Greater Life Flask","Greater_Life_Flask","flask:greater-life-flask:regular"],["Grand Life Flask","Grand_Life_Flask","flask:grand-life-flask:regular"],["Giant Life Flask","Giant_Life_Flask","flask:giant-life-flask:regular"],["Colossal Life Flask","Colossal_Life_Flask","flask:colossal-life-flask:regular"],["Gargantuan Life Flask","Gargantuan_Life_Flask","flask:gargantuan-life-flask:regular"],["Transcendent Life Flask","Transcendent_Life_Flask","flask:transcendent-life-flask:regular"],["Ultimate Life Flask","Ultimate_Life_Flask","flask:ultimate-life-flask:regular"],["Lesser Mana Flask","Lesser_Mana_Flask","flask:lesser-mana-flask:regular"],["Medium Mana Flask","Medium_Mana_Flask","flask:medium-mana-flask:regular"],["Greater Mana Flask","Greater_Mana_Flask","flask:greater-mana-flask:regular"],["Grand Mana Flask","Grand_Mana_Flask","flask:grand-mana-flask:regular"],["Giant Mana Flask","Giant_Mana_Flask","flask:giant-mana-flask:regular"],["Colossal Mana Flask","Colossal_Mana_Flask","flask:colossal-mana-flask:regular"],["Gargantuan Mana Flask","Gargantuan_Mana_Flask","flask:gargantuan-mana-flask:regular"],["Transcendent Mana Flask","Transcendent_Mana_Flask","flask:transcendent-mana-flask:regular"],["Ultimate Mana Flask","Ultimate_Mana_Flask","flask:ultimate-mana-flask:regular"],["Anemic Flask","Anemic_Flask","flask:anemic-flask:regular"]]);
 const inlineFlasks=new Set(["flask:lesser-life-flask:regular","flask:medium-life-flask:regular","flask:greater-life-flask:regular","flask:grand-life-flask:regular","flask:giant-life-flask:regular","flask:colossal-life-flask:regular","flask:gargantuan-life-flask:regular","flask:transcendent-life-flask:regular","flask:ultimate-life-flask:regular","flask:lesser-mana-flask:regular","flask:medium-mana-flask:regular","flask:greater-mana-flask:regular","flask:grand-mana-flask:regular","flask:giant-mana-flask:regular","flask:colossal-mana-flask:regular","flask:gargantuan-mana-flask:regular","flask:transcendent-mana-flask:regular"]);
+// Exact newly mapped current currencies, fragments and flasks; Crimson historical cards stay link-only.
+for(const id of ["currency:auric-gold:regular","currency:bloodvial-of-sevira:regular","currency:eternal-gold:regular","currency:incurable-hide:regular","currency:mark-of-silas:regular","currency:raw-bloodstone:regular","currency:sanguine-iron:regular","currency:sovereign-iron:regular","currency:undying-hide:regular","flask:anemic-flask:regular","flask:ultimate-mana-flask:regular","fragment:sevira-s-first-signet:regular","fragment:sevira-s-second-signet:regular","fragment:sevira-s-third-signet:regular"])inlineFlasks.add(id);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -52,7 +54,7 @@ const inlineFlasks=new Set(["flask:lesser-life-flask:regular","flask:medium-life
     await link.focus();
     assert.equal(await link.evaluate(el=>el===document.activeElement),true,name+' keyboard focus');
    }
-   // Exact 1.0.1 utility values must render in native engines before artwork is added.
+   // Exact 1.0.1 utility values and exact approved artwork fallback must render in native engines.
    for(const [name,id,slug,page,official,expected] of [
     ['Bat Idol','socketable:bat-idol:regular','bat_idol','Bat_Idol','New Hunting Grounds reward',[
      /Requires level 50 · Limit 1/, /Boots: While moving, leave Blood Ground.*25% of your maximum Life per second as Physical Damage/,
@@ -82,8 +84,13 @@ const inlineFlasks=new Set(["flask:lesser-life-flask:regular","flask:medium-life
     await panel.getByText(official,{exact:false}).first().waitFor();
     assert.ok(await panel.locator('a[href^="https://pathofexile2.com/community/post/24252"]').count(),id+' official new-item note');
     assert.equal(await panel.locator('[data-item-current-native101], [data-item-patch101]').count(),0,id);
-    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),0,id+' no art before approved utility batch');
-    assert.equal(await panel.locator('figure[data-catalogue-art], .item-catalogue-art img, .item-catalogue-art iframe').count(),0,id);
+    const fallback=panel.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/);
+    await fallback.waitFor();
+    assert.equal(await fallback.count(),1,id);
+    assert.match(await fallback.innerText(),/Artwork matched to 1[.]0[.]1 item/);
+    const artLink=panel.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+    assert.equal(await artLink.getAttribute('href'),'https://poe2db.tw/us/'+page,id+' exact art source');
+    assert.equal(await panel.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0,id);
    }
    for(const [name,id] of [['Essence of the Breach','crafting:essence-of-the-breach:regular'],['Celestial Alloy','crafting:celestial-alloy:regular'],['Primate Idol','socketable:primate-idol:regular']]){
     const panel=await open(name,id);
@@ -106,6 +113,16 @@ const inlineFlasks=new Set(["flask:lesser-life-flask:regular","flask:medium-life
     await fallback.waitFor();
     assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug,id+' exact artwork source');
     assert.equal(await panel.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe, a[href*="2hcrossbow03"]').count(),0,id+' no generic or failed image');
+   }
+   {
+    const panel=await open('Goldshaper','unique:goldshaper:regular');
+    await panel.getByText('Enabled to drop in 1.0.1.',{exact:true}).waitFor();
+    assert.equal(await panel.locator('a[href="https://pathofexile2.com/community/post/24252"]').count(),1);
+    assert.equal(await panel.locator('[data-current-item-reference]').count(),0);
+    const fallback=panel.locator('.item-catalogue-art').getByText(/Artwork matched to 1[.]0[.]1 item · .*Grinding Gear Games/);
+    await fallback.waitFor();
+    assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Goldshaper');
+    assert.equal(await panel.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe').count(),0);
    }
    for(const [name,id] of [["Prospero's Coin",'coin:prospero-s-coin:regular']]){
     const panel=await open(name,id);

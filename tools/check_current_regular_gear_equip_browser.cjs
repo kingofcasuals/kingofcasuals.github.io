@@ -75,7 +75,17 @@ const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular
      assert.equal(await requirement.innerText(),'Requires level 51 · 40 Dexterity · 40 Intelligence · PoE2DB ↗',id);
      assert.equal(await requirement.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Helmets#:~:text=Skulking%20Mask',id);
     }else assert.equal(await requirement.count(),0,id);
-    assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),0,id);
+    if(id==='base:skulking-mask:regular'){
+     // Exact artwork is now mapped; the request fence still blocks its image.
+     assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),1,id);
+     await pane.getByText(/Exact artwork could not load\. Shared base artwork · Exact item on PoE2DB · Artwork: Grinding Gear Games/).waitFor();
+     assert.equal(await pane.locator('.item-catalogue-art').getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Skulking_Mask');
+    }else{
+     // Crude Bow now has independently verified normal art; the request fence still blocks expanded art.
+     assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),1,id);
+     await pane.getByText(/Exact artwork could not load\. Exact item on PoE2DB · Artwork: Grinding Gear Games/).waitFor();
+     assert.equal(await pane.locator('.item-catalogue-art').getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Crude_Bow');
+    }
     assert.equal(await pane.locator('img,iframe').count(),0,id);
    }
    assert.deepEqual(outside,[]);

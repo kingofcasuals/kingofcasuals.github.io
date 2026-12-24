@@ -10,6 +10,8 @@ const slug=name=>name.toLowerCase().replaceAll(' ','-');
 const authored=require('../docs/poe2/entry-art.json');
 const approved=new Set(Object.values(authored).map(v=>v[0]));
 const controlURLs=new Set(Object.values(controls).map(stem=>artBase+stem+'.webp'));
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const promotedURLs=new Map(linked.map(n=>{const a=exactArt['base:'+slug(n)+':regular'];return [a.image,a]}));
 
 (async()=>{
  const index=await fetch(new URL('data/item-catalogue/index.json',site));assert.ok(index.ok);
@@ -24,21 +26,27 @@ const controlURLs=new Set(Object.values(controls).map(stem=>artBase+stem+'.webp'
    const valid=route.request().resourceType()==='image'&&route.request().headers().referer===undefined;
    if(!valid||(!approved.has(url)&&!controlURLs.has(url)))remote.push(url);
    if(valid&&controlURLs.has(url)){controlRequests.add(url);return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="212" height="316"><rect width="212" height="316"/></svg>'});}
+   const art=promotedURLs.get(url);
+   if(valid&&approved.has(url)&&art)return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
    return route.abort();
   });
   const go=async hash=>{if(engine==='webkit')await page.goto('about:blank');await page.goto(site+hash);};
   for(const [i,name] of linked.entries()){
    await go('#item='+encodeURIComponent('base:'+slug(name)+':regular'));
    const panel=page.getByRole('region',{name:name+' item details',exact:true});
-   const credit=panel.locator('[data-item-icon-links]');
-   const link=credit.getByRole('link',{name:name+(i<2?' stats and artwork on PoE2DB ↗':' artwork on PoE2DB'),exact:true});
-   await link.waitFor();
+   const id='base:'+slug(name)+':regular',art=exactArt[id],fig=panel.locator('figure[data-catalogue-art]');
+   const img=fig.locator('img'),link=fig.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+   await fig.waitFor();await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
    assert.equal(await link.getAttribute('href'),source(name));
    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
-   assert.equal(await panel.locator('a[href="'+source(name)+'"]').count(),1,name);
-   assert.equal(await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
-   assert.equal(await panel.locator('.item-catalogue-art img,iframe').count(),0);
-   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify('base:'+slug(name)+':regular')+']').count(),0,name);
+   assert.equal(await panel.locator('a[href="'+source(name)+'"]').count(),i<2?2:1,name);
+   if(i<2)assert.equal(await panel.locator('[data-reviewed-properties] h4 a').getAttribute('href'),source(name),name);
+   assert.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+   assert.equal(await img.getAttribute('src'),art.image,name);
+   assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer',name);
+   assert.equal(await panel.locator('[data-item-icon-links]').count(),0);
+   assert.equal(await panel.locator('.item-catalogue-art img,iframe').count(),1);
+   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
   }
   assert.deepEqual(remote,[],'the corrected cards do not fetch replacement artwork');
   for(const name of ['Torment Club','Execratus Hammer']){

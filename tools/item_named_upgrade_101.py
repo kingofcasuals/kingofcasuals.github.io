@@ -12,7 +12,11 @@ def nonnegative(x): return type(x) is int and x>=0
 def load_named_upgrades(source):
     path=Path(source)/'data/named-upgrade-variants-101.json'
     require(path.is_file() and not path.is_symlink(),'missing or linked upgrade pack')
-    return json.loads(path.read_text(encoding='utf-8'))
+    pack=json.loads(path.read_text(encoding='utf-8'))
+    block_path=Path(source)/'data/named-upgrade-shield-block-101.json'
+    require(block_path.is_file() and not block_path.is_symlink(),'missing or linked shield block witness')
+    pack['shield_block_witnesses']=json.loads(block_path.read_text(encoding='utf-8'))
+    return pack
 def materialize_named_upgrades(items,files,version,pack,DIR,json_bytes,SUMMARY):
     if pack is None:return
     require(pack.get('schema')==1 and pack.get('version')=='1.0.1' and pack.get('snapshot')=='320dfed2fa05','wrong pack version')
@@ -73,10 +77,48 @@ def materialize_named_upgrades(items,files,version,pack,DIR,json_bytes,SUMMARY):
             require(prior==i,('recipe input mismatch',rid))
             visit(i['id'],trail|{n})
         for n in f['outcomes']:visit(n,set())
+    shield=pack.get('shield_block_witnesses')
+    require(type(shield) is dict and shield.get('schema')==1 and shield.get('version')=='1.0.1' and
+            hashlib.sha256(json.dumps(shield,sort_keys=True,separators=(',',':')).encode()).hexdigest()=='ab7682a8a1ff920e53ce97449984263b15290cf973065cec0b93dad06744bcac',
+            'unreviewed exact current shield block witness')
+    shield_groups={g['id']:g for g in groups if g['category']=='Shield'}
+    observed_shields={w['id']:w for w in shield['groups']}
+    require(len(observed_shields)==len(shield['groups'])==29 and observed_shields.keys()==shield_groups.keys(),
+            'shield block identity census')
+    blocks={}
+    total=0
+    for gid,w in observed_shields.items():
+        g=shield_groups[gid]
+        require(w['unique_id']==g['unique_id'] and w['source']==g['source']['url'] and
+                w['version']==g['source']['version']=='1.0.1' and re.fullmatch(r'[0-9a-f]{64}',w['source_sha256']),
+                ('shield block source',gid))
+        exact={o['outcome_id']:o for o in g['outcomes']}
+        require(len(w['outcomes'])==len(exact) and {z['outcome_id'] for z in w['outcomes']}==exact.keys(),
+                ('shield block output census',gid))
+        for z in w['outcomes']:
+            o=exact[z['outcome_id']]; b=o['output_base']; c=o['craft']; value=z['base_block']
+            require(g['variant']=='runemastered' and z['craft_id']==c['id'] and z['input_base_id']==c['plain_base_id']
+                    and z['output_base_id']==c['new_base_id']==b['id'] and z['base_class']==b['item_class_name']
+                    and z['base_class'] in ('CrestShield','TowerShield','Targe','Buckler'),
+                    ('shield block output identity',gid,z['outcome_id']))
+            total+=1
+            if value is None:
+                require((gid,b['id']) in {('unique:aegis-aurora:runemastered',5657),
+                                          ('unique:stalwart-ode:runemastered',5658)},('unreviewed absent block',gid))
+                continue
+            require(type(value) is int and 0<=value<=100,('invalid base block',gid))
+            blocks[gid,z['outcome_id']]={**z,'unique_id':w['unique_id'],'source':
+                {'url':w['source'],'sha256':w['source_sha256'],'version':w['version']}}
+    require(total==34 and len(blocks)==32,'incomplete exact shield block witness')
     for g in groups:
         gid=g['id']; p=existing[g['regular_id']]
         record={'name':p['name'],'kind':'unique','slot':p['slot'],'variant':g['variant'],'item_coverage':'unpublished','change_evidence':'no_documented_change','change_source':None,'fields':{}}
-        envelope={'schema_version':1,'version':version,'id':gid,'record':record,'sources':{},'current_named_upgrade_101':g}
+        # Keep the frozen recipe pack immutable; add exact output block witnesses.
+        projected=g
+        if any((gid,o['outcome_id']) in blocks for o in g['outcomes']):
+            projected={**g,'outcomes':[dict(o,base_block=blocks[gid,o['outcome_id']])
+                       if (gid,o['outcome_id']) in blocks else o for o in g['outcomes']]}
+        envelope={'schema_version':1,'version':version,'id':gid,'record':record,'sources':{},'current_named_upgrade_101':projected}
         payload=json_bytes(envelope); digest=hashlib.sha256(payload).hexdigest(); path=DIR/(gid.replace(':','--')+'.'+digest+'.json')
         require(path not in files,('path collision',gid)); files[path]=payload
         items.append({'id':gid,**{k:record[k] for k in SUMMARY},'named_upgrade_of':g['regular_id'],'detail':{'url':path.as_posix(),'sha256':digest}})

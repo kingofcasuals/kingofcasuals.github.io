@@ -2,6 +2,7 @@
 const A=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const corrected=['Cumbrous Crossbow','Dedalian Crossbow','Esoteric Crossbow'];
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const old=['Engraved Crossbow','Painted Crossbow','Varnished Crossbow'];
 const image='https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp';
 const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
@@ -34,12 +35,17 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    return p.getByRole('region',{name:name+' item details',exact:true});
   };
   for(const name of [...corrected,'Makeshift Crossbow']){
-   const card=await open(name),credit=card.locator('[data-item-icon-links]');
-   await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   const card=await open(name),id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular',art=exactArt[id];
+   const fig=card.locator('figure[data-catalogue-art]'),img=fig.locator('img');
+   await fig.waitFor();await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
    A.equal(await card.locator('a[href="'+href(name)+'"]').count(),1,name);
-   A.equal(await credit.getByRole('link').getAttribute('href'),href(name),name);
-   A.equal(await card.locator('img,iframe').count(),0,name);
-   A.equal(await p.locator('[data-item-card-art="base:'+name.toLowerCase().replaceAll(' ','-')+':regular"]').count(),0,name+' held thumbnail');
+   A.equal(await fig.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),href(name),name);
+   A.equal(await img.getAttribute('src'),art.image,name);
+   A.equal(await img.getAttribute('referrerpolicy'),'no-referrer',name);
+   A.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+   A.equal(await card.locator('[data-item-icon-links],[data-reviewed-base-art]').count(),0,name);
+   A.equal(await card.locator('img,iframe').count(),1,name);
+   A.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
    if(name==='Dedalian Crossbow')A.match(await card.innerText(),/Aimed Shot/);
    if(name==='Makeshift Crossbow')A.match(await card.innerText(),/6–11/);
   }

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const promoted=new Set(["base:bandage-wraps:regular", "base:bound-cuffs:regular", "base:braided-cuffs:regular", "base:gauze-wraps:regular", "base:ironmail-gauntlets:regular", "base:ringmail-gauntlets:regular", "base:rope-cuffs:regular", "base:steelmail-gauntlets:regular", "base:torn-gloves:regular", "base:war-wraps:regular", "base:stocky-mitts:regular", "base:suede-bracers:regular", "base:adherent-cuffs:regular", "base:aged-cuffs:regular", "base:ancient-cuffs:regular", "base:ancient-gauntlets:regular", "base:barbed-bracers:regular"]);
+const promoted=new Set(["base:bandage-wraps:regular", "base:bound-cuffs:regular", "base:braided-cuffs:regular", "base:gauze-wraps:regular", "base:ironmail-gauntlets:regular", "base:ringmail-gauntlets:regular", "base:rope-cuffs:regular", "base:steelmail-gauntlets:regular", "base:torn-gloves:regular", "base:war-wraps:regular", "base:stocky-mitts:regular", "base:suede-bracers:regular", "base:adherent-cuffs:regular", "base:aged-cuffs:regular", "base:ancient-cuffs:regular", "base:ancient-gauntlets:regular", "base:barbed-bracers:regular", "base:bolstered-mitts:regular", "base:bound-bracers:regular", "base:cambric-wraps:regular", "base:detailed-mitts:regular", "base:elegant-mitts:regular", "base:elegant-wraps:regular", "base:embellished-gloves:regular", "base:fine-bracers:regular", "base:firm-bracers:regular", "base:gleaming-cuffs:regular", "base:goldcast-cuffs:regular", "base:grand-bracers:regular", "base:grand-manchettes:regular", "base:grim-gloves:regular", "base:heirloom-cuffs:regular", "base:hunting-bracers:regular", "base:intricate-gloves:regular", "base:jewelled-gloves:regular", "base:knightly-mitts:regular", "base:linen-wraps:regular", "base:massive-mitts:regular", "base:moulded-mitts:regular", "base:ominous-gloves:regular", "base:opulent-gloves:regular", "base:ornate-mitts:regular", "base:plated-mitts:regular", "base:polished-bracers:regular", "base:riveted-mitts:regular", "base:sectioned-bracers:regular", "base:secured-wraps:regular", "base:sombre-gloves:regular", "base:spined-bracers:regular", "base:spiral-wraps:regular", "base:stalking-bracers:regular", "base:stitched-gloves:regular", "base:swift-bracers:regular", "base:tempered-mitts:regular", "base:vaal-gloves:regular", "base:vaal-mitts:regular", "base:vaal-wraps:regular"]);
 const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
@@ -31,6 +31,8 @@ const fixtures=baseGloves.filter(([key])=>stats[key]?.length&&stats[key].every((
 const removed=['Ancient Mitts','Refined Bracers','Adorned Wraps'];
 assert.equal(baseGloves.length,81);
 assert.equal(fixtures.length,68);
+assert.equal(promoted.size,57);
+assert.deepEqual(fixtures.filter(([key])=>!promoted.has(key)).map(([key])=>key).sort(),["base:blacksteel-gauntlets:regular", "base:captain-gauntlets:regular", "base:commander-gauntlets:regular", "base:cultist-gauntlets:regular", "base:doubled-gauntlets:regular", "base:kalguuran-cuffs:regular", "base:layered-gauntlets:regular", "base:pauascale-gloves:regular", "base:plate-gauntlets:regular", "base:sirenscale-gloves:regular", "base:tethering-bands:regular"]);
 assert.equal(fixtures.reduce((n,[key])=>n+stats[key].length,0),101);
 for(const [name,rows] of Object.entries(witness))assert.deepEqual(stats[id(name)].map(x=>x.slice(0,2)),rows);
 for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(seeds[id(name)],undefined);
@@ -77,6 +79,7 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
     if(promoted.has(key)){
      link=section.locator('h4 a').first();await link.waitFor();
      assert.equal(await link.getAttribute('href'),stats[key][0][2]);
+     assert.equal(await link.getAttribute('target'),'_blank');
     }else{
     link=section.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
     await link.waitFor();
@@ -91,10 +94,17 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
     if(promoted.has(key)){
      const art=exactArt[key],figure=panelR.locator('figure[data-catalogue-art]');
      const image=figure.locator('img');await image.scrollIntoViewIfNeeded();
+     await image.evaluate(i=>i.decode());
+     assert.equal(await image.getAttribute('referrerpolicy'),'no-referrer',key);
      assert.equal(await image.getAttribute('src'),art.image,key);
      const source=figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
      assert.equal(await source.getAttribute('href'),art.source,key);
-     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+     const caption=await figure.locator('figcaption').innerText();
+     assert.match(caption,/Artwork: Grinding Gear Games/);
+     assert.equal(caption.includes('Shared base artwork'),art.shared_with.length>0,key);
+     assert.equal(await section.locator('a[href='+JSON.stringify(art.source)+']').count(),1,'one independent reviewed stats source');
+     assert.equal(await figure.locator('a[href='+JSON.stringify(art.source)+']').count(),1,'one exact artwork source');
+     assert.equal(await panelR.locator('a[href='+JSON.stringify(art.source)+']').count(),2,key);
      assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1,key);
     }else{
     assert.equal(await panelR.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
@@ -120,33 +130,31 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
     const detail=panel(name);
     await detail.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     assert.equal(await detail.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
-    assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
+    assert.equal(await detail.locator('[data-reviewed-properties],figure[data-catalogue-art]').count(),0);
+    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(hold[0])+']').count(),0);
    }
    for(const [name,nums] of [['Destroyer Mitts',['153']],['Buckled Wraps',['58','19']]]){
     await p.goto(base+'#item='+encodeURIComponent(id(name)));
-    const mapped=name==='Destroyer Mitts',detail=panel(name), credited=detail.locator(mapped?'figure[data-catalogue-art]':'[data-glove-art-source]');
+    const detail=panel(name),credited=detail.locator('figure[data-catalogue-art]'),art=exactArt[id(name)];
+    assert.ok(art,name+' exact regular art');
     const url='https://poe2db.tw/us/'+name.replaceAll(' ','_');
-    const link=credited.getByRole('link',{name:mapped?'Exact item on PoE2DB':name+' stats and artwork on PoE2DB ↗',exact:true});
+    const link=credited.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url);
+    assert.equal(await link.getAttribute('target'),'_blank');
     assert.equal(await detail.locator('a[href="'+url+'"]').count(),1);
-    if(mapped){
-     await credited.locator('figcaption').waitFor();
-     assert.match(await credited.locator('figcaption').innerText(),/^Artwork: Grinding Gear Games · Exact item on PoE2DB$/);
-     assert.equal(await credited.locator('figcaption a').count(),1);
-    }else{
-     await credited.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-     assert.equal(await credited.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
-    }
+    await credited.locator('figcaption').waitFor();
+    const caption=await credited.locator('figcaption').innerText();
+    assert.equal(caption,(name==='Buckled Wraps'?'Shared base artwork · ':'')+'Artwork: Grinding Gear Games · Exact item on PoE2DB');
+    assert.equal(await credited.locator('figcaption a').count(),1);
     const facts=detail.locator(name==='Buckled Wraps'?'[data-reviewed-properties]':'[data-item-base-observation]');
     for(const n of nums)await facts.getByText(n,{exact:true}).waitFor();
-    if(mapped){
-     const art=exactArt[id(name)];await credited.locator('img').evaluate(i=>i.decode());
-     assert.equal(await credited.locator('img').getAttribute('src'),art.image);
-     assert.equal(await credited.locator('img').getAttribute('referrerpolicy'),'no-referrer');
-     assert.equal(await detail.locator('[data-glove-art-source]').count(),0);
-    }
-    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),mapped?1:0);
+    await credited.locator('img').evaluate(i=>i.decode());
+    assert.equal(await credited.locator('img').getAttribute('src'),art.image);
+    assert.equal(await credited.locator('img').getAttribute('referrerpolicy'),'no-referrer');
+    assert.equal(await detail.locator('[data-glove-art-source]').count(),0);
+    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),1);
+    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(id(name))+']').count(),1);
    }
    assert.deepEqual(offsite,[]);
    await p.goto(base+'#item='+encodeURIComponent('unique:facebreaker:regular'));
@@ -155,7 +163,7 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
    assert.equal(await face.locator('[data-reviewed-properties]').count(),0);
    assert.equal(await details('Facebreaker').getAttribute('data-item-id'),'unique:facebreaker:regular');
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,rows.length,'regular Gloves; exact credited pair, old Destroyer/Buckled, Facebreaker and GGG removals');
+   console.log('PASS',engine,width,rows.length,'regular Gloves exact stats and credited artwork with Shared peer controls; eleven held, Destroyer/Buckled, Facebreaker and GGG removals');
    await p.close();
   }
  }finally{await b.close();}

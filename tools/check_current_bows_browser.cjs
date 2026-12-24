@@ -27,7 +27,8 @@ for(const n of [...removed,'Heartwood Shortbow']){assert.equal(seeds[id(n)],unde
 const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗',exact:true});
 const mapped=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const exactNewBows=new Set(["base:cavalry-bow:regular", "base:composite-bow:regular", "base:dualstring-bow:regular", "base:gemini-bow:regular", "base:guardian-bow:regular", "base:ironwood-shortbow:regular", "base:protector-bow:regular", "base:recurve-bow:regular", "base:rider-bow:regular", "base:shortbow:regular", "base:snakewood-shortbow:regular", "base:warden-bow:regular"]);
-assert.equal(exactNewBows.size,12);
+for(const name of ['Fanatic Bow','Warmonger Bow','Zealot Bow'])exactNewBows.add(id(name));
+assert.equal(exactNewBows.size,15);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -91,7 +92,7 @@ assert.equal(exactNewBows.size,12);
    const checked=width===320?arrivals.filter(([,r])=>witness.has(r.name)):arrivals;
    for(const [k,{name}] of checked){
     const pane=await open(k,name),info=pane.locator('[data-reviewed-properties]');
-    const isMapped=exactNewBows.has(k),art=isMapped?mapped[k]:null;
+    const isMapped=exactNewBows.has(k)||k===id('Crude Bow'),art=isMapped?mapped[k]:null;
     const figure=pane.locator('figure[data-catalogue-art]');
     const link=isMapped?figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):artLink(info,name),url=stats[k][0][2];
     await link.waitFor();
@@ -157,6 +158,45 @@ assert.equal(exactNewBows.size,12);
    assert.match(await c.innerText(),/6\.5%/);
    assert.match(await c.innerText(),/22–37/);
    assert.match(await c.innerText(),/7 to 19|7–19/);
+   // Exact independent 1.0.1 icon witness: no incorrect art on related ordinary bases.
+   const artRoot='https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/';
+   const cohort=[['Crude Bow','Bow01'],['Double Limb Bow','Bow11'],['Greatbow',null],['Warbow',null]];
+   const indexRows=new Map((await index.json()).items.map(r=>[r.id,r]));
+   for(const [name,asset] of cohort){
+    const k=id(name),mainSelector='[data-item-card-art="'+k+'"]',art=asset?{image:artRoot+asset+'.webp',width:212,height:420}:null;
+    if(art){
+     assert.deepEqual(mapped[k],{...art,source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:[]});
+     assert.deepEqual(indexRows.get(k).thumbnail,{...art,badge:''},k);
+    }else{
+     assert.equal(mapped[k],undefined,k);
+     assert.equal(indexRows.get(k).thumbnail,undefined,k);
+    }
+    await p.goto(base+'#items');await search.fill(name);
+    const button=details(name);await button.waitFor();assert.equal(await button.getAttribute('data-item-id'),k);
+    assert.equal(await button.getAttribute('aria-expanded'),'false',k);
+    const main=p.locator(mainSelector);assert.equal(await main.count(),art?1:0,k);
+    if(art){
+     await loadedArt(mainSelector+' img',art);
+     assert.equal(await main.locator('img').getAttribute('referrerpolicy'),'no-referrer',k);
+    }
+    await button.press('Enter');
+    const pane=panel(name);await pane.waitFor();
+    const figure=pane.locator('figure[data-catalogue-art]'),info=pane.locator('[data-reviewed-properties]');
+    await info.waitFor();
+    assert.equal(await figure.count(),art?1:0,k);
+    if(art){
+     await loadedArt('[id="item-panel-'+k+'"] figure[data-catalogue-art] img',art);
+     assert.equal(await figure.locator('img').getAttribute('referrerpolicy'),'no-referrer',k);
+     assert.equal(await figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),mapped[k].source,k);
+     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+    }else assert.equal(await pane.locator('img,iframe').count(),0,k);
+    assert.deepEqual(await info.locator('dl dt, dl dd').allTextContents(),stats[k].flatMap(x=>x.slice(0,2)),k);
+   }
+   for(const other of ['base:crude-bow:runeforged','unclassified:twin-bow:regular','unique:widowhail:regular','unique:windripper:regular']){
+    const item=indexRows.get(other),thumb=item.thumbnail,entry=thumb?.entry_id?authored[thumb.entry_id]:null;
+    assert.ok(item,other);
+    assert.ok(![artRoot+'Bow01.webp',artRoot+'Bow11.webp',artRoot+'Bow12.webp'].includes(thumb?.image||entry?.[0]),other);
+   }
    assert.deepEqual(offsite,[]);
    console.log('PASS',engine,width,checked.length,'ordinary Bow cards and exact credited art/stat links; Tribal, Cultist, and all removal controls');
    await p.close();

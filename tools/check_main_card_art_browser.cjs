@@ -165,7 +165,9 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await slot.locator('.card-art-badge').innerText(),label,name);
   }
   for(const [id,name] of [
-   ['base:shaman-mantle:regular','Shaman Mantle'],
+   ['base:ancient-mail:regular','Ancient Mail'],
+   ['base:ornate-ringmail:regular','Ornate Ringmail'],
+   ['base:ascetic-garb:regular','Ascetic Garb'],
   ]){
    await itemSearch.fill(name);
    const detailButton=p.getByRole('button',{name:'Details for '+name,exact:true});
@@ -244,6 +246,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    ['unique:penance:regular','Penance'],
    ['unique:gatecrasher:regular','Gatecrasher'],
    ['unique:zalatl-s-ire:regular',"Zalatl's Ire"],
+   ['unique:goldshaper:regular','Goldshaper'],
+   ['unique:viper-s-pledge:regular',"Viper's Pledge"],
   ]){
    const art=require('../docs/poe2/data/item-catalogue-unique-art.json')[id];
    assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:art.width,height:art.height,badge:''},id);
@@ -260,7 +264,12 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    ['base:conscripted-instrument:regular','unique:penance:regular'],
    ['base:crone-knife:regular','unique:seske-s-spoon:regular'],
   ])assert.notEqual(byId.get(id).thumbnail.image,byId.get(unique).thumbnail.image,id);
-  for(const id of ['base:galvanic-wand:regular','base:time-lost-diamond:regular','socketable:legacy-of-seske-s-spoon:regular'])
+  assert.notEqual(byId.get('base:galvanic-wand:regular').thumbnail.image,byId.get('unique:grasp-of-undeath:regular').thumbnail.image,'ordinary Galvanic Wand must not borrow named art');
+  const seskeAugment='socketable:legacy-of-seske-s-spoon:regular';
+  const seskeAugmentArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[seskeAugment];
+  assert.deepEqual(byId.get(seskeAugment).thumbnail,{image:seskeAugmentArt.image,width:108,height:108,badge:'Shared art'});
+  assert.notEqual(byId.get(seskeAugment).thumbnail.image,byId.get('unique:seske-s-spoon:regular').thumbnail.image,'Legacy Augment must not borrow named Unique artwork');
+  for(const id of ['base:shrine-sceptre:regular','base:wyrm-quarterstaff:regular'])
    assert.equal(byId.get(id).thumbnail,undefined,id);
   // Exact new ordinary body-armour art uses the verified source card, not a Unique or forged variant.
   for(const [id,name] of [
@@ -285,7 +294,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    ["base:evangelist-garb:regular", "Evangelist Garb"],
   ]){
    const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
-   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:212,height:316,badge:''},id);
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:212,height:316,badge:art.shared_with.length?'Shared art':''},id);
    await itemSearch.fill(name);
    const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
    await toggle.waitFor();
@@ -307,8 +316,93 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
-  for(const id of ["unique:caged-mammoth:regular", "unique:echo-of-kalandra:regular", "unique:graveturn-bell:regular", "unique:hand-of-the-lords:regular", "unique:reach-of-night:regular", "unique:requiem:regular", "unique:silver-wolves-heirloom:regular", "unique:the-river:regular", "base:grasping-mail:regular"])
+  for(const id of ["unique:caged-mammoth:regular", "unique:echo-of-kalandra:regular", "unique:graveturn-bell:regular", "unique:hand-of-the-lords:regular", "unique:reach-of-night:regular", "unique:requiem:regular", "unique:silver-wolves-heirloom:regular", "unique:the-river:regular"])
    assert.equal(byId.get(id).thumbnail,undefined,id+' remains unmapped');
+  const moreOrdinary=[["base:acrid-wand:regular","Acrid Wand"],["base:ancient-buckler:regular","Ancient Buckler"],["base:antler-focus:regular","Antler Focus"],["base:aromatic-sceptre:regular","Aromatic Sceptre"],["base:ashen-staff:regular","Ashen Staff"],["base:attuned-wand:regular","Attuned Wand"],["base:bone-wand:regular","Bone Wand"],["base:changeling-talisman:regular","Changeling Talisman"],["base:chiming-staff:regular","Chiming Staff"],["base:coiled-buckler:regular","Coiled Buckler"],["base:critical-wand:regular","Critical Wand"],["base:crumbling-maul:regular","Crumbling Maul"],["base:crystal-focus:regular","Crystal Focus"],["base:cultist-greathammer:regular","Cultist Greathammer"],["base:dark-staff:regular","Dark Staff"],["base:desert-buckler:regular","Desert Buckler"],["base:devotional-sceptre:regular","Devotional Sceptre"],["base:devouring-sceptre:regular","Devouring Sceptre"],["base:druidic-focus:regular","Druidic Focus"],["base:edged-buckler:regular","Edged Buckler"],["base:engraved-focus:regular","Engraved Focus"],["base:fanatic-greathammer:regular","Fanatic Greathammer"],["base:galvanic-wand:regular","Galvanic Wand"],["base:gelid-staff:regular","Gelid Staff"],["base:grasping-ring:regular","Grasping Ring"],["base:gutspike-buckler:regular","Gutspike Buckler"],["base:hallowed-sceptre:regular","Hallowed Sceptre"],["base:icicle-staff:regular","Icicle Staff"],["base:iron-buckler:regular","Iron Buckler"],["base:jingling-focus:regular","Jingling Focus"],["base:laminate-buckler:regular","Laminate Buckler"],["base:leaden-greathammer:regular","Leaden Greathammer"],["base:leather-buckler:regular","Leather Buckler"],["base:leyline-focus:regular","Leyline Focus"],["base:lupine-sceptre:regular","Lupine Sceptre"],["base:massive-greathammer:regular","Massive Greathammer"],["base:oak-buckler:regular","Oak Buckler"],["base:ochre-sceptre:regular","Ochre Sceptre"],["base:offering-wand:regular","Offering Wand"],["base:omen-sceptre:regular","Omen Sceptre"],["base:painted-buckler:regular","Painted Buckler"],["base:pearl-buckler:regular","Pearl Buckler"],["base:plated-buckler:regular","Plated Buckler"],["base:plumed-focus:regular","Plumed Focus"],["base:pointed-maul:regular","Pointed Maul"],["base:primordial-wand:regular","Primordial Wand"],["base:pyrophyte-staff:regular","Pyrophyte Staff"],["base:rattling-sceptre:regular","Rattling Sceptre"],["base:ravenous-staff:regular","Ravenous Staff"],["base:reaping-staff:regular","Reaping Staff"],["base:ridged-buckler:regular","Ridged Buckler"],["base:ringed-buckler:regular","Ringed Buckler"],["base:roaring-staff:regular","Roaring Staff"],["base:ruination-maul:regular","Ruination Maul"],["base:runed-focus:regular","Runed Focus"],["base:sacred-focus:regular","Sacred Focus"],["base:sacred-maul:regular","Sacred Maul"],["base:siphoning-wand:regular","Siphoning Wand"],["base:spiked-buckler:regular","Spiked Buckler"],["base:staghorn-focus:regular","Staghorn Focus"],["base:stoic-sceptre:regular","Stoic Sceptre"],["base:tasalian-focus:regular","Tasalian Focus"],["base:tawhoan-greatclub:regular","Tawhoan Greatclub"],["base:temple-maul:regular","Temple Maul"],["base:tonal-focus:regular","Tonal Focus"],["base:torture-wand:regular","Torture Wand"],["base:totemic-greatclub:regular","Totemic Greatclub"],["base:volatile-wand:regular","Volatile Wand"],["base:voltaic-staff:regular","Voltaic Staff"],["base:voodoo-focus:regular","Voodoo Focus"],["base:whorl-focus:regular","Whorl Focus"],["base:withered-wand:regular","Withered Wand"],["base:wooden-buckler:regular","Wooden Buckler"],["base:woven-focus:regular","Woven Focus"],["base:wrath-sceptre:regular","Wrath Sceptre"],["base:wreath-focus:regular","Wreath Focus"],["base:zealot-greathammer:regular","Zealot Greathammer"]];
+  const sampleOrdinary=new Set(["base:galvanic-wand:regular","base:omen-sceptre:regular","base:ashen-staff:regular","base:temple-maul:regular","base:crystal-focus:regular","base:ancient-buckler:regular","base:changeling-talisman:regular","base:grasping-ring:regular"]);
+  for(const [id,name] of moreOrdinary){
+   const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:art.width,height:art.height,badge:art.shared_with.length?'Shared art':''},id);
+   if(width!==390&&!sampleOrdinary.has(id))continue;
+   await itemSearch.fill(name);
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+  }
+  const additionalBody=[["base:ancestral-mail:regular","Ancestral Mail"],["base:explorer-armour:regular","Explorer Armour"],["base:falconer-s-jacket:regular","Falconer's Jacket"],["base:feathered-raiment:regular","Feathered Raiment"],["base:feathered-robe:regular","Feathered Robe"],["base:flowing-raiment:regular","Flowing Raiment"],["base:full-plate:regular","Full Plate"],["base:fur-plate:regular","Fur Plate"],["base:grasping-mail:regular","Grasping Mail"],["base:hexer-s-robe:regular","Hexer's Robe"],["base:hunting-coat:regular","Hunting Coat"],["base:iron-cuirass:regular","Iron Cuirass"],["base:ironclad-vestments:regular","Ironclad Vestments"],["base:keth-raiment:regular","Keth Raiment"],["base:luxurious-robe:regular","Luxurious Robe"],["base:mail-vestments:regular","Mail Vestments"],["base:maji-platemail:regular","Maji Platemail"],["base:marabout-garb:regular","Marabout Garb"],["base:maraketh-cuirass:regular","Maraketh Cuirass"],["base:mystic-raiment:regular","Mystic Raiment"],["base:oiled-jacket:regular","Oiled Jacket"],["base:ornate-plate:regular","Ornate Plate"],["base:patchwork-vest:regular","Patchwork Vest"],["base:pathfinder-coat:regular","Pathfinder Coat"],["base:pelt-mantle:regular","Pelt Mantle"],["base:pilgrim-vestments:regular","Pilgrim Vestments"],["base:primal-markings:regular","Primal Markings"],["base:quilted-vest:regular","Quilted Vest"],["base:rambler-jacket:regular","Rambler Jacket"],["base:rhoahide-coat:regular","Rhoahide Coat"],["base:riding-coat:regular","Riding Coat"],["base:rogue-armour:regular","Rogue Armour"],["base:rugged-cuirass:regular","Rugged Cuirass"],["base:sacramental-robe:regular","Sacramental Robe"],["base:sacrificial-mantle:regular","Sacrificial Mantle"],["base:sandsworn-cuirass:regular","Sandsworn Cuirass"],["base:scale-mail:regular","Scale Mail"],["base:scalper-s-jacket:regular","Scalper's Jacket"],["base:scoundrel-armour:regular","Scoundrel Armour"],["base:scout-s-vest:regular","Scout's Vest"],["base:seastorm-mantle:regular","Seastorm Mantle"],["base:serpentscale-coat:regular","Serpentscale Coat"],["base:shaman-mantle:regular","Shaman Mantle"],["base:silk-robe:regular","Silk Robe"],["base:sleek-jacket:regular","Sleek Jacket"],["base:slipstrike-vest:regular","Slipstrike Vest"],["base:smuggler-coat:regular","Smuggler Coat"],["base:soldier-cuirass:regular","Soldier Cuirass"],["base:steel-plate:regular","Steel Plate"],["base:studded-vest:regular","Studded Vest"],["base:swiftstalker-coat:regular","Swiftstalker Coat"],["base:templar-vestments:regular","Templar Vestments"],["base:thane-mail:regular","Thane Mail"],["base:tideseer-mantle:regular","Tideseer Mantle"],["base:utzaal-cuirass:regular","Utzaal Cuirass"],["base:vaal-cuirass:regular","Vaal Cuirass"],["base:vagabond-armour:regular","Vagabond Armour"],["base:vile-robe:regular","Vile Robe"],["base:votive-raiment:regular","Votive Raiment"],["base:wanderer-armour:regular","Wanderer Armour"],["base:warlord-cuirass:regular","Warlord Cuirass"],["base:waxed-jacket:regular","Waxed Jacket"],["base:wayfarer-jacket:regular","Wayfarer Jacket"],["base:wolfskin-mantle:regular","Wolfskin Mantle"],["base:wyrmscale-coat:regular","Wyrmscale Coat"]];
+  const bodySamples=new Set(["base:shaman-mantle:regular","base:grasping-mail:regular","base:ancestral-mail:regular","base:maji-platemail:regular"]);
+  assert.equal(additionalBody.length,65);
+  const additionalBodyStart=performance.now();let additionalBodyCompleted=0;
+  try{
+  for(const [id,name] of additionalBody){
+   const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:art.width,height:art.height,badge:art.shared_with.length?'Shared art':''},id);
+   if(width!==390&&!bodySamples.has(id))continue;
+   await itemSearch.fill(name);
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+   additionalBodyCompleted++;
+  }
+  }finally{
+   console.log('Main-card cohort',JSON.stringify({engine,width,cohort:'body65',selected:width===390?additionalBody.length:bodySamples.size,completed:additionalBodyCompleted,elapsedMs:Math.round(performance.now()-additionalBodyStart)}));
+  }
+  assert.equal(additionalBodyCompleted,width===390?additionalBody.length:bodySamples.size);
+
+  assert.notEqual(byId.get('base:shaman-mantle:regular').thumbnail.image,ledgerArt['p100-gear-unique-reverie'][0],'ordinary Shaman Mantle uses its own verified art');
+  const additionalBoots=[["base:bladed-shoes:regular","Bladed Shoes"],["base:bound-boots:regular","Bound Boots"],["base:bound-leggings:regular","Bound Leggings"],["base:braced-sabatons:regular","Braced Sabatons"],["base:bronze-greaves:regular","Bronze Greaves"],["base:bulwark-greaves:regular","Bulwark Greaves"],["base:cavalry-boots:regular","Cavalry Boots"],["base:charmed-shoes:regular","Charmed Shoes"],["base:cinched-boots:regular","Cinched Boots"],["base:covered-sabatons:regular","Covered Sabatons"],["base:cryptic-leggings:regular","Cryptic Leggings"],["base:daggerfoot-shoes:regular","Daggerfoot Shoes"],["base:dragonscale-boots:regular","Dragonscale Boots"],["base:drakeskin-boots:regular","Drakeskin Boots"],["base:embossed-boots:regular","Embossed Boots"],["base:embroidered-boots:regular","Embroidered Boots"],["base:faithful-leggings:regular","Faithful Leggings"],["base:flared-boots:regular","Flared Boots"],["base:fortress-sabatons:regular","Fortress Sabatons"],["base:frayed-shoes:regular","Frayed Shoes"],["base:gilt-leggings:regular","Gilt Leggings"],["base:goldwork-sabatons:regular","Goldwork Sabatons"],["base:grand-cuisses:regular","Grand Cuisses"],["base:hunting-shoes:regular","Hunting Shoes"],["base:iron-greaves:regular","Iron Greaves"],["base:laced-boots:regular","Laced Boots"],["base:lionheart-greaves:regular","Lionheart Greaves"],["base:lizardscale-boots:regular","Lizardscale Boots"],["base:mail-sabatons:regular","Mail Sabatons"],["base:noble-sabatons:regular","Noble Sabatons"],["base:ornate-greaves:regular","Ornate Greaves"],["base:padded-leggings:regular","Padded Leggings"],["base:pelt-leggings:regular","Pelt Leggings"],["base:pious-leggings:regular","Pious Leggings"],["base:plated-greaves:regular","Plated Greaves"],["base:quickslip-shoes:regular","Quickslip Shoes"],["base:reefsteel-greaves:regular","Reefsteel Greaves"],["base:secured-leggings:regular","Secured Leggings"],["base:silverbuckled-shoes:regular","Silverbuckled Shoes"],["base:sleek-boots:regular","Sleek Boots"],["base:soldiering-sabatons:regular","Soldiering Sabatons"],["base:stacked-sabatons:regular","Stacked Sabatons"],["base:steelpoint-shoes:regular","Steelpoint Shoes"],["base:stone-greaves:regular","Stone Greaves"],["base:tasalian-greaves:regular","Tasalian Greaves"],["base:threaded-shoes:regular","Threaded Shoes"],["base:trimmed-greaves:regular","Trimmed Greaves"],["base:vaal-greaves:regular","Vaal Greaves"],["base:velour-shoes:regular","Velour Shoes"],["base:veteran-sabatons:regular","Veteran Sabatons"],["base:wanderer-shoes:regular","Wanderer Shoes"],["base:warlock-leggings:regular","Warlock Leggings"],["base:wayfarer-shoes:regular","Wayfarer Shoes"],["base:weaver-leggings:regular","Weaver Leggings"]];
+  const bootSamples=new Set(["base:threaded-shoes:regular","base:embroidered-boots:regular","base:bladed-shoes:regular","base:grand-cuisses:regular"]);
+  assert.equal(additionalBoots.length,54);
+  const additionalBootsStart=performance.now();let additionalBootsCompleted=0;
+  try{
+  for(const [id,name] of additionalBoots){
+   const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:art.width,height:art.height,badge:art.shared_with.length?'Shared art':''},id);
+   if(width!==390&&!bootSamples.has(id))continue;
+   await itemSearch.fill(name);
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+   additionalBootsCompleted++;
+  }
+  }finally{
+   console.log('Main-card cohort',JSON.stringify({engine,width,cohort:'boots54',selected:width===390?additionalBoots.length:bootSamples.size,completed:additionalBootsCompleted,elapsedMs:Math.round(performance.now()-additionalBootsStart)}));
+  }
+  assert.equal(additionalBootsCompleted,width===390?additionalBoots.length:bootSamples.size);
+
+  const moreGlovesHelmets=[["base:ancestral-tiara:regular","Ancestral Tiara"],["base:avian-tiara:regular","Avian Tiara"],["base:bandit-mask:regular","Bandit Mask"],["base:beaded-circlet:regular","Beaded Circlet"],["base:bolstered-mitts:regular","Bolstered Mitts"],["base:bound-bracers:regular","Bound Bracers"],["base:brigand-mask:regular","Brigand Mask"],["base:brimmed-helm:regular","Brimmed Helm"],["base:buckled-wraps:regular","Buckled Wraps"],["base:cambric-wraps:regular","Cambric Wraps"],["base:chain-tiara:regular","Chain Tiara"],["base:champion-helm:regular","Champion Helm"],["base:closed-helm:regular","Closed Helm"],["base:commander-greathelm:regular","Commander Greathelm"],["base:corroded-greathelm:regular","Corroded Greathelm"],["base:corsair-cap:regular","Corsair Cap"],["base:cowled-helm:regular","Cowled Helm"],["base:cryptic-crown:regular","Cryptic Crown"],["base:cryptic-helm:regular","Cryptic Helm"],["base:cultist-crown:regular","Cultist Crown"],["base:desert-cap:regular","Desert Cap"],["base:desert-circlet:regular","Desert Circlet"],["base:detailed-mitts:regular","Detailed Mitts"],["base:divine-crown:regular","Divine Crown"],["base:domed-helm:regular","Domed Helm"],["base:druidic-crown:regular","Druidic Crown"],["base:elegant-mitts:regular","Elegant Mitts"],["base:elegant-wraps:regular","Elegant Wraps"],["base:elite-greathelm:regular","Elite Greathelm"],["base:embellished-gloves:regular","Embellished Gloves"],["base:engraved-helm:regular","Engraved Helm"],["base:face-mask:regular","Face Mask"],["base:faridun-mask:regular","Faridun Mask"],["base:feathered-tiara:regular","Feathered Tiara"],["base:felt-cap:regular","Felt Cap"],["base:fine-bracers:regular","Fine Bracers"],["base:firm-bracers:regular","Firm Bracers"],["base:forest-crown:regular","Forest Crown"],["base:freebooter-cap:regular","Freebooter Cap"],["base:gladiatorial-helm:regular","Gladiatorial Helm"],["base:gleaming-cuffs:regular","Gleaming Cuffs"],["base:goldcast-cuffs:regular","Goldcast Cuffs"],["base:grand-bracers:regular","Grand Bracers"],["base:grand-manchettes:regular","Grand Manchettes"],["base:grand-visage:regular","Grand Visage"],["base:grim-gloves:regular","Grim Gloves"],["base:grinning-mask:regular","Grinning Mask"],["base:guarded-helm:regular","Guarded Helm"],["base:heavy-crown:regular","Heavy Crown"],["base:heirloom-cuffs:regular","Heirloom Cuffs"],["base:hewn-mask:regular","Hewn Mask"],["base:homeguard-greathelm:regular","Homeguard Greathelm"],["base:hooded-mask:regular","Hooded Mask"],["base:horned-crown:regular","Horned Crown"],["base:hunter-hood:regular","Hunter Hood"],["base:hunting-bracers:regular","Hunting Bracers"],["base:imperial-greathelm:regular","Imperial Greathelm"],["base:intricate-gloves:regular","Intricate Gloves"],["base:iron-crown:regular","Iron Crown"],["base:jade-tiara:regular","Jade Tiara"],["base:jewelled-gloves:regular","Jewelled Gloves"],["base:kamasan-tiara:regular","Kamasan Tiara"],["base:knightly-mitts:regular","Knightly Mitts"],["base:lace-hood:regular","Lace Hood"],["base:linen-wraps:regular","Linen Wraps"],["base:mailed-crown:regular","Mailed Crown"],["base:martyr-crown:regular","Martyr Crown"],["base:masked-greathelm:regular","Masked Greathelm"],["base:massive-mitts:regular","Massive Mitts"],["base:mercenary-greathelm:regular","Mercenary Greathelm"],["base:moulded-mitts:regular","Moulded Mitts"],["base:narrow-hood:regular","Narrow Hood"],["base:oak-mask:regular","Oak Mask"],["base:ominous-gloves:regular","Ominous Gloves"],["base:opulent-gloves:regular","Opulent Gloves"],["base:ornate-mitts:regular","Ornate Mitts"],["base:paragon-greathelm:regular","Paragon Greathelm"],["base:plated-mitts:regular","Plated Mitts"],["base:polished-bracers:regular","Polished Bracers"],["base:riveted-mitts:regular","Riveted Mitts"],["base:rusted-greathelm:regular","Rusted Greathelm"],["base:saintly-crown:regular","Saintly Crown"],["base:sectioned-bracers:regular","Sectioned Bracers"],["base:secured-wraps:regular","Secured Wraps"],["base:shielded-helm:regular","Shielded Helm"],["base:skulking-mask:regular","Skulking Mask"],["base:skycrown-tiara:regular","Skycrown Tiara"],["base:soaring-mask:regular","Soaring Mask"],["base:soldier-greathelm:regular","Soldier Greathelm"],["base:soldier-helm:regular","Soldier Helm"],["base:solid-mask:regular","Solid Mask"],["base:sombre-gloves:regular","Sombre Gloves"],["base:sorcerous-tiara:regular","Sorcerous Tiara"],["base:spined-bracers:regular","Spined Bracers"],["base:spiral-wraps:regular","Spiral Wraps"],["base:spired-greathelm:regular","Spired Greathelm"],["base:spiritbone-crown:regular","Spiritbone Crown"],["base:stalking-bracers:regular","Stalking Bracers"],["base:stitched-gloves:regular","Stitched Gloves"],["base:swathed-cap:regular","Swathed Cap"],["base:swift-bracers:regular","Swift Bracers"],["base:tempered-mitts:regular","Tempered Mitts"],["base:trapper-hood:regular","Trapper Hood"],["base:tribal-mask:regular","Tribal Mask"],["base:vaal-gloves:regular","Vaal Gloves"],["base:vaal-mitts:regular","Vaal Mitts"],["base:vaal-wraps:regular","Vaal Wraps"],["base:veiled-mask:regular","Veiled Mask"],["base:visored-helm:regular","Visored Helm"],["base:warded-helm:regular","Warded Helm"],["base:warmonger-greathelm:regular","Warmonger Greathelm"],["base:wicker-tiara:regular","Wicker Tiara"],["base:wool-cap:regular","Wool Cap"],["base:woven-cap:regular","Woven Cap"],["base:wrapped-greathelm:regular","Wrapped Greathelm"],["base:zealot-crown:regular","Zealot Crown"]];
+  const glovesHelmetSamples=new Set(["base:buckled-wraps:regular","base:heirloom-cuffs:regular","base:grand-manchettes:regular","base:spined-bracers:regular","base:jade-tiara:regular","base:ancestral-tiara:regular","base:skulking-mask:regular","base:hooded-mask:regular"]);
+  assert.equal(moreGlovesHelmets.length,116);
+  const moreGlovesHelmetsStart=performance.now();let moreGlovesHelmetsCompleted=0;
+  try{
+  for(const [id,name] of moreGlovesHelmets){
+   const art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:art.width,height:art.height,badge:art.shared_with.length?'Shared art':''},id);
+   if(width!==390&&!glovesHelmetSamples.has(id))continue;
+   await itemSearch.fill(name);
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+   moreGlovesHelmetsCompleted++;
+  }
+  }finally{
+   console.log('Main-card cohort',JSON.stringify({engine,width,cohort:'gloves41-helmets75',selected:width===390?moreGlovesHelmets.length:glovesHelmetSamples.size,completed:moreGlovesHelmetsCompleted,elapsedMs:Math.round(performance.now()-moreGlovesHelmetsStart)}));
+  }
+  assert.equal(moreGlovesHelmetsCompleted,width===390?moreGlovesHelmets.length:glovesHelmetSamples.size);
+
+  if(width===390)assert.equal(additionalBodyCompleted+additionalBootsCompleted+moreGlovesHelmetsCompleted,235,'all 235 newly mapped armour cards decode and retain closed Details');
   // Exact current named Tablet/Relic/Gloves artwork; no variant inherits a thumbnail.
   for(const [id,name] of [["unique:clear-skies:regular","Clear Skies"],["unique:cruel-hegemony:regular","Cruel Hegemony"],["unique:dreamer-s-benediction:regular","Dreamer's Benediction"],["unique:freedom-of-faith:regular","Freedom of Faith"],["unique:mastered-domain:regular","Mastered Domain"],["unique:prism-of-belief:regular","Prism of Belief"],["unique:season-of-the-hunt:regular","Season of the Hunt"],["unique:the-burden-of-leadership:regular","The Burden of Leadership"],["unique:the-changing-seasons:regular","The Changing Seasons"],["unique:the-desperate-alliance:regular","The Desperate Alliance"],["unique:the-grand-project:regular","The Grand Project"],["unique:the-last-flame:regular","The Last Flame"],["unique:the-peacemaker-s-draught:regular","The Peacemaker's Draught"],["unique:unforeseen-consequences:regular","Unforeseen Consequences"],["unique:visions-of-paradise:regular","Visions of Paradise"],["unique:wraeclast-besieged:regular","Wraeclast Besieged"]]){
    const art=require('../docs/poe2/data/item-catalogue-unique-art.json')[id];
@@ -399,12 +493,16 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   }
   await itemSearch.fill('Crystal Focus');
   const ordinary=p.getByRole('button',{name:'Details for Crystal Focus',exact:true});
-  await ordinary.waitFor();assert.equal(await ordinary.locator('..').locator('[data-item-card-art]').count(),0,'ordinary sibling must not borrow named Unique art');
+  await ordinary.waitFor();
+  const ownArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json')['base:crystal-focus:regular'];
+  const ownSelector='#page-search-roadmap.active [data-item-card-art="base:crystal-focus:regular"] img';
+  await loadedArt(ownSelector,ownArt.image);
+  assert.notEqual(ownArt.image,record.thumbnail.image,'ordinary sibling must not borrow named Unique art');
   assert.equal(await ordinary.locator('..').locator('[data-item-equip-hint]').count(),0,'ordinary sibling must not borrow named equip requirements');
   const newArmour={"Featherweight Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex08.webp", "Rawhide Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex01.webp", "Rough Greaves": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr01.webp", "Straw Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt01.webp", "Adherent Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr01.webp", "Ancient Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr06.webp", "Apostle Leggings": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr02.webp", "Bangled Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt03.webp", "Blacksteel Sabatons": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex04.webp", "Stocky Mitts": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr01.webp", "Suede Bracers": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex01.webp", "Adherent Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr04.webp", "Aged Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp", "Ancient Cuffs": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr02.webp", "Ancient Gauntlets": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex06.webp", "Barbed Bracers": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex05.webp", "Monument Greaves": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr07.webp", "Leatherplate Boots": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex07.webp", "Studded Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt07.webp", "Elaborate Sandals": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt08.webp", "Flexile Sabatons": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex05.webp", "Destroyer Mitts": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr08.webp"};
-  const newBeltsQuivers={"Wide Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt03.webp", "Long Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt04.webp", "Plate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt05.webp", "Ornate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt06.webp", "Mail Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt07.webp", "Double Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt08.webp", "Utility Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt10.webp", "Broadhead Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBroadhead.webp", "Fire Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverFire.webp", "Sacral Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverSacral.webp", "Two-Point Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverTwoPoint.webp", "Blunt Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBlunt.webp", "Primed Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPrimed.webp", "Penetrating Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPenetrating.webp", "Volant Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVolant.webp", "Visceral Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVisceral.webp"};
+  const newBeltsQuivers={"Wide Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt03.webp", "Long Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt04.webp", "Plate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt05.webp", "Ornate Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt06.webp", "Mail Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt07.webp", "Double Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt08.webp", "Utility Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt10.webp", "Broadhead Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBroadhead.webp", "Fire Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverFire.webp", "Sacral Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverSacral.webp", "Two-Point Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverTwoPoint.webp", "Blunt Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBlunt.webp", "Primed Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPrimed.webp", "Penetrating Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPenetrating.webp", "Volant Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVolant.webp", "Visceral Quiver": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVisceral.webp", "Heavy Belt": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt09.webp"};
 
-  for(const id of ['unclassified:studded-boots:regular','base:threaded-shoes:regular','base:forking-belt:regular','base:invoking-belt:regular','base:sinew-belt:regular','base:stalking-belt:regular','base:heavy-belt:regular','base:heavy-belt-flask-charge-generation:runemastered','base:heavy-belt-life-flask-recovery-to-runic-ward:runemastered','base:heavy-belt-runic-ward-overflow:runemastered','base:heavy-belt-runic-ward-regeneration:runemastered'])
+  for(const id of ['unclassified:studded-boots:regular','base:blacksteel-gauntlets:regular','base:captain-gauntlets:regular','base:commander-gauntlets:regular','base:cultist-gauntlets:regular','base:doubled-gauntlets:regular','base:kalguuran-cuffs:regular','base:layered-gauntlets:regular','base:pauascale-gloves:regular','base:plate-gauntlets:regular','base:sirenscale-gloves:regular','base:tethering-bands:regular','base:bound-sandals:regular','base:feathered-sandals:regular','base:flax-sandals:regular','base:laced-sandals:regular','base:lattice-sandals:regular','base:luxurious-slippers:regular','base:sandsworn-sandals:regular','base:sekhema-sandals:regular','base:silk-slippers:regular','base:wrapped-sandals:regular','base:forking-belt:regular','base:invoking-belt:regular','base:sinew-belt:regular','base:stalking-belt:regular','base:heavy-belt-flask-charge-generation:runemastered','base:heavy-belt-life-flask-recovery-to-runic-ward:runemastered','base:heavy-belt-runic-ward-overflow:runemastered','base:heavy-belt-runic-ward-regeneration:runemastered'])
    assert.equal(byId.get(id).thumbnail,undefined,id+' remains unmapped');
   for(const [id,name] of [['unique:facebreaker:regular','Stocky Mitts'],['unique:seven-league-step:regular','Featherweight Boots'],['unique:northpaw:regular','Suede Bracers'],['unique:luminous-pace:regular','Straw Sandals']])
    assert.notEqual(byId.get(id).thumbnail.image,newArmour[name],id+' must not borrow ordinary artwork');
@@ -418,11 +516,23 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    const armour=Object.hasOwn(newArmour,name);
    const accessory=Object.hasOwn(newAccessories,name);
    const beltQuiver=Object.hasOwn(newBeltsQuivers,name);
-   const plainRing=charm||accessory||beltQuiver||/ Ring$/.test(name)&&!name.includes('Breach')||armour&&!['Aged Cuffs','Ancient Cuffs'].includes(name);
+   const knownArmourPeers={
+    'Aged Cuffs':['base:ancient-cuffs:regular','base:heirloom-cuffs:regular'],
+    'Ancient Cuffs':['base:aged-cuffs:regular','base:heirloom-cuffs:regular'],
+    'Barbed Bracers':['base:spined-bracers:regular'],
+    'Stocky Mitts':['base:grand-manchettes:regular'],
+    'Adherent Leggings':['base:faithful-leggings:regular','base:padded-leggings:regular'],
+    'Ancient Leggings':['base:pious-leggings:regular'],
+    'Apostle Leggings':['base:bound-leggings:regular','base:secured-leggings:regular'],
+    'Blacksteel Sabatons':['base:covered-sabatons:regular'],
+    'Featherweight Boots':['base:embroidered-boots:regular'],
+    'Rough Greaves':['base:grand-cuisses:regular'],
+   };
+   const plainRing=charm||accessory||beltQuiver||/ Ring$/.test(name)&&!name.includes('Breach')||armour&&!Object.hasOwn(knownArmourPeers,name);
    if(beltQuiver)assert.deepEqual(art,{height:name.endsWith(' Belt')?108:316,width:212,image:newBeltsQuivers[name],source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:[]},id);
    if(accessory)assert.deepEqual(art,{height:flask?212:108,width:flask?105:108,image:newAccessories[name],source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:[]},id);
    if(armour)assert.deepEqual(art,{height:212,width:212,image:newArmour[name],source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',
-    shared_with:name==='Aged Cuffs'?['base:ancient-cuffs:regular']:name==='Ancient Cuffs'?['base:aged-cuffs:regular']:[]},id);
+    shared_with:knownArmourPeers[name]||[]},id);
    if(charm)assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Charms/Basetypes/'+name.replaceAll(' ','')+'.webp',source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:[]});
    if(ruby)assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp',source:'https://poe2db.tw/us/Ruby_Ring',version:'1.0.0',shared_with:[]});
    if(name==='Amethyst Ring')assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp',source:'https://poe2db.tw/us/Amethyst_Ring',version:'1.0.0',shared_with:[]});
@@ -448,7 +558,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.ok(details.at(-1).includes(id.replaceAll(':','--')+'.'),id+' fetched the wrong detail shard');
    await itemSearch.fill('');
   }
-  for(const held of ['Amethyst Charm','Cleansing Charm','Ultimate Mana Flask','Anemic Flask','Bloodstone Amulet','Scarlet Pendant','Veridical Chain']){
+  for(const held of ['Bloodstone Amulet','Scarlet Pendant','Veridical Chain']){
    const id=(held.endsWith(' Charm')?'charm:':held.endsWith(' Flask')?'flask:':'base:')+held.toLowerCase().replaceAll(' ','-')+':regular';
    assert.equal(byId.get(id).thumbnail,undefined);
    await itemSearch.fill(held);

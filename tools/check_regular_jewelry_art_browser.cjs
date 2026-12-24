@@ -17,28 +17,32 @@ async function isolateExpandedArtwork(page){
 }
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const props=require('../docs/poe2/data/item-properties-1.0.json');
-const inline=['base:absent-amulet:regular','base:corona-amulet:regular','base:lament-amulet:regular','base:portent-amulet:regular','base:ruby-ring:regular','base:lazuli-ring:regular','base:sapphire-ring:regular','base:topaz-ring:regular','base:amethyst-ring:regular','base:emerald-ring:regular','base:pearl-ring:regular','base:prismatic-ring:regular','base:gold-ring:regular','base:unset-ring:regular','base:crimson-amulet:regular','base:azure-amulet:regular','base:amber-amulet:regular','base:jade-amulet:regular','base:lapis-amulet:regular','base:lunar-amulet:regular','base:stellar-amulet:regular','base:solar-amulet:regular','base:gold-amulet:regular','base:pearlescent-amulet:regular'];
+const inline=['base:grasping-ring:regular','base:absent-amulet:regular','base:corona-amulet:regular','base:lament-amulet:regular','base:portent-amulet:regular','base:ruby-ring:regular','base:lazuli-ring:regular','base:sapphire-ring:regular','base:topaz-ring:regular','base:amethyst-ring:regular','base:emerald-ring:regular','base:pearl-ring:regular','base:prismatic-ring:regular','base:gold-ring:regular','base:unset-ring:regular','base:crimson-amulet:regular','base:azure-amulet:regular','base:amber-amulet:regular','base:jade-amulet:regular','base:lapis-amulet:regular','base:lunar-amulet:regular','base:stellar-amulet:regular','base:solar-amulet:regular','base:gold-amulet:regular','base:pearlescent-amulet:regular'];
 const forged=['cold-skill-levels','increased-maximum-runic-ward','maximum-cold-resistance'].map(x=>'base:veridical-chain-'+x+':runemastered');
-// The two new current 1.0.1 amulets have exact native facts but no approved
-// artwork here. Keep their no-art checks separate from the old 25 link-only cards.
+// The two 1.0.1 amulets now have exact artwork and independent native facts.
 const enriched={
  'base:enriched-crimson-amulet:regular':['Enriched Crimson Amulet','https://vaal.tools/items/amulet_enriched_crimson_amulet/','Regenerates 1.5–3% of maximum Life every second.'],
  'base:enriched-bloodstone-amulet:regular':['Enriched Bloodstone Amulet','https://vaal.tools/items/amulet_enriched_bloodstone_amulet/','5–7% increased maximum Life.']
 };
-const allRows=Object.entries(seeds).filter(([id,r])=>r.kind==='base'&&r.variant==='regular'&&
- ['Amulet','Ring'].includes(r.slot)&&!r.identity_evidence&&!inline.includes(id));
-assert.equal(allRows.filter(([,r])=>r.slot==='Ring').length,16);
-assert.equal(allRows.filter(([,r])=>r.slot==='Amulet').length,11);
-assert.deepEqual(allRows.filter(([id])=>id in enriched).map(([id])=>id).sort(),Object.keys(enriched).sort());
+const enrichedArt={
+ 'base:enriched-crimson-amulet:regular':'https://cdn.poe2db.tw/image/Art/2DItems/Amulets/RogueExileAmulet1.webp',
+ 'base:enriched-bloodstone-amulet:regular':'https://cdn.poe2db.tw/image/Art/2DItems/Amulets/RogueExileAmulet2.webp'
+};
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+for(const [id,[name]] of Object.entries(enriched)){
+ assert.deepEqual(exactArt[id],{height:108,image:enrichedArt[id],shared_with:[],source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.1',width:108},id);
+}
+inline.push(...Object.keys(enriched));
 for(const [id,[name]] of Object.entries(enriched)){
  const r=seeds[id];
  assert.deepEqual([r.name,r.kind,r.slot,r.variant,r.change_evidence],[name,'base','Amulet','regular','documented_change']);
  assert.equal(r.item_card_reference,undefined,id);
 }
-const rows=allRows.filter(([id])=>!(id in enriched));
-assert.equal(rows.filter(([,r])=>r.slot==='Ring').length,16);
+const rows=Object.entries(seeds).filter(([id,r])=>r.kind==='base'&&r.variant==='regular'&&
+ ['Amulet','Ring'].includes(r.slot)&&!r.identity_evidence&&!inline.includes(id));
+assert.equal(rows.filter(([,r])=>r.slot==='Ring').length,15);
 assert.equal(rows.filter(([,r])=>r.slot==='Amulet').length,9);
-const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regular','base:dusk-amulet:regular',
+const witnesses=new Set(['base:scarlet-pendant:regular','base:dusk-amulet:regular',
  'base:veridical-chain:regular','base:two-stone-ring-fire-and-cold-resistance:regular']);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
@@ -90,35 +94,48 @@ const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regu
      assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Veridical_Chain"]').count(),0,id);
     }
    }
-   for(const [id,[name,url,line]] of Object.entries(enriched)){
-    const detail=await open(id),native=detail.locator('[data-item-current-native101]');
-    await native.waitFor();
-    assert.equal(await native.count(),1,id);
-    assert.equal(await detail.getAttribute('aria-label'),name+' item details',id);
-    assert.equal(await native.getByText(line,{exact:true}).count(),1,id);
-    assert.equal(await native.getByRole('link',{name:'Vaal Tools · 1.0.1 base data ↗',exact:true}).getAttribute('href'),url,id);
-    assert.equal(await detail.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe, [data-item-acquisition]').count(),0,id);
-    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),0,id);
-   }
    assert.deepEqual(offsite,[],width+' no new image/network requests');
-   if(width===390){
-    for(const id of inline){
+   {
+    for(const id of width===390?inline:['base:grasping-ring:regular',...Object.keys(enriched)]){
      const detail=await open(id);
      await detail.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/).waitFor();
      assert.equal(await detail.locator('[data-item-icon-links]').count(),0,id);
+     if(id in enriched){
+      const [name,url,line]=enriched[id],native=detail.locator('[data-item-current-native101]');
+      await native.waitFor();
+      assert.equal(await native.count(),1,id);
+      assert.equal(await detail.getAttribute('aria-label'),name+' item details',id);
+      assert.equal(await native.getByText(line,{exact:true}).count(),1,id);
+      assert.equal(await native.getByRole('link',{name:'Vaal Tools · 1.0.1 base data ↗',exact:true}).getAttribute('href'),url,id);
+      assert.equal(await detail.locator('[data-item-acquisition]').count(),0,id);
+      const exact=detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+      assert.equal(await exact.getAttribute('href'),exactArt[id].source,id);
+      assert.equal(await exact.getAttribute('target'),'_blank',id);
+     }
      if(id.endsWith('-ring:regular')){
       const exact=detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
       assert.equal(await exact.getAttribute('href'),'https://poe2db.tw/us/'+seeds[id].name.replaceAll(' ','_'));
       assert.equal(await exact.getAttribute('target'),'_blank');
+      if(id==='base:grasping-ring:regular'){
+       const source='https://poe2db.tw/us/Grasping_Ring',stats=detail.locator('[data-reviewed-properties]');
+       assert.equal(await stats.locator('a[href="'+source+'"]').count(),1,'one independent implicit source');
+       assert.equal(await detail.locator('a[href="'+source+'"]').count(),2,'one implicit source and one artwork link');
+       const route=props[id].find(([label])=>label==='How to get it');
+       const acquisition=detail.locator('[data-item-acquisition]');
+       assert.equal(await acquisition.count(),1);
+       assert.equal(await acquisition.innerText(),route[1]+' PoE2DB ↗');
+       assert.equal(await acquisition.getByRole('link').getAttribute('href'),route[2]);
+       assert.notEqual(route[2],source);
+      }
      }
     }
-    assert.equal(offsite.length,24);
-    assert.deepEqual([...offsite].sort(),[...['Absent','Corona','Lament','Portent','Crimson','Azure','Amber','Jade','Lapis','Lunar','Stellar','Solar','Gold','Pearlescent'].map(name=>
-     'https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/'+name+'Amulet.webp'),'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/EmeraldRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/GoldRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/LazuliRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PearlRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PrismaticRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/SapphireRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/TopazRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/UnsetRing.webp'].sort());
+    assert.equal(offsite.length,width===390?27:3);
+    assert.deepEqual([...offsite].sort(),(width===390?[...['Absent','Corona','Lament','Portent','Crimson','Azure','Amber','Jade','Lapis','Lunar','Stellar','Solar','Gold','Pearlescent'].map(name=>
+     'https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/'+name+'Amulet.webp'),'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/EmeraldRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/GoldRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/LazuliRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PearlRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PrismaticRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/SapphireRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/TopazRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/UnsetRing.webp']:[]).concat('https://cdn.poe2db.tw/image/Art/2DItems/Rings/BreachlordRing_Formless.webp',...Object.values(enrichedArt)).sort());
     assert.deepEqual(offsiteReferrers,[],'expanded inline art must not send a referrer');
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   console.log('PASS',engine,width,width===390?'25 exact regular jewellery links, 2 current no-art amulets, 3 Runemastered negatives, 24 inline, acquisitions unchanged':'5 representative exact jewellery links, 2 current no-art amulets and no new image requests');
+   console.log('PASS',engine,width,width===390?'24 exact regular jewellery links, 3 Runemastered negatives, 27 inline including two current amulet facts, acquisitions unchanged':'4 held regular jewellery links, Grasping and two current amulet artwork fallbacks');
    await p.close();
   }
  }finally{await b.close();}
