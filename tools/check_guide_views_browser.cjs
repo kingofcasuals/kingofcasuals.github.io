@@ -169,7 +169,16 @@ try{
    assert.equal(await view.locator('a[href*="Y-fMjfXnBUM"]').count(),0);
    const mystery=view.locator('#media-conquerors-mystery-box');
    assert.equal(await rows.first().locator('#media-conquerors-mystery-box').count(),1);
-   assert.match(await mystery.innerText(),/paid cosmetics.*not Twitch Drops or league challenge rewards/);
+   assert.match(await mystery.innerText(),/GGG shows the cosmetics in the Mystery Box\. These are not Twitch Drops or league challenge rewards\./);
+   const holidayOffer=mystery.locator('#media-holiday-box-23006');
+   assert.equal(await holidayOffer.count(),1);
+   assert.match(await holidayOffer.innerText(),/Dec 24, 2026 holiday offer.*one free box per account created before Dec 24, 2026.*open the in-game PoE 2 shop \(not the website\), no purchase needed\./s);
+   assert.equal(await holidayOffer.locator('time').getAttribute('datetime'),'2027-01-08T10:59:00Z');
+   assert.match(await holidayOffer.innerText(),/Jan 8, 2027, 4:59 a\.m\. Central.*PC, Mac, PlayStation and Xbox.*around 30 minutes.*two Midnight Pact Mystery Boxes instead/s);
+   const holidaySource=mystery.getByRole('link',{name:'GGG’s Dec 24 holiday offer ↗',exact:true});
+   assert.equal(await holidaySource.getAttribute('href'),'https://pathofexile2.com/news/23006');
+   assert.equal(await holidaySource.getAttribute('target'),'_blank');
+   assert.equal(await holidaySource.getAttribute('rel'),'noopener noreferrer');
    assert.equal(await mystery.locator('.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=DxPKg25nyac');
    const englishNames=view.locator('#media-english-item-names');
    assert.equal(await englishNames.locator('img').count(),1);
