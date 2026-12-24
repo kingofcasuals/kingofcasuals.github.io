@@ -7873,7 +7873,10 @@ function renderNamedUpgrade(envelope,row){
        const currentShown=namedIdolReplaceability(record,row,exactOxIdolTargets(record,row,currentAncientRuneRules(record,row,shown)));
        const ringImplicit=namedRingImplicitWitness(record,row,currentShown);
        const section=reviewedProperties(ringImplicit?.lines||currentShown,row);
-       if(record.record.kind==='base'&&record.record.variant==='regular'&&row.slot==='Bow'&&
+       if(record.record.kind==='base'&&record.record.variant==='regular'&&
+         row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
+         record.record.name===row.name&&record.record.slot===row.slot&&
+         ['Bow','Buckler','Crossbow'].includes(row.slot)&&
          record.nonunique_art?.image&&record.nonunique_art.image===row.thumbnail?.image){
         const oldArt=section.querySelector('[data-reviewed-base-art]');
         if(oldArt?.getAttribute('href')===record.nonunique_art.source)oldArt.closest('p')?.remove();

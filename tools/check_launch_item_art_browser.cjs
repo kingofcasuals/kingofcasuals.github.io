@@ -116,8 +116,17 @@ for(const id of ["currency:auric-gold:regular","currency:bloodvial-of-sevira:reg
    }
    {
     const panel=await open('Goldshaper','unique:goldshaper:regular');
-    await panel.getByText('Enabled to drop in 1.0.1.',{exact:true}).waitFor();
-    assert.equal(await panel.locator('a[href="https://pathofexile2.com/community/post/24252"]').count(),1);
+    const source=panel.locator('a[href="https://pathofexile2.com/community/post/24252"]');
+    await source.waitFor();
+    assert.equal(await source.count(),1);
+    const update=source.locator('xpath=..');
+    assert.equal(await update.evaluate(el=>el.tagName),'DD');
+    assert.equal(await update.evaluate(el=>el.previousElementSibling?.textContent),'Documented change');
+    assert.equal(await update.evaluate(el=>el.firstChild?.textContent.trim()),'Enabled to drop in 1.0.1.');
+    assert.equal(await source.innerText(),'Read official source ↗');
+    assert.equal(await source.getAttribute('target'),'_blank');
+    assert.match(await source.getAttribute('rel'),/\bnoopener\b/);
+    await panel.locator('[data-item-current-named101]').waitFor();
     assert.equal(await panel.locator('[data-current-item-reference]').count(),0);
     const fallback=panel.locator('.item-catalogue-art').getByText(/Artwork matched to 1[.]0[.]1 item · .*Grinding Gear Games/);
     await fallback.waitFor();

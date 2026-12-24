@@ -37,9 +37,10 @@ async function clickStableButton(page,id){
  throw Error('Button never became a stable pointer target: '+id);
 }
 (async()=>{
-const b=await browserType.launch({executablePath});
+let b;
 try{
  for(const width of [320,390,1280]){
+ b=await browserType.launch({executablePath});
  const ctx=await b.newContext({viewport:{width,height:900}});
  // Keep the strict page-error gate; collect observer/route evidence if WebKit reports an undelivered notification.
  await ctx.addInitScript(()=>{
@@ -263,7 +264,12 @@ try{
  await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
  assert.match(await p.locator('#page-p100.active #reviewed-amendments-summary').textContent(),/caught up/);
  const incoming=await ctx.newPage();
- const starts=[];incoming.on('request',r=>{if(r.url().startsWith(base+'views/'))starts.push(r.url())});incoming.on('pageerror',e=>{errors.push(e.message);console.error('guide views pageerror',width,incoming.url(),e.stack||e.message)});
+ const starts=[],numericTraffic=[];
+ const noteNumeric=(kind,r,extra)=>{if(r.url().startsWith(base+'data/')){numericTraffic.push({kind,url:r.url(),extra});if(numericTraffic.length>32)numericTraffic.shift();}};
+ incoming.on('request',r=>{if(r.url().startsWith(base+'views/'))starts.push(r.url());noteNumeric('request',r);});
+ incoming.on('response',r=>noteNumeric('response',r,r.status()));
+ incoming.on('requestfailed',r=>noteNumeric('failed',r,r.failure()?.errorText));
+ incoming.on('pageerror',e=>{errors.push(e.message);console.error('guide views pageerror',width,incoming.url(),e.stack||e.message)});
  await incoming.goto(base+'#'+exact,{waitUntil:'domcontentloaded'});
  const drawer=incoming.locator('details[data-gem-id="'+exact+'"]');
  const exactControlBeforeInteraction=incoming.locator('[data-eid="'+exact+'"].highlight .toggle-label');
@@ -274,15 +280,27 @@ try{
   const bounds=control.getBoundingClientRect();
   return bounds.top>=0&&bounds.bottom<=innerHeight;
  },exact);
- await drawer.locator('summary').click();
- await drawer.locator('table tbody tr').first().waitFor();
+ try{
+  await clickStableButton(incoming,'#page-p100.active details[data-gem-id="'+exact+'"] > summary');
+  await drawer.locator('table tbody tr').first().waitFor();
+ }catch(err){
+  const state=await Promise.race([incoming.evaluate(id=>{
+   const d=document.querySelector('details[data-gem-id="'+id+'"]'),summary=d?.querySelector('summary');
+   const r=summary?.getBoundingClientRect();
+   return {url:location.href,active:document.activeElement?.outerHTML?.slice(0,300),open:d?.open,loadState:d?.dataset.loadState,pane:d?.querySelector('.gem-number-content')?.innerText.slice(0,500),summary:r&&{x:r.x,y:r.y,width:r.width,height:r.height,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,200)},scroll:scrollY};
+  },exact).catch(e=>({error:String(e)})),new Promise(resolve=>setTimeout(()=>resolve({error:'diagnostic unavailable after 1000ms'}),1000))]);
+  console.error('COLD_GEM_DRAWER_DIAG',JSON.stringify({engine,width,starts,numericTraffic,errors,state}));
+  throw err;
+ }
  assert.equal(starts.length,1);assert.ok(starts[0].includes('/views/p100.'));
  await incoming.goto(base+'#cls-witch',{waitUntil:'domcontentloaded'});
  await incoming.locator('#page-classes.active #cls-witch.highlight').waitFor();
  assert.deepEqual(errors,[]);
  console.log('PASS '+width+'px: eight separate views, one request per first visit, exact gem drawer, class link, watchlist persistence and no page errors');
  await ctx.close();
+ await b.close();b=null;
  }
+ b=await browserType.launch({executablePath});
  const ctx=await b.newContext({viewport:{width:390,height:900}});
  await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const p=await ctx.newPage();let unavailable=true;
@@ -397,5 +415,5 @@ try{
   await nav.close();
  }
  await ctx.close();
-}finally{await b.close();}
+}finally{await b?.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

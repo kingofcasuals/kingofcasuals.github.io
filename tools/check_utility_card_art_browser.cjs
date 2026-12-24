@@ -765,7 +765,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   for(const [id,name,source] of legacyRows){
    assert.deepEqual(socketableArtMap[id],{image:legacyImage,source,width:108,height:108,version:'1.0.0',shared_with:legacyIds.filter(k=>k!==id)},id);
    const row=byId.get(id);
-   assert.equal(row.name,name,id);assert.equal(row.kind,'socketable',id);assert.equal(row.slot,'Augment',id);assert.equal(row.variant,'regular',id);assert.equal(row.historical_identity,undefined,id);
+   assert.equal(row.name,name,id);assert.equal(row.kind,'socketable',id);assert.equal(row.slot,id==='socketable:legacy-of-runeseeker-s-call:regular'?'Rune':'Augment',id);assert.equal(row.variant,'regular',id);assert.equal(row.historical_identity,undefined,id);
    assert.deepEqual(row.thumbnail,{image:legacyImage,width:108,height:108,badge:'Shared art'},id);
    if(width!==390&&!legacySamples.has(id))continue;
    await itemSearch.fill(name);

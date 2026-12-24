@@ -44,8 +44,22 @@ const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    A.equal(await img.getAttribute('referrerpolicy'),'no-referrer',name);
    A.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
    A.equal(await card.locator('[data-item-icon-links]').count(),0,name);
-   A.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
    A.equal(await card.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),1,name);
+   // Direct-item Details may scroll its large picture ahead of the background
+   // card's lazy IntersectionObserver. Check the actual closed card in view.
+   const toggle=p.locator('[data-item-id='+JSON.stringify(id)+']');
+   A.equal(await toggle.count(),1,id);
+   A.equal(await toggle.getAttribute('aria-expanded'),'true',id);
+   await toggle.press('Enter');
+   await p.locator('[data-item-id='+JSON.stringify(id)+'][aria-expanded="false"]').waitFor();
+   const slot=p.locator('[data-item-card-art='+JSON.stringify(id)+']');
+   A.equal(await slot.count(),1,id);
+   await slot.scrollIntoViewIfNeeded();
+   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});await thumb.evaluate(i=>i.decode());
+   A.equal(await thumb.getAttribute('src'),art.image,id);
+   A.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
+   A.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);
+   A.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
   A.deepEqual(off,[]);
   for(const [name,url] of Object.entries(keep)){

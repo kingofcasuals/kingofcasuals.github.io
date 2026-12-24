@@ -67,10 +67,24 @@ const knownInline=new Set(inline.values());
    assert.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
    assert.equal(await panel.locator('[data-item-icon-links]').count(),0);
    assert.equal(await panel.locator('img,iframe').count(),1);
-   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image);
    assert.equal(await panel.getByText(/No exact artwork verified|Item card reference/).filter({visible:true}).count(),0,name);
    assert.ok(await panel.getByText('Granted skill',{exact:true}).count());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   // Direct-item Details may scroll its large picture ahead of the background
+   // card's lazy IntersectionObserver. Check the actual closed card in view.
+   const toggle=page.locator('[data-item-id='+JSON.stringify(id)+']');
+   assert.equal(await toggle.count(),1,id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true',id);
+   await toggle.press('Enter');
+   await page.locator('[data-item-id='+JSON.stringify(id)+'][aria-expanded="false"]').waitFor();
+   const slot=page.locator('[data-item-card-art='+JSON.stringify(id)+']');
+   assert.equal(await slot.count(),1,id);
+   await slot.scrollIntoViewIfNeeded();
+   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});await thumb.evaluate(i=>i.decode());
+   assert.equal(await thumb.getAttribute('src'),art.image,id);
+   assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
   const old=await open("Prospero's Coin",'coin:prospero-s-coin:regular');
   // Wait for the real item and its final artwork state, not the transient placeholder.

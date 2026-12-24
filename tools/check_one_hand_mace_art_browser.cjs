@@ -46,7 +46,21 @@ const promotedURLs=new Map(linked.map(n=>{const a=exactArt['base:'+slug(n)+':reg
    assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer',name);
    assert.equal(await panel.locator('[data-item-icon-links]').count(),0);
    assert.equal(await panel.locator('.item-catalogue-art img,iframe').count(),1);
-   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
+   // Direct-item Details may scroll its large picture ahead of the background
+   // card's lazy IntersectionObserver. Check the actual closed card in view.
+   const toggle=page.locator('[data-item-id='+JSON.stringify(id)+']');
+   assert.equal(await toggle.count(),1,id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true',id);
+   await toggle.press('Enter');
+   await page.locator('[data-item-id='+JSON.stringify(id)+'][aria-expanded="false"]').waitFor();
+   const slot=page.locator('[data-item-card-art='+JSON.stringify(id)+']');
+   assert.equal(await slot.count(),1,id);
+   await slot.scrollIntoViewIfNeeded();
+   const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});await thumb.evaluate(i=>i.decode());
+   assert.equal(await thumb.getAttribute('src'),art.image,id);
+   assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
   }
   assert.deepEqual(remote,[],'the corrected cards do not fetch replacement artwork');
   for(const name of ['Torment Club','Execratus Hammer']){

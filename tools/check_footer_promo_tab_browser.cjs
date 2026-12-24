@@ -10,7 +10,11 @@ const state=p=>p.evaluate(()=>{
  const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
  const fragments=[...a.getClientRects()].filter(r=>r.height&&r.width);
  const visible=fragments.length>0&&fragments.every(r=>r.top>=top-.5&&r.bottom<=bottom+.5&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
- return {name:a.textContent.trim(), visible, focus:a.matches(':focus-visible'), scroll:getComputedStyle(document.documentElement).scrollBehavior};
+ return {name:a.textContent.trim(), visible, focus:a.matches(':focus-visible'), scroll:getComputedStyle(document.documentElement).scrollBehavior,
+  viewport:{top,bottom,width:v?.width||innerWidth,scrollY,maxScroll:document.documentElement.scrollHeight-innerHeight},
+  fragments:fragments.map(r=>({left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+   hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,160)})),
+  sticky:[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>[n.className,n.getBoundingClientRect().bottom])};
 });
 (async()=>{const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||undefined,...opts});try{
  for(const [width,height] of [[320,568],[390,844]]){

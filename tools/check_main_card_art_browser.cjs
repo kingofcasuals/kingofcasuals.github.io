@@ -216,7 +216,21 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
     assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
    }
    assert.notEqual(byId.get(baseId).thumbnail.image,art.image,baseId);
-   assert.equal(byId.get(legacyId).thumbnail,undefined,legacyId);
+   const legacy=byId.get(legacyId),legacyArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[legacyId];
+   const legacyImage='https://cdn.poe2db.tw/image/Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.webp';
+   assert.equal(legacy.historical_identity,undefined,legacyId);
+   assert.deepEqual(legacy.thumbnail,{image:legacyImage,width:108,height:108,badge:'Shared art'},legacyId);
+   assert.equal(legacyArt.image,legacyImage,legacyId);
+   assert.notEqual(legacy.thumbnail.image,art.image,legacyId+' must not borrow named Unique artwork');
+   const before=details.length;
+   await itemSearch.fill(legacy.name);
+   const legacyToggle=p.getByRole('button',{name:'Details for '+legacy.name,exact:true});
+   await legacyToggle.waitFor();assert.equal(await legacyToggle.getAttribute('data-item-id'),legacyId);
+   const legacySelector='#page-search-roadmap.active [data-item-card-art="'+legacyId+'"] img';
+   await loadedArt(legacySelector,legacyImage);
+   assert.equal(await p.locator(legacySelector).getAttribute('referrerpolicy'),'no-referrer',legacyId);
+   assert.equal(await legacyToggle.getAttribute('aria-expanded'),'false',legacyId);
+   assert.equal(details.length,before,legacyId+' detail fetched while closed');
   }
   for(const [id,name,oldId] of [
    ['unique:eshtera-s-path:regular',"Eshtera's Path",'unique:sekhema-s-resolve-cold:regular'],

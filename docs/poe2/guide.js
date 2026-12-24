@@ -2441,6 +2441,28 @@ function revealGuideFocus(target){
  align();
  requestAnimationFrame(align);
 }
+// Native footer Tab focus may be clipped while the sticky header or promo
+// settles, even when the CSS scroll behavior is instant. Reveal only an
+// actually clipped keyboard link; the user keeps control of any later scroll.
+document.addEventListener('focusin',event=>{
+ const link=event.target;
+ if(!event.isTrusted||!link.matches?.('.guide-end :is(footer a,.release-streamer-promo a):focus-visible'))return;
+ const guard=new AbortController(),cancel=e=>{if(e.isTrusted)guard.abort();};
+ for(const type of ['pointerdown','touchstart','wheel','keydown','pagehide'])
+  window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
+ const reveal=()=>{
+  if(guard.signal.aborted||document.activeElement!==link||!link.isConnected||!link.matches(':focus-visible'))return;
+  const v=window.visualViewport;
+  const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+   .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+  const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+  const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+  if(fragments.length&&fragments.some(r=>r.top<top-.5||r.bottom>bottom+.5))
+   link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ };
+ reveal();
+ requestAnimationFrame(()=>{reveal();guard.abort();});
+});
 function handleEntryRailKey(event){
  if(event.key!=='Escape'||event.defaultPrevented||getComputedStyle(event.currentTarget).position!=='fixed')return;
  if(event.target.closest('dialog,[role="dialog"],input,select,textarea,[contenteditable="true"]'))return;
