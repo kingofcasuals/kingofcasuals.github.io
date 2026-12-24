@@ -47,6 +47,32 @@ def matches_ledger_identity(key, item, entry):
     prefix = {'runeforged': 'Runeforged ', 'runemastered': 'Runemastered '}.get(item['variant'], '')
     return entry['entity'] == prefix + item['name']
 
+def faction_war_files(authored):
+    """Explicit public module closure; never copy cache state or server scripts."""
+    root = authored / "faction-war"
+    if not root.exists():
+        return set()
+    require(root.is_dir() and not root.is_symlink(), "Unexpected faction war root")
+    names = {"index.html", "war.css", "war.mjs", "model.mjs", "runtime.json", "snapshot.json"}
+    for name in names:
+        path = root / name
+        require(path.is_file() and not path.is_symlink(), "Missing faction war asset: " + name)
+    from faction_war_cache import normalize
+    raw = json.loads((root / "snapshot.json").read_bytes())
+    checked = normalize(raw)
+    require(raw == checked, "Faction snapshot must contain only the normalized public fields")
+    require(len(checked["data"]) > 0, "Empty faction war snapshot")
+    config = json.loads((root / "runtime.json").read_bytes())
+    from faction_war_static_cache import CACHE_ENDPOINT
+    require(config == {"endpoint": CACHE_ENDPOINT, "transport": "github-static"} or
+            (set(config) == {"endpoint"} and (config["endpoint"] is None or
+            isinstance(config["endpoint"], str) and re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?/api", config["endpoint"]))),
+            "Unreviewed faction war cache endpoint")
+    for view in ("overview.html", "media.html"):
+        require('href="./faction-war/"' in (authored / "views" / view).read_text(encoding="utf-8"),
+                "Faction war navigation missing: " + view)
+    return {"faction-war/" + name for name in names}
+
 def passive_map_files(authored):
     root = authored / "passive-map"
     if not root.exists():
@@ -446,6 +472,9 @@ def check(artifact, authored):
         expected.add(rel)
     for rel in passive_map_files(authored):
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Wrong visual map output: " + rel)
+        expected.add(rel)
+    for rel in faction_war_files(authored):
+        require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Wrong faction war output: " + rel)
         expected.add(rel)
     actual = set()
     for f in artifact.rglob("*"):

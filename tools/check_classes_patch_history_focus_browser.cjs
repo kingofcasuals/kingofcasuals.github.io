@@ -8,6 +8,70 @@ const {observeNativePopup}=require('./native_popup_observer.cjs');
 const full=engine==='chromium'&&process.env.GUIDE_NATIVE_CHROMIUM_MODE==='full';
 const fenceNativeExternal=engine==='chromium'&&!full;
 const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+// Passive evidence only on the real destination. Do not navigate, activate,
+// retry, delay success, suppress an error, or alter the context route.
+function observeBootstrap(context,opener,origin,identify){
+ const first=[],tail=[];let dropped=0,seq=0;const childListeners=[];
+ const put=(kind,value)=>{
+  const entry={n:++seq,kind,...value};
+  if(first.length<24)first.push(entry);
+  else{if(tail.length===48){tail.shift();dropped++;}tail.push(entry);}
+ };
+ const owner=req=>{try{return identify(req.frame().page());}catch{return null;}};
+ const relevant=req=>{
+  try{return new URL(req.url()).origin===origin&&['document','script','stylesheet','xhr','fetch'].includes(req.resourceType());}
+  catch{return false;}
+ };
+ const baseReq=req=>({url:req.url(),type:req.resourceType(),page:owner(req)});
+ const handlers={
+  request:req=>{if(relevant(req))put('request',baseReq(req));},
+  response:res=>{const req=res.request();if(relevant(req))put('response',{...baseReq(req),status:res.status()});},
+  requestfinished:req=>{if(relevant(req))put('finished',baseReq(req));},
+  requestfailed:req=>{if(relevant(req))put('failed',{...baseReq(req),error:req.failure()?.errorText??null});},
+  page:page=>{
+   if(page===opener)return;
+   const pageId=identify(page);
+   for(const event of ['domcontentloaded','load','crash','close']){
+    const handler=()=>put(event,{page:pageId,url:page.url()});page.on(event,handler);childListeners.push([page,event,handler]);
+   }
+   const err=error=>put('pageerror',{page:pageId,message:String(error).slice(0,500)});
+   page.on('pageerror',err);childListeners.push([page,'pageerror',err]);
+   const consoleError=msg=>{if(msg.type()==='error')put('console-error',{page:pageId,message:msg.text().slice(0,500)});};
+   page.on('console',consoleError);childListeners.push([page,'console',consoleError]);
+  }
+ };
+ for(const [event,handler] of Object.entries(handlers))context.on(event,handler);
+ return {
+  async failure(page){
+   let timer;let state=null;
+   if(page&&!page.isClosed()){
+    try{
+     state=await Promise.race([
+      page.evaluate(()=>{
+       const view=document.querySelector('#page-p100'),heading=view?.querySelector('.sec-head h2');
+       const status=document.querySelector('#guide-view-status'),retry=document.querySelector('#guide-view-retry');
+       const scripts=[...document.scripts].map(s=>({src:s.getAttribute('src'),defer:s.defer})).slice(0,24);
+       const resources=performance.getEntriesByType('resource').filter(e=>['script','link','fetch','xmlhttprequest'].includes(e.initiatorType)).slice(-32).map(e=>({name:e.name,kind:e.initiatorType,duration:e.duration}));
+       return {href:location.href,ready:document.readyState,visibility:document.visibilityState,
+        data:typeof DATA,guideDataReady:typeof guideDataReady==='undefined'?null:guideDataReady,
+        route:typeof handleHashRoute,active:document.querySelector('.page-view.active')?.id??null,
+        view:!!view,heading:heading?.textContent?.trim().slice(0,200)??null,
+        headingRects:heading?.getClientRects().length??0,status:status&&!status.hidden?status.textContent.slice(0,400):null,
+        retry:!!retry&&!retry.hidden,scripts,resources};
+      }),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve({unavailable:'child diagnostic evaluation exceeded 1000ms'}),1000);})
+     ]);
+    }catch(error){state={unavailable:String(error).slice(0,500)};}
+    finally{clearTimeout(timer);}
+   }
+   return {first,tail,dropped,state};
+  },
+  close(){
+   for(const [event,handler] of Object.entries(handlers))context.off(event,handler);
+   for(const [page,event,handler] of childListeners)page.off(event,handler);
+  }
+ };
+}
 (async()=>{
  const b=await launch();
  console.log('Native browser comparator',engine,full?'full':'default',b.version());
@@ -60,6 +124,7 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
       const depth=await clickPage.evaluate(()=>history.length);
       const resolved=await link.evaluate(el=>el.href);
       const observer=observeNativePopup(clickContext,clickPage,expected);
+      const bootstrap=kind==='Classes'?observeBootstrap(clickContext,clickPage,new URL(expected).origin,observer.pageId):null;
       let selectedTab;
       const actualClick=()=>link.evaluate(el=>{
        const e=el.__guideFixtureClick;
@@ -96,8 +161,10 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
        const laterDepth=await clickPage.evaluate(()=>history.length).catch(()=>null);
        const emitted=await link.evaluate(el=>{const e=el.__guideFixtureClick;return {href:el.href,type:e?.pointerType,ctrl:e?.ctrlKey,meta:e?.metaKey,alt:e?.altKey,shift:e?.shiftKey};}).catch(()=>null);
        console.error('Native opener inputs',JSON.stringify(emitted));
+       if(bootstrap)console.error('Native child bootstrap failure',JSON.stringify(await bootstrap.failure(selectedTab)));
        throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; expected ${expected}; resolved ${resolved}; origin ${origin} -> ${clickPage.url()}; depth ${depth} -> ${laterDepth}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>[observer.pageId(page),page.url()]))}; navigation trace ${JSON.stringify(observer.snapshot(selectedTab))}`,{cause:error});
       }finally{
+       bootstrap?.close();
        observer.close();
       }
      };
