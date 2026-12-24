@@ -568,7 +568,22 @@ def stress_test():
         records[e["id"]] = {"entity": e["entity"], "category": e["cat"],
                             "coverage": "partial", "coverage_note": "Synthetic test only",
                             "stats": rows, "properties": [], "sources": [source]}
-    sample = next(iter(records))
+    # The current overlay is pinned to six exact historical Mana endpoints.
+    # Preserve those source rows in the disposable merge instead of relaxing
+    # the renderer or replacing them with invented stress values.
+    anchored = parse((ROOT / "data/gem-current-observations-1.0.1.json").read_text(encoding="utf-8"))["records"]
+    original = parse((ROOT / "data" / f"gem-details-{ver}.json").read_text(encoding="utf-8"))["records"]
+    seed_records = {}
+    for key in anchored:
+        old = [r for r in original[key]["stats"] if r["key"] == "mana-cost" and r["level"] == 20]
+        refs = [r for r in original[key]["sources"] if r["id"] == "ggg-1211"]
+        require(len(old) == len(refs) == 1 and key in records, "Missing pinned stress baseline: " + key)
+        seed = copy.deepcopy(records[key])
+        seed.update(stats=copy.deepcopy(old), sources=copy.deepcopy(refs), history=[])
+        seed_records[key] = seed
+        records[key]["stats"].extend(copy.deepcopy(old))
+        records[key]["sources"].extend(copy.deepcopy(refs))
+    sample = next(key for key in records if key not in seed_records)
     envelope = {"schema_version": 1, "version": ver, "records": records}
 
     def verify(ok, problem):
@@ -582,9 +597,12 @@ def stress_test():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, root / name)
         manifest_file = root / "numeric-manifest.json"
-        manifest_file.write_text("{}\n", encoding="utf-8")
-        (root / "data").mkdir(exist_ok=True)
         target = root / "data" / f"gem-details-{ver}.json"
+        seed_bundle = {"schema_version": 1, "version": ver, "revision": 1, "records": seed_records}
+        target.write_text(json.dumps(seed_bundle, ensure_ascii=False) + "\n", encoding="utf-8")
+        manifest_file.write_text(json.dumps({ver: {"file": f"data/{target.name}", "revision": 1,
+                                                  "records": {k: "partial" for k in seed_records}}}) + "\n",
+                                 encoding="utf-8")
         batch = root / "synthetic-batch.json"
         batch.write_text(json.dumps(envelope), encoding="utf-8")
         with patch.multiple(__name__, ROOT=root), contextlib.redirect_stdout(io.StringIO()):
@@ -611,6 +629,13 @@ def stress_test():
                    and PROFILE_FLAG in render(root),
                    "Profile serving must only be enabled in the published artifact")
             verify(len(first["records"]) == len(records), "Batch lost or duplicated profiles")
+            for key, record in first["records"].items():
+                synthetic = [r for r in record["stats"] if r["source"] == "fixture"]
+                verify(len(synthetic) == 120, "Synthetic stress rows lost: " + key)
+            for key, seed in seed_records.items():
+                verify([r for r in first["records"][key]["stats"] if r["source"] == "ggg-1211"] == seed["stats"]
+                       and [r for r in first["records"][key]["sources"] if r["id"] == "ggg-1211"] == seed["sources"],
+                       "Pinned historical evidence changed in stress merge: " + key)
             verify(LEDGER.search(render(root))[1] == LEDGER.search(html)[1],
                    "Numerical batch edited the patch ledger")
             before = (manifest_file.read_bytes(), target.read_bytes())

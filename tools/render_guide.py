@@ -11,6 +11,7 @@ VIEWS = ("overview", "analytics", "classes", "p100", "tips", "archive", "search-
 SOURCE_FILES = ("index.html", "guide.css", "guide.js", "twitch-player.css", "twitch-player.js",
                 "guide-backdrop.css", "guide-backdrop.js",
                 "ledger.json", "numeric-manifest.json", "data/gem-current-observations-1.0.1.json", "data/gem-current-typed-observations-1.0.1.json",
+                "data/gem-details-1.0.0.json", "data/client-observations-1.0.0.2.json",
                 *(f"views/{view}.html" for view in VIEWS))
 
 

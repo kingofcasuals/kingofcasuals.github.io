@@ -4,12 +4,13 @@ from copy import deepcopy
 from pathlib import PurePosixPath
 from build_item_catalogue import INPUT,build,decode
 from item_range_observations import PATH,compile_ranges
+from current101_identity_expectations import assert_current8
 raw=decode((INPUT.parents[1]/PATH).read_text(encoding="utf-8")); cat=decode(INPUT.read_text(encoding="utf-8"))
 marked={k for k,r in cat['items'].items() if r.get('historical_accessory_only')}
 assert Counter(cat['items'][k]['slot'] for k in marked)=={'Ring':12,'Amulet':7,'Belt':4}
 out=build(cat,range_observations=raw)
 rows={r['id']:r for r in decode(out[next(p for p in out if p.name=='index.json')].decode())['items']}
-assert (len(rows),sum(bool(r.get('historical_identity')) for r in rows.values()))==(1914,573)
+assert_current8(cat, rows, 1914, 573)
 fox=rows["socketable:fox-idol:regular"]
 assert fox["name"]=="Fox Idol" and fox["slot"]=="Idol" and not fox.get("historical_identity")
 expanded={k:decode(out[PurePosixPath(rows[k]['detail']['url'])].decode()) for k in marked}
