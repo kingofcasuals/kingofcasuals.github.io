@@ -304,6 +304,9 @@
 
   /* The patch chart's native touch/keyboard controls and exact count list. */
   .patch-plot { position:relative; --patch-popup-half:112px; }
+  /* Keep each chronological hit slot at least 24px after the tenth bar.
+     Reclaim only the plot card's horizontal padding on the narrowest phones. */
+  @media (max-width:360px) { #chart-volatility { margin-inline:-18px; } }
   .patch-plot-svg { display:block; width:100%; height:auto; overflow:visible; }
   .patch-plot-gridline { stroke:#344052; stroke-dasharray:4 4; }
   .patch-plot-axis-stroke { stroke:#8898b2; stroke-width:1.6; }
@@ -1017,6 +1020,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .search-miss summary{display:list-item;line-height:44px;cursor:pointer}
 .search-miss details[open]{padding-bottom:12px}
 .guide-empty-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.search-miss .exact-catalogue-hint{display:flex;gap:8px;align-items:center;max-width:100%;min-width:0;text-align:left;white-space:normal}
+.exact-catalogue-hint .card-art-thumb{flex:none}
+.exact-catalogue-hint-copy{display:grid;min-width:0;overflow-wrap:anywhere;gap:3px}
+.exact-catalogue-hint-name{font-weight:700;font-size:1.05em}
+
 
 /* Very narrow phones keep the headline and choices first, without deleting the introduction. */
 @media(max-width:360px){

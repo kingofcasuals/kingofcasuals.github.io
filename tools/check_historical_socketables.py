@@ -5,6 +5,7 @@ import json, re
 from pathlib import PurePosixPath
 from build_item_catalogue import INPUT, build, decode
 from item_range_observations import HISTORICAL_SOCKETABLE_IDS, PATH, compile_ranges
+from current101_identity_expectations import assert_current8
 
 cat=decode(INPUT.read_text(encoding="utf-8")); raw=decode((INPUT.parents[1]/PATH).read_text(encoding="utf-8"))
 selected={k for k,r in cat['items'].items() if r.get('historical_socketable_only')}
@@ -28,9 +29,8 @@ out=build(cat,range_observations=raw)
 entries=decode(out[next(p for p in out if p.name=='index.json')].decode())['items']
 # This range-only fixture is not the published catalogue: legacy flags may
 # be resolved by additional current-profile packs in the full build.
-# The new catalogue adds 60 ordinary/current records, not archive socketables.
-assert (len(entries),sum(bool(r.get('historical_identity')) for r in entries))==(1914,573)
-assert len(entries)-sum(bool(r.get('historical_identity')) for r in entries)==1341
+# The eight exact new 1.0.1 identities are current, not archive socketables.
+assert_current8(cat, entries, 1914, 573)
 assert sum(row['kind']=='socketable' and bool(row.get('historical_identity')) for row in entries)==233
 cat_key='unique:cat-o-nine-tails:regular'
 cat_row=next(r for r in entries if r['id']==cat_key)

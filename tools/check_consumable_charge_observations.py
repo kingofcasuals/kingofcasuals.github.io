@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 from build_item_catalogue import INPUT,build,decode
 from item_range_observations import PATH as RANGE
 from item_consumable_charge_observations import ANEMIC,PATH,compile_charge_observations
+from current101_identity_expectations import assert_current8
 
 cat=decode(INPUT.read_text(encoding="utf-8"))
 old=decode((INPUT.parents[1]/RANGE).read_text(encoding="utf-8"))
@@ -16,7 +17,8 @@ scope=set(raw['items'])
 assert len(scope)==32 and ANEMIC in scope and set(prior)==set(now)
 assert {k for k in prior if prior[k]!=now[k]}==scope
 assert {k for k in prior if prior[k].get('historical_identity') and not now[k].get('historical_identity')}==scope-{ANEMIC}
-assert len(now)==1914 and sum(not x.get('historical_identity') for x in now.values())==1372
+assert_current8(cat, prior, 1914, 573)
+assert_current8(cat, now, 1914, 542)
 for k,v in now.items():
     if k not in scope:
         assert a[PurePosixPath(prior[k]['detail']['url'])]==b[PurePosixPath(v['detail']['url'])]

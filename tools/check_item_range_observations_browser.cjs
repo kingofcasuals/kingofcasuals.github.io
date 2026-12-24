@@ -41,6 +41,27 @@ const base=new URL('/',process.argv[2]).href;
     if(mode)await panel.locator('[data-exact-trap-implicit="'+mode+'"]').waitFor();
     assert.equal(await panel.locator('[data-exact-weapon-implicit="trap-limit"],[data-exact-weapon-implicit="ballista-limit"]').count(),0,name);
    }
+   // Published 1.0.1 mechanics appear separately from the exact earlier built-ins.
+   for(const [slug,name,pattern,builtin] of [
+    ['lead-trap','Lead Trap',/detonate immediately when triggered/,['Traps have 100% Surpassing chance to Rearm.','Trap Rearm time is 4 seconds.']],
+    ['heavy-trap','Heavy Trap',/detonate immediately when triggered/,['Traps have 100% Surpassing chance to Rearm.','Trap Rearm time is 4 seconds.']],
+    ['refined-trap','Refined Trap',/Default active trap limit rises from 5 to 7/ ,['+1 to Trap limit.']],
+    ['masterwork-trap','Masterwork Trap',/Default active trap limit rises from 5 to 7/,['+1 to Trap limit.']]
+   ]){
+    const panel=await card('base:'+slug+':regular',name),note=panel.locator('[data-item-patch101]');
+    await note.getByRole('heading',{name:'1.0.1 patch notes'}).waitFor();
+    assert.match(await note.innerText(),pattern);
+    assert.deepEqual(await panel.locator('[data-item-current-implicits]').getByRole('listitem').allTextContents(),builtin);
+    const more=note.locator('details');assert.equal(await more.getAttribute('open'),null);
+    await more.locator('summary').press('Enter');
+    const proof=more.getByRole('link',{name:/GGG’s note for/});
+    assert.match(await proof.getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/24252#:~:text=/);
+    if(slug==='lead-trap'||slug==='heavy-trap')assert.match(await note.innerText(),/Izaro’s Prototype is excluded/);
+    else assert.match(await note.innerText(),/separate from stored cooldown uses/);
+   }
+   for(const [slug,name] of [['clockwork-trap','Clockwork Trap'],['mechanised-trap','Mechanised Trap'],['cumbrous-crossbow','Cumbrous Crossbow']]){
+    assert.equal(await (await card('base:'+slug+':regular',name)).locator('[data-item-patch101]').count(),0,name);
+   }
    for(const [id,name,mode,copy] of [
     ['dyad-crossbow','Dyad Crossbow','rain',/doesn’t add a projectile to ordinary bolt shots/],
     ['gemini-crossbow','Gemini Crossbow','rain',/doesn’t add a projectile to ordinary bolt shots/],

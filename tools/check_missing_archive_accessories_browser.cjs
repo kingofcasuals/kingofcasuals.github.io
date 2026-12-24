@@ -31,7 +31,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1894],['historic',20],['all',1914]]){
+   for(const [v,count] of [['current',1902],['historic',20],['all',1922]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    await scope.selectOption('current');await q.fill('Fox Idol');
@@ -87,7 +87,7 @@ const reviewed={
     assert.equal(props['unique:'+slug+':regular'],undefined,slug);
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
    const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
-   assert.deepEqual([gloves.length,currentGloves.length],[37,24]);
+   assert.deepEqual([gloves.length,currentGloves.length],[38,24]);
    const rings=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
    const held=new Set("Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s));
    const existing=rings.filter(([,r])=>r.change_evidence==='documented_change');
@@ -436,17 +436,26 @@ const reviewed={
    }
    assert.equal(berekAdditions,6);assert.equal(lines-berekAdditions,108);assert.equal(gloveLines,79);
    const exceptions=gloves.filter(([id])=>!currentGloves.some(([key])=>key===id));
-   assert.equal(exceptions.length,13);
+   assert.deepEqual(exceptions.map(([id])=>id).sort(),["unique:atziri-s-acuity:regular","unique:blessed-bonds:regular","unique:blueflame-bracers:regular","unique:caged-mammoth:regular","unique:candlemaker:regular","unique:deathblow:regular","unique:doedre-s-tenure:regular","unique:dreadfist:regular","unique:empire-s-grasp:regular","unique:idle-hands:regular","unique:killjoy:regular","unique:nightscale:regular","unique:pledge-of-absolution:regular","unique:treefingers:regular"]);
+   assert.equal(exceptions.length,14);
    for(const [id,{name}] of exceptions){
     await p.goto(base+'#item='+encodeURIComponent(id));
     const pane=panel(name);
     await pane.locator('.entry-rail-header h3').waitFor();
     await pane.locator('[aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
     assert.equal(await pane.locator('[data-reviewed-properties][data-unique-roll-source]').count(),0,id);
+    if(name==='Caged Mammoth'){
+     assert.equal(id,'unique:caged-mammoth:regular');
+     const change=pane.getByText('Documented change',{exact:true}).locator('xpath=following-sibling::dd[1]');
+     await change.waitFor();
+     assert.equal(await change.innerText(),'Way of the Stonefist modifiers added in 1.0.1. Read official source ↗',id);
+     assert.equal(await change.getByRole('link',{name:'Read official source ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/24252',id);
+     assert.equal(await pane.locator('[data-item-acquisition]').count(),0,id);
+    }
     if(name==='Blessed Bonds')await pane.getByText(/no longer obtainable/).waitFor();
     if(name==='Dreadfist')await pane.locator('[data-reviewed-properties]').getByText('Critical Hits and Impale',{exact:true}).waitFor();
    }
-   console.log('PASS',engine,width,'24 Gloves, 79 selected rolls, 12 existing cards, one discontinued archive.');
+   console.log('PASS',engine,width,'24 Gloves, 79 selected rolls, 12 existing cards, one discontinued archive, one new 1.0.1 named card.');
    for(const [id,{name}] of rings.filter(([,r])=>held.has(r.name)||r.change_evidence==='documented_change')){
     assert.equal(props[id],undefined,id);
     await p.goto(base+'#item='+encodeURIComponent(id));

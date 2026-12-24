@@ -20,6 +20,11 @@ const base=new URL('/',process.argv[2]).href;
     await table.waitFor();
     const rows=await table.getByRole('row').allTextContents();
     assert.equal(rows.length,10);
+    assert.deepEqual(await table.locator('tbody th[scope=row]').allTextContents(),
+      ['0.1.0','0.1.1','0.2.0','0.3.0','0.4.0','0.5.0','0.5.1','0.5.5','1.0.0']);
+    // The 1.0.1 selected-entry index still has a coverage bar: only expansion
+    // excludes it, rather than silently losing the newer patch from Analytics.
+    await p.locator('#chart-volatility [data-patch-plot="1.0.1"]').waitFor({state:'attached'});
     assert.match(rows.find(x=>x.includes('0.5.1')),/0\.5\.1.*22.*8.*4/);
     await p.setViewportSize({width:width<400?1920:390,height:700});
     await p.waitForFunction(w=>{

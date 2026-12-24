@@ -1,12 +1,34 @@
 const a=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 const driver=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const exactCurrentMana={"p100-sk-6-fragmentation-rounds":[42,47,"https://vaal.tools/skills/fragmentation_rounds/"],"p100-rev1211-ice-shards":[6,9,"https://vaal.tools/skills/ice_shards/"],"p100-sk-18-rapid-shot":[5,10,"https://vaal.tools/skills/rapid_shot/"],"p100-sk-3":[7,18,"https://vaal.tools/skills/galvanic_rounds/"],"p100-rev1211-armour-piercing-rounds":[7,17,"https://vaal.tools/skills/armour_piercing_rounds/"],"p100-sk-4":[35,44,"https://vaal.tools/skills/shockburst_shards/"]};
+const exactTyped={
+ 'p100-sk-new-cobra-lash':['Level 20: +6 chains on poisoned hit.','Previously +6 while Ambushing','https://vaal.tools/skills/cobra_lash/'],
+ 'p100-sk-new-worldcutter':['Level 20: 333% Strike damage.','Blood-enhanced pool: 176.9 base Physical damage per second.','https://vaal.tools/skills/worldcutter/'],
+ 'p100-sk-new-cyclone':['Level 20: 72% Cyclone damage.','Main Cyclone damage: 38% at level 7; 72% at level 20.','https://vaal.tools/skills/cyclone/'],
+ 'p100-rev1208-contagion':['Level 20: spreads Poison to 5 enemies.','Each Poison spreads to 3 enemies at level 1 and 5 at level 20.','https://vaal.tools/skills/contagion/']
+};
 const notes=[
+ ['Cobra Lash','p100-sk-new-cobra-lash',/prioritizes enemies without Poison/],
+ ['Worldcutter','p100-sk-new-worldcutter',/15% more damage all levels; Blood Enhanced Blood Pools deal 40%/],
+ ['Cyclone','p100-sk-new-cyclone',/Base damage is about 28% higher/],
+ ['Contagion','p100-rev1208-contagion',/3–5 enemies/],
+
+ ['Fragmentation Rounds','p100-sk-6-fragmentation-rounds',/approximately 10%/],
  ['Galvanic Rounds','p100-sk-3',/approximately 62%/],
+ ['Ice Shards','p100-rev1211-ice-shards',/approximately 33%/],
+ ['Rapid Shot','p100-sk-18-rapid-shot',/approximately 50%/],
+ ['Armour Piercing Rounds','p100-rev1211-armour-piercing-rounds',/approximately 59%/],
+ ['Galvanic Shards → Shockburst Shards','p100-sk-4',/approximately 20%/],
  ['Fire Trap','p100-sk-new-fire-trap',/158–398% → 160–449%/],
  ['Multitrap','p100-sup-new-multitrap',/lose one stored cooldown use/],
  ['Living Bomb','p100-checked-living-bomb',/30% more Ignite Magnitude/],
  ['Herald of Plague','sg-5a45db264b0e9df0',/3–5 enemies/],
- ['Refraction I','sg-f1256ae143e16c45',/placed Supported Banner/]
+ ['Refraction I','sg-f1256ae143e16c45',/placed Supported Banner/],
+ ['Forge Hammer','p100-sk-sys3-forge-hammer',/Aftershocks from your Molten Fissures.*40% less damage instead of 70% less.*does not affect the main hit/],
+ ['Volcanic Fissure','p100-sk-volcanic-fissure',/Aftershocks from your Molten Fissures.*40% less damage instead of 70% less.*does not affect the main hit/],
+ ["Weaver's Trap",'p100-sk-new-weaver-s-trap',/cooldown from each trap skill.*close together.*Other multi-trap throws now use one cooldown/],
+ ['Rain of Steel','p100-sk-new-rain-of-steel',/default Buried Blade limit is now 12, up from 10.*separate \+5 to Limit/],
+ ['Blade Plunge','p100-sk-new-blade-plunge',/default Buried Blade limit is now 12, up from 10/]
 ];
 (async()=>{const b=await driver.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,...(engine==='chromium'&&process.env.GUIDE_NATIVE_SHM==='1'?{ignoreDefaultArgs:['--disable-dev-shm-usage']}:{})});
 try{for(const width of [320,1920]){
@@ -20,7 +42,7 @@ try{for(const width of [320,1920]){
   // Reveal the actual keyboard-accessible link and sample its visible note together.
   async function paintedNote(row,name,id,position){
    const note=row.locator('.entry-'+position+' [data-published-skill-patch="1.0.1"]');
-   const link=note.getByRole('link');
+   const link=note.locator('[data-skill-101-history]');
    await note.waitFor({state:'attached'});
    await row.scrollIntoViewIfNeeded();
    await link.scrollIntoViewIfNeeded();
@@ -57,9 +79,13 @@ try{for(const width of [320,1920]){
   }
   for(const [name,id,effect] of notes){
    const row=await rowFor(name,id),{note,text}=await paintedNote(row,name,id,'main');
-   a.match(text,/1[.]0[.]1 changes in Details/,name);a.doesNotMatch(text,effect,name+' closed card stays compact');
+   const observedMana=exactCurrentMana[id];
+   if(observedMana)a.ok(text.includes('1.0.1 · Level 20: '+observedMana[0]+' Mana (was '+observedMana[1]+').'),name);
+   else if(exactTyped[id])a.ok(text.includes('1.0.1 · '+exactTyped[id][0]),name);
+   else a.match(text,/1[.]0[.]1 changes in Details/,name);
+   a.doesNotMatch(text,effect,name+' closed card stays compact');
    const title=await row.locator('.e-ent').innerText();
-   const link=note.getByRole('link');
+   const link=note.locator('[data-skill-101-history]');
    a.equal(await link.getAttribute('href'),'#history-patch-101-24252');
    a.equal(await link.getAttribute('aria-label'),'Read 1.0.1 History for '+name+' (main card)',title);
    a.equal(await link.getAttribute('id'),'skill-101-main-'+id);
@@ -70,14 +96,79 @@ try{for(const width of [320,1920]){
    const earlier=row.locator('.entry-detail [data-skill-101-earlier-summary]');
    await earlier.waitFor({state:'attached'});
    a.match(await earlier.textContent(),/^Earlier 1[.]0[.]0 summary: .+/);
-   a.equal(await detail.getByRole('link').getAttribute('aria-label'),'Read 1.0.1 History for '+name+' (Details)');
-   a.equal(await detail.getByRole('link').getAttribute('id'),'skill-101-detail-'+id);
+   a.equal(await detail.locator('[data-skill-101-history="detail"]').getAttribute('aria-label'),'Read 1.0.1 History for '+name+' (Details)');
+   a.equal(await detail.locator('[data-skill-101-history="detail"]').getAttribute('id'),'skill-101-detail-'+id);
+   const observation=detail.locator('[data-current-gem-observation="1.0.1"]');
+   if(observedMana){
+    a.equal(await observation.count(),1);a.ok((await observation.textContent()).includes('Level 20: '+observedMana[0]+' Mana (was '+observedMana[1]+').'),name);
+    a.equal(await observation.getByRole('link').getAttribute('href'),observedMana[2],name);
+    a.match(await observation.getByRole('link').innerText(),/1[.]0[.]1 community game data/);
+   }else a.equal(await observation.count(),0,name+' must not borrow another gem’s observation');
+   const typed=detail.locator('[data-current-gem-typed-observation="1.0.1"]');
+   if(exactTyped[id]){
+    a.equal(await typed.count(),1);
+    a.ok((await typed.textContent()).includes(exactTyped[id][1]),name);
+    a.equal(await typed.getByRole('link').getAttribute('href'),exactTyped[id][2],name);
+    a.match(await typed.getByRole('link').innerText(),/1[.]0[.]1 community game data/);
+    a.equal(await observation.count(),0,'typed fact is not a Mana observation');
+   }else a.equal(await typed.count(),0,name+' cannot inherit a different typed observation');
    if(name==='Living Bomb')a.equal(await row.locator('[data-announced-gem-patch="1.0.0c"]').count(),1);
    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
   }
+  for(const [name,id,text,slug,level] of [
+   ['Toxic Residue','p101-sup-new-toxic-residue',/15% more Poison magnitude/,'toxic_residue',3],
+   ['Scattered Fragments','p101-sup-new-scattered-fragments',/30% more projectile speed/,'scattered_fragments',5],
+  ]){
+   const row=await rowFor(name,id),toggle=row.locator('.toggle-label');
+   const url='https://vaal.tools/gems/'+slug+'/';
+   // These are actual 1.0.1 ledger entries, not earlier-version overlay notes.
+   // Reveal each content-visibility:auto card using its existing keyboard control;
+   // a locator may be attached and visible before the skipped inline text paints.
+   async function supportPaint(position,opener){
+    await opener.waitFor();
+    await row.scrollIntoViewIfNeeded();
+    await opener.scrollIntoViewIfNeeded();
+    await opener.focus();
+    const args={name,id,position,url};
+    try{
+     const witness=await p.waitForFunction(({name,id,position,url})=>{
+      const query=document.querySelector('#page-search-roadmap.active #search-global')?.value;
+      const rows=[...document.querySelectorAll('#page-search-roadmap.active #container-global .entry-row[data-eid]')].filter(r=>r.dataset.eid===id);
+      if(query!==name||rows.length!==1)return false;
+      const row=rows[0],toggle=row.querySelector('.toggle-label'),section=row.querySelector('.entry-'+position);
+      const main=position==='main',control=main?toggle:section?.querySelector('a[href="'+url+'"]');
+      const delta=main?section?.querySelector('.e-delta')?.innerText:section?.innerText;
+      const rects=control?[...control.getClientRects()]:[],height=visualViewport?.height||innerHeight;
+      return toggle?.getAttribute('aria-expanded')===String(!main)&&row.classList.contains('open')===!main&&
+       document.activeElement===control&&rects.some(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<height)&&
+       delta?.trim()&&section?.innerText.trim()?section.innerText:false;
+     },args);
+     return await witness.jsonValue();
+    }catch(error){
+     console.error('Exact new 1.0.1 support paint failure',name,id,position,await row.evaluate(r=>({
+      query:document.querySelector('#search-global')?.value,open:r.classList.contains('open'),
+      focus:document.activeElement?.outerHTML?.slice(0,400),main:r.querySelector('.entry-main')?.innerText,detail:r.querySelector('.entry-detail')?.innerText
+     })).catch(()=>null));
+     throw error;
+    }
+   }
+   a.match(await supportPaint('main',toggle),text,name);
+   a.equal(await toggle.getAttribute('aria-expanded'),'false');
+   await toggle.press('Enter');
+   const detail=row.locator('.entry-detail');
+   const ref=detail.getByRole('link',{name:/1\.0\.1 community gem data/});
+   await ref.waitFor();
+   a.equal(await ref.getAttribute('href'),url);
+   const detailText=await supportPaint('detail',ref);
+   a.match(detailText,text,name);
+   a.match(detailText,new RegExp('Level '+level+' Uncut Support Gem'));
+   a.equal(await detail.locator('[data-current-gem-observation]').count(),0,'new support must not inherit level-20 Mana observation');
+   a.equal(await detail.locator('[data-current-gem-typed-observation]').count(),0,'new support must not inherit typed observation');
+   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
   const unrelated=await rowFor('Tornado','sg-5c4d7b110c76e093');await unrelated.waitFor();a.equal(await unrelated.locator('[data-published-skill-patch]').count(),0);
-  async function roundtrip(position){
-   const id='p100-sk-3',name='Galvanic Rounds',row=await rowFor(name,id);
+  async function roundtrip(position,id='p100-sk-3',name='Galvanic Rounds'){
+   const row=await rowFor(name,id);
    if(position==='detail')await row.locator('.toggle-label').press('Enter');
    const link=p.locator('#page-search-roadmap.active #skill-101-'+position+'-'+id);
    // The same content-visibility:auto row paint guard is needed for
@@ -116,6 +207,8 @@ try{for(const width of [320,1920]){
    await p.waitForFunction(()=>location.hash==='#history-patch-101-24252'&&document.activeElement.id==='history-patch-101-24252'&&document.activeElement.closest('#page-p100.active'));
    await visible('#page-p100.active #history-patch-101-24252');
    a.equal(await p.locator('#page-p100.active [data-published-skill-patch]').count(),0);
+   a.equal(await p.locator('#page-p100.active [data-current-gem-observation]').count(),0);
+   a.equal(await p.locator('#page-p100.active [data-current-gem-typed-observation]').count(),0);
    await p.goBack();
    await p.waitForFunction(id=>location.hash==='#page=search-roadmap'&&document.activeElement.id===id,'skill-101-'+position+'-'+id);
    a.equal(await search.inputValue(),name);
@@ -135,6 +228,7 @@ try{for(const width of [320,1920]){
    }else a.equal(await row.locator('.toggle-label').getAttribute('aria-expanded'),'true');
   }
   await roundtrip('main');await roundtrip('detail');
+  await roundtrip('main','p100-sk-new-cobra-lash','Cobra Lash');await roundtrip('detail','p100-sk-new-cobra-lash','Cobra Lash');
   console.log('PASS',engine,width,'exact published changes, retained earlier summaries and older patch note, unrelated and history negatives');
  }finally{await p.close();}
 }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

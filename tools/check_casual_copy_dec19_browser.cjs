@@ -16,16 +16,21 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const range=p.locator('#page-classes.active #starter-playstyles [data-starter-lane="ranged"]');
   const summary=await settled(range.locator(':scope > summary'));
   assert.equal(await range.getAttribute('open'),null);
-  assert.equal(await summary.locator('span').innerText(),'1.0 poison preview · Older grenade guide');
+  assert.equal(await summary.locator('span').innerText(),'1.0 campaign guide · Poison preview · Older grenade guide');
   await summary.press('Enter');
   assert.notEqual(await range.getAttribute('open'),null);
-  const links=range.getByRole('link');
+  const links=range.locator(':scope > ul').getByRole('link');
   assert.deepEqual(await links.evaluateAll(els=>els.map(el=>el.getAttribute('href'))),[
+   'https://www.poe-vault.com/poe2/mercenary/witchhunter/galvanic-rounds-leveling-build',
    'https://www.poe-vault.com/poe2/ranger/pathfinder/poison-leveling-build',
    'https://www.poe-vault.com/poe2/mercenary/gemling-legionnaire/grenadier-leveling-build']);
   const versions=await range.locator('small').allTextContents();
-  assert.match(versions[0],/^1\.0 preview · Campaign/);
-  assert.match(versions[1],/^0\.5 · Campaign/);
+  assert.match(versions[0],/^1\.0 · Campaign/);
+  assert.match(versions[1],/^1\.0 preview · Campaign/);
+  assert.match(versions[2],/^0\.5 · Campaign/);
+  const mana=range.locator('#galvanic-101-sustain-note');
+  assert.match(await mana.innerText(),/Galvanic Rounds costs about 62% less Mana.*before dropping Mana Remnants or buying gear.*Keep your Mana Flask/);
+  assert.equal(await mana.getByRole('link').getAttribute('href'),'#history-patch-101-24252');
   await p.keyboard.press('Tab');
   assert.equal(await links.first().evaluate(el=>el===document.activeElement),true);
   assert.ok(await overflow());

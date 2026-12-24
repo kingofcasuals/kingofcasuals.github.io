@@ -5,11 +5,12 @@ from pathlib import PurePosixPath
 from archive_accessory_variants import VARIANTS, display_title
 from build_item_catalogue import INPUT, build, decode
 from item_range_observations import PATH, compile_ranges
+from current101_identity_expectations import assert_current8
 cat=decode(INPUT.read_text(encoding="utf-8"));raw=decode((INPUT.parents[1]/PATH).read_text(encoding="utf-8"))
 publication=build(cat,range_observations=raw)
 key=next(p for p in publication if p.name=='index.json')
 rows={x['id']:x for x in decode(publication[key].decode())['items']}
-assert len(rows)==1914 and sum(not x.get('historical_identity',False) for x in rows.values())==1341
+assert_current8(cat, rows, 1914, 573)
 assert Counter(rows[k]['slot'] for k in VARIANTS)=={'Ring':3,'Amulet':3,'Belt':4}
 ob={}
 for k in VARIANTS:

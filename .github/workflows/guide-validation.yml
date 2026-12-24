@@ -115,13 +115,12 @@ jobs:
           test "$GUIDE_TEST_SHARDS" -eq 4
           test "$GUIDE_TEST_SHARD" -ge 0
           test "$GUIDE_TEST_SHARD" -lt "$GUIDE_TEST_SHARDS"
+          partition_list="$RUNNER_TEMP/guide-chromium-partition.txt"
+          python -B tools/guide_chromium_partition.py "$GUIDE_TEST_SHARD" "$GUIDE_TEST_SHARDS" > "$partition_list"
+          mapfile -t assigned_tests < "$partition_list"
           assigned=0
           failures=0
-          for i in "${!tests[@]}"; do
-            if (( i % GUIDE_TEST_SHARDS != GUIDE_TEST_SHARD )); then
-              continue
-            fi
-            test_file="${tests[i]}"
+          for test_file in "${assigned_tests[@]}"; do
             assigned=$((assigned + 1))
             echo "::group::$test_file"
             full_rc=0
@@ -140,7 +139,7 @@ jobs:
             fi
             echo "::endgroup::"
           done
-          expected=$(( (${#tests[@]} + GUIDE_TEST_SHARDS - 1 - GUIDE_TEST_SHARD) / GUIDE_TEST_SHARDS ))
+          expected=${#assigned_tests[@]}
           printf 'Chromium shard %s: %s of %s checks assigned; %s failed.\n' "$GUIDE_TEST_SHARD" "$assigned" "${#tests[@]}" "$failures"
           test "$assigned" -gt 0
           test "$assigned" -eq "$expected"

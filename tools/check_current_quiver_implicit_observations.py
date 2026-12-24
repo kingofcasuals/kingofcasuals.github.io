@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 from build_item_catalogue import INPUT,build,decode
 from item_consumable_charge_observations import PATH as CHARGES
 from item_range_observations import PATH as RANGE,compile_ranges
+from current101_identity_expectations import assert_current8
 
 cat=decode(INPUT.read_text(encoding="utf-8"))
 rg=decode((INPUT.parents[1]/RANGE).read_text(encoding="utf-8"))
@@ -31,7 +32,8 @@ new=build(cat,range_observations=rg,charge_observations=charges)
 read=lambda b,p:decode(b[PurePosixPath(p)].decode())
 def rows(b):return {r['id']:r for r in read(b,'data/item-catalogue/index.json')['items']}
 prev,now=rows(orig),rows(new)
-assert len(prev)==1905 and (len(now),sum(not r.get('historical_identity') for r in now.values()))==(1914,1372)
+assert_current8(baseline, prev, 1905, 542)
+assert_current8(cat, now, 1914, 542)
 assert sum(bool(r.get('historical_identity')) for r in now.values())==542
 assert set(now)-set(prev)==item_keys and set(prev)<=set(now)
 for k,row in prev.items():

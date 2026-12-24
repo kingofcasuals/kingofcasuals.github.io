@@ -55,13 +55,16 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    }
    const hit=ver=>chart.locator('[data-patch-plot="'+ver+'"]');
    const growth=await view.locator('#chart-growth').innerHTML();
+   const hitSlots=await chart.locator('.patch-plot-hit').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {ver:el.dataset.patchPlot,left:r.left,right:r.right};}));
+   for(let i=1;i<hitSlots.length;i++)assert.ok(hitSlots[i].left>=hitSlots[i-1].right-.5,'Adjacent patch targets must not overlap: '+JSON.stringify(hitSlots));
    for(const ver of versions){
     await hit(ver).hover();
     await tip.waitFor();
     const sum=Object.values(expected[ver]).reduce((a,b)=>a+b,0).toLocaleString('en-US');
     assert.equal(await tip.locator('strong').textContent(),'Patch '+ver+' · '+sum+' checked');
     assert.deepEqual(await tip.locator('.patch-plot-counts span').allTextContents(),Object.entries(expected[ver]).map(([v,n])=>(v==='NEW'?(ver==='1.0.0'?'New in 1.0':'Introduced'):v)+' '+n.toLocaleString('en-US')));
-    const b=await hit(ver).boundingBox();assert.ok(b.width>=24&&b.height>=44,'Hit area is too small');
+    const b=await hit(ver).boundingBox();assert.ok(b.width>=24&&b.height>=44,'Hit area is too small: '+JSON.stringify({engine,width,ver,b}));
+    assert.ok(await hit(ver).evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),ver+' exact hit center must belong to its own patch');
    }
    const early=hit('0.5.1'), numbered=chart.locator('[data-segment-version="0.5.1"]');
    const h=await numbered.evaluateAll(e=>e.reduce((n,seg)=>n+seg.getBoundingClientRect().height,0));
@@ -116,6 +119,23 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const trigger=hit('0.5.5');await trigger.focus();await tip.waitFor();
    assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
    await trigger.press('Escape');await tip.waitFor({state:'hidden'});
+   assert.equal(await view.locator('#chart-growth').innerHTML(),growth);
+   // The added current partial patch is a distinct native keyboard target.
+   const latest=hit('1.0.1');
+   await p.mouse.move(0,0);
+   await latest.focus();await tip.waitFor();
+   assert.equal(await tip.locator('strong').textContent(),'Patch 1.0.1 · '+Object.values(expected['1.0.1']).reduce((a,b)=>a+b,0).toLocaleString('en-US')+' checked');
+   await latest.press('Enter');
+   await open.waitFor();assert.ok(await open.evaluate(el=>el===document.activeElement));
+   assert.equal(await open.getAttribute('href'),'#patch=1.0.1');
+   await open.press('Enter');await p.waitForURL(base+'#patch=1.0.1');
+   const history=p.locator('#page-p100.active');
+   await history.locator('[data-eid="p101-sup-new-toxic-residue"]').waitFor();
+   assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
+   await p.goBack();await chart.waitFor();await tip.waitFor();
+   await p.waitForFunction(()=>document.activeElement?.matches('#page-analytics.active .patch-plot-open')&&document.activeElement.hash==='#patch=1.0.1');
+   assert.ok(await open.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+   await open.press('Escape');await tip.waitFor({state:'hidden'});
    assert.equal(await view.locator('#chart-growth').innerHTML(),growth);
    const bounds=await p.evaluate(()=>({content:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
    assert.equal(bounds.content,bounds.viewport,'Archive chart never overflows the scrollbar-adjusted viewport');

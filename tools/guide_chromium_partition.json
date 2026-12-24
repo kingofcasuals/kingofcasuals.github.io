@@ -1,0 +1,3313 @@
+{
+  "source": "1aa32e8",
+  "run": 51487813936,
+  "algorithm": "descending measured group milliseconds, tie lexical path, assign least total milliseconds tie numeric shard then run each shard lexical",
+  "fixtures": [
+    {
+      "path": "tools/check_020_baselines_browser.cjs",
+      "ms": 2852,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_100b_exact_hotfix_search_browser.cjs",
+      "ms": 8827,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_1_0_belt_notes_browser.cjs",
+      "ms": 5364,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_414_source_scopes_browser.cjs",
+      "ms": 7308,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_accessory_base_13_browser.cjs",
+      "ms": 23670,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_accessory_level_one_holds_browser.cjs",
+      "ms": 2200,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_accessory_observations_browser.cjs",
+      "ms": 14054,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_active_client_followup_browser.cjs",
+      "ms": 6048,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_active_five_scope_browser.cjs",
+      "ms": 5751,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_active_skill_client_ranges_browser.cjs",
+      "ms": 5067,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_acuity_temple_sacred_browser.cjs",
+      "ms": 3966,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_additional_active_values_browser.cjs",
+      "ms": 6099,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_adjusted_charm_flask_stats_browser.cjs",
+      "ms": 2883,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_adonia_inherited_browser.cjs",
+      "ms": 1110,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_advanced_skill_setups_browser.cjs",
+      "ms": 1627,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_alphas_howl_grant_browser.cjs",
+      "ms": 2420,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_amendment_return_focus_browser.cjs",
+      "ms": 4691,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_amendments_native_tabs_browser.cjs",
+      "ms": 3788,
+      "launches": 2,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_amor_drop_level_scope_browser.cjs",
+      "ms": 1472,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_analytics_campaign_and_picker_choices_browser.cjs",
+      "ms": 2981,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_analytics_change_list_back_browser.cjs",
+      "ms": 2519,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_analytics_count_layout_browser.cjs",
+      "ms": 2369,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_analytics_growth_reading_browser.cjs",
+      "ms": 1613,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_analytics_media_separation_browser.cjs",
+      "ms": 1613,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_analytics_patch_back_browser.cjs",
+      "ms": 5874,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_analytics_pinned_patch_pointer_browser.cjs",
+      "ms": 1667,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_ancient_runes_named_armour_browser.cjs",
+      "ms": 2788,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_archive_keep_query_browser.cjs",
+      "ms": 4112,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_archive_navigation_browser.cjs",
+      "ms": 6906,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_archive_numeric_observations_browser.cjs",
+      "ms": 1797,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_archive_removals_copy_browser.cjs",
+      "ms": 1533,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_archive_tips_viewport_browser.cjs",
+      "ms": 5932,
+      "launches": 4,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_archive_touch_filters_browser.cjs",
+      "ms": 2856,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_archived_accessory_variants_browser.cjs",
+      "ms": 5550,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_archived_weapon_client_browser.cjs",
+      "ms": 4667,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_artwork_provenance_browser.cjs",
+      "ms": 23562,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_artwork_source_links_browser.cjs",
+      "ms": 14036,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_ascendancy_picker_browser.cjs",
+      "ms": 9523,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_ascendancy_preview_options_browser.cjs",
+      "ms": 5289,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_ascendancy_roster_return_browser.cjs",
+      "ms": 4130,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_ashcaller_inherited_browser.cjs",
+      "ms": 1405,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_atziri_skill_source_conflicts_browser.cjs",
+      "ms": 2514,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_auspex_mist_raven_browser.cjs",
+      "ms": 1487,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_auspex_vow_exact_browser.cjs",
+      "ms": 3071,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_banner_trail_effects_browser.cjs",
+      "ms": 3625,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_base_references_browser.cjs",
+      "ms": 3696,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_belt_and_jewel_observations_browser.cjs",
+      "ms": 9338,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_benevolence_incarnate_browser.cjs",
+      "ms": 3196,
+      "launches": 3,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_blackflame_ventor_scope_browser.cjs",
+      "ms": 2864,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_body_armour_art_links_browser.cjs",
+      "ms": 7294,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_body_armour_movement_browser.cjs",
+      "ms": 3243,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_buckler_forge_browser.cjs",
+      "ms": 3424,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_cadiro_arrow_modes_browser.cjs",
+      "ms": 1427,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_candlemaker_grant_browser.cjs",
+      "ms": 1654,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_canonical_slot_projection_browser.cjs",
+      "ms": 4646,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_caster_grant_baseline_browser.cjs",
+      "ms": 4969,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_caster_grant_remainder_browser.cjs",
+      "ms": 6533,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_casual_copy_dec19_browser.cjs",
+      "ms": 3268,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_catalogue_apostrophe_browser.cjs",
+      "ms": 1501,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_catalogue_pages_back_browser.cjs",
+      "ms": 5629,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_catalogue_readability_browser.cjs",
+      "ms": 7677,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_catalogue_sticky_reverse_tab_browser.cjs",
+      "ms": 1596,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_catalogue_taps_browser.cjs",
+      "ms": 22395,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_catalogue_version_visibility_browser.cjs",
+      "ms": 1118,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_catalysing_primary_browser.cjs",
+      "ms": 3000,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_charm_item_references_browser.cjs",
+      "ms": 4743,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_charm_jewel_current_groups_browser.cjs",
+      "ms": 2327,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_chart_data_disclosure_browser.cjs",
+      "ms": 1696,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_class_bookmark_planner_back_browser.cjs",
+      "ms": 10763,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_class_copy_accessible_browser.cjs",
+      "ms": 7317,
+      "launches": 3,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_class_evidence_return_browser.cjs",
+      "ms": 3345,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_class_guide_links_browser.cjs",
+      "ms": 5756,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_class_keyboard_browser.cjs",
+      "ms": 1328,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_classes_bulk_open_roster_browser.cjs",
+      "ms": 1418,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_classes_copy_and_current_item_context_browser.cjs",
+      "ms": 5562,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_classes_patch_history_focus_browser.cjs",
+      "ms": 19675,
+      "launches": 21,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_classes_search_recovery_browser.cjs",
+      "ms": 4400,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_client_numeric_lazy_browser.cjs",
+      "ms": 3165,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_client_observation_1002_browser.cjs",
+      "ms": 2476,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_client_observation_batch_browser.cjs",
+      "ms": 7884,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_client_observation_historical_browser.cjs",
+      "ms": 6406,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_cold_gem_quality_browser.cjs",
+      "ms": 3270,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_cold_home_request_browser.cjs",
+      "ms": 5487,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_combined_native_followup_browser.cjs",
+      "ms": 60234,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_combustion_gale_two_archive_browser.cjs",
+      "ms": 3659,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_component_skill_values_browser.cjs",
+      "ms": 3513,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_coop_sevira_browser.cjs",
+      "ms": 8757,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_corpse_wand_mechanics_browser.cjs",
+      "ms": 3165,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_crossbow_base_conversion_browser.cjs",
+      "ms": 3404,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_crossbow_exact_art_browser.cjs",
+      "ms": 2167,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_crude_bow_conversion_browser.cjs",
+      "ms": 2191,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_accessory_mechanic_scopes_browser.cjs",
+      "ms": 3530,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_ailment_iron_rings_browser.cjs",
+      "ms": 2014,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_ascendancy_grants_browser.cjs",
+      "ms": 8535,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_belt_variants_order_browser.cjs",
+      "ms": 1616,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_berek_rings_browser.cjs",
+      "ms": 3374,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_birthright_venopuncture_scope_browser.cjs",
+      "ms": 3191,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_body_armour_browser.cjs",
+      "ms": 11210,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_boots_browser.cjs",
+      "ms": 7954,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_bows_browser.cjs",
+      "ms": 7113,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_conditional_amulets_browser.cjs",
+      "ms": 3394,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_copy_amulet_profiles_browser.cjs",
+      "ms": 2997,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_cracklecreep_cat_browser.cjs",
+      "ms": 2243,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_crossbows_browser.cjs",
+      "ms": 4437,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_flask_recovery_headers_browser.cjs",
+      "ms": 4341,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_foci_browser.cjs",
+      "ms": 6397,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_gifts_from_above_browser.cjs",
+      "ms": 1872,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_gloves_browser.cjs",
+      "ms": 11277,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_goregirdle_shavronne_browser.cjs",
+      "ms": 3057,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_heartbound_prized_browser.cjs",
+      "ms": 2468,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_helmets_browser.cjs",
+      "ms": 9332,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_idol_of_uldurn_browser.cjs",
+      "ms": 2645,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_named_belt_profiles_browser.cjs",
+      "ms": 4055,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_named_charm_profiles_browser.cjs",
+      "ms": 6793,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_named_weapon_skill_detail_browser.cjs",
+      "ms": 2350,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_patch_home_browser.cjs",
+      "ms": 10980,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_perandus_vigilant_browser.cjs",
+      "ms": 3332,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_practical_notes_browser.cjs",
+      "ms": 3972,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_properties_browser.cjs",
+      "ms": 6950,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_quiver_implicit_browser.cjs",
+      "ms": 3578,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_regular_gear_equip_browser.cjs",
+      "ms": 9920,
+      "launches": 3,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_shields_browser.cjs",
+      "ms": 6568,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_skill_effect_notes_browser.cjs",
+      "ms": 7199,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_support_coverage_effects_browser.cjs",
+      "ms": 5018,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_talismans_browser.cjs",
+      "ms": 8188,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_unique_body_armour_browser.cjs",
+      "ms": 5122,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_unique_boots_browser.cjs",
+      "ms": 3778,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_unique_endgame_browser.cjs",
+      "ms": 11566,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_unique_helmets_browser.cjs",
+      "ms": 8700,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_current_unique_profile_import_browser.cjs",
+      "ms": 9893,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_unique_profiles_browser.cjs",
+      "ms": 2241,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_current_unique_skill_references_browser.cjs",
+      "ms": 19047,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_unique_weapon_rolls_browser.cjs",
+      "ms": 8626,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_current_veilpiercer_burrower_browser.cjs",
+      "ms": 2388,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_waistgate_browser.cjs",
+      "ms": 1958,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_current_weapon_skill_conditions_browser.cjs",
+      "ms": 3585,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_darkness_augment_sockets_browser.cjs",
+      "ms": 1911,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_database_gem_notes_browser.cjs",
+      "ms": 6692,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_deathrattle_spell_conflict_browser.cjs",
+      "ms": 1989,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_deaths_hand_unholy_might_browser.cjs",
+      "ms": 3245,
+      "launches": 3,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_dec11_dashboard_browser.cjs",
+      "ms": 2356,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_dreadroar_fellflight_grants_browser.cjs",
+      "ms": 3127,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_duality_finality_browser.cjs",
+      "ms": 2539,
+      "launches": 3,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_education_destinations_browser.cjs",
+      "ms": 4139,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_effigy_crit_context_browser.cjs",
+      "ms": 1393,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_elemental_unique_conditions_browser.cjs",
+      "ms": 3284,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_empty_reset_focus_browser.cjs",
+      "ms": 1942,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_enduring_legacy_banner_scope_browser.cjs",
+      "ms": 3185,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_entry_analytics_return_browser.cjs",
+      "ms": 5262,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_entry_art_browser.cjs",
+      "ms": 3794,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_entry_art_reservation_browser.cjs",
+      "ms": 1803,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_entry_class_return_browser.cjs",
+      "ms": 5945,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_entry_details_rail_browser.cjs",
+      "ms": 12871,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_ervig_cursecarver_grants_browser.cjs",
+      "ms": 2437,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_event_clocks_browser.cjs",
+      "ms": 3280,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_evergrasping_ligurium_browser.cjs",
+      "ms": 2856,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_exact_belt_base_slots_and_silks_browser.cjs",
+      "ms": 7659,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_exact_eight_unique_evidence_browser.cjs",
+      "ms": 9370,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_exact_impurity_anvil_browser.cjs",
+      "ms": 2690,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_exact_item_payoffs_browser.cjs",
+      "ms": 1402,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_exact_lookup_returns_browser.cjs",
+      "ms": 2583,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_exact_patch_stats_handoff_browser.cjs",
+      "ms": 5009,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_exact_reliquary_key_use_browser.cjs",
+      "ms": 2745,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_exact_rondel_death_and_strugglescream_browser.cjs",
+      "ms": 27728,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_exact_rune_availability_browser.cjs",
+      "ms": 3554,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_exact_support_rank_search_browser.cjs",
+      "ms": 2768,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_exact_zombie_ring_and_tips_browser.cjs",
+      "ms": 2180,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_fan_tier_client_browser.cjs",
+      "ms": 2002,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_filter_exact_link_accessible_names_browser.cjs",
+      "ms": 2128,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_filter_launch_corrections_browser.cjs",
+      "ms": 7873,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_filter_more_browser.cjs",
+      "ms": 4465,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_filter_more_keyboard_browser.cjs",
+      "ms": 4850,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_filter_record_back_scroll_browser.cjs",
+      "ms": 7784,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_filter_record_visit_browser.cjs",
+      "ms": 1694,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_filter_rename_aliases_browser.cjs",
+      "ms": 2757,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_fire_caster_official_profiles_browser.cjs",
+      "ms": 4056,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_fire_gem_quality_browser.cjs",
+      "ms": 5293,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_flesh_mega_named_browser.cjs",
+      "ms": 2032,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_footer_back_to_top_focus_browser.cjs",
+      "ms": 1085,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_footer_promo_tab_browser.cjs",
+      "ms": 2182,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_forge_and_shield_profiles_browser.cjs",
+      "ms": 44228,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_forged_barbed_long_conversion_browser.cjs",
+      "ms": 2775,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_forged_damage_search_browser.cjs",
+      "ms": 3813,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_forged_gothic_fire_browser.cjs",
+      "ms": 2905,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_forged_mace_ratios_browser.cjs",
+      "ms": 3454,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_forged_talisman_family_browser.cjs",
+      "ms": 3315,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_forged_winged_spear_implicit_browser.cjs",
+      "ms": 2365,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_forgotten_warden_grant_browser.cjs",
+      "ms": 2115,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_four_base_identities_browser.cjs",
+      "ms": 2100,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_frozen_armour_profiles_browser.cjs",
+      "ms": 10478,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_gear_preview_browser.cjs",
+      "ms": 2348,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_gear_recipe_art_browser.cjs",
+      "ms": 3895,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_gem_catalogue_browser.cjs",
+      "ms": 10735,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_gem_catalogue_focus_browser.cjs",
+      "ms": 2172,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_gem_count_browser.cjs",
+      "ms": 7445,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_gem_engraving_browser.cjs",
+      "ms": 4389,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_gem_level_scope_browser.cjs",
+      "ms": 2863,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_gem_numeric_a11y_browser.cjs",
+      "ms": 2389,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_gem_retry_focus_browser.cjs",
+      "ms": 2361,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_ggg_announcement_return_browser.cjs",
+      "ms": 21282,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_ggg_current_skill_lookup_browser.cjs",
+      "ms": 17402,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_ggg_disabled_uniques_browser.cjs",
+      "ms": 8597,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_ggg_umbrella_reference_links_browser.cjs",
+      "ms": 1995,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_global_record_scope_browser.cjs",
+      "ms": 7446,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_global_search_return_browser.cjs",
+      "ms": 7291,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_glowswarm_lazhwar_browser.cjs",
+      "ms": 2322,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_greatwolf_bloodmoon_radii_browser.cjs",
+      "ms": 1613,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_grip_kulemak_history_browser.cjs",
+      "ms": 4174,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_growth_chart_browser.cjs",
+      "ms": 1955,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_guide_boot_retry_browser.cjs",
+      "ms": 2163,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_guide_views_browser.cjs",
+      "ms": 29357,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_guiding_palm_effects_browser.cjs",
+      "ms": 1404,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_helmet_recovered_rolls_browser.cjs",
+      "ms": 3432,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_heroic_tragedy_lineages_browser.cjs",
+      "ms": 2102,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_historical_accessory_implicits_browser.cjs",
+      "ms": 2107,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_historical_active_followup_browser.cjs",
+      "ms": 4278,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_historical_consumables_browser.cjs",
+      "ms": 2909,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_historical_gem_headings_browser.cjs",
+      "ms": 7602,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_historical_renames_browser.cjs",
+      "ms": 3471,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_historical_socketables_browser.cjs",
+      "ms": 3610,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_history_copy_rule_return_browser.cjs",
+      "ms": 3678,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_history_current_shortcuts_browser.cjs",
+      "ms": 3768,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_history_gem_tip_return_browser.cjs",
+      "ms": 10074,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_history_pages_large_text_browser.cjs",
+      "ms": 9808,
+      "launches": 3,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_history_search_jump_browser.cjs",
+      "ms": 5922,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_home_class_return_browser.cjs",
+      "ms": 5680,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_home_earlier_hotfix_fragments_browser.cjs",
+      "ms": 2295,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_home_exact_search_opener_browser.cjs",
+      "ms": 15352,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_home_hideout_search_browser.cjs",
+      "ms": 5405,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_home_landing_browser.cjs",
+      "ms": 5993,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_home_latest_updates_return_browser.cjs",
+      "ms": 17678,
+      "launches": 3,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_home_launch_hotfix_browser.cjs",
+      "ms": 18241,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_home_patch_keyboard_browser.cjs",
+      "ms": 5913,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_home_planner_keyboard_back_browser.cjs",
+      "ms": 5054,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_home_playstyle_back_browser.cjs",
+      "ms": 6314,
+      "launches": 3,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_home_search_miss_focus_browser.cjs",
+      "ms": 3277,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_home_search_touch_size_browser.cjs",
+      "ms": 3866,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_horror_flight_fear_incarnate_browser.cjs",
+      "ms": 2085,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_hotfix_100c4_exact_cards_browser.cjs",
+      "ms": 2553,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_idol_and_quarterstaff_closeout_browser.cjs",
+      "ms": 3173,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_implicit_union_browser.cjs",
+      "ms": 37420,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_introduced_five_current_browser.cjs",
+      "ms": 5764,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_item_base_observations_browser.cjs",
+      "ms": 3453,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_item_before_comparisons_browser.cjs",
+      "ms": 3878,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_item_catalogue_active_scope_browser.cjs",
+      "ms": 7146,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_item_catalogue_dock_browser.cjs",
+      "ms": 6449,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_catalogue_exact_art_browser.cjs",
+      "ms": 3650,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_catalogue_keyboard_browser.cjs",
+      "ms": 5949,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_item_catalogue_late_focus_browser.cjs",
+      "ms": 2102,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_catalogue_patch_back_focus_browser.cjs",
+      "ms": 2151,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_catalogue_phone_reveal_browser.cjs",
+      "ms": 14230,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_catalogue_retry_focus_browser.cjs",
+      "ms": 3381,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_item_catalogue_scope_browser.cjs",
+      "ms": 18748,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_catalogue_source_seeds_browser.cjs",
+      "ms": 5420,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_item_ggg_unique_rolls_browser.cjs",
+      "ms": 1794,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_history_copy_browser.cjs",
+      "ms": 5412,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_item_link_arrival_browser.cjs",
+      "ms": 5786,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_item_poe2db_unique_rolls_browser.cjs",
+      "ms": 9357,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_item_range_observations_browser.cjs",
+      "ms": 5735,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_item_rename_return_browser.cjs",
+      "ms": 9473,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_item_source_contrast_browser.cjs",
+      "ms": 2880,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_item_version_discovery_browser.cjs",
+      "ms": 2418,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_jewelry_acquisition_browser.cjs",
+      "ms": 3128,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_jiquani_soul_core_and_vow_browser.cjs",
+      "ms": 2940,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_killjoy_and_two_dated_uniques_browser.cjs",
+      "ms": 3412,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_launch_item_art_browser.cjs",
+      "ms": 6210,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_launch_skill_numbers_browser.cjs",
+      "ms": 3650,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_lifesprig_scope_browser.cjs",
+      "ms": 3252,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_lightning_dagger_implicits_browser.cjs",
+      "ms": 3202,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_lightning_gem_quality_browser.cjs",
+      "ms": 1985,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_liminal_coiling_bolts_browser.cjs",
+      "ms": 2515,
+      "launches": 3,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_lookup_input_history_browser.cjs",
+      "ms": 51401,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_loreweave_glowswarm_example_browser.cjs",
+      "ms": 2758,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_main_card_art_browser.cjs",
+      "ms": 54930,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_manual_unique_weapon_skills_browser.cjs",
+      "ms": 2495,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_media_active_pause_return_browser.cjs",
+      "ms": 2105,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_media_campaign_and_forge_browser.cjs",
+      "ms": 6432,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_media_death_recap_return_browser.cjs",
+      "ms": 1734,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_media_drops_browser.cjs",
+      "ms": 3256,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_media_historical_stats_back_browser.cjs",
+      "ms": 4291,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_media_history_browser.cjs",
+      "ms": 12652,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_media_league_return_browser.cjs",
+      "ms": 3860,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_media_pages_return_browser.cjs",
+      "ms": 9967,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_media_patch_labels_and_future_past_browser.cjs",
+      "ms": 4217,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_media_rail_keyboard_browser.cjs",
+      "ms": 1843,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_media_reference_focus_visibility_browser.cjs",
+      "ms": 871,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_media_reference_jump_browser.cjs",
+      "ms": 5668,
+      "launches": 3,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_media_reference_keyboard_back_browser.cjs",
+      "ms": 11094,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_media_trailer_single_link_browser.cjs",
+      "ms": 5532,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_missing_archive_accessories_browser.cjs",
+      "ms": 24693,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_mobile_header_width_browser.cjs",
+      "ms": 2393,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_mobile_pages_focus_browser.cjs",
+      "ms": 7109,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_mobile_pages_large_text_browser.cjs",
+      "ms": 5537,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_mobile_pages_late_focus_browser.cjs",
+      "ms": 3780,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_mobile_pages_observer_browser.cjs",
+      "ms": 1154,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_mobile_search_patch_header_browser.cjs",
+      "ms": 2627,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_mobile_search_results_jump_browser.cjs",
+      "ms": 5215,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_momentum_class_back_browser.cjs",
+      "ms": 3544,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_momentum_lab_browser.cjs",
+      "ms": 4124,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_momentum_score_exact_back_browser.cjs",
+      "ms": 7515,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_momentum_svg_focus_browser.cjs",
+      "ms": 3022,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_accessory_equip_variants_browser.cjs",
+      "ms": 4757,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_amulet_full_browser.cjs",
+      "ms": 6581,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_armour_concordance_browser.cjs",
+      "ms": 7499,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_named_armour_reference_equip_browser.cjs",
+      "ms": 23139,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_named_armour_variants_and_amulets_browser.cjs",
+      "ms": 19888,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_named_belt_spear_evidence_browser.cjs",
+      "ms": 2033,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_named_caster_grant_ranges_browser.cjs",
+      "ms": 3794,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_named_combat_payoffs_browser.cjs",
+      "ms": 3020,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_named_current_skill_and_armour_forge_browser.cjs",
+      "ms": 2357,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_named_equip_attribution_browser.cjs",
+      "ms": 2296,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_named_focus_equip_browser.cjs",
+      "ms": 2623,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_named_forge_outcomes_browser.cjs",
+      "ms": 3323,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_held_armour_equip_browser.cjs",
+      "ms": 1832,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_named_jewel_examples_browser.cjs",
+      "ms": 1969,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_named_mace_forge_identity_browser.cjs",
+      "ms": 1323,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_named_offhand_quality_defence_browser.cjs",
+      "ms": 3374,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_ranged_equip_browser.cjs",
+      "ms": 2176,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_ring_archive_back_browser.cjs",
+      "ms": 2603,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_named_ring_full_browser.cjs",
+      "ms": 8084,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_ring_socket_browser.cjs",
+      "ms": 4448,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_spear_forge_identity_browser.cjs",
+      "ms": 1739,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_sword_crossbow_amulet_mechanics_browser.cjs",
+      "ms": 8807,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_named_talisman_shyaba_equip_browser.cjs",
+      "ms": 2070,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_named_volls_protector_browser.cjs",
+      "ms": 2632,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_named_weapon_family_specials_browser.cjs",
+      "ms": 7221,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_named_weapon_tooltip_browser.cjs",
+      "ms": 2881,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_native_guide_navigation_browser.cjs",
+      "ms": 5076,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_nightscale_grant_browser.cjs",
+      "ms": 2255,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_nine_named_belt_slots_browser.cjs",
+      "ms": 4651,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_official_castle_feed_and_blood_marked_browser.cjs",
+      "ms": 1825,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_one_hand_mace_art_browser.cjs",
+      "ms": 3507,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_one_hand_sword_exact_art_browser.cjs",
+      "ms": 2474,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_ordinary_jewellery_client_browser.cjs",
+      "ms": 2186,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_ordinary_tablet_uses_browser.cjs",
+      "ms": 2698,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_original_sin_amendment_browser.cjs",
+      "ms": 2485,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_original_sin_resistance_roles_browser.cjs",
+      "ms": 3345,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_pages_labels_browser.cjs",
+      "ms": 2361,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_palm_dreamer_gloom_browser.cjs",
+      "ms": 2549,
+      "launches": 3,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_parrying_dagger_browser.cjs",
+      "ms": 2650,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_ascendancy_anchor_names_browser.cjs",
+      "ms": 2558,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_attribute_choices_browser.cjs",
+      "ms": 9961,
+      "launches": 2,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_attribute_click_browser.cjs",
+      "ms": 5887,
+      "launches": 2,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_attribute_overlap_browser.cjs",
+      "ms": 4616,
+      "launches": 2,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_attribute_search_browser.cjs",
+      "ms": 3734,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_bare_history_browser.cjs",
+      "ms": 4546,
+      "launches": 2,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_build_link_browser.cjs",
+      "ms": 6254,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_chooser_browser.cjs",
+      "ms": 18324,
+      "launches": 2,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_connected_nodes_browser.cjs",
+      "ms": 2984,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_copy_focus_browser.cjs",
+      "ms": 6556,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_cross_class_drafts_browser.cjs",
+      "ms": 3495,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_deliberate_route_confirm_browser.cjs",
+      "ms": 9850,
+      "launches": 2,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_direct_gesture_browser.cjs",
+      "ms": 7129,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_draft_tabs_browser.cjs",
+      "ms": 14054,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_duplicate_highlight_browser.cjs",
+      "ms": 2400,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_focus_browser.cjs",
+      "ms": 4224,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_focus_search_browser.cjs",
+      "ms": 11265,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_focus_stats_heading_browser.cjs",
+      "ms": 9312,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_hash_navigation_browser.cjs",
+      "ms": 5223,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_hidden_pool_browser.cjs",
+      "ms": 2824,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_hover_browser.cjs",
+      "ms": 3510,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_keyboard_reveal_browser.cjs",
+      "ms": 2019,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_landscape_route_browser.cjs",
+      "ms": 4549,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_local_draft_browser.cjs",
+      "ms": 9027,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_manual_copy_label_browser.cjs",
+      "ms": 10756,
+      "launches": 2,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_map_feedback_browser.cjs",
+      "ms": 21324,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_map_route_browser.cjs",
+      "ms": 2774,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_mobile_tap_browser.cjs",
+      "ms": 7535,
+      "launches": 2,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_module_recovery_browser.cjs",
+      "ms": 6139,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_near_attribute_browser.cjs",
+      "ms": 20708,
+      "launches": 2,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_pending_effect_browser.cjs",
+      "ms": 2260,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_planner_browser.cjs",
+      "ms": 12723,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_point_caps_browser.cjs",
+      "ms": 4436,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_preview_cards_browser.cjs",
+      "ms": 2397,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_preview_focus_browser.cjs",
+      "ms": 3510,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_preview_paging_browser.cjs",
+      "ms": 4160,
+      "launches": 3,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_preview_version_scope_browser.cjs",
+      "ms": 4054,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_recenter_browser.cjs",
+      "ms": 2199,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_remove_point_browser.cjs",
+      "ms": 2768,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_result_sticky_browser.cjs",
+      "ms": 4210,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_route_attribute_refresh_browser.cjs",
+      "ms": 3802,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_route_browser.cjs",
+      "ms": 3628,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_route_escape_browser.cjs",
+      "ms": 4478,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_route_status_wrap_browser.cjs",
+      "ms": 8714,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_scrolled_route_browser.cjs",
+      "ms": 7540,
+      "launches": 2,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_passive_search_empty_browser.cjs",
+      "ms": 4146,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_search_results_browser.cjs",
+      "ms": 4650,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_share_undo_browser.cjs",
+      "ms": 37948,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_short_class_dialog_browser.cjs",
+      "ms": 2398,
+      "launches": 2,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_show_rotate_browser.cjs",
+      "ms": 2822,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_show_selected_map_browser.cjs",
+      "ms": 3048,
+      "launches": 2,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_single_atlas_browser.cjs",
+      "ms": 1976,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_start_view_browser.cjs",
+      "ms": 4149,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_stat_layout_browser.cjs",
+      "ms": 4092,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_tap_legend_browser.cjs",
+      "ms": 1414,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_passive_text_back_browser.cjs",
+      "ms": 13659,
+      "launches": 2,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_passive_unlock_records_browser.cjs",
+      "ms": 2931,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_passive_view_width_browser.cjs",
+      "ms": 1207,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_patch_100b_browser.cjs",
+      "ms": 11966,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_patch_100c_gems_browser.cjs",
+      "ms": 2760,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_patch_100c_hotfix_reflow_browser.cjs",
+      "ms": 2504,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_patch_100c_items_browser.cjs",
+      "ms": 2975,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_patch_100c_preview_browser.cjs",
+      "ms": 3863,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_patch_100c_vortex_browser.cjs",
+      "ms": 2496,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_patch_contrast_browser.cjs",
+      "ms": 3541,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_patch_csv_browser.cjs",
+      "ms": 8580,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_patch_explanation_copy_browser.cjs",
+      "ms": 4127,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_patch_introduction_labels_browser.cjs",
+      "ms": 3970,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_patch_jump_browser.cjs",
+      "ms": 4034,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_penetration_historical_art_browser.cjs",
+      "ms": 2884,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_persistent_ground_source_scope_browser.cjs",
+      "ms": 1693,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_persistent_unique_weapon_skills_browser.cjs",
+      "ms": 3760,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_picker_browse_classes_return_browser.cjs",
+      "ms": 4696,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_picker_empty_prompt_browser.cjs",
+      "ms": 1715,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_pinned_support_effects_browser.cjs",
+      "ms": 7896,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_planner_chooser_ownership_browser.cjs",
+      "ms": 4990,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_planner_share_rejection_browser.cjs",
+      "ms": 1675,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_poe2_rune_notes_browser.cjs",
+      "ms": 2379,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_poe2db_art_browser.cjs",
+      "ms": 11594,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_primary_touch_summaries_browser.cjs",
+      "ms": 6757,
+      "launches": 4,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_priority_search_browser.cjs",
+      "ms": 3985,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_projected_named_profiles_browser.cjs",
+      "ms": 5701,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_projectile_unique_grants_browser.cjs",
+      "ms": 2716,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_published_skill_deltas_101_browser.cjs",
+      "ms": 5531,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_quick_category_stability_browser.cjs",
+      "ms": 7851,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_radiant_grief_grant_browser.cjs",
+      "ms": 1646,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_rathpith_single_citation_browser.cjs",
+      "ms": 2290,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_reading_views_reflow_browser.cjs",
+      "ms": 6139,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_redblade_ferocity_browser.cjs",
+      "ms": 3360,
+      "launches": 3,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_redemption_implicit_priority_browser.cjs",
+      "ms": 2450,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_reduced_motion_browser.cjs",
+      "ms": 17485,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_reference_copy_browser.cjs",
+      "ms": 4619,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_regular_belt_art_browser.cjs",
+      "ms": 3805,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_regular_caster_art_browser.cjs",
+      "ms": 3646,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_regular_jewelry_art_browser.cjs",
+      "ms": 4400,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_regular_weapon_inventory_browser.cjs",
+      "ms": 8838,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_release_facets_closeout_browser.cjs",
+      "ms": 3460,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_release_streamer_promo_browser.cjs",
+      "ms": 6035,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_renamed_support_exact_card_links_browser.cjs",
+      "ms": 7648,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_result_pager_focus_browser.cjs",
+      "ms": 7695,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_reverie_grant_browser.cjs",
+      "ms": 2124,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_reviewed_gear_variants_browser.cjs",
+      "ms": 2638,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_reviewed_gem_number_scope_browser.cjs",
+      "ms": 3009,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_ring_native_additions_browser.cjs",
+      "ms": 6359,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_riptide_equip_sources_browser.cjs",
+      "ms": 2850,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_rite_cat_variant_browser.cjs",
+      "ms": 2376,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_rite_spirit_payoffs_browser.cjs",
+      "ms": 974,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_runefather_terms_browser.cjs",
+      "ms": 3253,
+      "launches": 3,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_runeforged_soaring_targe_browser.cjs",
+      "ms": 2502,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_runeseeker_starfall_browser.cjs",
+      "ms": 2935,
+      "launches": 3,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_sacrificial_regalia_forge_browser.cjs",
+      "ms": 1073,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_sadists_harbinger_browser.cjs",
+      "ms": 2915,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_sanguis_ground_payoff_browser.cjs",
+      "ms": 2511,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_sceptre_base_requirements_browser.cjs",
+      "ms": 3520,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_scoped_belt_armour_and_skill_details_browser.cjs",
+      "ms": 2724,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_screamcatcher_eternal_screams_browser.cjs",
+      "ms": 2415,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_search_details_source_browser.cjs",
+      "ms": 2557,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_search_filter_notes_back_browser.cjs",
+      "ms": 2890,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_search_historical_back_browser.cjs",
+      "ms": 8974,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_search_keyboard_reflow_browser.cjs",
+      "ms": 3610,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_search_landscape_targets_browser.cjs",
+      "ms": 3623,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_search_numerical_touch_return_browser.cjs",
+      "ms": 5998,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_search_phone_controls_browser.cjs",
+      "ms": 5606,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_search_phone_preview_back_browser.cjs",
+      "ms": 28699,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_search_recovery_browser.cjs",
+      "ms": 3592,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_search_version_return_browser.cjs",
+      "ms": 28667,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_serle_runic_tempering_browser.cjs",
+      "ms": 1930,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_serpent_hatch_browser.cjs",
+      "ms": 2729,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_shattered_moon_grants_browser.cjs",
+      "ms": 1330,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_shield_level_one_display_browser.cjs",
+      "ms": 2846,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_shield_movement_and_knight_errant_browser.cjs",
+      "ms": 4989,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_six_triggered_support_numbers_browser.cjs",
+      "ms": 4222,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_skill_eligibility_browser.cjs",
+      "ms": 6835,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_skill_source_scope_browser.cjs",
+      "ms": 10597,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_skill_synergy_browser.cjs",
+      "ms": 8307,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_skill_synergy_choice_status_browser.cjs",
+      "ms": 3133,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_skill_synergy_classes_return_browser.cjs",
+      "ms": 6563,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_skill_synergy_current_item_browser.cjs",
+      "ms": 4367,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_skill_synergy_home_browser.cjs",
+      "ms": 3255,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_skill_synergy_home_position_browser.cjs",
+      "ms": 3399,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_skill_synergy_item_browser.cjs",
+      "ms": 28620,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_skill_synergy_phone_heading_browser.cjs",
+      "ms": 2013,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_skill_synergy_separate_sets_browser.cjs",
+      "ms": 2423,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_skill_synergy_status_placement_browser.cjs",
+      "ms": 4170,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_skill_synergy_sword_browser.cjs",
+      "ms": 4415,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_skip_and_forged_boots_browser.cjs",
+      "ms": 4772,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_snipe_herald_current_scope_browser.cjs",
+      "ms": 7075,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_snipe_historical_links_browser.cjs",
+      "ms": 3026,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_soul_context_browser.cjs",
+      "ms": 3324,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_spear_wand_art_browser.cjs",
+      "ms": 51495,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_spire_chaotic_surge_browser.cjs",
+      "ms": 1965,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_starter_minion_route_browser.cjs",
+      "ms": 3974,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_steam_effect_components_browser.cjs",
+      "ms": 5205,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_steam_skill_properties_browser.cjs",
+      "ms": 15382,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_steam_support_properties_browser.cjs",
+      "ms": 2820,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_stonefist_transformation_browser.cjs",
+      "ms": 2681,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_support_archive_33_browser.cjs",
+      "ms": 13465,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_support_card_links_browser.cjs",
+      "ms": 10779,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_support_current_client_browser.cjs",
+      "ms": 2088,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_support_drawer_readability_browser.cjs",
+      "ms": 11885,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_support_historical_client_browser.cjs",
+      "ms": 5050,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_support_official_search_numbers_browser.cjs",
+      "ms": 3343,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_support_patch_note_sources_browser.cjs",
+      "ms": 2758,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_support_safety_copy_browser.cjs",
+      "ms": 4437,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_support_scoped_numbers_browser.cjs",
+      "ms": 4702,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_sword_grant_mechanics_browser.cjs",
+      "ms": 2840,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_temple_tablet_browser.cjs",
+      "ms": 2676,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_tidebreaker_cooldown_browser.cjs",
+      "ms": 3841,
+      "launches": 3,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_time_lost_jewels_browser.cjs",
+      "ms": 2969,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_tips_filter_return_browser.cjs",
+      "ms": 2979,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_tips_first_action_browser.cjs",
+      "ms": 2090,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_tips_pinnacle_tree_points_browser.cjs",
+      "ms": 1947,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_tips_plan_class_history_browser.cjs",
+      "ms": 3361,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_tips_starter_clipboard_focus_browser.cjs",
+      "ms": 1477,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_tips_starter_copy_browser.cjs",
+      "ms": 3696,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_tips_starter_focus_browser.cjs",
+      "ms": 4223,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_tips_video_focus_browser.cjs",
+      "ms": 6275,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_transcendent_limb_rolls_browser.cjs",
+      "ms": 3236,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_triggered_17_current_browser.cjs",
+      "ms": 5173,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_triggered_support_official_profiles_browser.cjs",
+      "ms": 6932,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_twitch_player_browser.cjs",
+      "ms": 13425,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_two_older_named_unique_notes_browser.cjs",
+      "ms": 2646,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_unborn_his_branches_browser.cjs",
+      "ms": 1093,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_undying_hate_browser.cjs",
+      "ms": 2647,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_unique_catalogue_art_browser.cjs",
+      "ms": 3012,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_unique_catalogue_caption_sources_browser.cjs",
+      "ms": 8699,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_unique_dagger_search_browser.cjs",
+      "ms": 2514,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_unique_documented_changes_browser.cjs",
+      "ms": 2625,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_unique_ggg_residual_evidence_browser.cjs",
+      "ms": 11832,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_unique_ledger_joins_browser.cjs",
+      "ms": 6668,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_unique_picker_additions_browser.cjs",
+      "ms": 3385,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_unique_picker_followup_browser.cjs",
+      "ms": 2510,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_unique_slot_metadata_browser.cjs",
+      "ms": 5059,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_unique_slot_search_browser.cjs",
+      "ms": 7743,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_unknown_historical_catalogue_browser.cjs",
+      "ms": 2088,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_upcoming_ggg_rollout_browser.cjs",
+      "ms": 5694,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_vaal_skill_notes_browser.cjs",
+      "ms": 5916,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_verdict_keyboard_browser.cjs",
+      "ms": 1531,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_verified_three_accessory_equip_browser.cjs",
+      "ms": 1750,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_verified_unique_facts_browser.cjs",
+      "ms": 12233,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_vertex_atziri_exact_browser.cjs",
+      "ms": 2727,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_view_retry_focus_browser.cjs",
+      "ms": 1816,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_visual_controls_browser.cjs",
+      "ms": 7286,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_visual_passive_map_browser.cjs",
+      "ms": 4990,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_voltfang_implicit_browser.cjs",
+      "ms": 3234,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_watchlist_desktop_heading_browser.cjs",
+      "ms": 3861,
+      "launches": 1,
+      "shard": 0
+    },
+    {
+      "path": "tools/check_watchlist_focus_browser.cjs",
+      "ms": 3862,
+      "launches": 1,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_watchlist_result_announcement_browser.cjs",
+      "ms": 2592,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_watchlist_unwatch_results_focus_browser.cjs",
+      "ms": 3859,
+      "launches": 1,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_weapon_skill_timing_comparisons_browser.cjs",
+      "ms": 2790,
+      "launches": 1,
+      "shard": 3
+    },
+    {
+      "path": "tools/check_windripper_reported_level_browser.cjs",
+      "ms": 1813,
+      "launches": 1,
+      "shard": 1
+    }
+  ]
+}

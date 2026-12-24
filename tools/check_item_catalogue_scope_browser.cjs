@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1894,HISTORICAL=20,TOTAL=1914;
+const CURRENT=1902,HISTORICAL=20,TOTAL=1922;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
@@ -339,6 +339,66 @@ for(const width of [320,390,1280,1920]){
    assert.match(await overlay.innerText(),patchText,id);
    assert.match(await pane.innerText(),oldText,id);
   }
+  // Current raw base defence observations belong to the named Runemastered upgrade only.
+  for(const [id,values,source] of [
+   ['unique:irongrasp:regular','175 Armour · 159 Evasion · 130 Runic Ward','https://vaal.tools/uniques/irongrasp/'],
+   ['unique:pragmatism:regular','232 Armour · 211 Evasion · 193 Runic Ward','https://vaal.tools/uniques/pragmatism/']
+  ]){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=p.locator('[id="item-panel-'+id+'"]'),obs=pane.locator('[data-item-runemastered-base101]');
+   await obs.waitFor();assert.equal(await obs.innerText(),'Runemastered base only: '+values+'. Before quality and modifiers. Vaal Tools · 1.0.1 base data ↗');
+   assert.equal(await obs.getByRole('link').getAttribute('href'),source);
+   assert.equal(await pane.locator('[data-item-patch101] [data-item-runemastered-base101]').count(),1);
+  }
+  for(const id of ['base:knight-armour:regular','base:maji-platemail:regular']){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=p.locator('[id="item-panel-'+id+'"]');
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
+   assert.equal(await pane.locator('[data-item-runemastered-base101]').count(),0,id);
+  }
+  // New exact 1.0.1 residual scope. Static witness covers all eight Tablet identities.
+  for(const [id,summary,prior] of [
+   ['base:abyss-tablet:regular',/explicit-modifier effect now round up/,/Adds Abysses to a Map/],
+   ['base:exquisite-vest:runeforged',/340 Evasion [(]was 187[)]/,/Runeforging no longer incorrectly adds Energy Shield/]
+  ]){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=p.locator('[id="item-panel-'+id+'"]'),note=pane.locator('[data-item-patch101]');
+   await note.waitFor();assert.match(await note.innerText(),summary,id);
+   assert.match(await pane.innerText(),prior,id);
+   if(id==='base:exquisite-vest:runeforged'){
+    const native=pane.locator('[data-item-current-native101]');
+    await native.waitFor();
+    assert.match(await native.innerText(),/142 base Runic Ward before quality and modifiers/);
+    assert.match(await native.innerText(),/Ignores movement penalties from armour/);
+    assert.equal(await native.locator('a').getAttribute('href'),'https://vaal.tools/items/body_armour_runeforged_exquisite_vest/');
+   }
+   await note.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+   assert.equal(await note.getByRole('link',{name:'Full 1.0.1 History ↗',exact:true}).getAttribute('href'),'#history-patch-101-24252');
+   assert.ok(await note.locator('a[href^="https://pathofexile2.com/community/post/24252#:~:text="]').count(),id);
+  }
+  for(const [id,text] of [
+   ['base:enriched-crimson-amulet:regular',/New amulet in 1[.]0[.]1/],
+   ['base:enriched-bloodstone-amulet:regular',/New amulet in 1[.]0[.]1/],
+   ['socketable:bat-idol:regular',/New Hunting Grounds reward/],
+   ['crafting:essence-of-the-sanguar:regular',/New Sanguar-exclusive Essence/],
+   ['crafting:bloodbound-essence:regular',/New Sanguar-exclusive Essence/]
+  ]){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=p.locator('[id="item-panel-'+id+'"]');
+   await pane.getByText(text).waitFor();
+   assert.ok(await pane.locator('a[href^="https://pathofexile2.com/community/post/24252"]').count(),id);
+   assert.equal(await pane.locator('[data-item-patch101]').count(),0,id);
+   const native=pane.locator('[data-item-current-native101]');
+   const evidence={
+    'base:enriched-crimson-amulet:regular':[/Regenerates 1[.]5–3% of maximum Life every second/,'amulet_enriched_crimson_amulet'],
+    'base:enriched-bloodstone-amulet:regular':[/5–7% increased maximum Life/,'amulet_enriched_bloodstone_amulet']
+   }[id];
+   if(evidence){
+    await native.waitFor();assert.match(await native.innerText(),evidence[0],id);
+    assert.equal(await native.locator('a').getAttribute('href'),'https://vaal.tools/items/'+evidence[1]+'/',id);
+    assert.doesNotMatch(await native.innerText(),/Requires|Level 65/,id);
+   }else assert.equal(await native.count(),0,id);
+  }
   for(const [id,name] of [
    ['base:refined-breach-ring:regular','Refined Breach Ring'],
    ['base:exquisite-vest:regular','Exquisite Vest'],
@@ -349,6 +409,7 @@ for(const width of [320,390,1280,1920]){
    await pane.locator('[aria-live="polite"]').waitFor();
    await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},id);
    assert.equal(await pane.locator('[data-item-patch101]').count(),0,id);
+   assert.equal(await pane.locator('[data-item-current-native101]').count(),0,id);
    assert.equal(await p.locator('[data-item-id='+JSON.stringify(id)+']').locator('..').locator('[data-item-patch101-cue]').count(),0,name);
   }
  }
