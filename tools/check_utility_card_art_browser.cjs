@@ -649,7 +649,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
     assert.equal(await panel.locator('a[href='+JSON.stringify(source)+']').count(),1,id);
     const use=panel.getByText('Map Device use',{exact:true}).locator('xpath=following-sibling::dd[1]');
     assert.match(await use.innerText(),/^Opens the Reliquary Vault when used in the Map Device\./,id);
-    assert.equal(await use.getByRole('link').getAttribute('href'),'https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-'+slug,id);
+    assert.equal(await use.getByRole('link').getAttribute('href'),'https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-'+(slug==='sekhema-s-resolve'?'sekhemas-resolve':slug),id);
     assert.equal(details.length,before+1,id);
     assert.ok(details.at(-1).includes(id.replaceAll(':','--')+'.'),id);
    }
