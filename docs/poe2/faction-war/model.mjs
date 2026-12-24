@@ -1,0 +1,85 @@
+export const FACTIONS = Object.freeze(['Karui', 'Ezomyte', 'Maraketh']);
+export const SOURCE_URL = 'https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast';
+export const POLL_MS = 300_000;
+export const STALE_MS = 900_000;
+const iso = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/;
+export function timeOf(v) {
+  if(typeof v!=='string'||!iso.test(v))return NaN;
+  const ms=Date.parse(v);return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,19)===v.slice(0,19)?ms:NaN;
+}
+const integer = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
+const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+export function validateSnapshot(raw, now = Date.now()) {
+  if (!object(raw) || !object(raw.meta) || !Array.isArray(raw.data) || raw.data.length < 1 || raw.data.length > 1000) throw Error('Invalid castle feed');
+  const last = raw.meta.last_update, ms = timeOf(last);
+  if (!Number.isFinite(ms) || ms > now + 300_000) throw Error('Invalid feed timestamp');
+  const ids = new Set(), coords = new Set();
+  const data = raw.data.map(c => {
+    if (!object(c) || !integer(c.index,0,1_000_000) || ids.has(c.index) || !integer(c.block_x,-10000,10000) || !integer(c.block_y,-10000,10000)) throw Error('Invalid castle identity');
+    const coordinate = c.block_x+','+c.block_y;
+    if (coords.has(coordinate)) throw Error('Duplicate castle position');
+    ids.add(c.index);coords.add(coordinate);
+    if (!FACTIONS.includes(c.faction) || !Number.isFinite(timeOf(c.captured)) || timeOf(c.captured)>ms+300_000 ||
+        typeof c.relative_strength !== 'number' || !Number.isFinite(c.relative_strength) || c.relative_strength < 0 || c.relative_strength > 1 ||
+        !integer(c.commanders,0,1_000_000_000) || !Array.isArray(c.adjacent_castle_indices) || c.adjacent_castle_indices.length > 1000 ||
+        !object(c.flags) || Object.entries(c.flags).some(([k,v])=> !/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(k) || typeof v!=='boolean')) throw Error('Invalid castle fields');
+    const adjacent = [...c.adjacent_castle_indices];
+    if (adjacent.some(i=>!integer(i,0,1_000_000)||i===c.index) || new Set(adjacent).size!==adjacent.length) throw Error('Invalid adjacency');
+    const flags=Object.fromEntries(Object.entries(c.flags).sort(([a],[b])=>a.localeCompare(b)));
+    const row={index:c.index,block_x:c.block_x,block_y:c.block_y,captured:c.captured,faction:c.faction,
+      relative_strength:c.relative_strength,commanders:c.commanders,adjacent_castle_indices:adjacent.sort((a,b)=>a-b),flags};
+    if (c.weapon_ready_at!==undefined) {
+      if (!Number.isFinite(timeOf(c.weapon_ready_at))) throw Error('Invalid weapon date');
+      row.weapon_ready_at=c.weapon_ready_at;
+    }
+    // Deliberately omit account names, even in local history.
+    return row;
+  }).sort((a,b)=>a.index-b.index);
+  if (data.some(c=>c.adjacent_castle_indices.some(i=>!ids.has(i)))) throw Error('Incomplete castle network');
+  return {meta:{last_update:last},data};
+}
+export function newer(previous, candidate) {
+  if (!previous) return candidate;
+  const gap=timeOf(candidate.meta.last_update)-timeOf(previous.meta.last_update);
+  if (gap<0) throw Error('Older source snapshot rejected');
+  if (gap===0 && JSON.stringify(previous)!==JSON.stringify(candidate)) throw Error('Conflicting source timestamp rejected');
+  return gap===0?previous:candidate;
+}
+export const isWeapon = c => c.flags.HasWeapon === true || c.flags.WeaponPreparing === true;
+export const isAttacked = c => c.flags.UnderAttack === true;
+export function graph(snapshot) {
+  const nodes=new Map(snapshot.data.map(c=>[c.index,c])), edges=[], seen=new Set(), degree=new Map(snapshot.data.map(c=>[c.index,0]));
+  for(const c of snapshot.data) for(const i of c.adjacent_castle_indices) {
+    const a=Math.min(i,c.index),b=Math.max(i,c.index),key=a+':'+b;
+    if(seen.has(key))continue;
+    seen.add(key);
+    edges.push({a,b,frontier:nodes.get(a).faction!==nodes.get(b).faction});
+    degree.set(a,degree.get(a)+1);degree.set(b,degree.get(b)+1);
+  }
+  return {nodes,edges,degree};
+}
+export function summarize(snapshot) {
+  const counts=Object.fromEntries(FACTIONS.map(f=>[f,0])), commanders={...counts};
+  for(const c of snapshot.data){counts[c.faction]++;commanders[c.faction]+=c.commanders;}
+  const g=graph(snapshot);
+  return {total:snapshot.data.length,counts,commanders,frontiers:g.edges.filter(e=>e.frontier).length,
+    attacked:snapshot.data.filter(isAttacked).length,weapons:snapshot.data.filter(isWeapon).length};
+}
+export function changes(before,after) {
+  if(!before||!after)return [];
+  const previous=new Map(before.data.map(c=>[c.index,c]));
+  return after.data.filter(c=>previous.has(c.index)&&previous.get(c.index).faction!==c.faction)
+    .map(c=>({index:c.index,from:previous.get(c.index).faction,to:c.faction,captured:c.captured}));
+}
+export function mergeHistory(history,snapshot,max=48) {
+  const byTime=new Map(history.map(s=>[s.meta.last_update,s]));
+  if(!byTime.has(snapshot.meta.last_update))byTime.set(snapshot.meta.last_update,snapshot);
+  return [...byTime.values()].sort((a,b)=>timeOf(a.meta.last_update)-timeOf(b.meta.last_update)).slice(-max);
+}
+export function freshness(snapshot, now=Date.now()) {
+  return !snapshot?'unavailable':now-timeOf(snapshot.meta.last_update)>STALE_MS?'stale':'recent';
+}
+export function formatTime(value, tz='America/Chicago') {
+  return new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz,timeZoneName:'short'}).format(timeOf(value));
+}

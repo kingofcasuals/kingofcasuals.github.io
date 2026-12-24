@@ -1783,5 +1783,10 @@
     435,
     "both",
     "node tools/check_main_card_art_browser.cjs \"$base_url\" 1920"
+  ],
+  [
+    436,
+    "both",
+    "node tools/check_faction_war_browser.cjs \"$base_url\""
   ]
 ]

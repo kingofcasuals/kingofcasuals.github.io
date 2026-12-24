@@ -3,9 +3,9 @@ from __future__ import annotations
 import copy, hashlib, json, re, sys
 from pathlib import Path
 
-EXPECTED='f21ce5d9070f6b5bd65a35862abbc463b3888524e33129e2634c7b0946c8fcc3'
+EXPECTED='1deb19555b76d00ecbc89e9ba808f2cc4761151083e432dcc159a2a7ac2b3f42'
 COMMAND=re.compile(r'(?:[A-Z_][A-Z0-9_]*=[^ ]+ )*node tools/[\w.-]+\.cjs "\$base_url"(?: .+)?')
-ENGINES={'firefox':349,'webkit':357}
+ENGINES={'firefox':350,'webkit':358}
 SHARD_COUNT=4
 CUTS={'firefox':(186,280,360),'webkit':(187,266,355)}
 def digest(value):
@@ -15,7 +15,7 @@ def extract(path):
     # Keep IDs/order, engine predicate and full command. Adding/removing a
     # fixture deliberately updates the manifest, counts and reviewed digest.
     rows=json.loads(path.read_text())
-    assert isinstance(rows,list) and len(rows)==357
+    assert isinstance(rows,list) and len(rows)==358
     previous=0
     for n,mode,command in rows:
         assert isinstance(n,int) and n>previous, 'command IDs must be unique and ordered'

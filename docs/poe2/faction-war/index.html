@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Track the Conquerors of Wraeclast castle war and weapon status using official GGG data.">
+<title>Faction War | King of Casuals</title>
+<link rel="stylesheet" href="./war.css">
+<script type="module" src="./war.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to faction map</a>
+<header class="top"><a class="brand" href="../">KING OF CASUALS <span>· EMP1241</span></a><a href="../#page=media">Guide &amp; sources</a></header>
+<main id="main">
+<div class="heading"><div><p class="eyebrow">PATH OF EXILE 2 · CONQUERORS OF WRAECLAST</p><h1>Faction War</h1><p class="sub">See who controls the castles, where the factions meet, and where the weapon is being prepared.</p></div><button id="refresh" type="button" disabled>Refresh data</button></div>
+<p id="status" class="status" role="status" aria-live="polite">Loading verified castle data…</p>
+<section class="event" aria-labelledby="event-heading"><div><p class="eyebrow">DECEMBER 26 EVENT</p><h2 id="event-heading">Weapons of Mass Corruption</h2><p id="event-status">Checking the official weapon flags…</p><p id="event-clock" class="clock">Saturday, Dec 26 · 1 p.m. Central</p><p class="small">The scheduled readiness time is not proof of an actual launch. GGG has not confirmed the weapon’s effects.</p></div><button id="find-weapon" type="button" disabled>Find weapon castle</button></section>
+<section class="stats" aria-label="Faction castle control" id="stats"></section>
+<div class="map-layout">
+<section class="panel map" aria-labelledby="map-title">
+<div class="panel-title"><div><h2 id="map-title">Castle map</h2><p id="view-label" class="small">Waiting for observation</p><p class="small">Schematic Atlas blocks; not an in-game travel map. Only the named Conquerors of Wraeclast feed is shown.</p></div><button id="fullscreen" type="button">Fullscreen</button></div>
+<div id="filters" class="filters" role="group" aria-label="Filter factions"><button type="button" data-faction="all" aria-pressed="true">All</button><button type="button" data-faction="Karui" aria-pressed="false">▲ Karui</button><button type="button" data-faction="Ezomyte" aria-pressed="false">■ Ezomyte</button><button type="button" data-faction="Maraketh" aria-pressed="false">● Maraketh</button></div>
+<div class="map-controls"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="fit" type="button">Fit map</button><label><input id="frontiers" type="checkbox" checked> Faction borders</label><label><input id="commanders" type="checkbox"> Commander density</label></div>
+<div class="canvas-wrap"><canvas id="map" tabindex="0" role="img" aria-label="Castle network map. Arrow keys pan; plus and minus zoom. Use the castle selector for accessible inspection." aria-describedby="map-help"></canvas></div>
+<p id="map-help" class="small">Drag to pan, use +/− to zoom, or select a castle below. Gold ring = weapon; orange dashed ring = under attack. Density mode uses larger markers for more commanders. X increases right, Y increases up.</p>
+<div class="select-row"><label for="castle-select">Inspect castle</label><select id="castle-select"><option value="">Choose a castle</option></select></div>
+</section>
+<aside class="panel info" aria-labelledby="detail-title"><h2 id="detail-title">Castle details</h2><div id="details" aria-live="polite"><p class="small">Select a castle on the map or in the list.</p></div></aside>
+</div>
+<section class="panel history" aria-labelledby="history-title"><div class="panel-title"><h2 id="history-title">War history</h2><button id="load-history" type="button" disabled>Load shared history</button></div><p id="history-status" class="small">Snapshots recorded by this browser only unless shared history is configured. History may miss captures between observations.</p>
+<div class="history-controls"><button id="prev" type="button" disabled>Previous</button><label for="history-select">Observation <select id="history-select"><option value="live">Latest available</option></select></label><button id="next" type="button" disabled>Next</button><button id="live" type="button">Latest</button></div>
+<div id="history-metrics"></div><div id="changes"></div></section>
+<section class="panel notes"><h2>How to use this</h2><ul><li>Still in the campaign? Keep progressing; the global castle war opens after the league endgame storyline.</li><li>Check your faction and weapon castle before making plans. Ownership can change between updates.</li><li>Castle counts are not land area, commander counts are not player counts, and connections are not verified routes or strategic rankings.</li></ul><p class="small">Official sources: <a href="https://pathofexile2.com/en/news/13210">API announcement</a> · <a href="https://pathofexile2.com/en/news/24689">Event announcement</a> · <a href="https://pathofexile2.com/community/post/683">1.0 league notes</a> · <a href="https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast">Raw data</a>. All map geometry is independently drawn from GGG’s data, not official game artwork.</p></section>
+</main>
+<footer>King of Casuals · Independent community guide. Not affiliated with Grinding Gear Games.</footer>
+</body></html>
