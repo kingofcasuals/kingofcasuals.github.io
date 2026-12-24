@@ -1,0 +1,102 @@
+name: Optional Guide dependency-aware pilot
+
+on:
+  push:
+    branches: ['dex/cross-dependency-pilot-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-dependency-pilot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cross-shards:
+    name: Dependency pilot ${{ matrix.lane }} (${{ matrix.browser }}, shard ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {browser: firefox, shard: 2, lane: apt}
+          - {browser: firefox, shard: 2, lane: aware}
+          - {browser: webkit, shard: 3, lane: apt}
+          - {browser: webkit, shard: 3, lane: aware}
+    env:
+      GUIDE_BROWSER: ${{ matrix.browser }}
+      GUIDE_CROSS_SHARD: ${{ matrix.shard }}
+      PLAYWRIGHT_VERSION: 1.62.1
+      GUIDE_AUTHORED_HEAD: ${{ github.sha }}
+      GUIDE_PILOT_LANE: ${{ matrix.lane }}
+    steps:
+      - name: Check out exact benchmark commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build a fresh Pages artifact and verify exact command partition
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          base_sha="$(git rev-parse --verify HEAD^)"
+          printf 'GUIDE_BASE_SHA=%s\n' "$base_sha" >> "$GITHUB_ENV"
+          out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_gaming.py "$out_dir"
+          python -B tools/check_caster_grant_baseline.py "$out_dir"
+          python -B tools/guide_cross_manifest.py . "$out_dir" "$GITHUB_SHA"
+          actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
+          printf 'GUIDE_EXPECTED_ARTIFACT=%s\n' "$actual" >> "$GITHUB_ENV"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+      - name: Install pinned Playwright package and establish cold browser directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dependency-pilot"
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          browser_dir="$(mktemp -d "$RUNNER_TEMP/ms-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$browser_dir" >> "$GITHUB_ENV"
+      - name: Install exact engine by assigned setup method and attest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/guide_cross_dependency_pilot.py prepare "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_PILOT_LANE" "$RUNNER_TEMP/dependency-pilot"
+      - name: Strict native local-preview smoke (both lanes)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/guide_cross_dependency_pilot.py smoke "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_PREVIEW_DIR" "$RUNNER_TEMP/dependency-pilot"
+      - name: Run exact commands and record real executable, timing, result and artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/guide_cross_runner.py run . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$RUNNER_TEMP/dependency-pilot/cross"
+      - name: Attest final native distribution
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/guide_cross_dependency_pilot.py attest "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$RUNNER_TEMP/dependency-pilot/engine-after.json"
+      - name: Upload complete or failed shard evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dependency-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.browser }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/dependency-pilot/
+          if-no-files-found: error
+          retention-days: 7
