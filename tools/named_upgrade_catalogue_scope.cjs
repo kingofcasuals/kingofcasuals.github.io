@@ -2,9 +2,9 @@
 const A=require('node:assert/strict'),{createHash}=require('node:crypto');
 const pack=require('../docs/poe2/data/named-upgrade-variants-101.json');
 const groups=pack.groups;
-const NEW=304,PRIOR=1942,OLD_CURRENT=1919,HISTORICAL=23,CURRENT=OLD_CURRENT+NEW,TOTAL=PRIOR+NEW;
+const NEW=305,PRIOR=1942,OLD_CURRENT=1919,HISTORICAL=23,CURRENT=OLD_CURRENT+NEW,TOTAL=PRIOR+NEW;
 A.equal(pack.schema,1);A.equal(pack.version,'1.0.1');A.equal(pack.snapshot,'320dfed2fa05');A.equal(groups.length,NEW);
-A.equal(groups.reduce((n,g)=>n+g.outcomes.length,0),336);
+A.equal(groups.reduce((n,g)=>n+g.outcomes.length,0),337);
 const ids=new Set(groups.map(g=>g.id));A.equal(ids.size,NEW);
 const digest=rows=>createHash('sha256').update(rows.map(r=>r.id).sort().join('\n')).digest('hex');
 function assertFixedUpgradeIndex(rows){
@@ -35,6 +35,6 @@ function assertFixedUpgradeIndex(rows){
   A.equal(r.equip_hint,undefined);A.equal(r.ledger_ids,undefined);
   A.ok(!p.historical_identity&&!p.renamed_to&&!p.withdrawn_filter_notice,g.id);
  }
- for(const id of ['unique:horror-s-flight:runeforged','unique:geofri-s-sanctuary:runemastered','unique:the-wailing-wall:runemastered'])A.equal(byId.has(id),false,id);
+ for(const id of ['unique:aerisvane-s-wings:runemastered','unique:aerisvane-s-wings:regular','unique:horror-s-flight:runeforged','unique:geofri-s-sanctuary:runemastered','unique:the-wailing-wall:runemastered'])A.equal(byId.has(id),false,id);
 }
 module.exports={assertFixedUpgradeIndex,CURRENT,HISTORICAL,TOTAL};

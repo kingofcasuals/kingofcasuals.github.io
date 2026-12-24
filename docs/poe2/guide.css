@@ -629,7 +629,7 @@ html[data-archive-search-opener-return]{scroll-behavior:auto}
 /* Firefox can start a smooth scroll from an open phone preview before Back activates Search. */
 @supports(-moz-appearance:none){
  @media(max-width:680px){
-  html:has(#page-classes.active #passive-export-viewer[open] [data-export-detail]:not([hidden])){scroll-behavior:auto}
+  html:has(#page-classes.active :is(#passive-export-viewer,#passive-export-viewer-101)[open] [data-export-detail]:not([hidden])){scroll-behavior:auto}
  }
 }
 /* Keep native Back from animating past the saved Media position after viewing Drops. */
@@ -1247,11 +1247,11 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 @container (min-width:520px) {.asc-reveal-comparison {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 @container (min-width:1300px) {#historical-ascendancy-list {grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.asc-preview-stats .asc-tree-content { overflow-wrap: anywhere; }
-.asc-preview-stats dt { font-weight: 700; }
-.asc-preview-stats dd { margin-inline-start: 0; }
+:is(.asc-preview-stats,.asc-preview-stats-current) .asc-tree-content { overflow-wrap: anywhere; }
+:is(.asc-preview-stats,.asc-preview-stats-current) dt { font-weight: 700; }
+:is(.asc-preview-stats,.asc-preview-stats-current) dd { margin-inline-start: 0; }
 
-.asc-preview-stats li { white-space: pre-line; }
+:is(.asc-preview-stats,.asc-preview-stats-current) li { white-space: pre-line; }
 
 .export-tree>summary { cursor:pointer; }
 .export-tree-controls { display:flex; flex-wrap:wrap; gap:.75rem; margin-block:.75rem; }

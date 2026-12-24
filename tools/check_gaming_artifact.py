@@ -98,6 +98,8 @@ def passive_map_files(authored):
     for legacy_name in ("map.d37560479afc2973853556d08e3ff118d9baf7d42c098ca28b3c5e7c0e63eb6d.js", "map.e2e33689b033beaed1c786edd7084d45ea13837c6b60ff14f3a53eb95f82c8d7.js"):
         legacy_data, legacy_deps, legacy_atlas = closure(immutable(legacy_name).read_text(encoding="utf-8"))
         require(archived == (legacy_data, set(legacy_deps), legacy_atlas), "Deployed planner has distinct historical dependency closure")
+    closure(immutable("map.648b36fd18c0718a76f3ce12a2c1e9740203e14fdf9f51d5aa014e19fc7495c9.js").read_text(encoding="utf-8"))
+    closure(immutable("map.f93d6ef9b272f4270d189a214fa3c211b2c94578773fa7c36ca6ae9af725e6c1.js").read_text(encoding="utf-8"))
     immutable("map.1c0dcf032e692c62080f6de251ccea1e621e2cb9b8b3a6515192a7393f8d9532.css")
     return files
 
@@ -427,7 +429,7 @@ def check(artifact, authored):
         for id_ in ('base:crystal-focus:regular','base:scout-s-vest:regular','base:temple-maul:regular','unique:deathrattle:regular',
                     'unique:facebreaker:regular','unique:mageblood:regular','unique:silks-of-veneration:regular','base:warpick:runeforged'):
             require(id_ not in hints,'Unverified ordinary/held/forged summary: '+id_)
-    previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]
+    previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json'), *(authored / 'data').glob('ascendancy-preview-1.0.1-*.json'), *(authored / 'data').glob('passive-tree-1.0.1.*.json')]
     for original in previews:
         rel = 'data/' + original.name
         digest = hashlib.sha256(original.read_bytes()).hexdigest()

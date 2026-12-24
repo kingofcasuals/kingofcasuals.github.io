@@ -12,7 +12,7 @@ try{for(const width of (process.argv[3]?[Number(process.argv[3])]:[320,1920])){
  a.equal(await index.innerText(),'Ascendancy index');
  await index.press('Enter');await p.waitForURL('**/#classes-ascendancy-roster');
  await p.waitForFunction(()=>document.activeElement?.id==='classes-ascendancy-roster-title');
- const view=classes.locator('#passive-export-viewer'), query=view.locator('[data-export-query]');
+ const view=classes.locator('#passive-export-viewer-101'), query=view.locator('[data-export-query]');
  await view.locator(':scope > summary').press('Enter');await query.waitFor();
  await query.fill('Avatar of Fire');
  const ava=view.locator('[data-export-results]').getByRole('button',{name:/Avatar of Fire/}).first();

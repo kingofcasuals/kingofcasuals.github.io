@@ -341,6 +341,29 @@ for(const width of [320,390,1280,1920]){
    await overlay.getByText('Read exact changes and sources',{exact:true}).press('Enter');
    assert.match(await overlay.innerText(),patchText,id);
    assert.match(await pane.innerText(),oldText,id);
+   if(id==='base:clasped-sceptre:regular'){
+    assert.equal(await overlay.getByText('Crafting mods only, not built-in skills or Spirit.',{exact:true}).count(),1);
+    assert.equal(await overlay.getByRole('link',{name:'GGG’s note for Enabled two Puppet Master mods',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/24252#:~:text=Enabled%20two%20Puppet%20Master%20mods');
+    assert.match(await overlay.innerText(),/Two new Puppet Master modifiers can roll on Sceptres[.] Roll values aren’t listed[.]/);
+   }
+   if(id==='base:colosseum-plate:regular'){
+    assert.equal(await overlay.getByText('Older stats below. Check the requirement on your item.',{exact:true}).count(),1);
+    assert.match(await overlay.innerText(),/About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed[.]/);
+    assert.equal(await overlay.getByRole('link',{name:'GGG’s note for Lowered the attribute requirements of level 54 Body Armours',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/24252#:~:text=Lowered%20the%20attribute%20requirements%20of%20level%2054%20Body%20Armours');
+   }
+  }
+  for(const [id,scope,anchor,text] of [
+   ['base:lead-trap:regular','Earlier data (1.0.0.2): 4 seconds to rearm. This fix changes detonation, not initial arming or rearm time.','Traps that have rearmed now always explode immediately when triggered','Once triggered again, a rearmed trap explodes immediately. Izaro’s Prototype rearm is excluded.'],
+   ['base:masterwork-trap:regular','This base adds one active trap, not an extra stored use. Other limit modifiers still apply.','The base limit for active traps is now 7','Default active trap limit rises from 5 to 7.']
+  ]){
+   await p.goto(base+'#item='+encodeURIComponent(id));
+   const pane=p.locator('[id="item-panel-'+id+'"]'),overlay=pane.locator('[data-item-patch101]');
+   await overlay.waitFor();
+   assert.equal(await overlay.getByText(scope,{exact:true}).count(),1,id);
+   await overlay.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+   assert.ok((await overlay.locator('li').first().innerText()).startsWith(text),id);
+   assert.equal(await overlay.getByRole('link',{name:'GGG’s note for '+anchor,exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/24252#:~:text='+encodeURIComponent(anchor),id);
+   assert.equal(await overlay.getByRole('link',{name:'Full 1.0.1 History ↗',exact:true}).getAttribute('href'),'#history-patch-101-24252',id);
   }
   // Current raw base defence observations belong to the named Runemastered upgrade only.
   for(const [id,values,source] of [

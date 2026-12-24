@@ -17,7 +17,7 @@ async function firstSmallPhoneTap(browser, target) {
     const offset = [0,1].map(axis => nodes[17248][axis] - nodes[44683][axis]);
     await q('planner-class').selectOption('4');
     await q('planner-apply').tap();
-    await q('node').locator('a[href$="passive-node=44683"]').waitFor();
+    await q('node').locator('a[href$="passive-node-101=44683"]').waitFor();
     await page.waitForFunction(() => {
       const map = document.getElementById('map'), rect = map.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
       return rect.width > 0 && rect.height > 0 && map.width === Math.floor(rect.width * dpr) && map.height === Math.floor(rect.height * dpr);
@@ -49,7 +49,7 @@ async function firstSmallPhoneTap(browser, target) {
     assert.ok(sample.centerAlpha > 0,'the selected start must already be painted in the resized canvas');
     assert.equal(sample.hit,'map');
     await page.touchscreen.tap(...sample.point);
-    await q('node').locator('a[href$="passive-node=17248"]').waitFor();
+    await q('node').locator('a[href$="passive-node-101=17248"]').waitFor();
     assert.equal(await q('planner-map-confirm').innerText(),'Add route · 3 passive points');
     assert.deepEqual(await draft(),before,'preview must not spend points or change draft/history');
     await q('planner-map-confirm').tap();

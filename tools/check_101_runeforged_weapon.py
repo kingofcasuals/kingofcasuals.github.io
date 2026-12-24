@@ -8,6 +8,26 @@ doc=json.loads((source/'data/item-catalogue-1.0.0.json').read_text())
 packages=load_patch_101(source)
 confirmed=compile_canonical_slot_confirmations(doc,index_search_slots(doc),load_canonical_slot_confirmations(source))
 compiled=compile_patch_101(doc,packages,confirmed)
+# Exact ordinary player-facing 1.0.1 copy, with prior source/variant/summary retained.
+ordinary=packages['ordinary']['items']
+copy_groups=[(['aromatic-sceptre', 'chronal-sceptre', 'clasped-sceptre', 'devotional-sceptre', 'devouring-sceptre', 'hallowed-sceptre', 'lupine-sceptre', 'ochre-sceptre', 'omen-sceptre', 'rattling-sceptre', 'shrine-sceptre', 'stoic-sceptre', 'wrath-sceptre'], 'Sceptre', 'Crafting mods only, not built-in skills or Spirit.', 'Enabled two Puppet Master mods', 'Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed.', 'Sceptre crafting: two Puppet Master modifiers added.'), (['clandestine-jacket', 'colosseum-plate', 'gilded-vestments', 'imperial-robe', 'lamellar-mail', 'strider-vest'], 'Body armour', 'Older stats below. Check the requirement on your item.', 'Lowered the attribute requirements of level 54 Body Armours', 'About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed.', 'Level 54 body armour: roughly 8% lower attribute requirements.'), (['heavy-trap', 'lead-trap'], 'Trap', 'Earlier data (1.0.0.2): 4 seconds to rearm. This fix changes detonation, not initial arming or rearm time.', 'Traps that have rearmed now always explode immediately when triggered', 'Once triggered again, a rearmed trap explodes immediately. Izaro’s Prototype rearm is excluded.', 'Rearmed traps now detonate immediately when triggered.'), (['masterwork-trap', 'refined-trap'], 'Trap', 'This base adds one active trap, not an extra stored use. Other limit modifiers still apply.', 'The base limit for active traps is now 7', 'Default active trap limit rises from 5 to 7.', 'Default active trap limit rises from 5 to 7.')]
+copy_ids=set()
+for slugs,slot,scope,anchor,note,summary in copy_groups:
+ for slug in slugs:
+  key='base:'+slug+':regular'
+  assert key not in copy_ids
+  copy_ids.add(key)
+  row=ordinary[key]
+  assert (row['kind'],row['slot'],row['variant'],row['scope'],row['summary'])==('base',slot,'regular',scope,summary)
+  assert row['notes'][0]=={'anchor':anchor,'text':note}
+  assert compiled[key]=={'version':'1.0.1','source':'https://pathofexile2.com/community/post/24252',**row}
+  if slot=='Sceptre':
+   assert row['notes'][1:]==[{'anchor':'Sceptres with the','text':'Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark.'}]
+  else:assert len(row['notes'])==1
+assert len(copy_ids)==23
+for key in ('base:clockwork-trap:regular','base:mechanised-trap:regular'):
+ assert key not in ordinary
+assert len(ordinary)==63
 assert len(OBSERVED_RUNEFORGED_WEAPON_101)==8
 rejected=0
 for key,obs in OBSERVED_RUNEFORGED_WEAPON_101.items():

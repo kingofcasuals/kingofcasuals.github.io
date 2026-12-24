@@ -129,7 +129,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     }
     grouped.append(rows);
   }
-  const pointScope = el('p', 'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. This preview allows up to 8 Ascendancy points.');
+  const pointScope = el('p', 'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. Planner budget: 8 Ascendancy points, based on 1.0. The 1.0.1 game limit isn’t confirmed.');
   container.replaceChildren(heading, facts, pointScope, grouped, picked);
   if (focused) (made.find(e => e.dataset.plannerFocus === focused) ??
     made.find(e => e.dataset.plannerFocus === 'picked'))?.focus({preventScroll: true});

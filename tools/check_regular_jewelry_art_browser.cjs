@@ -90,11 +90,15 @@ const witnesses=new Set(['base:scarlet-pendant:regular','base:dusk-amulet:regula
     for(const id of forged){
      const detail=await open(id);
      await detail.locator('[data-reviewed-properties]').waitFor();
+     await detail.getByText(/Exact artwork could not load.*Artwork matched to 1.0.1 item.*Artwork: Grinding Gear Games/).waitFor();
+     assert.equal(await detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Runemastered_Veridical_Chain',id);
+     assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Runemastered_Veridical_Chain"]').count(),1,id);
      assert.equal(await detail.locator('[data-item-icon-links]').count(),0,id);
      assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Veridical_Chain"]').count(),0,id);
     }
    }
-   assert.deepEqual(offsite,[],width+' no new image/network requests');
+   assert.deepEqual(offsite,width===390?Array(3).fill('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp'):[],width+' only exact current variant image requests');
+   offsite.length=0;
    {
     for(const id of width===390?inline:['base:grasping-ring:regular',...Object.keys(enriched)]){
      const detail=await open(id);
@@ -135,7 +139,7 @@ const witnesses=new Set(['base:scarlet-pendant:regular','base:dusk-amulet:regula
     assert.deepEqual(offsiteReferrers,[],'expanded inline art must not send a referrer');
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   console.log('PASS',engine,width,width===390?'24 exact regular jewellery links, 3 Runemastered negatives, 27 inline including two current amulet facts, acquisitions unchanged':'4 held regular jewellery links, Grasping and two current amulet artwork fallbacks');
+   console.log('PASS',engine,width,width===390?'24 exact regular jewellery links, 3 exact current Runemastered artwork fallbacks, 27 inline including two current amulet facts, acquisitions unchanged':'4 held regular jewellery links, Grasping and two current amulet artwork fallbacks');
    await p.close();
   }
  }finally{await b.close();}

@@ -1753,5 +1753,20 @@
     429,
     "both",
     "node tools/check_utility_card_art_browser.cjs \"$base_url\""
+  ],
+  [
+    430,
+    "both",
+    "node tools/check_utility_rune_art_part1_browser.cjs \"$base_url\""
+  ],
+  [
+    431,
+    "both",
+    "node tools/check_utility_rune_art_part2_browser.cjs \"$base_url\""
+  ],
+  [
+    432,
+    "both",
+    "node tools/check_utility_rune_art_part3_browser.cjs \"$base_url\""
   ]
 ]

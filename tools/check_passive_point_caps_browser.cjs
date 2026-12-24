@@ -32,7 +32,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   }
   a.match(await fact('Ascendancy points').innerText(),/0 left/);
   await show(62388);a.ok(!(await q('planner-allocate').isEnabled()));
-  a.equal(await q('planner-action-status').innerText(),'You don’t have enough points left for this pick.');
+  a.equal(await q('planner-action-status').innerText(),'Not enough points left in this planner’s budget.');
   await q('planner-class-start').click();a.equal(await p.locator('#node h2').textContent(),'Witch starting point');
   a.match(await fact('Base points').innerText(),/1 used/);
   console.log('PASS '+width+' real class start, automatic 8-point earlier 1.0 Ascendancy planning budget, ninth blocked, class override, paid allocation & zero-cost gate');

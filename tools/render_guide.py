@@ -44,25 +44,26 @@ def substitute(text, replacements):
     return re.sub("|".join(map(re.escape, replacements)), lambda m: replacements[m[0]], text)
 
 
-def ascendancy_preview_inputs(source):
+def ascendancy_preview_inputs(source, current=False):
+    suffix = "_101" if current else ""
     js = (source / "guide.js").read_text(encoding="utf-8")
-    files = json.loads(re.search(r"^const OFFICIAL_PREVIEW_STATS_FILES=(.*);$", js, re.M)[1])
-    options = json.loads(re.search(r"^const OFFICIAL_PREVIEW_OPTIONS=(.*);$", js, re.M)[1])
-    tree = re.search(r"const PASSIVE_EXPORT_FILE='([^']+)'", js)[1]
-    graph_path = source / "passive-map" / "planner-graph.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.json"  # The Classes preview shards remain the earlier 1.0 release.
+    files = json.loads(re.search(r"^const OFFICIAL_PREVIEW_STATS_FILES"+suffix+r"=(.*);$", js, re.M)[1])
+    options = json.loads(re.search(r"^const OFFICIAL_PREVIEW_OPTIONS"+suffix+r"=(.*);$", js, re.M)[1])
+    tree = re.search(r"const PASSIVE_EXPORT_FILE_101=\"([^\"]+)\"", js)[1] if current else re.search(r"const PASSIVE_EXPORT_FILE='([^']+)'", js)[1]
+    graph_path = source / "passive-map" / ("planner-graph.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a.json" if current else "planner-graph.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.json")
     return {
         name: source / "data" / filename for name, filename in files.items()
     }, options, source / "data" / tree, graph_path
 
 
 def render_source_files(source):
-    files, _, tree, graph = ascendancy_preview_inputs(source)
-    return (*SOURCE_FILES, *(p.relative_to(source) for p in (*files.values(), tree, graph)))
+    inputs = [ascendancy_preview_inputs(source,current) for current in (False,True)]
+    return (*SOURCE_FILES, *(p.relative_to(source) for files,_,tree,graph in inputs for p in (*files.values(),tree,graph)))
 
 
-def ascendancy_search_index(source):
+def ascendancy_search_index(source, current=False):
     """Join the preview files to the exact node links used by the text viewer."""
-    files, options, tree, graph_path = ascendancy_preview_inputs(source)
+    files, options, tree, graph_path = ascendancy_preview_inputs(source,current)
 
     def verified(path):
         raw = path.read_bytes()
@@ -98,7 +99,9 @@ def render_view(source, view):
     if view == "search-roadmap" and "<!-- @ASCENDANCY_SEARCH@ -->" in fragment:
         # Keep the generated index in the lazy Search fragment, not the Home bundle.
         fragment = substitute(fragment, {"<!-- @ASCENDANCY_SEARCH@ -->":
-            html.escape(escape_json(ascendancy_search_index(source)), quote=False)})
+            html.escape(escape_json(ascendancy_search_index(source,True)), quote=False),
+            "<!-- @ASCENDANCY_SEARCH_ARCHIVE@ -->":
+            html.escape(escape_json(ascendancy_search_index(source,False)), quote=False)})
     return fragment
 
 

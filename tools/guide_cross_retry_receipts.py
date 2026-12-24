@@ -1,0 +1,499 @@
+"""Cross-only same-run retry attestation. No rerun, publish, or network writes."""
+import copy, hashlib, io, json, os, re, stat, subprocess, sys, warnings, zipfile
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import Request, HTTPRedirectHandler, build_opener
+from urllib.error import HTTPError,URLError
+from guide_cross_manifest import ENGINES, SHARD_COUNT, extract, assigned
+from guide_cross_runner import executable_path, run_context, verify
+
+if not __debug__: raise RuntimeError("Assertions required")
+JOB = re.compile(r"Cross shard \((firefox|webkit), shard ([0-3])\)")
+MARK = re.compile(r"(?:\S+ )?GUIDE_CROSS_ARTIFACT run=(\d+) attempt=(\d+) engine=(firefox|webkit) shard=([0-3]) id=(\d+) sha256=([a-f0-9]{64})")
+LIMIT=64*1024*1024
+FILE_LIMIT=16*1024*1024
+MAX_ATTEMPTS=3  # fail closed; explicit triage before any retry
+MATRIX_KEYS={(e,i) for e in ENGINES for i in range(SHARD_COUNT)}
+
+def matrix_job_key(job):
+    name=job['name'];assert isinstance(name,str)
+    m=JOB.fullmatch(name)
+    if not m:
+        assert not name.startswith('Cross shard'),('malformed matrix job name',name)
+        return None
+    return m[1],int(m[2])
+
+def job_identity(job,run,allowed_heads):
+    assert job['run_id']==run and job['head_sha'] in allowed_heads
+    assert type(job['id']) is int and job['id']>0
+    assert type(job['run_attempt']) is int and job['run_attempt']>=1
+    return (job['id'],job['run_id'],job['head_sha'],job['run_attempt'],job['status'],job['conclusion'])
+
+def latest_jobs(by_attempt, latest_view, run, allowed_heads, attempt):
+    assert set(by_attempt)==set(range(1,attempt+1)) and 1<=attempt<=MAX_ATTEMPTS
+    selected={}
+    ids=set()
+    for n in range(1,attempt+1):
+        seen=set()
+        for j in by_attempt[n]:
+            key=matrix_job_key(j)
+            if key is None: continue
+            identity=job_identity(j,run,allowed_heads)
+            assert identity[3]==n and key not in seen and identity[0] not in ids
+            seen.add(key); ids.add(identity[0])
+            selected[key]=(n,j)
+        if n==1:assert seen==MATRIX_KEYS,'initial matrix missing or malformed shards'
+    assert set(selected)==MATRIX_KEYS
+    current={}
+    current_ids=set()
+    for j in latest_view:
+        key=matrix_job_key(j)
+        if key is None:continue
+        identity=job_identity(j,run,allowed_heads)
+        assert identity[3]<=attempt and key not in current and identity[0] not in current_ids
+        current[key]=j;current_ids.add(identity[0])
+    assert set(current)==MATRIX_KEYS,'latest job list lost exact matrix coverage'
+    assert current=={key:job for key,(_,job) in selected.items()},'latest API disagrees with complete attempt job metadata'
+    assert all(j['status']=='completed' and j['conclusion']=='success' for _,j in selected.values())
+    return selected
+
+def running_aggregate(attempt_jobs,latest_view,run,allowed_heads,attempt,engine):
+    name=f'Smoke ({engine})'
+    current=[j for j in attempt_jobs if j['name']==name]
+    latest=[j for j in latest_view if j['name']==name]
+    assert len(current)==len(latest)==1,'missing or duplicate current aggregate job'
+    identity=job_identity(current[0],run,allowed_heads)
+    assert identity[3:]==(attempt,'in_progress',None),'aggregate is not currently executing'
+    assert identity==job_identity(latest[0],run,allowed_heads),'latest aggregate witness differs'
+    return identity[0]
+
+def attestation_step(job):
+    upload=[s for s in job['steps'] if s['name']=='Upload complete or failed shard evidence']
+    attest=[s for s in job['steps'] if s['name']=='Attest immutable receipt upload in job log']
+    assert len(upload)==len(attest)==1,'missing or duplicate upload/attestation step'
+    for step in (upload[0],attest[0]):
+        assert step['status']=='completed' and step['conclusion']=='success'
+        assert type(step['number']) is int and step['number']>0
+        assert sum(s['number']==step['number'] for s in job['steps'])==1
+    assert upload[0]['number']<attest[0]['number']
+    return attest[0]['number']
+
+def merge_parents(src,checkout,context):
+    raw=subprocess.run(['git','cat-file','-p',checkout],cwd=src,check=True,capture_output=True,text=True).stdout
+    parents=[line[7:] for line in raw.split('\n\n',1)[0].splitlines() if line.startswith('parent ')]
+    assert parents==[context['base_sha'],context['authored_head']],'wrong synthetic PR merge ordered parents'
+
+def execution_marker(log,run,engine,shard,max_attempt):
+    matches=[m for line in log.splitlines() if (m:=MARK.fullmatch(line.strip()))]
+    assert len(matches)==1,"missing or ambiguous upload attestation"
+    r,a,e,s,aid,sha=matches[0].groups()
+    assert (int(r),e,int(s))==(run,engine,shard)
+    assert 1<=int(a)<=max_attempt and int(aid)>0
+    return int(a),int(aid),sha
+
+def marker(log,run,n,engine,shard):
+    a,aid,sha=execution_marker(log,run,engine,shard,n)
+    assert a==n,'marker is not the actual execution attempt'
+    return aid,sha
+
+# Actual GitHub partial retry wrappers in shadow run 51572442141 assigned new
+# wrapper metadata but copied execution timestamps, runner and complete steps.
+# The only observed execution-adjacent metadata difference was original
+# runner_group_id=0 -> copied null. Do not generalize any other mismatch.
+WRAPPER_FIELDS={'id','run_attempt','node_id','url','html_url','created_at','check_run_url','runner_group_id'}
+STAMP=re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z')
+
+def execution_signature(job):
+    for field in ('name','workflow_name','head_branch','run_url','head_sha','runner_name','runner_group_name'):
+        assert isinstance(job[field],str) and job[field]
+    assert job['status']=='completed' and job['conclusion']=='success'
+    for field in ('created_at','started_at','completed_at'):
+        assert isinstance(job[field],str) and STAMP.fullmatch(job[field])
+    assert job['started_at']<=job['completed_at']
+    assert type(job['runner_id']) is int and job['runner_id']>0
+    assert job['runner_group_id'] is None or type(job['runner_group_id']) is int
+    assert isinstance(job['labels'],list) and job['labels'] and all(isinstance(label,str) for label in job['labels'])
+    steps=job['steps'];assert isinstance(steps,list) and steps
+    assert all(type(step['number']) is int and step['number']>0 for step in steps)
+    assert len({step['number'] for step in steps})==len(steps)
+    attestation_step(job)
+    # Compare every other API field, not a hand-picked subset of expected
+    # metadata. A future unexplained new mismatch is a hold, not acceptance.
+    return {key:value for key,value in job.items() if key not in WRAPPER_FIELDS}
+
+def copied_execution_metadata(original,wrapper):
+    assert original['id']!=wrapper['id'] and original['run_attempt']<wrapper['run_attempt']
+    assert execution_signature(original)==execution_signature(wrapper),'copied job metadata differs from original execution'
+    original_group,wrapper_group=original['runner_group_id'],wrapper['runner_group_id']
+    assert original_group==wrapper_group or (original_group==0 and wrapper_group is None),'unexplained runner group identity change'
+    assert wrapper['created_at']>=original['completed_at'],'copied wrapper predates original execution completion'
+
+def resolve_execution(attempts,latest,run,allowed_heads,engine,shard,read_job,read_step):
+    """Return the actual immutable execution receipt, never a wrapper alone.
+
+    read_job and read_step must retrieve authenticated GitHub bytes (no
+    fallback to cached logs, old receipts, or unverified marker strings).
+    """
+    n,wrapper=latest; key=(engine,shard)
+    assert matrix_job_key(wrapper)==key and job_identity(wrapper,run,allowed_heads)[3]==n
+    assert wrapper['status']=='completed' and wrapper['conclusion']=='success'
+    execution_signature(wrapper)
+    full=read_job(wrapper['id'])
+    assert isinstance(full,bytes)
+    a,aid,sha=execution_marker(full.decode('utf-8',errors='strict'),run,engine,shard,n)
+    expected=(aid,sha)
+    # Original execution exists uniquely at the *marker* attempt. Every
+    # intervening wrapper must be independently accounted for and green;
+    # an actual newer red/different execution may never hide behind an old copy.
+    chain=[]
+    for number in range(a,n+1):
+        matches=[j for j in attempts[number] if matrix_job_key(j)==key]
+        assert len(matches)==1,'missing or duplicate intervening execution/wrapper'
+        job=matches[0]
+        assert job_identity(job,run,allowed_heads)[3]==number
+        assert job['status']=='completed' and job['conclusion']=='success'
+        chain.append(job)
+    original=chain[0]
+    assert len({job['id'] for job in chain})==len(chain),'execution/wrapper job ID reused'
+    assert original['created_at']<=original['started_at'],'claimed actual execution has wrapper-only creation timestamp'
+    assert chain[-1]==wrapper,'latest wrapper disagrees with attempt enumeration'
+    signature=execution_signature(original)
+    step_hashes={}
+    for job in chain:
+        if job['id']!=original['id']:
+            copied_execution_metadata(original,job)
+        raw=full if job['id']==wrapper['id'] else read_job(job['id'])
+        assert isinstance(raw,bytes) and raw==full,'copied full authenticated job log bytes differ'
+        assert execution_marker(raw.decode('utf-8',errors='strict'),run,engine,shard,n)==(a,aid,sha)
+        # The authenticated original AND every copied/current wrapper's exact
+        # attestation step must independently carry the identical marker.
+        # An unavailable endpoint raises; never downgrade to job-log-only.
+        step=read_step(job['id'],attestation_step(job))
+        assert isinstance(step,bytes)
+        assert marker(step.decode('utf-8',errors='strict'),run,a,engine,shard)==expected
+        step_hashes[str(job['run_attempt'])]=hashlib.sha256(step).hexdigest()
+    assert len(step_hashes)==len(chain)
+    return {'attempt':a,'original_job_id':original['id'],'wrapper_attempt':n,'wrapper_job_id':wrapper['id'],
+        'artifact_id':aid,'artifact_sha256':sha,
+        'execution_signature_sha256':hashlib.sha256(json.dumps(signature,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
+        'full_job_sha256':hashlib.sha256(full).hexdigest(),'attestation_step_sha256_by_attempt':step_hashes,
+        'verified_job_ids_by_attempt':{str(job['run_attempt']):job['id'] for job in chain}}
+
+def check_artifact(meta,run,allowed_heads,n,engine,shard,aid,sha):
+    assert meta['id']==aid and meta['name']==f'cross-{run}-{n}-{engine}-{shard}'
+    assert meta['expired'] is False and meta['digest']=='sha256:'+sha
+    assert meta['workflow_run']['id']==run and meta['workflow_run']['head_sha'] in allowed_heads
+    assert type(meta['size_in_bytes']) is int and 0<meta['size_in_bytes']<=LIMIT
+
+def strict_json(raw):
+    def pairs(items):
+        result={}
+        for key,value in items:
+            assert key not in result,'duplicate JSON field'
+            result[key]=value
+        return result
+    return json.loads(raw,object_pairs_hook=pairs)
+
+def archive_files(raw,sha,expected_names,expected_size):
+    assert len(raw)==expected_size,'artifact ZIP length differs from API metadata'
+    assert hashlib.sha256(raw).hexdigest()==sha,"artifact ZIP digest mismatch"
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        entries=archive.infolist()
+        names=[z.filename for z in entries]
+        assert len(names)==len(expected_names) and len(names)==len(set(names)) and set(names)==expected_names
+        assert all(0<=z.file_size<=FILE_LIMIT for z in entries)
+        assert sum(z.file_size for z in entries)<=LIMIT
+        assert {'receipt.json','http.log'}<=expected_names
+        assert all(re.fullmatch(r'(?:receipt\.json|http\.log|[0-9]+\.log)',z.filename)
+            and stat.S_IFMT(z.external_attr>>16) in (0,stat.S_IFREG) for z in entries)
+        return {z.filename:archive.read(z) for z in entries}
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs): return None
+
+def signed_download(location):
+    # Each storage redirect is checked independently; no Authorization sent.
+    # Do not propagate exceptions with expiring signed URLs into CI logs.
+    for _ in range(4):
+        try:parsed=urlsplit(location)
+        except ValueError:raise RuntimeError('invalid signed redirect') from None
+        assert parsed.scheme=='https' and parsed.netloc and not parsed.username and not parsed.password,'invalid signed redirect'
+        try:
+            return build_opener(NoRedirect).open(Request(location,headers={'User-Agent':'guide-cross-retry'}),timeout=60)
+        except HTTPError as ex:
+            if ex.code not in (301,302,303,307,308): raise RuntimeError('signed download failed') from None
+            location=ex.headers.get('Location','')
+        except (URLError,OSError,ValueError):
+            raise RuntimeError('signed download failed') from None
+    raise RuntimeError('too many signed redirects')
+
+def api(path,binary=False):
+    # Only the fixed GitHub API gets the installation token, never a signed
+    # archive/log storage URL. No redirects accepted for metadata.
+    assert path.startswith('/repos/') and not '://' in path
+    url='https://api.github.com'+path
+    request=Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],
+        'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',
+        'User-Agent':'guide-cross-retry'})
+    try:
+        response=build_opener(NoRedirect).open(request,timeout=60)
+    except HTTPError as ex:
+        if not binary or ex.code not in (301,302,303,307,308): raise
+        location=ex.headers['Location']
+        response=signed_download(location)
+    try:
+        with response:
+            raw=response.read(LIMIT+1)
+            assert len(raw)<=LIMIT
+    except (URLError,OSError,ValueError):
+        raise RuntimeError('API or signed download read failed') from None
+    return raw if binary else strict_json(raw)
+
+def pages(path,key):
+    # Exact pagination, capped at ten pages; missing or extra rows fail closed.
+    out=[]; total=None
+    for page in range(1,11):
+        obj=api(path+('&' if '?' in path else '?')+f'per_page=100&page={page}')
+        if total is None: total=obj['total_count']
+        assert obj['total_count']==total
+        rows=obj[key]; assert isinstance(rows,list)
+        out.extend(rows); assert len(out)<=total
+        if len(out)==total: return out
+        assert len(rows)==100
+    raise RuntimeError('Unexpected job pagination size')
+
+def aggregate(src,engine,checkout,artifact_sha,module,dest):
+    context=run_context(src,checkout)
+    run,n=int(context['run_id']),int(context['attempt'])
+    assert 1<=n<=MAX_ATTEMPTS
+    repo=os.environ['GITHUB_REPOSITORY']; assert re.fullmatch(r'[\w.-]+/[\w.-]+',repo)
+    assert all(re.fullmatch(r'[a-f0-9]{40}',context[k]) for k in ('authored_head','base_sha','tree'))
+    merge_parents(src,checkout,context)
+    allowed_heads={context['authored_head'],checkout}
+    prefix=f'/repos/{repo}/actions'
+    summary=api(f'{prefix}/runs/{run}')
+    assert summary['id']==run and summary['run_attempt']==n and summary['event']=='pull_request'
+    assert summary['head_sha'] in allowed_heads
+    assert summary['path'].split('@')[0]=='.github/workflows/guide-cross-browser.yml'
+    attempts={i:pages(f'{prefix}/runs/{run}/attempts/{i}/jobs','jobs') for i in range(1,n+1)}
+    latest_view=pages(f'{prefix}/runs/{run}/jobs?filter=latest','jobs')
+    selected=latest_jobs(attempts,latest_view,run,allowed_heads,n)
+    current_job=running_aggregate(attempts[n],latest_view,run,allowed_heads,n,engine)
+    print(f'Current aggregate job witness: {engine} run={run} attempt={n} job={current_job}',flush=True)
+    rows=extract(src/'tools/guide_cross_browser_commands.json')
+    work=assigned(rows,engine)
+    dirs=[]; attempts_by_shard={}; observed=[]; used=set()
+    for shard in range(SHARD_COUNT):
+        execution=resolve_execution(attempts,selected[(engine,shard)],run,allowed_heads,engine,shard,
+            lambda job_id:api(f'{prefix}/jobs/{job_id}/logs',binary=True),
+            lambda job_id,step:api(f'{prefix}/jobs/{job_id}/steps/{step}/logs',binary=True))
+        number=execution['attempt']
+        aid,sha=execution['artifact_id'],execution['artifact_sha256']
+        assert aid not in used;used.add(aid)
+        meta=api(f'{prefix}/artifacts/{aid}')
+        check_artifact(meta,run,allowed_heads,number,engine,shard,aid,sha)
+        expected_names={'receipt.json','http.log',*(f'{i}.log' for i,_,_ in work[shard])}
+        files=archive_files(api(f'{prefix}/artifacts/{aid}/zip',binary=True),sha,expected_names,meta['size_in_bytes'])
+        folder=dest/str(shard);folder.mkdir(parents=True,exist_ok=False)
+        for name,raw in files.items(): (folder/name).write_bytes(raw)
+        rec=strict_json(files['receipt.json']);assert rec['shard']==shard
+        assert set(files)=={'receipt.json','http.log',*(f"{o['line']}.log" for o in rec['commands'])}
+        dirs.append(folder);observed.append(rec);attempts_by_shard[shard]=str(number)
+        print(f'ATTEST {engine} shard={shard} execution_identity={json.dumps(execution,sort_keys=True,separators=(",",":"))}',flush=True)
+    # A concurrent/stale attempt or new failed run must not be hidden by
+    # artifacts downloaded earlier in this aggregate.
+    end=api(f'{prefix}/runs/{run}')
+    assert end['id']==run and end['run_attempt']==n and end['head_sha']==summary['head_sha'] and end['path']==summary['path']
+    latest_after=pages(f'{prefix}/runs/{run}/jobs?filter=latest','jobs')
+    assert selected==latest_jobs(attempts,latest_after,run,allowed_heads,n)
+    assert running_aggregate(attempts[n],latest_after,run,allowed_heads,n,engine)==current_job
+    exe=executable_path(module,engine)
+    count=verify(observed,rows,engine,checkout,artifact_sha,exe,dirs,
+        hashlib.sha256(Path(exe).read_bytes()).hexdigest(),context,expected_attempts=attempts_by_shard)
+    assert count==ENGINES[engine]
+    print(f'Exact aggregate: {engine} {count} commands; selected attempts {attempts_by_shard}')
+def proof():
+    # Selection and immutable archive/marker proofs only; runner's existing
+    # corrupt command/native launch/log/checkout/artifact/manifest proof remains.
+    engines=list(ENGINES);head='a'*40;sha='b'*64; run=17
+    j=lambda e,i,aid,attempt=1,conclusion='success':dict(name=f'Cross shard ({e}, shard {i})',id=aid,run_id=run,head_sha=head,run_attempt=attempt,status='completed',conclusion=conclusion)
+    base=[j(e,i,10+4*k+i) for k,e in enumerate(engines) for i in range(4)]
+    first=copy.deepcopy(base);first[1]['conclusion']='failure'
+    newer=j(engines[0],1,51,2);good={1:first,2:[newer]}
+    current=copy.deepcopy(base);current[1]=newer
+    assert latest_jobs(good,current,run,{head},2)[(engines[0],1)][0]==2
+    assert latest_jobs(good,current,run,{head},2)[(engines[1],0)][0]==1
+    def rejected(fn):
+        try:fn()
+        except (AssertionError,KeyError,ValueError,zipfile.BadZipFile):return
+        raise AssertionError('hostile input accepted')
+    for bad in (
+        {1:first,2:[]}, {1:first,2:[newer,newer]},
+        {1:first,2:[{**newer,'run_id':run+1}]},
+        {1:first,2:[{**newer,'head_sha':'c'*40}]},
+        {1:first,2:[{**newer,'run_attempt':1}]},
+        {1:first,2:[{k:v for k,v in newer.items() if k!='run_attempt'}]},
+        {1:first,2:[{**newer,'name':f'Cross shard ({engines[0]}, shard 4)'}]},
+        {1:first[1:],2:[{**newer,'id':53,'name':first[0]['name']},newer]},
+        {1:first,2:[{**newer,'status':'in_progress'}]},
+        {1:first,2:[{**newer,'conclusion':'cancelled'}]},
+        {1:first[1:],2:[newer]}, # missing shard zero
+        {1:first,2:[newer],3:[j(engines[1],0,52,3,'failure')]},
+    ): rejected(lambda b=bad:latest_jobs(b,current,run,{head},max(b)))
+    # Independently fetched filter=latest must match every selected job exactly.
+    for bad_view in (
+        current[:-1], current+[current[0]],
+        [*current[:1],{**current[1],'id':99},*current[2:]],
+        [*current[:1],{**current[1],'run_attempt':1},*current[2:]],
+        [*current[:1],{**current[1],'run_id':run+1},*current[2:]],
+        [*current[:1],{**current[1],'head_sha':'c'*40},*current[2:]],
+        [*current[:1],{**current[1],'status':'in_progress'},*current[2:]],
+        [*current[:1],{**current[1],'conclusion':'failure'},*current[2:]],
+        [*current[:1],{**current[1],'name':'Cross shard (firefox, shard 4)'},*current[2:]],
+        [*current[:1],{k:v for k,v in current[1].items() if k!='run_attempt'},*current[2:]],
+        [*current[:1],{**current[1],'id':current[0]['id']},*current[2:]],
+    ): rejected(lambda b=bad_view:latest_jobs(good,b,run,{head},2))
+    # Even if historical enumeration missed a later red rerun, filter=latest blocks it.
+    late_red=j(engines[1],0,52,3,'failure')
+    red_view=current.copy();red_view[4]=late_red
+    rejected(lambda:latest_jobs({**good,3:[]},red_view,run,{head},3))
+    rejected(lambda:latest_jobs({**good,3:[late_red]},red_view,run,{head},3))
+    smoke=dict(name=f'Smoke ({engines[0]})',id=90,run_id=run,head_sha=head,run_attempt=2,status='in_progress',conclusion=None)
+    assert running_aggregate([smoke],current+[smoke],run,{head},2,engines[0])==90
+    # Positive aggregate-only retry: all eight native jobs retained, and a
+    # genuine current aggregate is executing (not a stale successful check).
+    aggregate_only={1:base,2:[smoke]}
+    assert len(latest_jobs(aggregate_only,base+[smoke],run,{head},2))==8
+    assert running_aggregate(aggregate_only[2],base+[smoke],run,{head},2,engines[0])==90
+    for attempt_rows,latest_rows in (
+        ([],current+[smoke]),([smoke],current),([smoke,smoke],current+[smoke]),
+        ([{**smoke,'run_attempt':1}],current+[smoke]),
+        ([{**smoke,'status':'completed','conclusion':'success'}],current+[smoke]),
+        ([smoke],current+[{**smoke,'id':91}]),
+        ([{k:v for k,v in smoke.items() if k!='run_attempt'}],current+[smoke]),
+    ):rejected(lambda a=attempt_rows,l=latest_rows:running_aggregate(a,l,run,{head},2,engines[0]))
+    step=lambda name,n:dict(name=name,number=n,status='completed',conclusion='success')
+    upload=step('Upload complete or failed shard evidence',8)
+    attest=step('Attest immutable receipt upload in job log',9)
+    assert attestation_step({'steps':[upload,attest]})==9
+    for steps in ([upload],[attest],[upload,attest,attest],[upload,{**attest,'conclusion':'failure'}],[upload,{**attest,'number':7}]):
+        rejected(lambda ss=steps:attestation_step({'steps':ss}))
+    # Actual shadow wrapper model: new public IDs and creation time, exact
+    # prior execution metadata/bytes, and only the observed 0 -> null group ID.
+    def execution_job(number,job_id,conclusion='success',group=0):
+        return {**j(engines[0],1,job_id,number,conclusion),
+            'workflow_name':'Guide cross-browser smoke','head_branch':'shadow',
+            'run_url':'https://api.github.com/repos/owner/repo/actions/runs/17',
+            'created_at':f'2026-12-24T00:0{number-1}:00Z',
+            'started_at':'2026-12-24T00:00:01Z','completed_at':'2026-12-24T00:00:30Z',
+            'runner_id':10001,'runner_name':'GitHub Actions 10001',
+            'runner_group_id':group,'runner_group_name':'GitHub Actions',
+            'labels':['ubuntu-24.04'],'steps':[
+                {**upload,'started_at':'2026-12-24T00:00:20Z','completed_at':'2026-12-24T00:00:25Z'},
+                {**attest,'started_at':'2026-12-24T00:00:25Z','completed_at':'2026-12-24T00:00:26Z'}]}
+    o=execution_job(1,101)
+    w=execution_job(2,102,group=None)
+    w3=execution_job(3,103,group=None)
+    m1=f'2026-12-24T00:00:25.123Z GUIDE_CROSS_ARTIFACT run={run} attempt=1 engine={engines[0]} shard=1 id=77 sha256={sha}\n'.encode()
+    full1=b'ordinary authenticated job log line\n'+m1
+    m2=m1.replace(b'attempt=1',b'attempt=2').replace(b'id=77',b'id=78')
+    full2=b'genuine second execution\n'+m2
+    full_logs={101:full1,102:full1,103:full1}
+    step_logs={(101,9):m1,(102,9):m1,(103,9):m1}
+    def resolve(history,latest,logs=full_logs,steps=step_logs):
+        return resolve_execution(history,latest,run,{head},engines[0],1,
+            lambda job_id:logs[job_id],lambda job_id,number:steps[(job_id,number)])
+    def assert_execution(result,a,origin,n,wrapper,artifact):
+        assert (result['attempt'],result['original_job_id'],result['wrapper_attempt'],result['wrapper_job_id'],result['artifact_id'])==(a,origin,n,wrapper,artifact)
+    assert_execution(resolve({1:[o]},(1,o)),1,101,1,101,77)
+    assert_execution(resolve({1:[o],2:[w]},(2,w)),1,101,2,102,77)
+    result=resolve({1:[o],2:[w],3:[w3]},(3,w3))
+    assert_execution(result,1,101,3,103,77)
+    assert result['verified_job_ids_by_attempt']=={'1':101,'2':102,'3':103}
+    assert set(result['attestation_step_sha256_by_attempt'])=={'1','2','3'}
+    # A fresh later execution may supersede an earlier failed job; never
+    # require the failed earlier job to have a usable receipt.
+    real2=execution_job(2,102)
+    real2['started_at']='2026-12-24T00:01:01Z'
+    real2['completed_at']='2026-12-24T00:01:30Z'
+    assert_execution(resolve({1:[{**o,'conclusion':'failure'}],2:[real2]},(2,real2),{102:full2},{(102,9):m2}),2,102,2,102,78)
+    # A copied wrapper cannot hide an intervening red/new execution or
+    # missing original, marker mismatch, byte mutation or unsupported step.
+    for bad_history,bad_latest in (
+        ({1:[{**o,'conclusion':'failure'}],2:[w]},(2,w)),
+        ({1:[o],2:[{**w,'conclusion':'failure'}]},(2,{**w,'conclusion':'failure'})),
+        ({1:[o],2:[],3:[w3]},(3,w3)),
+        ({1:[o],2:[{**w,'conclusion':'failure'}],3:[w3]},(3,w3)),
+        ({1:[o],2:[real2],3:[w3]},(3,w3)),
+        ({1:[o,o],2:[w]},(2,w)),
+        ({1:[],2:[w]},(2,w)),
+        ({1:[{**o,'head_sha':'c'*40}],2:[w]},(2,w)),
+        ({1:[o],2:[{**w,'runner_group_id':9}]},(2,{**w,'runner_group_id':9})),
+        ({1:[o],2:[{**w,'created_at':'2026-12-24T00:00:00Z'}]},(2,{**w,'created_at':'2026-12-24T00:00:00Z'})),
+        ({1:[o],2:[{**w,'runner_id':10002}]},(2,{**w,'runner_id':10002})),
+        ({1:[o],2:[{**w,'completed_at':'2026-12-24T00:00:31Z'}]},(2,{**w,'completed_at':'2026-12-24T00:00:31Z'})),
+        ({1:[o],2:[{**w,'steps':list(reversed(w['steps']))}]},(2,{**w,'steps':list(reversed(w['steps']))})),
+        ({1:[o],2:[{**w,'unexpected_metadata':'not original'}]},(2,{**w,'unexpected_metadata':'not original'})),
+    ):rejected(lambda h=bad_history,l=bad_latest:resolve(h,l))
+    for bad_logs,bad_steps in (
+        ({**full_logs,102:full1+b'one changed byte'},step_logs),
+        ({**full_logs,101:full1+b'one changed byte'},step_logs),
+        ({**full_logs,102:full1+m1},step_logs),
+        ({**full_logs,102:full1.replace(b'attempt=1',b'attempt=0')},step_logs),
+        (full_logs,{(101,9):m1}),
+        (full_logs,{(102,9):m1}),
+        (full_logs,{**step_logs,(102,9):m2}),
+        (full_logs,{**step_logs,(101,9):m1+m1}),
+        (full_logs,{**step_logs,(102,9):m1.replace(b'id=77',b'id=79')}),
+    ):rejected(lambda logs=bad_logs,steps=bad_steps:resolve({1:[o],2:[w]},(2,w),logs,steps))
+    # The independent filter=latest endpoint must agree not only on job ID
+    # but also on complete execution and wrapper metadata.
+    rejected(lambda:latest_jobs(good,[{**current[0],'unexpected_metadata':'changed'},*current[1:]],run,{head},2))
+    text=f'GUIDE_CROSS_ARTIFACT run={run} attempt=2 engine={engines[0]} shard=1 id=77 sha256={sha}'
+    assert marker('2026-12-24T00:00:00.000Z '+text,run,2,engines[0],1)==(77,sha)
+    for bad in (text+'\n'+text,text.replace('attempt=2','attempt=1'),text.replace('run=17','run=18')):
+        rejected(lambda b=bad:marker(b,run,2,engines[0],1))
+    meta=dict(id=77,name=f'cross-{run}-2-{engines[0]}-1',expired=False,digest='sha256:'+sha,size_in_bytes=100,workflow_run=dict(id=run,head_sha=head))
+    check_artifact(meta,run,{head},2,engines[0],1,77,sha)
+    for field,wrong in [('id',78),('name',meta['name'].replace('-2-','-1-')),('digest','sha256:'+'0'*64),('expired',True),('size_in_bytes',0),('workflow_run',dict(id=run+1,head_sha=head))]:
+        rejected(lambda f=field,w=wrong:check_artifact({**meta,f:w},run,{head},2,engines[0],1,77,sha))
+    names={'receipt.json','http.log','1.log'}
+    def make_zip(entries):
+        stream=io.BytesIO()
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore',UserWarning)
+            with zipfile.ZipFile(stream,'w') as z:
+                for entry in entries:z.writestr(entry,'sample')
+        raw=stream.getvalue();return raw,hashlib.sha256(raw).hexdigest()
+    raw,digest=make_zip(sorted(names))
+    assert set(archive_files(raw,digest,names,len(raw)))==names
+    rejected(lambda:archive_files(raw+b'extra',digest,names,len(raw)+5))
+    rejected(lambda:archive_files(raw,digest,names,len(raw)+1))
+    rejected(lambda:strict_json(b'{"run_id":17,"run_id":18}'))
+    rejected(lambda:strict_json(b'{"receipt":{"artifact":"a","artifact":"b"}}'))
+    link=zipfile.ZipInfo('1.log');link.external_attr=(stat.S_IFLNK|0o777)<<16
+    for entries in (
+        ['receipt.json','http.log','1.log','1.log'],
+        ['receipt.json','http.log','../1.log'],
+        ['receipt.json','http.log','/1.log'],
+        ['receipt.json','http.log','1.log','2.log'],
+        ['receipt.json','http.log',link],
+        ['receipt.json','http.log','foreign.txt'],
+        ['receipt.json','http.log'],
+    ):
+        bad,dig=make_zip(entries)
+        rejected(lambda:archive_files(bad,dig,names,len(bad)))
+    before=globals()['LIMIT'];globals()['LIMIT']=1
+    try:rejected(lambda:archive_files(raw,digest,names,len(raw)))
+    finally:globals()['LIMIT']=before
+    before=globals()['FILE_LIMIT'];globals()['FILE_LIMIT']=1
+    try:rejected(lambda:archive_files(raw,digest,names,len(raw)))
+    finally:globals()['FILE_LIMIT']=before
+    rejected(lambda:signed_download('http://example.invalid/not-used'))
+    rejected(lambda:signed_download('https://user:password@example.invalid/not-used'))
+    print('STATIC proof: exact initial eight, explicit attempt, latest API identity cross-check, malformed/missing/duplicate/red/wrong job, immutable archive ID/digest, stale marker and unproven copied execution rejected.')
+if __name__=='__main__':
+    if sys.argv[1:]==['proof']:proof()
+    else:
+        src,engine,checkout,art,module,dest=sys.argv[1:]
+        aggregate(Path(src),engine,checkout,art,Path(module),Path(dest))

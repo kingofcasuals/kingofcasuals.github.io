@@ -3996,6 +3996,21 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   for(const line of section.querySelectorAll('[data-item-weapon-granted] li')){
    const observed=namedSpearGrantDisplay(envelope,row,line.textContent);
    if(observed)line.append(' · ',observed);
+   // These are the two skills granted by this exact named quiver, not by its ordinary base.
+   if(row.id==='unique:the-thaumic-draw:regular'&&envelope.id===row.id&&!row.historical_identity&&
+      [row,record,profile].every(x=>x.name==='The Thaumic Draw'&&x.slot==='Quiver'&&x.kind==='unique'&&x.variant==='regular')&&
+      envelope.current_projected_tooltip===profile&&profile.base==='Volant Quiver'&&
+      profile.preserved_change_source==='ggg-100-unique-name-only-the-thaumic-draw'&&
+      profile.primary_source==='https://vaal.tools/uniques/the_thaumic_draw/'&&
+      profile.secondary_source==='https://poe2db.tw/us/The_Thaumic_Draw'&&
+      profile.grants.length===2&&profile.grants[0]==='Archmage'&&profile.grants[1]==='Mana Tempest'){
+    const slug={'Archmage':'Archmage','Mana Tempest':'Mana_Tempest'}[line.textContent];
+    if(slug){
+     const link=create('a',line.textContent);link.href='https://poe2db.tw/us/'+slug;
+     link.target='_blank';link.rel='noopener noreferrer';link.dataset.itemThaumicGrantLink=slug;
+     line.replaceChildren(link);
+    }
+   }
    if(row.id==='unique:windripper:regular'&&envelope.id===row.id&&!row.historical_identity&&
       [row,record,profile].every(x=>x.name==='Windripper'&&x.slot==='Bow'&&x.kind==='unique'&&x.variant==='regular')&&
       profile.unique_id===469&&profile.base_id===2227&&profile.base==='Greatbow'&&
@@ -6495,6 +6510,11 @@ function renderNamedUpgrade(envelope,row){
   if(q&&g.id==='unique:snakebite:runemastered'&&q.level===38&&q.dex===48&&q.source==='https://poe2db.tw/us/Snakebite'){
    const p=create('p','Reported equip level: 38 '),a=create('a','PoE2DB ↗');a.href=q.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a);entry.append(p);
   }
+  if(q&&g.id==='unique:pledge-of-absolution:runemastered'&&g.unique_id===93&&o.craft.id===689&&
+     o.craft.plain_base_id===2471&&o.craft.new_base_id===5561&&b.req_level===0&&b.req_str===36&&b.req_dex===36&&
+     q.level===52&&q.str===36&&q.dex===36&&q.source==='https://poe2db.tw/us/Pledge_of_Absolution'){
+   const p=create('p','Reported equip level: 52 '),a=create('a','PoE2DB ↗');a.href=q.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a);entry.append(p);
+  }
   section.append(entry);
  }
  const p=create('p'),a=create('a','Game-file recipe ↗'),regular=create('a','Standard '+row.name+' →');
@@ -6652,6 +6672,18 @@ function renderNamedUpgrade(envelope,row){
    const officialDisplay=earlierCraftAmount?displayed.replace('Amount not published.','Amount not listed in the 1.0.0 patch notes.'):displayed;
    const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':officialDisplay);
    const source=field?.source&&sources?.[field.source];
+   if(key==='announcement'&&row.id==='unique:echo-of-kalandra:regular'&&envelope?.id===row.id&&
+      [row,record].every(x=>x.name==='Echo of Kalandra'&&x.kind==='unique'&&x.slot==='Two Hand Sword'&&x.variant==='regular'&&!x.historical_identity)&&
+      field.source==='ggg-100-unique-name-only-echo-of-kalandra'&&field.source===record.change_source&&
+      source?.kind==='official'&&source.version==='1.0.0'&&source.item_keys?.includes(row.id)&&
+      source.url==='https://pathofexile2.com/community/post/683#:~:text=New%20Unique%20item%3A%20Echo%20of%20Kalandra.%20%28previously%20Iter%20Exilium%29'){
+    const note=create('span','Not obtainable yet. GGG hasn’t enabled this sword because of crashes. Wait for their availability announcement. ');
+    note.dataset.echoAvailability101='';
+    const link=create('a','GGG’s Dec. 24 update ↗');
+    link.href='https://www.reddit.com/r/PathOfExile2/comments/1yo2f7m/comment/19ul86r0e5p1h/';
+    link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+    dd.replaceChildren(note);
+   }
    const soulProof=envelope?.current_caster_grant_baseline;
    if(key==='granted_skill'&&row.id==='base:rending-staff:regular'&&envelope?.id===row.id&&!row.historical_identity&&
       [row,record].every(x=>x.name==='Rending Staff'&&x.slot==='Staff'&&x.kind==='base'&&x.variant==='regular')&&
@@ -7620,7 +7652,7 @@ function renderNamedUpgrade(envelope,row){
   const nearest=move<=available?move:visibleMove<=available?available:headingMove<=available?headingMove:0;
   if(nearest)window.scrollBy({top:nearest,behavior:'instant'});
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,phoneReveal,olderComparison} = {}) {
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison} = {}) {
   if (!mode) return;
   const generation = ++ticket;
   // A pending index response may only publish the controls committed at render start.
@@ -7748,7 +7780,26 @@ function renderNamedUpgrade(envelope,row){
    if(row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&!removed){
  const upgrades=index.filter(x=>x.named_upgrade_of===row.id&&x.kind==='unique'&&x.name===row.name&&x.slot===row.slot&&['runeforged','runemastered'].includes(x.variant)&&x.id===row.id.replace(/:regular$/,':'+x.variant));
  if(upgrades.length){const p=create('p','Upgrade options: ');p.className='item-result-meta';p.dataset.namedUpgradeOptions='';
-   for(const [i,x] of upgrades.entries()){if(i)p.append(' · ');const a=create('a',displayName(x)+' →');a.href='#item='+encodeURIComponent(x.id);p.append(a);}article.append(p);}
+   for(const [i,x] of upgrades.entries()){if(i)p.append(' · ');const a=create('a',displayName(x)+' →');a.href='#item='+encodeURIComponent(x.id);
+    // Firefox can dispatch a trusted Enter click with mouse-style detail=1.
+    // Capture only this exact focused, unmodified Enter, as the Classes links do.
+    let fromEnter=false;
+    a.addEventListener('keydown',event=>{
+     fromEnter=event.isTrusted&&!event.defaultPrevented&&event.key==='Enter'&&!event.isComposing&&!event.repeat&&
+      !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&document.activeElement===a;
+    });
+    for(const type of ['blur','pointerdown','keyup'])a.addEventListener(type,()=>{fromEnter=false;});
+    a.addEventListener('click',event=>{
+     const keyboard=event.isTrusted&&document.activeElement===a&&(fromEnter||event.detail===0);
+     fromEnter=false;
+     // Keyboard owns this exact return only. Pointer, middle/modified clicks and copied URLs stay native.
+     if(event.defaultPrevented||!keyboard||event.button!==0||generation!==ticket||!a.isConnected||
+        event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();
+     navigate({scope:'items',id:x.id,q:search.value,page,focusId:x.id,namedUpgradeFrom:row.id,...openState()});
+    });
+    p.append(a);
+   }article.append(p);}
 }
    if(row.patch101===true&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice){
     const patchCue=create('p','1.0.1 patch notes in Details');
@@ -8598,7 +8649,20 @@ function renderNamedUpgrade(envelope,row){
   // The browser can clear a now-hidden patch or filter link after render.
   const hiddenOrigin=(arrival||focusPatch&&!root.contains(focusBeforeHandoff))&&
    focusBeforeHandoff!==document.body&&!focusBeforeHandoff?.getClientRects().length;
-  if(focusPager||focusId)requestAnimationFrame(()=>{
+  if(namedUpgradeReturn)requestAnimationFrame(()=>{
+   if(generation!==ticket||!root.classList.contains('active')||home.hidden||
+      document.activeElement!==focusBeforeHandoff||!namedUpgradeReturn.allowed())return;
+   const link=[...list.querySelectorAll('[data-named-upgrade-options] a')].find(a=>a.hash===namedUpgradeReturn.to&&
+    a.closest('article')?.querySelector(':scope > button[data-item-id]')?.dataset.itemId===namedUpgradeReturn.id);
+   if(!link?.getClientRects().length)return;
+   link.focus({preventScroll:true});
+   window.scrollTo({top:namedUpgradeReturn.y,behavior:'instant'});
+   const top=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+    .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
+   const r=link.getBoundingClientRect();
+   if(r.top<top||r.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
+  });
+  else if(focusPager||focusId)requestAnimationFrame(()=>{
    const active=document.activeElement;
    if(generation!==ticket||(arrival&&(!arrival()||!root.classList.contains('active')||home.hidden))||
     (active!==focusBeforeHandoff&&!(hiddenOrigin&&active===document.body)))return;
@@ -8631,7 +8695,7 @@ function renderNamedUpgrade(envelope,row){
    for(const {node,hidden,inert} of saved){node.hidden=hidden;node.inert=inert;}
   };
  }
- function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, phoneReveal, olderComparison, open, version} = {}) {
+ function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, namedUpgradeReturn, phoneReveal, olderComparison, open, version} = {}) {
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -8643,7 +8707,7 @@ function renderNamedUpgrade(envelope,row){
   if(mode){
    evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
    disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
-   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,phoneReveal,olderComparison});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison});
   }
   else { olderDisclosureObserver?.disconnect(); pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }

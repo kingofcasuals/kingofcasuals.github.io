@@ -81,7 +81,10 @@ const exactArtwork='Artwork: Grinding Gear Games';
     for(const variant of variants){
      const detail=await open('base:heavy-belt-'+variant+':runemastered');
      assert.equal(await detail.locator('[data-item-icon-links]').count(),0);
-     assert.equal(await p.locator('[data-item-card-art='+JSON.stringify('base:heavy-belt-'+variant+':runemastered')+']').count(),0,variant);
+     await detail.getByText(/Exact artwork could not load.*Artwork matched to 1.0.1 item.*Artwork: Grinding Gear Games/).waitFor();
+     assert.equal(await detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Runemastered_Heavy_Belt',variant);
+     assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Runemastered_Heavy_Belt"]').count(),1,variant);
+     assert.equal(await p.locator('[data-item-card-art='+JSON.stringify('base:heavy-belt-'+variant+':runemastered')+']').count(),1,variant);
      assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Heavy_Belt"]').count(),0);
     }
     assert.deepEqual(attempts,[]);
@@ -95,7 +98,7 @@ const exactArtwork='Artwork: Grinding Gear Games';
     assert.deepEqual(attempts,[]);
    }else assert.deepEqual(attempts,[]);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,width===390?'13 exact regular Belt credits, eight new mapped art fallback witnesses, no unapproved remote fetches, four variants excluded and three existing inline URLs unchanged':'3 exact Belt credited link witnesses, no unapproved remote fetches');
+   console.log('PASS',engine,width,width===390?'13 exact regular Belt credits, eight new mapped art fallback witnesses, no unapproved remote fetches, four exact current Runemastered artwork fallbacks and three existing inline URLs unchanged':'3 exact Belt credited link witnesses, no unapproved remote fetches');
    await p.close();
   }
  }finally{await b.close();}

@@ -74,14 +74,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -142,14 +142,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -160,10 +160,10 @@
       "notes": [
         {
           "anchor": "Lowered the attribute requirements of level 54 Body Armours",
-          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+          "text": "About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed."
         }
       ],
-      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "scope": "Older stats below. Check the requirement on your item.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
       "variant": "regular"
@@ -174,14 +174,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -192,10 +192,10 @@
       "notes": [
         {
           "anchor": "Lowered the attribute requirements of level 54 Body Armours",
-          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+          "text": "About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed."
         }
       ],
-      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "scope": "Older stats below. Check the requirement on your item.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
       "variant": "regular"
@@ -256,14 +256,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -274,14 +274,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -341,10 +341,10 @@
       "notes": [
         {
           "anchor": "Lowered the attribute requirements of level 54 Body Armours",
-          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+          "text": "About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed."
         }
       ],
-      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "scope": "Older stats below. Check the requirement on your item.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
       "variant": "regular"
@@ -409,14 +409,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -427,10 +427,10 @@
       "notes": [
         {
           "anchor": "Traps that have rearmed now always explode immediately when triggered",
-          "text": "Once a rearmed trap is triggered, it now explodes immediately instead of waiting its turn. Rearming caused by Izaro’s Prototype is excluded."
+          "text": "Once triggered again, a rearmed trap explodes immediately. Izaro’s Prototype rearm is excluded."
         }
       ],
-      "scope": "Rearming on this base takes four seconds in the earlier 1.0.0.2 data. The change is to triggering rearmed traps, not their rearm time or initial arming delay.",
+      "scope": "Earlier data (1.0.0.2): 4 seconds to rearm. This fix changes detonation, not initial arming or rearm time.",
       "slot": "Trap",
       "summary": "Rearmed traps now detonate immediately when triggered.",
       "variant": "regular"
@@ -441,10 +441,10 @@
       "notes": [
         {
           "anchor": "Lowered the attribute requirements of level 54 Body Armours",
-          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+          "text": "About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed."
         }
       ],
-      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "scope": "Older stats below. Check the requirement on your item.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
       "variant": "regular"
@@ -487,10 +487,10 @@
       "notes": [
         {
           "anchor": "Lowered the attribute requirements of level 54 Body Armours",
-          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+          "text": "About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed."
         }
       ],
-      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "scope": "Older stats below. Check the requirement on your item.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
       "variant": "regular"
@@ -555,10 +555,10 @@
       "notes": [
         {
           "anchor": "Traps that have rearmed now always explode immediately when triggered",
-          "text": "Once a rearmed trap is triggered, it now explodes immediately instead of waiting its turn. Rearming caused by Izaro’s Prototype is excluded."
+          "text": "Once triggered again, a rearmed trap explodes immediately. Izaro’s Prototype rearm is excluded."
         }
       ],
-      "scope": "Rearming on this base takes four seconds in the earlier 1.0.0.2 data. The change is to triggering rearmed traps, not their rearm time or initial arming delay.",
+      "scope": "Earlier data (1.0.0.2): 4 seconds to rearm. This fix changes detonation, not initial arming or rearm time.",
       "slot": "Trap",
       "summary": "Rearmed traps now detonate immediately when triggered.",
       "variant": "regular"
@@ -587,14 +587,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -608,7 +608,7 @@
           "text": "Default active trap limit rises from 5 to 7."
         }
       ],
-      "scope": "This base’s +1 to Trap limit is separate from stored cooldown uses. Other modifiers to the limit still apply.",
+      "scope": "This base adds one active trap, not an extra stored use. Other limit modifiers still apply.",
       "slot": "Trap",
       "summary": "Default active trap limit rises from 5 to 7.",
       "variant": "regular"
@@ -619,14 +619,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -637,14 +637,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -741,14 +741,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -776,7 +776,7 @@
           "text": "Default active trap limit rises from 5 to 7."
         }
       ],
-      "scope": "This base’s +1 to Trap limit is separate from stored cooldown uses. Other modifiers to the limit still apply.",
+      "scope": "This base adds one active trap, not an extra stored use. Other limit modifiers still apply.",
       "slot": "Trap",
       "summary": "Default active trap limit rises from 5 to 7.",
       "variant": "regular"
@@ -841,14 +841,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -895,14 +895,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"
@@ -913,10 +913,10 @@
       "notes": [
         {
           "anchor": "Lowered the attribute requirements of level 54 Body Armours",
-          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+          "text": "About 8% lower attribute requirements on level 54 body armour; exact new values weren’t listed."
         }
       ],
-      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "scope": "Older stats below. Check the requirement on your item.",
       "slot": "Body armour",
       "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
       "variant": "regular"
@@ -1031,14 +1031,14 @@
       "notes": [
         {
           "anchor": "Enabled two Puppet Master mods",
-          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+          "text": "Two new Puppet Master modifiers can roll on Sceptres. Roll values aren’t listed."
         },
         {
           "anchor": "Sceptres with the",
           "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
         }
       ],
-      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "scope": "Crafting mods only, not built-in skills or Spirit.",
       "slot": "Sceptre",
       "summary": "Sceptre crafting: two Puppet Master modifiers added.",
       "variant": "regular"

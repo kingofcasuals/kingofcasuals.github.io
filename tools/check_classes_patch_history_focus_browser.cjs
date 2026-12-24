@@ -133,7 +133,7 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
       A.equal(await clickOpener.getAttribute('href'),'#page=p100');
       await nativeClick(context,page,clickOpener,base+'#page=p100','Classes');
      });
-    }catch(error){realFailure=error;}
+    }catch(error){realFailure=error;console.error('Native Classes exact failure receipt',error.message,'Original cause:',error.cause?.stack||error.cause?.message||'');}
     // Even when the real case fails, run the controls in fresh contexts. Never
     // replace its original error with a control result or cleanup exception.
     const controls=[

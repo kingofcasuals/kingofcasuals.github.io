@@ -23,11 +23,23 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  };
  await dismissChooser(p);
  assert.equal(await p.getByRole('button',{name:/Open passive map|Open planner controls/}).count(),0);
- const retry=await b.newPage({viewport:{width,height:850}});let graphAttempts=0,releasePlanner;
+ const retry=await b.newPage({viewport:{width,height:850}});let graphAttempts=0,releasePlanner,releaseMap;
  const delayPlanner=new Promise(resolve=>releasePlanner=resolve);
+ const delayMap=new Promise(resolve=>releaseMap=resolve);
  await retry.route('**/planner-graph.*.json',async r=>{await delayPlanner;return r.continue();});
- await retry.route('**/tree.*.json',r=>++graphAttempts===1?r.fulfill({status:503,body:'temporary error'}):r.continue());
- await retry.goto(base+'passive-map/');
+ await retry.route('**/tree.*.json',async r=>{if(++graphAttempts===1){await delayMap;return r.fulfill({status:503,body:'temporary error'});}return r.continue();});
+ const firstMap=retry.waitForRequest('**/tree.*.json');
+ await retry.goto(base+'passive-map/',{waitUntil:'commit'});
+ await firstMap;
+ try{await retry.locator('#status').getByText('Loading the 1.0.1 passive map…',{exact:true}).waitFor();}
+ finally{releaseMap();}
+ await retry.locator('#status').getByText('The 1.0.1 map didn’t load. Retry or see the official export under About this map and sources.',{exact:true}).waitFor();
+ const about=retry.getByText('About this map and sources',{exact:true});
+ await about.press('Enter');
+ const exportLink=retry.getByRole('link',{name:'GGG’s 1.0.1 export',exact:true});
+ await exportLink.waitFor();
+ assert.equal(await exportLink.getAttribute('href'),'https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json');
+ await about.press('Enter');
  await retry.getByRole('button',{name:'Retry passive map'}).press('Enter');
  await retry.locator('canvas').waitFor();
  assert.equal(graphAttempts,2);
@@ -52,8 +64,8 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  await q.fill('Avatar of Fire');await q.press('Enter');
  await p.locator('#results').getByRole('button',{name:/^Avatar of Fire/}).first().press('Enter');
  await p.getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
- const text=p.getByRole('link',{name:'Open this node in the text preview'});const href=await text.getAttribute('href');assert.match(href,/^\.\.\/#passive-node=[0-9]+$/);
- await text.press('Enter');await p.locator('#passive-export-viewer [data-export-detail]').getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
+ const text=p.getByRole('link',{name:'Open this node in the text preview'});const href=await text.getAttribute('href');assert.match(href,/^\.\.\/#passive-node-101=[0-9]+$/);
+ await text.press('Enter');await p.locator('#passive-export-viewer-101 [data-export-detail]').getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
  assert.equal(new URL(p.url()).pathname,'/');assert.ok(p.url().endsWith(href.slice(3)));
  assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
  console.log('PASS',engine,width,'Classes/zero route overhead, dedicated route, exact graph auto-open on map route, keyboard and text node link');

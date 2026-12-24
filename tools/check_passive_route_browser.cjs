@@ -52,7 +52,7 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  a.equal(await count(),2);
  a.ok(!await p.locator('#planner-route').isVisible());
  await place(56651);await tap({handoffWitness:true});
- a.equal(await p.locator('#node a[href="../#passive-node=56651"]').count(),1,'real tap must hit exact selected node');
+ a.equal(await p.locator('#node a[href="../#passive-node-101=56651"]').count(),1,'real tap must hit exact selected node');
  a.equal(await count(),2);a.match(await p.locator('#planner-action-status').textContent(),/Remove the passives farther along this path first/);
  await place(35234);await tap();a.equal(await count(),1);
  await place(56651);await tap();a.equal(await count(),0);

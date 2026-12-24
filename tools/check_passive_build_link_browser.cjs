@@ -26,7 +26,7 @@ return (async()=>{const b=await chromium.launch({executablePath:process.env.GUID
  a.ok(!req.some(url=>url.includes('#build=')||url.includes(saved.split('#')[1])));
  await p.evaluate(()=>localStorage.removeItem(location.pathname.endsWith('/preview-1.0.0.html')?'kingofcasuals.passive-planner.draft.v1':'kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'));
  const version=new URL(saved).hash.replace(/\.[0-9a-f]{64}\./,'.'+'f'.repeat(64)+'.');
- await p.goto(map+'?fresh='+width+version);await p.getByText(/different passive-tree preview/).waitFor();
+ await p.goto(map+'?fresh='+width+version);await p.getByText(archive?'This link uses a different passive-tree preview. No build was loaded.':'This link uses a different passive-tree version. No build was loaded.',{exact:true}).waitFor();
  a.equal(await p.locator('#planner-class').inputValue(),'');a.equal(await picks(),0);
  const raw=new URL(saved).hash.split('.');raw[2]=Buffer.from(JSON.stringify(['1','Witch2',2,['4739','65535']])).toString('base64url');
  await p.goto(map+'?invalid='+width+raw.join('.'));await p.getByText(/No build was loaded/).waitFor();

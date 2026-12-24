@@ -49,6 +49,18 @@ const id=(n,v,q)=>'base:'+slug(n)+'-'+slug(q)+':'+v;
      const reviewed=pane.locator('[data-reviewed-properties] dl dt');
      const values=await reviewed.evaluateAll(ts=>ts.filter(t=>t.textContent.trim()==='Implicit').map(t=>t.nextElementSibling.textContent.trim()));
      assert.deepEqual(values.sort(),lines.slice().sort(),key);
+     // This fixture aborts images. Await the new exact art fallback before
+     // testing that the failed image is removed; all old numeric guards remain.
+     if(v==='runemastered'){
+      await pane.getByText(/Exact artwork could not load.*Artwork matched to 1.0.1 item.*Artwork: Grinding Gear Games/).waitFor();
+      const source=pane.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+      assert.equal(await source.getAttribute('href'),'https://poe2db.tw/us/Runemastered_'+n.replaceAll(' ','_'),key);
+      assert.equal(await source.getAttribute('target'),'_blank',key);
+      assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1,key);
+     }else{
+      assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),0,key);
+      assert.equal(await pane.locator('figure[data-catalogue-art]').count(),0,key);
+     }
      assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation],[data-item-card-reference],img').count(),0,key);
      assert.match(await box.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
      assert.match(await box.innerText(),/These records don’t establish 1\.0 stats or availability/);

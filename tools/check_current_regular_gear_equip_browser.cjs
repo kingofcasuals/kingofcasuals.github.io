@@ -83,7 +83,7 @@ const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular
     }else{
      // Crude Bow now has independently verified normal art; the request fence still blocks expanded art.
      assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),1,id);
-     await pane.getByText(/Exact artwork could not load\. Exact item on PoE2DB · Artwork: Grinding Gear Games/).waitFor();
+     await pane.getByText(/Exact artwork could not load\. Shared base artwork · Exact item on PoE2DB · Artwork: Grinding Gear Games/).waitFor();
      assert.equal(await pane.locator('.item-catalogue-art').getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Crude_Bow');
     }
     assert.equal(await pane.locator('img,iframe').count(),0,id);
