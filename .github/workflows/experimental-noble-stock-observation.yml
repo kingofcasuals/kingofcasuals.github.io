@@ -1,0 +1,126 @@
+name: Stock Noble APT layout observation (not release gate)
+on:
+  push:
+    branches: [ci/noble-stock-layout-observation]
+permissions: {}
+jobs:
+  observe:
+    if: github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/ci/noble-stock-layout-observation' && github.run_attempt == 1
+    name: Stock Noble observation (${{ matrix.arm }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arm: [stock-a, stock-b]
+    env:
+      OBS_ARM: ${{ matrix.arm }}
+    steps:
+      - name: Read stock APT layout only; emit sanitized fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import hashlib,json,os,re,subprocess
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          def digest(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def output(*cmd):
+              r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False,text=True)
+              if r.returncode: raise SystemExit('Read-only command failed: '+cmd[0])
+              return r.stdout
+          def atom(x):
+              return x if re.fullmatch(r'[A-Za-z0-9_.+:/ -]{1,160}',x) else '<redacted>'
+          def public_uri(x):
+              if x=='mirror+file:/etc/apt/apt-mirrors.txt': return x
+              try:
+                  u=urlsplit(x)
+                  good_host=u.hostname in {'archive.ubuntu.com','security.ubuntu.com','azure.archive.ubuntu.com','us-east-2.ec2.archive.ubuntu.com'}
+                  if good_host and u.scheme in {'http','https'} and not (u.username or u.password or u.port or u.query or u.fragment) and u.path in {'/ubuntu','/ubuntu/'}:
+                      return x
+              except ValueError: pass
+              return '<unrecognized URI>'
+          def safe_key(x):
+              return x if x=='/usr/share/keyrings/ubuntu-archive-keyring.gpg' else '<unrecognized key reference>'
+          def dpkg_arch():
+              return atom(output('dpkg','--print-architecture').strip())
+          def allowed(values, whitelist):
+              return [x if x in whitelist else '<unrecognized value>' for x in values.split()]
+          fields={'Types','URIs','Suites','Components','Signed-By','Architectures','Architectures-Add','Architectures-Remove','Enabled','Trusted','Allow-Insecure','Allow-Weak','Allow-Downgrade-To-Insecure','Check-Valid-Until','Valid-Until-Min','Valid-Until-Max','Check-Date'}
+          pockets={'noble','noble-updates','noble-backports','noble-security'}
+          components={'main','restricted','universe','multiverse'}
+          def sanitize(f,v):
+              if f=='URIs': return [public_uri(x) for x in v.split()]
+              if f=='Signed-By': return safe_key(v.strip())
+              if f=='Types': return allowed(v,{'deb','deb-src'})
+              if f=='Suites': return allowed(v,pockets)
+              if f=='Components': return allowed(v,components)
+              if f.startswith('Architectures'): return allowed(v,{'amd64','i386','arm64','armhf','ppc64el','riscv64','s390x'})
+              if f in {'Valid-Until-Min','Valid-Until-Max'}: return v if re.fullmatch(r'[0-9]{1,10}',v) else '<unrecognized value>'
+              return v if v.lower() in {'yes','no','true','false','0','1'} else '<unrecognized value>'
+          def deb822(p):
+              blocks=[]
+              for block in re.split(r'\n[ \t]*\n',p.read_text(encoding='utf-8').strip()):
+                  values={}; key=None; unknown=False; malformed=False
+                  for line in block.splitlines():
+                      if not line.strip() or line.lstrip().startswith('#'): continue
+                      if line[0].isspace():
+                          if key is None: malformed=True
+                          elif key in fields: values[key]+=' '+line.strip()
+                          continue
+                      m=re.fullmatch(r'([A-Za-z0-9-]+):\s*(.*)',line)
+                      if not m: malformed=True; key=None; continue
+                      key,val=m.groups()
+                      if key in fields:
+                          if key in values: malformed=True
+                          values[key]=val
+                      else: unknown=True
+                  if values or unknown or malformed:
+                      blocks.append({'fields':{k:sanitize(k,v) for k,v in values.items()},'unknown_fields_present':unknown,'malformed':malformed})
+              return blocks
+          def mirror(p):
+              rows=[]
+              for line in p.read_text(encoding='utf-8').splitlines():
+                  if not line.strip() or line.lstrip().startswith('#'): continue
+                  tokens=line.split()
+                  attrs=[x if re.fullmatch(r'(?:priority:[0-9]{1,4}|arch:amd64)',x) else '<unrecognized attribute>' for x in tokens[1:]]
+                  rows.append({'uri':public_uri(tokens[0]),'attrs':attrs})
+              return rows
+          def exists(p): return p.is_file()
+          apt=output('apt-config','dump') # captured, never emitted verbatim
+          whitelist={'APT::Architecture','Acquire::Retries','Acquire::http::Timeout','Acquire::https::Timeout','Acquire::AllowInsecureRepositories','Acquire::AllowWeakRepositories','Acquire::AllowDowngradeToInsecureRepositories','APT::Get::AllowUnauthenticated','Acquire::Check-Valid-Until','Acquire::Check-Date'}
+          recognized={}
+          for line in apt.splitlines():
+              m=re.fullmatch(r'([^ ]+) "([^"]*)";',line)
+              if not m: continue
+              k,v=m.groups()
+              if k in whitelist:
+                  recognized[k]=v if re.fullmatch(r'(?:amd64|i386|[0-9]{1,8}|true|false|yes|no)',v,re.I) else '<unrecognized value>'
+          paths=[Path('/etc/apt/apt-mirrors.txt'),Path('/etc/apt/sources.list.d/ubuntu.sources'),Path('/usr/share/keyrings/ubuntu-archive-keyring.gpg')]
+          mf,uf,keyring=paths
+          stock_other=[Path('/etc/apt/sources.list'),*Path('/etc/apt/sources.list.d').glob('*.list'),*Path('/etc/apt/sources.list.d').glob('*.sources')]
+          # Never print arbitrary contents, filenames or digests of third-party source stanzas.
+          other_count=sum(p.is_file() and p!=uf for p in stock_other)
+          release={}
+          for line in Path('/etc/os-release').read_text().splitlines():
+              k,sep,v=line.partition('=')
+              if sep and k in {'ID','VERSION_ID','VERSION_CODENAME'}: release[k]=atom(v.strip('"'))
+          receipt={
+              'run':atom(os.environ.get('GITHUB_RUN_ID','')),'attempt':atom(os.environ.get('GITHUB_RUN_ATTEMPT','')),
+              'arm':atom(os.environ.get('OBS_ARM','')),'head':atom(os.environ.get('GITHUB_SHA','')),
+              'image_os':atom(os.environ.get('ImageOS','')),'image_version':atom(os.environ.get('ImageVersion','')),
+              'runner_os':atom(os.environ.get('RUNNER_OS','')),'runner_arch':atom(os.environ.get('RUNNER_ARCH','')),
+              'release':release,'dpkg_arch':dpkg_arch(),
+              'apt_version':atom(output('dpkg-query','-W','-f=${Version}','apt').strip()),
+              'dpkg_version':atom(output('dpkg-query','-W','-f=${Version}','dpkg').strip()),
+              'apt_config_selected':recognized,'other_source_file_count':other_count,
+              'ubuntu_keyring_sha256':digest(keyring) if exists(keyring) else None,
+              'ubuntu_source_sha256':digest(uf) if exists(uf) else None,
+              'ubuntu_deb822':deb822(uf) if exists(uf) else None,
+              'mirror_list_sha256':digest(mf) if exists(mf) else None,
+              'mirror_rows':mirror(mf) if exists(mf) else None,
+          }
+          print('NOBLE_STOCK_LAYOUT '+json.dumps(receipt,sort_keys=True,separators=(',',':')))
+          PY
