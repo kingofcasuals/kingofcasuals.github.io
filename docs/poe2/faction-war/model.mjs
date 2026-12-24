@@ -46,13 +46,16 @@ export function newer(previous, candidate) {
   if (gap===0 && JSON.stringify(previous)!==JSON.stringify(candidate)) throw Error('Conflicting source timestamp rejected');
   return gap===0?previous:candidate;
 }
-export const isWeapon = c => c.flags.HasWeapon === true || c.flags.WeaponPreparing === true;
-export const isAttacked = c => c.flags.UnderAttack === true;
+export const EVENT_READY_AT = '2026-12-26T19:00:00Z';
+export const inPlay = c => c.flags.Destroyed !== true;
+export const isWeapon = c => inPlay(c) && (c.flags.HasWeapon === true || c.flags.WeaponPreparing === true || c.flags.WeaponPrepared === true);
+export const isAttacked = c => inPlay(c) && c.flags.UnderAttack === true;
+export const eventMatches = snapshot => snapshot ? snapshot.data.filter(c => isWeapon(c) && timeOf(c.weapon_ready_at) === timeOf(EVENT_READY_AT)) : [];
 export function graph(snapshot) {
   const nodes=new Map(snapshot.data.map(c=>[c.index,c])), edges=[], seen=new Set(), degree=new Map(snapshot.data.map(c=>[c.index,0]));
   for(const c of snapshot.data) for(const i of c.adjacent_castle_indices) {
     const a=Math.min(i,c.index),b=Math.max(i,c.index),key=a+':'+b;
-    if(seen.has(key))continue;
+    if(!inPlay(nodes.get(a))||!inPlay(nodes.get(b))||seen.has(key))continue;
     seen.add(key);
     edges.push({a,b,frontier:nodes.get(a).faction!==nodes.get(b).faction});
     degree.set(a,degree.get(a)+1);degree.set(b,degree.get(b)+1);
@@ -61,15 +64,16 @@ export function graph(snapshot) {
 }
 export function summarize(snapshot) {
   const counts=Object.fromEntries(FACTIONS.map(f=>[f,0])), commanders={...counts};
-  for(const c of snapshot.data){counts[c.faction]++;commanders[c.faction]+=c.commanders;}
+  const active=snapshot.data.filter(inPlay);
+  for(const c of active){counts[c.faction]++;commanders[c.faction]+=c.commanders;}
   const g=graph(snapshot);
-  return {total:snapshot.data.length,counts,commanders,frontiers:g.edges.filter(e=>e.frontier).length,
+  return {total:active.length,destroyed:snapshot.data.length-active.length,counts,commanders,frontiers:g.edges.filter(e=>e.frontier).length,
     attacked:snapshot.data.filter(isAttacked).length,weapons:snapshot.data.filter(isWeapon).length};
 }
 export function changes(before,after) {
   if(!before||!after)return [];
   const previous=new Map(before.data.map(c=>[c.index,c]));
-  return after.data.filter(c=>previous.has(c.index)&&previous.get(c.index).faction!==c.faction)
+  return after.data.filter(c=>previous.has(c.index)&&inPlay(c)&&inPlay(previous.get(c.index))&&previous.get(c.index).faction!==c.faction)
     .map(c=>({index:c.index,from:previous.get(c.index).faction,to:c.faction,captured:c.captured}));
 }
 export function mergeHistory(history,snapshot,max=48) {

@@ -24,15 +24,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - name: Verify static archive and actual upstream fetch (no writes to GitHub)
-        run: |
-          set -euo pipefail
-          python3 -B tools/check_faction_war_static_cache.py
-          dir="$(mktemp -d)"
-          python3 -B tools/faction_war_static_cache.py "$dir" --seed docs/poe2/faction-war/snapshot.json
-          python3 -B tools/faction_war_static_cache.py "$dir"
-          test -s "$dir/latest.json"
-          test -s "$dir/history.json"
+      - name: Verify static archive and rate-limit fixtures (no upstream or GitHub writes)
+        run: python3 -B tools/check_faction_war_static_cache.py
       - name: Install pinned native browser
         shell: bash
         run: |
@@ -55,6 +48,16 @@ jobs:
             sleep .2
           done
           node tools/check_faction_war_hosted_smoke.cjs http://127.0.0.1:8769/
+
+      - name: Verify authorized actual upstream fetch (release requirement)
+        env:
+          FACTION_WAR_USER_AGENT: ${{ vars.FACTION_WAR_USER_AGENT }}
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          python3 -B tools/faction_war_static_cache.py "$dir" --seed docs/poe2/faction-war/snapshot.json
+          test -s "$dir/latest.json"
+          test -s "$dir/history.json"
 
   collect:
     # Scheduled workflows run only on the default branch. Never let a PR,
@@ -85,12 +88,17 @@ jobs:
           path: archive
           fetch-depth: 1
       - name: Validate, retain last good on failure, commit one observation
+        env:
+          FACTION_WAR_USER_AGENT: ${{ vars.FACTION_WAR_USER_AGENT }}
         shell: bash
         run: |
           set -euo pipefail
           test "$(git -C archive branch --show-current)" = faction-cache
           python3 -B source/tools/faction_war_static_cache.py archive --seed source/docs/poe2/faction-war/snapshot.json
           git -C archive add -- latest.json history.json snapshots
+          if test -e archive/retry.json || git -C archive ls-files --error-unmatch retry.json >/dev/null 2>&1; then
+            git -C archive add -A -- retry.json
+          fi
           if git -C archive diff --cached --quiet; then exit 0; fi
           git -C archive -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified faction castle observations'
           git -C archive push origin HEAD:refs/heads/faction-cache

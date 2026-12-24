@@ -7,6 +7,8 @@ No third-party Python dependencies. Source timestamps, not requests, define hist
 from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from urllib.error import HTTPError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -70,16 +72,58 @@ def normalize(raw, now=None):
 def encode(value):
     return (json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(",",":"))+"\n").encode("utf-8")
 
+class CollectionIdentityUnavailable(ValueError):
+    pass
+
+class UpstreamDeferred(Exception):
+    def __init__(self, not_before):
+        super().__init__("Upstream requested a later collection time")
+        self.not_before=not_before
+
+def collection_agent(value=None):
+    if value is None:value=os.environ.get("FACTION_WAR_USER_AGENT","")
+    if not isinstance(value,str) or not re.fullmatch(r"OAuth [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+ \(contact: [^\r\n()]+\)(?: [^\r\n]+)?",value):
+        raise CollectionIdentityUnavailable("GGG API identification unavailable; recurring collection disabled")
+    return value
+
+def retry_not_before(headers, now=None):
+    now=time.time() if now is None else now
+    delays=[]
+    retry=headers.get("Retry-After","")
+    if retry:
+        try:
+            if re.fullmatch(r"[0-9]+",retry.strip()):delays.append(int(retry.strip()))
+            else:
+                dt=parsedate_to_datetime(retry)
+                if dt.tzinfo is None:dt=dt.replace(tzinfo=timezone.utc)
+                delays.append(max(0,dt.timestamp()-now))
+        except (ValueError,OverflowError,TypeError):pass
+    # Official dynamic rate-limit states: hit count, interval, remaining active restriction.
+    for rule in headers.get("X-Rate-Limit-Rules","").split(","):
+        rule=rule.strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]+",rule):continue
+        for state in headers.get("X-Rate-Limit-"+rule+"-State","").split(","):
+            if re.fullmatch(r"[0-9]+:[0-9]+:[0-9]+",state.strip()):
+                delays.append(int(state.strip().split(":")[2]))
+    import math
+    # Never resume before a header; if no trustworthy instruction, conservatively wait 30 min.
+    return math.ceil(now+max([POLL_SECONDS]+delays if delays else [1800]))
+
 def read_upstream():
+    agent=collection_agent()
     context=ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE") or None)
-    req=Request(SOURCE,headers={"Accept":"application/json","User-Agent":"KingOfCasuals-FactionWar/1.0 (public castle data; cached)"})
-    with urlopen(req,timeout=15,context=context) as response:
-        if response.geturl()!=SOURCE or response.headers.get_content_type()!="application/json":
-            raise ValueError("Unexpected upstream response")
-        chunk=response.read(MAX_BYTES+1)
-        if len(chunk)>MAX_BYTES:
-            raise ValueError("Oversized upstream response")
-        return normalize(json.loads(chunk))
+    req=Request(SOURCE,headers={"Accept":"application/json","User-Agent":agent})
+    try:
+        with urlopen(req,timeout=15,context=context) as response:
+            if response.geturl()!=SOURCE or response.headers.get_content_type()!="application/json":
+                raise ValueError("Unexpected upstream response")
+            chunk=response.read(MAX_BYTES+1)
+            if len(chunk)>MAX_BYTES:
+                raise ValueError("Oversized upstream response")
+            return normalize(json.loads(chunk))
+    except HTTPError as err:
+        if err.code in (429,503):raise UpstreamDeferred(retry_not_before(err.headers or {})) from None
+        raise
 
 class Cache:
     def __init__(self,path,seed=None,limit=MAX_HISTORY):
@@ -124,7 +168,7 @@ class Cache:
         with self.lock:return self.frames[-1] if self.frames else None
     def index(self):
         with self.lock:
-            return [{"at":f["meta"]["last_update"],"total":len(f["data"]),"counts":{k:sum(c["faction"]==k for c in f["data"]) for k in FACTIONS}} for f in self.frames]
+            return [{"at":f["meta"]["last_update"],"total":sum(c["flags"].get("Destroyed") is not True for c in f["data"]),"counts":{k:sum(c["faction"]==k and c["flags"].get("Destroyed") is not True for c in f["data"]) for k in FACTIONS}} for f in self.frames]
     def get(self,at):
         with self.lock:return next((f for f in self.frames if f["meta"]["last_update"]==at),None)
 
@@ -135,8 +179,14 @@ def poll(cache, stop):
             changed=cache.accept(read_upstream())
             print("GGG observation",cache.latest()["meta"]["last_update"],"stored" if changed else "unchanged",flush=True)
             wait=POLL_SECONDS
+        except CollectionIdentityUnavailable:
+            print("GGG collection disabled: identification unavailable",file=sys.stderr,flush=True)
+            return
+        except UpstreamDeferred as exc:
+            wait=max(POLL_SECONDS,exc.not_before-time.time())
+            print("GGG requested a collection delay",file=sys.stderr,flush=True)
         except Exception as exc:
-            print("GGG poll failed:",type(exc).__name__,str(exc)[:180],file=sys.stderr,flush=True)
+            print("GGG poll failed:",type(exc).__name__,file=sys.stderr,flush=True)
             wait=min(1800,max(POLL_SECONDS,wait*2))
         stop.wait(wait)
 

@@ -1,4 +1,4 @@
-import {FACTIONS,POLL_MS,validateSnapshot,newer,isWeapon,isAttacked,graph,summarize,changes,mergeHistory,freshness,formatTime,timeOf} from './model.mjs';
+import {FACTIONS,POLL_MS,validateSnapshot,newer,isWeapon,isAttacked,graph,summarize,changes,mergeHistory,freshness,formatTime,timeOf,inPlay,eventMatches,EVENT_READY_AT} from './model.mjs';
 const $=id=>document.getElementById(id);
 const COLORS={Karui:'#ee8a76',Ezomyte:'#72bdfa',Maraketh:'#8cdaa6'};
 const SYMBOLS={Karui:'▲',Ezomyte:'■',Maraketh:'●'};
@@ -44,7 +44,7 @@ function loadLocal(){
 }
 function adopt(candidate,source){
   const prior=latest;latest=newer(latest,candidate);delivery=source;remember(latest);
-  if(mode==='live'&&prior!==latest)showSnapshot(latest);
+  if(mode==='live'&&prior!==latest)showSnapshot(latest,{keepNeighborFocus:Boolean(prior)});
   refreshEvent();refreshHistory();
 }
 async function refresh({force=false}={}){
@@ -66,37 +66,52 @@ function updateStatus(){
   $('refresh').disabled=!initialized||busy||Date.now()-lastAttempt<MIN_MANUAL_MS;
 }
 function refreshEvent(){
-  const weapon=latest?.data.filter(isWeapon)||[];
-  $('find-weapon').disabled=weapon.length===0;
-  if(!weapon.length){setText('event-status',latest?'No weapon flag in the latest available snapshot.':'Waiting for castle data.');setText('event-clock','Scheduled event: Dec 26 · 1 p.m. Central');return;}
-  setText('event-status',weapon.map(c=>`Castle #${c.index} · ${c.faction}${c.flags.WeaponPreparing?' · preparing':''}`).join(' | '));
-  const dates=weapon.map(c=>c.weapon_ready_at).filter(Boolean);
-  if(!dates.length){setText('event-clock','Weapon readiness time not supplied by feed.');return;}
-  const time=Math.min(...dates.map(timeOf)),left=time-Date.now();
+  const matches=eventMatches(latest),c=matches.length===1?matches[0]:null,stale=freshness(latest)!=='recent';
+  $('find-weapon').disabled=!c||stale;
+  if(c){
+    const preparation=c.flags.WeaponPrepared?'prepared (source flag)':c.flags.WeaponPreparing?'preparing':'weapon flagged';
+    const description='Castle #'+c.index+' · '+c.faction+' · '+preparation+' · Source updated '+formatTime(latest.meta.last_update);
+    setText('event-status',stale?'Last observed: '+description+' · Stale; current control unconfirmed.':description);
+  }else setText('event-status',!latest?'Waiting for castle data.':matches.length>1?'Multiple castles match this event time; featured castle unconfirmed.':'Featured castle not yet identified by the available feed.');
+  const time=timeOf(EVENT_READY_AT),left=time-Date.now();
   if(left<=0){setText('event-clock','Scheduled readiness reached · launch unconfirmed');return;}
   const secs=Math.floor(left/1000),d=Math.floor(secs/86400),h=Math.floor(secs/3600)%24,m=Math.floor(secs/60)%60,s=secs%60;
-  setText('event-clock',`${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s · ${formatTime(new Date(time).toISOString())}`);
+  setText('event-clock',d+'d '+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s · '+formatTime(EVENT_READY_AT));
 }
-function visibleCastle(c){return filter==='all'||c.faction===filter||isWeapon(c);}
+function visibleCastle(c){return filter==='all'||(inPlay(c)&&(c.faction===filter||isWeapon(c)));}
 function stats(){
   const result=summarize(view);$('stats').replaceChildren(...FACTIONS.map(f=>{
-    const box=make('article',undefined,'stat'),pct=100*result.counts[f]/result.total;
-    box.style.setProperty('--faction',COLORS[f]);box.append(make('h3',SYMBOLS[f]+' '+f),make('strong',result.counts[f]+' / '+result.total),make('p',pct.toFixed(0)+'% of castles','small'));
+    const box=make('article',undefined,'stat'),pct=result.total?100*result.counts[f]/result.total:0;
+    box.style.setProperty('--faction',COLORS[f]);box.append(make('h3',SYMBOLS[f]+' '+f),make('strong',result.counts[f]+' / '+result.total),make('p',pct.toFixed(0)+'% of castles in play','small'));
     const bar=make('div',undefined,'bar'),i=make('i');i.style.width=pct+'%';bar.append(i);box.append(bar);return box;
   }));
+  if(result.destroyed)$('stats').append(make('p',result.destroyed+' destroyed · no longer in play','small'));
 }
 function rebuildSelect(){
   const old=selection;const options=[new Option('Choose a castle','')];
-  for(const c of view.data.filter(visibleCastle))options.push(new Option('#'+c.index+' · '+c.faction+(isWeapon(c)?' · Weapon':'')+(isAttacked(c)?' · Under attack':''),String(c.index)));
+  for(const c of view.data.filter(visibleCastle))options.push(new Option('#'+c.index+' · '+(inPlay(c)?c.faction+(isWeapon(c)?' · Weapon':'')+(isAttacked(c)?' · Under attack':''):'Destroyed (not in play)'),String(c.index)));
   $('castle-select').replaceChildren(...options);$('castle-select').value=old===null?'':String(old);
 }
-function showSnapshot(snapshot){
+function showSnapshot(snapshot,{keepNeighborFocus=false}={}){
+  const oldSelection=selection,active=document.activeElement;
+  const neighbor=keepNeighborFocus&&$('details').contains(active)&&active.matches('button[data-castle-neighbor]')?active.dataset.castleNeighbor:null;
+  const before=neighbor!==null?active.getBoundingClientRect():null;
+  const wasVisible=before&&before.top>=0&&before.bottom<=innerHeight;
   view=snapshot;network=graph(view);
   const sig=JSON.stringify(view.data.map(c=>[c.index,c.block_x,c.block_y]));
   if(geometrySignature!==sig){geometrySignature=sig;const xs=view.data.map(c=>c.block_x),ys=view.data.map(c=>c.block_y);bounds={minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};zoom=1;pan={x:0,y:0};}
   setText('view-label',mode==='live'?'Latest available observation':'Historical observation · '+formatTime(snapshot.meta.last_update));
   if(selection!==null&&(!network.nodes.has(selection)||!visibleCastle(network.nodes.get(selection))))selection=null;
   stats();rebuildSelect();renderDetails();draw();
+  if(neighbor!==null&&!active.isConnected&&document.activeElement===document.body){
+    const target=selection===oldSelection?[...$('details').querySelectorAll('button[data-castle-neighbor]')].find(b=>b.dataset.castleNeighbor===neighbor):null;
+    if(target){
+      target.focus({preventScroll:true});
+      const box=target.getBoundingClientRect();
+      if(wasVisible&&document.activeElement===target&&(box.top<0||box.bottom>innerHeight))
+        target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    }else $('castle-select').focus();
+  }
 }
 function setFilter(f){
   filter=f;
@@ -114,16 +129,20 @@ function renderDetails(){
   const d=$('details');d.replaceChildren();
   const c=network?.nodes.get(selection);
   if(!c){d.append(make('p','Select a castle on the map or in the list.','small'));return;}
-  d.append(make('h3','Castle #'+c.index+' · '+c.faction));
-  if(isWeapon(c))d.append(make('p','Weapon flag present'+(c.flags.WeaponPreparing?' · preparing':''),'clock'));
+  d.append(make('h3','Castle #'+c.index+' · '+(inPlay(c)?c.faction:'Destroyed — no longer in play')));
+  if(!inPlay(c)){
+    d.append(make('p','Last recorded faction: '+c.faction,'small'),make('p','Atlas block: '+c.block_x+', '+c.block_y,'small'));
+    return;
+  }
+  if(isWeapon(c))d.append(make('p','Weapon flag present'+(c.flags.WeaponPrepared?' · prepared':c.flags.WeaponPreparing?' · preparing':''),'clock'));
   if(isAttacked(c))d.append(make('p','Under attack (source flag)','small'));
   const dl=make('dl');
-  const rows=[['Atlas block',c.block_x+', '+c.block_y],['Last capture',formatTime(c.captured)],['Relative strength',(c.relative_strength*100).toFixed(1)+'%'],['Commanders',c.commanders.toLocaleString()],['Connected castles',String(network.degree.get(c.index))]];
+  const rows=[['Atlas block',c.block_x+', '+c.block_y],['Last capture',formatTime(c.captured)],['Relative strength',(c.relative_strength*100).toFixed(1)+'%'],['Commanders',c.commanders.toLocaleString()],['Active connections',String(network.degree.get(c.index))]];
   if(c.weapon_ready_at)rows.push(['Scheduled readiness',formatTime(c.weapon_ready_at)]);
   for(const [k,v] of rows)dl.append(make('dt',k),make('dd',v));d.append(dl);
   d.append(make('h3','Neighbors'));
   const n=make('div',undefined,'neighbors');
-  for(const index of c.adjacent_castle_indices){const target=network.nodes.get(index),b=make('button','#'+index+' · '+target.faction);b.type='button';b.addEventListener('click',()=>{selectCastle(index,{center:true});$('castle-select').focus();});n.append(b);}
+  for(const index of c.adjacent_castle_indices){const target=network.nodes.get(index),b=make('button','#'+index+' · '+(inPlay(target)?target.faction:'Destroyed (not in play)'));b.type='button';b.dataset.castleNeighbor=String(index);b.addEventListener('click',()=>{selectCastle(index,{center:true});$('castle-select').focus();});n.append(b);}
   d.append(n);
 }
 function projection(c){
@@ -160,7 +179,8 @@ function draw(){
     if(isWeapon(c)||isAttacked(c)||c.index===selection){
       ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);ctx.lineWidth=isWeapon(c)?3:2;ctx.strokeStyle=isWeapon(c)?'#ffe09a':isAttacked(c)?'#ff9c55':'#fff';ctx.setLineDash(isAttacked(c)&&!isWeapon(c)?[3,3]:[]);ctx.stroke();ctx.setLineDash([]);
     }
-    shape(c,x,y,r);ctx.fillStyle=COLORS[c.faction];ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='#0a1019';ctx.stroke();
+    if(inPlay(c)){shape(c,x,y,r);ctx.fillStyle=COLORS[c.faction];ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='#0a1019';ctx.stroke();}
+    else {ctx.beginPath();ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r);ctx.lineWidth=2;ctx.strokeStyle='#a5aab4';ctx.stroke();}
     if(isWeapon(c)||c.index===selection||zoom>1.8){
       ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0a1019';ctx.strokeText('#'+c.index,x,y-r-9);ctx.fillStyle='#fff';ctx.fillText('#'+c.index,x,y-r-9);
     }
@@ -198,14 +218,14 @@ $('zoom-in').onclick=()=>zoomBy(1.25);$('zoom-out').onclick=()=>zoomBy(.8);$('fi
 $('frontiers').onchange=draw;$('commanders').onchange=draw;
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-faction]');if(b)setFilter(b.dataset.faction);});
 $('castle-select').onchange=()=>{const v=$('castle-select').value;if(v===''){selection=null;renderDetails();draw();}else selectCastle(Number(v),{center:true});};
-$('find-weapon').onclick=()=>{if(!latest)return;returnLive();const flags=latest.data.filter(isWeapon),ix=flags.findIndex(c=>c.index===selection),c=flags[(ix+1)%flags.length];if(c){selectCastle(c.index,{center:true});$('castle-select').focus();}};
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.map').requestFullscreen();}catch{setText('map-help','Fullscreen is unavailable on this device. Use zoom and Fit map instead.');}};
+$('find-weapon').onclick=()=>{const matches=eventMatches(latest);if(matches.length!==1||freshness(latest)!=='recent')return;returnLive();selectCastle(matches[0].index,{center:true});$('castle-select').focus();};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.map-layout').requestFullscreen();}catch{setText('map-help','Fullscreen is unavailable on this device. Use zoom and Fit map instead.');}};
 $('fullscreen').hidden=!document.fullscreenEnabled;document.addEventListener('fullscreenchange',()=>{setText('fullscreen',document.fullscreenElement?'Exit fullscreen':'Fullscreen');resize();});
 new ResizeObserver(resize).observe(canvas);
 function listHistory(){
   const map=new Map(remoteIndex.map(x=>[x.at,x]));
-  if(mode!=='live'&&view)map.set(mode,{at:mode,counts:summarize(view).counts,total:view.data.length});
-  for(const s of localHistory)map.set(s.meta.last_update,{at:s.meta.last_update,counts:summarize(s).counts,total:s.data.length});
+  if(mode!=='live'&&view)map.set(mode,{at:mode,counts:summarize(view).counts,total:summarize(view).total});
+  for(const s of localHistory)map.set(s.meta.last_update,{at:s.meta.last_update,counts:summarize(s).counts,total:summarize(s).total});
   return [...map.values()].sort((a,b)=>timeOf(a.at)-timeOf(b.at));
 }
 function refreshHistory(){
@@ -220,7 +240,7 @@ function refreshHistory(){
     const list=make('div',undefined,'history-observations');
     for(const row of rows.slice(-8)){
       const r=make('div',undefined,'history-row'),d=make('span',formatTime(row.at)),bars=make('div',undefined,'bars');
-      for(const f of FACTIONS){const b=make('i');b.style.width=(100*row.counts[f]/row.total)+'%';b.style.background=COLORS[f];bars.append(b);}
+      for(const f of FACTIONS){const b=make('i');b.style.width=((row.total?100*row.counts[f]/row.total:0))+'%';b.style.background=COLORS[f];bars.append(b);}
       bars.setAttribute('aria-hidden','true');r.append(d,bars,make('span',FACTIONS.map(f=>SYMBOLS[f]+' '+row.counts[f]).join(' · ')));list.append(r);
     }section.append(list);
   }
@@ -254,7 +274,7 @@ async function loadSharedHistory({silent=false}={}){
   try{
     const raw=await request(historyURL(),{max:250_000});if(!Array.isArray(raw)||raw.length>600)throw Error('Invalid history');
     const seen=new Set();
-    remoteIndex=raw.map(r=>{if(!r||!Number.isFinite(timeOf(r.at))||seen.has(r.at)||!Number.isSafeInteger(r.total)||r.total<=0||r.total>1000||timeOf(r.at)>Date.now()+300000||!r.counts||FACTIONS.some(f=>!Number.isSafeInteger(r.counts[f])||r.counts[f]<0)||FACTIONS.reduce((n,f)=>n+r.counts[f],0)!==r.total)throw Error('Invalid history entry');seen.add(r.at);return r;});
+    remoteIndex=raw.map(r=>{if(!r||!Number.isFinite(timeOf(r.at))||seen.has(r.at)||!Number.isSafeInteger(r.total)||r.total<0||r.total>1000||timeOf(r.at)>Date.now()+300000||!r.counts||FACTIONS.some(f=>!Number.isSafeInteger(r.counts[f])||r.counts[f]<0)||FACTIONS.reduce((n,f)=>n+r.counts[f],0)!==r.total)throw Error('Invalid history entry');seen.add(r.at);return r;});
     if(mode==='live')setText('history-status','Shared source observations plus this browser’s saved snapshots. Captures between observations may be missed.');refreshHistory();
   }catch{if(!silent)setText('history-status','Shared history unavailable; saved local observations remain available.');}
   finally{indexBusy=false;}
