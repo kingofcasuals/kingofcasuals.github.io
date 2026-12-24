@@ -172,11 +172,17 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
     assert receipt['artifact_after']==original and receipt['source_clean_after'] is True
     assert all(x['exit_code']==0 and x['launch_ok'] and x['timed_out'] is False and x['cleanup_ok'] is True for x in receipt['commands'])
 
-def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_roots,expected_executable_sha=None,expected_context=None):
+def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_roots,expected_executable_sha=None,expected_context=None,expected_attempts=None):
     assert engine in ENGINES and sorted(v['shard'] for v in actual)==list(range(SHARD_COUNT)) and len(actual)==SHARD_COUNT and len(log_roots)==SHARD_COUNT
+    if expected_attempts is not None:
+        assert expected_context is not None and set(expected_attempts)==set(range(SHARD_COUNT))
+        assert all(isinstance(n,str) and n.isdigit() and 1<=int(n)<=int(expected_context['attempt']) for n in expected_attempts.values())
     for v in actual:
         i=v['shard']
-        if expected_context is not None:assert all(v.get(k)==val for k,val in expected_context.items()),'wrong run, attempt, tree or authored head/base'
+        if expected_context is not None:
+            selected=dict(expected_context)
+            if expected_attempts is not None:selected['attempt']=expected_attempts[i]
+            assert all(v.get(k)==val for k,val in selected.items()),'wrong run, selected attempt, tree or authored head/base'
         assert all(v.get(k)==val for k,val in {'engine':engine,'checkout':checkout,'artifact_sha':artifact_sha,
             'artifact_after':artifact_sha,'source_clean_after':True,'manifest_sha':digest(rows),'executable':expected_executable}.items())
         if expected_executable_sha is not None:assert v.get('executable_sha256')==expected_executable_sha,'wrong executable digest'
@@ -246,6 +252,13 @@ def proof(src):
                     rec['commands'].append({'line':n,'command':cmd,'exit_code':0,'launch_ok':True,'actual_launches':[exe+' --test'],'log_sha256':hashlib.sha256(log).hexdigest(),'timed_out':False,'cleanup_ok':True,'budget_s':300.0,'failure_reason':''})
                 actual.append(rec)
             assert verify(actual,rows,engine,checkout,art,exe,paths,'c'*64,context)==ENGINES[engine]
+            mixed=copy.deepcopy(actual);mixed[0]['attempt']='1'
+            selected_attempts={i:('1' if i==0 else '2') for i in range(SHARD_COUNT)}
+            assert verify(mixed,rows,engine,checkout,art,exe,paths,'c'*64,context,selected_attempts)==ENGINES[engine]
+            for invalid,attempts in [(mixed,{**selected_attempts,0:'2'}),(actual,selected_attempts),(mixed,{**selected_attempts,0:'3'}),(mixed,{i:n for i,n in selected_attempts.items() if i!=0})]:
+                try:verify(invalid,rows,engine,checkout,art,exe,paths,'c'*64,context,attempts)
+                except AssertionError:continue
+                raise AssertionError('accepted stale or unauthoritative retry receipt')
             bads=[actual[:-1],[actual[0],actual[0],*actual[2:]],actual+[actual[-1]]]
             out_of_range=copy.deepcopy(actual);out_of_range[-1]['shard']=SHARD_COUNT;bads.append(out_of_range)
             for key,wrong in [('run_id','0'),('attempt','0'),('tree','0'*40),('authored_head','0'*40),('base_sha','0'*40),('engine','other'),('artifact_after','0'*64),('source_clean_after',False),('checkout','0'*40),('executable','/wrong'),('executable_sha256','0'*64),('manifest_sha','0'*64)]:
@@ -256,7 +269,7 @@ def proof(src):
                 try:verify(b,rows,engine,checkout,art,exe,paths,'c'*64,context)
                 except AssertionError:continue
                 raise AssertionError('accepted corrupt aggregate')
-    print('STATIC ONLY: parsed exact 350 ordered commands; rejected unsafe command variants, missing/wrong browser traces and 52 corrupt aggregate receipts. No native execution.')
+    print(f'STATIC ONLY: parsed exact {len(rows)} ordered commands; rejected unsafe command variants, missing/wrong browser traces and corrupt aggregate receipts. No native execution.')
 if __name__=='__main__':
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='mode',required=True)
     a=sub.add_parser('proof');a.add_argument('source',type=Path)
