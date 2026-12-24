@@ -2,6 +2,23 @@
 const a=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',process.argv[2]).href;
 const hash='#p100-rev1211-dance-with-death';
+async function exactVisibleLink(link,context){
+ const geometry=await link.evaluate(el=>{
+  const check=r=>{
+   const target=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+   return {rect:r.toJSON(),inViewport:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
+    hit:el.contains(target),target:target?.outerHTML?.slice(0,260)};
+  };
+  return {focused:document.activeElement===el,hash:location.hash,scrollY,viewport:[innerWidth,innerHeight],
+   origin:history.state?.rolloutOrigin,union:check(el.getBoundingClientRect()),
+   fragments:[...el.getClientRects()].filter(r=>r.width>0&&r.height>0).map(check),
+   stickyTop:Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+    .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom))};
+ });
+ // The enclosing box of a multiline inline link may contain non-link space.
+ // Require every actual text fragment to be visible and receive native hits.
+ a.ok(geometry.focused&&geometry.fragments.length>0&&geometry.fragments.every(r=>r.inViewport&&r.hit),JSON.stringify({context,geometry}));
+}
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const [w,h] of [[320,568],[1920,1080]]){
   const p=await b.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'});
@@ -14,6 +31,7 @@ const hash='#p100-rev1211-dance-with-death';
    a.match(await cue.innerText(),/1[.]0[.]1 passive map and text viewer available[.] Older 1[.]0 preview preserved below[.]/);
    a.equal(await topLink.getAttribute('href'),'#history-patch-101-24252');
    await topLink.focus();
+   const topY=await p.evaluate(()=>scrollY);
    await topLink.press('Enter');
    const target=p.locator('#page-p100.active #history-patch-101-24252');
    await target.waitFor();
@@ -23,7 +41,10 @@ const hash='#p100-rev1211-dance-with-death';
    await topLink.waitFor();
    await p.waitForFunction(()=>document.activeElement?.id==='classes-101-tree-link');
    a.equal(new URL(p.url()).hash,'#page=classes');
-   a.ok(await topLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}));
+   // restoreRolloutOrigin has a guarded two-frame native fragment correction.
+   // Measure the restored position at that existing handoff, not before it.
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await exactVisibleLink(topLink,{engine,w,h,opener:'top',beforeY:topY});
    // The current viewer owns a distinct link to the same History section.
    const currentViewer=p.locator('#page-classes.active #passive-export-viewer-101');
    await currentViewer.locator(':scope > summary').press('Enter');
@@ -46,7 +67,7 @@ const hash='#p100-rev1211-dance-with-death';
    a.equal(new URL(p.url()).hash,'#page=classes');
    a.equal(await currentViewer.evaluate(el=>el.open),true);
    a.equal(await currentQuery.inputValue(),'Avatar of Fire');
-   a.ok(await nested.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}));
+   await exactVisibleLink(nested,{engine,w,h,opener:'nested',beforeY:nestedY});
    a.ok(Math.abs((await p.evaluate(()=>scrollY))-nestedY)<=1,'return to the open current viewer link without jumping to the top notice');
    const viewer=p.locator('#page-classes.active #passive-export-viewer');
    await viewer.locator(':scope > summary').press('Enter');

@@ -30,6 +30,33 @@ const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
     }
     return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
    });
+  async function exactDecodedArt(proof){
+   // Keep the exact readiness witness and real decode in the same browser
+   // evaluation. A later locator evaluation can select a different lazy node.
+   try{
+    const ready=await p.waitForFunction(async ({selector,url,w,h})=>{
+     const im=document.querySelector(selector),absolute=new URL(url,document.baseURI).href;
+     const same=i=>i?.isConnected&&document.querySelector(selector)===i&&i.getAttribute('src')===url&&i.currentSrc===absolute&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
+     const state=i=>({sameNode:document.querySelector(selector)===i,connected:i?.isConnected,src:i?.getAttribute('src'),currentSrc:i?.currentSrc,complete:i?.complete,w:i?.naturalWidth,h:i?.naturalHeight,loading:i?.loading,visibility:document.visibilityState,hash:location.hash});
+     if(!same(im))return false;
+     await new Promise(requestAnimationFrame);
+     if(!same(im))return false;
+     const before=state(im);
+     try{await im.decode();}
+     catch(error){
+      // A real rejection remains a failure, including EncodingError on a
+      // seemingly loaded image. Capture the actual same-node state at failure.
+      throw Error('Exact sword native decode rejected: '+JSON.stringify({name:error.name,message:error.message,before,after:state(im)}));
+     }
+     if(!same(im))throw Error('Exact sword artwork changed during decode: '+JSON.stringify({before,after:state(im)}));
+     return true;
+    },proof,{timeout:10000});
+    await ready.dispose();
+   }catch(error){
+    console.error('Sword art readiness/decode',e,width,proof,error.message);
+    throw error;
+   }
+  }
   const open=async name=>{if(e==='webkit')await p.goto('about:blank');
    await p.goto(base+'#item='+encodeURIComponent('base:'+name.toLowerCase().replaceAll(' ','-')+':regular'));
    return p.getByRole('region',{name:name+' item details',exact:true});};
@@ -57,20 +84,7 @@ const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    await slot.scrollIntoViewIfNeeded();
    const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});
    const thumbProof={selector:'[data-item-card-art='+JSON.stringify(id)+'] img',url:art.image,w:art.width,h:art.height};
-   // The visible lazy element can still be selecting its source; require the
-   // exact loaded resource on the same connected DOM node across a real frame.
-   await p.waitForFunction(async ({selector,url,w,h})=>{
-    const im=document.querySelector(selector);
-    const ready=i=>i?.isConnected&&i.getAttribute('src')===url&&i.currentSrc===new URL(url,document.baseURI).href&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
-    if(!ready(im))return false;
-    await new Promise(requestAnimationFrame);
-    return ready(im)&&document.querySelector(selector)===im;
-   },thumbProof,{timeout:10000});
-   await thumb.evaluate(async (im,{url,w,h})=>{
-    await im.decode();
-    if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
-     throw Error('Exact closed artwork changed during decode');
-   },thumbProof);
+   await exactDecodedArt(thumbProof);
    A.equal(await thumb.getAttribute('src'),art.image,id);
    A.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);
    A.equal(await thumb.evaluate(i=>i.naturalWidth+'x'+i.naturalHeight),art.width+'x'+art.height,id);

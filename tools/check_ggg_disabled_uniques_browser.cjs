@@ -105,20 +105,65 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
    // Pointer Back stays exactly as before; only trusted keyboard activation owns the nested link.
    await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id,up);
    assert.equal(await link.evaluate(a=>a===document.activeElement),false);
+   // Both queries contain the same two cards. Require the committed query and a
+   // fresh exact link, not just the unchanged list of IDs.
+   const priorLink=await link.elementHandle();
+   assert.ok(priorLink);
    await search.fill('Snakebite gloves');
+   try{
+    await p.waitForFunction(old=>!old.isConnected&&document.getElementById('search-global')?.value==='Snakebite gloves'&&
+     lookupSearchState().itemCatalogueQuery==='Snakebite gloves',priorLink);
+   }catch(error){
+    console.error('Named upgrade query commit',e,width,await p.evaluate(()=>({hash:location.hash,input:document.getElementById('search-global')?.value,history:history.state,lookup:lookupSearchState()})));
+    throw error;
+   }finally{await priorLink.dispose();}
    await p.waitForFunction(ids=>JSON.stringify([...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(x=>x.dataset.itemId))===JSON.stringify(ids),[reg,up]);
    await link.focus();
-   const before=await p.evaluate(()=>({y:scrollY,depth:history.length}));
+   assert.equal(await link.evaluate(a=>a===document.activeElement),true);
+   const before=await p.evaluate(()=>{
+    const trace=[];
+    window.__namedUpgradeKeyboardTrace=trace;
+    for(const phase of ['capture','bubble'])for(const type of ['keydown','click'])
+     document.addEventListener(type,event=>{
+      const anchor=event.target.closest?.('[data-named-upgrade-options] a');
+      if(!anchor||trace.length>=12)return;
+      trace.push({phase,type,trusted:event.isTrusted,key:event.key,detail:event.detail,button:event.button,
+       focused:document.activeElement===anchor,prevented:event.defaultPrevented,hash:location.hash,
+       query:document.getElementById('search-global')?.value,href:anchor.hash});
+     },{capture:phase==='capture'});
+    return {y:scrollY,depth:history.length,lookup:lookupSearchState()};
+   });
+   assert.equal(before.lookup.itemCatalogueQuery,'Snakebite gloves');
    await p.keyboard.press('Enter');
-   await section.waitFor();
-   assert.equal(new URL(p.url()).hash,'#item='+encodeURIComponent(up));
-   assert.equal(await search.inputValue(),'Snakebite gloves');
+   try{
+    await section.waitFor();
+    assert.equal(new URL(p.url()).hash,'#item='+encodeURIComponent(up));
+    assert.equal(await search.inputValue(),'Snakebite gloves');
+   }catch(error){
+    console.error('Named upgrade keyboard arrival',e,width,await p.evaluate(()=>({hash:location.hash,input:document.getElementById('search-global')?.value,
+     history:history.state,lookup:lookupSearchState(),trace:window.__namedUpgradeKeyboardTrace,focus:document.activeElement?.outerHTML?.slice(0,280)})));
+    throw error;
+   }
    // A pre-existing Forward entry may be replaced; one Back must still return directly to the origin.
    await p.goBack();
    await p.waitForFunction(href=>document.activeElement?.matches('[data-named-upgrade-options] a')&&document.activeElement.hash===href,'#item='+encodeURIComponent(up));
    assert.equal(await search.inputValue(),'Snakebite gloves');
    assert.deepEqual(await buttons.evaluateAll(es=>es.map(x=>x.dataset.itemId)),[reg,up]);
-   assert.equal(await link.evaluate(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}),true);
+   // A wrapped inline link's enclosing rectangle can include whitespace between
+   // lines. Test every actual nonempty rendered text fragment, not that void.
+   const geometry=await link.evaluate(a=>{
+    const check=r=>{
+     const x=r.left+r.width/2,y=r.top+r.height/2,target=document.elementFromPoint(x,y);
+     return {rect:r.toJSON(),inViewport:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,
+      hit:a.contains(target),target:target?.outerHTML?.slice(0,260)};
+    };
+    return {focused:a===document.activeElement,viewport:[innerWidth,innerHeight],scrollY,
+     union:check(a.getBoundingClientRect()),fragments:[...a.getClientRects()].filter(r=>r.width>0&&r.height>0).map(check),
+     stickyTop:Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+      .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom))};
+   });
+   assert.ok(geometry.focused&&geometry.fragments.length>0&&geometry.fragments.every(r=>r.inViewport&&r.hit),
+    'exact keyboard Back link fragments must all be visible and hittable: '+JSON.stringify({width,before,geometry}));
    assert.ok(Math.abs(await p.evaluate(()=>scrollY)-before.y)<=96,'keyboard Back retains opener position');
    await p.keyboard.press('Tab');
    assert.equal(await p.evaluate(()=>document.activeElement?.dataset.itemId),reg,'next native Tab stays on standard card');

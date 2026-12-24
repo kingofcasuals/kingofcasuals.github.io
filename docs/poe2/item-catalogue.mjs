@@ -7781,9 +7781,19 @@ function renderNamedUpgrade(envelope,row){
  const upgrades=index.filter(x=>x.named_upgrade_of===row.id&&x.kind==='unique'&&x.name===row.name&&x.slot===row.slot&&['runeforged','runemastered'].includes(x.variant)&&x.id===row.id.replace(/:regular$/,':'+x.variant));
  if(upgrades.length){const p=create('p','Upgrade options: ');p.className='item-result-meta';p.dataset.namedUpgradeOptions='';
    for(const [i,x] of upgrades.entries()){if(i)p.append(' · ');const a=create('a',displayName(x)+' →');a.href='#item='+encodeURIComponent(x.id);
+    // Firefox can dispatch a trusted Enter click with mouse-style detail=1.
+    // Capture only this exact focused, unmodified Enter, as the Classes links do.
+    let fromEnter=false;
+    a.addEventListener('keydown',event=>{
+     fromEnter=event.isTrusted&&!event.defaultPrevented&&event.key==='Enter'&&!event.isComposing&&!event.repeat&&
+      !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&document.activeElement===a;
+    });
+    for(const type of ['blur','pointerdown','keyup'])a.addEventListener(type,()=>{fromEnter=false;});
     a.addEventListener('click',event=>{
+     const keyboard=event.isTrusted&&document.activeElement===a&&(fromEnter||event.detail===0);
+     fromEnter=false;
      // Keyboard owns this exact return only. Pointer, middle/modified clicks and copied URLs stay native.
-     if(event.defaultPrevented||!event.isTrusted||event.detail!==0||event.button!==0||document.activeElement!==a||
+     if(event.defaultPrevented||!keyboard||event.button!==0||generation!==ticket||!a.isConnected||
         event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
      event.preventDefault();
      navigate({scope:'items',id:x.id,q:search.value,page,focusId:x.id,namedUpgradeFrom:row.id,...openState()});

@@ -56,8 +56,8 @@ const base=new URL('/',process.argv[2]).href;
     await more.locator('summary').press('Enter');
     const proof=more.getByRole('link',{name:/GGG’s note for/});
     assert.match(await proof.getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/24252#:~:text=/);
-    if(slug==='lead-trap'||slug==='heavy-trap')assert.match(await note.innerText(),/Izaro’s Prototype is excluded/);
-    else assert.match(await note.innerText(),/separate from stored cooldown uses/);
+    if(slug==='lead-trap'||slug==='heavy-trap')assert.match(await note.innerText(),/Izaro’s Prototype rearm is excluded/);
+    else assert.match(await note.innerText(),/This base adds one active trap, not an extra stored use\. Other limit modifiers still apply\./);
    }
    for(const [slug,name] of [['clockwork-trap','Clockwork Trap'],['mechanised-trap','Mechanised Trap'],['cumbrous-crossbow','Cumbrous Crossbow']]){
     assert.equal(await (await card('base:'+slug+':regular',name)).locator('[data-item-patch101]').count(),0,name);
