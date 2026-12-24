@@ -6,20 +6,29 @@
  const launch=host.querySelector('#twitch-watch-launch');
  const fallback=host.querySelector('#twitch-watch-fallback');
  const panel=host.querySelector('#twitch-watch-panel');
- // Keep the rail clear even when fonts or the footer link change the player height.
+ // Only the fixed dock uses this measurement (the exact CSS media query).
+ const dockMedia=matchMedia('(min-width:1440px) and (min-height:720px) and (hover: hover) and (pointer: fine)');
+ let pendingMeasure=0,dockObserved=false;
  function measureDock(){
-  if(panel.hidden||!panel.isConnected)return;
+  if(panel.hidden||!panel.isConnected||!dockMedia.matches)return;
   const style=document.body.style,height=Math.ceil(panel.getBoundingClientRect().height)+'px';
   if(style.getPropertyValue('--twitch-dock-height')!==height)style.setProperty('--twitch-dock-height',height);
  }
- if(typeof ResizeObserver==='function'){
-  let pendingMeasure=0;
-  // Dock height affects the Details rail. Defer resize-delivery layout work.
-  const watchDockSize=new ResizeObserver(()=>{
-   if(!pendingMeasure)pendingMeasure=requestAnimationFrame(()=>{pendingMeasure=0;measureDock();});
-  });
-  watchDockSize.observe(panel);
+ // An inline or hidden player cannot affect the fixed Details rail. Do not
+ // observe its iframe removal/display:none transition or deliver stale work.
+ const watchDockSize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
+  if(dockObserved&&!pendingMeasure)pendingMeasure=requestAnimationFrame(()=>{pendingMeasure=0;measureDock();});
+ }):null;
+ function stopDockMeasurement(){
+  if(dockObserved){watchDockSize.disconnect();dockObserved=false;}
+  if(pendingMeasure){cancelAnimationFrame(pendingMeasure);pendingMeasure=0;}
  }
+ function syncDockMeasurement(){
+  if(panel.hidden||!panel.isConnected||!dockMedia.matches){stopDockMeasurement();return;}
+  measureDock();
+  if(watchDockSize&&!dockObserved){dockObserved=true;watchDockSize.observe(panel);}
+ }
+ dockMedia.addEventListener('change',syncDockMeasurement);
 
  const dismiss=host.querySelector('#twitch-watch-close');
  const video=host.querySelector('#twitch-watch-video');
@@ -28,6 +37,7 @@
  let autoOpenPending=true;
  function close(restoreFocus){
   const docked=restoreFocus&&getComputedStyle(host).position==='fixed';
+  stopDockMeasurement();
   video.replaceChildren();
   panel.hidden=true;
   launch.setAttribute('aria-expanded','false');
@@ -59,6 +69,7 @@
    autoOpenPending=false;
    open(false);
   }
+  syncDockMeasurement();
  }
  function open(manual){
   if(!canEmbed()||!panel.hidden)return;
@@ -78,7 +89,7 @@
   launch.setAttribute('aria-expanded','true');
   document.body.classList.add('twitch-dock-open');
   video.append(player);
-  measureDock();
+  syncDockMeasurement();
   if(manual){
    dismiss.focus({preventScroll:true});
    if(getComputedStyle(host).position!=='fixed')panel.scrollIntoView({block:'center',behavior:'instant'});

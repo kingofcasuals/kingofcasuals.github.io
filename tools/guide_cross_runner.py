@@ -7,7 +7,7 @@ local preview. This script never publishes, retries, or selects another engine.
 from __future__ import annotations
 import argparse, copy, hashlib, json, os, re, shlex, signal, subprocess, sys, time
 from pathlib import Path
-from guide_cross_manifest import extract, assigned, artifact, digest, ENGINES
+from guide_cross_manifest import extract, assigned, artifact, digest, ENGINES, SHARD_COUNT
 
 if not __debug__:raise RuntimeError('Receipt verification requires assertions enabled')
 
@@ -106,7 +106,7 @@ def run_bounded(argv,cwd,env,stream,budget,grace=5.0):
     return 125,False,stop_group(p,grace),'surviving-process-group'
 
 def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout: str,expected_artifact: str,out: Path):
-    assert shard in (0,1,2) and engine in ENGINES
+    assert shard in range(SHARD_COUNT) and engine in ENGINES
     assert re.fullmatch(r'[a-f0-9]{40}',checkout)
     checked=subprocess.run(['git','rev-parse','HEAD'],cwd=src,check=True,capture_output=True,text=True).stdout.strip()
     assert checked==checkout,(checked,checkout)
@@ -173,7 +173,7 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
     assert all(x['exit_code']==0 and x['launch_ok'] and x['timed_out'] is False and x['cleanup_ok'] is True for x in receipt['commands'])
 
 def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_roots,expected_executable_sha=None,expected_context=None):
-    assert engine in ENGINES and sorted(v['shard'] for v in actual)==[0,1,2] and len(actual)==3
+    assert engine in ENGINES and sorted(v['shard'] for v in actual)==list(range(SHARD_COUNT)) and len(actual)==SHARD_COUNT and len(log_roots)==SHARD_COUNT
     for v in actual:
         i=v['shard']
         if expected_context is not None:assert all(v.get(k)==val for k,val in expected_context.items()),'wrong run, attempt, tree or authored head/base'
@@ -234,7 +234,7 @@ def proof(src):
     with tempfile.TemporaryDirectory() as temp:
         context={'run_id':'1','attempt':'2','tree':'d'*40,'authored_head':'e'*40,'base_sha':'f'*40}
         for engine in ENGINES:
-            paths=[Path(temp)/engine/str(i) for i in (0,1,2)]
+            paths=[Path(temp)/engine/str(i) for i in range(SHARD_COUNT)]
             checkout='a'*40; art='b'*64; exe='/opt/pinned/'+engine+('/firefox' if engine=='firefox' else '/pw_run.sh')
             actual=[]
             for i,work in enumerate(assigned(rows,engine)):
@@ -246,7 +246,8 @@ def proof(src):
                     rec['commands'].append({'line':n,'command':cmd,'exit_code':0,'launch_ok':True,'actual_launches':[exe+' --test'],'log_sha256':hashlib.sha256(log).hexdigest(),'timed_out':False,'cleanup_ok':True,'budget_s':300.0,'failure_reason':''})
                 actual.append(rec)
             assert verify(actual,rows,engine,checkout,art,exe,paths,'c'*64,context)==ENGINES[engine]
-            bads=[actual[:2],[actual[0],actual[0],actual[2]]]
+            bads=[actual[:-1],[actual[0],actual[0],*actual[2:]],actual+[actual[-1]]]
+            out_of_range=copy.deepcopy(actual);out_of_range[-1]['shard']=SHARD_COUNT;bads.append(out_of_range)
             for key,wrong in [('run_id','0'),('attempt','0'),('tree','0'*40),('authored_head','0'*40),('base_sha','0'*40),('engine','other'),('artifact_after','0'*64),('source_clean_after',False),('checkout','0'*40),('executable','/wrong'),('executable_sha256','0'*64),('manifest_sha','0'*64)]:
                 b=copy.deepcopy(actual);b[0][key]=wrong;bads.append(b)
             for key,wrong in [('exit_code',1),('command','wrong'),('line',-1),('launch_ok',False),('actual_launches',[]),('log_sha256','0'*64),('timed_out',True),('cleanup_ok',False),('budget_s',301.0),('failure_reason','surviving-process-group')]:
@@ -255,16 +256,16 @@ def proof(src):
                 try:verify(b,rows,engine,checkout,art,exe,paths,'c'*64,context)
                 except AssertionError:continue
                 raise AssertionError('accepted corrupt aggregate')
-    print('STATIC ONLY: parsed exact 350 ordered commands; rejected unsafe command variants, missing/wrong browser traces and 48 corrupt aggregate receipts. No native execution.')
+    print('STATIC ONLY: parsed exact 350 ordered commands; rejected unsafe command variants, missing/wrong browser traces and 52 corrupt aggregate receipts. No native execution.')
 if __name__=='__main__':
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='mode',required=True)
     a=sub.add_parser('proof');a.add_argument('source',type=Path)
     a=sub.add_parser('run');a.add_argument('source',type=Path);a.add_argument('preview',type=Path);a.add_argument('module',type=Path);a.add_argument('engine',choices=ENGINES);a.add_argument('shard',type=int);a.add_argument('checkout');a.add_argument('artifact_sha');a.add_argument('output',type=Path)
-    a=sub.add_parser('verify');a.add_argument('source',type=Path);a.add_argument('engine',choices=ENGINES);a.add_argument('checkout');a.add_argument('artifact_sha');a.add_argument('module',type=Path);a.add_argument('receipt0',type=Path);a.add_argument('receipt1',type=Path);a.add_argument('receipt2',type=Path)
+    a=sub.add_parser('verify');a.add_argument('source',type=Path);a.add_argument('engine',choices=ENGINES);a.add_argument('checkout');a.add_argument('artifact_sha');a.add_argument('module',type=Path);a.add_argument('receipts',type=Path,nargs=SHARD_COUNT)
     z=ap.parse_args()
     if z.mode=='proof':proof(z.source)
     elif z.mode=='run':execute(z.source.resolve(),z.preview.resolve(),z.module.resolve(),z.engine,z.shard,z.checkout,z.artifact_sha,z.output.resolve())
     else:
-        dirs=[z.receipt0,z.receipt1,z.receipt2];receipts=[json.loads((i/'receipt.json').read_text()) for i in dirs];rows=extract(z.source/'tools/guide_cross_browser_commands.json')
+        dirs=z.receipts;receipts=[json.loads((i/'receipt.json').read_text()) for i in dirs];rows=extract(z.source/'tools/guide_cross_browser_commands.json')
         exe=executable_path(z.module.resolve(),z.engine)
         print('Verified exact native command union',verify(receipts,rows,z.engine,z.checkout,z.artifact_sha,exe,dirs,hashlib.sha256(Path(exe).read_bytes()).hexdigest(),run_context(z.source.resolve(),z.checkout)))

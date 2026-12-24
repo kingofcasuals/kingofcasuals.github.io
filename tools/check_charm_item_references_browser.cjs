@@ -58,7 +58,8 @@ const equip={"Amethyst Charm":40,"Antidote Charm":24,"Cleansing Charm":40,"Dousi
     }
     assert.equal(await link.count(),1,id);
     assert.equal(await link.getAttribute('href'),href,id);
-    assert.equal(await detail.locator('a[href="'+href+'"]').count(),mappedNames.has(name)?2:1,id);
+    assert.equal(await detail.locator('a[href="'+href+'"]').count(),1,id);
+    assert.equal(await detail.locator('[data-reviewed-properties] a[href="'+href+'"]').count(),0,id+' exact source is already credited on the artwork');
     assert.equal(await detail.locator('img,iframe').count(),0,id);
     assert.equal(await link.getAttribute('target'),'_blank',id);
     assert.deepEqual(await detail.locator('[data-item-charge-observation] dd').allTextContents(),
