@@ -749,6 +749,22 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
     assert.equal(await toggle.locator('..').locator('[data-item-card-art]').count(),0,id);
     await itemSearch.fill('');
    }
+   // Diagnostics only: observe the real current-version → next-query
+   // transition, without adding a wait or changing the search action order.
+   await p.evaluate(()=>{
+    const page=document.querySelector('#page-search-roadmap.active');
+    const search=page?.querySelector('#search-global'), version=page?.querySelector('select[aria-label="Version"]')||[...page?.querySelectorAll('select')||[]].find(el=>['current','historic','all'].every(v=>[...el.options].some(o=>o.value===v)));
+    const events=[];window.__utilityLegacyTrace=events;
+    const capture=phase=>event=>{
+     if(event.target!==search&&event.target!==version)return;
+     events.push({phase,type:event.type,trusted:event.isTrusted,at:performance.now(),target:event.target===search?'search':'version',input:search?.value,version:version?.value,hash:location.hash});
+     if(events.length>24)events.shift();
+    };
+    for(const type of ['input','change']){
+     document.addEventListener(type,capture('capture'),true);
+     document.addEventListener(type,capture('bubble'));
+    }
+   });
    await versionFilter.selectOption('current');
   }
   console.log('Main-card cohort',JSON.stringify({engine,width,cohort:'socketable45',selected:45,completed:45}));
@@ -769,7 +785,18 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.deepEqual(row.thumbnail,{image:legacyImage,width:108,height:108,badge:'Shared art'},id);
    if(width!==390&&!legacySamples.has(id))continue;
    await itemSearch.fill(name);
-   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});await toggle.waitFor();
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   try{await toggle.waitFor();}catch(error){
+    const diagnostic=await Promise.race([p.evaluate(()=>{
+     const page=document.querySelector('#page-search-roadmap.active'), list=page?.querySelector('[data-item-list]');
+     const version=page&&[...page.querySelectorAll('select')].find(el=>['current','historic','all'].every(v=>[...el.options].some(o=>o.value===v)));
+     let effective;
+     try{effective=typeof lookupSearchState==='function'?lookupSearchState():null;}catch(e){effective=String(e);}
+     return {hash:location.hash,historyState:history.state,effective,input:page?.querySelector('#search-global')?.value,version:version?.value,status:page?.querySelector('[data-item-status]')?.textContent,rows:[...list?.querySelectorAll('button[data-item-id]')||[]].slice(0,25).map(el=>({id:el.dataset.itemId,name:el.getAttribute('aria-label'),visible:!!el.getClientRects().length})),listVisible:!!list?.getClientRects().length,active:document.activeElement?.outerHTML?.slice(0,400),trace:window.__utilityLegacyTrace};
+    }).catch(e=>({error:String(e)})),new Promise(resolve=>setTimeout(()=>resolve({error:'diagnostic unavailable after 1000ms'}),1000))]);
+    console.error('UTILITY_LEGACY_QUERY_DIAG',JSON.stringify({engine,width,id,name,diagnostic}));
+    throw error;
+   }
    assert.equal(await toggle.getAttribute('data-item-id'),id);
    const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
    await loadedArt(selector,legacyImage);
