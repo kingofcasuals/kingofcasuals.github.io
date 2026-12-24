@@ -4899,8 +4899,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    section.append(stats);
   }
   const list=create('ul');list.className='cheat-list';list.dataset.itemNamed101Regular='';
-  for(const line of o.lines)list.append(create('li',line));
+  const storm=o.stormhunt_101;
+  const exactStormhunt=row.id==='unique:zalatl-s-ire:regular'&&o.raw_identity?.unique_id===493&&o.raw_identity?.snapshot==='320dfed2fa05'&&o.raw_identity?.url==='https://vaal.tools/uniques/zalatl_s_ire/'&&w?.unique_id===493&&w?.base_id===2295&&o.lines[0]==='Grants Stormhunt.'&&storm?.unique_id===493&&storm.base_id===2295&&storm.version==='1.0.1'&&storm.skill==='Stormhunt'&&storm.gem_id===419&&storm.skill_base_id===4044&&storm.granted_effect_id===372&&storm.active_skill_id===764&&storm.source==='https://vaal.tools/skills/stormhunt/'&&storm.corroboration==='https://poe2db.tw/us/Stormhunt';
+  for(const [i,line] of o.lines.entries()){
+   if(exactStormhunt&&i===0){const li=create('li');const link=create('a','Stormhunt');link.href=storm.corroboration;link.target='_blank';link.rel='noopener noreferrer';li.append('Grants ',link,'.');list.append(li);}
+   else list.append(create('li',line));
+  }
   section.append(list,create('p',o.plain));
+  if(exactStormhunt){const note=create('p',"Channel and release with Perfect Timing to create a Stormshroud where you land. Miss the timing and Stormhunt goes on cooldown.");note.dataset.itemNamed101Stormhunt='';const link=create('a','Vaal Tools · skill data ↗');link.href=storm.source;link.target='_blank';link.rel='noopener noreferrer';note.append(' ',link);section.append(note);}
   if(transformed){
    const block=create('div');block.dataset.itemNamed101Transformed='';
    block.append(create('h5',o.transformed.condition),create('p','With Way of the Stonefist, the gloves become Fists of Stone while equipped. These six modifiers replace the regular ones above.'));
