@@ -15,11 +15,14 @@ try{for(const width of [320,390,1920]){
   const skill=hand.locator('[data-exact-current-item-note="weeping-black-zombies"]');
   await skill.waitFor();
   A.match(await skill.innerText(),/Raise Zombie gem separately.*30% less damage.*25% more movement speed/);
+  A.equal(await skill.evaluate(e=>e.firstChild.textContent.trim()),'Equip your Raise Zombie gem separately. At base, Empowered Zombies take 30% less damage and have 25% more movement speed. At Raise Zombie gem levels 5–20, Empowered Zombies deal 122–253% more damage with Hits before quality and other modifiers.');
   A.deepEqual(await skill.locator('a').evaluateAll(a=>a.map(n=>n.getAttribute('href'))),['https://vaal.tools/skills/raise_zombie/','https://poe2db.tw/us/Raise_Zombie']);
   A.doesNotMatch(await skill.innerText(),/extra zombies|grants Raise Zombie/i);
   A.match(await hand.innerText(),/Skeletal Warrior/);
   const other=await open('unique:the-dark-defiler:regular','The Dark Defiler');
   A.equal(await other.locator('[data-exact-current-item-note="weeping-black-zombies"]').count(),0);
+  const ordinary=await open('base:rattling-sceptre:regular','Rattling Sceptre');
+  A.equal(await ordinary.locator('[data-exact-current-item-note="weeping-black-zombies"]').count(),0);
   const ring=await open('unique:dream-fragments:regular','Dream Fragments');
   const history=ring.locator('[data-older-named-unique-note]');await history.waitFor();
   A.match(await history.innerText(),/0\.2\.0.*20% to 10%.*0\.4\.0.*10% to a 10–15% roll.*Divine Orb/);

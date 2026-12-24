@@ -308,8 +308,24 @@ try{
    if(item.name==='Ezomyte Peak')A.doesNotMatch(shown.join(' '),/Area of Effect|Stun Threshold/i);
    if(item.name==='The Hallowed Monarch')A.match(await body.innerText(),/Holyflame Link/);
    if(item.name==='Horns of Brynden')A.match(await body.innerText(),/Horns of Bynden/);
+   const pain=body.locator('[data-exact-current-item-note="crown-of-thorns-pain-attunement"]');
+   if(item.id==='unique:crown-of-thorns:regular'&&!before){
+    await pain.waitFor();A.equal(await pain.count(),1);
+    A.equal(await pain.evaluate(e=>e.firstChild.textContent.trim()),'If an enemy hits you while you’re on Low Life, you deal 20% more damage for 8 seconds. Hits against you have 50% more Critical Damage Bonus, even when you’re not on Low Life.');
+    A.deepEqual(await pain.getByRole('link').evaluateAll(xs=>xs.map(a=>a.href)),[
+     'https://vaal.tools/mechanics/pain_attunement/','https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json']);
+    A.match(await body.innerText(),/Pain Attunement/);
+   }else A.equal(await pain.count(),0,item.id);
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),item.name);
    console.log(JSON.stringify({engine,width,id:item.id,shown}));
+  }
+  if(!before)for(const id of ['base:twig-circlet:regular','unique:crown-of-thorns:runemastered','socketable:legacy-of-crown-of-thorns:regular']){
+   await p.goto(site+'#item='+encodeURIComponent(id));
+   const selector='[id="item-panel-'+id+'"] [aria-live="polite"]';
+   const body=p.locator(selector);
+   await body.waitFor();
+   await p.waitForFunction(s=>{const t=document.querySelector(s)?.innerText?.trim();return t&&!/Loading item details|Unable to load item details/i.test(t);},selector);
+   A.equal(await body.locator('[data-exact-current-item-note="crown-of-thorns-pain-attunement"]').count(),0,id);
   }
   await p.goto(site+'#items');
   const version=p.getByRole('combobox',{name:'Version',exact:true});

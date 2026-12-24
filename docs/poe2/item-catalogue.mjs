@@ -7314,7 +7314,7 @@ function renderNamedUpgrade(envelope,row){
     envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/hand_of_weeping_black/'&&
     envelope.current_weapon_tooltip.native.includes('Raised Zombies are always Empowered')&&
     envelope.current_weapon_tooltip.grants.includes('Skeletal Warrior')&&!envelope.current_weapon_tooltip.grants.includes('Raise Zombie'),
-    'Equip your Raise Zombie gem separately. At base, Empowered Zombies take 30% less damage and have 25% more movement speed.',
+    'Equip your Raise Zombie gem separately. At base, Empowered Zombies take 30% less damage and have 25% more movement speed. At Raise Zombie gem levels 5–20, Empowered Zombies deal 122–253% more damage with Hits before quality and other modifiers.',
     'https://vaal.tools/skills/raise_zombie/','https://poe2db.tw/us/Raise_Zombie'],
 
    'unique:cradle-of-blood:regular':['Cradle of Blood','Flask','cradle-bloodwell',
@@ -7335,6 +7335,16 @@ function renderNamedUpgrade(envelope,row){
     'Bonespear Field’s spears last up to 10 seconds if they aren’t destroyed first.',
     'https://vaal.tools/skills/bonespear_field/','https://poe2k.com/db/gems/skills/bonespear-field'],
 
+   // Exact regular Crown of Thorns #55, current 1.0.1 named record bb691995e5bc707ece2fb85e2f981489fe8b53b63be41fbcfd9ffa6f494b11e1.
+   // GGG 1.0.1 passive node55048, exact tree commit1a72b08b75823aae3110523a81f164a99511e7e7.
+   // Current linked mechanic f0190b3e065dd3ef98884c53301a0f73b6fe3e376aa669dfbc446b2316b1a718; PoE2DB 08c0265aa38d5b2d78b533f8cd7872aa511e5b503b35a55ebc8d95706fc0bfa2.
+   'unique:crown-of-thorns:regular':['Crown of Thorns','Helmet','crown-of-thorns-pain-attunement',
+    envelope.current_armour_profile_v2?.identity?.unique_id===55&&envelope.current_armour_profile_v2.identity.base==='Twig Circlet'&&
+    envelope.current_armour_profile_v2.source==='https://vaal.tools/uniques/crown_of_thorns/'&&
+    envelope.current_armour_profile_v2.explicit_modifiers.includes('Pain Attunement')&&
+    row.detail?.sha256==='d150bffb00a83aa1f42a79bddad9492faadde34ffe91532db1d70892569c493b',
+    'If an enemy hits you while you’re on Low Life, you deal 20% more damage for 8 seconds. Hits against you have 50% more Critical Damage Bonus, even when you’re not on Low Life.',
+    'https://vaal.tools/mechanics/pain_attunement/','https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json'],
    'unique:the-smiling-knight:regular':['The Smiling Knight','Helmet','smiling-knight-aggravated-bleeding',
     envelope.current_unique_profile?.unique_id===64&&envelope.current_unique_profile.base==='Cowled Helm'&&
     envelope.current_unique_profile.stats.some(f=>f[1]==='Aggravate Bleeding on targets you Critically Hit with Attacks'),
