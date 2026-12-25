@@ -1846,6 +1846,19 @@ function renderBlinkAdditionalQuality(entry){
  if(entry.id!=='sg-89f20a3ea76a7dbc'||entry.entity!=='Blink'||entry.ver!=='1.0.0'||entry.cat!=='Skills'||!entry.steamOnly)return '';
  return '<p data-blink-additional-quality><a class="entity-link entity-inline" href="https://vaal.tools/skills/blink/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0.1 ↗</a> With Gemling Legionnaire’s <a class="entity-link entity-inline" href="https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json" target="_blank" rel="noopener noreferrer">Advanced Thaumaturgy</a>, Blink’s quality also adds 0–2.5 metres to the teleport. Its ordinary quality still improves cooldown recovery.</p>';
 }
+// Current Lineage effects not included in the earlier 1.0.0.2 observations.
+const CURRENT_LINEAGE_SUPPORT_101=Object.freeze({
+ "p100-sup-new-innocence-s-ambition":["Innocence's Ambition","innocence_s_ambition","Innocences_Ambition","Supported skills cannot Ignite. Their projectiles pierce Ignited enemies an additional time. Use another skill to apply Ignite first."],
+ "p100-sup-new-meginord-s-pride":["Meginord's Pride","meginord_s_pride","Meginords_Pride","Hits from supported skills apply Sundered Armour to enemies with Fully Broken Armour."],
+ "p100-sup-new-lundara-s-gale":["Lundara's Gale","lundara_s_gale","Lundaras_Gale","Cooldown Recovery Rate modifiers on the supported Storm skill also change how often Gale triggers."]
+});
+function renderCurrentLineageSupport101(entry){
+ if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||entry.steamOnly||!Object.hasOwn(CURRENT_LINEAGE_SUPPORT_101,entry.id))return '';
+ const [name,slug,db,note]=CURRENT_LINEAGE_SUPPORT_101[entry.id];
+ if(name!==entry.entity)return '';
+ const link=(url,label)=>'<a class="entity-link entity-inline" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
+ return '<p data-current-lineage-support-101>'+link('https://vaal.tools/gems/'+slug+'/','Vaal Tools 1.0.1 ↗')+' '+esc(note)+' '+link('https://poe2db.tw/us/'+db,'PoE2DB ↗')+'</p>';
+}
 // Additional current Support effects, separate from GGG patch changes and Steam tables.
 const PINNED_SUPPORT_NOTES=Object.freeze({
  "p100-sup-new-ngamahu-s-fire":["Ngamahu's Fire", "1218454", "Supported Fire Spells you cast yourself can spend 1 Endurance Charge for an Ancestral Boost. For these spells, that means 30% more damage and 25% increased area of effect.", "162"],
@@ -1916,7 +1929,7 @@ function renderClientNumbers(entry,includeSteam=true){
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry)+renderConvalescenceAdditionalQuality(entry)+renderBlinkAdditionalQuality(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
+ return (includeSteam?renderPinnedSupportNote(entry)+renderCurrentLineageSupport101(entry)+renderVaalSkillNote(entry)+renderConvalescenceAdditionalQuality(entry)+renderBlinkAdditionalQuality(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }

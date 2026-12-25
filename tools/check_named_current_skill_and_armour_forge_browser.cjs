@@ -5,9 +5,9 @@ const root=new URL('/',process.argv[2]).href;
 (async()=>{const b=await type.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
 try{const p=await b.newPage({viewport:{width:390,height:850},reducedMotion:'reduce'});
  await p.route('**/*',r=>r.request().url().startsWith(root)?r.continue():r.abort());
- const open=async(id,name)=>{
+ const open=async(id,name,kind='unique',variant='regular')=>{
   await p.goto('about:blank');
-  await p.goto(root+'#item='+encodeURIComponent('unique:'+id+':regular'),{waitUntil:'domcontentloaded'});
+  await p.goto(root+'#item='+encodeURIComponent(kind+':'+id+':'+variant),{waitUntil:'domcontentloaded'});
   const pane=p.getByRole('region',{name:name+' item details',exact:true});
   await pane.getByRole('heading',{name:name+' item details',exact:true}).waitFor({timeout:30000});
   return pane;
@@ -40,5 +40,26 @@ try{const p=await b.newPage({viewport:{width:390,height:850},reducedMotion:'redu
   if(id==='the-unleashed')a.match(await box.innerText(),/All three share.*Immune to Curses/);
   else a.doesNotMatch(await box.innerText(),/Immune to Curses/);
  }
- console.log('PASS',engine,'six exact named skill descriptions and two scoped Runemastered families');
+ for(const [id,name] of [['the-whispering-ice','The Whispering Ice'],['the-pandemonius','The Pandemonius']]){
+  const pane=await open(id,name),patch=pane.locator('[data-item-patch101]'),heart=patch.locator('[data-named-heart-of-ice101]');
+  await heart.waitFor({timeout:30000});a.equal(await pane.locator('[data-named-heart-of-ice101]').count(),1);
+  a.match(await patch.innerText(),/Heart of Ice accepts damage-modifying supports again/);
+  const copy=await heart.innerText();
+  a.match(copy,/At skill level 1: 10% less Freeze Threshold, Chill as though dealing 75–112 Cold damage/);
+  a.match(copy,/At skill level 20: 20% less Freeze Threshold, Chill as though dealing 3,606–5,409 Cold damage/);
+  a.match(copy,/skill-level examples, not actual hit damage or item grant levels/);
+  a.deepEqual(await heart.locator('a').evaluateAll(es=>es.map(e=>e.href)),['https://vaal.tools/skills/heart_of_ice/','https://poe2db.tw/us/Heart_of_Ice']);
+  a.equal(await pane.locator('[data-item-historical-source-block] [data-named-heart-of-ice101]').count(),0);
+  if(id==='the-whispering-ice')a.match(await pane.locator('[data-named-practical-weapon-grant="Icestorm"]').innerText(),/consumes Chill and Freeze/);
+  else a.match(await pane.textContent(),/Existing copies are unaffected by the rework/);
+ }
+ for(const [id,name,kind,variant,settled] of [
+  ['lapis-amulet','Lapis Amulet','base','regular','[data-item-patch101]'],
+  ['clasped-sceptre','Clasped Sceptre','base','regular','[data-item-patch101]'],
+  ['eventide-petals','Runemastered Eventide Petals','unique','runemastered','[data-current-named-upgrade]'],
+ ]){
+  const pane=await open(id,name,kind,variant);await pane.locator(settled).waitFor({timeout:30000});
+  a.equal(await pane.locator('[data-named-heart-of-ice101]').count(),0);
+ }
+ console.log('PASS',engine,'six exact named skill descriptions, two current Heart of Ice grants and two scoped Runemastered families');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
