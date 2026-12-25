@@ -8197,6 +8197,7 @@ const rolloutOriginSelectors={
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
 const topHistoryShortcuts={
+ '#history-hotfix-101-26966':'history-101-hotfix5-jump',
  '#history-hotfix-101-25389':'history-101-hotfix4-jump',
  '#history-hotfix-101-25208':'history-101-hotfix3-jump',
  '#history-hotfix-101-24659':'history-101-hotfix2-jump',
@@ -8217,8 +8218,12 @@ function rolloutSelector(page,to,openerId){
   return '#page-classes #classes-101-tree-notice #classes-101-tree-link[href="#history-patch-101-24252"]';
  if(page==='classes'&&to==='#history-patch-101-24252'&&openerId==='classes-101-text-history-link')
   return '#page-classes #passive-export-viewer-101[open] #classes-101-text-history-link[href="#history-patch-101-24252"]';
- if(page==='overview'&&to==='#history-hotfix-101-25389'&&['home-latest-patch-notes','home-101-hotfix4-link'].includes(openerId))
+ if(page==='overview'&&to==='#history-hotfix-101-26966'&&['home-latest-patch-notes','home-101-hotfix5-link'].includes(openerId))
+  return '#page-overview #'+openerId+'[href="#history-hotfix-101-26966"]';
+ if(page==='overview'&&to==='#history-hotfix-101-25389'&&openerId==='home-101-hotfix4-link')
   return '#page-overview #'+openerId+'[href="#history-hotfix-101-25389"]';
+ if(page==='p100'&&to==='#history-hotfix-101-26966'&&openerId==='history-secrets-hotfix5-link')
+  return '#page-p100 #history-101-general-2[open] #history-secrets-hotfix5-link[href="#history-hotfix-101-26966"]';
  if(page==='overview'&&to==='#history-hotfix-101-25208'&&openerId==='home-101-hotfix3-link')
   return '#page-overview #'+openerId+'[href="#history-hotfix-101-25208"]';
  if(page==='overview'&&to==='#history-hotfix-101-24659'&&openerId==='home-101-hotfix2-link')
@@ -8512,7 +8517,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-101-26966'||h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);
