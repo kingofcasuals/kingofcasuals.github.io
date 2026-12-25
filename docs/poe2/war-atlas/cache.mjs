@@ -1,6 +1,6 @@
 import {validateSnapshot,timeOf} from './model.mjs';
 export const LEAGUE='Conquerors of Wraeclast',REPOSITORY='Jozzzo/conquerors-of-wraeclast',PROJECTION='public-without-accounts',STALE_MS=2*60*60*1000;
-const hex40=/^[a-f0-9]{40}$/,hex64=/^[a-f0-9]{64}$/,flags=new Set(['HasWeapon','WeaponPreparing']);
+const hex40=/^[a-f0-9]{40}$/,hex64=/^[a-f0-9]{64}$/,flags=new Set(['HasWeapon','WeaponPreparing','UnderAttack']);
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const known=(value,keys)=>object(value)&&Object.keys(value).every(k=>keys.includes(k));
 export const topologyKey=s=>JSON.stringify(s.data.map(c=>[c.index,c.block_x,c.block_y,c.adjacent_castle_indices]));
@@ -61,7 +61,7 @@ export function compareCache(latest,history,pointer,now=Date.now()){
 }
 const cap={index:4096,latest:512*1024,history:16*1024*1024};
 async function readBytes(name,expected,signal){
- const url=new URL('./cache/'+name+'.json',location.href);
+ const url=new URL('./cache-v3/'+name+'.json',location.href);
  if(url.origin!==location.origin)throw Error('Wrong cache origin');
  const response=await fetch(url,{signal,cache:'no-cache',credentials:'omit',redirect:'error'});
  if(!response.ok||response.url!==url.href||!response.body)throw Error('Cache unavailable');

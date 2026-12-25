@@ -15,7 +15,7 @@ async function exactStaticShell(){
  A.equal(scripts.length,1);A.equal(styles.length,1);A.equal(scripts[0][1],styles[0][1]);
  for(const name of codeNames)allowed.add(new URL('assets/'+scripts[0][1]+'/'+name,target).href);
 }
-const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache/'+s+'.json',target).href,s]));
+const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache-v3/'+s+'.json',target).href,s]));
 const now=new Date(Date.parse(newest)+60000);
 const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>document.getElementById(id)?.innerText.includes(text),[id,text],{timeout:10000});
 async function noOverflow(p){
@@ -120,13 +120,14 @@ async function fitPoint(p,bx,by){
  return p.locator('#map').evaluate((e,[bx,by])=>{
   const r=e.getBoundingClientRect(),scale=Math.max(1,Math.min((r.width-42)/9,(r.height-42)/9)),d=Math.min(devicePixelRatio||1,2);
   const x=r.width/2+(bx-2.5)*scale,y=r.height/2-(by-16.5)*scale;
-  const ctx=e.getContext('2d'),sx=Math.max(0,Math.floor((x-14)*d)),sy=Math.max(0,Math.floor((y-14)*d)),ex=Math.min(e.width,Math.ceil((x+14)*d)),ey=Math.min(e.height,Math.ceil((y+14)*d));
-  const im=ctx.getImageData(sx,sy,ex-sx,ey-sy);let gold=0;
+  const ctx=e.getContext('2d'),sx=Math.max(0,Math.floor((x-18)*d)),sy=Math.max(0,Math.floor((y-18)*d)),ex=Math.min(e.width,Math.ceil((x+18)*d)),ey=Math.min(e.height,Math.ceil((y+18)*d));
+  const im=ctx.getImageData(sx,sy,ex-sx,ey-sy);let gold=0,orange=0;
   for(let i=0;i<im.data.length;i+=4){
    const dx=(sx+(i/4)%im.width+.5)/d-x,dy=(sy+Math.floor(i/4/im.width)+.5)/d-y;
    if(Math.abs(Math.hypot(dx,dy)-11)<=2.5&&im.data[i]>=245&&im.data[i+1]>=210&&im.data[i+1]<=235&&im.data[i+2]>=140&&im.data[i+2]<=170&&im.data[i+3]>=250)gold++;
+   if(Math.hypot(dx,dy)>=8&&Math.hypot(dx,dy)<=17&&im.data[i]>=235&&im.data[i+1]>=135&&im.data[i+1]<=175&&im.data[i+2]>=65&&im.data[i+2]<=105&&im.data[i+3]>=245)orange++;
   }
-  return {x:r.left+x,y:r.top+y,localX:x,localY:y,gold,hit:e.contains(document.elementFromPoint(r.left+x,r.top+y))};
+  return {x:r.left+x,y:r.top+y,localX:x,localY:y,gold,orange,hit:e.contains(document.elementFromPoint(r.left+x,r.top+y))};
  },[bx,by]);
 }
 (async()=>{
@@ -248,6 +249,35 @@ async function fitPoint(p,bx,by){
     }
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)||u===rawURL),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'synthetic cache, owner opt-in/history privacy, local overlay, geometry and text scaling');
+   }finally{h.releaseRaw();await p.close();}
+  }
+  for(const width of widths){
+   const h=await harness(browser,width,{variant:{attackFlags:true}}),p=h.p,attack=p.locator('#attacks-only');
+   const visible=()=>p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle)));
+   try{
+    await p.goto(target);await waitText(p,'status',newest);
+    await waitText(p,'attack-status','3 castles reported under attack; 4 of 100 have an explicit attack flag. Not live.');
+    A.ok(await attack.isEnabled());A.equal(h.rawCalls(),0);
+    const both=await fitPoint(p,3,21);A.ok(both.gold>=4&&both.orange>=4,JSON.stringify(both));
+    const only=await fitPoint(p,1,15);A.ok(only.orange>=4&&only.hit,JSON.stringify(only));
+    if(width<400)await p.touchscreen.tap(only.x,only.y);else await p.mouse.click(only.x,only.y);
+    A.equal(await p.locator('#castle-select').inputValue(),'33');await waitText(p,'details','Reported under attack in this saved observation');
+    await attack.check();A.deepEqual(await visible(),[33,67,95]);
+    await p.locator('#filters button[data-faction="Ezomyte"]').click();A.deepEqual(await visible(),[33,95]);
+    await p.locator('#owner-query').fill('#67');A.deepEqual(await visible(),[33,67,95]);A.equal(h.rawCalls(),0);
+    await openKeyboardCastleResult(p,width,67,newest,'#67');await waitText(p,'details','Reported under attack in this saved observation');
+    A.match(await p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="67"]')}).innerText(),/Reported under attack/);
+    await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
+    A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);await waitText(p,'attack-status','No attack flags supplied');
+    A.doesNotMatch(await p.locator('#details').innerText(),/Reported under attack/);
+    await p.locator('#replay').press('End');await waitText(p,'status',newest);A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
+    await p.locator('#owner-clear').click();await p.locator('#filters button[data-faction="all"]').click();
+    await attack.check();A.deepEqual(await visible(),[33,67,95]);
+    const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
+    A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal((await visible()).length,100);A.equal(h.rawCalls(),0);A.equal(h.requests.length,noPoll);
+    await waitText(p,'attack-status','3 castles reported under attack');await noOverflow(p);
+    A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
+    console.log('PASS',engine,width,'reported attack flags, double ring, filters, saved history, stale and no owner requests');
    }finally{h.releaseRaw();await p.close();}
   }
   // Width 390 retains the entire seven-case negative matrix; Chromium runs all widths by default.

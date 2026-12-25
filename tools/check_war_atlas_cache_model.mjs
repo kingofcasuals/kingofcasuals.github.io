@@ -25,6 +25,12 @@ assert.throws(()=>observation(read(bundle({partial:true})).latest,opts),/Incompl
 assert.throws(()=>validateHistory(read(bundle({badHistoryOwner:true})).history,opts),/Invalid castle projection/);
 assert.throws(()=>observation(read(bundle({badLatestOwner:true})).latest,opts),/Invalid castle projection/);
 assert.equal(compareCache(l,validateHistory(read(bundle({badTopology:true})).history,opts),p,now).historyError,true);
+const attack=read(bundle({attackFlags:true})),attackLatest=observation(attack.latest,opts),attackHistory=validateHistory(attack.history,opts);
+assert.equal(summarize(attackLatest).attacked,3);assert.equal(summarize(attackHistory[0]).attacked,0);
+assert.deepEqual(attackLatest.data.filter(c=>Object.hasOwn(c.flags,'UnderAttack')).map(c=>[c.index,c.flags.UnderAttack]),[[0,false],[33,true],[67,true],[95,true]]);
+assert.equal(compareCache(attackLatest,attackHistory,validatePointer(attack.index,now),now).latestValid,true);
+assert.deepEqual([...await extractOwnerOverlay(new TextEncoder().encode(bundle({attackFlags:true}).raw),attackLatest,opts)].map(([id])=>id),[0,1,2]);
+const badAttack=structuredClone(attack.latest);badAttack.data[33].flags.UnderAttack='true';assert.throws(()=>observation(badAttack,opts),/Invalid castle fields/);
 const bad=structuredClone(raw.latest);bad.data[0].flags.UnknownFuture=true;assert.throws(()=>observation(bad,opts),/Invalid castle projection/);
 const wrongPin=compareCache(l,h,{...p,source_commit:'0'.repeat(40)},now);assert.equal(wrongPin.latestValid,false);assert.equal(wrongPin.frames.length,0);assert.equal(wrongPin.historyError,true);
 assert.throws(()=>validatePointer({...p,latest_sha256:'not-a-hash'},now),/Invalid cache pointer/);
