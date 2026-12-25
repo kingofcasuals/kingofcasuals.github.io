@@ -15,18 +15,76 @@ ALLOWED_OVERRIDES = {'GUIDE_WIDTHS':'320,390,1920', 'GUIDE_FILTER_TRUSTED_ONLY':
 BASE = 'http://127.0.0.1:8765/'
 LAUNCH = '<launching> '
 COMMAND_TIMEOUT_S = 300.0
+ENGINE_PINS={'firefox':('1.62.1','1538','153.0'),'webkit':('1.64.1','2370','27.2')}
+def sha_file(p):
+    h=hashlib.sha256()
+    with p.open('rb') as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
+    return h.hexdigest()
+
+def package_tree_sha(root):
+    h=hashlib.sha256()
+    for path in sorted(root.rglob('*')):
+        assert not path.is_symlink(),('unexpected package symlink',path)
+        if path.is_file():
+            h.update(path.relative_to(root).as_posix().encode()+b'\0'+sha_file(path).encode()+b'\n')
+    return h.hexdigest()
+
+def bundled_soup_version(raw):
+    versions={x.decode() for x in re.findall(rb'libsoup/(3\.\d+\.\d+)',raw)}
+    assert len(versions)==1,('unverified bundled libsoup version',versions)
+    version=versions.pop()
+    assert tuple(map(int,version.split('.')))>=(3,6,6),('old bundled libsoup',version)
+    return version
+
+def toolchain_proof(module,engine,exe):
+    version,revision,browser_version=ENGINE_PINS[engine]
+    core=module.parent/'playwright-core'
+    result={'package_version':version,'core_version':version,'revision':revision,'browser_version':browser_version,
+            'package_sha256':sha_file(module/'package.json'),'core_sha256':sha_file(core/'package.json'),
+            'browsers_sha256':sha_file(core/'browsers.json'),'package_tree_sha256':package_tree_sha(module),
+            'core_tree_sha256':package_tree_sha(core),'executable_sha256':sha_file(Path(exe))}
+    if engine=='webkit':
+        roots=[p for p in Path(exe).parents if p.name=='webkit-'+revision]
+        assert len(roots)==1
+        root=roots[0].resolve(strict=True)
+        wpe=root/'minibrowser-wpe'
+        def exact_file(name):
+            paths=set()
+            for p in wpe.rglob(name):
+                if p.is_file():
+                    with p.open('rb') as f:
+                        if f.read(4)==b'\x7fELF':paths.add(p.resolve(strict=True))
+            assert len(paths)==1,(name,paths)
+            path=paths.pop()
+            assert path.is_relative_to(wpe),(name,path)
+            return path
+        soup=(wpe/'sys/lib/libsoup-3.0.so.0').resolve(strict=True)
+        assert soup.is_relative_to(wpe) and soup.is_file()
+        result['bundle_root']=str(root)
+        result['minibrowser_launcher']='minibrowser-wpe/MiniBrowser'
+        assert (root/result['minibrowser_launcher']).resolve(strict=True).is_relative_to(wpe)
+        result['minibrowser']=str(exact_file('MiniBrowser').relative_to(root))
+        result['network_process']=str(exact_file('WPENetworkProcess').relative_to(root))
+        result['libsoup']=str(soup.relative_to(root))
+        result['libsoup_version']=bundled_soup_version(soup.read_bytes())
+        result['bundle_sha256']={k:sha_file(root/result[k]) for k in ('minibrowser_launcher','minibrowser','network_process','libsoup')}
+    return result
+
 def executable_path(module: Path, engine: str) -> str:
     assert engine in ENGINES
     package=json.loads((module/'package.json').read_text())
     core=module.parent/'playwright-core'
-    assert package['name']=='playwright' and package['version']=='1.62.1'
-    assert json.loads((core/'package.json').read_text())['version']=='1.62.1'
+    version,revision,browser_version=ENGINE_PINS[engine]
+    assert package['name']=='playwright' and package['version']==version
+    core_package=json.loads((core/'package.json').read_text())
+    assert core_package['name']=='playwright-core' and core_package['version']==version
     spec=[r for r in json.loads((core/'browsers.json').read_text())['browsers'] if r['name']==engine]
     assert len(spec)==1
-    revisions={str(spec[0]['revision']),*(str(v) for v in spec[0].get('revisionOverrides',{}).values())}
+    assert str(spec[0]['revision'])==revision and spec[0]['browserVersion']==browser_version
     result=subprocess.run(['node','-e','process.stdout.write(require(process.argv[1])[process.argv[2]].executablePath())',str(module),engine],check=True,capture_output=True,text=True)
     raw=Path(result.stdout)
-    assert any(f'{engine}-{rev}' in raw.parts for rev in revisions),(raw,revisions)
+    assert f'{engine}-{revision}' in raw.parts,(raw,revision)
     p=raw.resolve(strict=True)
     assert p.is_file() and os.access(p,os.X_OK)
     if engine=='firefox':
@@ -117,7 +175,7 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
     assert original==expected_artifact
     expected=executable_path(module,engine)
     work=assigned(rows,engine)[shard]
-    receipt={**run_context(src,checkout),'engine':engine,'shard':shard,'checkout':checkout,'artifact_sha':original,'manifest_sha':digest(rows),'executable':expected,'executable_sha256':hashlib.sha256(Path(expected).read_bytes()).hexdigest(),'commands':[]}
+    receipt={**run_context(src,checkout),'engine':engine,'shard':shard,'checkout':checkout,'artifact_sha':original,'manifest_sha':digest(rows),'executable':expected,'executable_sha256':hashlib.sha256(Path(expected).read_bytes()).hexdigest(),'toolchain':toolchain_proof(module,engine,expected),'commands':[]}
     out.mkdir(parents=True,exist_ok=False)
     running=True
     server_log=out/'http.log'
@@ -137,7 +195,7 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
                 assert (src/argv[1]).is_file()
                 env=os.environ.copy()
                 # Do not accept an upstream executable or alternate engine override.
-                for key in ['GUIDE_BROWSER_EXECUTABLE','CHROMIUM_EXECUTABLE','GUIDE_REQUIRED_FULL','GUIDE_NATIVE_CHROMIUM_MODE',*ALLOWED_OVERRIDES]:
+                for key in ['GUIDE_BROWSER_EXECUTABLE','CHROMIUM_EXECUTABLE','GUIDE_REQUIRED_FULL','GUIDE_NATIVE_CHROMIUM_MODE','LD_PRELOAD','LD_LIBRARY_PATH','WK_CHECKOUT_PATH','WEBKIT_INJECTED_BUNDLE_PATH','GIO_EXTRA_MODULES',*ALLOWED_OVERRIDES]:
                     env.pop(key,None)
                 env.update({'GUIDE_BROWSER':engine,'PLAYWRIGHT_MODULE':str(module),'DEBUG':'pw:browser','DEBUG_COLORS':'0'})
                 env.update(overrides)
@@ -172,7 +230,7 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
     assert receipt['artifact_after']==original and receipt['source_clean_after'] is True
     assert all(x['exit_code']==0 and x['launch_ok'] and x['timed_out'] is False and x['cleanup_ok'] is True for x in receipt['commands'])
 
-def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_roots,expected_executable_sha=None,expected_context=None,expected_attempts=None):
+def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_roots,expected_executable_sha=None,expected_context=None,expected_attempts=None,expected_toolchain=None):
     assert engine in ENGINES and sorted(v['shard'] for v in actual)==list(range(SHARD_COUNT)) and len(actual)==SHARD_COUNT and len(log_roots)==SHARD_COUNT
     if expected_attempts is not None:
         assert expected_context is not None and set(expected_attempts)==set(range(SHARD_COUNT))
@@ -185,6 +243,7 @@ def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_root
             assert all(v.get(k)==val for k,val in selected.items()),'wrong run, selected attempt, tree or authored head/base'
         assert all(v.get(k)==val for k,val in {'engine':engine,'checkout':checkout,'artifact_sha':artifact_sha,
             'artifact_after':artifact_sha,'source_clean_after':True,'manifest_sha':digest(rows),'executable':expected_executable}.items())
+        assert expected_toolchain is not None and v.get('toolchain')==expected_toolchain,'wrong or missing independently reconstructed toolchain'
         if expected_executable_sha is not None:assert v.get('executable_sha256')==expected_executable_sha,'wrong executable digest'
         expected=assigned(rows,engine)[i]; observed=v['commands']
         assert [(o['line'],o['command']) for o in observed]==[(n,c) for n,_,c in expected]
@@ -242,31 +301,32 @@ def proof(src):
         for engine in ENGINES:
             paths=[Path(temp)/engine/str(i) for i in range(SHARD_COUNT)]
             checkout='a'*40; art='b'*64; exe='/opt/pinned/'+engine+('/firefox' if engine=='firefox' else '/pw_run.sh')
+            witness={'package_version':ENGINE_PINS[engine][0],'test_only':True}
             actual=[]
             for i,work in enumerate(assigned(rows,engine)):
                 paths[i].mkdir(parents=True)
-                rec={**context,'engine':engine,'shard':i,'checkout':checkout,'artifact_sha':art,'artifact_after':art,'source_clean_after':True,'manifest_sha':digest(rows),'executable':exe,'executable_sha256':'c'*64,'commands':[]}
+                rec={**context,'engine':engine,'shard':i,'checkout':checkout,'artifact_sha':art,'artifact_after':art,'source_clean_after':True,'manifest_sha':digest(rows),'executable':exe,'executable_sha256':'c'*64,'toolchain':witness,'commands':[]}
                 for n,_,cmd in work:
                     log=f'pw:browser <launching> {exe} --test\n'.encode()
                     (paths[i]/f'{n}.log').write_bytes(log)
                     rec['commands'].append({'line':n,'command':cmd,'exit_code':0,'launch_ok':True,'actual_launches':[exe+' --test'],'log_sha256':hashlib.sha256(log).hexdigest(),'timed_out':False,'cleanup_ok':True,'budget_s':300.0,'failure_reason':''})
                 actual.append(rec)
-            assert verify(actual,rows,engine,checkout,art,exe,paths,'c'*64,context)==ENGINES[engine]
+            assert verify(actual,rows,engine,checkout,art,exe,paths,'c'*64,context,expected_toolchain=witness)==ENGINES[engine]
             mixed=copy.deepcopy(actual);mixed[0]['attempt']='1'
             selected_attempts={i:('1' if i==0 else '2') for i in range(SHARD_COUNT)}
-            assert verify(mixed,rows,engine,checkout,art,exe,paths,'c'*64,context,selected_attempts)==ENGINES[engine]
+            assert verify(mixed,rows,engine,checkout,art,exe,paths,'c'*64,context,selected_attempts,expected_toolchain=witness)==ENGINES[engine]
             for invalid,attempts in [(mixed,{**selected_attempts,0:'2'}),(actual,selected_attempts),(mixed,{**selected_attempts,0:'3'}),(mixed,{i:n for i,n in selected_attempts.items() if i!=0})]:
-                try:verify(invalid,rows,engine,checkout,art,exe,paths,'c'*64,context,attempts)
+                try:verify(invalid,rows,engine,checkout,art,exe,paths,'c'*64,context,attempts,expected_toolchain=witness)
                 except AssertionError:continue
                 raise AssertionError('accepted stale or unauthoritative retry receipt')
             bads=[actual[:-1],[actual[0],actual[0],*actual[2:]],actual+[actual[-1]]]
             out_of_range=copy.deepcopy(actual);out_of_range[-1]['shard']=SHARD_COUNT;bads.append(out_of_range)
-            for key,wrong in [('run_id','0'),('attempt','0'),('tree','0'*40),('authored_head','0'*40),('base_sha','0'*40),('engine','other'),('artifact_after','0'*64),('source_clean_after',False),('checkout','0'*40),('executable','/wrong'),('executable_sha256','0'*64),('manifest_sha','0'*64)]:
+            for key,wrong in [('toolchain',{'wrong':True}),('run_id','0'),('attempt','0'),('tree','0'*40),('authored_head','0'*40),('base_sha','0'*40),('engine','other'),('artifact_after','0'*64),('source_clean_after',False),('checkout','0'*40),('executable','/wrong'),('executable_sha256','0'*64),('manifest_sha','0'*64)]:
                 b=copy.deepcopy(actual);b[0][key]=wrong;bads.append(b)
             for key,wrong in [('exit_code',1),('command','wrong'),('line',-1),('launch_ok',False),('actual_launches',[]),('log_sha256','0'*64),('timed_out',True),('cleanup_ok',False),('budget_s',301.0),('failure_reason','surviving-process-group')]:
                 b=copy.deepcopy(actual);b[0]['commands'][0][key]=wrong;bads.append(b)
             for b in bads:
-                try:verify(b,rows,engine,checkout,art,exe,paths,'c'*64,context)
+                try:verify(b,rows,engine,checkout,art,exe,paths,'c'*64,context,expected_toolchain=witness)
                 except AssertionError:continue
                 raise AssertionError('accepted corrupt aggregate')
     print(f'STATIC ONLY: parsed exact {len(rows)} ordered commands; rejected unsafe command variants, missing/wrong browser traces and corrupt aggregate receipts. No native execution.')
@@ -281,4 +341,4 @@ if __name__=='__main__':
     else:
         dirs=z.receipts;receipts=[json.loads((i/'receipt.json').read_text()) for i in dirs];rows=extract(z.source/'tools/guide_cross_browser_commands.json')
         exe=executable_path(z.module.resolve(),z.engine)
-        print('Verified exact native command union',verify(receipts,rows,z.engine,z.checkout,z.artifact_sha,exe,dirs,hashlib.sha256(Path(exe).read_bytes()).hexdigest(),run_context(z.source.resolve(),z.checkout)))
+        print('Verified exact native command union',verify(receipts,rows,z.engine,z.checkout,z.artifact_sha,exe,dirs,hashlib.sha256(Path(exe).read_bytes()).hexdigest(),run_context(z.source.resolve(),z.checkout),expected_toolchain=toolchain_proof(z.module.resolve(),z.engine,exe)))

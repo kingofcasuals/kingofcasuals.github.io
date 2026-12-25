@@ -25,7 +25,7 @@ jobs:
     env:
       GUIDE_BROWSER: ${{ matrix.browser }}
       GUIDE_CROSS_SHARD: ${{ matrix.shard }}
-      PLAYWRIGHT_VERSION: 1.62.1
+      PLAYWRIGHT_VERSION: ${{ matrix.browser == 'webkit' && '1.64.1' || '1.62.1' }}
       GUIDE_AUTHORED_HEAD: ${{ github.event.pull_request.head.sha }}
       GUIDE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
     steps:
@@ -55,7 +55,7 @@ jobs:
           actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
           printf 'GUIDE_EXPECTED_ARTIFACT=%s\n' "$actual" >> "$GITHUB_ENV"
           printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
-      - name: Install original pinned Playwright and selected engine
+      - name: Install engine-specific pinned Playwright and selected engine
         shell: bash
         run: |
           set -euo pipefail
@@ -88,6 +88,33 @@ jobs:
           set -euo pipefail
           [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
           printf 'GUIDE_CROSS_ARTIFACT run=%s attempt=%s engine=%s shard=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
+      - name: Qualify WebKit bundled runtime and repeat original cmd410 five times
+        id: webkit_qualification
+        if: ${{ matrix.browser == 'webkit' && matrix.shard == 3 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/guide_webkit_qualification.py . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$RUNNER_TEMP/webkit-qualification"
+      - name: Upload separate WebKit qualification evidence
+        id: webkit_qualification_upload
+        if: ${{ always() && matrix.browser == 'webkit' && matrix.shard == 3 && steps.webkit_qualification.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: webkit-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/webkit-qualification/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+      - name: Attest separate WebKit qualification upload
+        if: ${{ always() && steps.webkit_qualification_upload.outcome == 'success' }}
+        shell: bash
+        env:
+          RECEIPT_ARTIFACT_ID: ${{ steps.webkit_qualification_upload.outputs.artifact-id }}
+          RECEIPT_ARTIFACT_DIGEST: ${{ steps.webkit_qualification_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf 'GUIDE_WEBKIT_QUALIFICATION_ARTIFACT run=%s attempt=%s engine=webkit shard=3 id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
   aggregate:
     name: Smoke (${{ matrix.browser }})
     if: ${{ always() }}
@@ -103,7 +130,7 @@ jobs:
         browser: [firefox, webkit]
     env:
       GUIDE_BROWSER: ${{ matrix.browser }}
-      PLAYWRIGHT_VERSION: 1.62.1
+      PLAYWRIGHT_VERSION: ${{ matrix.browser == 'webkit' && '1.64.1' || '1.62.1' }}
       GUIDE_AUTHORED_HEAD: ${{ github.event.pull_request.head.sha }}
       GUIDE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
     steps:
@@ -146,6 +173,7 @@ jobs:
           set -euo pipefail
           python -B tools/guide_cross_retry_receipts.py proof
           python -B tools/guide_cross_runner.py proof .
+          python -B tools/guide_webkit_qualification.py proof
           python -B tools/guide_cross_retry_receipts.py . "$GUIDE_BROWSER" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$PLAYWRIGHT_MODULE" "$RUNNER_TEMP/cross-receipts"
           test "$SHARDS_RESULT" = success
         env:

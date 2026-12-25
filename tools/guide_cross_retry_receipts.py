@@ -5,11 +5,42 @@ from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import HTTPError,URLError
 from guide_cross_manifest import ENGINES, SHARD_COUNT, extract, assigned
-from guide_cross_runner import executable_path, run_context, verify
+from guide_cross_runner import executable_path, run_context, verify, toolchain_proof
+from guide_webkit_qualification import verify_receipt as verify_qualification, NAMES as QUALIFICATION_NAMES
 
 if not __debug__: raise RuntimeError("Assertions required")
 JOB = re.compile(r"Cross shard \((firefox|webkit), shard ([0-3])\)")
 MARK = re.compile(r"(?:\S+ )?GUIDE_CROSS_ARTIFACT run=(\d+) attempt=(\d+) engine=(firefox|webkit) shard=([0-3]) id=(\d+) sha256=([a-f0-9]{64})")
+QMARK = re.compile(r"(?:\S+ )?GUIDE_WEBKIT_QUALIFICATION_ARTIFACT run=(\d+) attempt=(\d+) engine=webkit shard=3 id=(\d+) sha256=([a-f0-9]{64})")
+QUALIFICATION_STEPS=('Qualify WebKit bundled runtime and repeat original cmd410 five times',
+    'Upload separate WebKit qualification evidence','Attest separate WebKit qualification upload')
+
+def qualification_marker(raw,run,attempt):
+    matches=[m for line in raw.decode('utf8',errors='strict').splitlines() if (m:=QMARK.fullmatch(line.strip()))]
+    assert len(matches)==1
+    r,a,i,h=matches[0].groups()
+    assert (int(r),int(a))==(run,attempt) and int(i)>0
+    return int(i),h
+
+def qualification_step(job):
+    ids=[]
+    for name in QUALIFICATION_STEPS:
+        matches=[v for v in job['steps'] if v['name']==name];assert len(matches)==1
+        step=matches[0]
+        assert step['status']=='completed' and step['conclusion']=='success'
+        assert type(step['number']) is int and step['number']>0
+        assert sum(v['number']==step['number'] for v in job['steps'])==1
+        ids.append(step['number'])
+    assert ids==sorted(set(ids)) and len(ids)==3
+    return ids[-1]
+
+def qualification_attestation(full,step,run,attempt,expected_job_sha,expected=None):
+    assert hashlib.sha256(full).hexdigest()==expected_job_sha
+    mark=qualification_marker(full,run,attempt)
+    assert qualification_marker(step,run,attempt)==mark
+    if expected is not None:assert mark==expected
+    return mark
+
 LIMIT=64*1024*1024
 FILE_LIMIT=16*1024*1024
 MAX_ATTEMPTS=3  # fail closed; explicit triage before any retry
@@ -179,8 +210,8 @@ def resolve_execution(attempts,latest,run,allowed_heads,engine,shard,read_job,re
         'full_job_sha256':hashlib.sha256(full).hexdigest(),'attestation_step_sha256_by_attempt':step_hashes,
         'verified_job_ids_by_attempt':{str(job['run_attempt']):job['id'] for job in chain}}
 
-def check_artifact(meta,run,allowed_heads,n,engine,shard,aid,sha):
-    assert meta['id']==aid and meta['name']==f'cross-{run}-{n}-{engine}-{shard}'
+def check_artifact(meta,run,allowed_heads,n,engine,shard,aid,sha,qualification=False):
+    assert meta['id']==aid and meta['name']==(f'webkit-qualification-{run}-{n}' if qualification else f'cross-{run}-{n}-{engine}-{shard}')
     assert meta['expired'] is False and meta['digest']=='sha256:'+sha
     assert meta['workflow_run']['id']==run and meta['workflow_run']['head_sha'] in allowed_heads
     assert type(meta['size_in_bytes']) is int and 0<meta['size_in_bytes']<=LIMIT
@@ -194,7 +225,7 @@ def strict_json(raw):
         return result
     return json.loads(raw,object_pairs_hook=pairs)
 
-def archive_files(raw,sha,expected_names,expected_size):
+def archive_files(raw,sha,expected_names,expected_size,qualification=False):
     assert len(raw)==expected_size,'artifact ZIP length differs from API metadata'
     assert hashlib.sha256(raw).hexdigest()==sha,"artifact ZIP digest mismatch"
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -204,7 +235,7 @@ def archive_files(raw,sha,expected_names,expected_size):
         assert all(0<=z.file_size<=FILE_LIMIT for z in entries)
         assert sum(z.file_size for z in entries)<=LIMIT
         assert {'receipt.json','http.log'}<=expected_names
-        assert all(re.fullmatch(r'(?:receipt\.json|http\.log|[0-9]+\.log)',z.filename)
+        assert all(re.fullmatch((r'(?:receipt\.json|http\.log|probe\.log|[1-5]\.log)' if qualification else r'(?:receipt\.json|http\.log|[0-9]+\.log)'),z.filename)
             and stat.S_IFMT(z.external_attr>>16) in (0,stat.S_IFREG) for z in entries)
         return {z.filename:archive.read(z) for z in entries}
 
@@ -283,6 +314,7 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
     rows=extract(src/'tools/guide_cross_browser_commands.json')
     work=assigned(rows,engine)
     dirs=[]; attempts_by_shard={}; observed=[]; used=set()
+    exe=executable_path(module,engine);toolchain=toolchain_proof(module,engine,exe)
     for shard in range(SHARD_COUNT):
         execution=resolve_execution(attempts,selected[(engine,shard)],run,allowed_heads,engine,shard,
             lambda job_id:api(f'{prefix}/jobs/{job_id}/logs',binary=True),
@@ -299,6 +331,24 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
         rec=strict_json(files['receipt.json']);assert rec['shard']==shard
         assert set(files)=={'receipt.json','http.log',*(f"{o['line']}.log" for o in rec['commands'])}
         dirs.append(folder);observed.append(rec);attempts_by_shard[shard]=str(number)
+        if engine=='webkit' and shard==3:
+            # The mandatory executor already authenticated the exact full job
+            # and copied retry metadata. Independently bind the supplemental
+            # marker in every authenticated selected execution/wrapper.
+            qid=qsha=None
+            for attempt,jobid in execution['verified_job_ids_by_attempt'].items():
+                job=next(j for j in attempts[int(attempt)] if j['id']==jobid)
+                step=qualification_step(job)
+                full=api(f'{prefix}/jobs/{jobid}/logs',binary=True)
+                step_raw=api(f'{prefix}/jobs/{jobid}/steps/{step}/logs',binary=True)
+                qid,qsha=qualification_attestation(full,step_raw,run,number,execution['full_job_sha256'],
+                    None if qid is None else (qid,qsha))
+            assert qid not in used;used.add(qid)
+            qm=api(f'{prefix}/artifacts/{qid}')
+            check_artifact(qm,run,allowed_heads,number,engine,shard,qid,qsha,qualification=True)
+            qfiles=archive_files(api(f'{prefix}/artifacts/{qid}/zip',binary=True),qsha,QUALIFICATION_NAMES,qm['size_in_bytes'],qualification=True)
+            verify_qualification(strict_json(qfiles['receipt.json']),qfiles,{**context,'attempt':str(number)},checkout,artifact_sha,rows,exe,toolchain,hashlib.sha256((src/'tools/check_class_bookmark_planner_back_browser.cjs').read_bytes()).hexdigest())
+            print(f'ATTEST separate WebKit qualification artifact {qid} sha256={qsha}; five repetitions, mapped library verified',flush=True)
         print(f'ATTEST {engine} shard={shard} execution_identity={json.dumps(execution,sort_keys=True,separators=(",",":"))}',flush=True)
     # A concurrent/stale attempt or new failed run must not be hidden by
     # artifacts downloaded earlier in this aggregate.
@@ -309,7 +359,7 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
     assert running_aggregate(attempts[n],latest_after,run,allowed_heads,n,engine)==current_job
     exe=executable_path(module,engine)
     count=verify(observed,rows,engine,checkout,artifact_sha,exe,dirs,
-        hashlib.sha256(Path(exe).read_bytes()).hexdigest(),context,expected_attempts=attempts_by_shard)
+        hashlib.sha256(Path(exe).read_bytes()).hexdigest(),context,expected_attempts=attempts_by_shard,expected_toolchain=toolchain)
     assert count==ENGINES[engine]
     print(f'Exact aggregate: {engine} {count} commands; selected attempts {attempts_by_shard}')
 def proof():
@@ -483,6 +533,33 @@ def proof():
     ):
         bad,dig=make_zip(entries)
         rejected(lambda:archive_files(bad,dig,names,len(bad)))
+    # Supplemental evidence is separate and bound to the exact selected
+    # successful execution, not a free-standing marker or copied wrapper.
+    q=f'GUIDE_WEBKIT_QUALIFICATION_ARTIFACT run={run} attempt=2 engine=webkit shard=3 id=88 sha256={sha}'.encode()
+    full=b'other job log\n'+q+b'\n'
+    job_sha=hashlib.sha256(full).hexdigest()
+    assert qualification_attestation(full,q,run,2,job_sha)==(88,sha)
+    for bad in (q+ b'\n'+q,q.replace(b'attempt=2',b'attempt=1'),q.replace(b'run=17',b'run=18'),q.replace(b'id=88',b'id=0')):
+        rejected(lambda b=bad:qualification_marker(b,run,2))
+    rejected(lambda:qualification_attestation(full+b'changed',q,run,2,job_sha))
+    rejected(lambda:qualification_attestation(full,q.replace(b'id=88',b'id=89'),run,2,job_sha))
+    rejected(lambda:qualification_attestation(full,q,run,2,job_sha,(89,sha)))
+    qsteps=[step(name,i+10) for i,name in enumerate(QUALIFICATION_STEPS)]
+    assert qualification_step({'steps':qsteps})==12
+    for bad in (qsteps[:-1],qsteps+[qsteps[-1]], [*qsteps[:-1],{**qsteps[-1],'conclusion':'failure'}],
+                [*qsteps[:-1],{**qsteps[-1],'number':11}]):
+        rejected(lambda b=bad:qualification_step({'steps':b}))
+    qmeta={**meta,'id':88,'name':f'webkit-qualification-{run}-2'}
+    check_artifact(qmeta,run,{head},2,'webkit',3,88,sha,qualification=True)
+    rejected(lambda:check_artifact({**qmeta,'name':meta['name']},run,{head},2,'webkit',3,88,sha,qualification=True))
+    rejected(lambda:check_artifact(qmeta,run,{head},2,'webkit',3,77,sha,qualification=True))
+    qraw,qdig=make_zip(sorted(QUALIFICATION_NAMES))
+    assert set(archive_files(qraw,qdig,QUALIFICATION_NAMES,len(qraw),qualification=True))==QUALIFICATION_NAMES
+    qlink=zipfile.ZipInfo('probe.log');qlink.external_attr=(stat.S_IFLNK|0o777)<<16
+    for entries in (sorted(QUALIFICATION_NAMES-{'probe.log'}),sorted(QUALIFICATION_NAMES)+['extra.log'],
+                    sorted(QUALIFICATION_NAMES-{'probe.log'})+[qlink]):
+        bad,bad_digest=make_zip(entries)
+        rejected(lambda:archive_files(bad,bad_digest,QUALIFICATION_NAMES,len(bad),qualification=True))
     before=globals()['LIMIT'];globals()['LIMIT']=1
     try:rejected(lambda:archive_files(raw,digest,names,len(raw)))
     finally:globals()['LIMIT']=before
