@@ -161,7 +161,9 @@ try{for(const width of [320,1920]){
      throw error;
     }
    }
-   a.match(await supportPaint('main',toggle),text,name);
+   const mainText=await supportPaint('main',toggle);
+   a.match(mainText,text,name);
+   a.match(mainText,name==='Toxic Residue'?/Your and your allies’ projectiles/:/Skills that create fragments/);
    a.equal(await toggle.getAttribute('aria-expanded'),'false');
    await toggle.press('Enter');
    const detail=row.locator('.entry-detail');
@@ -171,6 +173,18 @@ try{for(const width of [320,1920]){
    const detailText=await supportPaint('detail',ref);
    a.match(detailText,text,name);
    a.match(detailText,new RegExp('Level '+level+' Uncut Support Gem'));
+   a.match(detailText,/Support requirement: \+5 Dexterity/);
+   a.match(detailText,/1\.0\.1 game data/);
+   if(name==='Toxic Residue'){
+    a.match(detailText,/create poisonous gas clouds/);
+    a.match(detailText,/Projectiles fired by you or your allies/);
+    a.match(detailText,/Cost multiplier: 120%/);
+   }else{
+    a.match(detailText,/Supports skills that create fragments/);
+    a.match(detailText,/spread over a wider area/);
+    a.doesNotMatch(detailText,/Cost multiplier:/,'do not transfer Toxic Residue cost');
+   }
+   a.equal(await detail.locator('a[href="https://poe2db.tw/us/'+name.replaceAll(' ','_')+'"]').count(),1,'exact corroborating source');
    a.equal(await detail.locator('[data-current-gem-observation]').count(),0,'new support must not inherit level-20 Mana observation');
    a.equal(await detail.locator('[data-current-gem-typed-observation]').count(),0,'new support must not inherit typed observation');
    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

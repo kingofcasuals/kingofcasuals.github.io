@@ -76,7 +76,7 @@ function updateOwnerMatches(){
   const li=make('li'),button=make('button','#'+c.index+' · '+c.faction+' · '),name=make('bdi',ownerName(c)||'Owner unavailable in saved data');
   button.type='button';button.dataset.ownerMatch=String(c.index);button.append(name);
   if(!inPlay(c))button.append(document.createTextNode(' · Destroyed (not in play)'));
-  button.addEventListener('click',()=>{selectCastle(c.index,{center:true});$('castle-select').focus();});li.append(button);return li;
+  button.addEventListener('click',e=>{selectCastle(c.index,{center:true});if(castleId&&e.isTrusted&&e.detail===0){const heading=$('detail-title');heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}else $('castle-select').focus();});li.append(button);return li;
  }));
 }
 function refreshOwnerSearch(){
@@ -105,9 +105,20 @@ function renderRecords(){
  for(const v of [c.block_x+', '+c.block_y,c.faction,ownerName(c)||'Owner unavailable in saved data',inPlay(c)?(100*c.relative_strength).toFixed(1)+'%':'Not in play',inPlay(c)?String(c.commanders):'Not in play',Object.entries(c.flags).filter(([,v])=>v).map(([key])=>key).join(', ')||'None recorded'])tr.append(make('td',v));return tr;}));
  setText('records-count',rows.length+' of '+(view?.data.length||0)+' castles shown in selected observation.');
 }
+const compactCastleChoices=matchMedia('(max-width:1199px)');
+function castleChoiceLabel(c){
+ return '#'+c.index+' · '+(inPlay(c)?c.faction+(isWeapon(c)?' · Weapon flag':'')+(isAttacked(c)?' · Under attack':''):'Destroyed (not in play)');
+}
+function castleChoice(c){
+ const full=castleChoiceLabel(c),short='#'+c.index+' '+(inPlay(c)?c.faction[0]+(isWeapon(c)?' ⚑':'')+(isAttacked(c)?' !':''):'Out'),option=new Option(compactCastleChoices.matches?short:full,String(c.index));
+ option.title=full;option.setAttribute('aria-label',full);option.dataset.compactLabel=short;return option;
+}
+compactCastleChoices.addEventListener('change',()=>{
+ for(const option of $('castle-select').options)if(option.dataset.compactLabel)option.textContent=compactCastleChoices.matches?option.dataset.compactLabel:option.title;
+});
 function rebuildSelect(){
   const old=selection;const options=[new Option('Choose a castle','')];
-  for(const c of view.data.filter(visibleCastle))options.push(new Option('#'+c.index+' · '+(inPlay(c)?c.faction+(isWeapon(c)?' · Weapon flag':'')+(isAttacked(c)?' · Under attack':''):'Destroyed (not in play)'),String(c.index)));
+  for(const c of view.data.filter(visibleCastle))options.push(castleChoice(c));
   $('castle-select').disabled=false;$('castle-select').replaceChildren(...options);$('castle-select').value=old===null?'':String(old);renderRecords();
 }
 function showSnapshot(snapshot){
@@ -132,7 +143,8 @@ function selectCastle(id,{center=false}={}){
 function renderDetails(){
   const d=$('details');d.replaceChildren();
   if(view)d.append(make('p','Source observation '+view.meta.last_update+' · '+(demo?'fictional test data':'Jozzzo public observations')+' · not live.','small'));
-  const c=network?.nodes.get(selection);
+  const c=network?.nodes.get(selection),selectedLabel=$('castle-selected-label');
+  setText('castle-selected-label',c?castleChoiceLabel(c):'');selectedLabel.hidden=!c;
   if(!c){d.append(make('p','Select a castle on the map or in the list.','small'));return;}
   d.append(make('h3','Castle #'+c.index+' · '+(inPlay(c)?c.faction:'Destroyed — no longer in play')));
   const owner=make('p',undefined,'recorded-owner');

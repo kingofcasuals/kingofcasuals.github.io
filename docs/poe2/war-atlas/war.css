@@ -38,13 +38,18 @@ select,input[type=search],input[type=file],input[type=range]{min-inline-size:0;m
 
 /* WebKit native selects can expose the unbroken selected text as an
    ancestor overflow even when the select's own box is within the track. */
-#history-select,#map-labels{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#history-select,#map-labels,#castle-select{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#details .clock{min-inline-size:0;overflow-wrap:anywhere}
+#castle-selected-label,#castle-select-legend{flex:0 0 100%;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+#castle-select-legend{display:none}
+@media(max-width:1199px){#castle-select-legend{display:block}}
 #history-title{overflow-wrap:anywhere}
 @media(max-width:470px){
+ .select-row{display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;min-inline-size:0;max-inline-size:100%;align-items:start}
  .history-controls label[for="history-select"],.map-controls label[for="map-labels"]{
   display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;min-inline-size:0;max-inline-size:100%;align-items:start
  }
- #history-select,#map-labels{display:block;inline-size:100%}
+ #history-select,#map-labels,#castle-select{display:block;inline-size:100%}
 }
 
 /* Keep each detail label readable; narrow or enlarged text stacks the pair

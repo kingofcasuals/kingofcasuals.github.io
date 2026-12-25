@@ -4152,6 +4152,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             envelope['current_adonia_inherited_grant']={'skill':'Power Siphon',
                 'source':'https://vaal.tools/items/wand_siphoning_wand/',
                 'corroboration':'https://mobalytics.gg/poe-2/database/weapons/adonias-ego'}
+            require(not r.get('historical_identity') and r.get('change_source')=='ggg-100-unique-adonia-s-ego'
+                    and profile['native']==['+(100–150) to maximum Mana','+3 to Level of all Spell Skills',
+                        '(15–30)% increased Cast Speed','-10% to all Elemental Resistances per Power Charge'],
+                    'Adonia maximum Power Charge roll requires exact current named record')
+            envelope['current_adonia_power_charge_roll']={
+                'build':'1.0.1','unique_id':371,'min':-1,'max':1,
+                'source':'https://vaal.tools/uniques/adonia_s_ego/',
+                'corroboration':'https://exilesmith.com/en/uniques/adonias-ego'}
         if id_=='unique:stalwart-ode:regular' and 'current_projected_tooltip' in envelope:
             r=envelope['record']; profile=envelope['current_projected_tooltip']
             require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='8255363113471176758ac9fac4638474426ef6f8cdaeb3b82c71bed45950bfef'
