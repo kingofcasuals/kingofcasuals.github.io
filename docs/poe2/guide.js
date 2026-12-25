@@ -8247,6 +8247,36 @@ function rolloutSelector(page,to,openerId){
   return '#page-'+page+' [data-patch-100c-link][href="#history-patch-100c-12865"]';
  return rolloutOriginSelectors[page];
 }
+// Native keyboard focus can be geometrically in the viewport while covered by
+// the desktop sticky social ribbon. Only exact Home History links own this reveal.
+function homeRolloutLink(link){
+ const selector=link?.matches?.('a[href]')&&rolloutSelector('overview',link.hash,link.id);
+ return !!selector&&link.matches(selector)&&!!link.closest('#page-overview.active');
+}
+function revealHomeRolloutLink(link){
+ if(currentPage!=='overview'||document.activeElement!==link||!link.isConnected||!homeRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+ const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(fragments.length&&fragments.some(r=>r.top<top-.5||r.bottom>bottom+.5))
+  link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
+document.addEventListener('focusin',event=>{
+ const link=event.target;
+ if(!event.isTrusted||currentPage!=='overview'||!homeRolloutLink(link)||!link.matches(':focus-visible'))return;
+ const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
+ const cancel=e=>{if(e.isTrusted)guard.abort();};
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+  window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
+ const reveal=()=>{
+  if(!guard.signal.aborted&&seq===guideViewSequence&&location.hash===hash&&link.matches(':focus-visible'))
+   revealHomeRolloutLink(link);
+ };
+ reveal();
+ requestAnimationFrame(()=>{reveal();guard.abort();});
+});
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
 function rolloutOpenerLink(event){
@@ -8305,11 +8335,13 @@ function restoreRolloutOrigin(event){
   if(!link?.getClientRects().length)return;
   link.focus({preventScroll:true});
   window.scrollTo({top:origin.y,behavior:'instant'});
+  if(origin.page==='overview')revealHomeRolloutLink(link);
   const seq=guideViewSequence,allowed=itemArrival(origin.from);
   // A later native fragment scroll can otherwise undo the first restoration.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(!allowed()||seq!==guideViewSequence||document.activeElement!==link)return;
    window.scrollTo({top:origin.y,behavior:'instant'});
+   if(origin.page==='overview')revealHomeRolloutLink(link);
   }));
  });
  return true;

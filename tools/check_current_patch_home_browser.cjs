@@ -85,6 +85,30 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
     }
+    if(width===1920&&height===900){
+     // Reproduce the actual old-Hotfix link being in the viewport but covered by
+     // the sticky social ribbon. Setup positions it; one real Tab must reveal it.
+     const old=home.locator('#home-live-patch [data-patch-100c-hotfix-link]');
+     await home.locator('#hero-patch-action').focus();
+     const covered=await old.evaluate(a=>{
+      const sticky=document.querySelector('.top-chrome'),edge=sticky.getBoundingClientRect().bottom;
+      window.scrollTo({top:scrollY+a.getBoundingClientRect().top-Math.max(2,edge/4),behavior:'instant'});
+      const r=a.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return {top:r.top,bottom:r.bottom,edge,covered:sticky.contains(hit)&&!a.contains(hit)};
+     });
+     assert(covered.top>=0&&covered.bottom<=height&&covered.covered,JSON.stringify(covered));
+     await p.keyboard.press('Tab');
+     await p.waitForFunction(()=>document.activeElement?.matches('#home-live-patch [data-patch-100c-hotfix-link]'));
+     await paint(p);assert(await visible(old),'native Tab reveals the exact previously covered Home Hotfix link');
+     const clearY=await p.evaluate(()=>scrollY);
+     await p.keyboard.press('Enter');
+     const oldHeading=p.locator('#page-p100.active #history-hotfix-100c-15409');
+     await oldHeading.waitFor();await p.waitForFunction(()=>document.activeElement===document.getElementById('history-hotfix-100c-15409'));
+     await p.goBack({waitUntil:'commit'});await home.waitFor();
+     await p.waitForFunction(()=>document.activeElement?.matches('#home-live-patch [data-patch-100c-hotfix-link]'));
+     await paint(p);assert(await visible(old),'Back reveals the same clear Home Hotfix opener');
+     assert.ok(Math.abs((await p.evaluate(()=>scrollY))-clearY)<=1,'already-clear saved Home scroll is preserved');
+    }
     await p.goto(base.href+'#history-hotfix-101-26966',{waitUntil:'commit'});
     const hf5=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"]');await hf5.waitFor();
     assert.equal(await hf5.locator('a').count(),1);
