@@ -58,7 +58,16 @@ const selector='[data-database-gem-note]';
     }
     if(name==='Convalescence'){
      A.match(await card.innerText(),/Energy Shield recharge.*can’t be interrupted.*full Energy Shield.*20 Mana.*30-second cooldown pauses/s);
-     A.doesNotMatch(await card.innerText(),/Cooldown Recovery Rate|0–30%/i);
+     const conditional=card.locator('[data-convalescence-additional-quality]');
+     A.equal(await conditional.count(),1);
+     const conditionalText=await conditional.innerText();
+     A.match(conditionalText,/Gemling Legionnaire’s Advanced Thaumaturgy adds 0–30% increased Cooldown Recovery Rate from Convalescence’s quality, alongside its ordinary duration bonus/);
+     A.equal(await conditional.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}).getAttribute('href'),'https://vaal.tools/skills/convalescence/');
+     A.equal(await conditional.getByRole('link',{name:'Advanced Thaumaturgy',exact:true}).getAttribute('href'),'https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json');
+     A.equal(await card.locator('details [data-convalescence-additional-quality],.skill-patch-scope [data-convalescence-additional-quality]').count(),0);
+     const cardText=await card.innerText();
+     A.ok(cardText.includes(conditionalText));
+     A.doesNotMatch(cardText.replace(conditionalText,''),/Cooldown Recovery Rate|0–30%/i);
      const drawer=card.locator('[data-client-build="27351993"]');
      await drawer.locator(':scope > summary').press('Enter');
      await drawer.locator('[data-steam-field]').first().waitFor();
