@@ -68,6 +68,25 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
     const note=card.locator('[data-skill-effect]');
     await card.waitFor();
     A.equal(await note.count(),Number(Object.hasOwn(expected,name)),name);
+    const additional=card.locator('[data-convalescence-additional-quality]');
+    A.equal(await additional.count(),Number(name==='Convalescence'),name);
+    if(name==='Convalescence'){
+     A.equal(await card.getAttribute('data-eid'),'sg-6823645557f422ef');
+     A.match(await additional.innerText(),/Advanced Thaumaturgy adds 0–30% increased Cooldown Recovery Rate.*alongside its ordinary duration bonus/);
+     A.equal(await additional.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}).getAttribute('href'),'https://vaal.tools/skills/convalescence/');
+     A.equal(await additional.getByRole('link',{name:'Advanced Thaumaturgy',exact:true}).getAttribute('href'),'https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json');
+     for(const link of await additional.getByRole('link').all()){
+      A.equal(await link.getAttribute('target'),'_blank');
+      A.equal(await link.getAttribute('rel'),'noopener noreferrer');
+     }
+     A.doesNotMatch(await note.innerText(),/Advanced Thaumaturgy|0–30% increased Cooldown Recovery Rate/);
+     A.equal(await card.locator('details [data-convalescence-additional-quality],.skill-patch-scope [data-convalescence-additional-quality]').count(),0);
+     const drawer=card.locator('[data-client-build="27351993"]');
+     await drawer.locator('summary').first().press('Enter');
+     const ordinaryQuality=drawer.locator('[data-steam-field="quality20.622.346"]');
+     await ordinaryQuality.waitFor();
+     A.match(await ordinaryQuality.innerText(),/0\.5 seconds to buff duration/i);
+    }
     if(!Object.hasOwn(expected,name))continue;
     A.match((await note.innerText()).replace(/\s+/g," "),expected[name],name);
     A.equal(await card.locator('details [data-skill-effect]').count(),0);
@@ -105,6 +124,13 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
       A.match(await drawer.locator('[data-steam-field="effect.'+key+'.1093"]').innerText(),re);
     }
    }
+   A.equal(await p.evaluate(()=>{
+    const exact={id:'sg-6823645557f422ef',entity:'Convalescence',ver:'1.0.0',cat:'Skills',steamOnly:true};
+    return renderConvalescenceAdditionalQuality(exact).includes('data-convalescence-additional-quality')
+     &&[{ver:'0.5.0'},{ver:'1.0.1'},{entity:'Convalescence Support'},{cat:'Support Gems'},
+      {steamOnly:false},{id:'sg-89f20a3ea76a7dbc'}].every(changes=>!renderConvalescenceAdditionalQuality({...exact,...changes}))
+     &&!renderClientNumbers(exact,false).includes('data-convalescence-additional-quality');
+   }),true);
    A.equal(await p.evaluate(()=>[
     {id:'sg-3402913fa41c5473',entity:'Blasphemy',steamOnly:true},
     {id:'sg-6823645557f422ef',entity:'Convalescence',steamOnly:true},

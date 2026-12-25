@@ -280,6 +280,17 @@ async function fitPoint(p,bx,by){
     console.log('PASS',engine,width,'reported attack flags, double ring, filters, saved history, stale and no owner requests');
    }finally{h.releaseRaw();await p.close();}
   }
+  // Exact singular and zero wording, with one explicitly supplied Boolean.
+  if(widths.includes(390))for(const [attackFlags,count,word] of [['single',1,'castle'],['zero',0,'castles']]){
+   const h=await harness(browser,390,{variant:{attackFlags}}),p=h.p;
+   try{
+    await p.goto(target);await waitText(p,'status',newest);
+    A.equal(await p.locator('#attack-status').innerText(),count+' '+word+' reported under attack; 1 of 100 has an explicit attack flag. Not live. Search matches and weapon flags remain visible when filtering.');
+    A.ok(await p.locator('#attacks-only').isEnabled());A.equal(h.rawCalls(),0);
+    A.equal(await p.locator('#castle-records tr').count(),100);A.deepEqual(h.errors,[]);
+    A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));
+   }finally{h.releaseRaw();await p.close();}
+  }
   // Width 390 retains the entire seven-case negative matrix; Chromium runs all widths by default.
   if(widths.includes(390))for(const [name,opts] of [
    ['partial',{variant:{partial:true}}],['digest',{variant:{badLatestDigest:true}}],['latest-owner',{variant:{badLatestOwner:true}}],

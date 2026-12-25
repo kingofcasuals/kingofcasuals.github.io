@@ -1838,6 +1838,10 @@ function renderVaalSkillNote(entry){
  const mechanic=withered?'<p><a href="#'+esc(withered.id)+'">Withered in 1.0</a>: '+esc(withered.detail)+'</p>':'';
  return '<p data-vaal-skill><a class="entity-link entity-inline" href="https://vaal.tools/skills/'+slug+'/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0 ↗</a> '+esc(note)+'</p>'+mechanic;
 }
+function renderConvalescenceAdditionalQuality(entry){
+ if(entry.id!=='sg-6823645557f422ef'||entry.entity!=='Convalescence'||entry.ver!=='1.0.0'||entry.cat!=='Skills'||!entry.steamOnly)return '';
+ return '<p data-convalescence-additional-quality><a class="entity-link entity-inline" href="https://vaal.tools/skills/convalescence/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0.1 ↗</a> Gemling Legionnaire’s <a class="entity-link entity-inline" href="https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json" target="_blank" rel="noopener noreferrer">Advanced Thaumaturgy</a> adds 0–30% increased Cooldown Recovery Rate from Convalescence’s quality, alongside its ordinary duration bonus.</p>';
+}
 // Additional current Support effects, separate from GGG patch changes and Steam tables.
 const PINNED_SUPPORT_NOTES=Object.freeze({
  "p100-sup-new-ngamahu-s-fire":["Ngamahu's Fire", "1218454", "Supported Fire Spells you cast yourself can spend 1 Endurance Charge for an Ancestral Boost. For these spells, that means 30% more damage and 25% increased area of effect.", "162"],
@@ -1908,7 +1912,7 @@ function renderClientNumbers(entry,includeSteam=true){
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
+ return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry)+renderConvalescenceAdditionalQuality(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }
