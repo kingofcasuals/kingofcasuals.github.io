@@ -87,6 +87,22 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
      await ordinaryQuality.waitFor();
      A.match(await ordinaryQuality.innerText(),/0\.5 seconds to buff duration/i);
     }
+    const blinkQuality=card.locator('[data-blink-additional-quality]');
+    A.equal(await blinkQuality.count(),Number(name==='Blink'),name);
+    if(name==='Blink'){
+     A.equal(await card.getAttribute('data-eid'),'sg-89f20a3ea76a7dbc');
+     A.match(await blinkQuality.innerText(),/Advanced Thaumaturgy, Blink’s quality also adds 0–2\.5 metres to the teleport.*ordinary quality still improves cooldown recovery/);
+     A.equal(await blinkQuality.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}).getAttribute('href'),'https://vaal.tools/skills/blink/');
+     A.equal(await blinkQuality.getByRole('link',{name:'Advanced Thaumaturgy',exact:true}).getAttribute('href'),'https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json');
+     A.doesNotMatch(await note.innerText(),/Advanced Thaumaturgy|0–2\.5 metres/);
+     A.equal(await card.locator('details [data-blink-additional-quality],.skill-patch-scope [data-blink-additional-quality]').count(),0);
+     const drawer=card.locator('[data-client-build="27351993"]');
+     await drawer.locator('summary').first().press('Enter');
+     const ordinaryQuality=drawer.locator('[data-steam-field="quality20.536.3194"]');
+     await ordinaryQuality.waitFor();
+     A.match(await ordinaryQuality.innerText(),/10% increased cooldown recovery rate/i);
+     A.doesNotMatch(await drawer.innerText(),/Advanced Thaumaturgy|0–2\.5 metres/);
+    }
     if(!Object.hasOwn(expected,name))continue;
     A.match((await note.innerText()).replace(/\s+/g," "),expected[name],name);
     A.equal(await card.locator('details [data-skill-effect]').count(),0);
@@ -130,6 +146,14 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
      &&[{ver:'0.5.0'},{ver:'1.0.1'},{entity:'Convalescence Support'},{cat:'Support Gems'},
       {steamOnly:false},{id:'sg-89f20a3ea76a7dbc'}].every(changes=>!renderConvalescenceAdditionalQuality({...exact,...changes}))
      &&!renderClientNumbers(exact,false).includes('data-convalescence-additional-quality');
+   }),true);
+   A.equal(await p.evaluate(()=>{
+    const exact={id:'sg-89f20a3ea76a7dbc',entity:'Blink',ver:'1.0.0',cat:'Skills',steamOnly:true};
+    return renderBlinkAdditionalQuality(exact).includes('data-blink-additional-quality')
+     &&[{ver:'0.5.0'},{ver:'1.0.1'},{entity:'Sand Blink'},{cat:'Support Gems'},{cat:'Uniques & Items'},
+      {steamOnly:false},{id:'p100-sk-blink'},{id:'unique:the-sands-of-time:regular'},{id:'sg-6823645557f422ef'}]
+       .every(changes=>!renderBlinkAdditionalQuality({...exact,...changes}))
+     &&!renderClientNumbers(exact,false).includes('data-blink-additional-quality');
    }),true);
    A.equal(await p.evaluate(()=>[
     {id:'sg-3402913fa41c5473',entity:'Blasphemy',steamOnly:true},

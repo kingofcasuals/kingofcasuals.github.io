@@ -4703,6 +4703,13 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     or (pin['scope']=='current_implicit' and 'current_implicit' in old and id_ not in VARIANTS)),
                     'Exact ordinary accessory numeric scope changed: '+id_)
             envelope['current_accessory_base_art_101']={k:v for k,v in pin.items() if k!='art'}
+        if exact_recovery_witnesses and id_=='unique:the-master-s-reach:regular':
+            # Current named raw armour_type belongs to exact base 3034, not the
+            # ordinary-base display or the Martial Artist Fists of Stone.
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='671458ff5f826c3257b66dbc513092aabc8da9d3ccf0a98716f9bf740d8c03e4'
+                    and (record['name'],record['kind'],record['slot'],record['variant'])==("The Master's Reach",'unique','Gloves','regular'),
+                    'Wrong exact Master Reach base defence predecessor')
+            envelope['current_master_reach_base_defence_101']={'version': '1.0.1', 'name': "The Master's Reach", 'kind': 'unique', 'slot': 'Gloves', 'variant': 'regular', 'unique_id': 10040, 'base_id': 3034, 'base': 'Tethering Bands', 'metadata': 'Metadata/Items/Armours/Gloves/FourGlovesStrIntUnique1', 'armour': 98, 'energy_shield': 27, 'source': 'https://vaal.tools/uniques/the_master_s_reach/', 'prior_source_sha256': 'df7c77892c183499caaf4be245c53c8c29c93e4a6aa75622f33483b31e431b04', 'corroboration': 'https://ninthskygames.com/en/poe2/items/gloves/the-masters-reach', 'corroboration_version': '1.0.1.2.2', 'observed_date': '2026-12-25', 'second_corroboration': 'https://poe2database.com/uniques/the-masters-reach', 'second_version': '1.0.1'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"

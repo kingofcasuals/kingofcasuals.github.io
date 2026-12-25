@@ -2019,6 +2019,23 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   heading.append(create('strong',proof.skills.length?'1.0 item skills':'1.0 item reference'),
    ' · ',proof.base,' · ',source(proof.item_url,'Vaal item data'));
   section.append(heading);
+  const masterDefence=envelope?.current_master_reach_base_defence_101;
+  if(envelope?.id===row.id&&row.id==='unique:the-master-s-reach:regular'&&
+     [row,record,masterDefence].every(x=>x?.name==="The Master's Reach"&&x.kind==='unique'&&x.slot==='Gloves'&&x.variant==='regular')&&
+     !row.historical_identity&&!record.historical_identity&&proof.item_id===10040&&proof.base==='Tethering Bands'&&
+     proof.item_url==='https://vaal.tools/uniques/the_master_s_reach/'&&masterDefence.version==='1.0.1'&&
+     masterDefence.unique_id===10040&&masterDefence.base_id===3034&&masterDefence.base===proof.base&&
+     masterDefence.metadata==='Metadata/Items/Armours/Gloves/FourGlovesStrIntUnique1'&&
+     masterDefence.armour===98&&masterDefence.energy_shield===27&&masterDefence.source===proof.item_url&&
+     masterDefence.prior_source_sha256==='df7c77892c183499caaf4be245c53c8c29c93e4a6aa75622f33483b31e431b04'&&
+     masterDefence.corroboration==='https://ninthskygames.com/en/poe2/items/gloves/the-masters-reach'&&
+     masterDefence.corroboration_version==='1.0.1.2.2'&&masterDefence.observed_date==='2026-12-25'&&
+     masterDefence.second_corroboration==='https://poe2database.com/uniques/the-masters-reach'&&masterDefence.second_version==='1.0.1'){
+   const note=create('p','Base defences before quality and modifiers: 98 Armour · 27 Energy Shield.');
+   note.dataset.itemMasterReachBaseDefence101='';note.dataset.uniqueId='10040';note.dataset.baseId='3034';
+   note.append(' ',source(masterDefence.source,'Vaal Tools 1.0.1 base data'),' · ',source(masterDefence.corroboration,'9SKY base stats'));
+   section.append(note);
+  }
   if(proof.skills.length){
    const types={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:'Persistent item skill',trigger:'Triggered effect',conditional:'Conditional'};
    const details=document.createElement('dl');
@@ -7865,7 +7882,8 @@ function renderNamedUpgrade(envelope,row){
    refreshItemCount=()=>{};disclosure.set(true); list.replaceChildren(retry); return;
   }
   if (generation !== ticket) return;
-  const literal=trim(committedQuery), loose=x=>trim(x).replace(/'/g,'');
+  // Common spelling variants are search aliases only; keep the typed query in history.
+  const literal=trim(committedQuery).replace(/\bcross[-\s]+bows?\b/g,word=>word.replace(/[-\s]/g,'')), loose=x=>trim(x).replace(/'/g,'');
   const normalized=loose(literal),tokens = normalized.split(/\s+/).filter(Boolean);
   const displayName=r=>{
    const native=r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;

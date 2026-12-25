@@ -1842,6 +1842,10 @@ function renderConvalescenceAdditionalQuality(entry){
  if(entry.id!=='sg-6823645557f422ef'||entry.entity!=='Convalescence'||entry.ver!=='1.0.0'||entry.cat!=='Skills'||!entry.steamOnly)return '';
  return '<p data-convalescence-additional-quality><a class="entity-link entity-inline" href="https://vaal.tools/skills/convalescence/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0.1 ↗</a> Gemling Legionnaire’s <a class="entity-link entity-inline" href="https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json" target="_blank" rel="noopener noreferrer">Advanced Thaumaturgy</a> adds 0–30% increased Cooldown Recovery Rate from Convalescence’s quality, alongside its ordinary duration bonus.</p>';
 }
+function renderBlinkAdditionalQuality(entry){
+ if(entry.id!=='sg-89f20a3ea76a7dbc'||entry.entity!=='Blink'||entry.ver!=='1.0.0'||entry.cat!=='Skills'||!entry.steamOnly)return '';
+ return '<p data-blink-additional-quality><a class="entity-link entity-inline" href="https://vaal.tools/skills/blink/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0.1 ↗</a> With Gemling Legionnaire’s <a class="entity-link entity-inline" href="https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json" target="_blank" rel="noopener noreferrer">Advanced Thaumaturgy</a>, Blink’s quality also adds 0–2.5 metres to the teleport. Its ordinary quality still improves cooldown recovery.</p>';
+}
 // Additional current Support effects, separate from GGG patch changes and Steam tables.
 const PINNED_SUPPORT_NOTES=Object.freeze({
  "p100-sup-new-ngamahu-s-fire":["Ngamahu's Fire", "1218454", "Supported Fire Spells you cast yourself can spend 1 Endurance Charge for an Ancestral Boost. For these spells, that means 30% more damage and 25% increased area of effect.", "162"],
@@ -1912,7 +1916,7 @@ function renderClientNumbers(entry,includeSteam=true){
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry)+renderConvalescenceAdditionalQuality(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
+ return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry)+renderConvalescenceAdditionalQuality(entry)+renderBlinkAdditionalQuality(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }
@@ -4568,7 +4572,7 @@ function layoutHomeExactSearch(){
 // Keep this finite list in the same plain slot vocabulary as the catalogue.
 function homeUniqueSlotIntent(query){
  const normalized=String(query||'').trim().toLowerCase().replace(/[-\s]+/g,' ');
- return /^unique (?:rings?|gloves?|boots?|helmets?|helms?|body armou?rs?|shields?|maces?|amulets?|belts?|bows?|spears?|focus|foci|focuses|crossbows?|jewels?|wands?|talismans?|staff|staffs|staves|(?:one|two) hand(?:ed)? (?:swords?|maces?)|charms?|warstaffs?|quivers?|scep(?:tre|ter)s?|tablets?|daggers?|flasks?|sanctum relics?|quarterstaffs?|bucklers?)$/.test(normalized);
+ return /^unique (?:rings?|gloves?|boots?|helmets?|helms?|body armou?rs?|shields?|maces?|amulets?|belts?|bows?|spears?|focus|foci|focuses|cross ?bows?|jewels?|wands?|talismans?|staff|staffs|staves|(?:one|two) hand(?:ed)? (?:swords?|maces?)|charms?|warstaffs?|quivers?|scep(?:tre|ter)s?|tablets?|daggers?|flasks?|sanctum relics?|quarterstaffs?|bucklers?)$/.test(normalized);
 }
 function initHomeBuildSearch(){
  const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');

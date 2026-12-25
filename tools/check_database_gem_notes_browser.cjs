@@ -8,6 +8,7 @@ const cases=[
  ['Wasting Hex','p100-sup-new-wasting-hex',/Wasting Torment uses the supported Curse’s gem level.*89\.3 Chaos damage per second to each cursed target at level 1 and 370\.3 at level 20/],
  ['Fist of War III','p100-support-review-fist-of-war-iii',/Ancestral Boost has double its usual effect on supported Slams you use yourself/],
  ['Convalescence','sg-6823645557f422ef'],
+ ['Blink','sg-89f20a3ea76a7dbc'],
  ['Tame Beast','sg-94e87939f0cf8123'],
  ['Corrupting Cry','p100-sk-10'],
 ];
@@ -74,11 +75,27 @@ const selector='[data-database-gem-note]';
      A.match(await drawer.innerText(),/0\.5 seconds to buff duration/i);
      A.doesNotMatch(await drawer.innerText(),/Cooldown Recovery Rate/);
     }
+    const blinkQuality=card.locator('[data-blink-additional-quality]');
+    A.equal(await blinkQuality.count(),Number(name==='Blink'),name);
+    if(name==='Blink'){
+     const blinkText=await blinkQuality.innerText();
+     A.match(blinkText,/Advanced Thaumaturgy, Blink’s quality also adds 0–2\.5 metres to the teleport.*ordinary quality still improves cooldown recovery/);
+     A.equal(await blinkQuality.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}).getAttribute('href'),'https://vaal.tools/skills/blink/');
+     A.equal(await blinkQuality.getByRole('link',{name:'Advanced Thaumaturgy',exact:true}).getAttribute('href'),'https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json');
+     for(const link of await blinkQuality.getByRole('link').all()){
+      A.equal(await link.getAttribute('target'),'_blank');
+      A.equal(await link.getAttribute('rel'),'noopener noreferrer');
+     }
+     await blinkQuality.scrollIntoViewIfNeeded();
+     A.ok(await blinkQuality.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1),'Blink quality overflow '+width);
+     A.doesNotMatch((await card.innerText()).replace(blinkText,''),/0–2\.5 metres|Advanced Thaumaturgy/);
+    }
     await p.goBack({waitUntil:'commit'});
     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
     A.equal(await q.inputValue(),term);
     await scope.selectOption('NUMERIC');
     A.equal(await results.locator(selector).count(),0);
+    A.equal(await results.locator('[data-blink-additional-quality]').count(),0);
     await scope.selectOption('ALL');
    }
    for(const [name,id,slug,expected,forbidden] of skills){
