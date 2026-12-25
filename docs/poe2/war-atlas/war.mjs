@@ -76,7 +76,7 @@ function updateOwnerMatches(){
   const li=make('li'),button=make('button','#'+c.index+' · '+c.faction+' · '),name=make('bdi',ownerName(c)||'Owner unavailable in saved data');
   button.type='button';button.dataset.ownerMatch=String(c.index);button.append(name);
   if(!inPlay(c))button.append(document.createTextNode(' · Destroyed (not in play)'));
-  button.addEventListener('click',()=>{selectCastle(c.index,{center:true});$('castle-select').focus();});li.append(button);return li;
+  button.addEventListener('click',e=>{selectCastle(c.index,{center:true});if(castleId&&e.isTrusted&&e.detail===0){const heading=$('detail-title');heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}else $('castle-select').focus();});li.append(button);return li;
  }));
 }
 function refreshOwnerSearch(){

@@ -70,6 +70,24 @@ async function detailLabels(p,width){
  A.ok(details.words.every(w=>w.rects.length===1&&w.rects[0][0]>=w.bounds[0]-1&&w.rects[0][1]<=w.bounds[1]+1),
   'each complete label word fits one line fragment: '+JSON.stringify({width,details}));
 }
+async function openKeyboardCastleResult(p,width,id,at,query){
+ const match=p.locator('#owner-results button[data-owner-match="'+id+'"]');
+ await match.press('Enter');
+ A.equal(await p.locator('#castle-select').inputValue(),String(id));
+ A.equal(await p.locator('#history-select').inputValue(),at);
+ A.equal(await p.locator('#owner-query').inputValue(),query);
+ A.equal(await p.locator('#details').getAttribute('aria-live'),'polite');
+ A.equal(await p.locator('aside[aria-labelledby="detail-title"]').count(),1);
+ const state=await p.evaluate(({id,at})=>{
+  const heading=document.getElementById('detail-title'),facts=document.getElementById('details');
+  const exact=facts.querySelector('h3'),source=facts.firstElementChild;
+  const inspect=e=>{const r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;return {text:e.textContent,rect:[r.left,r.top,r.right,r.bottom],visible:r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&e.contains(document.elementFromPoint(x,y))};};
+  return {focused:document.activeElement===heading,heading:inspect(heading),source:inspect(source),name:inspect(exact),expectedName:'Castle #'+id+' · ',at};
+ },{id,at});
+ A.ok(state.focused&&state.heading.visible&&state.source.visible&&state.name.visible&&state.source.text.includes(at)&&state.name.text.startsWith(state.expectedName),'keyboard search opens exact visible detail heading and identity: '+JSON.stringify({width,state}));
+ const next=p.locator('#details [data-castle-neighbor]').first();A.ok(await next.count());
+ await p.keyboard.press('Tab');A.ok(await next.evaluate(e=>e===document.activeElement),'next keyboard step reaches first detail neighbor');
+}
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
  const files=bundle(variant),requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
@@ -138,9 +156,18 @@ async function fitPoint(p,bx,by){
     if(width<400)await p.touchscreen.tap(zero.x,zero.y);else await p.mouse.click(zero.x,zero.y);
     A.equal(await p.locator('#castle-select').inputValue(),'0');await waitText(p,'details','-2, 12');
     await detailLabels(p,width);
+    // Castle-number lookup works without obtaining any owner handles.
+    const owner=p.locator('#owner-query');
+    await owner.fill('#95');await openKeyboardCastleResult(p,width,95,newest,'#95');A.equal(h.rawCalls(),0);
+    const pointerMatch=p.locator('#owner-results button[data-owner-match="95"]');
+    if(width<400)await pointerMatch.tap();else await pointerMatch.click();
+    A.equal(await p.locator('#castle-select').inputValue(),'95');
+    A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement),'existing pointer result returns focus to castle selector');
+    A.equal(await owner.inputValue(),'#95');A.equal(await p.locator('#history-select').inputValue(),newest);A.equal(h.rawCalls(),0);
+    await p.locator('#owner-clear').click();
     const lookup=p.locator('#show-owners');await lookup.press('Enter');
     await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),1);
-    const owner=p.locator('#owner-query');await owner.fill('FICTIONAL-CAFE\u0301#0001');await p.locator('#owner-exact').check();
+    await owner.fill('FICTIONAL-CAFE\u0301#0001');await p.locator('#owner-exact').check();
     A.deepEqual(await p.locator('#owner-results button').evaluateAll(es=>es.map(e=>e.dataset.ownerMatch)),['0','1']);
     await p.locator('#filters button[data-faction="Ezomyte"]').click();
     A.ok(await p.locator('#castle-select option[value="0"]').count());A.ok(await p.locator('#castle-select option[value="1"]').count());
@@ -154,6 +181,7 @@ async function fitPoint(p,bx,by){
     A.equal(await lookup.isEnabled(),false);A.equal(await owner.inputValue(),'');A.equal(await p.locator('#owner-results button').count(),0);
     A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),1);
     await owner.fill('#95');A.equal(await p.locator('#owner-results button').count(),1);
+    await openKeyboardCastleResult(p,width,95,older,'#95');A.equal(h.rawCalls(),1);
     await p.locator('#owner-clear').click();await p.locator('#replay').press('End');await waitText(p,'status',newest);
     A.equal(await lookup.isEnabled(),true);A.equal(await p.locator('#owner-results button').count(),0);A.equal(h.rawCalls(),1);
     A.match(await p.locator('#changes').innerText(),/#1: Karui → Maraketh/);

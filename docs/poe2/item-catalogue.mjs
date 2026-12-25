@@ -4031,6 +4031,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    section.append(base);
   }
 
+  const adoniaCharges=envelope.current_adonia_power_charge_roll;
+  if(row.id==='unique:adonia-s-ego:regular'&&row.name==="Adonia's Ego"&&row.slot==='Wand'&&
+     row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!record.historical_identity&&
+     record.change_source==='ggg-100-unique-adonia-s-ego'&&profile.build==='1.0.0b'&&profile.base==='Siphoning Wand'&&
+     profile.grants.join('|')==='Power Siphon|Pinnacle of Power'&&
+     profile.native.join('|')==='+(100–150) to maximum Mana|+3 to Level of all Spell Skills|(15–30)% increased Cast Speed|-10% to all Elemental Resistances per Power Charge'&&
+     adoniaCharges?.build==='1.0.1'&&adoniaCharges.unique_id===371&&adoniaCharges.min===-1&&adoniaCharges.max===1&&
+     adoniaCharges.source==='https://vaal.tools/uniques/adonia_s_ego/'&&profile.primary_source===adoniaCharges.source&&
+     adoniaCharges.corroboration==='https://exilesmith.com/en/uniques/adonias-ego'){
+   const note=create('p');note.dataset.itemAdoniaPowerChargeRoll='';
+   const link=create('a','1.0.1 item data ↗');link.href=adoniaCharges.source;link.target='_blank';link.rel='noopener noreferrer';
+   note.append(create('strong','Maximum Power Charges: '),'−1 to +1. ',link);
+   section.append(note);
+  }
   const adonia=envelope.current_adonia_inherited_grant;
   if(row.id==='unique:adonia-s-ego:regular'&&row.name==="Adonia's Ego"&&row.slot==='Wand'&&
      profile.base==='Siphoning Wand'&&profile.primary_source==='https://vaal.tools/uniques/adonia_s_ego/'&&
