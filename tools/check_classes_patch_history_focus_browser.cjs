@@ -53,23 +53,28 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
     await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
     // A modified click gets a focused, fresh page, independent of the Back/Forward
     // sequence above. Both entry routes and both viewports still require a real tab.
-    const nativeClick=async (clickContext,clickPage,link,expected,kind)=>{
+    const nativeClick=async (clickContext,clickPage,link,expected,kind,arm='wildcard-real')=>{
       await link.waitFor();
       await clickPage.bringToFront();
       const origin=clickPage.url();
       const depth=await clickPage.evaluate(()=>history.length);
       const resolved=await link.evaluate(el=>el.href);
       const observer=observeNativePopup(clickContext,clickPage,expected);
+      const discovery=process.env.GUIDE_NATIVE_POPUP_CDP_DISCOVERY==='1'&&kind==='Classes'&&fenceNativeExternal?
+       require('./native_popup_target_observer.cjs').targetDiscovery(clickContext,{arm,engine,width,height,hash,origin,expected}):null;
+      const diagnostic=async fn=>{try{await fn();}catch(error){console.error('GUIDE_POPUP_TARGET_DISCOVERY_ERROR',arm,String(error.message||error));}};
       let selectedTab;
       const actualClick=()=>link.evaluate(el=>{
        const e=el.__guideFixtureClick;
        return e&&{trusted:e.isTrusted,modified:e.ctrlKey||e.metaKey,button:e.button,prevented:e.defaultPrevented};
       });
       try{
+       if(discovery)await diagnostic(()=>discovery.start());
        await link.evaluate(el=>{
         el.__guideFixtureClick=null;
         el.addEventListener('click',e=>{el.__guideFixtureClick=e;},{once:true});
        });
+       discovery?.click();
        const [tab]=await Promise.all([
         clickContext.waitForEvent('page'),
         link.click({modifiers:['ControlOrMeta']})
@@ -89,14 +94,19 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
        // Report the actual terminal and exact child commit evidence as well as
        // the assertion. A size-matched inert page cannot stand in for the guide.
        if(kind!=='Classes')await tab.waitForLoadState('load');
-       console.log('Native popup evidence',kind,JSON.stringify(observer.snapshot(tab)));
+       const originalTrace=observer.snapshot(tab);
+       console.log('Native popup evidence',kind,JSON.stringify(originalTrace));
+       if(discovery)await diagnostic(()=>discovery.terminal('PASS',tab,originalTrace));
        await tab.close();
       }catch(error){
        const observed=await actualClick().catch(()=>null);
        const laterDepth=await clickPage.evaluate(()=>history.length).catch(()=>null);
        const emitted=await link.evaluate(el=>{const e=el.__guideFixtureClick;return {href:el.href,type:e?.pointerType,ctrl:e?.ctrlKey,meta:e?.metaKey,alt:e?.altKey,shift:e?.shiftKey};}).catch(()=>null);
        console.error('Native opener inputs',JSON.stringify(emitted));
-       throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; expected ${expected}; resolved ${resolved}; origin ${origin} -> ${clickPage.url()}; depth ${depth} -> ${laterDepth}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>[observer.pageId(page),page.url()]))}; navigation trace ${JSON.stringify(observer.snapshot(selectedTab))}`,{cause:error});
+       const originalTrace=observer.snapshot(selectedTab);
+       const originalError=new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; expected ${expected}; resolved ${resolved}; origin ${origin} -> ${clickPage.url()}; depth ${depth} -> ${laterDepth}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>[observer.pageId(page),page.url()]))}; navigation trace ${JSON.stringify(originalTrace)}`,{cause:error});
+       if(discovery)await diagnostic(()=>discovery.terminal('FAIL',selectedTab,originalTrace));
+       throw originalError;
       }finally{
        observer.close();
       }
@@ -203,7 +213,7 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
         if(real)A.equal(await link.getAttribute('href'),'#page=p100');
         // Exclude the opener's initial request from popup-specific counters.
         counters.sameOriginContinued=0;counters.externalAborted=0;counters.targetMainHandled=0;
-        await nativeClick(context,clickPage,link,expected,real?'Classes':arm);
+        await nativeClick(context,clickPage,link,expected,real?'Classes':arm,arm);
         if(predicate===null)A.deepEqual([counters.sameOriginContinued,counters.externalAborted,counters.targetMainHandled],[0,0,0]);
         if(predicate)A.equal(counters.sameOriginContinued,0,'predicate handler may not receive same-origin requests');
         if(predicate)A.equal(counters.targetMainHandled,0,'predicate handler may not receive the popup target document');

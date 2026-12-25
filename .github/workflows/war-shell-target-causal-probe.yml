@@ -1,0 +1,237 @@
+name: Isolated War Shell target lifecycle probe (diagnostic only)
+
+on:
+  push:
+    branches: [dex/war-shell-target-causal-dec25]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: war-shell-target-causal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shell-diagnostics:
+    name: Original native navigation plus passive target and server receipts (not release gate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GUIDE_BROWSER: chromium
+      GUIDE_NATIVE_CHROMIUM_MODE: shell
+      GUIDE_NATIVE_POPUP_CONTROLS: 1
+      GUIDE_NATIVE_POPUP_CAUSAL_PROBE: 1
+      GUIDE_NATIVE_POPUP_UNROUTED_PROBE: 1
+      GUIDE_NATIVE_POPUP_CDP_DISCOVERY: 1
+      PLAYWRIGHT_VERSION: 1.62.1
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build a fresh Pages artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_gaming.py "$out_dir"
+          python -B tools/check_caster_grant_baseline.py "$out_dir"
+          actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
+          [[ "$actual" == bf59b41b43de50112469efbe5cda861a8cba6e68d3ef5294e4529f70d3fda914 ]]
+          printf 'GUIDE_DIAGNOSTIC_PRODUCT=%s\n' "$actual" >> "$GITHUB_ENV"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+      - name: Install pinned Playwright and the selected engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          node "$test_dir/node_modules/playwright/cli.js" install --with-deps --only-shell chromium
+          printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Run original native popup fixtures and matched causal probes in Headless Shell
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/war-shell-receipt"
+          mkdir -p "$receipt"
+          runner_uid="$(id -u)"
+          runner_user="$(id -un)"
+          host_ns="$(readlink /proc/self/ns/net)"
+          [[ "$runner_uid" != 0 && "$host_ns" =~ ^net:\[[0-9]+\]$ ]]
+          printf 'run=%s\nattempt=%s\ncheckout=%s\ntree=%s\nproduct=%s\nrunner_uid=%s\nhost_namespace=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$GUIDE_DIAGNOSTIC_PRODUCT" "$runner_uid" "$host_ns" > "$receipt/bootstrap.txt"
+          native_runner="$(mktemp "$RUNNER_TEMP/war-shell-native.XXXXXX")"
+          trap 'rm -f "$native_runner"' EXIT
+          cat > "$native_runner" <<'NATIVE_RUNNER'
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/war-shell-receipt"
+          mkdir -p "$receipt"
+          [[ "$(id -u)" == "$GUIDE_ORIGINAL_RUNNER_UID" && "$(id -u)" != 0 ]]
+          [[ "$(readlink /proc/self/ns/net)" == "$GUIDE_PRIVATE_LOOPBACK_NAMESPACE" && "$GUIDE_PRIVATE_LOOPBACK_NAMESPACE" != "$GUIDE_HOST_NETWORK_NAMESPACE" ]]
+          printf 'runner_uid=%s\nprivate_namespace=%s\nhost_namespace=%s\nrunner_home=%s\n' "$(id -u)" "$(readlink /proc/self/ns/net)" "$GUIDE_HOST_NETWORK_NAMESPACE" "$HOME" > "$receipt/namespace-user.txt"
+          checkout="$(git rev-parse HEAD)"
+          tree="$(git rev-parse HEAD^{tree})"
+          [[ "$checkout" == "$GITHUB_SHA" && "$GITHUB_REF" == refs/heads/dex/war-shell-target-causal-dec25 ]]
+          printf 'run=%s\nattempt=%s\nref=%s\ncheckout=%s\ntree=%s\nproduct=%s\nengine=%s\nmode=%s\nplaywright=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$checkout" "$tree" "$GUIDE_DIAGNOSTIC_PRODUCT" "$GUIDE_BROWSER" "$GUIDE_NATIVE_CHROMIUM_MODE" "$PLAYWRIGHT_VERSION" > "$receipt/identity.txt"
+          actual_pw="$(node -e 'process.stdout.write(require(process.argv[1]+"/package.json").version)' "$PLAYWRIGHT_MODULE")"
+          [[ "$actual_pw" == "$PLAYWRIGHT_VERSION" ]]
+          printf 'actual_playwright=%s\n' "$actual_pw" >> "$receipt/identity.txt"
+          printf '%s  %s\n' 645ebc5ad19421dbe2df6cca127087da6996b2cba1d91f03d9a9878c8f07ef77 tools/check_classes_patch_history_focus_browser.cjs | sha256sum --check --strict
+          sha256sum tools/check_classes_patch_history_focus_browser.cjs tools/check_exact_patch_stats_handoff_browser.cjs tools/native_popup_observer.cjs tools/native_popup_target_observer.cjs tools/native_popup_http_witness.py tools/prepare_native_popup_preview.py > "$receipt/fixture-sha256.txt"
+          base_url=http://127.0.0.1:8765/
+          native_preview="$(mktemp -d "$RUNNER_TEMP/guide-native-shell.XXXXXX")/site"
+          python -B tools/prepare_native_popup_preview.py "$GUIDE_PREVIEW_DIR" "$native_preview"
+          python -B tools/native_popup_http_witness.py "$native_preview" > "$receipt/guide-shell-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..50}; do
+            if curl --fail --silent --max-time 1 "$base_url" > /dev/null; then break; fi
+            sleep 0.2
+          done
+          curl --fail --silent --show-error --max-time 2 "$base_url" > /dev/null
+          failures=0
+          for test_file in tools/check_classes_patch_history_focus_browser.cjs tools/check_exact_patch_stats_handoff_browser.cjs; do
+            log="$receipt/$(basename "$test_file").log"
+            set +e
+            DEBUG=pw:browser node "$test_file" "$base_url" 2>&1 | tee "$log"
+            codes=( "${PIPESTATUS[@]}" )
+            set -e
+            printf '%s\t%s\t%s\n' "$test_file" "${codes[0]}" "${codes[1]}" >> "$receipt/exit-codes.tsv"
+            if (( codes[0] != 0 || codes[1] != 0 )); then failures=$((failures+1)); fi
+          done
+          kill "$server_pid"
+          wait "$server_pid" || true
+          trap - EXIT
+          # Extract actual launch paths from the original Playwright debug logs,
+          # do not claim Chromium.executablePath() is the shell executable.
+          python -B - "$receipt" <<'PY'
+          import hashlib,json,re,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          classes=(p/'check_classes_patch_history_focus_browser.cjs.log').read_text()
+          molten=(p/'check_exact_patch_stats_handoff_browser.cjs.log').read_text()
+          launches=re.findall(r'pw:browser <launching> (\S+)',classes+'\n'+molten)
+          dedup=sorted(set(launches))
+          shell_ok=bool(launches) and len(dedup)==1 and '/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell' in dedup[0]
+          binary_hashes={exe:hashlib.sha256(Path(exe).read_bytes()).hexdigest() for exe in dedup if Path(exe).is_file()}
+          original=re.findall(r'^Native Classes case chromium shell external-only (\d+) (\d+) (\S+) (PASS|FAIL)$',classes,re.M)
+          extra=[json.loads(s) for s in re.findall(r'^Native popup causal probe (\{.*\})$',classes,re.M)]
+          controls={}
+          for kind in ['browser-control','fragment-control','same-server-small','same-server-guide-size']:
+              ok=len(re.findall(r'^Native popup evidence '+kind+r' ',classes,re.M))
+              bad=len(re.findall(r'^Native diagnostic control failed '+kind+r' ',classes,re.M))
+              controls[kind]=dict(passed=ok,failed=bad)
+          molten_ok=re.findall(r'^PASS chromium (\d+) exact Molten Tenet link',molten,re.M)
+          expected={(w,h,origin) for w,h in [(320,700),(1920,1080)] for origin in ['#home-playstyle-paths','#page=classes']}
+          complete=(len(original)==4 and {(int(w),int(h),origin) for w,h,origin,_ in original}==expected and
+            len(extra)==16 and {(x['width'],x['height'],x['hash'],x['arm']) for x in extra}=={(*v,arm) for v in expected for arm in ['wildcard-small','wildcard-guide-size','predicate-real','unrouted-real']} and
+            all(x['passed']+x['failed']==4 for x in controls.values()) and sorted(molten_ok)==['1920','320','390'] and shell_ok and len(binary_hashes)==1 and len(launches)==38 and
+            all(x.get('externalRequestAttempts',-1)>=0 and x['sameOriginContinued']==x['externalAborted']==x['targetMainHandled']==0 for x in extra if x['arm']=='unrouted-real'))
+          discoveries=[json.loads(s) for s in re.findall(r'^GUIDE_POPUP_TARGET_DISCOVERY (\{.*\})$',classes,re.M)]
+          expected_discovery={(*key,arm) for key in expected for arm in ['wildcard-real','predicate-real','unrouted-real']}
+          result_by_key={(int(w),int(h),origin,'wildcard-real'):result for w,h,origin,result in original}
+          result_by_key.update({(x['width'],x['height'],x['hash'],x['arm']):x['result'] for x in extra if x['arm'] in ('predicate-real','unrouted-real')})
+          raw_http=(p/'guide-shell-http.log').read_text()
+          http_events=[json.loads(s) for s in re.findall(r'^GUIDE_HTTP_ROOT (\{.*\})$',raw_http,re.M)]
+          index_witness=[x for x in http_events if x['event']=='server-index']
+          grouped={}
+          for event in http_events:
+              if event['id']!=0: grouped.setdefault(event['id'],[]).append(event)
+          expected_sha='766cfe4e3929564bf136d3f8c78090f8394984e76b85ca56ca4d67a506d355c8'
+          server_cases=[]
+          for obs in discoveries:
+              key=(obs['width'],obs['height'],obs['hash'],obs['arm'])
+              start,stop=obs.get('clickAt'),obs.get('terminal',{}).get('at')
+              matched=[]
+              if isinstance(start,int) and isinstance(stop,int):
+                  for request_id,events in grouped.items():
+                      if any(e['event']=='request' and start-2<=e['at_ms']<=stop+2 for e in events):
+                          matched.append(request_id)
+              events=grouped[matched[0]] if len(matched)==1 else []
+              response=[e for e in events if e['event']=='response' and e['status']==200]
+              lengths=[e for e in events if e['event']=='header' and e['name']=='content-length' and e['value']=='15610']
+              copies=[e for e in events if e['event'] in ('copy-return','copy-error')]
+              finish=[e for e in events if e['event'] in ('finish-return','finish-error')]
+              flush=[e for e in events if e['event'] in ('flush-return','flush-error')]
+              body_written=(len(copies)==1 and copies[0]['event']=='copy-return' and copies[0]['source_bytes']==copies[0]['body_write_bytes']==15610 and copies[0]['body_sha256']==expected_sha)
+              flushed=body_written and any(e['event']=='flush-return' and e['at_ms']>=copies[0]['at_ms'] for e in flush) and not any(e['event']=='flush-error' for e in flush)
+              witness_complete=len(matched)==len(response)==len(lengths)==len(copies)==len(finish)==1 and bool(flush or copies[0]['event']=='copy-error')
+              server_cases.append(dict(key=key,request_ids=matched,complete=witness_complete,body_write_returned=body_written,flush_returned=bool(flushed),events=events))
+          diagnostic_complete=(len(index_witness)==1 and index_witness[0]['length']==15610 and index_witness[0]['sha256']==expected_sha and
+            len(discoveries)==12 and {(x['width'],x['height'],x['hash'],x['arm']) for x in discoveries}==expected_discovery and
+            all(x['complete'] and x['terminal']['result']==result_by_key.get((x['width'],x['height'],x['hash'],x['arm'])) for x in discoveries) and
+            all(x['complete'] for x in server_cases) and len(server_cases)==12 and len({x['request_ids'][0] for x in server_cases if x['complete']})==12)
+          complete=complete and diagnostic_complete
+          receipt=dict(complete=complete,diagnostic_complete=diagnostic_complete,target_discovery=discoveries,root_http=server_cases,original_classes=original,extra_probes=extra,original_inert_controls=controls,molten_completed_widths=molten_ok,launch_count=len(launches),shell_binary_sha256=binary_hashes)
+          (p/'outcomes.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+          print(json.dumps(receipt,sort_keys=True))
+          ok=complete and all(x[3]=='PASS' for x in original) and all(x['result']=='PASS' for x in extra) and all(x['failed']==0 for x in controls.values()) and all(x['body_write_returned'] and x['flush_returned'] for x in server_cases)
+          # Always keep both raw logs, including a failure or partial matrix.
+          (p/'diagnostic-verdict.txt').write_text('PASS\n' if ok else 'FAIL_OR_INCOMPLETE\n')
+          PY
+          test "$failures" -eq 0
+          grep -Fx PASS "$receipt/diagnostic-verdict.txt"
+          NATIVE_RUNNER
+          # Only the private namespace setup is privileged. Run native tests as
+          # the original runner user, with only the known workflow environment.
+          # Host network configuration and browser launch flags remain untouched.
+          args=("HOME=$HOME" "PATH=$PATH" "USER=$runner_user" "LOGNAME=$runner_user" "LANG=${LANG:-C.UTF-8}"
+            "RUNNER_TEMP=$RUNNER_TEMP" "GITHUB_RUN_ID=$GITHUB_RUN_ID" "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT" "GITHUB_SHA=$GITHUB_SHA" "GITHUB_REF=$GITHUB_REF"
+            "GUIDE_DIAGNOSTIC_PRODUCT=$GUIDE_DIAGNOSTIC_PRODUCT" "GUIDE_PREVIEW_DIR=$GUIDE_PREVIEW_DIR" "PLAYWRIGHT_MODULE=$PLAYWRIGHT_MODULE" "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION"
+            "GUIDE_BROWSER=$GUIDE_BROWSER" "GUIDE_NATIVE_CHROMIUM_MODE=$GUIDE_NATIVE_CHROMIUM_MODE" "GUIDE_NATIVE_POPUP_CONTROLS=$GUIDE_NATIVE_POPUP_CONTROLS"
+            "GUIDE_NATIVE_POPUP_CAUSAL_PROBE=$GUIDE_NATIVE_POPUP_CAUSAL_PROBE" "GUIDE_NATIVE_POPUP_UNROUTED_PROBE=$GUIDE_NATIVE_POPUP_UNROUTED_PROBE" "GUIDE_NATIVE_POPUP_CDP_DISCOVERY=$GUIDE_NATIVE_POPUP_CDP_DISCOVERY")
+          for key in LD_LIBRARY_PATH TZ PLAYWRIGHT_BROWSERS_PATH; do
+            if [[ -v "$key" ]]; then args+=("$key=${!key}"); fi
+          done
+          set +e
+          sudo -n unshare --net -- bash -s -- "$runner_user" "$runner_uid" "$host_ns" "$native_runner" "${args[@]}" <<'NAMESPACE_ROOT' 2>&1 | tee "$receipt/namespace-and-native.log"
+          set -euo pipefail
+          runner_user="$1"; runner_uid="$2"; host_ns="$3"; native_runner="$4"; shift 4
+          private_ns="$(readlink /proc/self/ns/net)"
+          [[ "$private_ns" =~ ^net:\[[0-9]+\]$ && "$private_ns" != "$host_ns" && "$runner_uid" != 0 && "$(id -u "$runner_user")" == "$runner_uid" ]]
+          ip link set lo up
+          [[ "$(ip -o link show | wc -l)" -eq 1 ]]
+          ip -o link show lo | grep -Eq '<[^>]*\bUP\b'
+          [[ -z "$(ip -4 route show default)" && -z "$(ip -6 route show default)" ]]
+          if ip -4 route get 192.0.2.1 || ip -6 route get 2001:db8::1; then echo 'Unexpected route outside loopback' >&2; exit 1; fi
+          printf 'GUIDE_PRIVATE_LOOPBACK_PROOF host=%s private=%s original_uid=%s\n' "$host_ns" "$private_ns" "$runner_uid"
+          ip -o link show
+          ip -4 route show table all
+          ip -6 route show table all
+          exec runuser -u "$runner_user" -- env -i "$@" "GUIDE_PRIVATE_LOOPBACK_NAMESPACE=$private_ns" "GUIDE_HOST_NETWORK_NAMESPACE=$host_ns" "GUIDE_ORIGINAL_RUNNER_UID=$runner_uid" bash "$native_runner"
+          NAMESPACE_ROOT
+          codes=( "${PIPESTATUS[@]}" )
+          set -e
+          printf 'namespace_rc=%s\ntee_rc=%s\n' "${codes[0]}" "${codes[1]}" > "$receipt/namespace-exit.txt"
+          # Include setup failures/partial matrix as immutable raw evidence.
+          (cd "$receipt" && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          [[ "${codes[0]}" == 0 && "${codes[1]}" == 0 ]]
+          grep -Fx PASS "$receipt/diagnostic-verdict.txt"
+      - name: Upload complete or failed diagnostic receipt
+        id: receipt_upload
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: war-shell-target-causal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/war-shell-receipt/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+      - name: Attest immutable diagnostic receipt upload
+        if: ${{ always() && steps.receipt_upload.outcome == 'success' }}
+        shell: bash
+        env:
+          RECEIPT_ARTIFACT_ID: ${{ steps.receipt_upload.outputs.artifact-id }}
+          RECEIPT_ARTIFACT_DIGEST: ${{ steps.receipt_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf 'GUIDE_WAR_SHELL_TARGET_CAUSAL_ARTIFACT run=%s attempt=%s checkout=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
