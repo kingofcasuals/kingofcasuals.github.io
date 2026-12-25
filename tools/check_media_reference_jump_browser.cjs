@@ -203,7 +203,21 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    ['home-weapon-event-art','assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg','Original illustration of a dark fortress overlooking a glowing corruption fissure'],
    ['home-war-atlas-art','assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg','Original schematic illustration of map contours, a river and colorful fortress markers']
   ]){
-   const image=eventPanel.locator('#'+id);await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
+   const image=eventPanel.locator('#'+id);await image.scrollIntoViewIfNeeded();
+   // Lazy SVG source selection is asynchronous after Home mounts. Require the actual current image
+   // to load from its exact immutable URL before asking the native decoder to confirm it.
+   const ready=await p.waitForFunction(async ({id,url,relative})=>{
+    const selector='#page-overview.active #'+id,el=document.querySelector(selector);
+    const same=i=>i instanceof HTMLImageElement&&i.isConnected&&document.querySelector(selector)===i&&i.getAttribute('src')===relative&&i.currentSrc===url&&i.complete&&i.naturalWidth===1200&&i.naturalHeight===600;
+    const state=i=>({connected:i?.isConnected,sameNode:document.querySelector(selector)===i,currentSrc:i?.currentSrc,complete:i?.complete,width:i?.naturalWidth,height:i?.naturalHeight});
+    if(!same(el))return false;
+    await new Promise(requestAnimationFrame);
+    if(!same(el))return false;
+    const before=state(el);
+    try{await el.decode()}catch(e){throw Error('Home illustration native decode '+id+': '+JSON.stringify({name:e.name,message:e.message,before,after:state(el)}));}
+    if(!same(el))throw Error('Home illustration changed during decode '+id+': '+JSON.stringify({before,after:state(el)}));
+    return true;
+   },{id,url:base+path,relative:'./'+path});await ready.dispose();
    assert.equal(await image.getAttribute('src'),'./'+path);
    assert.equal(await image.getAttribute('alt'),alt);
    assert.deepEqual(await image.evaluate(el=>[el.currentSrc,el.naturalWidth,el.naturalHeight]),[base+path,1200,600]);
