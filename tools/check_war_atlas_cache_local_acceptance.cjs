@@ -142,6 +142,18 @@ async function fitPoint(p,bx,by){
     A.equal(await lookup.isEnabled(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(h.requests.length,noPoll,'expiry must make no requests');
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    // The exact source time survives a compact native presentation. Both
+    // labels must constrain the real controls, not conceal document overflow.
+    A.deepEqual(await p.locator('#history-select option').evaluateAll(es=>es.map(e=>[e.textContent,e.value,e.title,e.getAttribute('aria-label')])),
+     [[older.slice(5,10)+' '+older.slice(11,16),older,older,'Observation '+older+' (UTC)'],
+      [newest.slice(5,10)+' '+newest.slice(11,16),newest,newest,'Observation '+newest+' (UTC)']]);
+    A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
+    for(const id of ['history-select','map-labels']){
+     const measured=await p.locator('#'+id).evaluate(e=>{const a=e.closest('label'),r=e.getBoundingClientRect(),l=a.getBoundingClientRect();
+      return {rect:[r.left,r.right],parent:[l.left,l.right],scroll:a.scrollWidth,client:a.clientWidth};});
+     A.ok(measured.rect[0]>=measured.parent[0]-1&&measured.rect[1]<=measured.parent[1]+1&&measured.scroll<=measured.client+1,
+      'actual native select fits its label at 200%: '+JSON.stringify({width,id,measured}));
+    }
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)||u===rawURL),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'synthetic cache, owner opt-in/history privacy, local overlay, geometry and text scaling');
    }finally{h.releaseRaw();await p.close();}

@@ -299,7 +299,16 @@ function adopt(result){
   bounds={minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
  }
  cacheInfo=result;frames=loaded;historySummaries=new Map(frames.map(frame=>[frame,summarize(frame)]));
- $('history-select').replaceChildren(...frames.map(s=>new Option(formatTime(s.meta.last_update),s.meta.last_update)));
+ // Compact UTC minute labels fit the native control at enlarged text.
+ // Full exact timestamps remain the option value, accessible name and selected
+ // source caption; distinguish multiple observations in the same minute.
+ const minuteLabel=at=>at.slice(5,10)+' '+at.slice(11,16),seen=new Map();
+ $('history-select').replaceChildren(...frames.map(s=>{
+  const at=s.meta.last_update,minute=minuteLabel(at),n=(seen.get(minute)||0)+1;seen.set(minute,n);
+  const option=new Option(minute+(n>1?' #'+n:''),at);
+  option.title=at;option.setAttribute('aria-label','Observation '+at+' (UTC)');
+  return option;
+ }));
  $('history-select').disabled=false;
  showSnapshot(followNewest?frames[frames.length-1]:frames.find(r=>r.meta.last_update===oldAt)||frames[frames.length-1]);
  setText('history-status',frames.length+' verified saved '+(frames.length===1?'observation':'observations')+'. Historical owner handles are not retained. Changes between or after records may be missing.');

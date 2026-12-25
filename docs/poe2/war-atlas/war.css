@@ -36,3 +36,14 @@ select,input[type=search],input[type=file],input[type=range]{min-inline-size:0;m
  .background-controls label{min-inline-size:0;overflow-wrap:anywhere}
  .history-controls label,.history-controls select{min-inline-size:0;inline-size:100%}
 }
+
+/* WebKit native selects can expose the unbroken selected text as an
+   ancestor overflow even when the select's own box is within the track. */
+#history-select,#map-labels{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#history-title{overflow-wrap:anywhere}
+@media(max-width:470px){
+ .history-controls label[for="history-select"],.map-controls label[for="map-labels"]{
+  display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;min-inline-size:0;max-inline-size:100%;align-items:start
+ }
+ #history-select,#map-labels{display:block;inline-size:100%}
+}

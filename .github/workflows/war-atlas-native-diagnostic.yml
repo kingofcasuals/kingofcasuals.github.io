@@ -26,7 +26,7 @@ jobs:
     env:
       GUIDE_BROWSER: ${{ matrix.browser }}
       PLAYWRIGHT_VERSION: 1.62.1
-      EXPECTED_MAP_PRODUCT: f2e40285b158a09fc3949cd34c63f6b02ef0cffd7d509cdec302ad5d248f4fab
+      EXPECTED_MAP_PRODUCT: 8df7bf02d438db525db1db04949875db4d2598e63e5baa38634e264eed01f5bc
       EXPECTED_MAP_MANIFEST: f81508bfc8383ee22e8e7aa7977fe6b031a28a0254f5285b7596178a5b148134
     steps:
       - name: Check out exact diagnostic push
