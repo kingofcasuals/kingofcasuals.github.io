@@ -103,7 +103,11 @@ summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .map-disclosure[open]>*:not(summary){margin-top:8px}
 .extra-panel{display:block;padding:12px 14px}
 .extra-panel summary{min-height:36px;padding:7px 0}
-.disclosure-body{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr);padding-top:6px}
+.disclosure-body{display:grid;gap:10px;min-width:0;min-inline-size:0;max-inline-size:100%;grid-template-columns:minmax(0,1fr);padding-top:6px}
+/* A closed native disclosure must not retain a stale child layout box
+   across viewport changes. This only affects content the summary has closed;
+   once open the actual table/panel geometry remains completely measurable. */
+.map-disclosure:not([open]) > :not(summary),.extra-panel:not([open]) > :not(summary){display:none}
 .owner-lookup{padding:10px;border-color:#60553c;background:#161b20}
 .owner-lookup #show-owners{border-color:#a48750;color:#ffe09a;background:#302819;font-weight:700}
 .owner-lookup #owner-fetch-status[data-idle=true]{display:none}

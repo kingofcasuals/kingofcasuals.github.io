@@ -30,12 +30,35 @@ async function noOverflow(p){
    const r=n.getBoundingClientRect();return r.width>0&&(r.left<-.5||r.right>innerWidth+.5||
     (n.clientWidth>0&&n.scrollWidth>n.clientWidth+1&&getComputedStyle(n).overflowX==='visible'));
   }).slice(0,30).map(pick);
-  return {map:!!document.getElementById('map'),width:innerWidth,doc:doc.scrollWidth,client:doc.clientWidth,body:document.body.scrollWidth,font:getComputedStyle(doc).fontSize,
-   records:table?{rect:[rect.left,rect.right],client:table.clientWidth,scroll:table.scrollWidth,overflowX:getComputedStyle(table).overflowX}:null,offenders};
+  const disclosures=[...document.querySelectorAll('details.map-disclosure,details.extra-panel')].map(d=>{
+   const parent=d.getBoundingClientRect(),summary=d.querySelector(':scope > summary'),sr=summary.getBoundingClientRect();
+   return {id:d.id,open:d.open,parent:[parent.left,parent.right],summary:[sr.left,sr.right,sr.height],children:[...d.children].filter(n=>n!==summary).map(n=>{
+    const r=n.getBoundingClientRect();return {rect:[r.left,r.right,r.height],client:n.clientWidth,scroll:n.scrollWidth,boxes:n.getClientRects().length,display:getComputedStyle(n).display};
+   })};
+  });
+  return {map:!!document.getElementById('map'),width:innerWidth,doc:doc.scrollWidth,client:doc.clientWidth,body:document.body.scrollWidth,font:getComputedStyle(doc).fontSize,disclosures,
+   records:table?{open:table.closest('details').open,rect:[rect.left,rect.right],height:rect.height,boxes:table.getClientRects().length,client:table.clientWidth,scroll:table.scrollWidth,overflowX:getComputedStyle(table).overflowX}:null,offenders};
  });
  A.ok(state.doc<=state.width+1,'document must not overflow horizontally: '+JSON.stringify(state));
- if(state.map)A.ok(state.records&&state.records.rect[0]>=-1&&state.records.rect[1]<=state.width+1&&['auto','scroll'].includes(state.records.overflowX),
-  'records table overflow must be confined to its own scroll region: '+JSON.stringify(state));
+ if(state.map){
+  A.deepEqual(state.disclosures.map(d=>d.id),['map-key','background-settings','records-disclosure','history-disclosure','about-data']);
+  for(const d of state.disclosures){
+   A.ok(d.summary[2]>0&&d.summary[0]>=-1&&d.summary[1]<=state.width+1&&d.children.length>0,'visible disclosure summary: '+JSON.stringify(d));
+   if(d.open)A.ok(d.children.every(n=>n.display!=='none'&&n.boxes>0&&n.rect[2]>0&&n.rect[0]>=d.parent[0]-1&&n.rect[1]<=d.parent[1]+1&&n.rect[0]>=-1&&n.rect[1]<=state.width+1&&n.scroll<=n.client+1),'open disclosure must fit its actual visible parent without overflow masking: '+JSON.stringify(d));
+   else A.ok(d.children.every(n=>n.display==='none'&&n.boxes===0&&n.rect[2]===0),'closed disclosure retains a rendered child box: '+JSON.stringify(d));
+  }
+  A.ok(state.records,'missing castle table');
+  const access=p.getByRole('region',{name:'Scrollable castle records'});
+  if(state.records.open){
+   A.ok(state.records.height>0&&state.records.boxes>0&&state.records.client>0&&state.records.rect[0]>=-1&&state.records.rect[1]<=state.width+1&&['auto','scroll'].includes(state.records.overflowX),
+    'open records table overflow must be confined to its own scroll region: '+JSON.stringify(state));
+   A.equal(await access.count(),1);A.ok(await access.isVisible());
+  }else{
+   A.equal(state.records.boxes,0);A.equal(state.records.height,0);
+   A.ok(await p.locator('.records-scroll').isHidden());A.equal(await access.count(),0);
+   if(await p.locator('#castle-records button').count())A.ok(await p.locator('#castle-records button').first().isHidden());
+  }
+ }
 }
 async function mapFirst(p,width){
  const layout=await p.evaluate(()=>{
@@ -165,7 +188,16 @@ async function fitPoint(p,bx,by){
     await noOverflow(p);await mapFirst(p,width);
     if(width===1920){
      await p.setViewportSize({width:1363,height:936});await noOverflow(p);await mapFirst(p,1363);
-     await p.setViewportSize({width:1920,height:850});
+     const disclosures=['map-key','background-settings','records-disclosure','history-disclosure','about-data'];
+     // Verify real open geometry at the exact resized viewport, not stale
+     // closed-child rectangles. Restore the initial closure before returning.
+     for(const id of disclosures)await p.locator('#'+id+' summary').press('Enter');
+     for(const id of disclosures)A.notEqual(await p.locator('#'+id).getAttribute('open'),null);
+     await noOverflow(p);A.ok(await p.locator('.records-scroll').isVisible());A.ok(await p.locator('#background-file').isVisible());
+     for(const id of [...disclosures].reverse())await p.locator('#'+id+' summary').press('Enter');
+     for(const id of disclosures)A.equal(await p.locator('#'+id).getAttribute('open'),null);
+     await noOverflow(p);
+     await p.setViewportSize({width:1920,height:850});await noOverflow(p);
     }
     await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     await p.locator('#about-data summary').press('Enter');A.ok(await p.locator('#source-line').isVisible());A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
@@ -285,6 +317,8 @@ async function fitPoint(p,bx,by){
     await p.goto(target);await waitText(p,'status',newest);
     await waitText(p,'attack-status','3 castles reported under attack; 4 of 100 have an explicit attack flag.');
     A.ok(await attack.isEnabled());A.equal(h.rawCalls(),0);
+    A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);await noOverflow(p);
+    await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     const both=await fitPoint(p,3,21);A.ok(both.gold>=4&&both.orange>=4,JSON.stringify(both));
     const only=await fitPoint(p,1,15);A.ok(only.orange>=4&&only.hit,JSON.stringify(only));
     if(width<400)await p.touchscreen.tap(only.x,only.y);else await p.mouse.click(only.x,only.y);
@@ -293,7 +327,9 @@ async function fitPoint(p,bx,by){
     await p.locator('#filters button[data-faction="Ezomyte"]').click();A.deepEqual(await visible(),[33,95]);
     await p.locator('#owner-query').fill('#67');A.deepEqual(await visible(),[33,67,95]);A.equal(h.rawCalls(),0);
     await openKeyboardCastleResult(p,width,67,newest,'#67');await waitText(p,'details','Reported under attack in this saved observation');
-    A.match(await p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="67"]')}).innerText(),/Reported under attack/);
+    const attackedRow=p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="67"]')});
+    A.equal(await attackedRow.count(),1);A.ok(await attackedRow.isVisible());
+    A.match(await attackedRow.innerText(),/Reported under attack/);
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
     A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);await waitText(p,'attack-status','No attack flags supplied');
     A.doesNotMatch(await p.locator('#details').innerText(),/Reported under attack/);
@@ -303,7 +339,7 @@ async function fitPoint(p,bx,by){
     const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
     A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal((await visible()).length,100);A.equal(h.rawCalls(),0);A.equal(h.requests.length,noPoll);
     await waitText(p,'attack-status','3 castles reported under attack');await noOverflow(p);
-    await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
+    A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'reported attack flags, double ring, filters, saved history, stale and no owner requests');
    }finally{h.releaseRaw();await p.close();}
@@ -344,7 +380,11 @@ async function fitPoint(p,bx,by){
      A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(h.rawCalls(),1);
      A.match(await p.locator('#owner-status').innerText(),/Historical or out-of-date/);
     }
-    A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
+    A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);
+    await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());
+    A.equal(await p.locator('#castle-records tr').count(),100);
+    const actualRecordText=await p.locator('#castle-records').innerText();A.ok(actualRecordText.trim().length>0);
+    A.doesNotMatch(actualRecordText,/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
     A.deepEqual(h.errors,[]);console.log('PASS',engine,name);
    }finally{h.releaseRaw();await p.close();}
   }
