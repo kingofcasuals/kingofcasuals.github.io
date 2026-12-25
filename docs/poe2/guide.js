@@ -8263,16 +8263,42 @@ function revealHomeRolloutLink(link){
  if(fragments.length&&fragments.some(r=>r.top<top-.5||r.bottom>bottom+.5))
   link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
 }
+// This inline Atlas status owns the same keyboard-restoration boundary in
+// History, including narrow landscape where the sticky bar can cover a focused
+// fragment. No other History links are affected.
+function atlasHotfixRolloutLink(link){
+ return !!link?.matches?.('#page-p100.active #history-101-general-2[open] #history-secrets-hotfix5-link[href="#history-hotfix-101-26966"]');
+}
+function revealAtlasHotfixRolloutLink(link){
+ if(currentPage!=='p100'||document.activeElement!==link||!link.isConnected||!atlasHotfixRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+ const rs=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(!rs.length||bottom<=top)return;
+ const first=Math.min(...rs.map(r=>r.top)),last=Math.max(...rs.map(r=>r.bottom));
+ if(first<top-.5||last>bottom+.5){
+  // Center the full link envelope in the actual unoccluded viewport, not
+  // the layout viewport's midpoint behind the sticky chrome.
+  const target=last-first<=bottom-top?(top+bottom)/2-(first+last)/2:top-first;
+  window.scrollBy({top:-target,behavior:'instant'});
+ }
+}
+function revealExactRolloutLink(link){
+ revealHomeRolloutLink(link);
+ revealAtlasHotfixRolloutLink(link);
+}
 document.addEventListener('focusin',event=>{
  const link=event.target;
- if(!event.isTrusted||currentPage!=='overview'||!homeRolloutLink(link)||!link.matches(':focus-visible'))return;
+ if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link))||!link.matches(':focus-visible'))return;
  const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
  const cancel=e=>{if(e.isTrusted)guard.abort();};
  for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
   window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
  const reveal=()=>{
   if(!guard.signal.aborted&&seq===guideViewSequence&&location.hash===hash&&link.matches(':focus-visible'))
-   revealHomeRolloutLink(link);
+   revealExactRolloutLink(link);
  };
  reveal();
  requestAnimationFrame(()=>{reveal();guard.abort();});
@@ -8335,13 +8361,13 @@ function restoreRolloutOrigin(event){
   if(!link?.getClientRects().length)return;
   link.focus({preventScroll:true});
   window.scrollTo({top:origin.y,behavior:'instant'});
-  if(origin.page==='overview')revealHomeRolloutLink(link);
+  revealExactRolloutLink(link);
   const seq=guideViewSequence,allowed=itemArrival(origin.from);
   // A later native fragment scroll can otherwise undo the first restoration.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(!allowed()||seq!==guideViewSequence||document.activeElement!==link)return;
    window.scrollTo({top:origin.y,behavior:'instant'});
-   if(origin.page==='overview')revealHomeRolloutLink(link);
+   revealExactRolloutLink(link);
   }));
  });
  return true;

@@ -65,13 +65,25 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   assert.match(await atlas.innerText(),/each Terraforming Research Room obtained from defeating the Architect permits one additional Restricted Room placement/);
   assert.match(await atlas.innerText(),/This extra placement effect is temporarily disabled/);
   assert.equal(await status.getAttribute('href'),'#history-hotfix-101-26966');
-  await status.focus();await p.keyboard.press('Enter');
+  const paint=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const statusGeometry=()=>status.evaluate(el=>{
+   const rs=[...el.getClientRects()].filter(r=>r.width>0&&r.height>0);
+   const vv=window.visualViewport,sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky');
+   const fragments=rs.map(r=>{const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,hit:el.contains(hit),hitElement:hit?.tagName,hitId:hit?.id,hitClass:String(hit?.className||'')};});
+   return {ok:rs.length>0&&fragments.every(r=>r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&r.hit),fragments,scrollY:scrollY,viewport:[innerWidth,innerHeight],visual:[vv?.offsetTop,vv?.height,vv?.width],sticky:sticky.map(n=>({cls:n.className,top:n.getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom})),focus:document.activeElement?.id,hash:location.hash,open:el.closest('details')?.open};
+  });
+  await status.focus();await paint();
+  const before=await statusGeometry();
+  assert.ok(before.ok,'Atlas status before Enter '+JSON.stringify({width,height,...before}));
+  await p.keyboard.press('Enter');
   await p.waitForFunction(()=>document.activeElement?.id==='history-hotfix-101-26966');
   assert.equal(new URL(p.url()).hash,'#history-hotfix-101-26966');
   await p.goBack();await p.waitForFunction(()=>document.activeElement?.id==='history-secrets-hotfix5-link');
   assert.equal(new URL(p.url()).hash,'#history-patch-101-24252');
   assert.equal(await atlas.getAttribute('open'),'');
-  assert.ok(await status.evaluate(el=>{const rs=[...el.getClientRects()].filter(r=>r.width>0&&r.height>0);return rs.length>0&&rs.every(r=>r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));}));
+  await paint();
+  const after=await statusGeometry();
+  assert.ok(after.ok,'Atlas status after Back '+JSON.stringify({width,height,before,after}));
   await p.close();console.log('PASS',e,width,'current patch and latest hotfix exact keyboard jumps, focus and Back at 200%');
  }
 }finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1});
