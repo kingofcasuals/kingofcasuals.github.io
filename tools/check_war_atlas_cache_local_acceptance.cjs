@@ -209,6 +209,20 @@ async function fitPoint(p,bx,by){
     A.equal(await lookup.isEnabled(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(h.requests.length,noPoll,'expiry must make no requests');
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    // The numeric search keeps #95 selected into the enlarged-text arm.
+    // Keep its exact native option and render all of its long flag text.
+    A.equal(await p.locator('#castle-select').inputValue(),'95');
+    A.match(await p.locator('#castle-select option:checked').textContent(),/^#95 · Maraketh · Weapon flag$/);
+    const flagged=await p.evaluate(()=>{
+     const select=document.getElementById('castle-select'),row=select.closest('.select-row'),flag=document.querySelector('#details .clock');
+     const sel=select.getBoundingClientRect(),parent=row.getBoundingClientRect(),box=flag.getBoundingClientRect();
+     const range=document.createRange();range.selectNodeContents(flag);
+     const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0).map(r=>[r.left,r.right,r.top,r.bottom]);
+     return {font:getComputedStyle(document.documentElement).fontSize,flag:flag.textContent,selection:[sel.left,sel.right],parent:[parent.left,parent.right],rowScroll:row.scrollWidth,rowClient:row.clientWidth,box:[box.left,box.right,box.top,box.bottom],flagScroll:flag.scrollWidth,flagClient:flag.clientWidth,rects};
+    });
+    A.equal(flagged.flag,'Source flag: WeaponPreparing');
+    A.ok(flagged.selection[0]>=flagged.parent[0]-1&&flagged.selection[1]<=flagged.parent[1]+1&&flagged.rowScroll<=flagged.rowClient+1&&flagged.flagScroll<=flagged.flagClient+1&&flagged.rects.length&&flagged.rects.every(r=>r[0]>=flagged.box[0]-1&&r[1]<=flagged.box[1]+1&&r[2]>=flagged.box[2]-1&&r[3]<=flagged.box[3]+1),
+     'selected flagged castle and complete flag text fit at 200%: '+JSON.stringify({width,flagged}));
     await p.locator('#castle-select').selectOption('0');await waitText(p,'details','-2, 12');await detailLabels(p,width);
     // The exact source time survives a compact native presentation. Both
     // labels must constrain the real controls, not conceal document overflow.
