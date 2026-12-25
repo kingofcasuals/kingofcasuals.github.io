@@ -7,18 +7,19 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.goto(base+'#page=p100');
   const page=p.locator('#page-p100.active'),start=page.locator('#history-search-jump');
-  const latest=page.locator('#history-101-hotfix4-jump'),prior3=page.locator('#history-101-hotfix3-jump'),prior2=page.locator('#history-101-hotfix2-jump'),prior101=page.locator('#history-101-hotfix-jump'),patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
+  const latest=page.locator('#history-101-hotfix5-jump'),prior4=page.locator('#history-101-hotfix4-jump'),prior3=page.locator('#history-101-hotfix3-jump'),prior2=page.locator('#history-101-hotfix2-jump'),prior101=page.locator('#history-101-hotfix-jump'),patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
   const focus=locator=>locator.evaluate(el=>el===document.activeElement);
   const hit=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
   await start.waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(latest),true);
   assert.ok(await latest.evaluate(el=>el.getBoundingClientRect().height>=44));
+  assert.ok(await prior4.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior3.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior2.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior101.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await patch.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await hotfix.evaluate(el=>el.getBoundingClientRect().height>=44));
-  for(const [link,hash] of [[latest,'#history-hotfix-101-25389'],[prior3,'#history-hotfix-101-25208'],[prior2,'#history-hotfix-101-24659'],[prior101,'#history-hotfix-101-24401'],[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
+  for(const [link,hash] of [[latest,'#history-hotfix-101-26966'],[prior4,'#history-hotfix-101-25389'],[prior3,'#history-hotfix-101-25208'],[prior2,'#history-hotfix-101-24659'],[prior101,'#history-hotfix-101-24401'],[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
    const dest=page.locator(hash);
    assert.equal(await link.getAttribute('href'),hash);
    await link.focus();await p.keyboard.press('Enter');
@@ -30,6 +31,11 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    assert.ok(await hit(link),hash);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+  await p.goto(base+'#history-hotfix-101-26966');
+  await p.locator('#history-hotfix-101-26966').waitFor();
+  assert.equal(await p.locator('#history-hotfix-101-26966').innerText(),'1.0.1 Hotfix 5');
+  assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-26966"] a[href="https://pathofexile2.com/community/post/26966"]').count(),1);
+  assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-26966"] [data-hotfix5-entry]').count(),1);
   await p.goto(base+'#history-hotfix-101-25389');
   await p.locator('#history-hotfix-101-25389').waitFor();
   assert.equal(await p.locator('#history-hotfix-101-25389').innerText(),'1.0.1 Hotfix 4');
@@ -51,6 +57,33 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.goto(base+'#history-patch-100c-12865');
   await p.locator('#history-patch-100c-12865').waitFor();
   assert.equal(await p.locator('#history-patch-100c-12865').innerText(),'1.0.0c patch notes');
+  await p.goto(base+'#history-patch-101-24252');
+  const atlas=page.locator('#history-101-general-2'),atlasSummary=atlas.locator('summary');
+  await atlasSummary.waitFor();await atlasSummary.focus();await p.keyboard.press('Enter');
+  const status=atlas.locator('#history-secrets-hotfix5-link');
+  await status.waitFor({state:'visible'});
+  assert.match(await atlas.innerText(),/each Terraforming Research Room obtained from defeating the Architect permits one additional Restricted Room placement/);
+  assert.match(await atlas.innerText(),/This extra placement effect is temporarily disabled/);
+  assert.equal(await status.getAttribute('href'),'#history-hotfix-101-26966');
+  const paint=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const statusGeometry=()=>status.evaluate(el=>{
+   const rs=[...el.getClientRects()].filter(r=>r.width>0&&r.height>0);
+   const vv=window.visualViewport,sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky');
+   const fragments=rs.map(r=>{const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,hit:el.contains(hit),hitElement:hit?.tagName,hitId:hit?.id,hitClass:String(hit?.className||'')};});
+   return {ok:rs.length>0&&fragments.every(r=>r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&r.hit),fragments,scrollY:scrollY,viewport:[innerWidth,innerHeight],visual:[vv?.offsetTop,vv?.height,vv?.width],sticky:sticky.map(n=>({cls:n.className,top:n.getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom})),focus:document.activeElement?.id,hash:location.hash,open:el.closest('details')?.open};
+  });
+  await status.focus();await paint();
+  const before=await statusGeometry();
+  assert.ok(before.ok,'Atlas status before Enter '+JSON.stringify({width,height,...before}));
+  await p.keyboard.press('Enter');
+  await p.waitForFunction(()=>document.activeElement?.id==='history-hotfix-101-26966');
+  assert.equal(new URL(p.url()).hash,'#history-hotfix-101-26966');
+  await p.goBack();await p.waitForFunction(()=>document.activeElement?.id==='history-secrets-hotfix5-link');
+  assert.equal(new URL(p.url()).hash,'#history-patch-101-24252');
+  assert.equal(await atlas.getAttribute('open'),'');
+  await paint();
+  const after=await statusGeometry();
+  assert.ok(after.ok,'Atlas status after Back '+JSON.stringify({width,height,before,after}));
   await p.close();console.log('PASS',e,width,'current patch and latest hotfix exact keyboard jumps, focus and Back at 200%');
  }
 }finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1});

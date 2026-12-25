@@ -144,7 +144,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const history=p.locator('#page-p100.active');
    await history.locator('[data-eid="p101-sup-new-toxic-residue"]').waitFor();
    assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
-   // Explicit partial version resets filters; with 18 rows and ROW_LIMIT=25
+   // Explicit partial version resets filters; with 19 rows and ROW_LIMIT=25
    // all current records fit on one page, not merely the first result subset.
    const hotfixId='https://pathofexile2.com/community/post/25208';
    const releaseId='https://pathofexile2.com/community/post/24252';
@@ -156,6 +156,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    ];
    const currentSources=Object.fromEntries([
     ...hotfixRows.map(id=>[id,hotfixId]),
+    ['p101-hf5-secrets-of-the-ancients-restricted-room','https://pathofexile2.com/community/post/26966'],
     ['p101-hf4-commander-waystone-removal','https://pathofexile2.com/community/post/25389'],['p101-hf4-client-crashes','https://pathofexile2.com/community/post/25389'],
     ['p101-mech-runeforging-granted-skills',releaseId+'#:~:text=Fixed%20a%20bug%20where%20Runeforging%20an%20item'],
     ['p101-sup-new-toxic-residue',releaseId],['p101-sup-new-scattered-fragments',releaseId]
@@ -165,7 +166,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const ids=()=>allRows.evaluateAll(es=>es.map(e=>e.dataset.eid));
    const exactMembership=async()=>{
     assert.deepEqual((await ids()).sort(),Object.keys(currentSources).sort());
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–18 of 18 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–19 of 19 matches');
     assert.equal(await ledger.locator('.result-pager').count(),0);
    };
    assert.equal(await query.inputValue(),'');
@@ -182,6 +183,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    for(const [text,id,cat,copy] of [
     ['Mastered Domain Tablets','p101-hf3-mastered-domain-tablets','Endgame & League',/should no longer drop already identified/],
     ['Conqueror’s Demand','p101-hf3-pale-sovereign-affinities','Unique Items',/not counting weapon mod affinities/],
+    ['Secrets of the Ancients','p101-hf5-secrets-of-the-ancients-restricted-room','Endgame & League',/extra Restricted Room placement.*temporarily disabled/],
     ['Commander Waystone removal','p101-hf4-commander-waystone-removal','Endgame & League',/remove the Waystone assigned to it/],
     ['two client crashes','p101-hf4-client-crashes','Monsters & QoL',/two client crashes/]
    ]){

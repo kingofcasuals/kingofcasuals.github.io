@@ -10,7 +10,8 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-25389','https://pathofexile2.com/community/post/25389',/^Latest notes:\s*1\.0\.1 Hotfix 4$/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/^Latest notes:\s*1\.0\.1 Hotfix 5$/i],
+ ['#home-101-hotfix5-link','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/Read Hotfix 5/],
  ['#home-101-hotfix4-link','#history-hotfix-101-25389','https://pathofexile2.com/community/post/25389',/Read Hotfix 4/],
  ['#home-101-hotfix3-link','#history-hotfix-101-25208','https://pathofexile2.com/community/post/25208',/Read Hotfix 3/],
  ['#home-101-hotfix2-link','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/Read Hotfix 2/],
@@ -70,7 +71,8 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
      if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
-     if(hash==='#history-hotfix-101-25389')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25389"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-26966')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-25389')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25389"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-25208')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25208"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-24659')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24659"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-24401')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24401"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
@@ -83,6 +85,39 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
     }
+    if(width===1920&&height===900){
+     // Reproduce the actual old-Hotfix link being in the viewport but covered by
+     // the sticky social ribbon. Setup positions it; one real Tab must reveal it.
+     const old=home.locator('#home-live-patch [data-patch-100c-hotfix-link]');
+     await home.locator('#hero-patch-action').focus();
+     const covered=await old.evaluate(a=>{
+      const sticky=document.querySelector('.top-chrome'),edge=sticky.getBoundingClientRect().bottom;
+      window.scrollTo({top:scrollY+a.getBoundingClientRect().top-Math.max(2,edge/4),behavior:'instant'});
+      const r=a.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return {top:r.top,bottom:r.bottom,edge,covered:sticky.contains(hit)&&!a.contains(hit)};
+     });
+     assert(covered.top>=0&&covered.bottom<=height&&covered.covered,JSON.stringify(covered));
+     await p.keyboard.press('Tab');
+     await p.waitForFunction(()=>document.activeElement?.matches('#home-live-patch [data-patch-100c-hotfix-link]'));
+     await paint(p);assert(await visible(old),'native Tab reveals the exact previously covered Home Hotfix link');
+     const clearY=await p.evaluate(()=>scrollY);
+     await p.keyboard.press('Enter');
+     const oldHeading=p.locator('#page-p100.active #history-hotfix-100c-15409');
+     await oldHeading.waitFor();await p.waitForFunction(()=>document.activeElement===document.getElementById('history-hotfix-100c-15409'));
+     await p.goBack({waitUntil:'commit'});await home.waitFor();
+     await p.waitForFunction(()=>document.activeElement?.matches('#home-live-patch [data-patch-100c-hotfix-link]'));
+     await paint(p);assert(await visible(old),'Back reveals the same clear Home Hotfix opener');
+     assert.ok(Math.abs((await p.evaluate(()=>scrollY))-clearY)<=1,'already-clear saved Home scroll is preserved');
+    }
+    await p.goto(base.href+'#history-hotfix-101-26966',{waitUntil:'commit'});
+    const hf5=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"]');await hf5.waitFor();
+    assert.equal(await hf5.locator('a').count(),1);
+    assert.equal(await hf5.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/26966');
+    assert.deepEqual(await hf5.locator('[data-hotfix5-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix5Entry)),['p101-hf5-secrets-of-the-ancients-restricted-room']);
+    assert.match(await hf5.innerText(),/new extra Restricted Room placement from Terraforming Research Rooms gained by defeating the Architect is temporarily disabled/);
+    assert.match(await hf5.innerText(),/GGG says it will return later/);
+    assert.doesNotMatch(await hf5.innerText(),/Notable is disabled|Notable temporarily disabled/i);
+    assert.equal(await hf5.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-25389');
     await p.goto(base.href+'#history-hotfix-101-25389',{waitUntil:'commit'});
     const hf4=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25389"]');await hf4.waitFor();
     assert.equal(await hf4.locator('a').count(),1);

@@ -183,6 +183,24 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.reload({waitUntil:'domcontentloaded'});await media.waitFor();
   const cold=await state();assert.equal(cold.hash,'#page=media');assert.match(cold.documentId,/^[0-9a-f-]{36}$/i);
   assert.notEqual(cold.documentId,before.documentId,'a full reload creates a different document witness');
+  // A separate cold Home visit after the full Media regression. Link only: never fetch external map data.
+  await p.goto(base,{waitUntil:'domcontentloaded'});
+  const home=p.locator('#page-overview.active');await home.waitFor();
+  const eventPanel=home.locator('section[aria-labelledby="home-castle-event-title"]');await eventPanel.waitFor();
+  assert.equal(await eventPanel.getByRole('heading',{name:'Weapons of Mass Corruption',exact:true}).count(),1);
+  assert.equal(await eventPanel.locator('time').getAttribute('datetime'),'2026-12-26T19:00:00Z');
+  const homeMedia=eventPanel.getByRole('link',{name:'Event details in Media →',exact:true});
+  assert.equal(await homeMedia.getAttribute('href'),'#page=media');
+  const atlas=eventPanel.getByRole('link',{name:'Open live War Atlas (Exile Nexus)',exact:true});
+  await exactExternal(eventPanel,'Open live War Atlas (Exile Nexus)','https://exilenexus.com/poe2/conquerors');
+  assert.equal(await atlas.getAttribute('id'),'home-war-atlas-link');
+  assert.match(await atlas.getAttribute('rel'),/\bnoreferrer\b/);
+  assert.equal(await home.locator('a[href="https://exilenexus.com/poe2/conquerors"]').count(),1);
+  assert.equal(await eventPanel.locator('img,iframe,video,script,object,embed').count(),0);
+  await homeMedia.focus();await p.keyboard.press('Tab');
+  assert.equal(await atlas.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+  await settle();
+  assert.ok(await atlas.evaluate(el=>{const r=el.getBoundingClientRect(),card=el.closest('section').getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=card.left&&r.right<=card.right&&document.documentElement.scrollWidth<=innerWidth+1}));
   console.log('PASS',engine,width,'exact Mac/EP links, 36 cards, focused instant Media Jump, native Back from catalogue and History');
  }finally{await browser.close();}
 }})().catch(e=>{console.error(e);process.exitCode=1});

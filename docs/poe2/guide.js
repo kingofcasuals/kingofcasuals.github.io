@@ -8197,6 +8197,7 @@ const rolloutOriginSelectors={
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
 const topHistoryShortcuts={
+ '#history-hotfix-101-26966':'history-101-hotfix5-jump',
  '#history-hotfix-101-25389':'history-101-hotfix4-jump',
  '#history-hotfix-101-25208':'history-101-hotfix3-jump',
  '#history-hotfix-101-24659':'history-101-hotfix2-jump',
@@ -8217,8 +8218,12 @@ function rolloutSelector(page,to,openerId){
   return '#page-classes #classes-101-tree-notice #classes-101-tree-link[href="#history-patch-101-24252"]';
  if(page==='classes'&&to==='#history-patch-101-24252'&&openerId==='classes-101-text-history-link')
   return '#page-classes #passive-export-viewer-101[open] #classes-101-text-history-link[href="#history-patch-101-24252"]';
- if(page==='overview'&&to==='#history-hotfix-101-25389'&&['home-latest-patch-notes','home-101-hotfix4-link'].includes(openerId))
+ if(page==='overview'&&to==='#history-hotfix-101-26966'&&['home-latest-patch-notes','home-101-hotfix5-link'].includes(openerId))
+  return '#page-overview #'+openerId+'[href="#history-hotfix-101-26966"]';
+ if(page==='overview'&&to==='#history-hotfix-101-25389'&&openerId==='home-101-hotfix4-link')
   return '#page-overview #'+openerId+'[href="#history-hotfix-101-25389"]';
+ if(page==='p100'&&to==='#history-hotfix-101-26966'&&openerId==='history-secrets-hotfix5-link')
+  return '#page-p100 #history-101-general-2[open] #history-secrets-hotfix5-link[href="#history-hotfix-101-26966"]';
  if(page==='overview'&&to==='#history-hotfix-101-25208'&&openerId==='home-101-hotfix3-link')
   return '#page-overview #'+openerId+'[href="#history-hotfix-101-25208"]';
  if(page==='overview'&&to==='#history-hotfix-101-24659'&&openerId==='home-101-hotfix2-link')
@@ -8242,6 +8247,62 @@ function rolloutSelector(page,to,openerId){
   return '#page-'+page+' [data-patch-100c-link][href="#history-patch-100c-12865"]';
  return rolloutOriginSelectors[page];
 }
+// Native keyboard focus can be geometrically in the viewport while covered by
+// the desktop sticky social ribbon. Only exact Home History links own this reveal.
+function homeRolloutLink(link){
+ const selector=link?.matches?.('a[href]')&&rolloutSelector('overview',link.hash,link.id);
+ return !!selector&&link.matches(selector)&&!!link.closest('#page-overview.active');
+}
+function revealHomeRolloutLink(link){
+ if(currentPage!=='overview'||document.activeElement!==link||!link.isConnected||!homeRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+ const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(fragments.length&&fragments.some(r=>r.top<top-.5||r.bottom>bottom+.5))
+  link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
+// This inline Atlas status owns the same keyboard-restoration boundary in
+// History, including narrow landscape where the sticky bar can cover a focused
+// fragment. No other History links are affected.
+function atlasHotfixRolloutLink(link){
+ return !!link?.matches?.('#page-p100.active #history-101-general-2[open] #history-secrets-hotfix5-link[href="#history-hotfix-101-26966"]');
+}
+function revealAtlasHotfixRolloutLink(link){
+ if(currentPage!=='p100'||document.activeElement!==link||!link.isConnected||!atlasHotfixRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+ const rs=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(!rs.length||bottom<=top)return;
+ const first=Math.min(...rs.map(r=>r.top)),last=Math.max(...rs.map(r=>r.bottom));
+ if(first<top-.5||last>bottom+.5){
+  // Center the full link envelope in the actual unoccluded viewport, not
+  // the layout viewport's midpoint behind the sticky chrome.
+  const target=last-first<=bottom-top?(top+bottom)/2-(first+last)/2:top-first;
+  window.scrollBy({top:-target,behavior:'instant'});
+ }
+}
+function revealExactRolloutLink(link){
+ revealHomeRolloutLink(link);
+ revealAtlasHotfixRolloutLink(link);
+}
+document.addEventListener('focusin',event=>{
+ const link=event.target;
+ if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link))||!link.matches(':focus-visible'))return;
+ const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
+ const cancel=e=>{if(e.isTrusted)guard.abort();};
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+  window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
+ const reveal=()=>{
+  if(!guard.signal.aborted&&seq===guideViewSequence&&location.hash===hash&&link.matches(':focus-visible'))
+   revealExactRolloutLink(link);
+ };
+ reveal();
+ requestAnimationFrame(()=>{reveal();guard.abort();});
+});
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
 function rolloutOpenerLink(event){
@@ -8300,11 +8361,13 @@ function restoreRolloutOrigin(event){
   if(!link?.getClientRects().length)return;
   link.focus({preventScroll:true});
   window.scrollTo({top:origin.y,behavior:'instant'});
+  revealExactRolloutLink(link);
   const seq=guideViewSequence,allowed=itemArrival(origin.from);
   // A later native fragment scroll can otherwise undo the first restoration.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(!allowed()||seq!==guideViewSequence||document.activeElement!==link)return;
    window.scrollTo({top:origin.y,behavior:'instant'});
+   revealExactRolloutLink(link);
   }));
  });
  return true;
@@ -8512,7 +8575,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-101-26966'||h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

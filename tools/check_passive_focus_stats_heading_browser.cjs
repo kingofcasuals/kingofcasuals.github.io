@@ -7,9 +7,18 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
  const base=new URL('/',process.argv[2]).href;await p.route('**/*',r=>r.request().url().startsWith(base)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
  await p.goto(base+'passive-map/');if(engine==='webkit')await p.addStyleTag({content:'html{font-size:200%!important}'});const toggle=p.locator('#planner-focus');
  if(loaded){await p.locator('#planner-class').selectOption('2');await p.locator('#planner-ascendancy').selectOption('Ranger1');await p.locator('#planner-apply').press('Enter');await p.locator('#planner-summary h2').waitFor();if(w===568){await p.locator('#query').fill('56651');await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#planner-allocate').press('Enter');}}
+ // Wait for the same initial chooser as the loaded-plan scenario. Cancel it
+ // with the real keyboard action so no-plan checks run after planner readiness,
+ // not against an inert map while the automatic modal is already opening.
+ if(!loaded){
+  await p.locator('#planner-identity[open] #planner-class').waitFor();
+  await p.locator('#planner-choose-cancel').press('Enter');
+  await p.locator('#planner-identity[open]').waitFor({state:'hidden'});
+  A.ok(!await p.locator('#planner-summary').isVisible(),'Cancel must leave no active plan');
+ }
  const snap=()=>p.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,230));const e=document.activeElement,r=e.getBoundingClientRect();return [e.id,e.textContent.trim().slice(0,50),r.top,r.bottom,e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),scrollY]});
  const draft=()=>p.evaluate(()=>localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'));
- await toggle.focus();const orig=await snap();const saved=await draft();await p.keyboard.press('Enter');await p.locator('#planner-focus-stats').press('Enter');
+ await toggle.focus();const orig=await snap();A.equal(orig[0],'planner-focus',JSON.stringify(orig));const saved=await draft();if(!loaded)A.equal(saved,null);await p.keyboard.press('Enter');await p.locator('#planner-focus-stats').press('Enter');
  const head=await snap();A.equal(head[1],loaded?'Summary of stats':'Selected passive and actions');A.ok(head[2]>=0&&head[3]<=h+.5&&head[4],JSON.stringify(head));
  await p.keyboard.press('Tab');const next=await snap();A.ok(next[4],JSON.stringify(next));
  if(loaded)A.match(next[1],/Combined passive stats|Chosen nodes/);
