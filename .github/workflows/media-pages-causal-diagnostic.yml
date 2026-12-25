@@ -37,7 +37,7 @@ jobs:
           python -B tools/build_gaming.py "$out"
           python -B tools/guide_cross_manifest.py . "$out" "$GITHUB_SHA"
           product="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out")"
-          [[ "$product" == 48a3bf2ed44fc98f7836f3f8a54e7b89c91960ec34cc147a2d913c5b0bbe7266 ]]
+          [[ "$product" == 2d19e21d6a9b7b4aa1528ee1fd1590eabf8d3a52c6478b5b10cfcee51cccc588 ]]
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$GITHUB_REF" == refs/heads/ci/media-pages-return-causal-diagnostic ]]
           printf '%s  %s\n' 2892b1847664d0112ff6bec5f6772fc8c59a73b01657b07f44412a8634d7f168 tools/check_war_atlas_cache_browser.cjs f892d0bbebc27efc41f5db15318cce83075e7ea94f9ec03799aff15d16821f35 tools/check_war_atlas_cache_local_acceptance.cjs 0189eadfc732782b11802c3bff1793fbdaa09e0ccb107819cfe6631d2f9e0d02 tools/war_atlas_synthetic_fixture.cjs | sha256sum --check --strict
           {

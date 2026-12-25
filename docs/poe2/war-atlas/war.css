@@ -54,3 +54,19 @@ select,input[type=search],input[type=file],input[type=range]{min-inline-size:0;m
  .info dt{overflow-wrap:anywhere}
  .info dd{text-align:start;margin-bottom:8px}
 }
+
+/* Wide-screen map-first layout: keep the source and status visible, but let
+   the heading and status share a row, and put the faction controls beside
+   the map heading. DOM and keyboard order stay the same. */
+@media(min-width:1200px){
+ .top{padding-block:10px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-block:14px}
+ main>*{grid-column:1/-1}
+ main>.heading{grid-column:1;align-self:center}
+ main>#status{grid-column:2;align-self:center}
+ .stat{padding-block:8px}
+ .panel.map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .panel.map>.panel-title,.panel.map>.filters{align-self:start}
+ .panel.map>.filters{justify-content:flex-end;align-self:center}
+ .panel.map> :not(.panel-title):not(.filters){grid-column:1/-1}
+}
