@@ -165,8 +165,18 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
       ['wildcard-guide-size',base+'__fixture_guide_size_control__.html#origin',base+'__fixture_guide_size_control__.html#native-target','Open native fragment control',false],
       ['predicate-real',base+hash,base+'#page=p100',null,true]
      ];
+     if(process.env.GUIDE_NATIVE_POPUP_UNROUTED_PROBE==='1'){
+      const ns=require('node:fs').readlinkSync('/proc/self/ns/net');
+      A.match(ns,/^net:\[\d+\]$/);
+      A.equal(ns,process.env.GUIDE_PRIVATE_LOOPBACK_NAMESPACE,'unrouted arm requires the verified private namespace');
+      A.notEqual(ns,process.env.GUIDE_HOST_NETWORK_NAMESPACE);
+      A.equal(String(process.getuid()),process.env.GUIDE_ORIGINAL_RUNNER_UID);
+      A.notEqual(process.getuid(),0,'native browser must run as original unprivileged runner');
+      cases.push(['unrouted-real',base+hash,base+'#page=p100',null,null]);
+     }
      for(const [arm,origin,expected,label,predicate] of cases){
       const counters={sameOriginContinued:0,externalAborted:0,targetMainHandled:0};
+      if(predicate===null)counters.externalRequestAttempts=0;
       const targetURL=new URL(expected);targetURL.hash='';
       let failure;
       try{
@@ -175,18 +185,26 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
         // The predicate arm fences ONLY external traffic; it must never pause
         // the actual loopback HTML in our handler or its same-origin resources.
         // Browser-level interception may still be enabled by Playwright itself.
-        await context.route(predicate?url=>url.origin!==previewOrigin:'**/*',route=>{
+        // The fourth arm has no route registration or protocol interception.
+        // Its outbound IP traffic is fenced by the private loopback namespace.
+        if(predicate===null)context.on('request',request=>{
+         const u=new URL(request.url());
+         if(['http:','https:'].includes(u.protocol)&&u.origin!==previewOrigin)counters.externalRequestAttempts++;
+        });
+        else await context.route(predicate?url=>url.origin!==previewOrigin:'**/*',route=>{
          const req=route.request(),url=new URL(req.url());
          if(req.isNavigationRequest()&&url.href===targetURL.href)counters.targetMainHandled++;
          if(url.origin!==previewOrigin){counters.externalAborted++;return route.abort();}
          counters.sameOriginContinued++;return route.continue();
         });
         await clickPage.goto(origin);
-        const link=predicate?clickPage.locator(classes+' #classes-browse-patch-history'):clickPage.getByRole('link',{name:label,exact:true});
-        if(predicate)A.equal(await link.getAttribute('href'),'#page=p100');
+        const real=label===null;
+        const link=real?clickPage.locator(classes+' #classes-browse-patch-history'):clickPage.getByRole('link',{name:label,exact:true});
+        if(real)A.equal(await link.getAttribute('href'),'#page=p100');
         // Exclude the opener's initial request from popup-specific counters.
         counters.sameOriginContinued=0;counters.externalAborted=0;counters.targetMainHandled=0;
-        await nativeClick(context,clickPage,link,expected,predicate?'Classes':arm);
+        await nativeClick(context,clickPage,link,expected,real?'Classes':arm);
+        if(predicate===null)A.deepEqual([counters.sameOriginContinued,counters.externalAborted,counters.targetMainHandled],[0,0,0]);
         if(predicate)A.equal(counters.sameOriginContinued,0,'predicate handler may not receive same-origin requests');
         if(predicate)A.equal(counters.targetMainHandled,0,'predicate handler may not receive the popup target document');
        });
