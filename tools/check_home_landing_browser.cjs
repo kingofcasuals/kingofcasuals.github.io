@@ -81,6 +81,18 @@ async function verifyLegacy(p){
        await avatar.evaluate(img=>img.decode());
        const icon=await avatar.boundingBox();
        assert.ok(icon&&icon.width>=50&&icon.y+icon.height<height,JSON.stringify(icon));
+       if([320,390,1920].includes(width)){
+         const eventPanel=m.locator('section[aria-labelledby="home-castle-event-title"]');
+         for(const [id,path] of [['home-weapon-event-art','assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg'],['home-war-atlas-art','assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg']]){
+           const image=eventPanel.locator('#'+id);await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
+           assert.deepEqual(await image.evaluate(el=>[el.currentSrc,el.naturalWidth,el.naturalHeight]),[base+path,1200,600]);
+           assert.ok(await image.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=220&&r.height>=100&&r.left>=0&&r.right<=innerWidth+1}),id+' '+width);
+         }
+         await overflow(p,'Home event illustrations '+width);
+         assert.equal(await eventPanel.locator('#home-war-atlas').getAttribute('href'),'./war-atlas/');
+         assert.equal(await eventPanel.locator('#home-war-atlas-link').getAttribute('href'),'https://exilenexus.com/poe2/conquerors');
+         await p.evaluate(()=>scrollTo(0,0));
+       }
        if(width===320){
          const second=await p.locator('.home-entry-box').nth(1).boundingBox();
          const viewH=await p.evaluate(()=>innerHeight);

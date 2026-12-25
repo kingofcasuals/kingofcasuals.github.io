@@ -196,7 +196,21 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   assert.equal(await atlas.getAttribute('id'),'home-war-atlas-link');
   assert.match(await atlas.getAttribute('rel'),/\bnoreferrer\b/);
   assert.equal(await home.locator('a[href="https://exilenexus.com/poe2/conquerors"]').count(),1);
-  assert.equal(await eventPanel.locator('img,iframe,video,script,object,embed').count(),0);
+  // These exact original same-origin banners are deliberately visible; no third-party embed or copied screenshot.
+  assert.equal(await eventPanel.locator('iframe,video,script,object,embed').count(),0);
+  assert.equal(await eventPanel.locator('img').count(),2);
+  for(const [id,path,alt] of [
+   ['home-weapon-event-art','assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg','Original illustration of a dark fortress overlooking a glowing corruption fissure'],
+   ['home-war-atlas-art','assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg','Original schematic illustration of map contours, a river and colorful fortress markers']
+  ]){
+   const image=eventPanel.locator('#'+id);await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
+   assert.equal(await image.getAttribute('src'),'./'+path);
+   assert.equal(await image.getAttribute('alt'),alt);
+   assert.deepEqual(await image.evaluate(el=>[el.currentSrc,el.naturalWidth,el.naturalHeight]),[base+path,1200,600]);
+   assert.ok(await image.evaluate(el=>{const r=el.getBoundingClientRect(),c=el.closest('.home-event-art-card').getBoundingClientRect();return r.width>=220&&r.height>=100&&r.left>=c.left-1&&r.right<=c.right+1&&r.right<=innerWidth+1}),id+' responsive layout');
+  }
+  assert.equal(await eventPanel.locator('#home-war-atlas').getAttribute('href'),'./war-atlas/');
+  assert.equal(await eventPanel.getByRole('heading',{name:'War Atlas',exact:true}).count(),1);
   await homeMedia.focus();await p.keyboard.press('Tab');
   assert.equal(await atlas.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
   await settle();

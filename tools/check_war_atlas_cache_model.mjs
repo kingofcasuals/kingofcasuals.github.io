@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {observation,validateHistory,validatePointer,compareCache,topologyKey,STALE_MS} from '../docs/poe2/war-atlas/cache.mjs';
 import {extractOwnerOverlay,ownerRawUrl} from '../docs/poe2/war-atlas/owner-source.mjs';
-import {findOwners,graph,summarize,changes,timeOf} from '../docs/poe2/war-atlas/model.mjs';
+import {findOwners,graph,summarize,changes,timeOf,rankOwners} from '../docs/poe2/war-atlas/model.mjs';
 const {bundle,older,newest}=createRequire(import.meta.url)('./war_atlas_synthetic_fixture.cjs');
 const now=timeOf(newest)+1000,opts={demo:true,now},read=files=>Object.fromEntries(Object.entries(files).map(([k,v])=>[k,JSON.parse(v)]));
 const raw=read(bundle()),p=validatePointer(raw.index,now),l=observation(raw.latest,opts),h=validateHistory(raw.history,opts);
@@ -13,6 +13,33 @@ assert.deepEqual(findOwners(l,'Fictional'),[]);assert.deepEqual(findOwners(h[0],
 assert.equal([l,...h].flatMap(x=>x.data).filter(x=>Object.hasOwn(x,'account')).length,0);
 const handles=await extractOwnerOverlay(new TextEncoder().encode(bundle().raw),l,opts);
 assert.deepEqual([...handles.keys()],[0,1,2]);
+assert.deepEqual(rankOwners(l,handles),[
+ {name:'Fictional-Café#0001',castles:2,commanders:5,factions:['Karui','Maraketh']},
+ {name:'Fictional-<img src=x onerror=alert(1)>#0002',castles:1,commanders:4,factions:['Karui']}
+]);
+const rankingRows=[
+ {index:0,faction:'Karui',commanders:2,relative_strength:1,flags:{}},
+ {index:1,faction:'Maraketh',commanders:2,relative_strength:0,flags:{}},
+ {index:2,faction:'Ezomyte',commanders:9,relative_strength:1,flags:{}},
+ {index:3,faction:'Karui',commanders:9,relative_strength:0,flags:{}},
+ {index:4,faction:'Ezomyte',commanders:1000000000,flags:{Destroyed:true}},
+ {index:5,faction:'Maraketh',commanders:1000000000,flags:{}},
+ {index:6,faction:'Karui',commanders:1,flags:{}}
+];
+const rankingHandles=new Map([[0,'Café#0001'],[1,'Café#0001'],[2,'cafe\u0301#0001'],[3,'Cafe#0001'],[4,'Destroyed#1'],[6,'Other#2'],[99,'Unmatched#3']]);
+const rankExpected=[
+ {name:'Café#0001',castles:2,commanders:4,factions:['Karui','Maraketh']},
+ {name:'Cafe#0001',castles:1,commanders:9,factions:['Karui']},
+ {name:'cafe\u0301#0001',castles:1,commanders:9,factions:['Ezomyte']},
+ {name:'Other#2',castles:1,commanders:1,factions:['Karui']}
+];
+assert.deepEqual(rankOwners({data:rankingRows},rankingHandles),rankExpected);
+assert.deepEqual(rankOwners({data:[...rankingRows].reverse()},new Map([...rankingHandles].reverse())),rankExpected);
+assert.deepEqual(rankOwners({data:rankingRows},null),[]);
+assert.deepEqual(rankOwners({data:rankingRows},new Map()),[]);
+const manyRows=Array.from({length:100},(_,index)=>({index,faction:'Karui',commanders:index,flags:{}}));
+assert.equal(rankOwners({data:manyRows},new Map(manyRows.map(c=>[c.index,'Owner#'+c.index]))).length,100);
+assert.equal(rankOwners({data:manyRows},new Map(manyRows.map(c=>[c.index,'One#1'])))[0].commanders,4950);
 assert.deepEqual(findOwners({...l,data:l.data.map(c=>({...c,account:handles.get(c.index)}))},'FICTIONAL-CAFE\u0301#0001',true).map(x=>x.index),[0,1]);
 assert.equal(ownerRawUrl(l,{demo:true}),'https://raw.githubusercontent.com/Jozzzo/conquerors-of-wraeclast/'+'a'.repeat(40)+'/latest.json');
 await assert.rejects(extractOwnerOverlay(new TextEncoder().encode(bundle().raw+' '),l,opts),/digest mismatch/);

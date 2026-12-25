@@ -1,5 +1,5 @@
 import {drawBackground} from './background.mjs';
-import {FACTIONS,isWeapon,isAttacked,graph,summarize,changes,formatTime,timeOf,findOwners,inPlay} from './model.mjs';
+import {FACTIONS,isWeapon,isAttacked,graph,summarize,changes,formatTime,timeOf,findOwners,inPlay,rankOwners} from './model.mjs';
 import {loadCache,topologyKey,withoutOwners,STALE_MS} from './cache.mjs';
 import {fetchOwnerOverlay} from './owner-source.mjs';
 const demo=document.documentElement.dataset.cacheMode==='synthetic-test';
@@ -50,11 +50,26 @@ function clearOwnerOverlay(){
  $('owner-exact').checked=false;
  setText('owner-fetch-status','No owner handles loaded.');
 }
-function syncOwnerButton(){
- const b=$('show-owners');b.disabled=!ownerFrame()||loading;b.setAttribute('aria-disabled',String(!!ownerController||!ownerFrame()||loading));
- b.textContent=ownerController?'Loading public owner handles…':ownersAvailable()?'Hide owners':'Show owners';
+function renderLeaderboard(){
+ const rows=ownersAvailable()?rankOwners(view,ownerOverlay):[];
+ const list=$('leaderboard-list'),scroll=$('leaderboard-scroll');
+ list.replaceChildren(...rows.map(row=>{
+  const li=make('li'),name=make('bdi',row.name);
+  li.append(name,make('p',row.castles+(row.castles===1?' castle':' castles')+' · '+row.commanders+' stationed commanders'+ ' · '+row.factions.join(' / ')));
+  return li;
+ }));
+ scroll.hidden=!rows.length;
+ setText('leaderboard-status',!ownerFrame()?'Rankings are available for the latest update only.':ownerController?'Loading owners…':!ownersAvailable()?($('owner-fetch-status').textContent.includes('could not be verified')?'Owner names could not be verified. Try again.':'Select Show owners to see the rankings.'):!rows.length?'No reported owners of castles in play.':rows.length+(rows.length===1?' reported owner':' reported owners')+' · '+rows.reduce((n,r)=>n+r.castles,0)+' of '+view.data.filter(inPlay).length+' castles in play have reported owners.');
 }
-$('show-owners').onclick=async()=>{
+function syncOwnerButton(){
+ const b=$('show-owners'),rank=$('leaderboard-owners');
+ const disabled=!ownerFrame()||loading,pending=!!ownerController;
+ for(const control of [b,rank]){control.disabled=disabled;control.setAttribute('aria-disabled',String(pending||disabled));}
+ b.textContent=pending?'Loading public owner handles…':ownersAvailable()?'Hide owners':'Show owners';
+ rank.textContent=pending?'Loading public owner handles…':ownersAvailable()?'Hide leaderboard owners':'Show owners in leaderboard';
+ renderLeaderboard();
+}
+async function toggleOwners(){
  if(!ownerFrame()||ownerController||loading)return;
  if(ownerOverlay!==null){clearOwnerOverlay();syncOwnerButton();refreshOwnerSearch();return;}
  const snapshot=view,epoch=++ownerEpoch,controller=new AbortController();ownerController=controller;syncOwnerButton();
@@ -68,13 +83,15 @@ $('show-owners').onclick=async()=>{
  }catch{
   if(ownerEpoch===epoch&&view===snapshot){ownerOverlay=null;setText('owner-fetch-status','Owner handles could not be verified. Open the source link in About the map & data.');refreshOwnerSearch();}
  }finally{clearTimeout(deadline);if(ownerEpoch===epoch){ownerController=null;syncOwnerButton();}}
-};
+}
+$('show-owners').onclick=toggleOwners;
+$('leaderboard-owners').onclick=toggleOwners;
 function syncAttackFilter(){
  const control=$('attacks-only'),n=view?.data.filter(c=>Object.hasOwn(c.flags,'UnderAttack')).length||0,attacked=view?.data.filter(isAttacked).length||0;
- const allowed=!!n&&ownerFrame();
+ const allowed=!!ownerFrame();
  if(!allowed)control.checked=false;
  control.disabled=!allowed;
- setText('attack-status',!view?'Attack flags unavailable.':!n?'No attack flags supplied for this observation. This does not mean castles are safe.':attacked+(attacked===1?' castle':' castles')+' reported under attack; '+n+' of '+view.data.length+(n===1?' has':' have')+' an explicit attack flag. '+(allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
+ setText('attack-status',!view?'Attack flags unavailable.':!n?(allowed?(control.checked?'No attack reports available. Castle safety is unknown. Search matches and weapon flags remain visible.':'No attack reports available. Castle safety is unknown.'):'No attack flags supplied for this observation. This does not mean castles are safe.'):attacked+(attacked===1?' castle':' castles')+' reported under attack; '+n+' of '+view.data.length+(n===1?' has':' have')+' an explicit attack flag. '+(allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
 }
 function visibleCastle(c){if(!c)return false;return ownerMatches.has(c.index)||isWeapon(c)||((!$('attacks-only').checked||isAttacked(c))&&(filter==='all'||(inPlay(c)&&c.faction===filter)));}
 // A numeric result is below the details on a narrow layout. Keep its exact

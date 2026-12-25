@@ -201,6 +201,21 @@ async function fitPoint(p,bx,by){
     }
     await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     await p.locator('#about-data summary').press('Enter');A.ok(await p.locator('#source-line').isVisible());A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
+    // Missing flags are unknown, not a reason to disable the newest filter.
+    const newestAttack=p.locator('#attacks-only');
+    A.ok(await newestAttack.isEnabled());A.equal(await newestAttack.isChecked(),false);
+    A.equal(await p.locator('#attack-status').innerText(),'No attack reports available. Castle safety is unknown.');
+    const missingRequests=h.requests.length;
+    if(width<400)await newestAttack.tap();else await newestAttack.click();
+    A.equal(await newestAttack.isChecked(),true);
+    A.equal(await p.locator('#attack-status').innerText(),'No attack reports available. Castle safety is unknown. Search matches and weapon flags remain visible.');
+    A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[95]);
+    A.deepEqual(await p.locator('#castle-select option').evaluateAll(es=>es.map(e=>e.value)),['','95']);
+    const filteredRing=await fitPoint(p,3,21);A.ok(filteredRing.gold>=4,JSON.stringify(filteredRing));
+    await newestAttack.press('Space');A.equal(await newestAttack.isChecked(),false);
+    A.equal(await p.locator('#attack-status').innerText(),'No attack reports available. Castle safety is unknown.');
+    A.equal(await p.locator('#castle-records tr').count(),100);A.equal(await p.locator('#castle-select option').count(),101);
+    A.equal(h.rawCalls(),0);A.equal(h.requests.length,missingRequests);await noOverflow(p);
     const ring=await fitPoint(p,3,21);A.ok(ring.gold>=4,JSON.stringify(ring));
     await p.getByRole('button',{name:'Find castle with a weapon flag'}).click();
     A.equal(await p.locator('#castle-select').inputValue(),'95');A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));
@@ -220,12 +235,34 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
     await p.locator('#castle-select').selectOption('');A.equal(await p.locator('#castle-selected-label').textContent(),'');A.ok(await p.locator('#castle-selected-label').isHidden());
     await p.locator('#owner-clear').click();
-    const lookup=p.locator('#show-owners');await lookup.press('Enter');
+    const lookup=p.locator('#show-owners'),rankButton=p.locator('#leaderboard-owners'),rankList=p.locator('#leaderboard-list'),rankScroll=p.getByRole('region',{name:'Player rankings'});
+    A.ok(await rankButton.isEnabled());A.equal(await rankButton.innerText(),'Show owners in leaderboard');
+    A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),0);
+    A.ok(await p.evaluate(()=>document.querySelector('.map-layout').compareDocumentPosition(document.querySelector('.leaderboard'))&Node.DOCUMENT_POSITION_FOLLOWING));
+    await rankButton.press('Enter');
     await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),1);
+    await waitText(p,'leaderboard-status','2 reported owners · 3 of 100 castles in play');
+    A.deepEqual(await rankList.locator('li').evaluateAll(es=>es.map(e=>[e.querySelector('bdi').textContent,e.querySelector('p').textContent])),[
+     ['Fictional-Café#0001','2 castles · 5 stationed commanders · Karui / Maraketh'],
+     ['Fictional-<img src=x onerror=alert(1)>#0002','1 castle · 4 stationed commanders · Karui']
+    ]);
+    A.equal(await rankList.locator('img').count(),0);A.equal(await rankScroll.count(),1);A.ok(await rankScroll.isVisible());
+    A.equal(await lookup.innerText(),'Hide owners');A.equal(await rankButton.innerText(),'Hide leaderboard owners');
+    A.ok(await rankButton.evaluate(e=>e===document.activeElement));
+    await p.keyboard.press('Tab');A.ok(await rankScroll.evaluate(e=>e===document.activeElement));
+    const rankZoom=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    A.ok(await rankScroll.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&e.clientWidth>0&&e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).overflowY==='auto';}));
+    await rankZoom.evaluate(e=>e.remove());A.equal(h.rawCalls(),1);
+    // Both controls manage the same verified overlay. Hiding clears every rank without refetching.
+    await rankButton.press('Enter');A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),1);
+    A.equal(await lookup.innerText(),'Show owners');
+    await lookup.press('Enter');await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),2);
+    await waitText(p,'leaderboard-status','2 reported owners');
     await owner.fill('FICTIONAL-CAFE\u0301#0001');await p.locator('#owner-exact').check();
     A.deepEqual(await p.locator('#owner-results button').evaluateAll(es=>es.map(e=>e.dataset.ownerMatch)),['0','1']);
     await p.locator('#filters button[data-faction="Ezomyte"]').click();
     A.ok(await p.locator('#castle-select option[value="0"]').count());A.ok(await p.locator('#castle-select option[value="1"]').count());
+    A.deepEqual(await rankList.locator('li bdi').evaluateAll(es=>es.map(e=>e.textContent)),['Fictional-Café#0001','Fictional-<img src=x onerror=alert(1)>#0002']);A.equal(h.rawCalls(),2);
     await p.locator('#owner-results button[data-owner-match="0"]').press('Enter');A.equal(await p.locator('#castle-select').inputValue(),'0');
     A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));await waitText(p,'details','Fictional-Café#0001');
     await p.locator('#filters button[data-faction="all"]').click();await p.locator('#owner-clear').click();
@@ -234,14 +271,17 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#owner-results img').count(),0);A.equal(await p.locator('#owner-results bdi').innerText(),'Fictional-<img src=x onerror=alert(1)>#0002');
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
     A.equal(await p.locator('#status time').getAttribute('datetime'),older);A.match(await p.locator('#status').innerText(),/Viewing .*older snapshot/);
-    A.equal(await lookup.isEnabled(),false);A.equal(await owner.inputValue(),'');A.equal(await p.locator('#owner-results button').count(),0);
-    A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),1);
+    A.equal(await lookup.isEnabled(),false);A.equal(await newestAttack.isEnabled(),false);A.equal(await newestAttack.isChecked(),false);await waitText(p,'attack-status','No attack flags supplied');A.equal(await owner.inputValue(),'');A.equal(await p.locator('#owner-results button').count(),0);
+    A.equal(await rankButton.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
+    A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img/);
+    A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),2);
     await owner.fill('#95');A.equal(await p.locator('#owner-results button').count(),1);
-    await openKeyboardCastleResult(p,width,95,older,'#95');A.equal(h.rawCalls(),1);
+    await openKeyboardCastleResult(p,width,95,older,'#95');A.equal(h.rawCalls(),2);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh');
     await p.locator('#owner-clear').click();await p.locator('#replay').press('End');await waitText(p,'status',newest);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
-    A.equal(await lookup.isEnabled(),true);A.equal(await p.locator('#owner-results button').count(),0);A.equal(h.rawCalls(),1);
+    A.equal(await lookup.isEnabled(),true);A.equal(await p.locator('#owner-results button').count(),0);A.equal(h.rawCalls(),2);
+    A.ok(await rankButton.isEnabled());A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
     await p.locator('#history-disclosure summary').press('Enter');A.ok(await p.locator('#changes').isVisible());
     A.match(await p.locator('#changes').innerText(),/#1: Karui → Maraketh/);
     A.doesNotMatch(await p.evaluate(()=>JSON.stringify({local:Object.entries(localStorage),session:Object.entries(sessionStorage)})),/Fictional-Café|Fictional-<img/);
@@ -264,10 +304,12 @@ async function fitPoint(p,bx,by){
      A.ok(await p.evaluate(()=>document.fullscreenElement.contains(document.querySelector('#details'))));
      await fs.click();await p.waitForFunction(()=>!document.fullscreenElement);
     }else A.equal(await fs.isVisible(),false);
-    A.equal(await p.locator('#attacks-only').isEnabled(),false);
-    await lookup.click();await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),2);
+    A.equal(await p.locator('#attacks-only').isEnabled(),true);A.equal(await p.locator('#attacks-only').isChecked(),false);
+    await lookup.click();await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),3);
     const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
-    A.equal(await lookup.isEnabled(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
+    A.equal(await lookup.isEnabled(),false);A.equal(await newestAttack.isEnabled(),false);A.equal(await newestAttack.isChecked(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
+    A.equal(await rankButton.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
+    A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(h.requests.length,noPoll,'expiry must make no requests');
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     await p.locator('#background-mode').selectOption('decorative');await noOverflow(p);
@@ -350,8 +392,15 @@ async function fitPoint(p,bx,by){
    try{
     await p.goto(target);await waitText(p,'status',newest);
     A.equal(await p.locator('#attack-status').innerText(),count+' '+word+' reported under attack; 1 of 100 has an explicit attack flag. Search matches and weapon flags remain visible when filtering.');
-    A.ok(await p.locator('#attacks-only').isEnabled());A.equal(h.rawCalls(),0);
-    A.equal(await p.locator('#castle-records tr').count(),100);A.deepEqual(h.errors,[]);
+    const explicitAttack=p.locator('#attacks-only');
+    A.ok(await explicitAttack.isEnabled());A.equal(h.rawCalls(),0);
+    A.equal(await p.locator('#castle-records tr').count(),100);
+    if(attackFlags==='zero'){
+     await explicitAttack.press('Space');A.equal(await explicitAttack.isChecked(),true);
+     A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[95]);
+     await explicitAttack.press('Space');A.equal(await explicitAttack.isChecked(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+    }
+    A.deepEqual(h.errors,[]);
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));
    }finally{h.releaseRaw();await p.close();}
   }
@@ -365,7 +414,7 @@ async function fitPoint(p,bx,by){
     await p.goto(target);await waitText(p,'status','FICTIONAL TEST DATA');await waitText(p,'status',newest);
     A.equal(h.rawCalls(),0);
     if(['partial','digest','latest-owner'].includes(name)){
-     A.equal(await p.locator('#status').getAttribute('data-state'),'incomplete');A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+     A.equal(await p.locator('#status').getAttribute('data-state'),'incomplete');A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#attacks-only').isEnabled(),false);A.equal(await p.locator('#castle-records tr').count(),100);
     }else if(name==='history-owner'){
      A.match(await p.locator('#status').innerText(),/historical records could not be verified/);A.equal(await p.locator('#history-select option').count(),1);
     }else if(name==='stale'){
@@ -385,6 +434,8 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-records tr').count(),100);
     const actualRecordText=await p.locator('#castle-records').innerText();A.ok(actualRecordText.trim().length>0);
     A.doesNotMatch(actualRecordText,/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
+    A.equal(await p.locator('#leaderboard-list li').count(),0);A.equal(await p.getByRole('region',{name:'Player rankings'}).count(),0);
+    A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
     A.deepEqual(h.errors,[]);console.log('PASS',engine,name);
    }finally{h.releaseRaw();await p.close();}
   }

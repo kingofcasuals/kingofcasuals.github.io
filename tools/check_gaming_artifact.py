@@ -21,6 +21,21 @@ from gem_engraving import ASSET as ENGRAVING_ASSET, INPUT as ENGRAVING_INPUT, pa
 HOST = "https://kingofcasuals.github.io/"
 FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
          "emp1241-face.webp", "poe2-launch-countdown.webp", "gem-reshaping-emp1241.webp", "emp1241-channel.webp", "data/README.md"}
+# Site-authored illustrations, separate from GGG and third-party game art.
+HOME_EVENT_ART = {
+    "assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg",
+    "assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg",
+}
+HOME_EVENT_ART_PATH = re.compile(r"assets/home-illustrations/(?:weapons-of-mass-corruption|war-atlas)\.([0-9a-f]{64})\.svg")
+
+def home_event_art_files(source):
+    for rel in HOME_EVENT_ART:
+        path=source/rel
+        require(path.is_file() and not path.is_symlink() and
+                hashlib.sha256(path.read_bytes()).hexdigest()==HOME_EVENT_ART_PATH.fullmatch(rel)[1],
+                "Unexpected authored Home illustration: "+rel)
+    return set(HOME_EVENT_ART)
+
 IDENTITY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+[a-z0-9]*")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -356,7 +371,7 @@ def check(artifact, authored):
                 "Published engraving metadata differs from reviewed source")
     else:
         require(not engraving, "Engraving metadata lacks reviewed source")
-    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored) | campaign_clip_files(authored) | release_promo_files(authored)
+    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored) | campaign_clip_files(authored) | release_promo_files(authored) | home_event_art_files(authored)
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published artwork differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
@@ -487,7 +502,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or PASSIVE_MAP_ASSET.fullmatch(rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
+                linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or PASSIVE_MAP_ASSET.fullmatch(rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or HOME_EVENT_ART_PATH.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 client_asset = CLIENT_NUMERIC_ASSET.fullmatch(rel)
                 engraving_asset = ENGRAVING_ASSET.fullmatch(rel)
                 digest = retained[4] if retained else linked[1] if linked else client_asset[3] if client_asset else engraving_asset[1] if engraving_asset else None

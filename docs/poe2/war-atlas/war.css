@@ -137,3 +137,12 @@ summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 }
 
 #background-mode{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.leaderboard #leaderboard-owners{justify-self:start;border-color:#a48750;color:#ffe09a;background:#302819;font-weight:700}
+.leaderboard-scroll{min-inline-size:0;max-inline-size:100%;max-block-size:28rem;overflow:auto;overscroll-behavior:contain}
+.leaderboard-scroll[hidden]{display:none}
+.leaderboard-scroll:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#leaderboard-list{margin:0;padding-inline-start:2.5em;min-inline-size:0}
+#leaderboard-list li{padding:8px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#leaderboard-list li::marker{color:var(--gold);font-variant-numeric:tabular-nums;font-weight:700}
+#leaderboard-list bdi{font-weight:700;overflow-wrap:anywhere}
+#leaderboard-list p{font-size:.88rem;overflow-wrap:anywhere}

@@ -55,6 +55,21 @@ export function newer(previous, candidate) {
 }
 export const EVENT_READY_AT = '2026-12-26T19:00:00Z';
 export const inPlay = c => c.flags.Destroyed !== true;
+// Use only the exact verified handle strings. Search folding is intentionally
+// different: it must not merge distinct reported account identities here.
+export function rankOwners(snapshot,overlay){
+ if(!snapshot||!(overlay instanceof Map))return [];
+ const groups=new Map();
+ for(const c of snapshot.data){
+  const name=overlay.get(c.index);
+  if(!inPlay(c)||typeof name!=='string'||!name)continue;
+  let row=groups.get(name);
+  if(!row){row={name,castles:0,commanders:0,factions:new Set()};groups.set(name,row);}
+  row.castles++;row.commanders+=c.commanders;row.factions.add(c.faction);
+ }
+ return [...groups.values()].map(r=>({...r,factions:FACTIONS.filter(f=>r.factions.has(f))}))
+  .sort((a,b)=>b.castles-a.castles||b.commanders-a.commanders||(a.name<b.name?-1:a.name>b.name?1:0));
+}
 export const isWeapon = c => inPlay(c) && (c.flags.HasWeapon === true || c.flags.WeaponPreparing === true || c.flags.WeaponPrepared === true);
 export const isAttacked = c => inPlay(c) && c.flags.UnderAttack === true;
 export const eventMatches = snapshot => snapshot ? snapshot.data.filter(c => isWeapon(c) && timeOf(c.weapon_ready_at) === timeOf(EVENT_READY_AT)) : [];

@@ -16,3 +16,10 @@ The originals below are PNG files in the official kit's `Path of Exile 2/` folde
 | slums | Act5_SlumsCinematic.png |
 | fallen-estates | Act5_FallenEstatesGameplay.png |
 | cradle | Act5_CradleoftheNineCinematic.png |
+
+## King of Casuals original Home illustrations
+
+The Weapons of Mass Corruption and War Atlas banners are original site-authored SVG illustrations. They are not screenshots, official GGG art, actual castle coordinates or a depiction of the unrevealed weapon. No outside image assets are used.
+
+- `assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg` — imagined dark fantasy fortress and corruption glow.
+- `assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg` — schematic topography and fortress pins.
