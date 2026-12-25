@@ -98,4 +98,105 @@ const id='p100-sup-12-feeding-frenzy-ii',row='#page-p100.active [data-eid="'+id+
   a.equal(await p.evaluate(()=>history.state?.entryAnalyticsOrigin),undefined);a.equal(await toggle.getAttribute('aria-expanded'),'true');
   await p.close();console.log('PASS',engine,width,height,zoom,'History Analysis exact keyboard Back and separate pointer/cold behavior');
  }
+ // Global Search must retain the exact nested link across the same native
+ // traversal for both inline historical and docked current result cards.
+ for(const [width,height,selectedId,otherId,rail] of [
+  [1920,1000,'p050-sk-2-lightning-arrow','p100-sk-lightning-arrow',false],
+  [1920,1000,'p100-sk-lightning-arrow','p050-sk-2-lightning-arrow',true],
+  [320,700,'p050-sk-2-lightning-arrow','p100-sk-lightning-arrow',false]
+ ]){
+  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});p.setDefaultTimeout(12000);
+  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await p.goto(base);
+  const home=p.locator('#home-build-query');await home.fill('Lightning Arrow');await home.press('Enter');
+  const scope='#page-search-roadmap.active #container-global';
+  const result=p.locator(scope+' [data-eid="'+selectedId+'"]');
+  const sibling=p.locator(scope+' [data-eid="'+otherId+'"] .toggle-label');
+  const toggle=result.locator('.toggle-label'),link=result.locator('[data-entry-analytics-link]');
+  await p.locator('#cat-global').selectOption('Skills');
+  await toggle.waitFor();await sibling.waitFor();
+  a.equal(await result.getAttribute('data-entry-rail')!==null,rail);
+  await toggle.press('Enter');
+  a.equal(await toggle.getAttribute('aria-expanded'),'true');
+  a.equal(await sibling.getAttribute('aria-expanded'),'false');
+  const drawer=result.locator('.gem-number-drawer > summary,.client-observation > summary').first();
+  if(await drawer.count())await drawer.press('Enter');
+  const drawerState=await result.evaluate(row=>searchNumberDrawers(row).map(drawer=>drawer.open));
+  const start=await p.evaluate(()=>({length:history.length,values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),verdict:pageVerdicts.global,page:rowPages.global,documentId:entryAnalyticsDocumentId}));
+  await link.scrollIntoViewIfNeeded();await link.evaluate(el=>el.focus({preventScroll:true}));
+  const departure=await result.evaluate(row=>({y:scrollY,railScroll:row.querySelector('.entry-detail')?.scrollTop}));
+  await link.press('Enter');
+  await p.locator('#page-analytics.active').waitFor();
+  a.equal(new URL(p.url()).hash,'#page=analytics');a.equal(await p.evaluate(()=>history.length),start.length+1);
+  a.equal(await p.evaluate(()=>history.state?.searchEntryAnalyticsOrigin),undefined);
+  const arrival=await p.evaluate(()=>history.state?.searchEntryAnalyticsArrival);
+  a.equal(arrival?.documentId,start.documentId);a.equal(arrival?.id,selectedId);
+  const back=async()=>{
+   await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
+   await p.waitForFunction(s=>document.activeElement===document.querySelector(s),scope+' [data-eid="'+selectedId+'"] [data-entry-analytics-link]');
+   a.equal(new URL(p.url()).hash,'#page=search-roadmap');
+   const actual=await p.evaluate(()=>({length:history.length,values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),verdict:pageVerdicts.global,page:rowPages.global,documentId:entryAnalyticsDocumentId,origin:history.state?.searchEntryAnalyticsOrigin}));
+   a.deepEqual(actual.values,start.values);a.equal(actual.verdict,start.verdict);a.deepEqual(actual.page,start.page);
+   a.equal(actual.length,start.length+1);a.equal(actual.documentId,start.documentId);a.equal(actual.origin?.documentId,start.documentId);a.equal(actual.origin?.id,selectedId);a.equal(actual.origin?.key,arrival.key);
+   a.ok(Math.abs(actual.origin.y-departure.y)<=2);a.ok(Math.abs(actual.origin.railScroll-departure.railScroll)<=2);
+   a.equal(await toggle.getAttribute('aria-expanded'),'true');a.equal(await sibling.getAttribute('aria-expanded'),'false');
+   a.deepEqual(await result.evaluate(row=>searchNumberDrawers(row).map(drawer=>drawer.open)),drawerState);
+   a.deepEqual(actual.origin?.openNumbers,drawerState);
+   await p.waitForFunction(s=>{
+    const el=document.querySelector(s);if(!el)return false;
+    const r=el.getBoundingClientRect();
+    return r.width>0&&r.top>=0&&r.bottom<=visualViewport.height&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   },scope+' [data-eid="'+selectedId+'"] [data-entry-analytics-link]');
+   // If layout permitted the original reading point, retain it instead of
+   // centering every return. Visibility still wins if the layout changed.
+   const point=await result.evaluate(row=>({y:scrollY,railScroll:row.querySelector('.entry-detail')?.scrollTop}));
+   a.ok(Math.abs(point.y-departure.y)<=height,'Return moved farther than one viewport');
+   if(rail)a.ok(Math.abs(point.railScroll-departure.railScroll)<=height,'Return lost its rail reading point');
+  };
+  await back();await p.keyboard.press('Tab');a.equal(await link.evaluate(el=>document.activeElement===el),false);
+  // The real next Tab must remain owned by the player through the last
+  // scheduled 180ms reveal correction, not be reclaimed by the old link.
+  const nextFocus=await p.evaluateHandle(()=>document.activeElement);
+  await p.waitForTimeout(220);
+  a.equal(await nextFocus.evaluate(el=>el===document.activeElement),true);
+  a.equal(await link.evaluate(el=>document.activeElement===el),false);
+  await nextFocus.dispose();
+  await p.goForward();await p.locator('#page-analytics.active').waitFor();await back();
+  // A pair belongs to the selected link, not any subsequent Analytics visit.
+  if(!rail&&width===1920){
+   const nav=p.locator('#sidebar [data-page="analytics"]');
+   await nav.press('Enter');await p.locator('#page-analytics.active').waitFor();
+   a.equal(await p.evaluate(()=>history.state?.searchEntryAnalyticsArrival),undefined);
+   await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
+   a.equal(await p.locator('#search-global').inputValue(),'Lightning Arrow');
+   a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
+   if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
+   await link.press('Enter');await p.locator('#page-analytics.active').waitFor();
+   await p.goBack();await p.waitForFunction(s=>document.activeElement===document.querySelector(s),scope+' [data-eid="'+selectedId+'"] [data-entry-analytics-link]');
+   await p.locator('#search-global').fill('Ice Strike');
+   await nav.press('Enter');await p.locator('#page-analytics.active').waitFor();
+   a.equal(await p.evaluate(()=>history.state?.searchEntryAnalyticsArrival),undefined);
+   await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
+   a.equal(await p.locator('#search-global').inputValue(),'Ice Strike');
+   a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
+   await p.locator('#search-global').fill('Lightning Arrow');await toggle.waitFor();
+   if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
+   await link.press('Enter');await p.locator('#page-analytics.active').waitFor();await p.goBack();
+   await p.waitForFunction(s=>document.activeElement===document.querySelector(s),scope+' [data-eid="'+selectedId+'"] [data-entry-analytics-link]');
+  }
+  // A new document cannot use an old document's exact keyboard receipt.
+  if(!rail&&width===1920){
+   await p.reload();await p.locator('#page-search-roadmap.active').waitFor();
+   a.notEqual(await p.evaluate(()=>entryAnalyticsDocumentId),start.documentId);
+   await p.goForward();await p.locator('#page-analytics.active').waitFor();await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
+   a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
+   await p.locator('#search-global').fill('Lightning Arrow');await p.locator('#cat-global').selectOption('Skills');await toggle.waitFor();
+   if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
+  }
+  await link.click();await p.locator('#page-analytics.active').waitFor();
+  await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
+  a.equal(await p.evaluate(()=>history.state?.searchEntryAnalyticsOrigin),undefined);
+  a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
+  await p.close();console.log('PASS',engine,width,height,selectedId,'Search Analysis exact keyboard Back/Forward and separate pointer/cold behavior');
+ }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

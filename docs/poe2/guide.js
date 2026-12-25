@@ -4694,10 +4694,14 @@ function restoreEntryClassesOrigin(){
  return true;
 }
 const entryAnalyticsDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-let entryAnalyticsEnter=null;
+let entryAnalyticsEnter=null,searchEntryAnalyticsSerial=0,activeSearchEntryAnalyticsArrival=null;
 function entryAnalyticsLink(event){
- const link=event.target.closest?.('#page-p100.active .entry-row.open [data-entry-analytics-link]');
- return location.hash==='#page=p100'&&link?.hash==='#page=analytics'?link:null;
+ const selector=location.hash==='#page=p100'&&currentPage==='p100'
+  ?'#page-p100.active .entry-row.open [data-entry-analytics-link]'
+  :location.hash==='#page=search-roadmap'&&currentPage==='search-roadmap'
+   ?'#page-search-roadmap.active #container-global .entry-row.open [data-entry-analytics-link]':null;
+ const link=selector&&event.target.closest?.(selector);
+ return link?.hash==='#page=analytics'?link:null;
 }
 document.addEventListener('keydown',event=>{
  entryAnalyticsEnter=null;
@@ -4711,15 +4715,35 @@ document.addEventListener('click',event=>{
  const link=entryAnalyticsLink(event);
  if(!link||!event.isTrusted||event.button!==0||!plainGemCatalogueClick(event))return;
  const keyboard=document.activeElement===link&&(sawEnter===link||event.detail===0);
+ const search=location.hash==='#page=search-roadmap';
+ if(search&&keyboard&&history.state?.globalSearchVisit)rememberGlobalSearchVisit();
  const state={...history.state};
+ const receiptKey=search?'searchEntryAnalyticsOrigin':'entryAnalyticsOrigin';
  if(keyboard){
   const row=link.closest('.entry-row');
-  history.replaceState({...state,entryAnalyticsOrigin:{documentId:entryAnalyticsDocumentId,id:row.dataset.eid,y:scrollY}},'');
- }else if(Object.hasOwn(state,'entryAnalyticsOrigin')){
-  delete state.entryAnalyticsOrigin;history.replaceState(state,'');
+  const origin={documentId:entryAnalyticsDocumentId,id:row.dataset.eid,y:scrollY};
+  if(search)Object.assign(origin,{
+   from:location.hash,key:++searchEntryAnalyticsSerial,values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
+   verdict:pageVerdicts.global,page:rowPages.global,homeToken:homeSearchReturnToken,
+   openNumbers:searchNumberDrawers(row).map(drawer=>drawer.open),
+   railScroll:row.querySelector('.entry-detail')?.scrollTop
+  });
+  history.replaceState({...state,[receiptKey]:origin},'');
+  if(search){
+   // One keyboard-owned navigation entry, paired to its own source receipt.
+   // Commit it before a rapid native Back can beat the fragment handler.
+   const oldURL=location.href;
+   event.preventDefault();
+   history.pushState({searchEntryAnalyticsArrival:{documentId:origin.documentId,key:origin.key,id:origin.id}},'',link.hash);
+   handleHashRoute({oldURL});
+  }
+ }else if(Object.hasOwn(state,receiptKey)){
+  delete state[receiptKey];history.replaceState(state,'');
  }
 },true);
 document.addEventListener('pointerdown',()=>{entryAnalyticsEnter=null;},true);
+for(const type of ['keyup','focusout'])
+ document.addEventListener(type,()=>{if(location.hash==='#page=search-roadmap')entryAnalyticsEnter=null;},true);
 function restoreEntryAnalyticsOrigin(event){
  const origin=history.state?.entryAnalyticsOrigin;
  if(currentPage!=='analytics'||origin?.documentId!==entryAnalyticsDocumentId||!Number.isFinite(origin.y)||
@@ -4740,6 +4764,56 @@ function restoreEntryAnalyticsOrigin(event){
       document.activeElement!==link){stop();return;}
    const r=link.getBoundingClientRect(),top=globalSearchViewportTop()+4,bottom=(visualViewport?.height||innerHeight)-4;
    if(r.top<top||r.bottom>bottom)window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
+  };
+  window.scrollTo({top:origin.y,behavior:'instant'});
+  place();requestAnimationFrame(()=>requestAnimationFrame(place));setTimeout(place,75);
+  setTimeout(()=>{place();stop();},180);
+ });
+ return true;
+}
+// Historical Search cards can be inline and have no selected-rail visit.
+// Only an exact trusted keyboard exit owns this nested-link return.
+function restoreSearchEntryAnalyticsOrigin(event,departed){
+ const origin=history.state?.searchEntryAnalyticsOrigin;
+ const owned=receipt=>receipt?.documentId===entryAnalyticsDocumentId&&receipt.from==='#page=search-roadmap';
+ if(currentPage!=='analytics'||location.hash!=='#page=search-roadmap'||!owned(origin)||
+    departed?.documentId!==entryAnalyticsDocumentId||departed.key!==origin.key||departed.id!==origin.id||
+    !Number.isInteger(origin.key)||typeof origin.id!=='string'||!Number.isFinite(origin.y)||
+    !Array.isArray(origin.values)||origin.values.length!==GLOBAL_SEARCH_FILTERS.length||
+    !origin.values.every(value=>typeof value==='string')||!Array.isArray(origin.openNumbers)||
+    !event?.oldURL||new URL(event.oldURL).hash!=='#page=analytics')return false;
+ routeToGuideView('search-roadmap',()=>{
+  if(location.hash!==origin.from||!owned(history.state?.searchEntryAnalyticsOrigin))return;
+  GLOBAL_SEARCH_FILTERS.forEach((id,i)=>{document.getElementById(id).value=origin.values[i];});
+  pageVerdicts.global=origin.verdict;
+  rowPages.global=origin.page;
+  homeSearchReturnToken=origin.homeToken;
+  goPageReady('search-roadmap',false,true);
+  const row=[...document.querySelectorAll('#page-search-roadmap.active #container-global .entry-row[data-eid]')].find(item=>item.dataset.eid===origin.id);
+  const link=row?.querySelector('[data-entry-analytics-link][href="#page=analytics"]');
+  if(!link)return;
+  setEntryOpen(row,true,true);
+  searchNumberDrawers(row).forEach((drawer,index)=>{
+   if(!origin.openNumbers[index])return;
+   drawer.open=true;
+   if(drawer.matches('.client-numeric'))loadClientNumbers(drawer);
+  });
+  const detail=row.querySelector('.entry-detail');
+  if(detail&&Number.isFinite(origin.railScroll))detail.scrollTop=origin.railScroll;
+  link.focus({preventScroll:true});
+  const seq=guideViewSequence,repair=new AbortController(),{signal}=repair;
+  const stop=()=>repair.abort();
+  for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
+   window.addEventListener(type,e=>{if(e.isTrusted)stop();},{capture:true,passive:true,signal});
+  const place=()=>{
+   const current=history.state?.searchEntryAnalyticsOrigin;
+   if(signal.aborted||seq!==guideViewSequence||location.hash!==origin.from||!owned(current)||
+      current.id!==origin.id||current.key!==origin.key||!link.isConnected||document.activeElement!==link){stop();return;}
+   if(Math.abs(window.scrollY-origin.y)>1)window.scrollTo({top:origin.y,behavior:'instant'});
+   if(detail&&Number.isFinite(origin.railScroll)&&Math.abs(detail.scrollTop-origin.railScroll)>1)detail.scrollTop=origin.railScroll;
+   const r=link.getBoundingClientRect(),top=globalSearchViewportTop()+4,bottom=(visualViewport?.height||innerHeight)-4;
+   if(r.top<top||r.bottom>bottom||!link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))
+    link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
   };
   window.scrollTo({top:origin.y,behavior:'instant'});
   place();requestAnimationFrame(()=>requestAnimationFrame(place));setTimeout(place,75);
@@ -5366,7 +5440,14 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   }
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
+   activeSearchEntryAnalyticsArrival=null;
    let nextState=history.state;
+   // Only the exact nested keyboard link may pair these two history entries.
+   // An ordinary page button must not inherit either side of an older pair.
+   if(nextState?.searchEntryAnalyticsOrigin||nextState?.searchEntryAnalyticsArrival){
+    const {searchEntryAnalyticsOrigin:_from,searchEntryAnalyticsArrival:_arrived,...rest}=nextState;
+    nextState=rest;
+   }
    if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival||nextState?.cataloguePagesReturn||
       nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding){
     const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,cataloguePagesReturn:_cataloguePagesFrom,
@@ -8440,6 +8521,11 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const departedSearchEntryAnalyticsArrival=activeSearchEntryAnalyticsArrival;
+ const arrival=history.state?.searchEntryAnalyticsArrival;
+ activeSearchEntryAnalyticsArrival=location.hash==='#page=analytics'&&
+  event?.oldURL&&new URL(event.oldURL).hash==='#page=search-roadmap'&&
+  arrival?.documentId===entryAnalyticsDocumentId&&Number.isInteger(arrival.key)?arrival:null;
  const nativeOwner=homePagesNativeReturn;
  if(nativeOwner&&(!event?.oldURL||new URL(event.oldURL).hash!=='#page=media'||
    nativeOwner.visit!==activeMediaVisit||nativeOwner.receipt.from!==location.hash))clearHomePagesNativeReturn(nativeOwner);
@@ -8680,6 +8766,7 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='analytics'&&restoreAnalyticsPatchOrigin(event))return;
+    if(id==='search-roadmap'&&restoreSearchEntryAnalyticsOrigin(event,departedSearchEntryAnalyticsArrival))return;
     if(id==='search-roadmap'&&restoreSearchFilterNotesOrigin(event))return;
     if(id==='search-roadmap'&&restoreGlobalSearchVisit(event))return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
