@@ -10,3 +10,29 @@ main{max-width:1440px;margin:auto;padding:22px clamp(12px,3vw,34px);display:grid
 .background-controls,.timeline-label{display:grid;gap:6px;min-width:0}.background-controls{border-top:1px solid var(--line);padding-top:8px}.background-controls input,.background-controls select,.timeline-label input{max-width:100%;min-width:0;font:inherit}.background-controls input[type=file]{width:100%;overflow:hidden}.records-scroll{max-width:100%;overflow:auto;max-height:425px;overscroll-behavior:contain}.records-scroll table{border-collapse:collapse;min-width:100%;font-size:.85rem}.records-scroll th,.records-scroll td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}.records-scroll th{position:sticky;top:0;background:var(--panel)}.records-scroll td:nth-child(4){min-width:8em;max-width:16em}.records-scroll td:first-child button{min-width:64px}.records-scroll tr[data-selected=true]{background:#29384c}.records-scroll:focus-visible{outline:2px solid var(--gold)}
 
 .status[data-state=incomplete]{background:#302318;border-color:#9f713a;color:#ffe0a9}.history-observations{max-height:360px;overflow:auto;overscroll-behavior:contain}.history-observations:focus-visible{outline:2px solid var(--gold)}#refresh[aria-disabled=true]{opacity:.65;cursor:progress}#source-record[hidden]{display:none}.owner-lookup input:disabled{opacity:.65}.records-scroll td:nth-child(4){min-width:8em;overflow-wrap:anywhere}
+
+/* Keep narrow grid tracks shrinkable, including a real 200% text setting.
+   The records table alone may scroll horizontally; never hide page overflow. */
+main{grid-template-columns:minmax(0,1fr);min-inline-size:0}
+main>*,.map-layout,.panel,.owner-lookup,.background-controls,.timeline-label,.canvas-wrap,.records-scroll,.history-observations{min-inline-size:0;max-inline-size:100%}
+.panel,.owner-lookup,.background-controls,.timeline-label{grid-template-columns:minmax(0,1fr)}
+.heading>*,.panel-title>*,.event>*,.top>*,.filters>*,.map-controls>*,.select-row>*,.history-controls>*,.owner-actions>*,.neighbors>*{min-inline-size:0;max-inline-size:100%}
+.heading>*,.panel-title>*,.event>*,.top>*,.small,.notes,.stat,.info dl,.history-row{overflow-wrap:anywhere}
+button{white-space:normal;overflow-wrap:anywhere}
+select,input[type=search],input[type=file],input[type=range]{min-inline-size:0;max-inline-size:100%}
+.map-controls label,.owner-actions label{flex-wrap:wrap;overflow-wrap:anywhere}
+.map-controls label input,.owner-actions label input{flex-shrink:0}
+.select-row select{min-inline-size:0;flex:1 1 120px}
+.history-row .bars{min-inline-size:0;flex:1 1 120px}
+.records-scroll{inline-size:100%;max-inline-size:100%;overflow-x:auto}
+@media(max-width:790px){
+ .map-layout{grid-template-columns:minmax(0,1fr)}
+ .info dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:470px){
+ .stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr))}
+ .map-controls label[for="map-labels"]{flex:1 1 100%;align-items:flex-start}
+ .map-controls label[for="map-labels"] select{inline-size:100%}
+ .background-controls label{min-inline-size:0;overflow-wrap:anywhere}
+ .history-controls label,.history-controls select{min-inline-size:0;inline-size:100%}
+}

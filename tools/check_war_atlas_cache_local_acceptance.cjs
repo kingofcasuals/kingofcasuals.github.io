@@ -18,7 +18,25 @@ async function exactStaticShell(){
 const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache/'+s+'.json',target).href,s]));
 const now=new Date(Date.parse(newest)+60000);
 const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>document.getElementById(id)?.innerText.includes(text),[id,text],{timeout:10000});
-const noOverflow=async p=>A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'document must not overflow horizontally');
+async function noOverflow(p){
+ const state=await p.evaluate(()=>{
+  const doc=document.documentElement,table=document.querySelector('.records-scroll'),rect=table?.getBoundingClientRect();
+  const pick=n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n);return{
+   node:n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(typeof n.className==='string'&&n.className?'.'+n.className.trim().replace(/\s+/g,'.'):''),
+   rect:[r.left,r.top,r.right,r.bottom],client:n.clientWidth,scroll:n.scrollWidth,minWidth:c.minWidth,display:c.display,overflowX:c.overflowX,columns:c.gridTemplateColumns
+  };};
+  const offenders=[...document.querySelectorAll('header,main,main *')].filter(n=>{
+   if(n.closest('.records-scroll')&&n!==table)return false; // the table is the intentional internal scroll region
+   const r=n.getBoundingClientRect();return r.width>0&&(r.left<-.5||r.right>innerWidth+.5||
+    (n.clientWidth>0&&n.scrollWidth>n.clientWidth+1&&getComputedStyle(n).overflowX==='visible'));
+  }).slice(0,30).map(pick);
+  return {map:!!document.getElementById('map'),width:innerWidth,doc:doc.scrollWidth,client:doc.clientWidth,body:document.body.scrollWidth,font:getComputedStyle(doc).fontSize,
+   records:table?{rect:[rect.left,rect.right],client:table.clientWidth,scroll:table.scrollWidth,overflowX:getComputedStyle(table).overflowX}:null,offenders};
+ });
+ A.ok(state.doc<=state.width+1,'document must not overflow horizontally: '+JSON.stringify(state));
+ if(state.map)A.ok(state.records&&state.records.rect[0]>=-1&&state.records.rect[1]<=state.width+1&&['auto','scroll'].includes(state.records.overflowX),
+  'records table overflow must be confined to its own scroll region: '+JSON.stringify(state));
+}
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
  const files=bundle(variant),requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
