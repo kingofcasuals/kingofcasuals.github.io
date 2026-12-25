@@ -3878,6 +3878,7 @@ function guidePageHeading(id){
  return view?.querySelector(id==='overview'?'.home-start-header h2':'h2');
 }
 function routeToGuideView(id,action,pagerTrigger){
+ if(id!=='overview')clearHomePagesNativeReturn();
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
  guideViewAbort?.abort();
@@ -4409,10 +4410,13 @@ function restoreStarterMinionGuidesOrigin(event){
  return true;
 }
 function showHomeFromHash(event){
+ const nativeOwner=homePagesNativeReturn;
  const pagesToggle=document.getElementById('mobile-pages-toggle');
  const departed=event?.oldURL&&new URL(event.oldURL).hash==='#page=media'&&currentPage==='media'
   ?mediaVisits.get(activeMediaVisit)?.homePagesOrigin:null;
- const pagesOrigin=departed?.from===location.hash&&Number.isFinite(departed.y)&&pagesToggle?.getClientRects().length?departed:null;
+ const pagesOrigin=departed?.from===location.hash&&(!departed.entryKey||departed.entryKey===window.navigation?.currentEntry?.key)&&
+  Number.isFinite(departed.y)&&pagesToggle?.getClientRects().length?departed:null;
+ const nativeInstant=Boolean(pagesOrigin&&nativeOwner?.visit===activeMediaVisit&&nativeOwner.receipt===pagesOrigin);
  const restore=['p100','search-roadmap'].includes(currentPage)&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
@@ -4424,13 +4428,23 @@ function showHomeFromHash(event){
   const keepPosition=restoreSynergy&&document.documentElement.clientWidth<=640;
   goPageReady('overview',false,keepPosition);
   if(pagesOrigin&&document.activeElement===pagesToggle){
-   const seq=guideViewSequence,allowed=itemArrival(pagesOrigin.from,true);
+   const displaced=scrollY!==pagesOrigin.y;
    const restore=()=>{if(scrollY!==pagesOrigin.y)window.scrollTo({top:pagesOrigin.y,behavior:'instant'});};
    restore();
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(allowed()&&seq===guideViewSequence&&currentPage==='overview'&&pagesToggle.getClientRects().length&&document.activeElement===pagesToggle)restore();
-   }));
+   // The exact native return was instant. No stale frame may pull the next
+   // reading position back after this synchronous ownership has completed.
+   // Retain the older guarded fallback only for an actual displaced return
+   // where no exact native motion scope was available.
+   if(!nativeInstant&&displaced){
+    const seq=guideViewSequence,allowed=itemArrival(pagesOrigin.from,true);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(allowed()&&seq===guideViewSequence&&currentPage==='overview'&&pagesToggle.getClientRects().length&&document.activeElement===pagesToggle)restore();
+    }));
+   }
   }
+  // Native restoration of the Home entry has completed before hashchange.
+  // Any necessary explicit correction above uses instant behavior independently.
+  clearHomePagesNativeReturn(nativeOwner);
   const returnToWatch=watchReturn&&!restoreSynergy&&!restore;
   const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
    classReturn?[...document.querySelectorAll('#starter-grid a[data-starter-class]')].find(a=>a.dataset.starterClass===classReturn):null;
@@ -5117,8 +5131,31 @@ function restoreGlobalSearchVisit(event,skill101Origin=null){
 // A document's timeOrigin can be rounded differently across native history events.
 const mediaVisits=new Map();
 const mediaDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-let mediaVisitSequence=0,activeMediaVisit=null,mediaRestoringReference=null;
+let mediaVisitSequence=0,activeMediaVisit=null,activeMediaRouteHash=null,mediaRestoringReference=null;
 let pendingMediaShadowPointer=false;
+let homePagesNativeReturn=null;
+function clearHomePagesNativeReturn(owner=homePagesNativeReturn){
+ if(!owner||homePagesNativeReturn!==owner)return;
+ homePagesNativeReturn=null;
+ document.documentElement.removeAttribute('data-home-pages-native-return');
+}
+// popstate precedes the native restoration of the destination entry. Make
+// just this exact Pages return instant, so it cannot animate after our restore.
+window.addEventListener('popstate',event=>{
+ clearHomePagesNativeReturn();
+ const receipt=mediaVisits.get(activeMediaVisit)?.homePagesOrigin;
+ if(!event.isTrusted||currentPage!=='media'||activeMediaRouteHash!=='#page=media'||!receipt||receipt.from!==location.hash||
+    (receipt.entryKey&&receipt.entryKey!==window.navigation?.currentEntry?.key)||
+    !Number.isFinite(receipt.y)||!document.getElementById('mobile-pages-toggle')?.getClientRects().length)return;
+ const owner={visit:activeMediaVisit,receipt};
+ homePagesNativeReturn=owner;
+ document.documentElement.setAttribute('data-home-pages-native-return','');
+ // The matching hashchange normally consumes this synchronously; a missed
+ // or superseded route must not leave a permanent motion override.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>clearHomePagesNativeReturn(owner)));
+},{capture:true});
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide'])
+ window.addEventListener(type,event=>{if(event.isTrusted)clearHomePagesNativeReturn();},{capture:true,passive:true});
 function isMediaRoute(hash=location.hash){
  return ['#page=media','#official-media','#trailer-gallery'].includes(hash);
 }
@@ -5172,7 +5209,7 @@ function startMediaVisit(){
  if(currentPage!=='media'||!isMediaRoute())return;
  const oldMarker=mediaVisitMarker(),marker=oldMarker||{documentId:mediaDocumentId,key:++mediaVisitSequence};
  if(!oldMarker)history.replaceState({...history.state,mediaVisit:marker},'');
- activeMediaVisit=marker.key;
+ activeMediaVisit=marker.key;activeMediaRouteHash=location.hash;
  rememberMediaVisit();
 }
 // Scroll events capture a visit before native history can switch its current entry.
@@ -5202,7 +5239,7 @@ function restoreMediaVisit(event){
    const rails=mediaVisitRails();
    rails.forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
    window.scrollTo({top:state.y,behavior:'instant'});
-   activeMediaVisit=marker.key;
+   activeMediaVisit=marker.key;activeMediaRouteHash=location.hash;
    rememberMediaVisit();
    const index=rails.indexOf((reference||pointerReference)?.closest('.media-strip')),savedLeft=state.rails[index];
    const keyboardReference=reference&&index>=0&&Number.isFinite(savedLeft)&&document.activeElement===reference;
@@ -5256,9 +5293,10 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    document.getElementById('page-search-roadmap')?.removeAttribute('data-filter-record-return');
   if(updateHash&&pageId!=='media')rememberMediaVisit();
   const homeToMedia=updateHash&&pageId==='media'&&currentPage==='overview';
-  const homePagesOrigin=homeToMedia&&['','#page=overview'].includes(location.hash)?{from:location.hash,y:scrollY}:null;
+  const homePagesOrigin=homeToMedia&&['','#page=overview'].includes(location.hash)
+   ?{from:location.hash,y:scrollY,entryKey:window.navigation?.currentEntry?.key||null}:null;
   const backToHomePages=pageId==='overview'&&!updateHash&&currentPage==='media'&&mediaVisits.get(activeMediaVisit)?.homePages;
-  activeMediaVisit=null;
+  activeMediaVisit=null;activeMediaRouteHash=null;
   if(updateHash&&pageId!=='search-roadmap')rememberGlobalSearchVisit();
   // Native Firefox Back starts while the Archive document is still showing. For a saved
   // Search result opener or pager, don't let its smooth restoration compete with Search alignment.
@@ -5336,7 +5374,10 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   }
   document.documentElement.toggleAttribute('data-archive-search-opener-return',pageId==='archive'&&history.state?.archiveFromSearchOpener===true);
   if(!preserveScroll){
-   window.scrollTo({ top: 0, behavior: 'auto' });
+   // A Pages-owned mobile Home→Media transition must finish moving before
+   // the user can return. Do not leave an outgoing smooth scroll running.
+   const exactPagesMedia=homeToMedia&&homePagesOrigin&&restoreFocus&&pagesToggle.getClientRects().length;
+   window.scrollTo({top:0,behavior:exactPagesMedia?'instant':'auto'});
    if(pageId==='media')startMediaVisit();
   }
   if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length)){
@@ -8391,6 +8432,9 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const nativeOwner=homePagesNativeReturn;
+ if(nativeOwner&&(!event?.oldURL||new URL(event.oldURL).hash!=='#page=media'||
+   nativeOwner.visit!==activeMediaVisit||nativeOwner.receipt.from!==location.hash))clearHomePagesNativeReturn(nativeOwner);
  const previousNamedUpgrade=activeNamedUpgradeReceipt;activeNamedUpgradeReceipt=null;
  const mediaShadowPointer=pendingMediaShadowPointer;pendingMediaShadowPointer=false;
  const patchStatsArrival=pendingPatchStatsArrival;pendingPatchStatsArrival=null;
