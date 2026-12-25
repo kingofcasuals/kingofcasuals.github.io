@@ -15,7 +15,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      let e={t:+performance.now().toFixed(2),phase,kind,y:scrollY,
       hash:location.hash,historyLength:history.length,historyRestore:history.scrollRestoration,mediaMarker:state.mediaVisit,
       active:document.activeElement?.id||document.activeElement?.tagName,menu:sidebar?.classList.contains('open'),
-      homeActive:home?.classList.contains('active'),...extra};
+      homeActive:home?.classList.contains('active'),motionScope:document.documentElement.hasAttribute('data-home-pages-native-return'),...extra};
      entries.push(e);if(entries.length>320)entries.shift();
     };
     window.__mediaPagesDiagnosticRead=()=>entries.slice();
@@ -82,6 +82,8 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await p.locator('#page-media.active').waitFor();
     await p.waitForFunction(()=>!document.querySelector('#sidebar.open')&&scrollY<2);
     assert.ok(await focused('#official-media'),'Media heading receives focus');
+    assert.equal(await p.evaluate(()=>history.scrollRestoration),'auto','ordinary Media history retains native auto mode');
+    try{assert.equal(await p.evaluate(()=>mediaVisits.get(activeMediaVisit)?.homePagesOrigin?.y),origin,'Pages stores the exact departure coordinate');}catch(error){await diag(visit+':DEPARTURE-FAIL');throw error;}
     assert.ok(await p.evaluate(()=>{
      const h=document.activeElement,r=h.getBoundingClientRect();
      return r.top>=document.querySelector('.mobile-bar').getBoundingClientRect().bottom&&r.bottom<=innerHeight&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
@@ -107,6 +109,8 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      throw error;
     }
     assert.ok(await focused(pages),'Pages keeps focus through scroll restoration');
+    assert.equal(await p.evaluate(()=>history.scrollRestoration),'auto','Home history retains native auto mode');
+    assert.equal(await p.locator('html').getAttribute('data-home-pages-native-return'),null,'temporary return motion override has cleared');
     if(width===390&&mode==='keyboard'&&visit==='warm'){
      // A new native keyboard action owns focus and reading position after Back.
      await key('Tab');
