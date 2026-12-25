@@ -78,15 +78,24 @@ async function openKeyboardCastleResult(p,width,id,at,query){
  A.equal(await p.locator('#owner-query').inputValue(),query);
  A.equal(await p.locator('#details').getAttribute('aria-live'),'polite');
  A.equal(await p.locator('aside[aria-labelledby="detail-title"]').count(),1);
- const state=await p.evaluate(({id,at})=>{
+ const getState=()=>p.evaluate(({id,at})=>{
   const heading=document.getElementById('detail-title'),facts=document.getElementById('details');
   const exact=facts.querySelector('h3'),source=facts.firstElementChild;
   const inspect=e=>{const r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;return {text:e.textContent,rect:[r.left,r.top,r.right,r.bottom],visible:r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&e.contains(document.elementFromPoint(x,y))};};
   return {focused:document.activeElement===heading,heading:inspect(heading),source:inspect(source),name:inspect(exact),expectedName:'Castle #'+id+' · ',at};
  },{id,at});
- A.ok(state.focused&&state.heading.visible&&state.source.visible&&state.name.visible&&state.source.text.includes(at)&&state.name.text.startsWith(state.expectedName),'keyboard search opens exact visible detail heading and identity: '+JSON.stringify({width,state}));
+ const valid=state=>state.focused&&state.heading.visible&&state.source.visible&&state.name.visible&&state.source.text.includes(at)&&state.name.text.startsWith(state.expectedName);
+ // A native focus/scroll update can finish after trusted activation. Require
+ // every original visibility/ownership invariant after browser frame progress.
+ // Keep the original immediate geometry as a diagnostic instead of hiding it.
+ const immediate=await getState();
+ await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ const state=await getState();
+ A.ok(valid(state),'keyboard search opens exact visible detail heading and identity: '+JSON.stringify({width,immediate,state}));
  const next=p.locator('#details [data-castle-neighbor]').first();A.ok(await next.count());
  await p.keyboard.press('Tab');A.ok(await next.evaluate(e=>e===document.activeElement),'next keyboard step reaches first detail neighbor');
+ await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ A.ok(await next.evaluate(e=>{const r=e.getBoundingClientRect();return e===document.activeElement&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));}),'no delayed reveal pulls the newly focused neighbor offscreen');
 }
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});

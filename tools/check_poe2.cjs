@@ -378,6 +378,13 @@ for(const kind of ['history','catalog']){
  assert.equal(renderRefs([held]),'','held links alone render no empty wrapper');
  assert.equal(renderRefs([held,makeReference('patch',validPatch)]),renderRefs([makeReference('patch',validPatch)]));
 }
+const soleraiVaal={kind:'verified',name:'Solerai’s Spite – 1.0.1 community gem data',url:'https://vaal.tools/gems/solerai_s_spite/'};
+const solerai=entries.get('p100-sup-new-solerai-s-spite');
+assert.ok(solerai.references.some(ref=>ref.kind===soleraiVaal.kind&&ref.name===soleraiVaal.name&&ref.url===soleraiVaal.url));
+assert.ok(renderRefs(solerai.references).includes('href="'+soleraiVaal.url+'"'));
+for(const bad of [{...soleraiVaal,name:'Other gem – 1.0.1 community gem data'},{...soleraiVaal,url:'https://vaal.tools/gems/other/'},{...soleraiVaal,kind:'history'},{...soleraiVaal,url:'https://vaal.tools.example/gems/solerai_s_spite/'}]){
+ assert.equal(renderRefs([bad]),'','unapproved Vaal ref must not render');
+}
 console.log('PASS: only approved anchors render; held references add no text or links.');
 for (const [i,name] of literalNames.entries()) {
  assert.ok(literalCtx.linkedNames('Try ' + name + ' tonight.').includes('href="https://poe2db.tw/us/Synthetic_' + i + '"'), name);
