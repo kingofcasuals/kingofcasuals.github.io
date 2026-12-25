@@ -1,0 +1,139 @@
+:root{color-scheme:dark;--bg:#090b10;--panel:#10151e;--line:#2b3548;--text:#e2e6f0;--muted:#aeb9cd;--gold:#e1b65d;--karui:#ee8a76;--ezomyte:#72bdfa;--maraketh:#8cdaa6;font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}a{color:var(--gold);text-underline-offset:3px}button,select{font:inherit;color:inherit;background:#192132;border:1px solid #46516a;padding:9px 13px;border-radius:8px;min-height:44px;cursor:pointer;max-width:100%}button:hover{border-color:var(--gold)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:#372d1a;border-color:var(--gold);color:#ffdd99}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-80px;padding:10px;background:var(--panel);z-index:9}.skip:focus{top:10px}.top{max-width:1440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(12px,3vw,34px);border-bottom:1px solid var(--line);flex-wrap:wrap}.brand{text-decoration:none;font-weight:900;letter-spacing:.07em}.brand span{font-size:.8em;color:var(--muted)}
+main{max-width:1440px;margin:auto;padding:22px clamp(12px,3vw,34px);display:grid;gap:16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.13;letter-spacing:-.03em}h2{font-size:1.22rem}h3{font-size:1rem}.heading,.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.eyebrow{color:var(--gold);font-size:.76rem;letter-spacing:.09em;font-weight:750}.sub{color:var(--muted);margin-top:6px}.small{color:var(--muted);font-size:.85rem;line-height:1.5}.status{padding:9px 12px;border:1px solid var(--line);background:#141c27;border-radius:8px;overflow-wrap:anywhere}.status[data-state=stale],.status[data-state=unavailable]{background:#302318;border-color:#9f713a;color:#ffe0a9}
+.event{padding:18px;border:1px solid #755a30;border-radius:10px;background:linear-gradient(105deg,#241b11,#131720 75%);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.event h2{margin:4px 0 8px}.clock{font-size:1.3rem;font-weight:760;color:#ffda91;font-variant-numeric:tabular-nums;margin:6px 0}.event button{border-color:var(--gold);color:#ffdd99}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{border:1px solid var(--line);background:var(--panel);padding:12px;border-radius:9px;min-width:0}.stat strong{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}.stat .bar{height:6px;border-radius:4px;background:#222d3e;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--faction)}.stat h3{color:var(--faction)}.map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:12px;align-items:start}.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}.filters,.map-controls,.select-row,.history-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.filters [data-faction=Karui]{color:var(--karui)}.filters [data-faction=Ezomyte]{color:var(--ezomyte)}.filters [data-faction=Maraketh]{color:var(--maraketh)}.map-controls label{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);font-size:.88rem}.map-controls input{width:20px;height:20px;accent-color:var(--gold)}.canvas-wrap{height:clamp(330px,53vh,620px);border:1px solid #35445d;background:#0b1019;border-radius:8px;overflow:hidden}.canvas-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.canvas-wrap canvas:active{cursor:grabbing}.map-layout:fullscreen{width:100%;height:100%;overflow:auto;background:var(--bg);padding:12px;align-items:start;align-content:start}.map-layout:fullscreen .canvas-wrap{height:clamp(330px,60vh,900px)}.select-row select{flex:1;min-width:120px}.map-secondary{grid-column:1/-1}.info{container-type:inline-size}.info dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px;margin:12px 0}.info dt{min-width:0;color:var(--muted);overflow-wrap:normal}.info dd{min-width:0;margin:0;text-align:right;overflow-wrap:anywhere}.neighbors{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.neighbors button{padding:6px 10px}.history-controls label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}.history-controls select{max-width:100%}.history-observations{display:flex;flex-direction:column;gap:6px}.history-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.history-row .bars{display:flex;min-width:120px;flex:1;height:14px;border-radius:4px;overflow:hidden}.history-row span{font-size:.82rem}.change-list{max-height:230px;overflow:auto;padding-left:22px;margin:8px 0}.notes ul{margin:0;padding-left:22px}.notes li{padding:3px 0}footer{text-align:center;padding:15px;color:var(--muted);font-size:.83rem}
+@media(max-width:790px){.map-layout{grid-template-columns:1fr}.canvas-wrap{height:400px}.map-layout:fullscreen .canvas-wrap{height:clamp(250px,48vh,500px)}.info{min-width:0}}@media(max-width:470px){main{padding:12px;gap:12px}.stats{gap:5px}.stat{padding:8px 6px}.stat h3{font-size:.82rem}.stat strong{font-size:1.18rem}.stat .small{font-size:.73rem}.canvas-wrap{height:350px}.event,.panel{padding:12px}.filters button,.map-controls button{padding:8px}.event button{width:100%}.heading #refresh{width:100%}.history-controls select{width:100%}.history-controls label{width:100%}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.owner-lookup{display:grid;gap:8px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px}.owner-lookup input[type=search]{font:inherit;color:inherit;background:#192132;border:1px solid #46516a;border-radius:8px;padding:9px 12px;min-height:44px;width:100%;min-width:0}.owner-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.owner-actions label{display:flex;align-items:center;gap:8px;min-height:44px}.owner-results{list-style:none;padding:0;margin:0;display:grid;gap:5px;min-width:0}.owner-results:empty{display:none}.owner-results button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border-color:#64e8fb}.recorded-owner{overflow-wrap:anywhere;unicode-bidi:plaintext}
+
+.background-controls,.timeline-label{display:grid;gap:6px;min-width:0}.background-controls{border-top:1px solid var(--line);padding-top:8px}.background-controls input,.background-controls select,.timeline-label input{max-width:100%;min-width:0;font:inherit}.background-controls input[type=file]{width:100%;overflow:hidden}.records-scroll{max-width:100%;overflow:auto;max-height:425px;overscroll-behavior:contain}.records-scroll table{border-collapse:collapse;min-width:100%;font-size:.85rem}.records-scroll th,.records-scroll td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}.records-scroll th{position:sticky;top:0;background:var(--panel)}.records-scroll td:nth-child(4){min-width:8em;max-width:16em}.records-scroll td:first-child button{min-width:64px}.records-scroll tr[data-selected=true]{background:#29384c}.records-scroll:focus-visible{outline:2px solid var(--gold)}
+
+.status[data-state=incomplete]{background:#302318;border-color:#9f713a;color:#ffe0a9}.history-observations{max-height:360px;overflow:auto;overscroll-behavior:contain}.history-observations:focus-visible{outline:2px solid var(--gold)}#refresh[aria-disabled=true]{opacity:.65;cursor:progress}#source-record[hidden]{display:none}.owner-lookup input:disabled{opacity:.65}.records-scroll td:nth-child(4){min-width:8em;overflow-wrap:anywhere}
+
+/* Keep narrow grid tracks shrinkable, including a real 200% text setting.
+   The records table alone may scroll horizontally; never hide page overflow. */
+main{grid-template-columns:minmax(0,1fr);min-inline-size:0}
+main>*,.map-layout,.panel,.owner-lookup,.background-controls,.timeline-label,.canvas-wrap,.records-scroll,.history-observations{min-inline-size:0;max-inline-size:100%}
+.panel,.owner-lookup,.background-controls,.timeline-label{grid-template-columns:minmax(0,1fr)}
+.heading>*,.panel-title>*,.event>*,.top>*,.filters>*,.map-controls>*,.select-row>*,.history-controls>*,.owner-actions>*,.neighbors>*{min-inline-size:0;max-inline-size:100%}
+.heading>*,.panel-title>*,.event>*,.top>*,.small,.notes,.stat,.history-row{overflow-wrap:anywhere}
+button{white-space:normal;overflow-wrap:anywhere}
+select,input[type=search],input[type=file],input[type=range]{min-inline-size:0;max-inline-size:100%}
+.map-controls label,.owner-actions label{flex-wrap:wrap;overflow-wrap:anywhere}
+.map-controls label input,.owner-actions label input{flex-shrink:0}
+.select-row select{min-inline-size:0;flex:1 1 120px}
+.history-row .bars{min-inline-size:0;flex:1 1 120px}
+.records-scroll{inline-size:100%;max-inline-size:100%;overflow-x:auto}
+@media(max-width:790px){
+ .map-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:470px){
+ .stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr))}
+ .map-controls label[for="map-labels"]{flex:1 1 100%;align-items:flex-start}
+ .map-controls label[for="map-labels"] select{inline-size:100%}
+ .background-controls label{min-inline-size:0;overflow-wrap:anywhere}
+ .history-controls label,.history-controls select{min-inline-size:0;inline-size:100%}
+}
+
+/* WebKit native selects can expose the unbroken selected text as an
+   ancestor overflow even when the select's own box is within the track. */
+#history-select,#map-labels,#castle-select{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#details .clock{min-inline-size:0;overflow-wrap:anywhere}
+#castle-selected-label,#castle-select-legend{flex:0 0 100%;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+#castle-select-legend{display:none}
+@media(max-width:1199px){#castle-select-legend{display:block}}
+#history-title{overflow-wrap:anywhere}
+@media(max-width:470px){
+ .select-row{display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;min-inline-size:0;max-inline-size:100%;align-items:start}
+ .history-controls label[for="history-select"],.map-controls label[for="map-labels"]{
+  display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;min-inline-size:0;max-inline-size:100%;align-items:start
+ }
+ #history-select,#map-labels,#castle-select{display:block;inline-size:100%}
+}
+
+/* Keep each detail label readable; narrow or enlarged text stacks the pair
+   instead of shrinking a shared label track to the longest value. */
+@container (max-width:17em){
+ .info dl{grid-template-columns:minmax(0,1fr);gap:4px}
+ .info dt{overflow-wrap:anywhere}
+ .info dd{text-align:start;margin-bottom:8px}
+}
+
+/* Wide-screen map-first layout: keep the source and status visible, but let
+   the heading and status share a row, and put the faction controls beside
+   the map heading. DOM and keyboard order stay the same. */
+@media(min-width:1200px){
+ .top{padding-block:10px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-block:14px}
+ main>*{grid-column:1/-1}
+ main>.heading{grid-column:1;align-self:center}
+ main>#status{grid-column:2;align-self:center}
+ .stat{padding-block:8px}
+ .panel.map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .panel.map>.panel-title,.panel.map>.filters{align-self:start}
+ .panel.map>.filters{justify-content:flex-end;align-self:center}
+ .panel.map> :not(.panel-title):not(.filters){grid-column:1/-1}
+}
+
+/* Map first: compact context, full-size schematic, owner lookup alongside.
+   Native disclosures retain every secondary control without crowding the map. */
+.top{padding-block:8px}
+main{padding-block:12px;gap:10px}
+h1{font-size:clamp(1.8rem,4vw,2.35rem)}
+.heading .eyebrow{font-size:.68rem}
+.status{padding:6px 9px;font-size:.92rem}
+.status time{font-weight:700;font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;padding:7px 10px}
+.stat strong{font-size:1.12rem;white-space:nowrap}
+.stat h3{font-size:.88rem}
+.stat .small,.stat .bar{grid-column:1/-1}
+.stat .small{font-size:.73rem}
+.stat .bar{height:3px;margin:2px 0 0}
+.panel.map,.panel.info,.panel.map-secondary{gap:8px}
+.panel-title h2{font-size:1.15rem}
+.canvas-wrap{height:clamp(340px,59vh,690px);background:#171d1b}
+.map-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:.82rem;line-height:1.4}
+.map-legend span{display:inline-flex;align-items:center;gap:5px}
+.ring{display:inline-block;inline-size:12px;block-size:12px;border-radius:50%;border:2px solid;flex:none}
+.ring.gold{border-color:#ffe09a}.ring.orange{border-color:#ff9c55;border-style:dashed}.ring.cyan{border-color:#64e8fb}
+.map-disclosure summary,.extra-panel summary{cursor:pointer;color:var(--text);font-weight:650;min-width:0;overflow-wrap:anywhere}
+.map-disclosure summary{font-size:.86rem;color:var(--muted);padding:4px 0}
+summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.map-disclosure[open]>*:not(summary){margin-top:8px}
+.extra-panel{display:block;padding:12px 14px}
+.extra-panel summary{min-height:36px;padding:7px 0}
+.disclosure-body{display:grid;gap:10px;min-width:0;min-inline-size:0;max-inline-size:100%;grid-template-columns:minmax(0,1fr);padding-top:6px}
+/* A closed native disclosure must not retain a stale child layout box
+   across viewport changes. This only affects content the summary has closed;
+   once open the actual table/panel geometry remains completely measurable. */
+.map-disclosure:not([open]) > :not(summary),.extra-panel:not([open]) > :not(summary){display:none}
+.owner-lookup{padding:10px;border-color:#60553c;background:#161b20}
+.owner-lookup #show-owners{border-color:#a48750;color:#ffe09a;background:#302819;font-weight:700}
+.owner-lookup #owner-fetch-status[data-idle=true]{display:none}
+.owner-lookup #owner-help{font-size:.78rem}
+.event{padding:10px;gap:6px 12px}
+.event h3{font-size:.9rem;color:var(--gold)}
+.event p{font-size:.85rem}
+.event button{min-height:44px}
+#attack-status{font-size:.77rem}
+#map-key{grid-column:1/-1}
+#background-settings{grid-column:1/-1}
+@media(min-width:791px){
+ .map-layout{grid-template-columns:minmax(0,1fr) minmax(260px,310px)}
+}
+@media(max-width:790px){
+ .canvas-wrap{height:420px}
+ .map-layout:fullscreen .canvas-wrap{height:clamp(250px,48vh,500px)}
+}
+@media(max-width:470px){
+ main{padding:10px;gap:8px}
+ .stat{display:block;padding:6px}
+ .stat strong{font-size:1rem;white-space:normal}
+ .canvas-wrap{height:350px}
+ .map-legend{gap:5px 8px}
+ .map-controls label[for="background-mode"]{display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;align-items:start}
+ #background-mode{inline-size:100%}
+}
+
+#background-mode{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
