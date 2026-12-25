@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
+from war_atlas_static import payloads as war_atlas_payloads, retained as war_atlas_retained
 from item_patch_101 import load_patch_101
 from item_named_upgrade_101 import load_named_upgrades
 from build_item_catalogue import load_current_accessory_base13, load_current_named_amulet_keywords4, load_current_ring_copies2, load_current_named_belt_variants3, load_current_named_closeout6, load_named_flasks4, load_named_jewels_belts9, load_item_launch_status11223, load_named_ranged_equip3, load_named_held_armour_equip3, load_named_talisman_shyaba_equip3, load_named_focus_equip4, load_named_armour_equip42, load_named_body_equip20, load_amulet_native17, load_current_armour_variants, load_named_ring_socket3, load_named_ring_full4, load_named_jewel_examples2, load_serpent_hatch, load_named_amulet_full3, load_ring_native21, load_accessory_observations, load_weapon_tooltips, load_weapon_families, load_canonical_slot_confirmations, load_projected_named_profiles, decode as decode_item_catalogue, build as compiled_item_catalogue
@@ -471,6 +472,13 @@ def check(artifact, authored):
     for rel in passive_map_files(authored):
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Wrong visual map output: " + rel)
         expected.add(rel)
+    war_outputs=war_atlas_payloads(authored)
+    for rel,payload in war_outputs.items():
+        require((artifact / rel).read_bytes() == payload, "Wrong War Atlas static output: " + rel)
+        expected.add(rel)
+    # Only complete content-addressed prior map module closures can be retained.
+    # Mutable public cache is delivered and validated separately, never by guide build.
+    expected.update(war_atlas_retained(artifact,war_outputs))
     actual = set()
     for f in artifact.rglob("*"):
         require(not f.is_symlink(), f"Symlink in artifact: {f}")
