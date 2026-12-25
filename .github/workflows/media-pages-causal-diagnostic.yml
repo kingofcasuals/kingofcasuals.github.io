@@ -37,7 +37,7 @@ jobs:
           python -B tools/build_gaming.py "$out"
           python -B tools/guide_cross_manifest.py . "$out" "$GITHUB_SHA"
           product="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out")"
-          [[ "$product" == c5783ec4c944b076e1724b2d1a12dced6db84b95ef50bbd6ecbbb6ba9cbe86d8 ]]
+          [[ "$product" == a6f45c624041bea0b2ff5e73b13fcececec6067cf91f836f40866bdee7549561 ]]
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
           {
             printf 'run=%s\nattempt=%s\nhead=%s\ntree=%s\nengine=%s\nproduct=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$GUIDE_BROWSER" "$product"

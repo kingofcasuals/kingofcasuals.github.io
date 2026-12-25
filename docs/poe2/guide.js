@@ -4417,6 +4417,7 @@ function showHomeFromHash(event){
   ?mediaVisits.get(activeMediaVisit)?.homePagesOrigin:null;
  const pagesOrigin=departed?.from===location.hash&&(!departed.entryKey||departed.entryKey===window.navigation?.currentEntry?.key)&&
   Number.isFinite(departed.y)&&pagesToggle?.getClientRects().length?departed:null;
+ const nativeInstant=Boolean(pagesOrigin&&nativeOwner?.visit===activeMediaVisit&&nativeOwner.receipt===pagesOrigin);
  const restore=['p100','search-roadmap'].includes(currentPage)&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
@@ -4430,23 +4431,31 @@ function showHomeFromHash(event){
   goPageReady('overview',false,keepPosition);
   window.__mediaPagesDiagnostic?.('showHome:after-ready',{pagesOrigin});
   if(pagesOrigin&&document.activeElement===pagesToggle){
-   const seq=guideViewSequence,allowed=itemArrival(pagesOrigin.from,true);
+   const displaced=scrollY!==pagesOrigin.y;
    const restore=()=>{if(scrollY!==pagesOrigin.y)window.scrollTo({top:pagesOrigin.y,behavior:'instant'});};
-   window.__mediaPagesDiagnostic?.('restore:sync-before',{pagesOrigin,seq});
+   window.__mediaPagesDiagnostic?.('restore:sync-before',{pagesOrigin,nativeInstant,displaced});
    restore();
-   window.__mediaPagesDiagnostic?.('restore:sync-after',{pagesOrigin,seq});
-   requestAnimationFrame(()=>{
-    window.__mediaPagesDiagnostic?.('restore:raf1',{pagesOrigin,seq});
+   window.__mediaPagesDiagnostic?.('restore:sync-after',{pagesOrigin,nativeInstant,displaced});
+   // The exact native return was instant. No stale frame may pull the next
+   // reading position back after this synchronous ownership has completed.
+   // Retain the older guarded fallback only for an actual displaced return
+   // where no exact native motion scope was available.
+   if(!nativeInstant&&displaced){
+    const seq=guideViewSequence,allowed=itemArrival(pagesOrigin.from,true);
+    window.__mediaPagesDiagnostic?.('restore:scheduled-fallback',{pagesOrigin,seq});
     requestAnimationFrame(()=>{
-     const allowedNow=allowed();
-     window.__mediaPagesDiagnostic?.('restore:raf2-before',{pagesOrigin,seq,guideViewSequence,currentPage,allowedNow});
-     if(allowedNow&&seq===guideViewSequence&&currentPage==='overview'&&pagesToggle.getClientRects().length&&document.activeElement===pagesToggle)restore();
-     window.__mediaPagesDiagnostic?.('restore:raf2-after',{pagesOrigin,seq});
+     window.__mediaPagesDiagnostic?.('restore:raf1',{pagesOrigin,seq});
+     requestAnimationFrame(()=>{
+      const allowedNow=allowed();
+      window.__mediaPagesDiagnostic?.('restore:raf2-before',{pagesOrigin,seq,guideViewSequence,currentPage,allowedNow});
+      if(allowedNow&&seq===guideViewSequence&&currentPage==='overview'&&pagesToggle.getClientRects().length&&document.activeElement===pagesToggle)restore();
+      window.__mediaPagesDiagnostic?.('restore:raf2-after',{pagesOrigin,seq});
+     });
     });
-   });
+   }else window.__mediaPagesDiagnostic?.('restore:no-fallback',{pagesOrigin,nativeInstant,displaced});
   }
   // Native restoration of the Home entry has completed before hashchange.
-  // The guarded explicit correction above uses instant behavior independently.
+  // Any necessary explicit correction above uses instant behavior independently.
   clearHomePagesNativeReturn(nativeOwner);
   const returnToWatch=watchReturn&&!restoreSynergy&&!restore;
   const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
