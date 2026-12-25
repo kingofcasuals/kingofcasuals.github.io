@@ -1,0 +1,204 @@
+'use strict';
+// Future/local native fixture. Only synthetic bodies; exact external owner pin intercepted.
+const A=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {bundle,older,newest}=require('./war_atlas_synthetic_fixture.cjs');
+const engine=process.env.GUIDE_BROWSER||'chromium',target=new URL(process.argv[2].replace(/\/?$/,'/')).href,home=new URL('../',target).href;
+const rawURL='https://raw.githubusercontent.com/Jozzzo/conquerors-of-wraeclast/'+'a'.repeat(40)+'/latest.json';
+const codeNames=['war.css','war.mjs','model.mjs','background.mjs','cache.mjs','owner-source.mjs'];
+const allowed=new Set([target,new URL('index.html',target).href]);
+const widths=process.argv[3]===undefined?[320,390,1920]:[Number(process.argv[3])];
+A.ok(widths.every(w=>[320,390,1920].includes(w))&&new URL(target).hostname==='127.0.0.1','exact local fixture target and reviewed width');
+async function exactStaticShell(){
+ const r=await fetch(target,{redirect:'error'});A.ok(r.ok);const html=await r.text();
+ const scripts=[...html.matchAll(/<script type="module" src="\.\/assets\/([a-f0-9]{64})\/war\.mjs">/g)];
+ const styles=[...html.matchAll(/<link rel="stylesheet" href="\.\/assets\/([a-f0-9]{64})\/war\.css">/g)];
+ A.equal(scripts.length,1);A.equal(styles.length,1);A.equal(scripts[0][1],styles[0][1]);
+ for(const name of codeNames)allowed.add(new URL('assets/'+scripts[0][1]+'/'+name,target).href);
+}
+const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache/'+s+'.json',target).href,s]));
+const now=new Date(Date.parse(newest)+60000);
+const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>document.getElementById(id)?.innerText.includes(text),[id,text],{timeout:10000});
+async function noOverflow(p){
+ const state=await p.evaluate(()=>{
+  const doc=document.documentElement,table=document.querySelector('.records-scroll'),rect=table?.getBoundingClientRect();
+  const pick=n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n);return{
+   node:n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(typeof n.className==='string'&&n.className?'.'+n.className.trim().replace(/\s+/g,'.'):''),
+   rect:[r.left,r.top,r.right,r.bottom],client:n.clientWidth,scroll:n.scrollWidth,minWidth:c.minWidth,display:c.display,overflowX:c.overflowX,columns:c.gridTemplateColumns
+  };};
+  const offenders=[...document.querySelectorAll('header,main,main *')].filter(n=>{
+   if(n.closest('.records-scroll')&&n!==table)return false; // the table is the intentional internal scroll region
+   const r=n.getBoundingClientRect();return r.width>0&&(r.left<-.5||r.right>innerWidth+.5||
+    (n.clientWidth>0&&n.scrollWidth>n.clientWidth+1&&getComputedStyle(n).overflowX==='visible'));
+  }).slice(0,30).map(pick);
+  return {map:!!document.getElementById('map'),width:innerWidth,doc:doc.scrollWidth,client:doc.clientWidth,body:document.body.scrollWidth,font:getComputedStyle(doc).fontSize,
+   records:table?{rect:[rect.left,rect.right],client:table.clientWidth,scroll:table.scrollWidth,overflowX:getComputedStyle(table).overflowX}:null,offenders};
+ });
+ A.ok(state.doc<=state.width+1,'document must not overflow horizontally: '+JSON.stringify(state));
+ if(state.map)A.ok(state.records&&state.records.rect[0]>=-1&&state.records.rect[1]<=state.width+1&&['auto','scroll'].includes(state.records.overflowX),
+  'records table overflow must be confined to its own scroll region: '+JSON.stringify(state));
+}
+async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
+ const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
+ const files=bundle(variant),requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
+ p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/*',async route=>{
+  const u=route.request().url(),kind=cacheURLs.get(u);
+  if(kind)return route.fulfill({contentType:'application/json',body:files[kind]});
+  if(u===target||u===new URL('index.html',target).href){
+   const r=await route.fetch(),html=await r.text();
+   A.equal((html.match(/<html lang="en">/g)||[]).length,1);
+   return route.fulfill({response:r,body:html.replace('<html lang="en">','<html lang="en" data-cache-mode="synthetic-test">')});
+  }
+  if(u===rawURL){
+   rawCalls++;
+   if(holdRaw){heldResolve();await gate;}
+   // A history change is expected to abort the browser's request before fulfilment.
+   try{return await route.fulfill({contentType:'text/plain; charset=utf-8',headers:{'access-control-allow-origin':'*'},body:files.raw+(badRaw?' ':'')});}
+   catch(error){if(!holdRaw)throw error;}
+   return;
+  }
+  if(allowed.has(u)||withHome&&new URL(u).origin===new URL(home).origin&&!u.startsWith(target))return route.continue();
+  return route.abort();
+ });
+ await p.clock.install({time:stale?new Date(Date.parse(newest)+7200001):now});
+ return {p,requests,errors,rawCalls:()=>rawCalls,held,releaseRaw};
+}
+async function fitPoint(p,bx,by){
+ await p.getByRole('button',{name:'Fit map'}).click();await p.locator('#map').scrollIntoViewIfNeeded();
+ await p.waitForFunction(()=>{const n=document.querySelector('#map'),r=n.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);return n.width===Math.max(1,Math.round(r.width*d))&&n.height===Math.max(1,Math.round(r.height*d));});
+ return p.locator('#map').evaluate((e,[bx,by])=>{
+  const r=e.getBoundingClientRect(),scale=Math.max(1,Math.min((r.width-42)/9,(r.height-42)/9)),d=Math.min(devicePixelRatio||1,2);
+  const x=r.width/2+(bx-2.5)*scale,y=r.height/2-(by-16.5)*scale;
+  const ctx=e.getContext('2d'),sx=Math.max(0,Math.floor((x-14)*d)),sy=Math.max(0,Math.floor((y-14)*d)),ex=Math.min(e.width,Math.ceil((x+14)*d)),ey=Math.min(e.height,Math.ceil((y+14)*d));
+  const im=ctx.getImageData(sx,sy,ex-sx,ey-sy);let gold=0;
+  for(let i=0;i<im.data.length;i+=4){
+   const dx=(sx+(i/4)%im.width+.5)/d-x,dy=(sy+Math.floor(i/4/im.width)+.5)/d-y;
+   if(Math.abs(Math.hypot(dx,dy)-11)<=2.5&&im.data[i]>=245&&im.data[i+1]>=210&&im.data[i+1]<=235&&im.data[i+2]>=140&&im.data[i+2]<=170&&im.data[i+3]>=250)gold++;
+  }
+  return {x:r.left+x,y:r.top+y,localX:x,localY:y,gold,hit:e.contains(document.elementFromPoint(r.left+x,r.top+y))};
+ },[bx,by]);
+}
+(async()=>{
+ await exactStaticShell();
+ const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const width of widths){
+   const h=await harness(browser,width),p=h.p;
+   try{
+    await p.goto(target);await waitText(p,'status',newest);
+    A.match(await p.locator('#status').innerText(),/FICTIONAL TEST DATA.*Not live/);A.equal(await p.locator('#status').getAttribute('data-state'),'saved');
+    A.deepEqual(await p.locator('#history-select option').evaluateAll(es=>es.map(e=>e.value)),[older,newest]);
+    A.equal(await p.locator('#castle-select option').count(),101);A.equal(await p.locator('#castle-records tr').count(),100);
+    A.match(await p.locator('#stats').innerText(),/32 \/ 100/);A.match(await p.locator('#event-status').innerText(),/Castle #95.*WeaponPreparing/);
+    A.equal(h.rawCalls(),0);A.equal(await p.locator('#owner-results button').count(),0);
+    A.match(await p.locator('#owner-status').innerText(),/No owner handles loaded/);
+    await noOverflow(p);const ring=await fitPoint(p,3,21);A.ok(ring.gold>=4,JSON.stringify(ring));
+    await p.getByRole('button',{name:'Find castle with a weapon flag'}).click();
+    A.equal(await p.locator('#castle-select').inputValue(),'95');A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));
+    await waitText(p,'details','Castle #95');A.match(await p.locator('#details').innerText(),/Source flag: WeaponPreparing/);
+    const zero=await fitPoint(p,-2,12);A.ok(zero.hit,JSON.stringify(zero));
+    if(width<400)await p.touchscreen.tap(zero.x,zero.y);else await p.mouse.click(zero.x,zero.y);
+    A.equal(await p.locator('#castle-select').inputValue(),'0');await waitText(p,'details','-2, 12');
+    const lookup=p.locator('#show-owners');await lookup.press('Enter');
+    await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),1);
+    const owner=p.locator('#owner-query');await owner.fill('FICTIONAL-CAFE\u0301#0001');await p.locator('#owner-exact').check();
+    A.deepEqual(await p.locator('#owner-results button').evaluateAll(es=>es.map(e=>e.dataset.ownerMatch)),['0','1']);
+    await p.locator('#filters button[data-faction="Ezomyte"]').click();
+    A.ok(await p.locator('#castle-select option[value="0"]').count());A.ok(await p.locator('#castle-select option[value="1"]').count());
+    await p.locator('#owner-results button[data-owner-match="0"]').press('Enter');A.equal(await p.locator('#castle-select').inputValue(),'0');
+    A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));await waitText(p,'details','Fictional-Café#0001');
+    await p.locator('#filters button[data-faction="all"]').click();await p.locator('#owner-clear').click();
+    await owner.fill('Fictional-<img src=x onerror=alert(1)>#0002');await p.locator('#owner-exact').check();
+    A.equal(await p.locator('#owner-results button[data-owner-match="2"]').count(),1);
+    A.equal(await p.locator('#owner-results img').count(),0);A.equal(await p.locator('#owner-results bdi').innerText(),'Fictional-<img src=x onerror=alert(1)>#0002');
+    await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
+    A.equal(await lookup.isEnabled(),false);A.equal(await owner.inputValue(),'');A.equal(await p.locator('#owner-results button').count(),0);
+    A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),1);
+    await owner.fill('#95');A.equal(await p.locator('#owner-results button').count(),1);
+    await p.locator('#owner-clear').click();await p.locator('#replay').press('End');await waitText(p,'status',newest);
+    A.equal(await lookup.isEnabled(),true);A.equal(await p.locator('#owner-results button').count(),0);A.equal(h.rawCalls(),1);
+    A.match(await p.locator('#changes').innerText(),/#1: Karui → Maraketh/);
+    A.doesNotMatch(await p.evaluate(()=>JSON.stringify({local:Object.entries(localStorage),session:Object.entries(sessionStorage)})),/Fictional-Café|Fictional-<img/);
+    const before=await fitPoint(p,3,21);A.ok(before.gold>=4);
+    await p.locator('#background-mode').selectOption('decorative');
+    const decorative=await fitPoint(p,3,21);A.ok(decorative.gold>=4&&Math.abs(decorative.localX-before.localX)<=1&&Math.abs(decorative.localY-before.localY)<=1);
+    const requestCount=h.requests.length;
+    await p.locator('#background-file').setInputFiles({name:'fictional-reference.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAEElEQVR4AQEFAPr/AFpugv8EugJKcFPrMQAAAABJRU5ErkJggg==','base64')});
+    await waitText(p,'background-status','not uploaded');A.equal(h.requests.length,requestCount);
+    const local=await fitPoint(p,3,21);A.ok(local.gold>=4&&Math.abs(local.localX-before.localX)<=1&&Math.abs(local.localY-before.localY)<=1);
+    await p.locator('#background-file').setInputFiles({name:'fake.png',mimeType:'image/png',buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')});
+    await waitText(p,'background-status','Could not open that image');A.equal(await p.locator('#background-mode').inputValue(),'local');
+    await p.locator('#background-remove').click();A.equal(await p.locator('#background-mode').inputValue(),'grid');A.equal(h.requests.length,requestCount);
+    const removed=await fitPoint(p,3,21);A.ok(removed.gold>=4&&Math.abs(removed.localX-before.localX)<=1&&Math.abs(removed.localY-before.localY)<=1);
+    await p.locator('#map').focus();await p.keyboard.press('ArrowRight');await p.keyboard.press('+');await fitPoint(p,3,21);
+    const fs=p.locator('#fullscreen');if(await p.evaluate(()=>document.fullscreenEnabled)){
+     await fs.click();await p.waitForFunction(()=>document.fullscreenElement?.classList.contains('map-layout'));
+     A.ok(await p.evaluate(()=>document.fullscreenElement.contains(document.querySelector('#details'))));
+     await fs.click();await p.waitForFunction(()=>!document.fullscreenElement);
+    }else A.equal(await fs.isVisible(),false);
+    A.equal(await p.locator('#attacks-only').isEnabled(),false);
+    await lookup.click();await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),2);
+    const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
+    A.equal(await lookup.isEnabled(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
+    A.equal(h.requests.length,noPoll,'expiry must make no requests');
+    await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    // The exact source time survives a compact native presentation. Both
+    // labels must constrain the real controls, not conceal document overflow.
+    A.deepEqual(await p.locator('#history-select option').evaluateAll(es=>es.map(e=>[e.textContent,e.value,e.title,e.getAttribute('aria-label')])),
+     [[older.slice(5,10)+' '+older.slice(11,16),older,older,'Observation '+older+' (UTC)'],
+      [newest.slice(5,10)+' '+newest.slice(11,16),newest,newest,'Observation '+newest+' (UTC)']]);
+    A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
+    for(const id of ['history-select','map-labels']){
+     const measured=await p.locator('#'+id).evaluate(e=>{const a=e.closest('label'),r=e.getBoundingClientRect(),l=a.getBoundingClientRect();
+      return {rect:[r.left,r.right],parent:[l.left,l.right],scroll:a.scrollWidth,client:a.clientWidth};});
+     A.ok(measured.rect[0]>=measured.parent[0]-1&&measured.rect[1]<=measured.parent[1]+1&&measured.scroll<=measured.client+1,
+      'actual native select fits its label at 200%: '+JSON.stringify({width,id,measured}));
+    }
+    A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)||u===rawURL),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
+    console.log('PASS',engine,width,'synthetic cache, owner opt-in/history privacy, local overlay, geometry and text scaling');
+   }finally{h.releaseRaw();await p.close();}
+  }
+  // Width 390 retains the entire seven-case negative matrix; Chromium runs all widths by default.
+  if(widths.includes(390))for(const [name,opts] of [
+   ['partial',{variant:{partial:true}}],['digest',{variant:{badLatestDigest:true}}],['latest-owner',{variant:{badLatestOwner:true}}],
+   ['history-owner',{variant:{badHistoryOwner:true}}],['stale',{stale:true}],['raw-digest',{badRaw:true}],['held-raw',{holdRaw:true}]
+  ]){
+   const h=await harness(browser,390,opts),p=h.p;
+   try{
+    await p.goto(target);await waitText(p,'status','FICTIONAL TEST DATA');await waitText(p,'status',newest);
+    A.equal(h.rawCalls(),0);
+    if(['partial','digest','latest-owner'].includes(name)){
+     A.equal(await p.locator('#status').getAttribute('data-state'),'incomplete');A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+    }else if(name==='history-owner'){
+     A.match(await p.locator('#status').innerText(),/historical records could not be verified/);A.equal(await p.locator('#history-select option').count(),1);
+    }else if(name==='stale'){
+     A.equal(await p.locator('#status').getAttribute('data-state'),'stale');A.equal(await p.locator('#show-owners').isEnabled(),false);
+    }else if(name==='raw-digest'){
+     await p.locator('#show-owners').press('Enter');await waitText(p,'owner-fetch-status','could not be verified');A.equal(h.rawCalls(),1);
+    }else{
+     await p.locator('#show-owners').press('Enter');
+     let timer;try{await Promise.race([h.held,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('No explicit held owner request')),5000);})]);}finally{clearTimeout(timer);}
+     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);h.releaseRaw();
+     await p.clock.fastForward(8100);
+     A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(h.rawCalls(),1);
+     A.match(await p.locator('#owner-status').innerText(),/Historical or out-of-date/);
+    }
+    A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
+    A.deepEqual(h.errors,[]);console.log('PASS',engine,name);
+   }finally{h.releaseRaw();await p.close();}
+  }
+  for(const width of widths){
+   const h=await harness(browser,width,{withHome:true}),p=h.p;
+   try{
+    await p.goto(home);const link=p.locator('#page-overview.active #home-war-atlas');await link.waitFor({state:'visible'});
+    A.equal(await link.evaluate(e=>e.href),target);A.equal(await link.getAttribute('target'),null);
+    if(width<400)await link.tap();else await link.press('Enter');
+    await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+    await p.goBack();await link.waitFor({state:'visible'});await noOverflow(p);
+    // Cross-document browser focus is recorded, not simulated or guaranteed. The exact link must remain keyboard-operable.
+    console.log('Home Back focus',engine,width,await p.evaluate(()=>document.activeElement?.id||document.activeElement?.tagName));
+    await link.press('Enter');await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+   }finally{h.releaseRaw();await p.close();}
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

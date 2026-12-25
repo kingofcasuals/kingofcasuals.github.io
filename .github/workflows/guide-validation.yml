@@ -64,6 +64,7 @@ jobs:
           python -B tools/build_passive_planner.py
           node tools/check_passive_allocation.cjs
           node tools/check_passive_build_link.cjs
+          node tools/check_war_atlas_cache_model.mjs
           python -B tools/build_gaming.py "$out_dir"
           python -B tools/check_caster_grant_baseline.py "$out_dir"
           printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"

@@ -56,8 +56,10 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      }finally{release();}
     }
     await p.locator('#page-media.active').waitFor();
-    await p.waitForFunction(()=>!document.querySelector('#sidebar.open')&&scrollY<2);
+    await p.waitForFunction(()=>!document.querySelector('#sidebar.open')&&scrollY===0);
     assert.ok(await focused('#official-media'),'Media heading receives focus');
+    assert.equal(await p.evaluate(()=>history.scrollRestoration),'auto','ordinary Media history retains native auto mode');
+    assert.equal(await p.evaluate(()=>mediaVisits.get(activeMediaVisit)?.homePagesOrigin?.y),origin,'Pages stores the exact departure coordinate');
     assert.ok(await p.evaluate(()=>{
      const h=document.activeElement,r=h.getBoundingClientRect();
      return r.top>=document.querySelector('.mobile-bar').getBoundingClientRect().bottom&&r.bottom<=innerHeight&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
@@ -71,8 +73,28 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     assert.equal(await p.locator(pages).getAttribute('aria-expanded'),'false');
     assert.ok(await focused(pages),'Back restores the visible Pages opener');
     // Native restoration can animate when reduced motion is off.
-    await p.waitForFunction(y=>scrollY===y,origin);
+    try{await p.waitForFunction(y=>scrollY===y,origin);}catch(error){
+     console.error('MEDIA PAGES RETURN', {engine,width,mode,visit,origin,actual:await p.evaluate(()=>{
+      const home=document.getElementById('page-overview'),bar=document.querySelector('.mobile-bar');
+      return {y:scrollY,maxScroll:document.documentElement.scrollHeight-innerHeight,height:innerHeight,
+       focus:document.activeElement?.id,hash:location.hash,scrollRestoration:history.scrollRestoration,
+       homeTop:home?.offsetTop,homeHeight:home?.offsetHeight,barBottom:bar?.getBoundingClientRect().bottom,
+       sidebarOpen:document.querySelector('#sidebar')?.classList.contains('open')};
+     })});
+     throw error;
+    }
     assert.ok(await focused(pages),'Pages keeps focus through scroll restoration');
+    assert.equal(await p.evaluate(()=>history.scrollRestoration),'auto','Home history retains native auto mode');
+    assert.equal(await p.locator('html').getAttribute('data-home-pages-native-return'),null,'temporary return motion override has cleared');
+    if(width===390&&mode==='keyboard'&&visit==='warm'){
+     // A new native keyboard action owns focus and reading position after Back.
+     await key('Tab');
+     assert.ok(!await focused(pages),'new Tab moves on from Pages');
+     await key('End');
+     await p.waitForFunction(y=>scrollY>y+1,origin);
+     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     assert.ok(await p.evaluate(y=>scrollY>y+1,origin),'the return does not pull the new reading position back');
+    }
     console.log('PASS',engine,width,mode,visit);
    }
    await p.close();

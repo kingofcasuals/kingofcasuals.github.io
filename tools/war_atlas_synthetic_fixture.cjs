@@ -1,0 +1,35 @@
+'use strict';
+// Local-only invented 100-castle schematic. No source data or real account names.
+const crypto=require('node:crypto');
+const LEAGUE='Conquerors of Wraeclast',older='2026-01-01T11:00:00Z',newest='2026-01-01T12:00:00Z';
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const blob=x=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(x)+'\0').update(x).digest('hex');
+const projection='public-without-accounts';
+function frame(at,later){
+ const data=Array.from({length:100},(_,index)=>{
+  const x=index%10,y=Math.floor(index/10);
+  const adjacent=[x>0&&index-1,x<9&&index+1,y>0&&index-10,y<9&&index+10].filter(v=>v!==false);
+  const faction=index<33?'Karui':index<66?'Ezomyte':'Maraketh';
+  const row={index,block_x:x-2,block_y:y+12,captured:at,faction:later&&index===1?'Maraketh':faction,relative_strength:((index+3)%100)/100,commanders:index+(later?2:1),adjacent_castle_indices:adjacent,flags:index===(later?95:94)?{WeaponPreparing:true}:{}};
+  if(later&&[0,1].includes(index))row.account='Fictional-Café#0001';
+  if(later&&index===2)row.account='Fictional-<img src=x onerror=alert(1)>#0002';
+  return row;
+ });
+ const raw=JSON.stringify({upstream:{meta:{last_update:at},data},fetched_at:at,error:null,poll_seconds:3600,events:1});
+ const envelope={schema:1,league:LEAGUE,projection,source:{repository:'synthetic-test-fixture',path:'latest.json',commit:(later?'a':'b').repeat(40),git_blob:blob(raw),url:null,raw_sha256:sha(raw),provider_fetched_at:at,retrieved_at:at},meta:{last_update:at},data:data.map(({account,...r})=>r)};
+ return {envelope,raw};
+}
+function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false}={}){
+ const current=frame(newest,true),latest=current.envelope,old=frame(older,false).envelope;
+ const historical={projection,source:old.source,meta:old.meta,data:old.data};
+ const tail={projection,source:latest.source,meta:latest.meta,data:structuredClone(latest.data)};
+ if(partial)latest.data.pop();
+ if(badHistoryOwner)historical.data[0].account='Synthetic historical leak#0000';
+ if(badLatestOwner)latest.data[0].account='Synthetic public cache leak#0000';
+ if(badTopology){historical.data[0].block_x=-3;tail.data[0].block_x=-3;}
+ const history={schema:1,league:LEAGUE,projection,observations:[historical,tail]};
+ const files={latest:JSON.stringify(latest),history:JSON.stringify(history),raw:current.raw};
+ files.index=JSON.stringify({schema:1,league:LEAGUE,projection,latest_sha256:badLatestDigest?'0'.repeat(64):sha(files.latest),history_sha256:sha(files.history),source_last_update:newest,source_commit:latest.source.commit});
+ return files;
+}
+module.exports={bundle,frame,older,newest};
