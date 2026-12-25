@@ -164,6 +164,8 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-select').inputValue(),'95');
     A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement),'existing pointer result returns focus to castle selector');
     A.equal(await owner.inputValue(),'#95');A.equal(await p.locator('#history-select').inputValue(),newest);A.equal(h.rawCalls(),0);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
+    await p.locator('#castle-select').selectOption('');A.equal(await p.locator('#castle-selected-label').textContent(),'');A.ok(await p.locator('#castle-selected-label').isHidden());
     await p.locator('#owner-clear').click();
     const lookup=p.locator('#show-owners');await lookup.press('Enter');
     await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),1);
@@ -182,7 +184,9 @@ async function fitPoint(p,bx,by){
     A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),1);
     await owner.fill('#95');A.equal(await p.locator('#owner-results button').count(),1);
     await openKeyboardCastleResult(p,width,95,older,'#95');A.equal(h.rawCalls(),1);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh');
     await p.locator('#owner-clear').click();await p.locator('#replay').press('End');await waitText(p,'status',newest);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
     A.equal(await lookup.isEnabled(),true);A.equal(await p.locator('#owner-results button').count(),0);A.equal(h.rawCalls(),1);
     A.match(await p.locator('#changes').innerText(),/#1: Karui → Maraketh/);
     A.doesNotMatch(await p.evaluate(()=>JSON.stringify({local:Object.entries(localStorage),session:Object.entries(sessionStorage)})),/Fictional-Café|Fictional-<img/);
@@ -212,7 +216,13 @@ async function fitPoint(p,bx,by){
     // The numeric search keeps #95 selected into the enlarged-text arm.
     // Keep its exact native option and render all of its long flag text.
     A.equal(await p.locator('#castle-select').inputValue(),'95');
-    A.match(await p.locator('#castle-select option:checked').textContent(),/^#95 · Maraketh · Weapon flag$/);
+    const exactFlagOption=p.locator('#castle-select option:checked');
+    const fullFlagLabel='#95 · Maraketh · Weapon flag';
+    A.equal(await exactFlagOption.textContent(),width<1200?'#95 M ⚑':fullFlagLabel);
+    A.equal(await exactFlagOption.getAttribute('title'),fullFlagLabel);
+    A.equal(await exactFlagOption.getAttribute('aria-label'),fullFlagLabel);
+    A.equal(await p.locator('#castle-selected-label').innerText(),fullFlagLabel);
+    A.ok(await p.locator('#castle-selected-label').isVisible());
     const flagged=await p.evaluate(()=>{
      const select=document.getElementById('castle-select'),row=select.closest('.select-row'),flag=document.querySelector('#details .clock');
      const sel=select.getBoundingClientRect(),parent=row.getBoundingClientRect(),box=flag.getBoundingClientRect();
