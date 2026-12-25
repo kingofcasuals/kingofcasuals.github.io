@@ -18,8 +18,8 @@ const cases=[
   ['Cold variant','+20–25% Cold Resistance','vaal.tools/items/body_armour_tournament_mail_2350/'],
   ['Lightning variant','+20–25% Lightning Resistance','vaal.tools/items/body_armour_tournament_mail_2351/']]],
  ['ornate-buckler','Ornate Buckler',[
-  ['Ornate Buckler variant 1','124 Evasion · 77 Dexterity required · Grants Parry','vaal.tools/items/buckler_ornate_buckler_2572/'],
-  ['Ornate Buckler variant 2','148 Evasion · 91 Dexterity required · Grants Parry','vaal.tools/items/buckler_ornate_buckler_3074/']]]
+  ['Ornate Buckler variant 1','124 Evasion · 77 Dexterity required · Grants Parry','vaal.tools/items/buckler_ornate_buckler_2575/'],
+  ['Ornate Buckler variant 2','148 Evasion · 91 Dexterity required · Grants Parry','vaal.tools/items/buckler_ornate_buckler_3079/']]]
 ];
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
@@ -41,8 +41,10 @@ const cases=[
      const row=list.getByText(label,{exact:true}).locator('xpath=following-sibling::dd[1]');
      assert.ok((await row.innerText()).startsWith(value),label);
      assert.ok((await row.getByRole('link').getAttribute('href')).startsWith('https://'+url),label);
+     if(slug==='ornate-buckler')assert.equal(await row.getByRole('link').getAttribute('href'),'https://'+url,label);
     }
     assert.equal(await list.getByText(/Requires Level|obtainable|Drop Location/).count(),0);
+    if(slug==='ornate-buckler'){assert.equal(await pane.locator('a[href*="buckler_ornate_buckler_2572"] ,a[href*="buckler_ornate_buckler_3074"]').count(),0);const card=pane.locator('xpath=ancestor::article[1]');assert.equal(await card.locator('[data-item-card-art],[data-standard-item-image-reference]').count(),0);}
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
    await page.goto(base+'#item='+encodeURIComponent('base:featherweight-boots:regular'));
