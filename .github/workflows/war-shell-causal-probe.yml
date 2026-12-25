@@ -1,0 +1,150 @@
+name: Isolated War Shell causal probe (diagnostic only)
+
+on:
+  push:
+    branches: [dex/war-shell-causal-probe-dec25]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: war-shell-causal-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shell-diagnostics:
+    name: Original native navigation plus matched causal probes (not release gate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GUIDE_BROWSER: chromium
+      GUIDE_NATIVE_CHROMIUM_MODE: shell
+      GUIDE_NATIVE_POPUP_CONTROLS: 1
+      GUIDE_NATIVE_POPUP_CAUSAL_PROBE: 1
+      PLAYWRIGHT_VERSION: 1.62.1
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build a fresh Pages artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_gaming.py "$out_dir"
+          python -B tools/check_caster_grant_baseline.py "$out_dir"
+          actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
+          [[ "$actual" == bf59b41b43de50112469efbe5cda861a8cba6e68d3ef5294e4529f70d3fda914 ]]
+          printf 'GUIDE_DIAGNOSTIC_PRODUCT=%s\n' "$actual" >> "$GITHUB_ENV"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+      - name: Install pinned Playwright and the selected engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          node "$test_dir/node_modules/playwright/cli.js" install --with-deps --only-shell chromium
+          printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Run original native popup fixtures and matched causal probes in Headless Shell
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/war-shell-receipt"
+          mkdir -p "$receipt"
+          checkout="$(git rev-parse HEAD)"
+          tree="$(git rev-parse HEAD^{tree})"
+          [[ "$checkout" == "$GITHUB_SHA" && "$GITHUB_REF" == refs/heads/dex/war-shell-causal-probe-dec25 ]]
+          printf 'run=%s\nattempt=%s\nref=%s\ncheckout=%s\ntree=%s\nproduct=%s\nengine=%s\nmode=%s\nplaywright=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$checkout" "$tree" "$GUIDE_DIAGNOSTIC_PRODUCT" "$GUIDE_BROWSER" "$GUIDE_NATIVE_CHROMIUM_MODE" "$PLAYWRIGHT_VERSION" > "$receipt/identity.txt"
+          actual_pw="$(node -e 'process.stdout.write(require(process.argv[1]+"/package.json").version)' "$PLAYWRIGHT_MODULE")"
+          [[ "$actual_pw" == "$PLAYWRIGHT_VERSION" ]]
+          printf 'actual_playwright=%s\n' "$actual_pw" >> "$receipt/identity.txt"
+          printf '%s  %s\n' 502bad503d19bfabfae8d587fb7412560026417043f9231707b42d9594bde436 tools/check_classes_patch_history_focus_browser.cjs | sha256sum --check --strict
+          sha256sum tools/check_classes_patch_history_focus_browser.cjs tools/check_exact_patch_stats_handoff_browser.cjs tools/native_popup_observer.cjs tools/prepare_native_popup_preview.py > "$receipt/fixture-sha256.txt"
+          base_url=http://127.0.0.1:8765/
+          native_preview="$(mktemp -d "$RUNNER_TEMP/guide-native-shell.XXXXXX")/site"
+          python -B tools/prepare_native_popup_preview.py "$GUIDE_PREVIEW_DIR" "$native_preview"
+          python -m http.server --bind 127.0.0.1 --directory "$native_preview" 8765 > "$receipt/guide-shell-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..50}; do
+            if curl --fail --silent --max-time 1 "$base_url" > /dev/null; then break; fi
+            sleep 0.2
+          done
+          curl --fail --silent --show-error --max-time 2 "$base_url" > /dev/null
+          failures=0
+          for test_file in tools/check_classes_patch_history_focus_browser.cjs tools/check_exact_patch_stats_handoff_browser.cjs; do
+            log="$receipt/$(basename "$test_file").log"
+            set +e
+            DEBUG=pw:browser node "$test_file" "$base_url" 2>&1 | tee "$log"
+            codes=( "${PIPESTATUS[@]}" )
+            set -e
+            printf '%s\t%s\t%s\n' "$test_file" "${codes[0]}" "${codes[1]}" >> "$receipt/exit-codes.tsv"
+            if (( codes[0] != 0 || codes[1] != 0 )); then failures=$((failures+1)); fi
+          done
+          kill "$server_pid"
+          wait "$server_pid" || true
+          trap - EXIT
+          # Extract actual launch paths from the original Playwright debug logs,
+          # do not claim Chromium.executablePath() is the shell executable.
+          python -B - "$receipt" <<'PY'
+          import hashlib,json,re,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          classes=(p/'check_classes_patch_history_focus_browser.cjs.log').read_text()
+          molten=(p/'check_exact_patch_stats_handoff_browser.cjs.log').read_text()
+          launches=re.findall(r'pw:browser <launching> (\S+)',classes+'\n'+molten)
+          dedup=sorted(set(launches))
+          shell_ok=bool(launches) and len(dedup)==1 and '/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell' in dedup[0]
+          binary_hashes={exe:hashlib.sha256(Path(exe).read_bytes()).hexdigest() for exe in dedup if Path(exe).is_file()}
+          original=re.findall(r'^Native Classes case chromium shell external-only (\d+) (\d+) (\S+) (PASS|FAIL)$',classes,re.M)
+          extra=[json.loads(s) for s in re.findall(r'^Native popup causal probe (\{.*\})$',classes,re.M)]
+          controls={}
+          for kind in ['browser-control','fragment-control','same-server-small','same-server-guide-size']:
+              ok=len(re.findall(r'^Native popup evidence '+kind+r' ',classes,re.M))
+              bad=len(re.findall(r'^Native diagnostic control failed '+kind+r' ',classes,re.M))
+              controls[kind]=dict(passed=ok,failed=bad)
+          molten_ok=re.findall(r'^PASS chromium (\d+) exact Molten Tenet link',molten,re.M)
+          expected={(w,h,origin) for w,h in [(320,700),(1920,1080)] for origin in ['#home-playstyle-paths','#page=classes']}
+          complete=(len(original)==4 and {(int(w),int(h),origin) for w,h,origin,_ in original}==expected and
+            len(extra)==12 and {(x['width'],x['height'],x['hash'],x['arm']) for x in extra}=={(*v,arm) for v in expected for arm in ['wildcard-small','wildcard-guide-size','predicate-real']} and
+            all(x['passed']+x['failed']==4 for x in controls.values()) and sorted(molten_ok)==['1920','320','390'] and shell_ok and len(binary_hashes)==1)
+          receipt=dict(complete=complete,original_classes=original,extra_probes=extra,original_inert_controls=controls,molten_completed_widths=molten_ok,launch_count=len(launches),shell_binary_sha256=binary_hashes)
+          (p/'outcomes.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+          print(json.dumps(receipt,sort_keys=True))
+          ok=complete and all(x[3]=='PASS' for x in original) and all(x['result']=='PASS' for x in extra) and all(x['failed']==0 for x in controls.values())
+          # Always keep both raw logs, including a failure or partial matrix.
+          (p/'diagnostic-verdict.txt').write_text('PASS\n' if ok else 'FAIL_OR_INCOMPLETE\n')
+          PY
+          (cd "$receipt" && sha256sum identity.txt fixture-sha256.txt *.log exit-codes.tsv outcomes.json diagnostic-verdict.txt > SHA256SUMS)
+          test "$failures" -eq 0
+          grep -Fx PASS "$receipt/diagnostic-verdict.txt"
+      - name: Upload complete or failed diagnostic receipt
+        id: receipt_upload
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: war-shell-causal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/war-shell-receipt/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+      - name: Attest immutable diagnostic receipt upload
+        if: ${{ always() && steps.receipt_upload.outcome == 'success' }}
+        shell: bash
+        env:
+          RECEIPT_ARTIFACT_ID: ${{ steps.receipt_upload.outputs.artifact-id }}
+          RECEIPT_ARTIFACT_DIGEST: ${{ steps.receipt_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf 'GUIDE_WAR_SHELL_CAUSAL_ARTIFACT run=%s attempt=%s checkout=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"

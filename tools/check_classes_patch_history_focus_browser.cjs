@@ -153,6 +153,48 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
       });
      }catch(error){console.error('Native diagnostic control failed',kind,error);if(!kind.startsWith('same-server-'))controlFailure??=error;}
     }
+    // Optional causal probe. The original four real observations and all existing
+    // controls above remain mandatory and their failures remain in the aggregate.
+    // Same loopback bytes, pinned native executable, trusted modifier gesture and
+    // exact child commit/paint assertions. No external network requests are needed.
+    if(process.env.GUIDE_NATIVE_POPUP_CAUSAL_PROBE==='1'&&fenceNativeExternal){
+     A.equal(process.env.GUIDE_NATIVE_POPUP_CONTROLS,'1','causal probe requires exact disposable same-server controls');
+     const previewOrigin=new URL(base).origin;
+     const cases=[
+      ['wildcard-small',base+'__fixture_native_small__.html#origin',base+'__fixture_native_small__.html#native-target','Open native fragment control',false],
+      ['wildcard-guide-size',base+'__fixture_guide_size_control__.html#origin',base+'__fixture_guide_size_control__.html#native-target','Open native fragment control',false],
+      ['predicate-real',base+hash,base+'#page=p100',null,true]
+     ];
+     for(const [arm,origin,expected,label,predicate] of cases){
+      const counters={sameOriginContinued:0,externalAborted:0,targetMainHandled:0};
+      const targetURL=new URL(expected);targetURL.hash='';
+      let failure;
+      try{
+       await isolated(async(context,clickPage)=>{
+        // Historical wildcard route intercepts even the child main document.
+        // The predicate arm fences ONLY external traffic; it must never pause
+        // the actual loopback HTML in our handler or its same-origin resources.
+        // Browser-level interception may still be enabled by Playwright itself.
+        await context.route(predicate?url=>url.origin!==previewOrigin:'**/*',route=>{
+         const req=route.request(),url=new URL(req.url());
+         if(req.isNavigationRequest()&&url.href===targetURL.href)counters.targetMainHandled++;
+         if(url.origin!==previewOrigin){counters.externalAborted++;return route.abort();}
+         counters.sameOriginContinued++;return route.continue();
+        });
+        await clickPage.goto(origin);
+        const link=predicate?clickPage.locator(classes+' #classes-browse-patch-history'):clickPage.getByRole('link',{name:label,exact:true});
+        if(predicate)A.equal(await link.getAttribute('href'),'#page=p100');
+        // Exclude the opener's initial request from popup-specific counters.
+        counters.sameOriginContinued=0;counters.externalAborted=0;counters.targetMainHandled=0;
+        await nativeClick(context,clickPage,link,expected,predicate?'Classes':arm);
+        if(predicate)A.equal(counters.sameOriginContinued,0,'predicate handler may not receive same-origin requests');
+        if(predicate)A.equal(counters.targetMainHandled,0,'predicate handler may not receive the popup target document');
+       });
+      }catch(error){failure=error;console.error('Native popup causal probe exact failure',arm,error.message,'Original cause:',error.cause?.stack||error.cause?.message||'');}
+      console.log('Native popup causal probe',JSON.stringify({arm,engine,browserVersion:b.version(),width,height,hash,origin,expected,result:failure?'FAIL':'PASS',...counters}));
+      if(failure)nativeCaseFailures.push(new Error('Native popup causal probe '+arm+' '+engine+' '+width+'x'+height+' '+hash,{cause:failure}));
+     }
+    }
     console.log('Native Classes case',engine,full?'full':engine==='chromium'?'shell':engine,fenceNativeExternal?'external-only':'unrouted',width,height,hash,realFailure?'FAIL':'PASS');
     if(realFailure)nativeCaseFailures.push(new Error('Native Classes '+engine+' '+width+'x'+height+' '+hash,{cause:realFailure}));
     if(controlFailure)nativeCaseFailures.push(new Error('Native control '+engine+' '+width+'x'+height+' '+hash,{cause:controlFailure}));
