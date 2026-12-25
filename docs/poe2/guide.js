@@ -4408,7 +4408,11 @@ function restoreStarterMinionGuidesOrigin(event){
  });
  return true;
 }
-function showHomeFromHash(){
+function showHomeFromHash(event){
+ const pagesToggle=document.getElementById('mobile-pages-toggle');
+ const departed=event?.oldURL&&new URL(event.oldURL).hash==='#page=media'&&currentPage==='media'
+  ?mediaVisits.get(activeMediaVisit)?.homePagesOrigin:null;
+ const pagesOrigin=departed?.from===location.hash&&Number.isFinite(departed.y)&&pagesToggle?.getClientRects().length?departed:null;
  const restore=['p100','search-roadmap'].includes(currentPage)&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
@@ -4419,6 +4423,14 @@ function showHomeFromHash(){
  routeToGuideView('overview',()=>{
   const keepPosition=restoreSynergy&&document.documentElement.clientWidth<=640;
   goPageReady('overview',false,keepPosition);
+  if(pagesOrigin&&document.activeElement===pagesToggle){
+   const seq=guideViewSequence,allowed=itemArrival(pagesOrigin.from,true);
+   const restore=()=>{if(scrollY!==pagesOrigin.y)window.scrollTo({top:pagesOrigin.y,behavior:'instant'});};
+   restore();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(allowed()&&seq===guideViewSequence&&currentPage==='overview'&&pagesToggle.getClientRects().length&&document.activeElement===pagesToggle)restore();
+   }));
+  }
   const returnToWatch=watchReturn&&!restoreSynergy&&!restore;
   const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
    classReturn?[...document.querySelectorAll('#starter-grid a[data-starter-class]')].find(a=>a.dataset.starterClass===classReturn):null;
@@ -5244,6 +5256,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    document.getElementById('page-search-roadmap')?.removeAttribute('data-filter-record-return');
   if(updateHash&&pageId!=='media')rememberMediaVisit();
   const homeToMedia=updateHash&&pageId==='media'&&currentPage==='overview';
+  const homePagesOrigin=homeToMedia&&['','#page=overview'].includes(location.hash)?{from:location.hash,y:scrollY}:null;
   const backToHomePages=pageId==='overview'&&!updateHash&&currentPage==='media'&&mediaVisits.get(activeMediaVisit)?.homePages;
   activeMediaVisit=null;
   if(updateHash&&pageId!=='search-roadmap')rememberGlobalSearchVisit();
@@ -5326,7 +5339,11 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    window.scrollTo({ top: 0, behavior: 'auto' });
    if(pageId==='media')startMediaVisit();
   }
-  if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length))mediaVisits.get(activeMediaVisit).homePages=true;
+  if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length)){
+   const visit=mediaVisits.get(activeMediaVisit);
+   visit.homePages=true;
+   if(restoreFocus&&homePagesOrigin&&pagesToggle.getClientRects().length)visit.homePagesOrigin=homePagesOrigin;
+  }
 }
 
 // Use auto for ordinary scrolling so the CSS motion preference controls animation.
@@ -8394,7 +8411,7 @@ function handleHashRoute(event) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
     restoredAmendmentLink=null;
-    showHomeFromHash();return;
+    showHomeFromHash(event);return;
   }
   if(filterRecordHash()){routeFilterRecords(event);return;}
   if(itemCatalogueHash()){
@@ -8632,7 +8649,7 @@ function handleHashRoute(event) {
       return;
     }
     if(id==='p100'&&(restoreEntryAnalyticsOrigin(event)||restoreEntryClassesOrigin()))return;
-    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
+    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash(event);
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);
     if(DATA.patches.some(p=>p.ver===ver)){
