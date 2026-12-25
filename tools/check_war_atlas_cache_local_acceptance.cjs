@@ -37,6 +37,39 @@ async function noOverflow(p){
  if(state.map)A.ok(state.records&&state.records.rect[0]>=-1&&state.records.rect[1]<=state.width+1&&['auto','scroll'].includes(state.records.overflowX),
   'records table overflow must be confined to its own scroll region: '+JSON.stringify(state));
 }
+async function mapFirst(p,width){
+ const layout=await p.evaluate(()=>{
+  const map=document.getElementById('map'),r=map.getBoundingClientRect(),detail=document.getElementById('detail-title');
+  const ids=['detail-title','event-heading','history-select','owner-query','background-mode'];
+  return {top:r.top,bottom:r.bottom,height:innerHeight,scroll:scrollY,
+   mapBefore:ids.map(id=>[id,Boolean(map.compareDocumentPosition(document.getElementById(id))&Node.DOCUMENT_POSITION_FOLLOWING)]),
+   detailBeforeOptions:Boolean(detail.compareDocumentPosition(document.getElementById('owner-query'))&Node.DOCUMENT_POSITION_FOLLOWING),
+   sourceVisible:document.getElementById('source-line').getBoundingClientRect().bottom<r.top};
+ });
+ A.ok(layout.sourceVisible&&layout.detailBeforeOptions&&layout.mapBefore.every(([,after])=>after),JSON.stringify({width,layout}));
+ if(width>=1363)A.ok(layout.scroll===0&&layout.top<=layout.height*.62&&Math.min(layout.bottom,layout.height)-layout.top>=240,
+  'desktop map gives a meaningful initial view without scrolling: '+JSON.stringify({width,layout}));
+}
+async function detailLabels(p,width){
+ const details=await p.evaluate(at=>{
+  const dl=document.querySelector('#details dl');
+  const expectedDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'UTC',timeZoneName:'short'}).format(Date.parse(at));
+  const labels=[...dl.querySelectorAll('dt')],values=[...dl.querySelectorAll('dd')].map(e=>e.textContent);
+  const words=labels.flatMap(label=>{
+   const node=label.firstChild,bounds=label.getBoundingClientRect();
+   return [...node.textContent.matchAll(/\S+/g)].map(word=>{
+    const range=document.createRange();range.setStart(node,word.index);range.setEnd(node,word.index+word[0].length);
+    const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+    return {word:word[0],rects:rects.map(r=>[r.left,r.right,r.top,r.bottom]),bounds:[bounds.left,bounds.right]};
+   });
+  });
+  return {labels:labels.map(e=>e.textContent),values,expectedDate,words,font:getComputedStyle(document.documentElement).fontSize};
+ },newest);
+ A.deepEqual(details.labels,['Atlas block','Last capture','Relative strength','Commanders','Active connections']);
+ A.deepEqual(details.values,['-2, 12',details.expectedDate,'3.0%','2','2']);
+ A.ok(details.words.every(w=>w.rects.length===1&&w.rects[0][0]>=w.bounds[0]-1&&w.rects[0][1]<=w.bounds[1]+1),
+  'each complete label word fits one line fragment: '+JSON.stringify({width,details}));
+}
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
  const files=bundle(variant),requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
@@ -92,13 +125,19 @@ async function fitPoint(p,bx,by){
     A.match(await p.locator('#stats').innerText(),/32 \/ 100/);A.match(await p.locator('#event-status').innerText(),/Castle #95.*WeaponPreparing/);
     A.equal(h.rawCalls(),0);A.equal(await p.locator('#owner-results button').count(),0);
     A.match(await p.locator('#owner-status').innerText(),/No owner handles loaded/);
-    await noOverflow(p);const ring=await fitPoint(p,3,21);A.ok(ring.gold>=4,JSON.stringify(ring));
+    await noOverflow(p);await mapFirst(p,width);
+    if(width===1920){
+     await p.setViewportSize({width:1363,height:936});await noOverflow(p);await mapFirst(p,1363);
+     await p.setViewportSize({width:1920,height:850});
+    }
+    const ring=await fitPoint(p,3,21);A.ok(ring.gold>=4,JSON.stringify(ring));
     await p.getByRole('button',{name:'Find castle with a weapon flag'}).click();
     A.equal(await p.locator('#castle-select').inputValue(),'95');A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));
     await waitText(p,'details','Castle #95');A.match(await p.locator('#details').innerText(),/Source flag: WeaponPreparing/);
     const zero=await fitPoint(p,-2,12);A.ok(zero.hit,JSON.stringify(zero));
     if(width<400)await p.touchscreen.tap(zero.x,zero.y);else await p.mouse.click(zero.x,zero.y);
     A.equal(await p.locator('#castle-select').inputValue(),'0');await waitText(p,'details','-2, 12');
+    await detailLabels(p,width);
     const lookup=p.locator('#show-owners');await lookup.press('Enter');
     await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),1);
     const owner=p.locator('#owner-query');await owner.fill('FICTIONAL-CAFE\u0301#0001');await p.locator('#owner-exact').check();
@@ -142,6 +181,7 @@ async function fitPoint(p,bx,by){
     A.equal(await lookup.isEnabled(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(h.requests.length,noPoll,'expiry must make no requests');
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    await p.locator('#castle-select').selectOption('0');await waitText(p,'details','-2, 12');await detailLabels(p,width);
     // The exact source time survives a compact native presentation. Both
     // labels must constrain the real controls, not conceal document overflow.
     A.deepEqual(await p.locator('#history-select option').evaluateAll(es=>es.map(e=>[e.textContent,e.value,e.title,e.getAttribute('aria-label')])),
