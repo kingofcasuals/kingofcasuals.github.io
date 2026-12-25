@@ -75,3 +75,65 @@ select,input[type=search],input[type=file],input[type=range]{min-inline-size:0;m
  .panel.map>.filters{justify-content:flex-end;align-self:center}
  .panel.map> :not(.panel-title):not(.filters){grid-column:1/-1}
 }
+
+/* Map first: compact context, full-size schematic, owner lookup alongside.
+   Native disclosures retain every secondary control without crowding the map. */
+.top{padding-block:8px}
+main{padding-block:12px;gap:10px}
+h1{font-size:clamp(1.8rem,4vw,2.35rem)}
+.heading .eyebrow{font-size:.68rem}
+.status{padding:6px 9px;font-size:.92rem}
+.status time{font-weight:700;font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;padding:7px 10px}
+.stat strong{font-size:1.12rem;white-space:nowrap}
+.stat h3{font-size:.88rem}
+.stat .small,.stat .bar{grid-column:1/-1}
+.stat .small{font-size:.73rem}
+.stat .bar{height:3px;margin:2px 0 0}
+.panel.map,.panel.info,.panel.map-secondary{gap:8px}
+.panel-title h2{font-size:1.15rem}
+.canvas-wrap{height:clamp(340px,59vh,690px);background:#171d1b}
+.map-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:.82rem;line-height:1.4}
+.map-legend span{display:inline-flex;align-items:center;gap:5px}
+.ring{display:inline-block;inline-size:12px;block-size:12px;border-radius:50%;border:2px solid;flex:none}
+.ring.gold{border-color:#ffe09a}.ring.orange{border-color:#ff9c55;border-style:dashed}.ring.cyan{border-color:#64e8fb}
+.map-disclosure summary,.extra-panel summary{cursor:pointer;color:var(--text);font-weight:650;min-width:0;overflow-wrap:anywhere}
+.map-disclosure summary{font-size:.86rem;color:var(--muted);padding:4px 0}
+summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.map-disclosure[open]>*:not(summary){margin-top:8px}
+.extra-panel{display:block;padding:12px 14px}
+.extra-panel summary{min-height:36px;padding:7px 0}
+.disclosure-body{display:grid;gap:10px;min-width:0;min-inline-size:0;max-inline-size:100%;grid-template-columns:minmax(0,1fr);padding-top:6px}
+/* A closed native disclosure must not retain a stale child layout box
+   across viewport changes. This only affects content the summary has closed;
+   once open the actual table/panel geometry remains completely measurable. */
+.map-disclosure:not([open]) > :not(summary),.extra-panel:not([open]) > :not(summary){display:none}
+.owner-lookup{padding:10px;border-color:#60553c;background:#161b20}
+.owner-lookup #show-owners{border-color:#a48750;color:#ffe09a;background:#302819;font-weight:700}
+.owner-lookup #owner-fetch-status[data-idle=true]{display:none}
+.owner-lookup #owner-help{font-size:.78rem}
+.event{padding:10px;gap:6px 12px}
+.event h3{font-size:.9rem;color:var(--gold)}
+.event p{font-size:.85rem}
+.event button{min-height:44px}
+#attack-status{font-size:.77rem}
+#map-key{grid-column:1/-1}
+#background-settings{grid-column:1/-1}
+@media(min-width:791px){
+ .map-layout{grid-template-columns:minmax(0,1fr) minmax(260px,310px)}
+}
+@media(max-width:790px){
+ .canvas-wrap{height:420px}
+ .map-layout:fullscreen .canvas-wrap{height:clamp(250px,48vh,500px)}
+}
+@media(max-width:470px){
+ main{padding:10px;gap:8px}
+ .stat{display:block;padding:6px}
+ .stat strong{font-size:1rem;white-space:normal}
+ .canvas-wrap{height:350px}
+ .map-legend{gap:5px 8px}
+ .map-controls label[for="background-mode"]{display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;align-items:start}
+ #background-mode{inline-size:100%}
+}
+
+#background-mode{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

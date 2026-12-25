@@ -17,7 +17,7 @@ async function exactStaticShell(){
 }
 const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache-v3/'+s+'.json',target).href,s]));
 const now=new Date(Date.parse(newest)+60000);
-const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>document.getElementById(id)?.innerText.includes(text),[id,text],{timeout:10000});
+const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>{const e=document.getElementById(id);return e&&(e.innerText.includes(text)||(id==='status'&&e.querySelector('time')?.dateTime===text));},[id,text],{timeout:10000});
 async function noOverflow(p){
  const state=await p.evaluate(()=>{
   const doc=document.documentElement,table=document.querySelector('.records-scroll'),rect=table?.getBoundingClientRect();
@@ -30,12 +30,35 @@ async function noOverflow(p){
    const r=n.getBoundingClientRect();return r.width>0&&(r.left<-.5||r.right>innerWidth+.5||
     (n.clientWidth>0&&n.scrollWidth>n.clientWidth+1&&getComputedStyle(n).overflowX==='visible'));
   }).slice(0,30).map(pick);
-  return {map:!!document.getElementById('map'),width:innerWidth,doc:doc.scrollWidth,client:doc.clientWidth,body:document.body.scrollWidth,font:getComputedStyle(doc).fontSize,
-   records:table?{rect:[rect.left,rect.right],client:table.clientWidth,scroll:table.scrollWidth,overflowX:getComputedStyle(table).overflowX}:null,offenders};
+  const disclosures=[...document.querySelectorAll('details.map-disclosure,details.extra-panel')].map(d=>{
+   const parent=d.getBoundingClientRect(),summary=d.querySelector(':scope > summary'),sr=summary.getBoundingClientRect();
+   return {id:d.id,open:d.open,parent:[parent.left,parent.right],summary:[sr.left,sr.right,sr.height],children:[...d.children].filter(n=>n!==summary).map(n=>{
+    const r=n.getBoundingClientRect();return {rect:[r.left,r.right,r.height],client:n.clientWidth,scroll:n.scrollWidth,boxes:n.getClientRects().length,display:getComputedStyle(n).display};
+   })};
+  });
+  return {map:!!document.getElementById('map'),width:innerWidth,doc:doc.scrollWidth,client:doc.clientWidth,body:document.body.scrollWidth,font:getComputedStyle(doc).fontSize,disclosures,
+   records:table?{open:table.closest('details').open,rect:[rect.left,rect.right],height:rect.height,boxes:table.getClientRects().length,client:table.clientWidth,scroll:table.scrollWidth,overflowX:getComputedStyle(table).overflowX}:null,offenders};
  });
  A.ok(state.doc<=state.width+1,'document must not overflow horizontally: '+JSON.stringify(state));
- if(state.map)A.ok(state.records&&state.records.rect[0]>=-1&&state.records.rect[1]<=state.width+1&&['auto','scroll'].includes(state.records.overflowX),
-  'records table overflow must be confined to its own scroll region: '+JSON.stringify(state));
+ if(state.map){
+  A.deepEqual(state.disclosures.map(d=>d.id),['map-key','background-settings','records-disclosure','history-disclosure','about-data']);
+  for(const d of state.disclosures){
+   A.ok(d.summary[2]>0&&d.summary[0]>=-1&&d.summary[1]<=state.width+1&&d.children.length>0,'visible disclosure summary: '+JSON.stringify(d));
+   if(d.open)A.ok(d.children.every(n=>n.display!=='none'&&n.boxes>0&&n.rect[2]>0&&n.rect[0]>=d.parent[0]-1&&n.rect[1]<=d.parent[1]+1&&n.rect[0]>=-1&&n.rect[1]<=state.width+1&&n.scroll<=n.client+1),'open disclosure must fit its actual visible parent without overflow masking: '+JSON.stringify(d));
+   else A.ok(d.children.every(n=>n.display==='none'&&n.boxes===0&&n.rect[2]===0),'closed disclosure retains a rendered child box: '+JSON.stringify(d));
+  }
+  A.ok(state.records,'missing castle table');
+  const access=p.getByRole('region',{name:'Scrollable castle records'});
+  if(state.records.open){
+   A.ok(state.records.height>0&&state.records.boxes>0&&state.records.client>0&&state.records.rect[0]>=-1&&state.records.rect[1]<=state.width+1&&['auto','scroll'].includes(state.records.overflowX),
+    'open records table overflow must be confined to its own scroll region: '+JSON.stringify(state));
+   A.equal(await access.count(),1);A.ok(await access.isVisible());
+  }else{
+   A.equal(state.records.boxes,0);A.equal(state.records.height,0);
+   A.ok(await p.locator('.records-scroll').isHidden());A.equal(await access.count(),0);
+   if(await p.locator('#castle-records button').count())A.ok(await p.locator('#castle-records button').first().isHidden());
+  }
+ }
 }
 async function mapFirst(p,width){
  const layout=await p.evaluate(()=>{
@@ -44,9 +67,12 @@ async function mapFirst(p,width){
   return {top:r.top,bottom:r.bottom,height:innerHeight,scroll:scrollY,
    mapBefore:ids.map(id=>[id,Boolean(map.compareDocumentPosition(document.getElementById(id))&Node.DOCUMENT_POSITION_FOLLOWING)]),
    detailBeforeOptions:Boolean(detail.compareDocumentPosition(document.getElementById('owner-query'))&Node.DOCUMENT_POSITION_FOLLOWING),
-   sourceVisible:document.getElementById('source-line').getBoundingClientRect().bottom<r.top};
+   sourceVisible:document.getElementById('status').getBoundingClientRect().bottom<r.top,
+   ownerBeside:document.querySelector('aside.info').contains(document.getElementById('show-owners')),
+   ownerVisible:document.getElementById('show-owners').getBoundingClientRect().height>0,
+   statusVisible:document.querySelector('#status time')?.getBoundingClientRect().height>0};
  });
- A.ok(layout.sourceVisible&&layout.detailBeforeOptions&&layout.mapBefore.every(([,after])=>after),JSON.stringify({width,layout}));
+ A.ok(layout.sourceVisible&&layout.statusVisible&&layout.ownerBeside&&layout.ownerVisible&&layout.detailBeforeOptions&&layout.mapBefore.every(([,after])=>after),JSON.stringify({width,layout}));
  if(width>=1363)A.ok(layout.scroll===0&&layout.top<=layout.height*.62&&Math.min(layout.bottom,layout.height)-layout.top>=240,
   'desktop map gives a meaningful initial view without scrolling: '+JSON.stringify({width,layout}));
 }
@@ -153,11 +179,28 @@ async function fitPoint(p,bx,by){
     A.match(await p.locator('#stats').innerText(),/32 \/ 100/);A.match(await p.locator('#event-status').innerText(),/Castle #95.*WeaponPreparing/);
     A.equal(h.rawCalls(),0);A.equal(await p.locator('#owner-results button').count(),0);
     A.match(await p.locator('#owner-status').innerText(),/No owner handles loaded/);
+    A.equal(await p.locator('#background-mode').inputValue(),'decorative');
+    A.match(await p.locator('#view-label').innerText(),/Schematic map.*original terrain styling/);
+    A.equal(await p.locator('#status time').getAttribute('datetime'),newest);A.match(await p.locator('#status').innerText(),/Updated .*hourly snapshot/);
+    A.equal(await p.locator('.heading .sub').count(),0);
+    for(const id of ['records-disclosure','history-disclosure','about-data','background-settings','map-key'])A.equal(await p.locator('#'+id).getAttribute('open'),null);
+    A.ok(await p.locator('#show-owners').isVisible());A.equal(h.rawCalls(),0);
     await noOverflow(p);await mapFirst(p,width);
     if(width===1920){
      await p.setViewportSize({width:1363,height:936});await noOverflow(p);await mapFirst(p,1363);
-     await p.setViewportSize({width:1920,height:850});
+     const disclosures=['map-key','background-settings','records-disclosure','history-disclosure','about-data'];
+     // Verify real open geometry at the exact resized viewport, not stale
+     // closed-child rectangles. Restore the initial closure before returning.
+     for(const id of disclosures)await p.locator('#'+id+' summary').press('Enter');
+     for(const id of disclosures)A.notEqual(await p.locator('#'+id).getAttribute('open'),null);
+     await noOverflow(p);A.ok(await p.locator('.records-scroll').isVisible());A.ok(await p.locator('#background-file').isVisible());
+     for(const id of [...disclosures].reverse())await p.locator('#'+id+' summary').press('Enter');
+     for(const id of disclosures)A.equal(await p.locator('#'+id).getAttribute('open'),null);
+     await noOverflow(p);
+     await p.setViewportSize({width:1920,height:850});await noOverflow(p);
     }
+    await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
+    await p.locator('#about-data summary').press('Enter');A.ok(await p.locator('#source-line').isVisible());A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
     const ring=await fitPoint(p,3,21);A.ok(ring.gold>=4,JSON.stringify(ring));
     await p.getByRole('button',{name:'Find castle with a weapon flag'}).click();
     A.equal(await p.locator('#castle-select').inputValue(),'95');A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));
@@ -190,6 +233,7 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#owner-results button[data-owner-match="2"]').count(),1);
     A.equal(await p.locator('#owner-results img').count(),0);A.equal(await p.locator('#owner-results bdi').innerText(),'Fictional-<img src=x onerror=alert(1)>#0002');
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
+    A.equal(await p.locator('#status time').getAttribute('datetime'),older);A.match(await p.locator('#status').innerText(),/Viewing .*older snapshot/);
     A.equal(await lookup.isEnabled(),false);A.equal(await owner.inputValue(),'');A.equal(await p.locator('#owner-results button').count(),0);
     A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),1);
     await owner.fill('#95');A.equal(await p.locator('#owner-results button').count(),1);
@@ -198,12 +242,15 @@ async function fitPoint(p,bx,by){
     await p.locator('#owner-clear').click();await p.locator('#replay').press('End');await waitText(p,'status',newest);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
     A.equal(await lookup.isEnabled(),true);A.equal(await p.locator('#owner-results button').count(),0);A.equal(h.rawCalls(),1);
+    await p.locator('#history-disclosure summary').press('Enter');A.ok(await p.locator('#changes').isVisible());
     A.match(await p.locator('#changes').innerText(),/#1: Karui → Maraketh/);
     A.doesNotMatch(await p.evaluate(()=>JSON.stringify({local:Object.entries(localStorage),session:Object.entries(sessionStorage)})),/Fictional-Café|Fictional-<img/);
+    await p.locator('#background-mode').selectOption('grid');
     const before=await fitPoint(p,3,21);A.ok(before.gold>=4);
     await p.locator('#background-mode').selectOption('decorative');
     const decorative=await fitPoint(p,3,21);A.ok(decorative.gold>=4&&Math.abs(decorative.localX-before.localX)<=1&&Math.abs(decorative.localY-before.localY)<=1);
     const requestCount=h.requests.length;
+    await p.locator('#background-settings summary').press('Enter');A.ok(await p.locator('#background-file').isVisible());
     await p.locator('#background-file').setInputFiles({name:'fictional-reference.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAEElEQVR4AQEFAPr/AFpugv8EugJKcFPrMQAAAABJRU5ErkJggg==','base64')});
     await waitText(p,'background-status','not uploaded');A.equal(h.requests.length,requestCount);
     const local=await fitPoint(p,3,21);A.ok(local.gold>=4&&Math.abs(local.localX-before.localX)<=1&&Math.abs(local.localY-before.localY)<=1);
@@ -223,6 +270,9 @@ async function fitPoint(p,bx,by){
     A.equal(await lookup.isEnabled(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(h.requests.length,noPoll,'expiry must make no requests');
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    await p.locator('#background-mode').selectOption('decorative');await noOverflow(p);
+    A.equal(await p.locator('#background-mode option:checked').textContent(),'Terrain');
+    A.equal(await p.locator('#background-mode option:checked').getAttribute('aria-label'),'Original terrain styling');
     // The numeric search keeps #95 selected into the enlarged-text arm.
     // Keep its exact native option and render all of its long flag text.
     A.equal(await p.locator('#castle-select').inputValue(),'95');
@@ -250,7 +300,7 @@ async function fitPoint(p,bx,by){
      [[older.slice(5,10)+' '+older.slice(11,16),older,older,'Observation '+older+' (UTC)'],
       [newest.slice(5,10)+' '+newest.slice(11,16),newest,newest,'Observation '+newest+' (UTC)']]);
     A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
-    for(const id of ['history-select','map-labels']){
+    for(const id of ['history-select','map-labels','background-mode']){
      const measured=await p.locator('#'+id).evaluate(e=>{const a=e.closest('label'),r=e.getBoundingClientRect(),l=a.getBoundingClientRect();
       return {rect:[r.left,r.right],parent:[l.left,l.right],scroll:a.scrollWidth,client:a.clientWidth};});
      A.ok(measured.rect[0]>=measured.parent[0]-1&&measured.rect[1]<=measured.parent[1]+1&&measured.scroll<=measured.client+1,
@@ -265,8 +315,10 @@ async function fitPoint(p,bx,by){
    const visible=()=>p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle)));
    try{
     await p.goto(target);await waitText(p,'status',newest);
-    await waitText(p,'attack-status','3 castles reported under attack; 4 of 100 have an explicit attack flag. Not live.');
+    await waitText(p,'attack-status','3 castles reported under attack; 4 of 100 have an explicit attack flag.');
     A.ok(await attack.isEnabled());A.equal(h.rawCalls(),0);
+    A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);await noOverflow(p);
+    await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     const both=await fitPoint(p,3,21);A.ok(both.gold>=4&&both.orange>=4,JSON.stringify(both));
     const only=await fitPoint(p,1,15);A.ok(only.orange>=4&&only.hit,JSON.stringify(only));
     if(width<400)await p.touchscreen.tap(only.x,only.y);else await p.mouse.click(only.x,only.y);
@@ -275,7 +327,9 @@ async function fitPoint(p,bx,by){
     await p.locator('#filters button[data-faction="Ezomyte"]').click();A.deepEqual(await visible(),[33,95]);
     await p.locator('#owner-query').fill('#67');A.deepEqual(await visible(),[33,67,95]);A.equal(h.rawCalls(),0);
     await openKeyboardCastleResult(p,width,67,newest,'#67');await waitText(p,'details','Reported under attack in this saved observation');
-    A.match(await p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="67"]')}).innerText(),/Reported under attack/);
+    const attackedRow=p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="67"]')});
+    A.equal(await attackedRow.count(),1);A.ok(await attackedRow.isVisible());
+    A.match(await attackedRow.innerText(),/Reported under attack/);
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
     A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);await waitText(p,'attack-status','No attack flags supplied');
     A.doesNotMatch(await p.locator('#details').innerText(),/Reported under attack/);
@@ -285,6 +339,7 @@ async function fitPoint(p,bx,by){
     const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
     A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal((await visible()).length,100);A.equal(h.rawCalls(),0);A.equal(h.requests.length,noPoll);
     await waitText(p,'attack-status','3 castles reported under attack');await noOverflow(p);
+    A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'reported attack flags, double ring, filters, saved history, stale and no owner requests');
    }finally{h.releaseRaw();await p.close();}
@@ -294,7 +349,7 @@ async function fitPoint(p,bx,by){
    const h=await harness(browser,390,{variant:{attackFlags}}),p=h.p;
    try{
     await p.goto(target);await waitText(p,'status',newest);
-    A.equal(await p.locator('#attack-status').innerText(),count+' '+word+' reported under attack; 1 of 100 has an explicit attack flag. Not live. Search matches and weapon flags remain visible when filtering.');
+    A.equal(await p.locator('#attack-status').innerText(),count+' '+word+' reported under attack; 1 of 100 has an explicit attack flag. Search matches and weapon flags remain visible when filtering.');
     A.ok(await p.locator('#attacks-only').isEnabled());A.equal(h.rawCalls(),0);
     A.equal(await p.locator('#castle-records tr').count(),100);A.deepEqual(h.errors,[]);
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));
@@ -325,7 +380,11 @@ async function fitPoint(p,bx,by){
      A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(h.rawCalls(),1);
      A.match(await p.locator('#owner-status').innerText(),/Historical or out-of-date/);
     }
-    A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
+    A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);
+    await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());
+    A.equal(await p.locator('#castle-records tr').count(),100);
+    const actualRecordText=await p.locator('#castle-records').innerText();A.ok(actualRecordText.trim().length>0);
+    A.doesNotMatch(actualRecordText,/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
     A.deepEqual(h.errors,[]);console.log('PASS',engine,name);
    }finally{h.releaseRaw();await p.close();}
   }
