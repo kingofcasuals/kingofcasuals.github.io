@@ -5,12 +5,13 @@ const LEAGUE='Conquerors of Wraeclast',older='2026-01-01T11:00:00Z',newest='2026
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const blob=x=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(x)+'\0').update(x).digest('hex');
 const projection='public-without-accounts';
-function frame(at,later){
+function frame(at,later,attackFlags=false){
  const data=Array.from({length:100},(_,index)=>{
   const x=index%10,y=Math.floor(index/10);
   const adjacent=[x>0&&index-1,x<9&&index+1,y>0&&index-10,y<9&&index+10].filter(v=>v!==false);
   const faction=index<33?'Karui':index<66?'Ezomyte':'Maraketh';
   const row={index,block_x:x-2,block_y:y+12,captured:at,faction:later&&index===1?'Maraketh':faction,relative_strength:((index+3)%100)/100,commanders:index+(later?2:1),adjacent_castle_indices:adjacent,flags:index===(later?95:94)?{WeaponPreparing:true}:{}};
+  if(later&&attackFlags){if([33,67,95].includes(index))row.flags.UnderAttack=true;else if(index===0)row.flags.UnderAttack=false;}
   if(later&&[0,1].includes(index))row.account='Fictional-Café#0001';
   if(later&&index===2)row.account='Fictional-<img src=x onerror=alert(1)>#0002';
   return row;
@@ -19,8 +20,8 @@ function frame(at,later){
  const envelope={schema:1,league:LEAGUE,projection,source:{repository:'synthetic-test-fixture',path:'latest.json',commit:(later?'a':'b').repeat(40),git_blob:blob(raw),url:null,raw_sha256:sha(raw),provider_fetched_at:at,retrieved_at:at},meta:{last_update:at},data:data.map(({account,...r})=>r)};
  return {envelope,raw};
 }
-function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false}={}){
- const current=frame(newest,true),latest=current.envelope,old=frame(older,false).envelope;
+function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false}={}){
+ const current=frame(newest,true,attackFlags),latest=current.envelope,old=frame(older,false).envelope;
  const historical={projection,source:old.source,meta:old.meta,data:old.data};
  const tail={projection,source:latest.source,meta:latest.meta,data:structuredClone(latest.data)};
  if(partial)latest.data.pop();

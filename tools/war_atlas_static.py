@@ -32,7 +32,7 @@ def payloads(authored):
         s=p[n].decode('utf8')
         found=set(re.findall(r"^import .*? from '\./([a-z.-]+\.mjs)';$",s,re.M))
         require(found==expected and len(re.findall(r'^import\s',s,re.M))==len(expected),'unexpected map module import closure: '+n)
-    require(b"new URL('./cache/'+name+'.json',location.href)" in p['cache.mjs'],'map must read fixed same-origin cache from stable shell')
+    require(p['cache.mjs'].count(b"new URL('./cache-v3/'+name+'.json',location.href)")==1 and b"new URL('./cache/'+name+'.json',location.href)" not in p['cache.mjs'],'map must read the fixed versioned same-origin cache from stable shell')
     bundle=closure(p);prefix=f'war-atlas/assets/{bundle}/'
     h=h.replace(b'href="./war.css"',f'href="./assets/{bundle}/war.css"'.encode()).replace(b'src="./war.mjs"',f'src="./assets/{bundle}/war.mjs"'.encode())
     return {'war-atlas/index.html':h,**{prefix+n:v for n,v in p.items()}}
