@@ -1,0 +1,127 @@
+name: Media Pages return causal diagnostic
+on:
+  push:
+    branches: [ci/media-pages-return-causal-diagnostic]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium]
+    env:
+      GUIDE_BROWSER: ${{ matrix.engine }}
+      PLAYWRIGHT_VERSION: '1.62.1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build exact diagnostic artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/media-pages-diagnostic"
+          mkdir -p "$receipt"
+          out="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_gaming.py "$out"
+          python -B tools/guide_cross_manifest.py . "$out" "$GITHUB_SHA"
+          product="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out")"
+          [[ "$product" == 6d2ab3e614883494c5a31441aa12314e38b9b391ad025005e2ac8444d8a6c621 ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          {
+            printf 'run=%s\nattempt=%s\nhead=%s\ntree=%s\nengine=%s\nproduct=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$GUIDE_BROWSER" "$product"
+            sha256sum tools/check_media_pages_return_browser.cjs docs/poe2/guide.js
+          } | tee "$receipt/identity.log"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out" >> "$GITHUB_ENV"
+      - name: Install exact pinned native engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          raw="$test_dir/node_modules/playwright"
+          if [[ "$GUIDE_BROWSER" = chromium ]]; then
+            node "$raw/cli.js" install --with-deps --no-shell chromium
+            exe="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$raw")"
+            test -x "$exe"
+            {
+              printf 'GUIDE_RAW_PLAYWRIGHT_MODULE=%s\n' "$raw"
+              printf 'GUIDE_FULL_EXECUTABLE=%s\n' "$exe"
+              printf 'GUIDE_BROWSER_EXECUTABLE=%s\n' "$exe"
+              printf 'GUIDE_REQUIRED_FULL=1\nGUIDE_NATIVE_CHROMIUM_MODE=full\n'
+              printf 'PLAYWRIGHT_MODULE=%s/tools/required_full_chromium.cjs\n' "$GITHUB_WORKSPACE"
+            } >> "$GITHUB_ENV"
+          else
+            node "$raw/cli.js" install --with-deps "$GUIDE_BROWSER"
+            exe="$(node -e 'process.stdout.write(require(process.argv[1])[process.argv[2]].executablePath())' "$raw" "$GUIDE_BROWSER")"
+            test -x "$exe"
+            {
+              printf 'GUIDE_BROWSER_EXECUTABLE=%s\n' "$exe"
+              printf 'PLAYWRIGHT_MODULE=%s\n' "$raw"
+            } >> "$GITHUB_ENV"
+          fi
+          printf '%s\n' "$exe" | tee "$RUNNER_TEMP/media-pages-diagnostic/native-executable.log"
+          sha256sum "$exe" >> "$RUNNER_TEMP/media-pages-diagnostic/native-executable.log"
+      - name: Run the entire original Media Pages fixture once
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/media-pages-diagnostic"
+          site="$GUIDE_PREVIEW_DIR"
+          if [[ "$GUIDE_BROWSER" = chromium ]]; then
+            site="$(mktemp -d "$RUNNER_TEMP/guide-native-popup.XXXXXX")/site"
+            python -B tools/prepare_native_popup_preview.py "$GUIDE_PREVIEW_DIR" "$site"
+            export GUIDE_NATIVE_POPUP_CONTROLS=1
+          fi
+          python -m http.server --bind 127.0.0.1 --directory "$site" 8765 > "$receipt/http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for n in {1..50}; do
+            if curl --fail --silent --max-time 1 http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 0.2
+          done
+          curl --fail --silent --max-time 2 http://127.0.0.1:8765/ >/dev/null
+          set +e
+          DEBUG=pw:browser timeout --signal=TERM --kill-after=10s 300s node tools/check_media_pages_return_browser.cjs http://127.0.0.1:8765/ > "$receipt/native.log" 2>&1
+          rc=$?
+          set -e
+          cat "$receipt/native.log"
+          printf 'exit=%s\n' "$rc" | tee "$receipt/result.log"
+          sha256sum "$receipt/native.log" >> "$receipt/result.log"
+          test "$rc" = 0
+          test "$(grep -c "^PASS $GUIDE_BROWSER " "$receipt/native.log")" = 12
+          test "$(grep -c '^MEDIA_PAGES_DIAGNOSTIC ' "$receipt/native.log")" = 6
+          if [[ "$GUIDE_BROWSER" = chromium ]]; then grep -q '^GUIDE_FULL_LAUNCH_OK ' "$receipt/native.log"; fi
+      - name: Upload raw evidence even on failure
+        id: receipt_upload
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: media-pages-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/media-pages-diagnostic/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+
+      - name: Attest immutable diagnostic receipt
+        if: ${{ always() && steps.receipt_upload.outcome == 'success' }}
+        shell: bash
+        env:
+          RECEIPT_ARTIFACT_ID: ${{ steps.receipt_upload.outputs.artifact-id }}
+          RECEIPT_ARTIFACT_DIGEST: ${{ steps.receipt_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf 'GUIDE_MEDIA_PAGES_CAUSAL_ARTIFACT run=%s attempt=%s checkout=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
+
