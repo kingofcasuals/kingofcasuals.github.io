@@ -19,11 +19,11 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      entries.push(e);if(entries.length>320)entries.shift();
     };
     window.__mediaPagesDiagnosticRead=()=>entries.slice();
-    for(const type of ['pointerdown','pointerup','touchstart','touchend','click','keydown','wheel','input','focusin','scroll','popstate','hashchange','pagehide']){
+    for(const type of ['pointerdown','pointerup','touchstart','touchend','click','keydown','wheel','input','focusin','scroll','scrollend','popstate','hashchange','pagehide']){
      window.addEventListener(type,event=>{
       const el=event.target?.closest?.('[id],[data-page]');
       window.__mediaPagesDiagnostic('native:'+type,{trusted:event.isTrusted,target:el?.id||el?.dataset?.page,key:event.key,
-       detail:event.detail,oldURL:event.oldURL,newURL:event.newURL,scrollTarget:type==='scroll'?(event.target===document?'document':el?.id||el?.dataset?.page):undefined});
+       detail:event.detail,oldURL:event.oldURL,newURL:event.newURL,scrollTarget:(type==='scroll'||type==='scrollend')?(event.target===document?'document':el?.id||el?.dataset?.page):undefined});
      },{capture:true,passive:true});
     }
    });
@@ -80,7 +80,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      }finally{release();}
     }
     await p.locator('#page-media.active').waitFor();
-    await p.waitForFunction(()=>!document.querySelector('#sidebar.open')&&scrollY<2);
+    await p.waitForFunction(()=>!document.querySelector('#sidebar.open')&&scrollY===0);
     assert.ok(await focused('#official-media'),'Media heading receives focus');
     assert.equal(await p.evaluate(()=>history.scrollRestoration),'auto','ordinary Media history retains native auto mode');
     try{assert.equal(await p.evaluate(()=>mediaVisits.get(activeMediaVisit)?.homePagesOrigin?.y),origin,'Pages stores the exact departure coordinate');}catch(error){await diag(visit+':DEPARTURE-FAIL');throw error;}

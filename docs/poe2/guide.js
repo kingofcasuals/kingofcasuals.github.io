@@ -5393,7 +5393,12 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   }
   document.documentElement.toggleAttribute('data-archive-search-opener-return',pageId==='archive'&&history.state?.archiveFromSearchOpener===true);
   if(!preserveScroll){
-   window.scrollTo({ top: 0, behavior: 'auto' });
+   // A Pages-owned mobile Home→Media transition must finish moving before
+   // the user can return. Do not leave an outgoing smooth scroll running.
+   const exactPagesMedia=homeToMedia&&homePagesOrigin&&restoreFocus&&pagesToggle.getClientRects().length;
+   if(homeToMedia)window.__mediaPagesDiagnostic?.('depart:scroll-top-before',{exactPagesMedia:Boolean(exactPagesMedia),behavior:exactPagesMedia?'instant':'auto'});
+   window.scrollTo({top:0,behavior:exactPagesMedia?'instant':'auto'});
+   if(homeToMedia)window.__mediaPagesDiagnostic?.('depart:scroll-top-after',{exactPagesMedia:Boolean(exactPagesMedia),behavior:exactPagesMedia?'instant':'auto'});
    if(pageId==='media')startMediaVisit();
   }
   if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length)){
