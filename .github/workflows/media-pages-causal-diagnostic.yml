@@ -1,0 +1,169 @@
+name: Map overflow and keyboard focus diagnostic
+on:
+  push:
+    branches: [ci/map-overflow-v3-dec25]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      GUIDE_BROWSER: ${{ matrix.engine }}
+      PLAYWRIGHT_VERSION: '1.62.1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build exact diagnostic artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/map-overflow-v3-diagnostic"
+          mkdir -p "$receipt"
+          out="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_gaming.py "$out"
+          python -B tools/guide_cross_manifest.py . "$out" "$GITHUB_SHA"
+          product="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out")"
+          [[ "$product" == 1a7d50c63788f7b65d822af5caa5093da0e128c471f1fad5020a4021c252a457 ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$GITHUB_REF" == refs/heads/ci/map-overflow-v3-dec25 ]]
+          printf '%s  %s\n' 2892b1847664d0112ff6bec5f6772fc8c59a73b01657b07f44412a8634d7f168 tools/check_war_atlas_cache_browser.cjs 79fc984a731b4c8035c9caa5077631dc02850f6c8ed2f4d64b638193f199a345 tools/check_war_atlas_cache_local_acceptance.cjs 0189eadfc732782b11802c3bff1793fbdaa09e0ccb107819cfe6631d2f9e0d02 tools/war_atlas_synthetic_fixture.cjs | sha256sum --check --strict
+          {
+            printf 'run=%s\nattempt=%s\nhead=%s\ntree=%s\nengine=%s\nproduct=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$GUIDE_BROWSER" "$product"
+            sha256sum tools/check_war_atlas_cache_browser.cjs tools/check_war_atlas_cache_local_acceptance.cjs tools/war_atlas_synthetic_fixture.cjs
+          } | tee "$receipt/identity.log"
+          printf 'GUIDE_PREVIEW_DIR=%s\nGUIDE_DIAGNOSTIC_PRODUCT=%s\n' "$out" "$product" >> "$GITHUB_ENV"
+      - name: Install exact pinned native engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          raw="$test_dir/node_modules/playwright"
+          node -e 'for(const n of ["playwright","playwright-core"]){const v=require(process.argv[1]+"/node_modules/"+n+"/package.json").version;if(v!=="1.62.1")process.exit(1)}' "$test_dir"
+          if [[ "$GUIDE_BROWSER" = chromium ]]; then
+            node "$raw/cli.js" install --with-deps --no-shell chromium
+            exe="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$raw")"
+            test -x "$exe"
+            [[ "$exe" == */chromium-1234/chrome-linux64/chrome ]]
+            {
+              printf 'GUIDE_RAW_PLAYWRIGHT_MODULE=%s\n' "$raw"
+              printf 'GUIDE_FULL_EXECUTABLE=%s\n' "$exe"
+              printf 'GUIDE_BROWSER_EXECUTABLE=%s\n' "$exe"
+              printf 'GUIDE_REQUIRED_FULL=1\nGUIDE_NATIVE_CHROMIUM_MODE=full\n'
+              printf 'PLAYWRIGHT_MODULE=%s/tools/required_full_chromium.cjs\n' "$GITHUB_WORKSPACE"
+            } >> "$GITHUB_ENV"
+          else
+            node "$raw/cli.js" install --with-deps "$GUIDE_BROWSER"
+            exe="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_runner import executable_path;print(executable_path(Path(sys.argv[1]),sys.argv[2]))' "$raw" "$GUIDE_BROWSER")"
+            test -x "$exe"
+            case "$GUIDE_BROWSER" in
+              firefox) [[ "$(sha256sum "$exe" | cut -d' ' -f1)" == 26e4198abe0dfb93c339239297008b1319711575d8cbae8e2d5122d2017b29a1 ]];;
+              webkit) [[ "$(sha256sum "$exe" | cut -d' ' -f1)" == a85baad3d8c07173ac387a59b41500c382b21ed692afe0964d29aac247ccc63b ]];;
+              *) exit 1;;
+            esac
+            {
+              printf 'GUIDE_BROWSER_EXECUTABLE=%s\n' "$exe"
+              printf 'PLAYWRIGHT_MODULE=%s\n' "$raw"
+            } >> "$GITHUB_ENV"
+          fi
+          printf '%s\n' "$exe" | tee "$RUNNER_TEMP/map-overflow-v3-diagnostic/native-executable.log"
+          sha256sum "$exe" >> "$RUNNER_TEMP/map-overflow-v3-diagnostic/native-executable.log"
+      - name: Run the entire original synthetic map fixture once
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/map-overflow-v3-diagnostic"
+          site="$GUIDE_PREVIEW_DIR"
+          if [[ "$GUIDE_BROWSER" = chromium ]]; then
+            site="$(mktemp -d "$RUNNER_TEMP/guide-native-popup.XXXXXX")/site"
+            python -B tools/prepare_native_popup_preview.py "$GUIDE_PREVIEW_DIR" "$site"
+            export GUIDE_NATIVE_POPUP_CONTROLS=1
+          fi
+          python -m http.server --bind 127.0.0.1 --directory "$site" 8765 > "$receipt/http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for n in {1..50}; do
+            if curl --fail --silent --max-time 1 http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 0.2
+          done
+          curl --fail --silent --max-time 2 http://127.0.0.1:8765/ >/dev/null
+          PYTHONPATH=tools python -B - "$receipt" <<'PY'
+          import hashlib,json,os,re,subprocess,sys,time
+          from pathlib import Path
+          from guide_cross_runner import run_bounded,launches
+          from guide_cross_manifest import artifact
+          p=Path(sys.argv[1]); engine=os.environ['GUIDE_BROWSER']; exe=os.environ['GUIDE_BROWSER_EXECUTABLE']; source=Path.cwd(); expected=os.environ['GUIDE_DIAGNOSTIC_PRODUCT']; fixture='tools/check_war_atlas_cache_browser.cjs'
+          binary=hashlib.sha256(Path(exe).read_bytes()).hexdigest()
+          assert binary==p.joinpath('native-executable.log').read_text().splitlines()[-1].split()[0]
+          arms=[('all',[320,390,1920])] if engine=='chromium' else [('320',[320]),('390',[390]),('1920',[1920])]
+          receipts=[]
+          try:
+            for label,widths in arms:
+              argv=['node',fixture,'http://127.0.0.1:8765/']+([] if label=='all' else [label])
+              env=os.environ.copy()
+              if engine!='chromium':
+                for key in ['GUIDE_BROWSER_EXECUTABLE','CHROMIUM_EXECUTABLE','GUIDE_REQUIRED_FULL','GUIDE_NATIVE_CHROMIUM_MODE']:
+                  env.pop(key,None)
+              env.update(DEBUG='pw:browser',DEBUG_COLORS='0')
+              log=p/(label+'.log');started=time.monotonic()
+              with log.open('wb',buffering=0) as stream:
+                rc,timed,cleanup,reason=run_bounded(argv,source,env,stream,300)
+              raw=log.read_bytes();text=raw.decode(errors='replace'); print(text,flush=True)
+              try:
+                actual=launches(text,exe);launch_ok=len(actual)==1
+                if engine=='chromium':
+                  subprocess.run(['node','tools/verify_required_full_launch.cjs',str(log),fixture,exe],check=True)
+              except (AssertionError,subprocess.CalledProcessError):
+                actual=[];launch_ok=False
+              lines=text.splitlines()
+              pass_widths=[w for w in widths if lines.count(f'PASS {engine} {w} synthetic cache, owner opt-in/history privacy, local overlay, geometry and text scaling')==1]
+              back_widths=[w for w in widths if sum(x.startswith(f'Home Back focus {engine} {w} ') for x in lines)==1]
+              negatives=['partial','digest','latest-owner','history-owner','stale','raw-digest','held-raw'] if 390 in widths else []
+              exact_negatives=[n for n in negatives if lines.count(f'PASS {engine} {n}')==1]
+              complete=pass_widths==widths and back_widths==widths and exact_negatives==negatives and sum(x.startswith(f'PASS {engine} ') for x in lines)==len(widths)+len(negatives)
+              receipts.append(dict(label=label,argv=argv,rc=rc,timed_out=timed,cleanup_ok=cleanup,failure_reason=reason,actual_launches=actual,launch_ok=launch_ok,log_sha256=hashlib.sha256(raw).hexdigest(),elapsed_s=round(time.monotonic()-started,3),pass_widths=pass_widths,back_widths=back_widths,negative_arms=exact_negatives,complete=complete))
+              if not cleanup: break
+          finally:
+            after=artifact(Path(os.environ['GUIDE_PREVIEW_DIR']))
+            clean=subprocess.check_output(['git','status','--porcelain','--untracked-files=all'],text=True)==''
+            state=dict(run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),engine=engine,artifact=expected,artifact_after=after,source_clean_after=clean,executable=exe,executable_sha256=binary,commands=receipts)
+            state['complete']=len(receipts)==len(arms) and after==expected and clean and state['head']==os.environ['GITHUB_SHA'] and hashlib.sha256(Path(exe).read_bytes()).hexdigest()==binary and all(x['rc']==0 and not x['timed_out'] and x['cleanup_ok'] and x['launch_ok'] and x['complete'] for x in receipts)
+            (p/'receipt.json').write_text(json.dumps(state,sort_keys=True,indent=2)+'\n')
+            print('GUIDE_MAP_OVERFLOW_RESULT '+json.dumps(state,sort_keys=True))
+          assert state['complete'],'incomplete or failed exact targeted commands'
+          PY
+      - name: Upload raw evidence even on failure
+        id: receipt_upload
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: map-overflow-v3-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/map-overflow-v3-diagnostic/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+
+      - name: Attest immutable diagnostic receipt
+        if: ${{ always() && steps.receipt_upload.outcome == 'success' }}
+        shell: bash
+        env:
+          RECEIPT_ARTIFACT_ID: ${{ steps.receipt_upload.outputs.artifact-id }}
+          RECEIPT_ARTIFACT_DIGEST: ${{ steps.receipt_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf 'GUIDE_MAP_OVERFLOW_DIAGNOSTIC_ARTIFACT run=%s attempt=%s checkout=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
+
