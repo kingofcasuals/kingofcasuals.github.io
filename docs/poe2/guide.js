@@ -4410,7 +4410,6 @@ function restoreStarterMinionGuidesOrigin(event){
  return true;
 }
 function showHomeFromHash(event){
- window.__mediaPagesDiagnostic?.('showHome:entry',{oldURL:event?.oldURL,activeMediaVisit,currentPage,visit:mediaVisits.get(activeMediaVisit)&&{homePages:mediaVisits.get(activeMediaVisit).homePages,homePagesOrigin:mediaVisits.get(activeMediaVisit).homePagesOrigin}});
  const nativeOwner=homePagesNativeReturn;
  const pagesToggle=document.getElementById('mobile-pages-toggle');
  const departed=event?.oldURL&&new URL(event.oldURL).hash==='#page=media'&&currentPage==='media'
@@ -4427,32 +4426,21 @@ function showHomeFromHash(event){
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
   const keepPosition=restoreSynergy&&document.documentElement.clientWidth<=640;
-  window.__mediaPagesDiagnostic?.('showHome:before-ready',{pagesOrigin,keepPosition});
   goPageReady('overview',false,keepPosition);
-  window.__mediaPagesDiagnostic?.('showHome:after-ready',{pagesOrigin});
   if(pagesOrigin&&document.activeElement===pagesToggle){
    const displaced=scrollY!==pagesOrigin.y;
    const restore=()=>{if(scrollY!==pagesOrigin.y)window.scrollTo({top:pagesOrigin.y,behavior:'instant'});};
-   window.__mediaPagesDiagnostic?.('restore:sync-before',{pagesOrigin,nativeInstant,displaced});
    restore();
-   window.__mediaPagesDiagnostic?.('restore:sync-after',{pagesOrigin,nativeInstant,displaced});
    // The exact native return was instant. No stale frame may pull the next
    // reading position back after this synchronous ownership has completed.
    // Retain the older guarded fallback only for an actual displaced return
    // where no exact native motion scope was available.
    if(!nativeInstant&&displaced){
     const seq=guideViewSequence,allowed=itemArrival(pagesOrigin.from,true);
-    window.__mediaPagesDiagnostic?.('restore:scheduled-fallback',{pagesOrigin,seq});
-    requestAnimationFrame(()=>{
-     window.__mediaPagesDiagnostic?.('restore:raf1',{pagesOrigin,seq});
-     requestAnimationFrame(()=>{
-      const allowedNow=allowed();
-      window.__mediaPagesDiagnostic?.('restore:raf2-before',{pagesOrigin,seq,guideViewSequence,currentPage,allowedNow});
-      if(allowedNow&&seq===guideViewSequence&&currentPage==='overview'&&pagesToggle.getClientRects().length&&document.activeElement===pagesToggle)restore();
-      window.__mediaPagesDiagnostic?.('restore:raf2-after',{pagesOrigin,seq});
-     });
-    });
-   }else window.__mediaPagesDiagnostic?.('restore:no-fallback',{pagesOrigin,nativeInstant,displaced});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(allowed()&&seq===guideViewSequence&&currentPage==='overview'&&pagesToggle.getClientRects().length&&document.activeElement===pagesToggle)restore();
+    }));
+   }
   }
   // Native restoration of the Home entry has completed before hashchange.
   // Any necessary explicit correction above uses instant behavior independently.
@@ -5150,7 +5138,6 @@ function clearHomePagesNativeReturn(owner=homePagesNativeReturn){
  if(!owner||homePagesNativeReturn!==owner)return;
  homePagesNativeReturn=null;
  document.documentElement.removeAttribute('data-home-pages-native-return');
- window.__mediaPagesDiagnostic?.('native-motion:scope-off',{visit:owner.visit,receipt:owner.receipt});
 }
 // popstate precedes the native restoration of the destination entry. Make
 // just this exact Pages return instant, so it cannot animate after our restore.
@@ -5163,7 +5150,6 @@ window.addEventListener('popstate',event=>{
  const owner={visit:activeMediaVisit,receipt};
  homePagesNativeReturn=owner;
  document.documentElement.setAttribute('data-home-pages-native-return','');
- window.__mediaPagesDiagnostic?.('native-motion:scope-on',{activeMediaVisit,receipt,computed:getComputedStyle(document.documentElement).scrollBehavior});
  // The matching hashchange normally consumes this synchronously; a missed
  // or superseded route must not leave a permanent motion override.
  requestAnimationFrame(()=>requestAnimationFrame(()=>clearHomePagesNativeReturn(owner)));
@@ -5309,7 +5295,6 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   const homeToMedia=updateHash&&pageId==='media'&&currentPage==='overview';
   const homePagesOrigin=homeToMedia&&['','#page=overview'].includes(location.hash)
    ?{from:location.hash,y:scrollY,entryKey:window.navigation?.currentEntry?.key||null}:null;
-  if(homeToMedia)window.__mediaPagesDiagnostic?.('depart:capture',{homePagesOrigin,activeMediaVisit,currentPage});
   const backToHomePages=pageId==='overview'&&!updateHash&&currentPage==='media'&&mediaVisits.get(activeMediaVisit)?.homePages;
   activeMediaVisit=null;activeMediaRouteHash=null;
   if(updateHash&&pageId!=='search-roadmap')rememberGlobalSearchVisit();
@@ -5362,9 +5347,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   // WebKit can leave focus on body when a player taps Media in Pages.
   const mediaTap=pageId==='media'&&updateHash&&document.activeElement===document.body;
   const restoreFocus=sidebar.classList.contains('open')&&(sidebar.contains(document.activeElement)||mediaTap)&&pagesToggle.getClientRects().length;
-  if(homeToMedia||backToHomePages)window.__mediaPagesDiagnostic?.('route:before-close',{homeToMedia,backToHomePages,restoreFocus,homePagesOrigin,pageId});
   setMobilePagesOpen(false);
-  if(homeToMedia||backToHomePages)window.__mediaPagesDiagnostic?.('route:after-close',{homeToMedia,backToHomePages,restoreFocus,homePagesOrigin,pageId});
   if(restoreFocus){
    const pageHeading=guidePageHeading(pageId);
    if(pageHeading){pageHeading.tabIndex=-1;pageHeading.focus({preventScroll:true});}
@@ -5387,25 +5370,20 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
     const {archiveFromSearchOpener:_archive,...rest}=nextState;
     nextState=rest;
    }
-   if(homeToMedia)window.__mediaPagesDiagnostic?.('depart:before-push',{nextHash,homePagesOrigin});
    history.pushState(nextState,'',nextHash);
-   if(homeToMedia)window.__mediaPagesDiagnostic?.('depart:after-push',{nextHash,homePagesOrigin});
   }
   document.documentElement.toggleAttribute('data-archive-search-opener-return',pageId==='archive'&&history.state?.archiveFromSearchOpener===true);
   if(!preserveScroll){
    // A Pages-owned mobile Home→Media transition must finish moving before
    // the user can return. Do not leave an outgoing smooth scroll running.
    const exactPagesMedia=homeToMedia&&homePagesOrigin&&restoreFocus&&pagesToggle.getClientRects().length;
-   if(homeToMedia)window.__mediaPagesDiagnostic?.('depart:scroll-top-before',{exactPagesMedia:Boolean(exactPagesMedia),behavior:exactPagesMedia?'instant':'auto'});
    window.scrollTo({top:0,behavior:exactPagesMedia?'instant':'auto'});
-   if(homeToMedia)window.__mediaPagesDiagnostic?.('depart:scroll-top-after',{exactPagesMedia:Boolean(exactPagesMedia),behavior:exactPagesMedia?'instant':'auto'});
    if(pageId==='media')startMediaVisit();
   }
   if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length)){
    const visit=mediaVisits.get(activeMediaVisit);
    visit.homePages=true;
    if(restoreFocus&&homePagesOrigin&&pagesToggle.getClientRects().length)visit.homePagesOrigin=homePagesOrigin;
-   window.__mediaPagesDiagnostic?.('depart:receipt',{activeMediaVisit,marker:mediaVisitMarker(),homePagesOrigin,receipt:visit.homePagesOrigin,restoreFocus});
   }
 }
 

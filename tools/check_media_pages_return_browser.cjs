@@ -7,30 +7,6 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   for(const width of [320,390,430])for(const mode of ['keyboard','touch']){
    const p=await b.newPage({viewport:{width,height:810},hasTouch:true,isMobile:true,reducedMotion:width===320?'reduce':'no-preference'});
    p.setDefaultTimeout(8000);
-   await p.addInitScript(()=>{
-    let phase='initial',entries=[];
-    window.__mediaPagesDiagnosticPhase=(name)=>{phase=name;window.__mediaPagesDiagnostic('phase');};
-    window.__mediaPagesDiagnostic=(kind,extra={})=>{
-     let state=history.state||{},home=document.getElementById('page-overview'),sidebar=document.getElementById('sidebar');
-     let e={t:+performance.now().toFixed(2),phase,kind,y:scrollY,
-      hash:location.hash,historyLength:history.length,historyRestore:history.scrollRestoration,mediaMarker:state.mediaVisit,
-      active:document.activeElement?.id||document.activeElement?.tagName,menu:sidebar?.classList.contains('open'),
-      homeActive:home?.classList.contains('active'),motionScope:document.documentElement.hasAttribute('data-home-pages-native-return'),...extra};
-     entries.push(e);if(entries.length>320)entries.shift();
-    };
-    window.__mediaPagesDiagnosticRead=()=>entries.slice();
-    for(const type of ['pointerdown','pointerup','touchstart','touchend','click','keydown','wheel','input','focusin','scroll','scrollend','popstate','hashchange','pagehide']){
-     window.addEventListener(type,event=>{
-      const el=event.target?.closest?.('[id],[data-page]');
-      window.__mediaPagesDiagnostic('native:'+type,{trusted:event.isTrusted,target:el?.id||el?.dataset?.page,key:event.key,
-       detail:event.detail,oldURL:event.oldURL,newURL:event.newURL,scrollTarget:(type==='scroll'||type==='scrollend')?(event.target===document?'document':el?.id||el?.dataset?.page):undefined});
-     },{capture:true,passive:true});
-    }
-   });
-   async function diag(label){
-    const entries=await p.evaluate(()=>window.__mediaPagesDiagnosticRead?.()||[]);
-    console.log('MEDIA_PAGES_DIAGNOSTIC',JSON.stringify({engine,width,mode,label,entries}));
-   }
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    let release;
    const pending=new Promise(resolve=>{release=resolve});
@@ -53,8 +29,8 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      assert.ok(await focused('.guide-skip-link'),'Skip to content is the first Tab stop');
      await key('Tab');
     }
-    await p.evaluate(({y,visit})=>{window.__mediaPagesDiagnosticPhase(visit);window.scrollTo({top:y,behavior:'instant'});},{y:origin,visit});
-    assert.equal(await p.evaluate(()=>{window.__mediaPagesDiagnostic('fixture:origin-confirmed');return scrollY;}),origin);
+    await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),origin);
+    assert.equal(await p.evaluate(()=>scrollY),origin);
     // Measure layout independently of the existing 4px entrance animation.
     const homeTop=()=>p.locator('#page-overview').evaluate(el=>el.offsetTop);
     const before=await homeTop();
@@ -83,7 +59,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await p.waitForFunction(()=>!document.querySelector('#sidebar.open')&&scrollY===0);
     assert.ok(await focused('#official-media'),'Media heading receives focus');
     assert.equal(await p.evaluate(()=>history.scrollRestoration),'auto','ordinary Media history retains native auto mode');
-    try{assert.equal(await p.evaluate(()=>mediaVisits.get(activeMediaVisit)?.homePagesOrigin?.y),origin,'Pages stores the exact departure coordinate');}catch(error){await diag(visit+':DEPARTURE-FAIL');throw error;}
+    assert.equal(await p.evaluate(()=>mediaVisits.get(activeMediaVisit)?.homePagesOrigin?.y),origin,'Pages stores the exact departure coordinate');
     assert.ok(await p.evaluate(()=>{
      const h=document.activeElement,r=h.getBoundingClientRect();
      return r.top>=document.querySelector('.mobile-bar').getBoundingClientRect().bottom&&r.bottom<=innerHeight&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
@@ -105,7 +81,6 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
        homeTop:home?.offsetTop,homeHeight:home?.offsetHeight,barBottom:bar?.getBoundingClientRect().bottom,
        sidebarOpen:document.querySelector('#sidebar')?.classList.contains('open')};
      })});
-     await diag(visit+':FAIL');
      throw error;
     }
     assert.ok(await focused(pages),'Pages keeps focus through scroll restoration');
@@ -120,7 +95,6 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      assert.ok(await p.evaluate(y=>scrollY>y+1,origin),'the return does not pull the new reading position back');
     }
-    if(visit==='warm')await diag(visit+':PASS');
     console.log('PASS',engine,width,mode,visit);
    }
    await p.close();

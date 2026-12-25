@@ -1,4 +1,4 @@
-name: Media Pages return causal diagnostic
+name: Map-first native layout diagnostic
 on:
   push:
     branches: [ci/media-pages-return-causal-diagnostic]
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium]
+        engine: [chromium, firefox, webkit]
     env:
       GUIDE_BROWSER: ${{ matrix.engine }}
       PLAYWRIGHT_VERSION: '1.62.1'
@@ -31,19 +31,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          receipt="$RUNNER_TEMP/media-pages-diagnostic"
+          receipt="$RUNNER_TEMP/map-first-diagnostic"
           mkdir -p "$receipt"
           out="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
           python -B tools/build_gaming.py "$out"
           python -B tools/guide_cross_manifest.py . "$out" "$GITHUB_SHA"
           product="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out")"
-          [[ "$product" == c5524dcf24b1e28fd24f5ca54a25854ac46f869f5a9007d46c4d5afe39110dfb ]]
-          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          [[ "$product" == 48a3bf2ed44fc98f7836f3f8a54e7b89c91960ec34cc147a2d913c5b0bbe7266 ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$GITHUB_REF" == refs/heads/ci/media-pages-return-causal-diagnostic ]]
+          printf '%s  %s\n' 2892b1847664d0112ff6bec5f6772fc8c59a73b01657b07f44412a8634d7f168 tools/check_war_atlas_cache_browser.cjs f892d0bbebc27efc41f5db15318cce83075e7ea94f9ec03799aff15d16821f35 tools/check_war_atlas_cache_local_acceptance.cjs 0189eadfc732782b11802c3bff1793fbdaa09e0ccb107819cfe6631d2f9e0d02 tools/war_atlas_synthetic_fixture.cjs | sha256sum --check --strict
           {
             printf 'run=%s\nattempt=%s\nhead=%s\ntree=%s\nengine=%s\nproduct=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$GUIDE_BROWSER" "$product"
-            sha256sum tools/check_media_pages_return_browser.cjs docs/poe2/guide.js
+            sha256sum tools/check_war_atlas_cache_browser.cjs tools/check_war_atlas_cache_local_acceptance.cjs tools/war_atlas_synthetic_fixture.cjs
           } | tee "$receipt/identity.log"
-          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out" >> "$GITHUB_ENV"
+          printf 'GUIDE_PREVIEW_DIR=%s\nGUIDE_DIAGNOSTIC_PRODUCT=%s\n' "$out" "$product" >> "$GITHUB_ENV"
       - name: Install exact pinned native engine
         shell: bash
         run: |
@@ -51,10 +52,12 @@ jobs:
           test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
           npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
           raw="$test_dir/node_modules/playwright"
+          node -e 'for(const n of ["playwright","playwright-core"]){const v=require(process.argv[1]+"/node_modules/"+n+"/package.json").version;if(v!=="1.62.1")process.exit(1)}' "$test_dir"
           if [[ "$GUIDE_BROWSER" = chromium ]]; then
             node "$raw/cli.js" install --with-deps --no-shell chromium
             exe="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$raw")"
             test -x "$exe"
+            [[ "$exe" == */chromium-1234/chrome-linux64/chrome ]]
             {
               printf 'GUIDE_RAW_PLAYWRIGHT_MODULE=%s\n' "$raw"
               printf 'GUIDE_FULL_EXECUTABLE=%s\n' "$exe"
@@ -64,20 +67,25 @@ jobs:
             } >> "$GITHUB_ENV"
           else
             node "$raw/cli.js" install --with-deps "$GUIDE_BROWSER"
-            exe="$(node -e 'process.stdout.write(require(process.argv[1])[process.argv[2]].executablePath())' "$raw" "$GUIDE_BROWSER")"
+            exe="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_runner import executable_path;print(executable_path(Path(sys.argv[1]),sys.argv[2]))' "$raw" "$GUIDE_BROWSER")"
             test -x "$exe"
+            case "$GUIDE_BROWSER" in
+              firefox) [[ "$(sha256sum "$exe" | cut -d' ' -f1)" == 26e4198abe0dfb93c339239297008b1319711575d8cbae8e2d5122d2017b29a1 ]];;
+              webkit) [[ "$(sha256sum "$exe" | cut -d' ' -f1)" == a85baad3d8c07173ac387a59b41500c382b21ed692afe0964d29aac247ccc63b ]];;
+              *) exit 1;;
+            esac
             {
               printf 'GUIDE_BROWSER_EXECUTABLE=%s\n' "$exe"
               printf 'PLAYWRIGHT_MODULE=%s\n' "$raw"
             } >> "$GITHUB_ENV"
           fi
-          printf '%s\n' "$exe" | tee "$RUNNER_TEMP/media-pages-diagnostic/native-executable.log"
-          sha256sum "$exe" >> "$RUNNER_TEMP/media-pages-diagnostic/native-executable.log"
-      - name: Run the entire original Media Pages fixture once
+          printf '%s\n' "$exe" | tee "$RUNNER_TEMP/map-first-diagnostic/native-executable.log"
+          sha256sum "$exe" >> "$RUNNER_TEMP/map-first-diagnostic/native-executable.log"
+      - name: Run the entire original synthetic map fixture once
         shell: bash
         run: |
           set -euo pipefail
-          receipt="$RUNNER_TEMP/media-pages-diagnostic"
+          receipt="$RUNNER_TEMP/map-first-diagnostic"
           site="$GUIDE_PREVIEW_DIR"
           if [[ "$GUIDE_BROWSER" = chromium ]]; then
             site="$(mktemp -d "$RUNNER_TEMP/guide-native-popup.XXXXXX")/site"
@@ -93,23 +101,41 @@ jobs:
           done
           curl --fail --silent --max-time 2 http://127.0.0.1:8765/ >/dev/null
           set +e
-          DEBUG=pw:browser timeout --signal=TERM --kill-after=10s 300s node tools/check_media_pages_return_browser.cjs http://127.0.0.1:8765/ > "$receipt/native.log" 2>&1
+          DEBUG=pw:browser DEBUG_COLORS=0 timeout --signal=TERM --kill-after=10s 300s node tools/check_war_atlas_cache_browser.cjs http://127.0.0.1:8765/ > "$receipt/native.log" 2>&1
           rc=$?
           set -e
           cat "$receipt/native.log"
           printf 'exit=%s\n' "$rc" | tee "$receipt/result.log"
           sha256sum "$receipt/native.log" >> "$receipt/result.log"
+          launch_rc=0
+          if [[ "$GUIDE_BROWSER" = chromium ]]; then
+            node tools/verify_required_full_launch.cjs "$receipt/native.log" tools/check_war_atlas_cache_browser.cjs "$GUIDE_FULL_EXECUTABLE" || launch_rc=$?
+          else
+            PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_runner import launches;assert len(launches(Path(sys.argv[1]).read_text(errors="replace"),sys.argv[2]))==1' "$receipt/native.log" "$GUIDE_BROWSER_EXECUTABLE" || launch_rc=$?
+          fi
+          printf 'launch_verify=%s\n' "$launch_rc" >> "$receipt/result.log"
           test "$rc" = 0
-          test "$(grep -c "^PASS $GUIDE_BROWSER " "$receipt/native.log")" = 12
-          test "$(grep -c '^MEDIA_PAGES_DIAGNOSTIC ' "$receipt/native.log")" = 6
-          if [[ "$GUIDE_BROWSER" = chromium ]]; then grep -q '^GUIDE_FULL_LAUNCH_OK ' "$receipt/native.log"; fi
+          test "$launch_rc" = 0
+          sha256sum --check --strict <(tail -n 1 "$receipt/native-executable.log")
+          actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$GUIDE_PREVIEW_DIR")"
+          [[ "$actual" == "$GUIDE_DIAGNOSTIC_PRODUCT" ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && -z "$(git status --porcelain)" ]]
+          for width in 320 390 1920; do
+            test "$(grep -c "^PASS $GUIDE_BROWSER $width synthetic cache, owner opt-in/history privacy, local overlay, geometry and text scaling$" "$receipt/native.log")" = 1
+            test "$(grep -c "^Home Back focus $GUIDE_BROWSER $width " "$receipt/native.log")" = 1
+          done
+          for arm in partial digest latest-owner history-owner stale raw-digest held-raw; do
+            test "$(grep -c "^PASS $GUIDE_BROWSER $arm$" "$receipt/native.log")" = 1
+          done
+          test "$(grep -c "^PASS $GUIDE_BROWSER " "$receipt/native.log")" = 10
+          printf 'product_after=%s\ncomplete=true\n' "$actual" >> "$receipt/result.log"
       - name: Upload raw evidence even on failure
         id: receipt_upload
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: media-pages-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.engine }}
-          path: ${{ runner.temp }}/media-pages-diagnostic/
+          name: map-first-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/map-first-diagnostic/
           if-no-files-found: error
           retention-days: 7
           overwrite: false
@@ -123,5 +149,5 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
-          printf 'GUIDE_MEDIA_PAGES_CAUSAL_ARTIFACT run=%s attempt=%s checkout=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
+          printf 'GUIDE_MAP_FIRST_DIAGNOSTIC_ARTIFACT run=%s attempt=%s checkout=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
 
