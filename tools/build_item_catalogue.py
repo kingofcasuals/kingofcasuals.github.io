@@ -185,9 +185,12 @@ REVIEWED_ITEM_REFERENCE_SOURCES = {
         'https://vaal.tools/items/body_armour_tournament_mail_2350/',
         'https://vaal.tools/items/body_armour_tournament_mail_2351/',
     },
+    # Current .1 exact raw base IDs 2575 and 3079; former 2572/3074 links return 404.
+    # 2575 page SHA 2e5cb213980691aa55186ff35accbb2658dd23824b29e2febddc506b61d406bb
+    # 3079 page SHA 9f248996f4a557596bb813acab93940b390c3527c6b892cb03f9540427b84815
     'base:ornate-buckler:regular': {
-        'https://vaal.tools/items/buckler_ornate_buckler_2572/',
-        'https://vaal.tools/items/buckler_ornate_buckler_3074/',
+        'https://vaal.tools/items/buckler_ornate_buckler_2575/',
+        'https://vaal.tools/items/buckler_ornate_buckler_3079/',
     },
 }
 
@@ -3861,6 +3864,12 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                  or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in weapon_base_stats or target in base_defences
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)
+        if target=='base:ornate-buckler:regular':
+            require((item['kind'],item['slot'],item['variant'],item['name'])==('base','Buckler','regular','Ornate Buckler') and
+                    [line for line in lines if line[2]!='steam-27351993']==[
+                        ['Ornate Buckler variant 1','124 Evasion · 77 Dexterity required · Grants Parry','https://vaal.tools/items/buckler_ornate_buckler_2575/'],
+                        ['Ornate Buckler variant 2','148 Evasion · 91 Dexterity required · Grants Parry','https://vaal.tools/items/buckler_ornate_buckler_3079/']],
+                    'Wrong exact Ornate Buckler variant references')
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     verified_base_traits=compile_base_traits(doc['items'],base_traits,reviewed)
     accessory=compile_accessory_observations(doc['items'],verified_unique_facts,reviewed,accessory_observations)

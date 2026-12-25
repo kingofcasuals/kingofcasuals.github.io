@@ -18,22 +18,23 @@ module.exports=async(browser,base)=>{
  }
  const currentPins=Object.create(null);
  for(const p of currentProof)for(const f of p.references)currentPins[f.id]={...p,...f};
- assert.equal(currentProof.length,247);assert.equal(Object.keys(currentPins).length,257);
+ assert.equal(currentProof.length,249);assert.equal(Object.keys(currentPins).length,259);
  const allPins={...pins,...currentPins};
- assert.equal(Object.keys(allPins).length,286);
+ assert.equal(Object.keys(allPins).length,288);
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
  const product=fs.readFileSync(path.join(__dirname,'../docs/poe2/item-catalogue.mjs'),'utf8');
  const start=product.indexOf(' const standardUpgradeArtPins='),end=product.indexOf('\nfunction renderNamedUpgrade(',start);
  assert.ok(start>=0&&end>start);
  const guard=vm.runInNewContext(product.slice(start,end)+'\nstandardUpgradeArtReference;', {index:index.items});
  for(const r of index.items)assert.equal(Boolean(guard(r)),Object.hasOwn(allPins,r.id),r.id);
- const hold=index.items.filter(r=>r.named_upgrade_of&&!allPins[r.id]);assert.equal(hold.length,19);
+ const hold=index.items.filter(r=>r.named_upgrade_of&&!allPins[r.id]);assert.equal(hold.length,17);
  for(const [id,x] of Object.entries(currentPins)){
   const r=byId.get(id),p=byId.get(x.parent);
   assert.equal(r.detail.sha256,x.upgrade_sha,id);assert.equal(p.detail.sha256,x.parent_sha,id);
   assert.equal(guard(r).pin.version,'1.0.1',id);
   assert.equal(guard(r).pin.image,x.image,id);
   assert.equal(x.db_image.alpha_sha,x.vaal_image.alpha_sha,id);
+  if(['unique:quill-rain:runeforged','unique:skysliver:runeforged'].includes(id)){assert.match(x.raw_named_page_sha256,/^[a-f0-9]{64}$/,id);for(const y of [x.db_image,x.vaal_image])for(const key of ['byte_sha','rgba_sha','alpha_sha'])assert.match(y[key],/^[a-f0-9]{64}$/,id);}
   if(x.mode==='approved_ggg_ledger_standalone'){
    assert.deepEqual(x.db_image.dim,x.vaal_image.dim,id);assert.deepEqual(x.ggg_image.dim,[x.width,x.height],id);
    assert.match(x.raw_named_page_sha256,/^[a-f0-9]{64}$/);for(const y of [x.db_image,x.vaal_image,x.ggg_image])for(const key of ['byte_sha','rgba_sha','alpha_sha'])assert.match(y[key],/^[a-f0-9]{64}$/,id);assert.equal(x.source,x.image,id);
@@ -85,12 +86,12 @@ module.exports=async(browser,base)=>{
    const freshIds=width===320?[
     'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runeforged',
     'unique:double-vision:runeforged','unique:idle-hands:runemastered','unique:bloodbarrier:runemastered','unique:chainsting:runeforged','unique:darkray-vectors:runemastered',
-    'unique:doedre-s-tenure:runemastered','unique:foxshade:runemastered','unique:nightfall:runemastered'
+    'unique:doedre-s-tenure:runemastered','unique:foxshade:runemastered','unique:nightfall:runemastered','unique:quill-rain:runeforged'
    ]:[
     'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runemastered',
     'unique:double-vision:runemastered','unique:tangletongue:runeforged','unique:decree-of-loyalty:runemastered','unique:carrion-call:runemastered',
     'unique:vestige-of-darkness:runemastered','unique:vis-mortis:runemastered','unique:visage-of-ayah:runemastered',
-    'unique:rathpith-globe:runemastered','unique:redflare-conduit:runemastered','unique:runeseeker-s-call:runemastered'
+    'unique:rathpith-globe:runemastered','unique:redflare-conduit:runemastered','unique:runeseeker-s-call:runemastered','unique:skysliver:runeforged'
    ];
    for(const id of freshIds){
     const x=currentPins[id];assert.ok(x,id);
@@ -128,7 +129,7 @@ module.exports=async(browser,base)=>{
     assert.equal(await section.getByRole('link',{name:'Standard '+x.name+' →',exact:true}).getAttribute('href'),'#item='+encodeURIComponent(x.parent),id);
     assert.equal(await section.locator('figure[data-catalogue-art]').count(),0,id);
    }
-   for(const id of ['unique:ab-aeterno:runemastered','unique:ashrend:runemastered',width===320?'unique:the-sentry:runeforged':'unique:the-sentry:runemastered',width===320?'unique:chainsting:runeforged':'unique:carrion-call:runemastered',...(width===320?['unique:doedre-s-tenure:runemastered','unique:foxshade:runemastered','unique:nightfall:runemastered']:['unique:rathpith-globe:runemastered','unique:redflare-conduit:runemastered','unique:runeseeker-s-call:runemastered'])]){
+   for(const id of ['unique:ab-aeterno:runemastered','unique:ashrend:runemastered',width===320?'unique:the-sentry:runeforged':'unique:the-sentry:runemastered',width===320?'unique:chainsting:runeforged':'unique:carrion-call:runemastered',...(width===320?['unique:doedre-s-tenure:runemastered','unique:foxshade:runemastered','unique:nightfall:runemastered','unique:quill-rain:runeforged']:['unique:rathpith-globe:runemastered','unique:redflare-conduit:runemastered','unique:runeseeker-s-call:runemastered','unique:skysliver:runeforged'])]){
     const x=currentPins[id];await p.goto('about:blank');await p.goto(base+'#item='+encodeURIComponent(id));
     const section=p.locator('[data-current-named-upgrade]');await section.waitFor();
     assert.deepEqual(await section.locator('[data-outcome-id]').evaluateAll(xs=>xs.map(e=>e.dataset.outcomeId)),x.outcomes,id);
