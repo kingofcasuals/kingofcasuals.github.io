@@ -51,6 +51,38 @@ const proof=[
       assert.match(await d.innerText(),metric);
      }else assert.ok((await row.innerText()).includes('Both modifiers apply to minions created by the supported skill.'));
     }
+    // Exact current interaction, while the launch source and partial historical numbers stay intact.
+    await p.goto(base+'#p100-sup-new-solerai-s-spite',{waitUntil:'domcontentloaded'});
+    const solerai=p.locator('.page-view.active .entry-row.open[data-eid="p100-sup-new-solerai-s-spite"]');
+    const soleraiMain=solerai.locator('.e-delta');
+    await soleraiMain.waitFor({timeout:15000});
+    assert.equal(await soleraiMain.textContent(),"Start with an already Ignited enemy. Your linked spell cannot Ignite; its hit consumes that Ignite to create Solerai’s Sun, which follows enemies and spreads it.");
+    assert.match(await solerai.locator('.entry-main').textContent(),/Name checked · stats pending/);
+    const soleraiDetail=solerai.locator('.entry-detail');
+    const current=await soleraiDetail.textContent();
+    assert.match(current,/Current 1[.]0[.]1 game data/);
+    assert.match(current,/spells you cast yourself that hit/);
+    assert.match(current,/cannot Ignite; hitting an Ignited enemy consumes that Ignite/);
+    assert.match(current,/Sun, which follows enemies and spreads the consumed Ignite/);
+    assert.match(current,/cannot support skills that already consume Ignite or skills used by Minions/);
+    for(const href of ['https://vaal.tools/gems/solerai_s_spite/','https://poe2db.tw/us/Solerais_Spite','https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Lineage%20Support%3A%20Solerai%27s%20Spite']) {
+     assert.equal(await soleraiDetail.locator('.entity-refs a[href="'+href+'"]').count(),1,href);
+    }
+    const historical=soleraiDetail.getByText('From the 1.0 game files',{exact:true});
+    await historical.click();
+    const historicalDrawer=soleraiDetail.locator('details[data-reviewed-properties][open]');
+    await historicalDrawer.waitFor();
+    assert.equal(await historicalDrawer.count(),1);
+    assert.equal(await historicalDrawer.locator(':scope > summary').innerText(),'From the 1.0 game files');
+    const prior=await historicalDrawer.innerText();
+    assert.match(prior,/Minimum level(?:\s|—)*65/);
+    assert.match(prior,/Cannot Support Skills which already Consume Ignite, or Skills used by Minions[.]/);
+    assert.match(prior,/Solerai's Sun · Base cooldown/);
+    assert.match(prior,/Solerai's Sun · Stored uses/);
+    const orb=solerai.locator('details[data-client-build="1.0.0.2"]');
+    await orb.locator('summary').click();
+    await orb.locator('[data-client-content] p').first().waitFor();
+    assert.match(await orb.innerText(),/Orb lasts 5 seconds.*base Ignite radius is 3 metres/);
     await p.goto(base+'#page=search-roadmap');
     const q=p.locator('#page-search-roadmap.active #search-global');
     await q.fill('Frenzied Riposte');

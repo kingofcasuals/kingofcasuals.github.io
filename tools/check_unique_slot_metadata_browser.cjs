@@ -53,6 +53,65 @@ const holds=['hand-of-the-lords','reach-of-night','the-river'].map(name=>'unique
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    console.log('PASS',engine,width,'all 40 searched class tags, fixed dagger group, shield/buckler separation and three exact-name holds');
    await page.close();
+   // A fresh page keeps the alias cohort below native History write quotas.
+   const aliases=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+   try{
+    aliases.setDefaultTimeout(10000);
+    await aliases.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await aliases.goto(base);
+    const home=aliases.locator('#home-build-query');
+    const typed='unique cross-bows';
+    await home.fill(typed);await home.press('Enter');
+    await aliases.waitForURL('**/#items');
+    const field=aliases.locator('#search-global'),results=aliases.locator('#item-catalogue-list button[data-item-id]');
+    const state=aliases.getByRole('combobox',{name:'Version',exact:true}),count=aliases.locator('[data-item-status]');
+    await count.getByText('Showing 1–15 of 15 matching items.',{exact:true}).waitFor();
+    assert.equal(await field.inputValue(),typed);assert.equal(await state.inputValue(),'current');
+    async function ordered(q){
+     const version=await state.inputValue();
+     await field.fill(q);
+     await aliases.waitForFunction(({q,version})=>{const s=lookupSearchState();return s.itemCatalogueQuery===q&&s.itemCataloguePage===1&&s.itemCatalogueVersion===version&&document.querySelector('[data-item-status]')?.textContent.startsWith('Showing 1–');},{q,version});
+     const ids=[];let page=1;
+     for(;;){
+      ids.push(...await results.evaluateAll(es=>es.map(e=>e.dataset.itemId)));
+      const next=aliases.getByRole('button',{name:'Next results',exact:true}).first();
+      if(!await next.isVisible()||!await next.isEnabled())break;
+      await next.click();
+      await aliases.waitForFunction(wanted=>lookupSearchState().itemCataloguePage===wanted&&document.querySelector('[data-item-status]')?.textContent.startsWith('Showing '+((wanted-1)*25+1)+'–'),++page);
+     }
+     assert.equal(new Set(ids).size,ids.length,q+' duplicates');
+     assert.equal(await field.inputValue(),q);
+     assert.equal(Number((await count.innerText()).match(/of (\d+) matching items?\./)?.[1]),ids.length,q+' complete pagination');
+     return ids;
+    }
+    for(const v of ['current','all']){
+     await state.selectOption(v);
+     for(const [canonical,variants] of [['crossbow',['cross-bow','cross bow']],['crossbows',['cross-bows','cross bows']],['unique crossbows',['unique cross-bows','unique cross bows']]]){
+      const expected=await ordered(canonical);assert.ok(expected.length>0,canonical);
+      if(canonical.startsWith('unique '))assert.ok(expected.every(id=>id.startsWith('unique:')));
+      else assert.ok(expected.some(id=>id.startsWith('base:')));
+      for(const q of variants)assert.deepEqual(await ordered(q),expected,v+' '+q);
+     }
+    }
+    for(const wrong of ['unique cross-bowler','zzkocnomatch cross-bows']){
+     await field.fill(wrong);
+     await count.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+     assert.equal(await results.count(),0);
+    }
+    await field.fill(typed);
+    const target=aliases.getByRole('button',{name:'Details for Gatecrasher',exact:true});
+    await target.waitFor();assert.equal(await target.getAttribute('data-item-id'),'unique:gatecrasher:regular');
+    await target.press('Enter');
+    await aliases.waitForURL('**/#item=unique%3Agatecrasher%3Aregular');
+    await aliases.getByRole('region',{name:'Gatecrasher item details',exact:true}).waitFor();
+    await aliases.goBack();
+    await aliases.waitForURL('**/#items');
+    await aliases.waitForFunction(()=>document.activeElement?.dataset.itemId==='unique:gatecrasher:regular');
+    assert.equal(await field.inputValue(),typed);assert.equal(await state.inputValue(),'all');
+    assert.equal(await target.getAttribute('aria-expanded'),'false');
+    assert.ok(await aliases.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    console.log('PASS',engine,width,'crossbow search aliases: exact ordered IDs, Home scope, typed query and Back focus');
+   }finally{await aliases.close();}
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

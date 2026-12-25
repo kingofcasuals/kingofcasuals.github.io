@@ -290,6 +290,25 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    if(id===itemKey('guiding-palm-of-the-eye'))assert.equal(await s.getByText('Purity of Fire',{exact:true}).count(),0);
    if(id===itemKey('screamcatcher'))assert.match(await s.textContent(),/Base skill.*Eternal Screams.*Triggered effect/s);
    if(id===itemKey('grasp-of-undeath'))assert.doesNotMatch(await s.textContent(),/Mana Drain|Galvanic Field/);
+   const masterDefence=card.locator('[data-item-master-reach-base-defence101]');
+   assert.equal(await masterDefence.count(),id===masterReach?1:0,id);
+   if(id===masterReach){
+    assert.equal(await masterDefence.getAttribute('data-unique-id'),'10040',id);
+    assert.equal(await masterDefence.getAttribute('data-base-id'),'3034',id);
+    assert.equal(await masterDefence.textContent(),'Base defences before quality and modifiers: 98 Armour · 27 Energy Shield. Vaal Tools 1.0.1 base data ↗ · 9SKY base stats ↗',id);
+    assert.deepEqual(await masterDefence.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
+     'https://vaal.tools/uniques/the_master_s_reach/','https://ninthskygames.com/en/poe2/items/gloves/the-masters-reach'],id);
+    assert.doesNotMatch(await masterDefence.textContent(),/353|470|97–130|Fists of Stone|Untether/);
+   }
+  }
+  for(const id of ['base:tethering-bands:regular','unique:caged-mammoth:regular']){
+   const card=await open(id);
+   await card.locator(id.startsWith('base:')?'[data-reviewed-properties]':'[data-item-current-named101]').waitFor();
+   assert.equal(await card.locator('[data-item-master-reach-base-defence101]').count(),0,id);
+   if(id.startsWith('base:')){
+    const p=await card.locator('[data-reviewed-properties]').innerText();
+    assert.match(p,/Armour[\s\S]*98/);assert.match(p,/Energy Shield[\s\S]*27/);
+   }else assert.equal(await card.locator('[data-item-named101-transformed]').count(),1,id);
   }
   // Exact alias cards now carry separate credit alongside their native comparison links.
   for(const [key,slug] of [['ervig-s-ruin','Ervigs_Cane'],['ancestral-commander','Ancestral_Arbalest'],['conqueror-s-demand','Pale_Sovereigns_Demand']]){

@@ -70,6 +70,28 @@ function syncAttackFilter(){
  setText('attack-status',!view?'Attack flags unavailable.':!n?'No attack flags supplied for this observation. This does not mean castles are safe.':attacked+(attacked===1?' castle':' castles')+' reported under attack; '+n+' of '+view.data.length+(n===1?' has':' have')+' an explicit attack flag. Not live. '+(allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
 }
 function visibleCastle(c){if(!c)return false;return ownerMatches.has(c.index)||isWeapon(c)||((!$('attacks-only').checked||isAttacked(c))&&(filter==='all'||(inPlay(c)&&c.faction===filter)));}
+// A numeric result is below the details on a narrow layout. Keep its exact
+// keyboard destination visible if native focus/scroll or layout settles later.
+function revealNumericCastleDetails(id,snapshot,query){
+ const heading=$('detail-title'),details=$('details'),cancel=new AbortController();
+ const signal=cancel.signal;
+ for(const type of ['pointerdown','touchstart','wheel','keydown','pagehide'])
+  window.addEventListener(type,event=>{if(event.isTrusted)cancel.abort();},{capture:true,passive:true,signal});
+ const owned=()=>!signal.aborted&&document.activeElement===heading&&view===snapshot&&selection===id&&$('owner-query').value.trim()===query;
+ const reveal=()=>heading.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ heading.focus({preventScroll:true});reveal();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(owned()){
+   const top=heading.getBoundingClientRect(),source=details.firstElementChild?.getBoundingClientRect(),name=details.querySelector('h3')?.getBoundingClientRect();
+   const height=window.visualViewport?.height||innerHeight;
+   // On very short/enlarged views prioritize the focused heading when the
+   // complete identity physically cannot fit together.
+   const identityFits=!!(source&&name&&name.bottom-top.top<=height);
+   if(top.top<-.5||top.bottom>height+.5||(identityFits&&(source.top<-.5||name.bottom>height+.5)))reveal();
+  }
+  cancel.abort();
+ }));
+}
 function updateOwnerMatches(){
  const input=$('owner-query'),query=input.value.trim(),exact=$('owner-exact').checked;
  const ownersAllowed=ownersAvailable(),names=ownersAllowed?ownerOverlay.size:0;
@@ -83,7 +105,7 @@ function updateOwnerMatches(){
   const li=make('li'),button=make('button','#'+c.index+' · '+c.faction+' · '),name=make('bdi',ownerName(c)||'Owner unavailable in saved data');
   button.type='button';button.dataset.ownerMatch=String(c.index);button.append(name);
   if(!inPlay(c))button.append(document.createTextNode(' · Destroyed (not in play)'));
-  button.addEventListener('click',e=>{selectCastle(c.index,{center:true});if(castleId&&e.isTrusted&&e.detail===0){const heading=$('detail-title');heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}else $('castle-select').focus();});li.append(button);return li;
+  button.addEventListener('click',e=>{selectCastle(c.index,{center:true});if(castleId&&e.isTrusted&&e.detail===0)revealNumericCastleDetails(c.index,view,query);else $('castle-select').focus();});li.append(button);return li;
  }));
 }
 function refreshOwnerSearch(){
