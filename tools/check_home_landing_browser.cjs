@@ -87,20 +87,25 @@ async function verifyLegacy(p){
            const image=eventPanel.locator('#'+id);await image.scrollIntoViewIfNeeded();
            // Lazy SVG source selection is asynchronous after Home mounts. Require the actual current image
            // to load from its exact immutable URL before asking the native decoder to confirm it.
-           const ready=await p.waitForFunction(async ({id,url,relative})=>{
-            const selector='#page-overview.active #'+id,el=document.querySelector(selector);
-            const same=i=>i instanceof HTMLImageElement&&i.isConnected&&document.querySelector(selector)===i&&i.getAttribute('src')===relative&&i.currentSrc===url&&i.complete&&i.naturalWidth===1200&&i.naturalHeight===600;
-            const state=i=>({connected:i?.isConnected,sameNode:document.querySelector(selector)===i,currentSrc:i?.currentSrc,complete:i?.complete,width:i?.naturalWidth,height:i?.naturalHeight});
-            if(!same(el))return false;
+           const ready=await p.waitForFunction(({id,url,relative})=>{
+            const el=document.querySelector('#page-overview.active #'+id);
+            return el instanceof HTMLImageElement&&el.isConnected&&el.getAttribute('src')===relative&&el.currentSrc===url&&el.complete&&el.naturalWidth===1200&&el.naturalHeight===600;
+           },{id,url:base+path,relative:'./'+path});
+           assert.equal(await ready.jsonValue(),true);await ready.dispose();
+           const witness=await image.evaluate(async (el,{id,url,relative})=>{
+            const selector='#page-overview.active #'+id;
+            const same=()=>el instanceof HTMLImageElement&&el.isConnected&&document.querySelector(selector)===el&&el.getAttribute('src')===relative&&el.currentSrc===url&&el.complete&&el.naturalWidth===1200&&el.naturalHeight===600;
+            const state=()=>({connected:el.isConnected,sameNode:document.querySelector(selector)===el,currentSrc:el.currentSrc,complete:el.complete,width:el.naturalWidth,height:el.naturalHeight});
             await new Promise(requestAnimationFrame);
-            if(!same(el))return false;
-            const before=state(el);
-            try{await el.decode()}catch(e){throw Error('Home illustration native decode '+id+': '+JSON.stringify({name:e.name,message:e.message,before,after:state(el)}));}
-            if(!same(el))throw Error('Home illustration changed during decode '+id+': '+JSON.stringify({before,after:state(el)}));
-            return true;
-           },{id,url:base+path,relative:'./'+path});await ready.dispose();
-           assert.deepEqual(await image.evaluate(el=>[el.currentSrc,el.naturalWidth,el.naturalHeight]),[base+path,1200,600]);
-           assert.ok(await image.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=220&&r.height>=100&&r.left>=0&&r.right<=innerWidth+1}),id+' '+width);
+            const before=state();
+            if(!same())throw Error('Home illustration not ready '+id+': '+JSON.stringify(before));
+            try{await el.decode()}catch(e){throw Error('Home illustration native decode '+id+': '+JSON.stringify({name:e.name,message:e.message,before,after:state()}));}
+            if(!same())throw Error('Home illustration changed during decode '+id+': '+JSON.stringify({before,after:state()}));
+            const r=el.getBoundingClientRect();
+            return {dimensions:[el.currentSrc,el.naturalWidth,el.naturalHeight],layout:r.width>=220&&r.height>=100&&r.left>=0&&r.right<=innerWidth+1};
+           },{id,url:base+path,relative:'./'+path});
+           assert.deepEqual(witness.dimensions,[base+path,1200,600]);
+           assert.ok(witness.layout,id+' '+width);
          }
          await overflow(p,'Home event illustrations '+width);
          assert.equal(await eventPanel.locator('#home-war-atlas').getAttribute('href'),'./war-atlas/');
