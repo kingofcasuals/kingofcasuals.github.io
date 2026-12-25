@@ -196,7 +196,40 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   assert.equal(await atlas.getAttribute('id'),'home-war-atlas-link');
   assert.match(await atlas.getAttribute('rel'),/\bnoreferrer\b/);
   assert.equal(await home.locator('a[href="https://exilenexus.com/poe2/conquerors"]').count(),1);
-  assert.equal(await eventPanel.locator('img,iframe,video,script,object,embed').count(),0);
+  // These exact original same-origin banners are deliberately visible; no third-party embed or copied screenshot.
+  assert.equal(await eventPanel.locator('iframe,video,script,object,embed').count(),0);
+  assert.equal(await eventPanel.locator('img').count(),2);
+  for(const [id,path,alt] of [
+   ['home-weapon-event-art','assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg','Original illustration of a dark fortress overlooking a glowing corruption fissure'],
+   ['home-war-atlas-art','assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg','Original schematic illustration of map contours, a river and colorful fortress markers']
+  ]){
+   const image=eventPanel.locator('#'+id);await image.scrollIntoViewIfNeeded();
+   // Lazy SVG source selection is asynchronous after Home mounts. Require the actual current image
+   // to load from its exact immutable URL before asking the native decoder to confirm it.
+   const ready=await p.waitForFunction(({id,url,relative})=>{
+    const el=document.querySelector('#page-overview.active #'+id);
+    return el instanceof HTMLImageElement&&el.isConnected&&el.getAttribute('src')===relative&&el.currentSrc===url&&el.complete&&el.naturalWidth===1200&&el.naturalHeight===600;
+   },{id,url:base+path,relative:'./'+path});
+   assert.equal(await ready.jsonValue(),true);await ready.dispose();
+   const witness=await image.evaluate(async (el,{id,url,relative})=>{
+    const selector='#page-overview.active #'+id;
+    const same=()=>el instanceof HTMLImageElement&&el.isConnected&&document.querySelector(selector)===el&&el.getAttribute('src')===relative&&el.currentSrc===url&&el.complete&&el.naturalWidth===1200&&el.naturalHeight===600;
+    const state=()=>({connected:el.isConnected,sameNode:document.querySelector(selector)===el,currentSrc:el.currentSrc,complete:el.complete,width:el.naturalWidth,height:el.naturalHeight});
+    await new Promise(requestAnimationFrame);
+    const before=state();
+    if(!same())throw Error('Home illustration not ready '+id+': '+JSON.stringify(before));
+    try{await el.decode()}catch(e){throw Error('Home illustration native decode '+id+': '+JSON.stringify({name:e.name,message:e.message,before,after:state()}));}
+    if(!same())throw Error('Home illustration changed during decode '+id+': '+JSON.stringify({before,after:state()}));
+    const r=el.getBoundingClientRect();const c=el.closest('.home-event-art-card').getBoundingClientRect();
+    return {dimensions:[el.currentSrc,el.naturalWidth,el.naturalHeight],layout:r.width>=220&&r.height>=100&&r.left>=c.left-1&&r.right<=c.right+1&&r.right<=innerWidth+1};
+   },{id,url:base+path,relative:'./'+path});
+   assert.equal(await image.getAttribute('src'),'./'+path);
+   assert.equal(await image.getAttribute('alt'),alt);
+   assert.deepEqual(witness.dimensions,[base+path,1200,600]);
+   assert.ok(witness.layout,id+' responsive layout');
+  }
+  assert.equal(await eventPanel.locator('#home-war-atlas').getAttribute('href'),'./war-atlas/');
+  assert.equal(await eventPanel.getByRole('heading',{name:'War Atlas',exact:true}).count(),1);
   await homeMedia.focus();await p.keyboard.press('Tab');
   assert.equal(await atlas.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
   await settle();

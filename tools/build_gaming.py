@@ -9,7 +9,7 @@ from item_before_comparisons import PATH as BEFORE_COMPARISONS
 from item_patch_101 import load_patch_101
 from item_named_upgrade_101 import load_named_upgrades
 from build_item_catalogue import load_current_accessory_base13, load_current_named_amulet_keywords4, load_current_ring_copies2, load_current_named_belt_variants3, load_current_named_closeout6, load_named_flasks4, load_named_jewels_belts9, load_item_launch_status11223, load_named_ranged_equip3, load_named_held_armour_equip3, load_named_talisman_shyaba_equip3, load_named_focus_equip4, load_named_armour_equip42, load_named_body_equip20, load_amulet_native17, load_current_armour_variants, load_named_ring_socket3, load_named_ring_full4, load_named_jewel_examples2, load_serpent_hatch, load_named_amulet_full3, load_ring_native21, load_accessory_observations, load_weapon_tooltips, load_weapon_families, load_canonical_slot_confirmations, load_projected_named_profiles, decode as decode_item_catalogue, emit as emit_item_catalogue
-from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files
+from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files, home_event_art_files
 from render_guide import render
 from war_atlas_static import payloads as war_atlas_payloads
 from guide_assets import externalize
@@ -24,7 +24,7 @@ def build(output):
     out=Path(output).resolve()
     if out.exists() or out.is_relative_to(ROOT):
         raise ValueError("Use a fresh output directory outside the source checkout.")
-    listed=list(PUBLIC)+sorted(backdrop_files(SOURCE) | ascendancy_tree_files(SOURCE) | ascendancy_picture_files(SOURCE) | ascendancy_reveal_files(SOURCE) | media_preview_files(SOURCE) | item_filter_files(SOURCE) | campaign_clip_files(SOURCE) | release_promo_files(SOURCE))+[p.relative_to(SOURCE).as_posix() for p in (SOURCE/'data').glob('gem-details-*.json')]
+    listed=list(PUBLIC)+sorted(backdrop_files(SOURCE) | ascendancy_tree_files(SOURCE) | ascendancy_picture_files(SOURCE) | ascendancy_reveal_files(SOURCE) | media_preview_files(SOURCE) | item_filter_files(SOURCE) | campaign_clip_files(SOURCE) | release_promo_files(SOURCE) | home_event_art_files(SOURCE))+[p.relative_to(SOURCE).as_posix() for p in (SOURCE/'data').glob('gem-details-*.json')]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('ascendancy-preview-1.0-*.json'))]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('passive-tree-1.0.0.*.json'))]
     listed += [p.relative_to(SOURCE).as_posix() for pattern in ('ascendancy-preview-1.0.1-*.json','passive-tree-1.0.1.*.json') for p in sorted((SOURCE/'data').glob(pattern))]

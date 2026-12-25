@@ -81,6 +81,37 @@ async function verifyLegacy(p){
        await avatar.evaluate(img=>img.decode());
        const icon=await avatar.boundingBox();
        assert.ok(icon&&icon.width>=50&&icon.y+icon.height<height,JSON.stringify(icon));
+       if([320,390,1920].includes(width)){
+         const eventPanel=m.locator('section[aria-labelledby="home-castle-event-title"]');
+         for(const [id,path] of [['home-weapon-event-art','assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg'],['home-war-atlas-art','assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg']]){
+           const image=eventPanel.locator('#'+id);await image.scrollIntoViewIfNeeded();
+           // Lazy SVG source selection is asynchronous after Home mounts. Require the actual current image
+           // to load from its exact immutable URL before asking the native decoder to confirm it.
+           const ready=await p.waitForFunction(({id,url,relative})=>{
+            const el=document.querySelector('#page-overview.active #'+id);
+            return el instanceof HTMLImageElement&&el.isConnected&&el.getAttribute('src')===relative&&el.currentSrc===url&&el.complete&&el.naturalWidth===1200&&el.naturalHeight===600;
+           },{id,url:base+path,relative:'./'+path});
+           assert.equal(await ready.jsonValue(),true);await ready.dispose();
+           const witness=await image.evaluate(async (el,{id,url,relative})=>{
+            const selector='#page-overview.active #'+id;
+            const same=()=>el instanceof HTMLImageElement&&el.isConnected&&document.querySelector(selector)===el&&el.getAttribute('src')===relative&&el.currentSrc===url&&el.complete&&el.naturalWidth===1200&&el.naturalHeight===600;
+            const state=()=>({connected:el.isConnected,sameNode:document.querySelector(selector)===el,currentSrc:el.currentSrc,complete:el.complete,width:el.naturalWidth,height:el.naturalHeight});
+            await new Promise(requestAnimationFrame);
+            const before=state();
+            if(!same())throw Error('Home illustration not ready '+id+': '+JSON.stringify(before));
+            try{await el.decode()}catch(e){throw Error('Home illustration native decode '+id+': '+JSON.stringify({name:e.name,message:e.message,before,after:state()}));}
+            if(!same())throw Error('Home illustration changed during decode '+id+': '+JSON.stringify({before,after:state()}));
+            const r=el.getBoundingClientRect();
+            return {dimensions:[el.currentSrc,el.naturalWidth,el.naturalHeight],layout:r.width>=220&&r.height>=100&&r.left>=0&&r.right<=innerWidth+1};
+           },{id,url:base+path,relative:'./'+path});
+           assert.deepEqual(witness.dimensions,[base+path,1200,600]);
+           assert.ok(witness.layout,id+' '+width);
+         }
+         await overflow(p,'Home event illustrations '+width);
+         assert.equal(await eventPanel.locator('#home-war-atlas').getAttribute('href'),'./war-atlas/');
+         assert.equal(await eventPanel.locator('#home-war-atlas-link').getAttribute('href'),'https://exilenexus.com/poe2/conquerors');
+         await p.evaluate(()=>scrollTo(0,0));
+       }
        if(width===320){
          const second=await p.locator('.home-entry-box').nth(1).boundingBox();
          const viewH=await p.evaluate(()=>innerHeight);
