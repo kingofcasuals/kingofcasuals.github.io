@@ -11,7 +11,9 @@ function frame(at,later,attackFlags=false){
   const adjacent=[x>0&&index-1,x<9&&index+1,y>0&&index-10,y<9&&index+10].filter(v=>v!==false);
   const faction=index<33?'Karui':index<66?'Ezomyte':'Maraketh';
   const row={index,block_x:x-2,block_y:y+12,captured:at,faction:later&&index===1?'Maraketh':faction,relative_strength:((index+3)%100)/100,commanders:index+(later?2:1),adjacent_castle_indices:adjacent,flags:index===(later?95:94)?{WeaponPreparing:true}:{}};
-  if(later&&attackFlags){if([33,67,95].includes(index))row.flags.UnderAttack=true;else if(index===0)row.flags.UnderAttack=false;}
+  if(later&&attackFlags==='single'&&index===33)row.flags.UnderAttack=true;
+  else if(later&&attackFlags==='zero'&&index===0)row.flags.UnderAttack=false;
+  else if(later&&attackFlags===true){if([33,67,95].includes(index))row.flags.UnderAttack=true;else if(index===0)row.flags.UnderAttack=false;}
   if(later&&[0,1].includes(index))row.account='Fictional-Café#0001';
   if(later&&index===2)row.account='Fictional-<img src=x onerror=alert(1)>#0002';
   return row;

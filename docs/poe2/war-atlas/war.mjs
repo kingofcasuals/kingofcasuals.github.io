@@ -67,7 +67,7 @@ function syncAttackFilter(){
  const allowed=!!n&&ownerFrame();
  if(!allowed)control.checked=false;
  control.disabled=!allowed;
- setText('attack-status',!view?'Attack flags unavailable.':!n?'No attack flags supplied for this observation. This does not mean castles are safe.':attacked+' castles reported under attack; '+n+' of '+view.data.length+' have an explicit attack flag. Not live. '+(allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
+ setText('attack-status',!view?'Attack flags unavailable.':!n?'No attack flags supplied for this observation. This does not mean castles are safe.':attacked+(attacked===1?' castle':' castles')+' reported under attack; '+n+' of '+view.data.length+(n===1?' has':' have')+' an explicit attack flag. Not live. '+(allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
 }
 function visibleCastle(c){if(!c)return false;return ownerMatches.has(c.index)||isWeapon(c)||((!$('attacks-only').checked||isAttacked(c))&&(filter==='all'||(inPlay(c)&&c.faction===filter)));}
 function updateOwnerMatches(){
