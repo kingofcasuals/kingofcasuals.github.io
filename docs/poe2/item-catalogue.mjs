@@ -7910,6 +7910,9 @@ function renderNamedUpgrade(envelope,row){
    const display=displayName(r),name=loose(display);
    if(trim(display)===literal)return 4;
    if(name===normalized)return 3;
+   // Omitting the leading article from a complete current Unique name is
+   // stronger than a partial slot/name match, not stronger than a literal name.
+   if(r.kind==='unique'&&r.variant==='regular'&&!r.historical_identity&&name.startsWith('the ')&&name.slice(4)===normalized)return 2.5;
    // A named current Unique plus its exact slot still names that item.
    // Do not sort a Runemastered copy ahead just because of its prefix.
    if(r.kind==='unique'&&!r.historical_identity){

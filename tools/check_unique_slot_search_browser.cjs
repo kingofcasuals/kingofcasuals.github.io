@@ -51,6 +51,86 @@ const aliases=Object.entries({'staves':'Staff','warstaves':'Warstaff','quarterst
    for(const [query,name] of [['Viper’s Pledge','viper-s-pledge'],['Winter’s Bite','winter-s-bite'],['Dream Fragments','dream-fragments']]){
     await search.fill(query);assert.equal(await buttons.first().getAttribute('data-item-id'),'unique:'+name+':regular');
    }
+   // A complete name without "The" is still the standard named Unique,
+   // above its partial-match upgrade or base rows; explicit variants stay separate.
+   const ordered=async(query,expected)=>{
+    await search.fill(query);
+    await page.waitForFunction(({query,expected})=>{
+     const actual=[...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(el=>el.dataset.itemId);
+     return document.getElementById('search-global').value===query&&lookupSearchState().itemCatalogueQuery===query&&JSON.stringify(actual)===JSON.stringify(expected);
+    },{query,expected});
+    assert.deepEqual(await buttons.evaluateAll(es=>es.map(e=>e.dataset.itemId)),expected,query);
+    const status=page.locator('[data-item-status]');
+    const text=expected.length?'Showing 1–'+expected.length+' of '+expected.length+(expected.length===1?' matching item.':' matching items.'):'No match in the item catalogue.';
+    await status.getByText(text,{exact:true}).waitFor();
+   };
+   const articleCore=[
+    ["Brass Dome",["unique:the-brass-dome:regular","unique:the-brass-dome:runeforged"]],
+    ["Sentry",["unique:the-sentry:regular","socketable:legacy-of-the-sentry:regular","unique:the-sentry:runeforged","unique:the-sentry:runemastered"]],
+   ];
+   for(const [query,expected] of articleCore)await ordered(query,expected);
+   for(const [query,,expected] of [
+    ["The Brass Dome","current",["unique:the-brass-dome:regular","unique:the-brass-dome:runeforged"]],
+    ["Runeforged Brass Dome","current",["unique:the-brass-dome:runeforged"]],
+    ["Runeforged The Brass Dome","current",["unique:the-brass-dome:runeforged"]],
+    ["Runeforged Sentry","current",["unique:the-sentry:runeforged"]],
+    ["Runemastered Sentry","current",["unique:the-sentry:runemastered"]],
+    ["Brass","current",["unique:the-brass-dome:runeforged","unique:the-brass-dome:regular"]],
+    ["Splinter of Loratta","current",["unique:the-splinter-of-lorrata:regular"]],
+    ["Vow of Naoma","current",["unique:vow-of-noama:runemastered","unique:vow-of-noama:regular"]],
+    ["Runemastered Vow of Naoma","current",["unique:vow-of-noama:runemastered"]],
+    ["Sanguar Resin","current",["currency:crimson-copper:regular"]],
+   ])await ordered(query,expected);
+   if(width===1920){
+    // Freeze all other affected full-name omissions against the actual index.
+    for(const [query,expected] of [
+    ["Adorned",["unique:the-adorned:regular","base:adorned-coat:regular","base:adorned-gloves:regular","unclassified:adorned-wraps:regular"]],
+    ["Anvil",["unique:the-anvil:regular","base:anvil-maul:regular"]],
+    ["Auspex",["unique:the-auspex:regular","unique:the-auspex:runemastered"]],
+    ["Barrow Dweller",["unique:the-barrow-dweller:regular","unique:the-barrow-dweller:runemastered"]],
+    ["Biting Gale",["unique:the-biting-gale:regular","unique:the-biting-gale:runemastered"]],
+    ["Black Doubt",["unique:the-black-doubt:regular","unique:the-black-doubt:runemastered"]],
+    ["Black Insignia",["unique:the-black-insignia:regular","unique:the-black-insignia:runemastered"]],
+    ["Blood Thorn",["unique:the-blood-thorn:regular","unique:the-blood-thorn:runeforged"]],
+    ["Bringer of Rain",["unique:the-bringer-of-rain:regular","unique:the-bringer-of-rain:runemastered"]],
+    ["Celestial Brace",["unique:the-celestial-brace:regular","unique:the-celestial-brace:runemastered"]],
+    ["Coming Calamity",["unique:the-coming-calamity:regular","unique:the-coming-calamity:runemastered"]],
+    ["Covenant",["unique:the-covenant:regular","unique:the-covenant:runemastered"]],
+    ["Devouring Diadem",["unique:the-devouring-diadem:regular","unique:the-devouring-diadem:runemastered"]],
+    ["Empty Roar",["unique:the-empty-roar:regular","unique:the-empty-roar:runeforged"]],
+    ["Eternal Spark",["unique:the-eternal-spark:regular","unique:the-eternal-spark:runemastered"]],
+    ["Fallen Formation",["unique:the-fallen-formation:regular","socketable:legacy-of-the-fallen-formation:regular","unique:the-fallen-formation:runemastered"]],
+    ["Flesh Poppet",["unique:the-flesh-poppet:regular","unique:the-flesh-poppet:runeforged"]],
+    ["Hallowed Monarch",["unique:the-hallowed-monarch:regular","unique:the-hallowed-monarch:runemastered"]],
+    ["Hollow Mask",["unique:the-hollow-mask:regular","unique:the-hollow-mask:runemastered"]],
+    ["Honoured Dead",["unique:the-honoured-dead:regular","unique:the-honoured-dead:runemastered"]],
+    ["Infinite Pursuit",["unique:the-infinite-pursuit:regular","unique:the-infinite-pursuit:runemastered"]],
+    ["Knight-errant",["unique:the-knight-errant:regular","socketable:legacy-of-the-knight-errant:regular","unique:the-knight-errant:runemastered"]],
+    ["Leviathan",["unique:the-leviathan:regular","unique:the-leviathan:runemastered"]],
+    ["Mutable Star",["unique:the-mutable-star:regular","unique:the-mutable-star:runemastered"]],
+    ["Prisoner's Manacles",["unique:the-prisoner-s-manacles:regular","unique:the-prisoner-s-manacles:runemastered"]],
+    ["Rat Cage",["unique:the-rat-cage:regular","unique:the-rat-cage:runemastered"]],
+    ["River",["unique:the-river:regular","unclassified:river-raiment:regular"]],
+    ["Smiling Knight",["unique:the-smiling-knight:regular","unique:the-smiling-knight:runemastered"]],
+    ["Splinter of Lorrata",["unique:the-splinter-of-lorrata:regular","unique:the-splinter-of-lorrata:runeforged"]],
+    ["Sunken Vessel",["unique:the-sunken-vessel:regular","unique:the-sunken-vessel:runemastered"]],
+    ["Surrender",["unique:the-surrender:regular","unique:the-surrender:runemastered"]],
+    ["Three Dragons",["unique:the-three-dragons:regular","unique:the-three-dragons:runemastered"]],
+    ["Unleashed",["unique:the-unleashed:regular","unique:the-unleashed:runemastered"]],
+    ["Vertex",["unique:the-vertex:regular","unique:the-vertex:runemastered"]],
+    ["Vile Knight",["unique:the-vile-knight:regular","socketable:legacy-of-the-vile-knight:regular","unique:the-vile-knight:runemastered"]],
+    ["Wanderer",["unique:the-wanderer:regular","unique:the-wanderer:runemastered","base:wanderer-armour:regular","base:wanderer-shoes:regular"]],
+    ])await ordered(query,expected);
+    await version.selectOption('historic');
+    for(const [query,,expected] of [
+    ["Road Warrior","historic",["unique:the-road-warrior:regular"]],
+    ["The Road Warrior","historic",["unique:the-road-warrior:regular"]],
+    ["Brass Dome","historic",[]],
+    ])await ordered(query,expected);
+    await version.selectOption('all');
+    for(const [query,expected] of articleCore)await ordered(query,expected);
+    await version.selectOption('current');
+   }
    await search.fill('daggers');assert(await buttons.evaluateAll(es=>es.some(e=>e.dataset.itemId.startsWith('base:'))));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS',engine,width,slots.length,'canonical slots, 28 alias/scope cases, fast typing, named and ordinary searches');
