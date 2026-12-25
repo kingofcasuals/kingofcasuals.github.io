@@ -128,6 +128,51 @@ const selector='[data-database-gem-note]';
     A.equal(await results.locator('[data-vaal-skill]').count(),0);
     await scope.selectOption('ALL');
    }
+   // Exact current Lineage additions, with still-visible historical facts and sibling controls.
+   for(const [id,name,slug,db,expected,version] of [
+    ['p100-sup-new-innocence-s-ambition',"Innocence's Ambition",'innocence_s_ambition','Innocences_Ambition',/Supported skills cannot Ignite.*projectiles pierce Ignited enemies an additional time.*another skill to apply Ignite first/,'1.0.0'],
+    ['p100-sup-new-meginord-s-pride',"Meginord's Pride",'meginord_s_pride','Meginords_Pride',/Hits from supported skills apply Sundered Armour to enemies with Fully Broken Armour/,'1.0.0'],
+    ['p100-sup-new-lundara-s-gale',"Lundara's Gale",'lundara_s_gale','Lundaras_Gale',/Cooldown Recovery Rate modifiers on the supported Storm skill also change how often Gale triggers/,'1.0.0'],
+    ['p100-sup-new-hyrri-s-draw',"Hyrri's Draw",null,null,null,'1.0.0'],
+    ['p100-sup-new-viridi-s-lead',"Viridi's Lead",null,null,null,'1.0.0'],
+    ['p050-sup-1-advancing-storm','Advancing Storm',null,null,null,'0.5.0']
+   ]){
+    const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+    await q.fill(term);await button.press('Enter');
+    await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
+    const note=card.locator('[data-current-lineage-support-101]');
+    A.equal(await note.count(),Number(Boolean(slug)),id);
+    if(slug){
+     await note.scrollIntoViewIfNeeded();
+     A.match(await note.innerText(),expected,id);
+     const vaal=note.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}),poe=note.getByRole('link',{name:'PoE2DB ↗',exact:true});
+     A.equal(await vaal.getAttribute('href'),'https://vaal.tools/gems/'+slug+'/',id);
+     A.equal(await poe.getAttribute('href'),'https://poe2db.tw/us/'+db,id);
+     for(const link of [vaal,poe]){
+      A.equal(await link.getAttribute('target'),'_blank',id);
+      A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+     }
+     A.equal(await card.locator('details [data-current-lineage-support-101],.skill-patch-scope [data-current-lineage-support-101]').count(),0,id);
+     A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+     const old=card.locator('details.client-observation:not([data-client-build])').filter({hasText:'From the 1.0.0.2 game files'});
+     A.equal(await old.count(),1,id);
+     await old.locator('summary').press('Enter');
+     const oldText=await old.innerText();
+     A.match(oldText,id.endsWith('innocence-s-ambition')?/20–30 added Fire Damage/:id.endsWith('meginord-s-pride')?/30 Glory.*50%.*20% more Damage/s:/2.5 seconds.*2 seconds.*0.66 seconds/s,id);
+     A.doesNotMatch(oldText,expected,id+' 1.0.0.2 source must stay separate');
+     A.equal(await old.locator('[data-current-lineage-support-101]').count(),0,id);
+     A.deepEqual(await p.evaluate(id=>{
+      const row=DATA.entries.find(e=>e.id===id);
+      return [{...row,ver:'0.5.0'},{...row,entity:'Different Support'},{...row,cat:'Skills'},{...row,steamOnly:true}].map(renderCurrentLineageSupport101);
+     },id),['','','',''],id);
+    }
+    await p.goBack({waitUntil:'commit'});
+    await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+    A.equal(await q.inputValue(),term,id);
+    await scope.selectOption('NUMERIC');
+    A.equal(await results.locator('[data-current-lineage-support-101]').count(),0,id);
+    await scope.selectOption('ALL');
+   }
    for(const term of ['Fist of War I','Fist of War II','0.2.0 Fist of War']){
     await q.fill(term);
     await results.locator('.entry-row').first().waitFor();

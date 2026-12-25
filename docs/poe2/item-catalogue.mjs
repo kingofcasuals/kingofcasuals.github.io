@@ -5517,6 +5517,33 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    hotfix.append(link);section.append(hotfix);
   }
   if(typeof d.scope==='string')section.append(create('p',d.scope));
+  // Two current named grants, never infer an item's actual grant rank.
+  // Vaal 1.0.1 exact named item records: Unique 372 / Permafrost Staff 2214;
+  // Unique 257 / Lapis Amulet 2606; Heart of Ice gem 1041 / effect 505.
+  // The named raw 1–20 text does not establish obtainable item-rank endpoints.
+  const heartStaff=row.id==='unique:the-whispering-ice:regular',heartAmulet=row.id==='unique:the-pandemonius:regular';
+  const heartProfile=heartStaff?envelope.current_weapon_tooltip:heartAmulet?envelope.current_named_amulet_native:null;
+  const heartIdentity=heartStaff?row.name==='The Whispering Ice'&&row.slot==='Staff'&&heartProfile?.name===row.name&&
+   heartProfile.kind==='unique'&&heartProfile.variant==='regular'&&heartProfile.slot===row.slot&&
+   heartProfile.base==='Permafrost Staff'&&heartProfile.primary_source==='https://vaal.tools/uniques/the_whispering_ice/':
+   heartAmulet&&row.name==='The Pandemonius'&&row.slot==='Amulet'&&heartProfile?.base==='Lapis Amulet'&&
+    heartProfile.source==='https://vaal.tools/uniques/the_pandemonius/'&&
+    r.change_source==='ggg-100-catalogue-documented-the-pandemonius'&&
+    r.fields?.existing_copy_policy?.status==='official'&&r.fields.existing_copy_policy.source===r.change_source&&
+    r.fields.existing_copy_policy.value==='Existing copies are unaffected by the rework.';
+  if(heartIdentity&&row.kind==='unique'&&row.variant==='regular'&&!r.historical_identity&&!r.renamed_to&&
+     heartProfile.build==='1.0.0b'&&Array.isArray(heartProfile.grants)&&heartProfile.grants.includes('Heart of Ice')&&
+     d.summary==='Heart of Ice accepts damage-modifying supports again.'&&d.scope==='Heart of Ice only.'&&
+     d.notes.length===1&&d.notes[0].anchor==='the Heart of Ice Skill granted by the Unique staff The Whispering Ice'){
+   const heart=create('p','Heart of Ice chills enemies in your Presence and makes them easier to Freeze. At skill level 1: 10% less Freeze Threshold, Chill as though dealing 75–112 Cold damage. At skill level 20: 20% less Freeze Threshold, Chill as though dealing 3,606–5,409 Cold damage. These are skill-level examples, not actual hit damage or item grant levels. ');
+   heart.dataset.namedHeartOfIce101='';
+   for(const [label,href] of [['Vaal Tools · 1.0.1 skill data ↗','https://vaal.tools/skills/heart_of_ice/'],
+     ['PoE2DB · skill levels ↗','https://poe2db.tw/us/Heart_of_Ice']]){
+    if(heart.querySelector('a'))heart.append(' · ');
+    const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';heart.append(link);
+   }
+   section.append(heart);
+  }
   // Only exact named Runemastered upgrades: these are base defences, not regular or finished rolled values.
   const observed=d.observed_upgrade_base;
   const expected={
