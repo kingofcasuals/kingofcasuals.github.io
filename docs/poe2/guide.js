@@ -4821,7 +4821,32 @@ function restoreSearchEntryAnalyticsOrigin(event,departed){
  });
  return true;
 }
+// A keyboard departure from the ordinary Search sidebar has a different
+// return target from a nested result. Pointer navigation keeps its reading Y.
+let searchSidebarAnalyticsEnter=null,searchSidebarAnalyticsButton=null,searchSidebarAnalyticsSerial=0;
+let activeSearchSidebarAnalyticsArrival=null;
+function searchSidebarAnalyticsControl(event){
+ return currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'
+  ?event.target.closest?.('#sidebar .nav-link[data-page="analytics"]'):null;
+}
+document.addEventListener('keydown',event=>{
+ searchSidebarAnalyticsEnter=null;
+ const button=searchSidebarAnalyticsControl(event);
+ if(button&&document.activeElement===button&&event.isTrusted&&event.key==='Enter'&&!event.repeat&&!event.isComposing&&
+    !event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)
+  searchSidebarAnalyticsEnter=button;
+},true);
+for(const type of ['keyup','focusout','pointerdown'])
+ document.addEventListener(type,()=>{searchSidebarAnalyticsEnter=null;},true);
+document.addEventListener('click',event=>{
+ const enter=searchSidebarAnalyticsEnter;searchSidebarAnalyticsEnter=null;
+ const button=searchSidebarAnalyticsControl(event);
+ searchSidebarAnalyticsButton=button&&document.activeElement===button&&event.isTrusted&&plainGemCatalogueClick(event)&&
+  (event.detail===0||enter===button)?button:null;
+},true);
 function goPage(pageId,updateHash=true){
+ const searchFieldButton=pageId==='analytics'?searchSidebarAnalyticsButton:null;
+ searchSidebarAnalyticsButton=null;
  // A failed edit was never committed; do not persist its visible draft as an
  // optional Pages return receipt nor leave its Retry capable of rerouting us.
  const choice=pendingItemCatalogueHistory?null:cataloguePagesChoice;
@@ -4833,7 +4858,7 @@ function goPage(pageId,updateHash=true){
    if(allowed()&&updateHash&&origin.to==='#page='+pageId&&document.activeElement===button)
     history.replaceState({...history.state,...lookupSearchState(),itemCatalogueQuery:document.getElementById('search-global').value,cataloguePagesReturn:origin},'');
   }
-  goPageReady(pageId,updateHash);
+  goPageReady(pageId,updateHash,false,false,searchFieldButton);
  });
 }
 
@@ -5051,7 +5076,7 @@ document.addEventListener('click',event=>{
   if(old)history.replaceState(state,'');
  }
 },true);
-function restoreGlobalSearchVisit(event,skill101Origin=null){
+function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null){
  const marker=history.state?.globalSearchVisit;
  const origin=history.state?.patchStatsOrigin;
  const exactReturn=!!event?.oldURL&&new URL(event.oldURL).hash===MOLTEN_TENET_STATS_HASH&&
@@ -5059,6 +5084,11 @@ function restoreGlobalSearchVisit(event,skill101Origin=null){
  const local=marker&&globalSearchVisits.get(marker.key);
  const state=local||savedSearchVisit(marker);
  if(!state)return false;
+ const keyboardSidebarField=!!(sidebarArrival?.documentId===entryAnalyticsDocumentId&&
+  Number.isInteger(sidebarArrival.key)&&sidebarArrival.visitKey===marker.key&&
+  currentPage==='analytics'&&location.hash==='#page=search-roadmap'&&
+  event?.oldURL&&new URL(event.oldURL).hash==='#page=analytics'&&
+  !state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY));
  globalSearchVisits.set(marker.key,state);
  if(marker.parent&&state.id&&Number.isFinite(marker.returnTop)&&!globalSearchVisits.has(marker.parent)){
   const {values,verdict,page,homeToken}=state;
@@ -5143,7 +5173,7 @@ function restoreGlobalSearchVisit(event,skill101Origin=null){
   const settleRound=fieldTarget||(pagerTarget&&Number.isFinite(state.openerTop))?new AbortController():null;
   if(settleRound){
    const onInput=event=>{if(event.isTrusted)settleRound.abort();};
-   for(const type of ['pointerdown','wheel','keydown'])
+   for(const type of keyboardSidebarField?['pointerdown','wheel','keydown','touchstart','hashchange']:['pointerdown','wheel','keydown'])
     window.addEventListener(type,onInput,{capture:true,passive:true,signal:settleRound.signal});
   }
   // Recheck after the browser settles the viewport, unless the player has taken over.
@@ -5200,7 +5230,21 @@ function restoreGlobalSearchVisit(event,skill101Origin=null){
     };
     revealStats();requestAnimationFrame(revealStats);
    }else if(numberTarget)requestAnimationFrame(alignNumber);
-   if(fieldTarget)settleAgain(()=>{
+   if(fieldTarget&&keyboardSidebarField){
+    // Keep the saved reading position if it leaves the keyboard target
+    // visible. Otherwise reveal only this input, never another result.
+    const placeField=()=>{
+     if(settleRound.signal.aborted||!sameSearch()||location.hash!=='#page=search-roadmap'||
+        history.state?.globalSearchVisit?.key!==marker.key||document.activeElement!==fieldTarget||
+        !fieldTarget.isConnected){settleRound.abort();return;}
+     if(Math.abs(window.scrollY-state.scrollY)>1)restoreY();
+     const r=fieldTarget.getBoundingClientRect(),top=globalSearchViewportTop()+4,bottom=(visualViewport?.height||innerHeight)-4;
+     if(r.top<top||r.bottom>bottom)window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
+    };
+    placeField();
+    requestAnimationFrame(()=>requestAnimationFrame(placeField));
+    setTimeout(placeField,75);setTimeout(()=>{placeField();settleRound.abort();},180);
+   }else if(fieldTarget)settleAgain(()=>{
     if(location.hash==='#page=search-roadmap'&&history.state?.globalSearchVisit?.key===marker.key&&
       document.activeElement===fieldTarget&&window.scrollY!==state.scrollY)restoreY();
    });
@@ -5367,7 +5411,7 @@ function restoreMediaVisit(event){
  return true;
 }
 
-function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false) {
+function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null) {
  if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
@@ -5380,6 +5424,14 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   const backToHomePages=pageId==='overview'&&!updateHash&&currentPage==='media'&&mediaVisits.get(activeMediaVisit)?.homePages;
   activeMediaVisit=null;activeMediaRouteHash=null;
   if(updateHash&&pageId!=='search-roadmap')rememberGlobalSearchVisit();
+  // Pair the existing destination push with the exact saved Search history
+  // entry. A selected result, pager or opener already owns a better target.
+  const fieldMarker=searchFieldButton&&history.state?.globalSearchVisit;
+  const fieldState=fieldMarker&&(globalSearchVisits.get(fieldMarker.key)||savedSearchVisit(fieldMarker));
+  const sidebarFieldArrival=updateHash&&pageId==='analytics'&&currentPage==='search-roadmap'&&
+   location.hash==='#page=search-roadmap'&&searchFieldButton&&document.activeElement===searchFieldButton&&
+   fieldState&&!fieldState.id&&!fieldState.opener&&!fieldState.pager&&Number.isFinite(fieldState.scrollY)
+   ?{documentId:entryAnalyticsDocumentId,key:++searchSidebarAnalyticsSerial,visitKey:fieldMarker.key}:null;
   // Native Firefox Back starts while the Archive document is still showing. For a saved
   // Search result opener or pager, don't let its smooth restoration compete with Search alignment.
   const searchReturn=pageId==='archive'&&updateHash&&currentPage==='search-roadmap'&&
@@ -5441,7 +5493,12 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
    activeSearchEntryAnalyticsArrival=null;
+   activeSearchSidebarAnalyticsArrival=null;
    let nextState=history.state;
+   if(nextState?.searchSidebarAnalyticsArrival){
+    const {searchSidebarAnalyticsArrival:_sidebarField,...rest}=nextState;
+    nextState=rest;
+   }
    // Only the exact nested keyboard link may pair these two history entries.
    // An ordinary page button must not inherit either side of an older pair.
    if(nextState?.searchEntryAnalyticsOrigin||nextState?.searchEntryAnalyticsArrival){
@@ -5458,6 +5515,10 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    else if(nextState?.archiveFromSearchOpener){
     const {archiveFromSearchOpener:_archive,...rest}=nextState;
     nextState=rest;
+   }
+   if(sidebarFieldArrival){
+    nextState={...nextState,searchSidebarAnalyticsArrival:sidebarFieldArrival};
+    activeSearchSidebarAnalyticsArrival=sidebarFieldArrival;
    }
    history.pushState(nextState,'',nextHash);
   }
@@ -8521,6 +8582,11 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const departedSidebarAnalyticsArrival=activeSearchSidebarAnalyticsArrival;
+ const sidebarArrival=history.state?.searchSidebarAnalyticsArrival;
+ activeSearchSidebarAnalyticsArrival=location.hash==='#page=analytics'&&
+  event?.oldURL&&new URL(event.oldURL).hash==='#page=search-roadmap'&&
+  sidebarArrival?.documentId===entryAnalyticsDocumentId&&Number.isInteger(sidebarArrival.key)?sidebarArrival:null;
  const departedSearchEntryAnalyticsArrival=activeSearchEntryAnalyticsArrival;
  const arrival=history.state?.searchEntryAnalyticsArrival;
  activeSearchEntryAnalyticsArrival=location.hash==='#page=analytics'&&
@@ -8768,7 +8834,7 @@ function handleHashRoute(event) {
     if(id==='analytics'&&restoreAnalyticsPatchOrigin(event))return;
     if(id==='search-roadmap'&&restoreSearchEntryAnalyticsOrigin(event,departedSearchEntryAnalyticsArrival))return;
     if(id==='search-roadmap'&&restoreSearchFilterNotesOrigin(event))return;
-    if(id==='search-roadmap'&&restoreGlobalSearchVisit(event))return;
+    if(id==='search-roadmap'&&restoreGlobalSearchVisit(event,null,departedSidebarAnalyticsArrival))return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);

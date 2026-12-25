@@ -164,21 +164,46 @@ const id='p100-sup-12-feeding-frenzy-ii',row='#page-p100.active [data-eid="'+id+
   await p.goForward();await p.locator('#page-analytics.active').waitFor();await back();
   // A pair belongs to the selected link, not any subsequent Analytics visit.
   if(!rail&&width===1920){
-   const nav=p.locator('#sidebar [data-page="analytics"]');
+   const nav=p.locator('#sidebar [data-page="analytics"]'),field=p.locator('#search-global');
+   const focusVisible=()=>p.waitForFunction(()=>{
+    const input=document.getElementById('search-global'),r=input.getBoundingClientRect();
+    return document.activeElement===input&&r.width>0&&r.top>=globalSearchViewportTop()&&
+     r.bottom<=visualViewport.height&&input.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+   const ordinaryBack=async query=>{
+    await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
+    a.equal(await field.inputValue(),query);a.equal(await p.locator('#cat-global').inputValue(),'Skills');
+    a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
+    await focusVisible();
+   };
+   // Depart from a nonzero reading position with the input above the viewport.
+   if(await field.evaluate(input=>input.getBoundingClientRect().bottom>=globalSearchViewportTop())){
+    await p.keyboard.press('PageDown');
+   }
+   await p.waitForFunction(()=>document.getElementById('search-global').getBoundingClientRect().bottom<globalSearchViewportTop());
+   const ordinaryLength=await p.evaluate(()=>history.length);
    await nav.press('Enter');await p.locator('#page-analytics.active').waitFor();
    a.equal(await p.evaluate(()=>history.state?.searchEntryAnalyticsArrival),undefined);
-   await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
-   a.equal(await p.locator('#search-global').inputValue(),'Lightning Arrow');
-   a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
+   a.equal(await p.evaluate(()=>history.length),ordinaryLength);
+   const fieldArrival=await p.evaluate(()=>history.state?.searchSidebarAnalyticsArrival);
+   a.equal(fieldArrival?.documentId,start.documentId);
+   await ordinaryBack('Lightning Arrow');
+   await p.keyboard.press('Tab');a.equal(await field.evaluate(el=>el===document.activeElement),false);
+   const ordinaryTab=await p.evaluateHandle(()=>document.activeElement);
+   await p.waitForTimeout(220);a.equal(await ordinaryTab.evaluate(el=>el===document.activeElement),true);await ordinaryTab.dispose();
+   await p.goForward();await p.locator('#page-analytics.active').waitFor();
+   a.deepEqual(await p.evaluate(()=>history.state?.searchSidebarAnalyticsArrival),fieldArrival);
+   await ordinaryBack('Lightning Arrow');
    if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
    await link.press('Enter');await p.locator('#page-analytics.active').waitFor();
    await p.goBack();await p.waitForFunction(s=>document.activeElement===document.querySelector(s),scope+' [data-eid="'+selectedId+'"] [data-entry-analytics-link]');
-   await p.locator('#search-global').fill('Ice Strike');
+   await field.fill('Ice Strike');await field.scrollIntoViewIfNeeded();
+   await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await p.waitForFunction(()=>scrollY<=2);
    await nav.press('Enter');await p.locator('#page-analytics.active').waitFor();
    a.equal(await p.evaluate(()=>history.state?.searchEntryAnalyticsArrival),undefined);
-   await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
-   a.equal(await p.locator('#search-global').inputValue(),'Ice Strike');
-   a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
+   await ordinaryBack('Ice Strike');
+   a.ok(await p.evaluate(()=>scrollY)<=2,'Already visible changed query must retain the top reading position');
    await p.locator('#search-global').fill('Lightning Arrow');await toggle.waitFor();
    if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
    await link.press('Enter');await p.locator('#page-analytics.active').waitFor();await p.goBack();
@@ -193,8 +218,11 @@ const id='p100-sup-12-feeding-frenzy-ii',row='#page-p100.active [data-eid="'+id+
    await p.locator('#search-global').fill('Lightning Arrow');await p.locator('#cat-global').selectOption('Skills');await toggle.waitFor();
    if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
   }
+  await link.scrollIntoViewIfNeeded();const pointerY=await p.evaluate(()=>scrollY);
   await link.click();await p.locator('#page-analytics.active').waitFor();
+  a.equal(await p.evaluate(()=>history.state?.searchSidebarAnalyticsArrival),undefined);
   await p.goBack();await p.locator('#page-search-roadmap.active').waitFor();
+  if(!rail&&width===1920)await p.waitForFunction(y=>Math.abs(scrollY-y)<=2,pointerY);
   a.equal(await p.evaluate(()=>history.state?.searchEntryAnalyticsOrigin),undefined);
   a.equal(await p.evaluate(()=>document.activeElement?.matches('[data-entry-analytics-link]')),false);
   await p.close();console.log('PASS',engine,width,height,selectedId,'Search Analysis exact keyboard Back/Forward and separate pointer/cold behavior');
