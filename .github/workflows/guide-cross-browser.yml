@@ -48,6 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          node tools/check_war_atlas_cache_model.mjs
           python -B tools/build_gaming.py "$out_dir"
           python -B tools/check_caster_grant_baseline.py "$out_dir"
           python -B tools/guide_cross_manifest.py . "$out_dir" "$GITHUB_SHA"
@@ -125,6 +126,7 @@ jobs:
         run: |
           set -euo pipefail
           out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          node tools/check_war_atlas_cache_model.mjs
           python -B tools/build_gaming.py "$out_dir"
           python -B tools/check_caster_grant_baseline.py "$out_dir"
           python -B tools/guide_cross_manifest.py . "$out_dir" "$GITHUB_SHA"

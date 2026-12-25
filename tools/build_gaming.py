@@ -11,6 +11,7 @@ from item_named_upgrade_101 import load_named_upgrades
 from build_item_catalogue import load_current_accessory_base13, load_current_named_amulet_keywords4, load_current_ring_copies2, load_current_named_belt_variants3, load_current_named_closeout6, load_named_flasks4, load_named_jewels_belts9, load_item_launch_status11223, load_named_ranged_equip3, load_named_held_armour_equip3, load_named_talisman_shyaba_equip3, load_named_focus_equip4, load_named_armour_equip42, load_named_body_equip20, load_amulet_native17, load_current_armour_variants, load_named_ring_socket3, load_named_ring_full4, load_named_jewel_examples2, load_serpent_hatch, load_named_amulet_full3, load_ring_native21, load_accessory_observations, load_weapon_tooltips, load_weapon_families, load_canonical_slot_confirmations, load_projected_named_profiles, decode as decode_item_catalogue, emit as emit_item_catalogue
 from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files
 from render_guide import render
+from war_atlas_static import payloads as war_atlas_payloads
 from guide_assets import externalize
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -36,6 +37,10 @@ def build(output):
         dst=out/rel
         dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(src,dst)
+    for rel,payload in war_atlas_payloads(SOURCE).items():
+        dst=out/rel
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        with dst.open('xb') as f:f.write(payload)
     html=out/'index.html'
     page=render(SOURCE)
     html.write_text(page, encoding='utf-8', newline='\n')

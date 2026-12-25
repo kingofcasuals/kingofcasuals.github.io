@@ -3,9 +3,9 @@ from __future__ import annotations
 import copy, hashlib, json, re, sys
 from pathlib import Path
 
-EXPECTED='f21ce5d9070f6b5bd65a35862abbc463b3888524e33129e2634c7b0946c8fcc3'
+EXPECTED='f81508bfc8383ee22e8e7aa7977fe6b031a28a0254f5285b7596178a5b148134'
 COMMAND=re.compile(r'(?:[A-Z_][A-Z0-9_]*=[^ ]+ )*node tools/[\w.-]+\.cjs "\$base_url"(?: .+)?')
-ENGINES={'firefox':349,'webkit':357}
+ENGINES={'firefox':352,'webkit':360}
 SHARD_COUNT=4
 CUTS={'firefox':(186,280,360),'webkit':(187,266,355)}
 def digest(value):
@@ -15,7 +15,7 @@ def extract(path):
     # Keep IDs/order, engine predicate and full command. Adding/removing a
     # fixture deliberately updates the manifest, counts and reviewed digest.
     rows=json.loads(path.read_text())
-    assert isinstance(rows,list) and len(rows)==357
+    assert isinstance(rows,list) and len(rows)==360
     previous=0
     for n,mode,command in rows:
         assert isinstance(n,int) and n>previous, 'command IDs must be unique and ordered'
@@ -28,6 +28,8 @@ def extract(path):
     assert [r for r in rows if r[2].startswith(main_card)]==[
         [416,'both',main_card+' 320'],[434,'both',main_card+' 390'],[435,'both',main_card+' 1920']
     ],'main-card cross viewport coverage changed'
+    war_atlas = 'node tools/check_war_atlas_cache_browser.cjs "$base_url"'
+    assert [r for r in rows if r[2].startswith(war_atlas)]==[[436,'both',war_atlas+' 320'],[437,'both',war_atlas+' 390'],[438,'both',war_atlas+' 1920']], 'War Atlas cross viewport coverage changed'
     for engine,count in ENGINES.items():
         assert sum(mode in ('both',engine) for _,mode,_ in rows)==count
     return rows

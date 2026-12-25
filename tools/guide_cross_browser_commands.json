@@ -1783,5 +1783,20 @@
     435,
     "both",
     "node tools/check_main_card_art_browser.cjs \"$base_url\" 1920"
+  ],
+  [
+    436,
+    "both",
+    "node tools/check_war_atlas_cache_browser.cjs \"$base_url\" 320"
+  ],
+  [
+    437,
+    "both",
+    "node tools/check_war_atlas_cache_browser.cjs \"$base_url\" 390"
+  ],
+  [
+    438,
+    "both",
+    "node tools/check_war_atlas_cache_browser.cjs \"$base_url\" 1920"
   ]
 ]
