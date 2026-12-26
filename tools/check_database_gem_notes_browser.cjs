@@ -562,6 +562,69 @@ const selector='[data-database-gem-note]';
     }
     A.deepEqual(errors,[]);await p.close();
    }
+   {
+    // Three exact current Shadow supports: their 1.0.1 mechanics stay outside the older static notes.
+    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+    await results.locator('.entry-row').first().waitFor();
+    for(const [id,name,slug,ref,provider,expected,tier,reviewed,oldFacts] of [
+     ["p100-sup-new-beguiling-shades","Beguiling Shades","beguiling_shades","https://pathofmuffins.com/gems/beguiling-shades","Path of Muffins 1.0.1 ↗","Link it to a skill that puts you into Stealth. When you’re about to be detected, it sacrifices your nearest Shade to avoid detection for 1 second. This can happen repeatedly while you have Shades to sacrifice.",3,[["Support family","Beguiling Shades"],["Support scope","Skills which can put you into Stealth"],["Cost multiplier","110%"]],["Sacrificing a Shade lets you avoid detection for 1 second."]],
+     ["p100-sup-new-explosive-retreat","Explosive Retreat","explosive_retreat","https://poe2db.tw/us/Explosive_Retreat","PoE2DB ↗","When the supported skill puts you into Stealth, it drops a detonating projectile at your feet. The bomb copies the linked skill gem’s level: at gem levels 1–20 its Attack Damage is 50–181% of base. Its projectiles cannot Fork.",2,[["Support family","Explosive Retreat"],["Support scope","Skills which can put you into Stealth"],["Cost multiplier","100%"],["Escape Bomb · Projectiles · Effect","Detonation Time is 2 seconds"],["Escape Bomb · Projectiles · Effect","Converts 50% of Physical damage to Fire damage"],["Escape Bomb · Projectiles · Effect","50% less Projectile Speed"]],["The triggered explosion has a 1.5-metre base radius."]],
+     ["p100-sup-new-volatile-shades","Volatile Shades","volatile_shades","https://poe2db.tw/us/Volatile_Shades","PoE2DB ↗","Shades created by the linked skill trigger a separate explosion on death. The explosion copies that skill gem’s level, dealing 60–245% of base Attack Damage at gem levels 1–20. Shade damage modifiers also apply to the explosion.",1,[["Support family","Volatile Shades"],["Support scope","Skills which create Shades"]],["120% is the multiplier stored for this support in the client. This is not a flat resource cost or the amount your build pays. No number for any triggered skill’s separate cost is asserted.","The Shade Explosion triggered on death has a base radius of 1.6 metres. This is the explosion’s radius, not the supported skill’s own area.","Modifiers to Shade damage also apply to the explosion’s damage."]]
+    ]){
+     const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     await q.fill(term);await button.press('Enter');
+     await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
+     const note=card.locator('[data-current-support-mechanic-101]');
+     A.equal(await note.count(),1,id);await note.scrollIntoViewIfNeeded();
+     A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),'Vaal Tools 1.0.1 ↗ '+expected+' '+provider,id);
+     const vaal=note.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}),other=note.getByRole('link',{name:provider,exact:true});
+     A.equal(await note.getByRole('link').count(),2,id);
+     A.equal(await vaal.getAttribute('href'),'https://vaal.tools/gems/'+slug+'/',id);
+     A.equal(await other.getAttribute('href'),ref,id);
+     for(const link of [vaal,other]){
+      A.equal(await link.getAttribute('target'),'_blank',id);
+      A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+     }
+     A.equal(await card.locator('details [data-current-support-mechanic-101],.skill-patch-scope [data-current-support-mechanic-101]').count(),0,id);
+     A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+     const steam=card.locator('details[data-reviewed-properties]');
+     A.equal(await steam.count(),1,id);
+     A.equal(await steam.getAttribute('data-client-build'),null,id+' reviewed static Steam notes');
+     A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+     await steam.locator(':scope > summary').press('Enter');
+     A.equal(await steam.getByText('Engraving tier — '+tier,{exact:true}).count(),1,id);
+     for(const [label,value] of reviewed)A.equal(await steam.getByText(label+' — '+value,{exact:true}).count(),1,id);
+     A.equal(await steam.locator('[data-current-support-mechanic-101]').count(),0,id);
+     A.ok(!(await steam.innerText()).includes(expected),id);
+     const old=card.locator('details[data-client-build="1.0.0.2"]');
+     A.equal(await old.count(),1,id);
+     A.equal(await old.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+     await old.locator(':scope > summary').press('Enter');
+     await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+     const oldText=await old.innerText();
+     for(const fact of oldFacts)A.ok(oldText.includes(fact),id+' old fact '+fact);
+     A.ok(!oldText.includes(expected),id+' current mechanic must stay separate');
+     A.equal(await old.locator('[data-current-support-mechanic-101]').count(),0,id);
+     A.ok(await old.locator('a[href^="https://patch-poe2.poecdn.com/1.0.0.2/"]').count()>0,id+' historical source');
+     A.deepEqual(await p.evaluate(({id,name,tier,reviewed})=>{
+      const row=DATA.entries.find(e=>e.id===id);
+      return [row.ver,row.cat,row.entity,row.steamOnly||false,row.reviewed.find(r=>r[0]==='Engraving tier'),
+       ...reviewed.map(([label,value])=>row.reviewed.find(r=>r[0]===label&&r[1]===value)),
+       ...[{...row,ver:'0.5.0'},{...row,entity:name+' I'},{...row,entity:'Different Support'},{...row,cat:'Skills'},{...row,steamOnly:true},{...row,id:id+'-other'}].map(renderCurrentSupportMechanic101)];
+     },{id,name,tier,reviewed}),['1.0.0','Support Gems',name,false,['Engraving tier',String(tier),'steam-27351993'],...reviewed.map(([label,value])=>[label,value,'steam-27351993']),'','','','','',''],id);
+     await p.goBack({waitUntil:'commit'});
+     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+     A.equal(await q.inputValue(),term,id);
+     await scope.selectOption('NUMERIC');
+     A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     await scope.selectOption('ALL');
+    }
+    A.deepEqual(errors,[]);await p.close();
+   }
    console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
  }finally{await b.close()}
