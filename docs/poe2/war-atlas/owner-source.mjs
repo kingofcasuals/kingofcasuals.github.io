@@ -1,5 +1,5 @@
 import {REPOSITORY,PROJECTION,LEAGUE,STALE_MS,observation} from './cache.mjs';
-import {timeOf} from './model.mjs';
+import {timeOf,inPlay} from './model.mjs';
 const LIMIT=262144,hex40=/^[a-f0-9]{40}$/,object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const encode=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
@@ -27,9 +27,10 @@ export async function extractOwnerOverlay(bytes,snapshot,{demo=false,now=Date.no
     !Number.isSafeInteger(raw.events)||raw.events<0||!object(up)||!object(up.meta)||up.meta.last_update!==snapshot.meta.last_update||
     raw.fetched_at!==snapshot.source.provider_fetched_at||!Array.isArray(up.data)||up.data.length!==100)
   throw Error('Wrong owner observation');
+ const active=new Set(snapshot.data.filter(inPlay).map(c=>c.index));
  const names=new Map(),rows=up.data.map(c=>{
   if(!object(c))throw Error('Wrong owner row');
-  const name=handle(c.account);if(name)names.set(c.index,name);
+  const name=handle(c.account);if(name&&active.has(c.index))names.set(c.index,name);
   const r={};
   for(const key of ['index','block_x','block_y','captured','faction','relative_strength','commanders','adjacent_castle_indices','flags','weapon_ready_at'])
    if(Object.hasOwn(c,key))r[key]=c[key];

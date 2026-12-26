@@ -8,11 +8,23 @@ const base=new URL('/',process.argv[2]).href;
 
 (async()=>{
  const browser=await browserType.launch({executablePath});
+ // Failure-only diagnostic: no page evaluation, extra browser waits or altered error policy.
+ const trace=[],started=process.hrtime.bigint();
+ function mark(p,action,error){
+  const event={ms:Number(process.hrtime.bigint()-started)/1e6,action};
+  try{
+   if(p){event.url=p.url();event.viewport=p.viewportSize();}
+   if(error){event.message=String(error.message).slice(0,512);event.stack=String(error.stack||'').slice(0,2048);}
+  }catch{ /* Diagnostics must not obscure a real test failure. */ }
+  trace.push(event);if(trace.length>96)trace.shift();
+ }
  try{
   const p=await browser.newPage({viewport:{width:390,height:844},isMobile:engine!=='firefox',hasTouch:true,reducedMotion:'reduce'});
   const errors=[];
-  p.on('pageerror',e=>errors.push(e.message));
+  p.on('pageerror',e=>{errors.push(e.message);mark(p,'legacy pageerror',e);});
+  mark(p,'legacy 390 setup');
   await p.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  mark(p,'goto Search');
   await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
   const category=p.locator('#cat-global'),scope=p.locator('#source-global'),q=p.locator('#search-global');
   const steam='details[data-client-build="27351993"]';
@@ -33,6 +45,7 @@ const base=new URL('/',process.argv[2]).href;
   });
   assert.deepEqual([official,broad],expected);
   const open=async(name,id)=>{
+   mark(p,'legacy search '+id);
    await q.fill('1.0.0 '+name);
    await scope.selectOption('NUMERIC');
    const card=row(id);
@@ -57,6 +70,7 @@ const base=new URL('/',process.argv[2]).href;
      return button.contains(document.elementFromPoint(x,y));
     },id);
    }
+   mark(p,'legacy open '+id);
    await toggle.tap();
    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
    const slug={'sg-563ef3781ec800f4':'Heightened_Curse','sg-f497b311a08da2fb':'Hex_Bloom','sg-94ffa22d27c99c94':'Atziris_Communion','sg-7c25b85398eeef5d':'Varashtas_Blessing'}[id];
@@ -67,6 +81,7 @@ const base=new URL('/',process.argv[2]).href;
     assert.equal(await lookup.getAttribute('rel'),'noopener noreferrer');
    }
    const drawer=card.locator(steam);
+   mark(p,'legacy Steam '+id);
    await drawer.locator(':scope > summary').tap();
    await drawer.locator('[data-steam-field]').first().waitFor();
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -132,17 +147,21 @@ const base=new URL('/',process.argv[2]).href;
   for(const kind of ['Attack','Spell'])assert.ok(text.includes('Shocking Rift ('+kind+')'));
   assert.equal(await action.locator('[data-steam-layer="secondary"]').count(),4);
   const guard=await open('Vanguard II','p100-support-review-vanguard-ii');
+  mark(p,'legacy Vanguard level drawer');
   await guard.locator('[data-steam-field] summary').tap();
   assert.equal(await guard.locator('[data-level]').count(),40);
   assert.match(await guard.locator('[data-level="20"]').innerText(),/66 Guard.*additional 300 Guard/);
+  mark(p,'legacy final pageerror assertion');
   assert.deepEqual(errors,[]);
   console.log('PASS',engine,'390px Support search and Steam scopes',{official,broad});
   await p.close();
     // Separate current projectile-support Search cohort; all original Steam support checks above stay unchanged.
     for(const width of [320,390,1920]){
       const p=await browser.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-      const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+      const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'projectile pageerror',e);});p.setDefaultTimeout(9000);
+      mark(p,'projectile setup '+width);
       await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+      mark(p,'goto Search');
       await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
       const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
       await results.locator('.entry-row').first().waitFor();
@@ -153,7 +172,8 @@ const base=new URL('/',process.argv[2]).href;
         ["p100-sup-new-spectral-twinshot","Spectral Twinshot","spectral_twinshot","https://poe2db.tw/us/Spectral_Twinshot","Bow or Spear Projectile Attacks you use yourself with this support create a Spectral Projectile. It fires after 0.35 seconds without creating a new one, with a maximum of 1 stored. Both your original shots and Spectral Projectiles deal 30% less damage. Cannot support Channelling, leaping or projectile-rain skills.",5,[["Gem tags","Support, Attack, Projectile"],["Support family","Spectral Projectiles"],["Support scope","Bow or Spear Projectile Attacks you use yourself. Cannot Support Channelling Skills, Leaping Skills, or Skills which rain Projectiles from above."],["Cost multiplier","120%"],["Effect","Spectral Projectiles will fire if no Spectral Projectiles have been created in the last 0.35 seconds"]],["Supported skills deal 30% less Damage when not fired from Spectral Projectiles.","Supported skills deal 30% less Damage when fired from Spectral Projectiles.","Maximum 1 Spectral Projectile."],[],false]
       ]){
         const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
-        await q.fill(term);await button.press('Enter');
+        mark(p,'projectile search '+id);
+        await q.fill(term);mark(p,'projectile open '+id);await button.press('Enter');
         await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
         const note=card.locator('[data-current-support-mechanic-101]');
         assert.equal(await note.count(),1,id);await note.scrollIntoViewIfNeeded();
@@ -171,6 +191,7 @@ const base=new URL('/',process.argv[2]).href;
         const old=card.locator('details[data-client-build="1.0.0.2"]');
         assert.equal(await old.count(),1,id);
         assert.equal(await old.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+        mark(p,'projectile old game files '+id);
         await old.locator(':scope > summary').press('Enter');
         await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
         const oldText=await old.innerText();
@@ -190,6 +211,7 @@ const base=new URL('/',process.argv[2]).href;
         assert.equal(await steam.count(),1,id);
         assert.equal(await steam.getAttribute('data-client-build'),steamLazy?'27351993':null,id);
         assert.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+        mark(p,'projectile Steam '+id);
         await steam.locator(':scope > summary').press('Enter');
         if(steamLazy)await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
         assert.equal(await steam.getByText('Engraving tier — '+tier,{exact:true}).count(),1,id);
@@ -198,6 +220,7 @@ const base=new URL('/',process.argv[2]).href;
           else{
             const sub=steam.locator('details.core-roll').filter({hasText:label+' by effect level'});
             assert.equal(await sub.count(),1,id);assert.equal(await sub.locator(':scope > summary').innerText(),label+' by effect level',id);
+            mark(p,'projectile Steam level drawer '+id+' '+label);
             await sub.locator(':scope > summary').press('Enter');
             assert.deepEqual(await sub.locator('li').allTextContents(),Object.entries(value).map(([lv,v])=>'Lv '+lv+' — '+v),id);
           }
@@ -221,15 +244,22 @@ const base=new URL('/',process.argv[2]).href;
         if(name==='Spectral Twinshot'||name==='Spectral Staggershot')assert.doesNotMatch(await note.innerText(),/Spectral Volley|total DPS/i,id);
         if(name==='Splintering Ice')assert.doesNotMatch(await note.innerText(),/\+1 Projectile|additional Projectile|DPS/i,id);
         if(name==='Cloud Of Vipers')assert.doesNotMatch(await note.innerText(),/DPS|bite count|gas cloud lasts/i,id);
+        mark(p,'projectile native Back '+id);
         await p.goBack({waitUntil:'commit'});
         await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
         assert.equal(await q.inputValue(),term,id);
+        mark(p,'projectile official filter '+id);
         await scope.selectOption('NUMERIC');
         assert.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+        mark(p,'projectile all sources '+id);
         await scope.selectOption('ALL');
       }
+      mark(p,'projectile final pageerror assertion '+width);
       assert.deepEqual(errors,[]);await p.close();
       console.log('PASS',engine,width,'four current projectile supports and their separate old game-file records');
     }
+ }catch(error){
+  try{console.error('SUPPORT_PAGEERROR_TRACE',JSON.stringify({engine,trace}));}catch{}
+  throw error;
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -29,16 +29,34 @@ const skills=[
 const selector='[data-database-gem-note]';
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
+ // Passive host-side diagnostics; report only on failure, never suppress page errors.
+ const trace=[],errorTrace=[],lastAction=new WeakMap(),started=process.hrtime.bigint();
+ let pageOrdinal=0;
+ function mark(p,action,error){
+  try{
+   const event={ms:Number(process.hrtime.bigint()-started)/1e6,action,url:p.url(),viewport:p.viewportSize()};
+   if(error){
+    event.previous=lastAction.get(p)||null;
+    event.message=String(error.message).slice(0,512);
+    event.stack=String(error.stack||'').slice(0,2048);
+    errorTrace.push(event);if(errorTrace.length>16)errorTrace.shift();
+   }else lastAction.set(p,event);
+   trace.push(event);if(trace.length>96)trace.shift();
+  }catch{ /* Never replace the original test result with a diagnostic error. */ }
+ }
  try{
   for(const width of [320,390,1920]){
    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+   const cohort=++pageOrdinal;
+   const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   mark(p,'goto Search page '+cohort);
    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
    await results.locator('.entry-row').first().waitFor();
    for(const [name,id,pattern] of cases){
     const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+    mark(p,'search '+term+' page '+cohort);
     await q.fill(term);
     await button.press('Enter');
     const note=card.locator(selector);
@@ -70,6 +88,7 @@ const selector='[data-database-gem-note]';
      A.ok(cardText.includes(conditionalText));
      A.doesNotMatch(cardText.replace(conditionalText,''),/Cooldown Recovery Rate|0–30%/i);
      const drawer=card.locator('[data-client-build="27351993"]');
+     mark(p,'open historical drawer page '+cohort);
      await drawer.locator(':scope > summary').press('Enter');
      await drawer.locator('[data-steam-field]').first().waitFor();
      A.match(await drawer.innerText(),/0\.5 seconds to buff duration/i);
@@ -90,16 +109,20 @@ const selector='[data-database-gem-note]';
      A.ok(await blinkQuality.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1),'Blink quality overflow '+width);
      A.doesNotMatch((await card.innerText()).replace(blinkText,''),/0–2\.5 metres|Advanced Thaumaturgy/);
     }
+    mark(p,'native Back page '+cohort);
     await p.goBack({waitUntil:'commit'});
     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
     A.equal(await q.inputValue(),term);
+    mark(p,'official filter page '+cohort);
     await scope.selectOption('NUMERIC');
     A.equal(await results.locator(selector).count(),0);
     A.equal(await results.locator('[data-blink-additional-quality]').count(),0);
+    mark(p,'all sources page '+cohort);
     await scope.selectOption('ALL');
    }
    for(const [name,id,slug,expected,forbidden] of skills){
     const term=(id.startsWith('p020-')?'0.2.0 ':'1.0.0 ')+name;
+    mark(p,'search '+term+' page '+cohort);
     await q.fill(term);
     const card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
     await button.press('Enter');
@@ -121,25 +144,32 @@ const selector='[data-database-gem-note]';
      }
      A.ok(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1),name+' overflow '+width);
     }
+    mark(p,'native Back page '+cohort);
     await p.goBack({waitUntil:'commit'});
     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
     A.equal(await q.inputValue(),term);
+    mark(p,'official filter page '+cohort);
     await scope.selectOption('NUMERIC');
     A.equal(await results.locator('[data-vaal-skill]').count(),0);
+    mark(p,'all sources page '+cohort);
     await scope.selectOption('ALL');
    }
    for(const term of ['Fist of War I','Fist of War II','0.2.0 Fist of War']){
+    mark(p,'search '+term+' page '+cohort);
     await q.fill(term);
     await results.locator('.entry-row').first().waitFor();
     A.equal(await results.locator(selector).count(),0);
    }
+   mark(p,'strict errors assertion page '+cohort);
    A.deepEqual(errors,[]);await p.close();
    {
     // These are independent searches, not a sustained-navigation test. A new document
     // keeps the original cohort and its history state intact without carrying its budget.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    const cohort=++pageOrdinal;
+    const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    mark(p,'goto Search page '+cohort);
     await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
@@ -153,6 +183,7 @@ const selector='[data-database-gem-note]';
      ['p050-sup-1-advancing-storm','Advancing Storm',null,null,null,'0.5.0']
     ]){
      const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     mark(p,'search '+term+' page '+cohort);
      await q.fill(term);await button.press('Enter');
      try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
      catch(error){
@@ -181,6 +212,7 @@ const selector='[data-database-gem-note]';
       A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
       const old=card.locator('details.client-observation:not([data-client-build])').filter({hasText:'From the 1.0.0.2 game files'});
       A.equal(await old.count(),1,id);
+      mark(p,'open historical drawer page '+cohort);
       await old.locator('summary').press('Enter');
       const oldText=await old.innerText();
       A.match(oldText,id.endsWith('innocence-s-ambition')?/20–30 added Fire Damage/:id.endsWith('meginord-s-pride')?/30 Glory.*50%.*20% more Damage/s:/2.5 seconds.*2 seconds.*0.66 seconds/s,id);
@@ -191,21 +223,27 @@ const selector='[data-database-gem-note]';
        return [{...row,ver:'0.5.0'},{...row,entity:'Different Support'},{...row,cat:'Skills'},{...row,steamOnly:true}].map(renderCurrentLineageSupport101);
       },id),['','','',''],id);
      }
+     mark(p,'native Back page '+cohort);
      await p.goBack({waitUntil:'commit'});
      await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
      A.equal(await q.inputValue(),term,id);
+     mark(p,'official filter page '+cohort);
      await scope.selectOption('NUMERIC');
      A.equal(await results.locator('[data-current-lineage-support-101]').count(),0,id);
+     mark(p,'all sources page '+cohort);
      await scope.selectOption('ALL');
     }
+    mark(p,'strict errors assertion page '+cohort);
     A.deepEqual(errors,[]);await p.close();
    }
    {
     // Independent support journeys start with a fresh document, rather than
     // extending the History budget of the original and Lineage cohorts.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    const cohort=++pageOrdinal;
+    const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    mark(p,'goto Search page '+cohort);
     await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
@@ -220,6 +258,7 @@ const selector='[data-database-gem-note]';
      ['p050-sup-1-advancing-storm','Advancing Storm',null,null,null,null,null,'0.5.0']
     ]){
      const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     mark(p,'search '+term+' page '+cohort);
      await q.fill(term);await button.press('Enter');
      try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
      catch(error){
@@ -249,6 +288,7 @@ const selector='[data-database-gem-note]';
       const old=card.locator('details[data-client-build="1.0.0.2"]');
       A.equal(await old.count(),1,id);
       A.equal(await old.locator('summary').innerText(),'From the 1.0.0.2 game files',id);
+      mark(p,'open historical drawer page '+cohort);
       await old.locator('summary').press('Enter');
       await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
       const oldText=await old.innerText();
@@ -262,20 +302,26 @@ const selector='[data-database-gem-note]';
       },id),['','','',''],id);
      }
      if(id==='p100-sup-new-innocence-s-ambition')A.equal(await card.locator('[data-current-lineage-support-101]').count(),1,id);
+     mark(p,'native Back page '+cohort);
      await p.goBack({waitUntil:'commit'});
      await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
      A.equal(await q.inputValue(),term,id);
+     mark(p,'official filter page '+cohort);
      await scope.selectOption('NUMERIC');
      A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     mark(p,'all sources page '+cohort);
      await scope.selectOption('ALL');
     }
+    mark(p,'strict errors assertion page '+cohort);
     A.deepEqual(errors,[]);await p.close();
    }
    for(const shadowCohort of [false,true]){
     // The three Shadow additions get a fresh search document and History budget; all prior journeys remain together.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    const cohort=++pageOrdinal;
+    const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    mark(p,'goto Search page '+cohort);
     await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
@@ -299,6 +345,7 @@ const selector='[data-database-gem-note]';
      ['p020-sk-shard-scavenger','Shard Scavenger',null,null,null,null,null,'0.2.0']
     ].filter(([id])=>shadowCohort===['p100-sk-new-duplicity','p100-sk-new-shadow-extraction','p100-sk-new-shroud'].includes(id))){
      const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     mark(p,'search '+term+' page '+cohort);
      await q.fill(term);await button.press('Enter');
      try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
      catch(error){
@@ -329,6 +376,7 @@ const selector='[data-database-gem-note]';
       const old=card.locator('details[data-client-build="1.0.0.2"]');
       A.equal(await old.count(),1,id);
       A.equal(await old.locator('summary').innerText(),'From the 1.0.0.2 game files',id);
+      mark(p,'open historical drawer page '+cohort);
       await old.locator('summary').press('Enter');
       await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
       const oldText=await old.innerText();
@@ -353,6 +401,7 @@ const selector='[data-database-gem-note]';
        const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
        A.equal(await steam.count(),1,id);
        A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       mark(p,'open historical drawer page '+cohort);
        await steam.locator(':scope > summary').press('Enter');
        await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
        const steamText=await steam.innerText();
@@ -404,6 +453,7 @@ const selector='[data-database-gem-note]';
        const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
        A.equal(await steam.count(),1,id);
        A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       mark(p,'open historical drawer page '+cohort);
        await steam.locator(':scope > summary').press('Enter');
        await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
        const steamText=await steam.innerText();
@@ -425,6 +475,7 @@ const selector='[data-database-gem-note]';
        const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
        A.equal(await steam.count(),1,id);
        A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       mark(p,'open historical drawer page '+cohort);
        await steam.locator(':scope > summary').press('Enter');
        await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
        const steamText=await steam.innerText();
@@ -454,6 +505,7 @@ const selector='[data-database-gem-note]';
        const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
        A.equal(await steam.count(),1,id);
        A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       mark(p,'open historical drawer page '+cohort);
        await steam.locator(':scope > summary').press('Enter');
        await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
        const steamText=await steam.innerText();
@@ -476,20 +528,26 @@ const selector='[data-database-gem-note]';
       },id),['','','',''],id);
      }
      if(id==='sg-89f20a3ea76a7dbc')A.equal(await card.locator('[data-blink-additional-quality]').count(),1,id);
+     mark(p,'native Back page '+cohort);
      await p.goBack({waitUntil:'commit'});
      await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
      A.equal(await q.inputValue(),term,id);
+     mark(p,'official filter page '+cohort);
      await scope.selectOption('NUMERIC');
      A.equal(await results.locator('[data-current-skill-mechanic-101]').count(),0,id);
+     mark(p,'all sources page '+cohort);
      await scope.selectOption('ALL');
     }
+    mark(p,'strict errors assertion page '+cohort);
     A.deepEqual(errors,[]);await p.close();
    }
    {
     // These independent Detonator supports do not share the earlier search history.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    const cohort=++pageOrdinal;
+    const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    mark(p,'goto Search page '+cohort);
     await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
@@ -501,6 +559,7 @@ const selector='[data-database-gem-note]';
      ['p050-sup-1-advancing-storm','Advancing Storm',null,null,null,'0.5.0']
     ]){
      const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     mark(p,'search '+term+' page '+cohort);
      await q.fill(term);await button.press('Enter');
      try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
      catch(error){
@@ -531,6 +590,7 @@ const selector='[data-database-gem-note]';
       const old=calculated?card.locator('details.client-observation:not([data-client-build])').filter({hasText:'From the 1.0.0.2 game files'}):card.locator('details[data-client-build="1.0.0.2"]');
       A.equal(await old.count(),1,id);
       A.equal(await old.locator('summary').innerText(),'From the 1.0.0.2 game files',id);
+      mark(p,'open historical drawer page '+cohort);
       await old.locator('summary').press('Enter');
       if(!calculated)await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
       const oldText=await old.innerText();
@@ -553,20 +613,26 @@ const selector='[data-database-gem-note]';
       A.ok(text.includes('Long Fuse I: Detonations from supported skills deal 30% more damage. Supported skills have 50% increased detonation time.'),id);
       A.ok(text.includes('Long Fuse II: Detonations from supported skills deal 35% more damage. Supported skills have 70% increased detonation time.'),id);
      }
+     mark(p,'native Back page '+cohort);
      await p.goBack({waitUntil:'commit'});
      await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
      A.equal(await q.inputValue(),term,id);
+     mark(p,'official filter page '+cohort);
      await scope.selectOption('NUMERIC');
      A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     mark(p,'all sources page '+cohort);
      await scope.selectOption('ALL');
     }
+    mark(p,'strict errors assertion page '+cohort);
     A.deepEqual(errors,[]);await p.close();
    }
    {
     // Three exact current Shadow supports: their 1.0.1 mechanics stay outside the older static notes.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    const cohort=++pageOrdinal;
+    const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    mark(p,'goto Search page '+cohort);
     await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
@@ -576,6 +642,7 @@ const selector='[data-database-gem-note]';
      ["p100-sup-new-volatile-shades","Volatile Shades","volatile_shades","https://poe2db.tw/us/Volatile_Shades","PoE2DB ↗","Shades created by the linked skill trigger a separate explosion on death. The explosion copies that skill gem’s level, dealing 60–245% of base Attack Damage at gem levels 1–20. Shade damage modifiers also apply to the explosion.",1,[["Support family","Volatile Shades"],["Support scope","Skills which create Shades"]],["120% is the multiplier stored for this support in the client. This is not a flat resource cost or the amount your build pays. No number for any triggered skill’s separate cost is asserted.","The Shade Explosion triggered on death has a base radius of 1.6 metres. This is the explosion’s radius, not the supported skill’s own area.","Modifiers to Shade damage also apply to the explosion’s damage."]]
     ]){
      const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     mark(p,'search '+term+' page '+cohort);
      await q.fill(term);await button.press('Enter');
      await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
      const note=card.locator('[data-current-support-mechanic-101]');
@@ -595,6 +662,7 @@ const selector='[data-database-gem-note]';
      A.equal(await steam.count(),1,id);
      A.equal(await steam.getAttribute('data-client-build'),null,id+' reviewed static Steam notes');
      A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+     mark(p,'open historical drawer page '+cohort);
      await steam.locator(':scope > summary').press('Enter');
      A.equal(await steam.getByText('Engraving tier — '+tier,{exact:true}).count(),1,id);
      for(const [label,value] of reviewed)A.equal(await steam.getByText(label+' — '+value,{exact:true}).count(),1,id);
@@ -603,6 +671,7 @@ const selector='[data-database-gem-note]';
      const old=card.locator('details[data-client-build="1.0.0.2"]');
      A.equal(await old.count(),1,id);
      A.equal(await old.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+     mark(p,'open historical drawer page '+cohort);
      await old.locator(':scope > summary').press('Enter');
      await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
      const oldText=await old.innerText();
@@ -616,20 +685,26 @@ const selector='[data-database-gem-note]';
        ...reviewed.map(([label,value])=>row.reviewed.find(r=>r[0]===label&&r[1]===value)),
        ...[{...row,ver:'0.5.0'},{...row,entity:name+' I'},{...row,entity:'Different Support'},{...row,cat:'Skills'},{...row,steamOnly:true},{...row,id:id+'-other'}].map(renderCurrentSupportMechanic101)];
      },{id,name,tier,reviewed}),['1.0.0','Support Gems',name,false,['Engraving tier',String(tier),'steam-27351993'],...reviewed.map(([label,value])=>[label,value,'steam-27351993']),'','','','','',''],id);
+     mark(p,'native Back page '+cohort);
      await p.goBack({waitUntil:'commit'});
      await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
      A.equal(await q.inputValue(),term,id);
+     mark(p,'official filter page '+cohort);
      await scope.selectOption('NUMERIC');
      A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     mark(p,'all sources page '+cohort);
      await scope.selectOption('ALL');
     }
+    mark(p,'strict errors assertion page '+cohort);
     A.deepEqual(errors,[]);await p.close();
    }
    {
     // Four current skill mechanics, with their exact original game-file drawers on a fresh Search page.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    const cohort=++pageOrdinal;
+    const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    mark(p,'goto Search page '+cohort);
     await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
@@ -640,6 +715,7 @@ const selector='[data-database-gem-note]';
      ["p100-sk-new-blood-rage","Blood Rage","blood_rage","Blood_Rage","Blood Rage spends all your Rage for a 5% Surpassing Chance to gain a Frenzy Charge per Rage consumed. At 20% quality, it gives 20% increased Damage if you consumed a Frenzy Charge in the last 4 seconds, and a 10% chance when gaining a Frenzy Charge to gain an additional one.",["Consumes all Rage on use. Has 5% Surpassing Chance to gain a Frenzy Charge per Rage consumed. No fixed use cost is listed here."],null,{"lazy":true,"plain":["Also consumes your current Rage.","Base use time — 0.5 seconds"],"levels":[["Base Life cost by effect level",["Lv 1–2 — 5","Lv 20 — 33","Lv 40 — 131"]],["Base cooldown by effect level",["Lv 7 — 9.3 s","Lv 20 — 8 s"]]]}]
     ]){
      const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     mark(p,'search '+term+' page '+cohort);
      await q.fill(term);await button.press('Enter');
      await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
      const note=card.locator('[data-current-skill-mechanic-101]');
@@ -658,6 +734,7 @@ const selector='[data-database-gem-note]';
      const old=card.locator('details[data-client-build="1.0.0.2"]');
      A.equal(await old.count(),1,id);
      A.equal(await old.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+     mark(p,'open historical drawer page '+cohort);
      await old.locator(':scope > summary').press('Enter');
      await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
      const oldText=await old.innerText();
@@ -678,6 +755,7 @@ const selector='[data-database-gem-note]';
      A.equal(await steam.count(),1,id);
      A.equal(await steam.getAttribute('data-client-build'),oldSteam.lazy?'27351993':null,id);
      A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+     mark(p,'open historical drawer page '+cohort);
      await steam.locator(':scope > summary').press('Enter');
      if(oldSteam.lazy)await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
      for(const phrase of oldSteam.plain)A.ok((await steam.innerText()).includes(phrase),id+' Steam '+phrase);
@@ -697,20 +775,26 @@ const selector='[data-database-gem-note]';
       const row=DATA.entries.find(e=>e.id===id);
       return [{...row,ver:'0.5.0'},{...row,ver:'1.0.1'},{...row,entity:name+' II'},{...row,cat:'Support Gems'},{...row,steamOnly:true},{...row,id:id+'-other'}].map(renderCurrentSkillMechanic101);
      },{id,name}),['','','','','',''],id);
+     mark(p,'native Back page '+cohort);
      await p.goBack({waitUntil:'commit'});
      await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
      A.equal(await q.inputValue(),term,id);
+     mark(p,'official filter page '+cohort);
      await scope.selectOption('NUMERIC');
      A.equal(await results.locator('[data-current-skill-mechanic-101]').count(),0,id);
+     mark(p,'all sources page '+cohort);
      await scope.selectOption('ALL');
     }
+    mark(p,'strict errors assertion page '+cohort);
     A.deepEqual(errors,[]);await p.close();
    }
    {
     // Exact Puppet Master ranks and two current caster support notes; keep old game-file details separate.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
-    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    const cohort=++pageOrdinal;
+    const errors=[];p.on('pageerror',e=>{errors.push(e.message);mark(p,'pageerror page '+cohort,e);});p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    mark(p,'goto Search page '+cohort);
     await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
@@ -721,6 +805,7 @@ const selector='[data-database-gem-note]';
      ["p100-sup-new-atmospheric-mana","Atmospheric Mana","atmospheric_mana","https://poe2db.tw/us/Atmospheric_Mana","Link to a Persistent Buff (30 extra Spirit reservation). While active, reaching Low Mana lets you cast or trigger Spells despite insufficient Mana for the next 4 seconds.",false,5,[["Gem tags","Support, Buff, Persistent"],["Support family","Atmospheric Mana"],["Support scope","Persistent Buff Skills"],["Cost multiplier","100%"]],["While a supported skill is active, reaching Low Mana can let you cast or trigger Spells despite insufficient Mana. This client stores a 4-second window for the tooltip’s “Recently” condition."]]
     ]){
      const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     mark(p,'search '+term+' page '+cohort);
      await q.fill(term);await button.press('Enter');
      await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
      const note=card.locator('[data-current-support-mechanic-101]');
@@ -739,6 +824,7 @@ const selector='[data-database-gem-note]';
      const old=card.locator('details[data-client-build="1.0.0.2"]');
      A.equal(await old.count(),1,id);
      A.equal(await old.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+     mark(p,'open historical drawer page '+cohort);
      await old.locator(':scope > summary').press('Enter');
      await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
      const oldText=await old.innerText();
@@ -751,6 +837,7 @@ const selector='[data-database-gem-note]';
      A.equal(await steam.count(),1,id);
      A.equal(await steam.getAttribute('data-client-build'),null,id+' static Steam notes');
      A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+     mark(p,'open historical drawer page '+cohort);
      await steam.locator(':scope > summary').press('Enter');
      A.equal(await steam.getByText('Engraving tier — '+tier,{exact:true}).count(),1,id);
      for(const [label,value] of oldSteam){
@@ -774,16 +861,23 @@ const selector='[data-database-gem-note]';
       A.ok(!(await note.innerText()).includes(name==='Puppet Master I'?'50% Surpassing Chance':'30% Surpassing Chance'),id+' other rank');
      }
      if(id==='p100-sup-new-atmospheric-mana')A.doesNotMatch(await note.innerText(),/free|always|no cost/i,id);
+     mark(p,'native Back page '+cohort);
      await p.goBack({waitUntil:'commit'});
      await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
      A.equal(await q.inputValue(),term,id);
+     mark(p,'official filter page '+cohort);
      await scope.selectOption('NUMERIC');
      A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     mark(p,'all sources page '+cohort);
      await scope.selectOption('ALL');
     }
+    mark(p,'strict errors assertion page '+cohort);
     A.deepEqual(errors,[]);await p.close();
    }
    console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
+ }catch(error){
+  try{console.error('DATABASE_GEM_PAGEERROR_TRACE',JSON.stringify({engine,trace,errorTrace}));}catch{}
+  throw error;
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

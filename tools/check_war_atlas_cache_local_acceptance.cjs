@@ -15,7 +15,7 @@ async function exactStaticShell(){
  A.equal(scripts.length,1);A.equal(styles.length,1);A.equal(scripts[0][1],styles[0][1]);
  for(const name of codeNames)allowed.add(new URL('assets/'+scripts[0][1]+'/'+name,target).href);
 }
-const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache-v3/'+s+'.json',target).href,s]));
+const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache-v4/'+s+'.json',target).href,s]));
 const now=new Date(Date.parse(newest)+60000);
 const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>{const e=document.getElementById(id);return e&&(e.innerText.includes(text)||(id==='status'&&e.querySelector('time')?.dateTime===text));},[id,text],{timeout:10000});
 async function noOverflow(p){
@@ -402,6 +402,64 @@ async function fitPoint(p,bx,by){
     A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'reported attack flags, double ring, filters, saved history, stale and no owner requests');
+   }finally{h.releaseRaw();await p.close();}
+  }
+  // Exact post-event-style destruction case, synthetic data only. Every prior
+  // ordinary/attack/owner fixture above runs unchanged against cache-v4.
+  for(const width of widths){
+   const h=await harness(browser,width,{variant:{destroyedFlags:true}}),p=h.p,attack=p.locator('#attacks-only');
+   try{
+    await p.goto(target);await waitText(p,'status',newest);
+    A.equal(await p.locator('#status').getAttribute('data-state'),'saved');
+    A.equal(await p.locator('#castle-select option').count(),101);
+    A.match(await p.locator('#stats').innerText(),/32 \/ 99.*32 \/ 99.*35 \/ 99.*1 destroyed/s);
+    A.equal(await p.locator('#event-status').innerText(),'No weapon-related flag supplied in this snapshot.');
+    A.equal(await p.locator('#find-weapon').isEnabled(),false);
+    await waitText(p,'attack-status','2 castles reported under attack; 2 of 99 castles in play have an explicit attack flag.');
+    A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);await noOverflow(p);
+    await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
+    A.equal(await p.locator('#castle-records tr').count(),100);
+    const row=p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="43"]')});
+    A.deepEqual(await row.locator('td').allTextContents(),['#43','1, 16','Destroyed · recorded faction: Maraketh','Owner not shown','Not in play','Not in play','Destroyed (not in play)']);
+    const opt=p.locator('#castle-select option[value="43"]');
+    A.equal(await opt.textContent(),width<1200?'#43 Out':'#43 · Destroyed (not in play)');
+    A.equal(await opt.getAttribute('aria-label'),'#43 · Destroyed (not in play)');
+    A.equal(await opt.getAttribute('title'),'#43 · Destroyed (not in play)');
+    await p.locator('#owner-query').fill('#43');
+    await p.locator('#owner-results button[data-owner-match="43"]').press('Enter');
+    await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
+    A.equal(await p.locator('#castle-select').inputValue(),'43');
+    A.match(await p.locator('#details').innerText(),/Last recorded faction: Maraketh.*Atlas block: 1, 16/s);
+    A.doesNotMatch(await p.locator('#details').innerText(),/Reported owner|Relative strength|Commanders|Reported under attack|Source flag/);
+    A.equal(await p.locator('#details dl').count(),0);
+    // The destroyed detail has no active neighbors; focus remains on the
+    // same exact visible heading, and the next Tab reaches Show owners.
+    await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    await p.keyboard.press('Tab');A.ok(await p.locator('#show-owners').evaluate(e=>document.activeElement===e));
+    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    A.ok(await p.locator('#show-owners').evaluate(e=>document.activeElement===e));
+    A.equal(h.rawCalls(),0);
+    await p.locator('#owner-clear').press('Enter');await attack.check();
+    A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[70,92]);
+    await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
+    A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal(await p.locator('#show-owners').isEnabled(),false);
+    A.equal(await p.locator('#castle-select option').count(),101);A.equal(await p.locator('#castle-records tr').count(),100);
+    A.doesNotMatch(await p.locator('#stats').innerText(),/destroyed/);
+    A.match(await p.locator('#event-status').innerText(),/Castle #95.*HasWeapon.*WeaponPreparing/);
+    A.ok(await p.locator('#find-weapon').isEnabled());
+    await p.locator('#castle-select').selectOption('43');await waitText(p,'details','Castle #43 · Ezomyte');A.ok(await p.locator('#details dl').isVisible());
+    await p.locator('#replay').press('End');await waitText(p,'status',newest);
+    A.equal(await p.locator('#find-weapon').isEnabled(),false);A.equal(await p.locator('#castle-select').inputValue(),'43');
+    await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
+    await p.locator('#history-disclosure summary').press('Enter');A.ok(await p.locator('#changes').isVisible());
+    A.match(await p.locator('#changes').innerText(),/#1: Karui → Maraketh/);
+    A.doesNotMatch(await p.locator('#changes').innerText(),/#43: Ezomyte → Maraketh/);
+    A.equal(await p.locator('[data-destroyed-changes] li').innerText(),'#43: Destroyed · recorded faction: Maraketh');
+    A.match(await p.locator('#history-metrics').innerText(),/1 destroyed/);
+    await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play)');
+    A.equal(h.rawCalls(),0);A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)));A.deepEqual(h.errors,[]);
+    console.log('PASS',engine,width,'destroyed castle history, no active weapon/attack/owner implication, layout and no raw requests');
    }finally{h.releaseRaw();await p.close();}
   }
   // Exact singular and zero wording, with one explicitly supplied Boolean.
