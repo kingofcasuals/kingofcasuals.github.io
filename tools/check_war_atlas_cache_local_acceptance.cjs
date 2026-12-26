@@ -414,6 +414,17 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-select option').count(),101);
     A.match(await p.locator('#stats').innerText(),/32 \/ 99.*32 \/ 99.*35 \/ 99.*1 destroyed/s);
     A.equal(await p.locator('#event-status').innerText(),'No weapon-related flag supplied in this snapshot.');
+    const about=p.locator('#about-data'),result=about.locator('#event-official-result');
+    A.equal(await about.getAttribute('open'),null);await about.locator('summary').press('Enter');await result.scrollIntoViewIfNeeded();
+    A.ok(await result.isVisible());
+    const resultText='Dec 26 event result: GGG confirmed the Karui won control of the weapon. The Ezomyte-held Weylin Acropolis was destroyed, leaving a corruption zone with 100% monster effectiveness: tougher monsters, better rewards and more experience. Official result ↗';
+    A.equal(await result.innerText(),resultText);
+    const resultLink=result.getByRole('link',{name:'Official result ↗',exact:true});
+    A.equal(await resultLink.getAttribute('href'),'https://pathofexile2.com/community/post/30150');
+    A.equal(await resultLink.getAttribute('target'),'_blank');
+    A.equal(await resultLink.getAttribute('rel'),'noopener noreferrer');
+    A.equal(await resultLink.count(),1);await noOverflow(p);
+    await about.locator('summary').press('Enter');A.equal(await about.getAttribute('open'),null);
     A.equal(await p.locator('#find-weapon').isEnabled(),false);
     await waitText(p,'attack-status','2 castles reported under attack; 2 of 99 castles in play have an explicit attack flag.');
     A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);await noOverflow(p);
@@ -446,6 +457,9 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-select option').count(),101);A.equal(await p.locator('#castle-records tr').count(),100);
     A.doesNotMatch(await p.locator('#stats').innerText(),/destroyed/);
     A.match(await p.locator('#event-status').innerText(),/Castle #95.*HasWeapon.*WeaponPreparing/);
+    await about.locator('summary').press('Enter');await result.scrollIntoViewIfNeeded();
+    A.equal(await result.innerText(),resultText);
+    await about.locator('summary').press('Enter');A.equal(await about.getAttribute('open'),null);
     A.ok(await p.locator('#find-weapon').isEnabled());
     await p.locator('#castle-select').selectOption('43');await waitText(p,'details','Castle #43 · Ezomyte');A.ok(await p.locator('#details dl').isVisible());
     await p.locator('#replay').press('End');await waitText(p,'status',newest);
