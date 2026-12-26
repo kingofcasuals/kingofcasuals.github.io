@@ -125,15 +125,19 @@ async function openKeyboardCastleResult(p,width,id,at,query,trigger=null,key='En
 }
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
- const files=bundle(variant),requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
+ const files=bundle(variant),requests=[],errors=[],syntheticResponses=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
  p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errors.push(e.message));
- await p.route('**/*',async route=>{
+ await (withHome?p.context():p).route('**/*',async route=>{
   const u=route.request().url(),kind=cacheURLs.get(u);
-  if(kind)return route.fulfill({contentType:'application/json',body:files[kind]});
+  if(kind){
+   await route.fulfill({contentType:'application/json',body:files[kind]});
+   syntheticResponses.push({kind,url:u});return;
+  }
   if(u===target||u===new URL('index.html',target).href){
    const r=await route.fetch(),html=await r.text();
    A.equal((html.match(/<html lang="en">/g)||[]).length,1);
-   return route.fulfill({response:r,body:html.replace('<html lang="en">','<html lang="en" data-cache-mode="synthetic-test">')});
+   await route.fulfill({response:r,body:html.replace('<html lang="en">','<html lang="en" data-cache-mode="synthetic-test">')});
+   syntheticResponses.push({kind:'shell',url:u});return;
   }
   if(u===rawURL){
    rawCalls++;
@@ -147,7 +151,7 @@ async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stal
   return route.abort();
  });
  await p.clock.install({time:stale?new Date(Date.parse(newest)+7200001):now});
- return {p,requests,errors,rawCalls:()=>rawCalls,held,releaseRaw};
+ return {p,requests,errors,syntheticResponses,rawCalls:()=>rawCalls,held,releaseRaw};
 }
 async function fitPoint(p,bx,by){
  await p.getByRole('button',{name:'Fit map'}).click();await p.locator('#map').scrollIntoViewIfNeeded();
@@ -469,7 +473,104 @@ async function fitPoint(p,bx,by){
     await p.goBack();await link.waitFor({state:'visible'});await noOverflow(p);
     // Cross-document browser focus is recorded, not simulated or guaranteed. The exact link must remain keyboard-operable.
     console.log('Home Back focus',engine,width,await p.evaluate(()=>document.activeElement?.id||document.activeElement?.tagName));
+    await link.focus();
+    // Establish a genuinely visible keyboard departure position, then use a real Enter.
+    await link.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    const origin=await link.evaluate(async e=>{
+     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+     const z=e.getBoundingClientRect();
+     return {active:document.activeElement===e,y:scrollY,top:z.top,hit:e.contains(document.elementFromPoint(z.x+z.width/2,z.y+z.height/2))};
+    });
+    A.ok(origin.active&&origin.hit&&origin.y>0,JSON.stringify({width,origin}));
+    await p.keyboard.press('Enter');await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+    const key='koc-home-atlas-arrival-v1',selector='#page-overview.active #home-war-atlas';
+    const receipt=await p.evaluate(key=>{
+     const nav=window.navigation,current=nav?.currentEntry,from=nav?.activation?.from;
+     return {entry:current?.key,from:from?.key,receipt:JSON.parse(sessionStorage.getItem(key)||'null')};
+    },key);
+    A.ok(receipt.entry&&receipt.from&&receipt.receipt?.to===receipt.entry&&receipt.receipt.from===receipt.from&&receipt.receipt.token,JSON.stringify(receipt));
+    const back=async()=>{
+     await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});
+     await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+     await p.evaluate(()=>new Promise(r=>setTimeout(r,510)));
+     const witness=await link.evaluate(e=>{
+      const r=e.getBoundingClientRect(),safe=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+       .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      return {active:e===document.activeElement,y:scrollY,rect:[r.left,r.top,r.right,r.bottom],safe,
+       visible:r.width>0&&r.height>0&&r.top>=safe-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1,
+       hit:[...e.getClientRects()].every(z=>e.contains(document.elementFromPoint(z.x+z.width/2,z.y+z.height/2))),
+       source:window.navigation?.currentEntry?.getState()?.homeAtlasOrigin};
+     });
+     A.ok(witness.active&&witness.visible&&witness.hit&&witness.y>0&&witness.source?.token===receipt.receipt.token,JSON.stringify({width,witness}));
+     await noOverflow(p);return witness;
+    };
+    const first=await back();
+    A.ok(Math.abs(first.y-origin.y)<=1&&Math.abs(first.rect[1]-origin.top)<=1,JSON.stringify({width,origin,first}));
+    await p.goForward({waitUntil:'commit'});await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+    const second=await back();
+    A.ok(Math.abs(first.y-second.y)<=1&&Math.abs(first.rect[1]-second.rect[1])<=1,JSON.stringify({width,first,second}));
+    // Real input during the bounded correction must prevent a pullback.
+    await p.goForward({waitUntil:'commit'});await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+    await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});
+    await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+    await p.keyboard.press('Tab');
+    const next=p.locator('#page-overview.active .home-launch-clock--stream a.home-clock-label');
+    A.ok(await next.evaluate(e=>document.activeElement===e));
+    await p.evaluate(()=>new Promise(r=>setTimeout(r,510)));
+    A.ok(await next.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'no delayed Atlas return pulls the next focus offscreen');
+    if(width<400)await link.tap();else await link.click();
+    await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+    A.equal(await p.evaluate(key=>{
+     const r=JSON.parse(sessionStorage.getItem(key)||'null');
+     return r?.to===window.navigation?.currentEntry?.key;
+    },key),false);
+    await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});await noOverflow(p);
+    // Verify an actual saved keyboard origin, not just a previously cleared pointer origin,
+    // is discarded when Home is reloaded.
     await link.press('Enter');await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+    await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});
+    await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+    A.ok(await p.evaluate(()=>window.navigation?.currentEntry?.getState()?.homeAtlasOrigin?.token));
+    await p.reload({waitUntil:'domcontentloaded'});await link.waitFor({state:'visible'});
+    A.equal(await p.evaluate(()=>window.navigation?.currentEntry?.getState()?.homeAtlasOrigin),undefined);
+    A.equal(h.rawCalls(),0);
+    if(width===1920&&engine==='chromium'){
+     // The context route is already installed before this first navigation.
+     // Count completed synthetic shell/cache responses, not just observed requests.
+     const childStart=h.syntheticResponses.length;
+     const [child]=await Promise.all([p.context().waitForEvent('page'),link.click({modifiers:['Control']})]);
+     try{
+      await child.waitForURL(target);await waitText(child,'status',newest);
+      const synthetic=h.syntheticResponses.slice(childStart).map(r=>[r.kind,r.url]).sort((a,b)=>a[0].localeCompare(b[0]));
+      A.deepEqual(synthetic,[['history',new URL('cache-v3/history.json',target).href],
+       ['index',new URL('cache-v3/index.json',target).href],['latest',new URL('cache-v3/latest.json',target).href],['shell',target]]);
+      // The child has its own real clock, unlike the parent page's controlled clock.
+      // Check its observed freshness without changing the child after initial load.
+      const witness=await child.evaluate(at=>{
+       const status=document.getElementById('status'),time=status.querySelector('time'),clock=Date.now();
+       return {mode:document.documentElement.dataset.cacheMode,stamp:time?.dateTime,text:status.innerText,
+        state:status.dataset.state,expected:clock-Date.parse(at)>7200000?'stale':'saved',clock};
+      },newest);
+      A.equal(witness.mode,'synthetic-test');A.equal(witness.stamp,newest);
+      A.match(witness.text,/FICTIONAL TEST DATA.*Not live/);A.equal(witness.state,witness.expected,JSON.stringify(witness));
+      A.deepEqual(await child.locator('#history-select option').evaluateAll(es=>es.map(e=>e.value)),[older,newest]);
+      A.equal(await child.locator('#castle-records tr').count(),100);
+      A.equal(await child.locator('#owner-fetch-status').getAttribute('data-state'),'idle');
+      A.equal(p.url(),home);A.equal(await p.evaluate(()=>window.navigation?.currentEntry?.getState()?.homeAtlasOrigin),undefined);
+      A.equal(await child.evaluate(key=>{
+       const r=JSON.parse(sessionStorage.getItem(key)||'null');
+       return r?.to===window.navigation?.currentEntry?.key;
+      },key),false);
+      A.equal(h.rawCalls(),0);
+     }finally{await child.close();}
+    }
+    if(width===1920){
+     await p.addInitScript(()=>Object.defineProperty(window,'navigation',{value:undefined,configurable:true}));
+     await p.reload({waitUntil:'domcontentloaded'});await link.waitFor({state:'visible'});
+     await link.press('Enter');await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
+     A.equal(await p.evaluate(()=>window.navigation),undefined);
+     await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});await noOverflow(p);
+    }
    }finally{h.releaseRaw();await p.close();}
   }
  }finally{await browser.close();}
