@@ -4718,6 +4718,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and record['current_item_reference']['item_url']=='https://vaal.tools/uniques/dreamer_s_benediction/',
                     'Wrong exact Dreamer base defence predecessor')
             envelope['current_dreamer_base_defence_101']={'version': '1.0.1', 'name': "Dreamer's Benediction", 'kind': 'unique', 'slot': 'Gloves', 'variant': 'regular', 'unique_id': 507, 'base_id': 2482, 'base': 'Spiral Wraps', 'metadata': 'Metadata/Items/Armours/Gloves/FourGlovesDexInt3', 'evasion': 43, 'energy_shield': 15, 'source': 'https://vaal.tools/uniques/dreamer_s_benediction/', 'prior_source_sha256': '3c48e23004ebf3a05b93e3a1c0501a696fd38642a505acbde8652820254fc4bc', 'current_source_sha256': '201a9007d7edfa14da574e5a181b46f87a4e2d7f85df63f52f00e557b7ffb2ea', 'corroboration': 'https://poe2database.com/uniques/dreamers-benediction', 'corroboration_version': '1.0.1', 'second_corroboration': 'https://www.poe2way.com/db/unique/dreamer-s-benediction/en', 'second_version': '1.0.1', 'observed_date': '2026-12-26'}
+        if exact_recovery_witnesses and id_=='unique:silks-of-veneration:regular':
+            # 1.0.1 named raw join: base 2339, not older 2336 or current upgraded 5453.
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='42b0a03233a88a065382723d97019284c63dfea25f947ce67728d245e7f1675f'
+                    and (record['name'],record['kind'],record['slot'],record['variant'])==('Silks of Veneration','unique','Body armour','regular')
+                    and envelope['current_silks_regular_profile']['unique_id']==294
+                    and envelope['current_silks_regular_profile']['base_id']==2336,
+                    'Wrong exact Silks regular 1.0.1 base predecessor')
+            envelope['current_silks_base_101']={'version': '1.0.1', 'name': 'Silks of Veneration', 'kind': 'unique', 'slot': 'Body armour', 'variant': 'regular', 'unique_id': 294, 'base_id': 2339, 'base': 'Arcane Raiment', 'metadata': 'Metadata/Items/Armours/BodyArmours/FourBodyInt14', 'energy_shield': 138, 'base_intelligence': 116, 'displayed_intelligence': 121, 'named_req_level': 0, 'base_req_level': 0, 'base_drop_level': 67, 'excluded_runemastered_base_id': 5453, 'source': 'https://vaal.tools/uniques/silks_of_veneration/', 'recipe_corroboration_sha256': '8e8fc7b7cbd1f0cd3d183aaf99322b49ce747fabe804c09d19a0b09a7a7bd6ad', 'corroboration': 'https://pathofmuffins.com/uniques/silks-of-veneration', 'corroboration_version': '1.0.1', 'corroboration_steam_build': 27643583, 'second_corroboration': 'https://poe2db.tw/us/Arcane_Raiment', 'observed_date': '2026-12-26'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
