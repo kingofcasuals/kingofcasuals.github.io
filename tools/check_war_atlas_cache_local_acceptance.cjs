@@ -168,7 +168,21 @@ async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stal
    observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
   }
  },home);
- await p.clock.install({time:stale?new Date(Date.parse(newest)+7200001):now});
+ // The pure map arms deliberately use Playwright time travel. Its clock
+ // also replaces NavigationTiming with an empty performance entry list,
+ // so it cannot certify real cross-document keyboard Back. Freeze only
+ // the wall-clock Date in the Home journeys; leave native timers, RAF,
+ // performance and Navigation API entirely untouched.
+ if(withHome)await p.addInitScript(epoch=>{
+  const NativeDate=window.Date,now=()=>epoch;
+  const FixedDate=new Proxy(NativeDate,{
+   apply(target){return new target(epoch).toString();},
+   construct(target,args,newTarget){return Reflect.construct(target,args.length?args:[epoch],newTarget);},
+   get(target,key,receiver){return key==='now'?now:Reflect.get(target,key,receiver);}
+  });
+  Object.defineProperty(window,'Date',{value:FixedDate,writable:true,configurable:true});
+ },now.valueOf());
+ else await p.clock.install({time:stale?new Date(Date.parse(newest)+7200001):now});
  return {p,requests,errors,syntheticResponses,rawCalls:()=>rawCalls,held,releaseRaw};
 }
 async function fitPoint(p,bx,by){
@@ -485,6 +499,16 @@ async function fitPoint(p,bx,by){
    const h=await harness(browser,width,{withHome:true}),p=h.p;
    try{
     await p.goto(home);const link=p.locator('#page-overview.active #home-war-atlas');await link.waitFor({state:'visible'});
+    const realTiming=()=>p.evaluate(epoch=>{
+     const entry=performance.getEntriesByType('navigation')[0],nav=window.navigation;
+     return {native:entry instanceof PerformanceNavigationTiming,type:entry?.type,activation:nav?.activation?.navigationType,
+      persisted:(window.__atlasBackDiagnostic||[]).some(e=>e.name==='pageshow'&&e.persisted===true),
+      fixed:Date.now()===epoch&&new Date().valueOf()===epoch&&Date()===new Date(epoch).toString()&&
+       new Date(0).valueOf()===0&&new Date('2026-01-01T00:00:00Z').valueOf()===Date.UTC(2026,0,1)&&
+       Date.parse('2026-01-01T00:00:00Z')===Date.UTC(2026,0,1)};
+    },now.valueOf());
+    const departureTiming=await realTiming();
+    A.ok(departureTiming.native&&departureTiming.type==='navigate'&&departureTiming.fixed,JSON.stringify({width,departureTiming}));
     A.equal(await link.evaluate(e=>e.href),target);A.equal(await link.getAttribute('target'),null);
     if(width<400)await link.tap();else await link.press('Enter');
     await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
@@ -532,6 +556,10 @@ async function fitPoint(p,bx,by){
     };
     const back=async()=>{
      await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});
+     const timing=await realTiming();
+     try{A.ok(timing.native&&timing.fixed&&timing.activation==='traverse'&&
+      (timing.type==='back_forward'||timing.persisted),JSON.stringify({width,timing}));}
+     catch(error){await diagnostic('native Back timing');throw error;}
      await waitFocus('Back exact link');
      await p.evaluate(()=>new Promise(r=>setTimeout(r,510)));
      const witness=await link.evaluate(e=>{
