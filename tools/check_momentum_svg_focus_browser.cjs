@@ -31,7 +31,7 @@ const frames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestA
   assert.equal(await p.locator('#momentum-lab').getAttribute('open'),'');
   const links=await rows.evaluateAll(nodes=>nodes.map(row=>[row.getAttribute('aria-label'),row.getAttribute('href')]));
   assert.equal(links.length,22);
-  assert.ok(links.some(([label,href])=>label==='Acolyte of Chayula patch history; score 76 out of 100'&&href==='#cls-monk'));
+  assert.ok(links.some(([label,href])=>label==='Acolyte of Chayula patch history; score 97 out of 100'&&href==='#cls-monk'));
   async function snapshot(){
    await frames(p);
    return p.evaluate(selector=>{
