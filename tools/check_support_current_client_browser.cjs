@@ -121,9 +121,11 @@ const base=new URL('/',process.argv[2]).href;
     ['ois-n-s-oath',"Oisín's Oath",null,null,'Ois%C3%ADns_Oath',/Mana Leech on Elemental rather than Physical damage/,false,'Reported source: global drops.'],
     ['pin','Pin',1,null,'Pin',/Pin with Physical damage instead of stunning.*Stun Buildup modifiers apply to Pin Buildup instead/s,false],
     ['nova-projectiles','Nova Projectiles',2,null,'Nova_Projectiles',/Projectile skills fire in a circle.*Does not support skills that rain projectiles down from above/s,false],
+    ['long-fuse-i','Long Fuse I',4,1,'Long_Fuse_I',/50% increased Detonation Time; their detonations deal 30% more damage.*Grenades can still be detonated early for the bonus/s,false],
+    ['long-fuse-ii','Long Fuse II',5,2,'Long_Fuse_II',/70% increased Detonation Time; their detonations deal 35% more damage.*Grenades can still be detonated early for the bonus/s,false],
    ];
    for(const [index,[slug,name,craft,rank,db,content,muffins=true,drop]] of samples.entries()){
-    if(index===8){await roster.reload();await q.waitFor();}
+    if(index===8||index===16){await roster.reload();await q.waitFor();}
 
     operation='sample '+index+' '+name+' header';
     await q.fill(name);
@@ -141,6 +143,8 @@ const base=new URL('/',process.argv[2]).href;
     assert.equal(text.includes('Support family rank'),rank!==null);
     if(rank!==null)assert.ok(text.includes('Support family rank '+rank));
     if(name==='Defy I')assert.doesNotMatch(text,/Insufficient Mana/);
+    if(name==='Long Fuse I')assert.doesNotMatch(text,/70% increased Detonation Time|35% more damage/);
+    if(name==='Long Fuse II')assert.doesNotMatch(text,/50% increased Detonation Time|30% more damage/);
     assert.deepEqual(await detail.locator('a[target="_blank"]').evaluateAll(as=>as.map(a=>[a.href,a.rel])),[
      ['https://vaal.tools/gems/'+slug.replaceAll('-','_')+'/','noopener noreferrer'],
      ['https://poe2db.tw/us/'+db,'noopener noreferrer'],
@@ -164,12 +168,15 @@ const base=new URL('/',process.argv[2]).href;
     ['Neural Overload 0.2.0','p020-sup-neural-overload','cs101-neural-overload'],
     ['Pin II','p100-sup-rem-pin-ii','cs101-pin'],
     ['Pin III','p100-sup-rem-pin-iii','cs101-pin'],
-    ['Nova Projectiles II','p100-checked-nova-projectiles-ii-burst-nova','cs101-nova-projectiles']
+    ['Nova Projectiles II','p100-checked-nova-projectiles-ii-burst-nova','cs101-nova-projectiles'],
+    ['1.0.0 Long Fuse I','p100-sup-11-long-fuse','cs101-long-fuse-i'],
+    ['1.0.0 Long Fuse II','p100-sup-11-long-fuse','cs101-long-fuse-ii']
    ]){
     await q.fill(query);const old=roster.locator('[data-eid="'+oldId+'"]');await old.waitFor();
     assert.equal(await old.locator('[data-current-support-roster-detail]').count(),0);
     assert.equal(await roster.locator('[data-eid="'+currentId+'"]').count(),0);
    }
+   await q.fill('1.0.1 Long Fuse III');assert.equal(await roster.locator('[data-eid^="cs101-long-fuse-"]').count(),0);
    await q.fill('Defy II 1.0.1');await roster.locator('[data-eid="cs101-defy-ii"]').waitFor();
    await scope.selectOption('NUMERIC');assert.equal(await roster.locator('[data-current-support-roster-heading]').count(),0);
    await scope.selectOption('ALL_NUMBERS');await roster.locator('[data-eid="cs101-defy-ii"]').waitFor();
@@ -280,7 +287,7 @@ const base=new URL('/',process.argv[2]).href;
    });
    assert.equal(await roster.locator('#page-p100.active [data-current-support-roster-heading]').count(),0);
    assert.deepEqual(errors,[]);
-   console.log('PASS',engine,width,'16 exact current support-only records; Search/Back, direct reload and category; older and official scope separate');
+   console.log('PASS',engine,width,'18 exact current support-only records; Search/Back, direct reload and category; older and official scope separate');
   }catch(error){
    try{
     const state=await roster.evaluate(()=>{

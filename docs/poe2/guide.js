@@ -1190,6 +1190,8 @@ const CURRENT_SUPPORT_ROSTER_101=Object.freeze([
  ["Oisín's Oath",'ois_n_s_oath','Ois%C3%ADns_Oath',null,null,'Intelligence','Supported hitting skills base Mana Leech on Elemental rather than Physical damage.',null,'Lineage support; requires Level 65. Reported source: global drops.'],
  ['Pin','pin','Pin',1,null,'Dexterity','Supported hitting skills can Pin with Physical damage instead of stunning. Stun Buildup modifiers apply to Pin Buildup instead.',null,null],
  ['Nova Projectiles','nova_projectiles','Nova_Projectiles',2,null,'Dexterity','Supported Projectile skills fire in a circle. Does not support skills that rain projectiles down from above.',null,null],
+ ['Long Fuse I','long_fuse_i','Long_Fuse_I',4,1,'Strength','Supported skills have 50% increased Detonation Time; their detonations deal 30% more damage. Grenades can still be detonated early for the bonus.',null,null],
+ ['Long Fuse II','long_fuse_ii','Long_Fuse_II',5,2,'Strength','Supported skills have 70% increased Detonation Time; their detonations deal 35% more damage. Grenades can still be detonated early for the bonus.',null,null],
 ]);
 const currentSupportSearchRows=new Map();
 for(const [name,slug,db,craftLevel,familyTier,attribute,note,muffins,acquisition] of CURRENT_SUPPORT_ROSTER_101){

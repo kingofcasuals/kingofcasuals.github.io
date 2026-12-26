@@ -52,14 +52,23 @@ try {
   ["Corrupting Cry II","p100-sk-10"],
   ["Mark for Death I","p100-support-review-mark-for-death"],
   ["Mark for Death II","p100-support-review-mark-for-death-ii"],
-  ["Long Fuse I","p100-sup-11-long-fuse"],
-  ["Long Fuse II","p100-sup-11-long-fuse"],
-  ["Long Fuse 2","p100-sup-11-long-fuse"],
   ["Practical Magic II","p100-sup-rem-practical-magic-ii"],
   ["Projectile Acceleration III","p100-sup-rem-projectile-acceleration-iii"],
   ["Remnant Potency III","p100-sup-rem-remnant-potency-iii"]
  ])await exactRows(query,[id]);
- for(const query of ["Armour Demolisher III","Corrupting Cry III","Mark for Death III","Long Fuse III","1.0.1 Long Fuse II","0.5.0 Armour Demolisher II"])await exactRows(query,[]);
+ // Exact current rank takes precedence, while the original grouped patch record remains searchable.
+ for(const [query,ids] of [
+  ["Long Fuse I",["cs101-long-fuse-i","p100-sup-11-long-fuse"]],
+  ["Long Fuse II",["cs101-long-fuse-ii","p100-sup-11-long-fuse"]],
+  ["Long Fuse 2",["cs101-long-fuse-ii","p100-sup-11-long-fuse"]],
+  ["1.0.1 Long Fuse I",["cs101-long-fuse-i"]],
+  ["1.0.1 Long Fuse II",["cs101-long-fuse-ii"]],
+  ["1.0.1 Long Fuse 2",["cs101-long-fuse-ii"]],
+  ["1.0.0 Long Fuse I",["p100-sup-11-long-fuse"]],
+  ["1.0.0 Long Fuse II",["p100-sup-11-long-fuse"]],
+  ["1.0.0 Long Fuse 2",["p100-sup-11-long-fuse"]]
+ ])await exactRows(query,ids);
+ for(const query of ["Armour Demolisher III","Corrupting Cry III","Mark for Death III","Long Fuse III","1.0.1 Long Fuse III","0.5.0 Armour Demolisher II"])await exactRows(query,[]);
  // Jagged Ground is independently an exact mechanic name: never displace it.
  await global.fill('Jagged Ground');
  await p.waitForFunction(()=>document.querySelector('#search-global')?.value==='Jagged Ground'&&
@@ -108,5 +117,38 @@ try {
  assert.equal(await cat.inputValue(),'ALL');
  assert.ok(await matches.count()>1,'Reset must leave the single-weapon match');
  console.log('PASS live-shaped mobile artifact: version scope, unknown tiers, exact tier, Back/Forward, Fire tag, labeled Cyclone preview, gear level, and reset.');
+ // Independent direct current-rank route checks without disturbing the original player journey.
+ const current=await c.newPage();
+ current.setDefaultTimeout(9000);const errors=[];current.on('pageerror',e=>errors.push(e.message));
+ for(const [id,slug,name,craft,rank,effect,wrong] of [
+  ['cs101-long-fuse-i','long_fuse_i','Long Fuse I',4,1,"Supported skills have 50% increased Detonation Time; their detonations deal 30% more damage. Grenades can still be detonated early for the bonus.",'70% increased Detonation Time'],
+  ['cs101-long-fuse-ii','long_fuse_ii','Long Fuse II',5,2,"Supported skills have 70% increased Detonation Time; their detonations deal 35% more damage. Grenades can still be detonated early for the bonus.",'50% increased Detonation Time']
+ ]){
+  await current.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
+  const card=current.locator('#page-search-roadmap.active [data-eid="'+id+'"]');
+  const detail=card.locator('[data-current-support-roster-detail="1.0.1"]');
+  await detail.waitFor();await detail.scrollIntoViewIfNeeded();
+  const ready=await current.waitForFunction(({id,effect})=>{
+   const row=document.querySelector('#page-search-roadmap.active [data-eid="'+id+'"]');
+   const detail=row?.querySelector('[data-current-support-roster-detail="1.0.1"]');
+   const rect=detail?.getBoundingClientRect();
+   return location.hash==='#'+id&&row?.querySelector('.toggle-label')?.getAttribute('aria-expanded')==='true'&&
+    detail?.isConnected&&rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<innerHeight&&
+    detail.innerText.includes(effect)?detail.innerText:false;
+  },{id,effect});
+  let text;try{text=await ready.jsonValue();}finally{await ready.dispose();}
+  assert.ok(text.includes('Uncut Support Gem (Level '+craft+') · Support family rank '+rank),id);
+  assert.ok(!text.includes(wrong),id);
+  assert.ok(text.includes('Socketing adds 5 Strength to your total Support Gem requirement'),id);
+  assert.deepEqual(await detail.locator('a[target="_blank"]').evaluateAll(as=>as.map(a=>[a.href,a.rel])),[
+   ['https://vaal.tools/gems/'+slug+'/','noopener noreferrer'],['https://poe2db.tw/us/'+name.replaceAll(' ','_'),'noopener noreferrer']
+  ],id);
+  assert.equal(await detail.getByRole('link',{name:'Direct gem link ↗',exact:true}).getAttribute('href'),'#'+id,id);
+  assert.equal(await card.locator('details[data-client-build],details[data-gem-version]').count(),0,id);
+  assert.equal(await current.locator('#page-search-roadmap.active [data-eid="p100-sup-11-long-fuse"] [data-current-support-roster-detail]').count(),0,id);
+  assert.ok(await current.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+ }
+ assert.deepEqual(errors,[]);await current.close();
+ console.log('PASS',engine,'current Long Fuse I/II exact direct names, ranks, craft, separate effects and source links');
 }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

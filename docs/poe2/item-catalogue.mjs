@@ -4802,6 +4802,31 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   if(built)built.after(text);
   else body.prepend(text);
  }
+ function renderFleshCrucibleKeystones(envelope,row){
+  const p=envelope.current_accessory_base,r=envelope.record;
+  if(envelope.id!=='unique:flesh-crucible:regular'||row.id!==envelope.id||row.name!=='Flesh Crucible'||row.slot!=='Jewel'||
+     row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||r?.name!==row.name||r.slot!==row.slot||
+     r.kind!==row.kind||r.variant!==row.variant||r.renamed_to||r.identity_evidence?.archive_name!==row.name||
+     r.identity_evidence?.build!=='0.5.5.5'||p?.name!==row.name||p.slot!==row.slot||p.base!=='Diamond'||
+     p.source!=='https://vaal.tools/uniques/flesh_crucible/'||
+     JSON.stringify(p.observations)!==JSON.stringify([["Possible Keystone examples", "Ancestral Bond, Chaos Inoculation, or Mind Over Matter. These are examples, not the complete pool.", "https://poe2k.com/db/uniques/flesh-crucible#possible-keystones", "Named examples ↗"]])||
+     JSON.stringify(envelope.reviewed)!==JSON.stringify([["Jewel limit", "1", "steam-27351993"], ["Random penalty", "10–20% less in one category: Spirit, Movement Speed, damage, Armour/Evasion/Energy Shield, maximum Mana, or maximum Life", "https://poe2db.tw/us/Flesh_Crucible"], ["Keystone allocation", "Allocates one random Keystone Passive Skill", "https://poe2db.tw/us/Flesh_Crucible"], ["Corrupted", "Yes", "https://poe2db.tw/us/Flesh_Crucible"]]))return null;
+  // Vaal 1.0.1 named Unique 402 / Diamond base 629, DB local random Keystone index 1–38;
+  // the DB and existing named Keystone reference list the same 38 names in this order.
+  const disclosure=create('details'),list=create('ul'),sources=create('p');
+  disclosure.dataset.fleshCrucibleKeystones='';
+  for(const name of ["Resolute Technique", "Giant's Blood", "Unwavering Stance", "Avatar of Fire", "Blood Magic", "Zealot's Oath", "Ancestral Bond", "Pain Attunement", "Chaos Inoculation", "Eldritch Battery", "Mind Over Matter", "Whispers of Doom", "Necromantic Talisman", "Conduit", "Resonance", "Eternal Youth", "Primal Hunger", "Heartstopper", "Oasis", "Vaal Pact", "Iron Reflexes", "Glancing Blows", "Elemental Equilibrium", "Bulwark", "Crimson Assault", "Trusted Kinship", "Hollow Palm Technique", "Blackflame Covenant", "Ritual Cadence", "Scarred Faith", "Lord of the Wilds", "Wildsurge Incantation", "Indomitable Will", "Embrace the Night", "Withering Disintegration", "Arcane Archery", "Trarthan Ingenuity", "Emergency Aid"])list.append(create('li',name));
+  for(const [label,url] of [
+   ['Vaal Tools 1.0.1 item data ↗','https://vaal.tools/uniques/flesh_crucible/'],
+   ['PoE2DB Keystone list ↗','https://poe2db.tw/us/Flesh_Crucible'],
+   ['Keystone list ↗','https://poe2k.com/db/uniques/flesh-crucible#possible-keystones']
+  ]){
+   const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+   if(sources.childNodes.length)sources.append(' · ');sources.append(a);
+  }
+  disclosure.append(create('summary','38 possible Keystones'),create('p','One random Keystone per copy.'),list,sources);
+  return disclosure;
+ }
  function renderAccessoryBase(envelope,row,typed){
   const p=envelope.current_accessory_base;
   if(!p||envelope.id!==row.id||p.name!==row.name||p.slot!==row.slot||row.kind!=='unique'||row.variant!=='regular')return null;
@@ -4812,9 +4837,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const a=create('a','Vaal item data ↗');a.href=p.source;a.target='_blank';a.rel='noopener noreferrer';
    const line=create('p','Base: '+p.base+' · ');line.append(a);section.append(line);
   }
+  const fleshKeystones=renderFleshCrucibleKeystones(envelope,row);
   if(p.observations.length){
    const dl=create('dl');
    for(const [label,value,source,sourceLabel] of p.observations){
+    if(fleshKeystones&&label==='Possible Keystone examples')continue;
     const voices=row.id==='unique:voices:regular'&&row.name==='Voices'&&row.slot==='Jewel'&&!row.historical_identity&&
      p.base==='Sapphire'&&p.source==='https://vaal.tools/uniques/voices/'&&
      label==='Sinister Jewel Sockets'&&source==='https://poe2db.tw/us/Sinister_Jewel_Sockets'&&
@@ -4827,8 +4854,9 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     }
     dl.append(create('dt',label),detail);
    }
-   section.append(dl);
+   if(dl.childNodes.length)section.append(dl);
   }
+  if(fleshKeystones)section.append(fleshKeystones);
   if(p.history.length){
    const details=create('details');details.dataset.accessoryEarlierPatch='';
    details.append(create('summary','Earlier patch changes'));
