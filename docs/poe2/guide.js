@@ -8067,8 +8067,8 @@ const STREAM_WEEK_ZONE="America/Chicago";
 // These UTC date keys represent Central calendar dates, not stream instants.
 const STREAM_RETURN_FIRST=Date.UTC(2026,11,14),STREAM_RETURN_LAST=Date.UTC(2026,11,20);
 const STREAM_REGULAR_FIRST=Date.UTC(2026,11,22);
-// Null means time pending, not a day off. Replace with Central [hour, minute] pairs.
-const STREAM_HOLIDAYS=new Map([[Date.UTC(2026,11,24),null],[Date.UTC(2026,11,25),null]]);
+// Dec 24 remains the earlier unresolved holiday schedule. Regular hours resumed Dec 25.
+const STREAM_HOLIDAYS=new Map([[Date.UTC(2026,11,24),null]]);
 const STREAM_STANDARD_HOURS={start:[19,0],end:[3,0]};
 const STREAM_WALL=new Intl.DateTimeFormat("en-US",{timeZone:STREAM_WEEK_ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 const STREAM_DAY=new Intl.DateTimeFormat("en-US",{timeZone:STREAM_WEEK_ZONE,weekday:"short",hour:"numeric",minute:"2-digit"});
