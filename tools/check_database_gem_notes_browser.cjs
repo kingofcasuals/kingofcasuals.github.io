@@ -271,6 +271,155 @@ const selector='[data-database-gem-note]';
     }
     A.deepEqual(errors,[]);await p.close();
    }
+   {
+    // Independent active-skill journeys have their own search document and History budget.
+    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+    await results.locator('.entry-row').first().waitFor();
+    for(const [id,name,slug,db,noteText,keyword,oldFact,version] of [
+     ["p100-sk-new-whispers-of-the-damned","Whispers of the Damned","whispers_of_the_damned","Whispers_of_the_Damned","The Warcry has a 6-metre radius. It Empowers one Attack per 10 enemy Power in range, counting up to 50 Power.",null,"Chaos damage taken by one linked enemy makes the others lose Life equal to 25% of that damage. The Life loss is 10% less per linked target, up to 50% less.","1.0.0"],
+     ["p100-sk-new-eclipse","Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null,"Requires 100 Glory to use. Darkness starts draining after the first 3 seconds.","1.0.0"],
+     ["p100-sk-new-eviscerate","Eviscerate","eviscerate","Eviscerate","You cannot gain Frenzy Charges while using Eviscerate. Both weapons hit separately when dual-wielding.",null,"Requires 1 Frenzy Charge to use. The listed base action strikes 3 times per Frenzy Charge consumed, with 480% more Attack Speed for those strikes.","1.0.0"],
+     ["p100-sk-new-scrap-collector","Scrap Collector","scrap_collector","Scrap_Collector","Ordnance lets you bypass Trap and Grenade skill cooldowns. Its default maximum is 3 before modifiers.","https://poe2db.tw/us/Ordnance","4 collected Scrap Parts become 1 Ordnance.","1.0.0"],
+     ['p100-sk-new-grim-bargain','Grim Bargain',null,null,null,null,null,'1.0.0'],
+     ['p100-sk-new-cloak-of-darkness','Cloak of Darkness',null,null,null,null,null,'1.0.0'],
+     ['sg-89f20a3ea76a7dbc','Blink',null,null,null,null,null,'1.0.0'],
+     ['p020-sk-shard-scavenger','Shard Scavenger',null,null,null,null,null,'0.2.0']
+    ]){
+     const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     await q.fill(term);await button.press('Enter');
+     try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
+     catch(error){
+      const witness=await p.evaluate(id=>{
+       const row=document.querySelector('#container-global [data-eid="'+id+'"]'),button=row?.querySelector('.toggle-label');
+       const visit=history.state?.globalSearchVisit;
+       return {id,query:document.querySelector('#search-global')?.value,hash:location.hash,historyLength:history.length,visit:visit?{key:visit.key,parent:visit.parent}:null,
+        row:row?.className,expanded:button?.getAttribute('aria-expanded'),activeElement:document.activeElement?.outerHTML.slice(0,250)};
+      },id);
+      console.error('Current Skill Search open witness',JSON.stringify({width,errors,witness}));throw error;
+     }
+     const note=card.locator('[data-current-skill-mechanic-101]');
+     A.equal(await note.count(),Number(Boolean(slug)),id);
+     if(slug){
+      await note.scrollIntoViewIfNeeded();
+      A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),'Vaal Tools 1.0.1 ↗ '+noteText+' PoE2DB ↗'+(keyword?' Ordnance ↗':''),id);
+      const vaal=note.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}),other=note.getByRole('link',{name:'PoE2DB ↗',exact:true});
+      A.equal(await note.getByRole('link').count(),keyword?3:2,id);
+      A.equal(await vaal.getAttribute('href'),'https://vaal.tools/skills/'+slug+'/',id);
+      A.equal(await other.getAttribute('href'),'https://poe2db.tw/us/'+db,id);
+      if(keyword)A.equal(await note.getByRole('link',{name:'Ordnance ↗',exact:true}).getAttribute('href'),keyword,id);
+      for(const link of await note.getByRole('link').all()){
+       A.equal(await link.getAttribute('target'),'_blank',id);
+       A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+      }
+      A.equal(await card.locator('details [data-current-skill-mechanic-101],.skill-patch-scope [data-current-skill-mechanic-101]').count(),0,id);
+      A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+      const old=card.locator('details[data-client-build="1.0.0.2"]');
+      A.equal(await old.count(),1,id);
+      A.equal(await old.locator('summary').innerText(),'From the 1.0.0.2 game files',id);
+      await old.locator('summary').press('Enter');
+      await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+      const oldText=await old.innerText();
+      A.ok(oldText.includes(oldFact),id+' missing prior value');
+      if(id.endsWith('scrap-collector'))A.ok(oldText.includes('Remnants last 8 seconds.'),id);
+      if(id.endsWith('eviscerate'))A.ok(oldText.includes('Deals 5% more damage per previous Strike during this use.'),id);
+      A.ok(!oldText.includes(noteText),id+' current mechanic must stay separate');
+      A.equal(await old.locator('[data-current-skill-mechanic-101]').count(),0,id);
+      A.deepEqual(await p.evaluate(id=>{
+       const row=DATA.entries.find(e=>e.id===id);
+       return [{...row,ver:'0.5.0'},{...row,entity:'Different Skill'},{...row,cat:'Support Gems'},{...row,steamOnly:true}].map(renderCurrentSkillMechanic101);
+      },id),['','','',''],id);
+     }
+     if(id==='sg-89f20a3ea76a7dbc')A.equal(await card.locator('[data-blink-additional-quality]').count(),1,id);
+     await p.goBack({waitUntil:'commit'});
+     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+     A.equal(await q.inputValue(),term,id);
+     await scope.selectOption('NUMERIC');
+     A.equal(await results.locator('[data-current-skill-mechanic-101]').count(),0,id);
+     await scope.selectOption('ALL');
+    }
+    A.deepEqual(errors,[]);await p.close();
+   }
+   {
+    // These independent Detonator supports do not share the earlier search history.
+    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+    await results.locator('.entry-row').first().waitFor();
+    for(const [id,name,slug,ref,expected,version] of [
+     ["p100-sup-new-calculated-traps","Calculated Traps","calculated_traps","https://poe2db.tw/us/Calculated_Traps","Enemies walking over your supported traps won't trigger them. Detonator skills can set them off.","1.0.0"],
+     ["p100-sup-new-planned-fuse","Planned Fuse","planned_fuse","https://poe2db.tw/us/Planned_Fuse","Grenades from supported skills only explode when a Detonator skill sets them off.","1.0.0"],
+     ['p100-sup-new-chain-reaction','Chain Reaction',null,null,null,'1.0.0'],
+     ['p100-sup-11-long-fuse','Long Fuse',null,null,null,'1.0.0'],
+     ['p050-sup-1-advancing-storm','Advancing Storm',null,null,null,'0.5.0']
+    ]){
+     const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     await q.fill(term);await button.press('Enter');
+     try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
+     catch(error){
+      const witness=await p.evaluate(id=>{
+       const row=document.querySelector('#container-global [data-eid="'+id+'"]'),button=row?.querySelector('.toggle-label');
+       const visit=history.state?.globalSearchVisit;
+       return {id,query:document.querySelector('#search-global')?.value,hash:location.hash,historyLength:history.length,visit:visit?{key:visit.key,parent:visit.parent}:null,
+        row:row?.className,expanded:button?.getAttribute('aria-expanded'),activeElement:document.activeElement?.outerHTML.slice(0,250)};
+      },id);
+      console.error('Detonator Support Search open witness',JSON.stringify({width,errors,witness}));throw error;
+     }
+     const note=card.locator('[data-current-support-mechanic-101]');
+     A.equal(await note.count(),Number(Boolean(slug)),id);
+     if(slug){
+      await note.scrollIntoViewIfNeeded();
+      A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),'Vaal Tools 1.0.1 ↗ '+expected+' PoE2DB ↗',id);
+      const vaal=note.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}),other=note.getByRole('link',{name:'PoE2DB ↗',exact:true});
+      A.equal(await note.getByRole('link').count(),2,id);
+      A.equal(await vaal.getAttribute('href'),'https://vaal.tools/gems/'+slug+'/',id);
+      A.equal(await other.getAttribute('href'),ref,id);
+      for(const link of [vaal,other]){
+       A.equal(await link.getAttribute('target'),'_blank',id);
+       A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+      }
+      A.equal(await card.locator('details [data-current-support-mechanic-101],.skill-patch-scope [data-current-support-mechanic-101]').count(),0,id);
+      A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+      const calculated=id.endsWith('calculated-traps');
+      const old=calculated?card.locator('details.client-observation:not([data-client-build])').filter({hasText:'From the 1.0.0.2 game files'}):card.locator('details[data-client-build="1.0.0.2"]');
+      A.equal(await old.count(),1,id);
+      A.equal(await old.locator('summary').innerText(),'From the 1.0.0.2 game files',id);
+      await old.locator('summary').press('Enter');
+      if(!calculated)await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+      const oldText=await old.innerText();
+      if(calculated)A.ok(oldText.includes('Supported skills deal 15% more Trap Damage.'),id);
+      else{
+       A.ok(oldText.includes('Supported skills have a Grenade limit of 4.'),id);
+       A.ok(oldText.includes('Detonations from supported skills deal 40% more Damage.'),id);
+      }
+      A.ok(!oldText.includes(expected),id+' current mechanic must stay separate');
+      A.equal(await old.locator('[data-current-support-mechanic-101]').count(),0,id);
+      A.deepEqual(await p.evaluate(id=>{
+       const row=DATA.entries.find(e=>e.id===id);
+       return [{...row,ver:'0.5.0'},{...row,entity:'Different Support'},{...row,cat:'Skills'},{...row,steamOnly:true}].map(renderCurrentSupportMechanic101);
+      },id),['','','',''],id);
+     }else if(id==='p100-sup-11-long-fuse'){
+      const old=card.locator('details[data-client-build="1.0.0.2"]');
+      A.equal(await old.count(),1,id);await old.locator('summary').press('Enter');
+      await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+      const text=(await old.innerText()).replace(/\s+/g,' ');
+      A.ok(text.includes('Long Fuse I: Detonations from supported skills deal 30% more damage. Supported skills have 50% increased detonation time.'),id);
+      A.ok(text.includes('Long Fuse II: Detonations from supported skills deal 35% more damage. Supported skills have 70% increased detonation time.'),id);
+     }
+     await p.goBack({waitUntil:'commit'});
+     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+     A.equal(await q.inputValue(),term,id);
+     await scope.selectOption('NUMERIC');
+     A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     await scope.selectOption('ALL');
+    }
+    A.deepEqual(errors,[]);await p.close();
+   }
    console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
  }finally{await b.close()}

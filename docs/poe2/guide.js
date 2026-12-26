@@ -1861,6 +1861,8 @@ function renderCurrentLineageSupport101(entry){
 }
 // Current support mechanics missing from the earlier numerical observations.
 const CURRENT_SUPPORT_MECHANIC_101=Object.freeze({
+ "p100-sup-new-calculated-traps":["Calculated Traps","calculated_traps","https://poe2db.tw/us/Calculated_Traps","PoE2DB ↗","Enemies walking over your supported traps won't trigger them. Detonator skills can set them off."],
+ "p100-sup-new-planned-fuse":["Planned Fuse","planned_fuse","https://poe2db.tw/us/Planned_Fuse","PoE2DB ↗","Grenades from supported skills only explode when a Detonator skill sets them off."],
  "p100-sup-new-infusion-inhibitor":["Infusion Inhibitor","infusion_inhibitor","https://exilenexus.com/poe2/gems/infusion-inhibitor","Exile Nexus ↗","Supported skills cannot consume Infusions."],
  "p100-sup-new-fire-inhibitor":["Fire Inhibitor","fire_inhibitor","https://poe2db.tw/us/Fire_Inhibitor","PoE2DB ↗","Supported skills cannot consume Fire Infusions."],
  "p100-sup-new-cold-inhibitor":["Cold Inhibitor","cold_inhibitor","https://poe2db.tw/us/Cold_Inhibitor","PoE2DB ↗","Supported skills cannot consume Cold Infusions."],
@@ -1873,6 +1875,20 @@ function renderCurrentSupportMechanic101(entry){
  if(name!==entry.entity)return '';
  const link=(url,label)=>'<a class="entity-link entity-inline" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
  return '<p data-current-support-mechanic-101>'+link('https://vaal.tools/gems/'+slug+'/','Vaal Tools 1.0.1 ↗')+' '+esc(note)+' '+link(ref,provider)+'</p>';
+}
+// Current skill mechanics separate from the earlier numerical observations.
+const CURRENT_SKILL_MECHANIC_101=Object.freeze({
+ "p100-sk-new-whispers-of-the-damned":["Whispers of the Damned","whispers_of_the_damned","Whispers_of_the_Damned","The Warcry has a 6-metre radius. It Empowers one Attack per 10 enemy Power in range, counting up to 50 Power.",null],
+ "p100-sk-new-eclipse":["Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null],
+ "p100-sk-new-eviscerate":["Eviscerate","eviscerate","Eviscerate","You cannot gain Frenzy Charges while using Eviscerate. Both weapons hit separately when dual-wielding.",null],
+ "p100-sk-new-scrap-collector":["Scrap Collector","scrap_collector","Scrap_Collector","Ordnance lets you bypass Trap and Grenade skill cooldowns. Its default maximum is 3 before modifiers.","https://poe2db.tw/us/Ordnance"]
+});
+function renderCurrentSkillMechanic101(entry){
+ if(entry.ver!=='1.0.0'||entry.cat!=='Skills'||entry.steamOnly||!Object.hasOwn(CURRENT_SKILL_MECHANIC_101,entry.id))return '';
+ const [name,slug,db,note,keyword]=CURRENT_SKILL_MECHANIC_101[entry.id];
+ if(name!==entry.entity)return '';
+ const link=(url,label)=>'<a class="entity-link entity-inline" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
+ return '<p data-current-skill-mechanic-101>'+link('https://vaal.tools/skills/'+slug+'/','Vaal Tools 1.0.1 ↗')+' '+esc(note)+' '+link('https://poe2db.tw/us/'+db,'PoE2DB ↗')+(keyword?' '+link(keyword,'Ordnance ↗'):'')+'</p>';
 }
 // Additional current Support effects, separate from GGG patch changes and Steam tables.
 const PINNED_SUPPORT_NOTES=Object.freeze({
@@ -1944,7 +1960,7 @@ function renderClientNumbers(entry,includeSteam=true){
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (includeSteam?renderPinnedSupportNote(entry)+renderCurrentLineageSupport101(entry)+renderCurrentSupportMechanic101(entry)+renderVaalSkillNote(entry)+renderConvalescenceAdditionalQuality(entry)+renderBlinkAdditionalQuality(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
+ return (includeSteam?renderPinnedSupportNote(entry)+renderCurrentLineageSupport101(entry)+renderCurrentSupportMechanic101(entry)+renderCurrentSkillMechanic101(entry)+renderVaalSkillNote(entry)+renderConvalescenceAdditionalQuality(entry)+renderBlinkAdditionalQuality(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }
@@ -5311,7 +5327,7 @@ window.addEventListener('popstate',event=>{
 for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide'])
  window.addEventListener(type,event=>{if(event.isTrusted)clearHomePagesNativeReturn();},{capture:true,passive:true});
 function isMediaRoute(hash=location.hash){
- return ['#page=media','#official-media','#trailer-gallery'].includes(hash);
+ return ['#page=media','#official-media','#trailer-gallery','#media-castle-event-24689'].includes(hash);
 }
 function mediaVisitMarker(){
  const marker=history.state?.mediaVisit;
@@ -8443,6 +8459,8 @@ const topHistoryShortcuts={
  '#history-hotfix-100c-15409':'history-latest-hotfix-jump'
 };
 function rolloutSelector(page,to,openerId){
+ if(page==='overview'&&to==='#media-castle-event-24689'&&openerId==='home-castle-event-media')
+  return '#page-overview #home-castle-event-media[href="#media-castle-event-24689"]';
  if(page==='search-roadmap'&&to==='#passive-export-viewer-101'&&openerId==='global-current-tree-link')
   return '#page-search-roadmap #container-global .search-miss #global-current-tree-link[href="#passive-export-viewer-101"]';
  if(page==='search-roadmap'&&to==='#history-patch-101-24252'){
@@ -8541,6 +8559,27 @@ document.addEventListener('focusin',event=>{
 });
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
+let homeEventNativeForward=null;
+function clearHomeEventNativeForward(owner=homeEventNativeForward){
+ if(!owner||homeEventNativeForward!==owner)return;
+ homeEventNativeForward=null;
+ document.documentElement.removeAttribute('data-home-event-native-forward');
+}
+// Native traversal can restore a saved scroll position after popstate and
+// before hashchange. Only the paired Home event Forward owns instant motion.
+window.addEventListener('popstate',event=>{
+ clearHomeEventNativeForward();
+ const arrival=history.state?.rolloutArrival;
+ if(!event.isTrusted||currentPage!=='overview'||location.hash!=='#media-castle-event-24689'||
+    arrival?.document!==rolloutDocument||arrival.to!==location.hash||!Number.isInteger(arrival.key))return;
+ const owner={key:arrival.key};
+ homeEventNativeForward=owner;
+ document.documentElement.setAttribute('data-home-event-native-forward','');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>clearHomeEventNativeForward(owner)));
+},{capture:true});
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide'])
+ window.addEventListener(type,event=>{if(event.isTrusted)clearHomeEventNativeForward();},{capture:true,passive:true});
+
 function rolloutOpenerLink(event){
  const opener=event.target.closest?.("a[href]");
  const selector=opener&&rolloutSelector(currentPage,opener.hash,opener.id);
@@ -8629,6 +8668,7 @@ function handleHashRoute(event) {
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
+  if(h!=='media-castle-event-24689')clearHomeEventNativeForward();
   const analyticsReturn=document.documentElement.dataset.analyticsPatchReturn;
   if(analyticsReturn&&location.hash!==analyticsReturn&&
      !(h==='page=analytics'&&event?.oldURL&&new URL(event.oldURL).hash===analyticsReturn&&
@@ -8728,6 +8768,24 @@ function handleHashRoute(event) {
    return;
   }
   if(h==='home-playstyle-paths')showClassesFromHash();
+  else if(h==='media-castle-event-24689'&&(!event||currentPage==='overview'||!mediaVisitMarker())){
+   routeToGuideView('media',()=>{
+    goPageReady('media',false,true);
+    const title=document.getElementById('media-castle-event-title');
+    if(!title)return;
+    title.focus({preventScroll:true});
+    const align=()=>window.scrollBy({top:title.getBoundingClientRect().top-globalSearchViewportTop()-12,behavior:'instant'});
+    align();
+    startMediaVisit();
+    const seq=guideViewSequence,allowed=itemArrival('#media-castle-event-24689');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
+     const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
+     const bottom=window.visualViewport?.height||innerHeight;
+     if(r.top<top+4||r.bottom>bottom-4){align();rememberMediaVisit();}
+    }));
+   });
+  }
   else if(isMediaRoute()&&event&&restoreMediaVisit(event))return;
   else if(h==='official-media'||h==='trailer-gallery'){
    routeToGuideView('media',()=>{

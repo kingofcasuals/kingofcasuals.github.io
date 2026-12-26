@@ -96,9 +96,9 @@ async function detailLabels(p,width){
  A.ok(details.words.every(w=>w.rects.length===1&&w.rects[0][0]>=w.bounds[0]-1&&w.rects[0][1]<=w.bounds[1]+1),
   'each complete label word fits one line fragment: '+JSON.stringify({width,details}));
 }
-async function openKeyboardCastleResult(p,width,id,at,query){
- const match=p.locator('#owner-results button[data-owner-match="'+id+'"]');
- await match.press('Enter');
+async function openKeyboardCastleResult(p,width,id,at,query,trigger=null,key='Enter'){
+ const match=trigger||p.locator('#owner-results button[data-owner-match="'+id+'"]');
+ await match.press(key);
  A.equal(await p.locator('#castle-select').inputValue(),String(id));
  A.equal(await p.locator('#history-select').inputValue(),at);
  A.equal(await p.locator('#owner-query').inputValue(),query);
@@ -117,7 +117,7 @@ async function openKeyboardCastleResult(p,width,id,at,query){
  const immediate=await getState();
  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
  const state=await getState();
- A.ok(valid(state),'keyboard search opens exact visible detail heading and identity: '+JSON.stringify({width,immediate,state}));
+ A.ok(valid(state),'keyboard activation opens exact visible detail heading and identity: '+JSON.stringify({width,immediate,state}));
  const next=p.locator('#details [data-castle-neighbor]').first();A.ok(await next.count());
  await p.keyboard.press('Tab');A.ok(await next.evaluate(e=>e===document.activeElement),'next keyboard step reaches first detail neighbor');
  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -220,6 +220,21 @@ async function fitPoint(p,bx,by){
     await p.getByRole('button',{name:'Find castle with a weapon flag'}).click();
     A.equal(await p.locator('#castle-select').inputValue(),'95');A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));
     await waitText(p,'details','Castle #95');A.match(await p.locator('#details').innerText(),/Source flag: WeaponPreparing/);
+    // Unlike a pointer click, keyboard activation must move to the actual
+    // selected castle, not leave the useful heading above the viewport.
+    const weaponShortcut=p.getByRole('button',{name:'Find castle with a weapon flag'});
+    await openKeyboardCastleResult(p,width,95,newest,'',weaponShortcut);
+    A.match(await p.locator('#details').innerText(),/Source flag: WeaponPreparing/);
+    A.equal(h.rawCalls(),0);
+    // Reset selection through the actual selector before a distinct Space
+    // activation, so a retained #95 cannot satisfy the second journey.
+    await p.locator('#castle-select').selectOption('');
+    A.equal(await p.locator('#castle-select').inputValue(),'');
+    A.ok(await p.locator('#castle-selected-label').isHidden());
+    A.equal(await p.locator('#details h3').count(),0);
+    await openKeyboardCastleResult(p,width,95,newest,'',weaponShortcut,'Space');
+    A.match(await p.locator('#details').innerText(),/Source flag: WeaponPreparing/);
+    A.equal(h.rawCalls(),0);
     const zero=await fitPoint(p,-2,12);A.ok(zero.hit,JSON.stringify(zero));
     if(width<400)await p.touchscreen.tap(zero.x,zero.y);else await p.mouse.click(zero.x,zero.y);
     A.equal(await p.locator('#castle-select').inputValue(),'0');await waitText(p,'details','-2, 12');

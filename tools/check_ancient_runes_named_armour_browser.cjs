@@ -45,12 +45,27 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   assert.match(await morior.locator('[data-named-armour-socket-count]').innerText(),/4 built-in Augment Sockets/);
   assert.match(await morior.locator('[data-named-armour-equip-hold]').innerText(),/Equip level not verified.*base armour’s drop level in the 1[.]0[.]0b data/);
   assert.equal(await option.getAttribute('open'),null);
+  assert.equal(await option.locator('summary').innerText(),'Possible socket modifiers (3 on each copy)');
   await option.locator('summary').press('Enter');
   assert.match(await option.locator('p').first().innerText(),/One possible roll: \+10–14 Spirit per filled socket\. This is not guaranteed/);
   assert.match(await option.locator('p').last().innerText(),/Before 0\.4\.0[\s\S]*\+6–10[\s\S]*Divine Orb/);
   assert.match(await option.locator('a').last().getAttribute('href'),/3883495/);
+  const pool=option.locator('[data-morior-socket-rolls101]');
+  assert.equal(await pool.count(),1);
+  assert.match(await pool.innerText(),/ten possible rolls.*Only the three on your copy apply/);
+  assert.deepEqual(await pool.locator('li').allTextContents(),["+5–7 to all Attributes per filled socket", "+8–10% to all Elemental Resistances per filled socket", "+45–60 to maximum Life per filled socket", "+50–60 to maximum Mana per filled socket", "+10–13% to Chaos Resistance per filled socket", "9–12% increased Global Armour, Evasion and Energy Shield per filled socket", "8–12 Life Regeneration per second per filled socket", "Hits against you have 15–20% reduced Critical Damage Bonus per filled socket", "+10–14 to Spirit per filled socket", "+70–90 to Stun Threshold per filled socket"]);
+  assert.deepEqual(await pool.locator('a').evaluateAll(es=>es.map(e=>e.getAttribute('href'))),[
+   'https://vaal.tools/uniques/morior_invictus/','https://poe2db.tw/us/Morior_Invictus#:~:text=Morior%20Invictus%20Modifiers']);
+  assert.doesNotMatch(await pool.innerText(),/6–10 to Spirit|Rarity of Items|5% increased (?:Attributes|Maximum Life|Maximum Mana)/);
   const neighbour=await open('unique:the-knight-errant:regular');
   assert.equal(await neighbour.locator('[data-named-morior-spirit-example],[data-named-atziri-defence-options]').count(),0);
+  assert.equal(await neighbour.locator('[data-morior-socket-rolls101]').count(),0);
+  for(const id of ['base:grand-regalia:regular','unique:morior-invictus:runemastered']){
+   const other=await open(id);
+   const settled=other.locator(id.startsWith('base:')?'[data-base-reference],[data-reviewed-properties]':'[data-current-named-upgrade]');
+   await settled.first().waitFor();
+   assert.equal(await other.locator('[data-morior-socket-rolls101]').count(),0,id);
+  }
   await p.close();console.log('PASS',e,width,'three exact Ancient targets, Bodyguards, Masterwork and two scoped armour disclosures');
  }}finally{await b.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

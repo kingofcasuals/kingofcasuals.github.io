@@ -626,7 +626,7 @@
 html[data-analytics-patch-return],
 html:has(#page-search-roadmap.active),
 html[data-archive-search-opener-return],
-html[data-home-pages-native-return]{scroll-behavior:auto}
+html[data-home-pages-native-return],html[data-home-event-native-forward]{scroll-behavior:auto}
 /* Firefox can start a smooth scroll from an open phone preview before Back activates Search. */
 @supports(-moz-appearance:none){
  @media(max-width:680px){
