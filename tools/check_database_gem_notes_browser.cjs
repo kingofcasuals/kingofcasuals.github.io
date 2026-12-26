@@ -625,6 +625,87 @@ const selector='[data-database-gem-note]';
     }
     A.deepEqual(errors,[]);await p.close();
    }
+   {
+    // Four current skill mechanics, with their exact original game-file drawers on a fresh Search page.
+    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+    await results.locator('.entry-row').first().waitFor();
+    for(const [id,name,slug,db,expected,oldFacts,oldTable,oldSteam] of [
+     ["p100-sk-new-spirits-of-solerai","Spirits of Solerai","spirits_of_solerai","Spirits_of_Solerai","While active, Fire Area Spells you or your Meta Minions use summon a Spirit on use; Fire Projectile Spells summon a Spirit on their first target hit. Spirits are invulnerable and last 12 seconds. Their base limit is 6 at gem levels 4–5, 7 from level 6, 8 from level 11 and 9 at levels 16–20. At 20% quality, the limit increases by 3 and Spiritfire deals 20% more Fire damage.",["A spell cast can summon at most one Spirit. This is not the total number of Spirits you can have.","Spiritfire inflicts 60% more Flammability Magnitude."],{"title":"Spiritfire base Fire Damage","axis":"active-level","columns":["Minimum Fire damage","Maximum Fire damage"],"rows":[[1,2,2],[2,2,3],[3,3,4],[4,4,6],[5,5,7],[6,6,9],[7,7,10],[8,8,12],[9,10,14],[10,11,17],[11,13,20],[12,15,23],[13,17,26],[14,20,30],[15,23,34],[16,26,39],[17,30,44],[18,34,50],[19,38,57],[20,43,65]],"scope":"Spiritfire child action only, not the summoning skill or player spell damage."},{"lazy":true,"plain":["Base Spirit reservation — 30 Spirit","Spiritfire · Effect — Cone length is 1.8 metres"],"levels":[["Total Spirit limit by effect level",["Lv 1–5 — 6","Lv 16–20 — 9","Lv 36–40 — 13"]]]}],
+     ["p100-sk-new-soul-extraction","Soul Extraction","soul_extraction","Soul_Extraction","Apply Decay first. At gem level 11, Soul Extraction deals 33.8 base Chaos damage per second plus 338.2 against targets with Decay; at level 20 those rates are 151.6 and 1516. It removes 473.5–2668.1 Decay per second over those gem levels. Spell Damage modifiers also scale its damage over time.",["The client stores both rates per minute. The English skill description divides each rate by 60 to display damage per second. These are the original integer rates, with no rounding."],{"title":"Base Chaos damage over time (client units)","axis":"active-level","columns":["Base Chaos damage per minute","Extra Chaos damage per minute against targets with Decay"],"scope":"The second column is an additional conditional Chaos damage rate, not the total and not the amount of Decay consumed.","rows":[[1,155,1554],[2,227,2271],[3,331,3308],[4,451,4509],[5,590,5899],[6,751,7508],[7,937,9370],[8,1153,11528],[9,1403,14028],[10,1693,16928],[11,2029,20294],[12,2421,24207],[13,2876,28758],[14,3406,34060],[15,4024,40241],[16,4746,47459],[17,5590,55898],[18,6578,65777],[19,7736,77360],[20,9096,90958]]},{"lazy":false,"plain":["Base cast time — 0.5 s","Effect — Cone length is 3.8 metres"],"levels":[["Decay removed per second (rounded to 2 decimals) by effect level",["Lv 11 — 473.53","Lv 20 — 2668.12"]]]}],
+     ["p100-sk-new-molten-forge","Molten Forge","molten_forge","Molten_Forge","The anvil lands after 1 second. Hit it with a Strike to gain 1 Forged in Flame and trigger a shockwave, which can trigger once every 0.3 seconds. The anvil lasts 10 seconds or 6 hits before modifiers. Ignite the anvil for shockwaves to gain 50% of Physical damage as extra Fire damage. At 20% quality the anvil survives 2 extra hits, and ignited-anvil shockwaves gain 25% of Physical damage as extra Fire damage from quality.",[],{"title":"Base Mana cost","axis":"active-level","columns":["Mana"],"rows":[[1,14],[2,16],[3,19],[4,21],[5,24],[6,27],[7,31],[8,34],[9,38],[10,42],[11,46],[12,50],[13,55],[14,60],[15,66],[16,71],[17,77],[18,84],[19,91],[20,98]],"scope":"Base Mana for the primary action only. Supports, items, and other modifiers can change the amount you pay."},{"lazy":true,"plain":["Anvil · Effect — Anvil duration is 10 seconds","Anvil · Effect — Anvil is destroyed after 6 Hits","Shockwave · Effect — 30% more Area of Effect per 0.1 metres of Knockback the triggering Hit would have caused","Shockwave · Effect — Shockwave can be triggered once every 0.3 seconds","Shockwave · Effect — Converts 30% of Physical damage to Fire damage","Attack speed relative to base — 70% of base"],"levels":[]}],
+     ["p100-sk-new-blood-rage","Blood Rage","blood_rage","Blood_Rage","Blood Rage spends all your Rage for a 5% Surpassing Chance to gain a Frenzy Charge per Rage consumed. At 20% quality, it gives 20% increased Damage if you consumed a Frenzy Charge in the last 4 seconds, and a 10% chance when gaining a Frenzy Charge to gain an additional one.",["Consumes all Rage on use. Has 5% Surpassing Chance to gain a Frenzy Charge per Rage consumed. No fixed use cost is listed here."],null,{"lazy":true,"plain":["Also consumes your current Rage.","Base use time — 0.5 seconds"],"levels":[["Base Life cost by effect level",["Lv 1–2 — 5","Lv 20 — 33","Lv 40 — 131"]],["Base cooldown by effect level",["Lv 7 — 9.3 s","Lv 20 — 8 s"]]]}]
+    ]){
+     const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     await q.fill(term);await button.press('Enter');
+     await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
+     const note=card.locator('[data-current-skill-mechanic-101]');
+     A.equal(await note.count(),1,id);await note.scrollIntoViewIfNeeded();
+     A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),'Vaal Tools 1.0.1 ↗ '+expected+' PoE2DB ↗',id);
+     const vaal=note.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}),other=note.getByRole('link',{name:'PoE2DB ↗',exact:true});
+     A.equal(await note.getByRole('link').count(),2,id);
+     A.equal(await vaal.getAttribute('href'),'https://vaal.tools/skills/'+slug+'/',id);
+     A.equal(await other.getAttribute('href'),'https://poe2db.tw/us/'+db,id);
+     for(const link of [vaal,other]){
+      A.equal(await link.getAttribute('target'),'_blank',id);
+      A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+     }
+     A.equal(await card.locator('details [data-current-skill-mechanic-101],.skill-patch-scope [data-current-skill-mechanic-101]').count(),0,id);
+     A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+     const old=card.locator('details[data-client-build="1.0.0.2"]');
+     A.equal(await old.count(),1,id);
+     A.equal(await old.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+     await old.locator(':scope > summary').press('Enter');
+     await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+     const oldText=await old.innerText();
+     for(const fact of oldFacts)A.ok(oldText.includes(fact),id+' old fact '+fact);
+     A.equal(await old.getByRole('table').count(),Number(Boolean(oldTable)),id);
+     if(oldTable){
+      const {title,scope:tableScope,columns,rows:oldRows}=oldTable;
+      const table=old.getByRole('table',{name:name+': '+title+' from the 1.0.0.2 game files',exact:true});
+      A.equal(await table.count(),1,id);
+      A.deepEqual(await table.getByRole('columnheader').allTextContents(),['Gem level',...columns],id);
+      A.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Array.from(row.cells,c=>Number(c.textContent)))),oldRows,id);
+      A.ok(oldText.includes(tableScope),id);
+     }
+     A.ok(!oldText.includes(expected),id+' current mechanic separate');
+     A.equal(await old.locator('[data-current-skill-mechanic-101]').count(),0,id);
+     A.ok(await old.locator('a[href^="https://patch-poe2.poecdn.com/1.0.0.2/"]').count()>0,id);
+     const steam=card.locator('details[data-reviewed-properties]');
+     A.equal(await steam.count(),1,id);
+     A.equal(await steam.getAttribute('data-client-build'),oldSteam.lazy?'27351993':null,id);
+     A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+     await steam.locator(':scope > summary').press('Enter');
+     if(oldSteam.lazy)await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
+     for(const phrase of oldSteam.plain)A.ok((await steam.innerText()).includes(phrase),id+' Steam '+phrase);
+     for(const [title,levelTexts] of oldSteam.levels){
+      const sub=steam.getByText(title,{exact:true});
+      A.equal(await sub.count(),1,id);await sub.press('Enter');
+      for(const word of levelTexts)A.equal(await steam.getByText(word,{exact:true}).isVisible(),true,id+' Steam '+word);
+     }
+     if(id==='p100-sk-new-molten-forge'){
+      const attack=steam.locator('[data-steam-field="attack"] > details');
+      A.equal(await attack.count(),1,id);await attack.locator('summary').press('Enter');
+      A.deepEqual(await attack.locator('li[data-level]').allTextContents(),[90,99,110,120,131,141,153,164,174,185,197,210,224,240,256,275,295,317,341,367].map((damage,i)=>'Lv '+(i+1)+' — Attack Damage '+damage+'% of base'),id);
+     }
+     A.equal(await steam.locator('[data-current-skill-mechanic-101]').count(),0,id);
+     A.ok(!(await steam.innerText()).includes(expected),id+' current mechanic separate');
+     A.deepEqual(await p.evaluate(({id,name})=>{
+      const row=DATA.entries.find(e=>e.id===id);
+      return [{...row,ver:'0.5.0'},{...row,ver:'1.0.1'},{...row,entity:name+' II'},{...row,cat:'Support Gems'},{...row,steamOnly:true},{...row,id:id+'-other'}].map(renderCurrentSkillMechanic101);
+     },{id,name}),['','','','','',''],id);
+     await p.goBack({waitUntil:'commit'});
+     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+     A.equal(await q.inputValue(),term,id);
+     await scope.selectOption('NUMERIC');
+     A.equal(await results.locator('[data-current-skill-mechanic-101]').count(),0,id);
+     await scope.selectOption('ALL');
+    }
+    A.deepEqual(errors,[]);await p.close();
+   }
    console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
  }finally{await b.close()}
