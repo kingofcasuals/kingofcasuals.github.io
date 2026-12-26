@@ -278,7 +278,15 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
      ?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':id===itemKey('viper-s-pledge')&&row.slug==='blood_sacrifice'?'At level 10, Blood Sacrifice costs 25% of maximum Life to grant Blood Sacrament.':row.note;
     assert.equal(wording,roleLabel[row.role]+(note?' · '+note:''),id);
    }
+   const watcher=card.locator('[data-watcher-lightless-stalker-101]');
+   assert.equal(await watcher.count(),id===itemKey('the-watcher-in-the-dark')?1:0,id);
    if(id===itemKey('the-watcher-in-the-dark')){
+    assert.equal(await watcher.getAttribute('data-watcher-lightless-stalker-101'),'1.0.1');
+    assert.match(await watcher.innerText(),/your or your minions’ hits against Rare or Unique enemies have a 20% chance to trigger Foul Eye.*When you or your minions kill an enemy under the Gaze, the chance is 75% Surpassing per enemy Power.*Each Foul Eye lasts 10 seconds; the base limit is 12 before modifiers/s);
+    assert.deepEqual(await watcher.locator('a').evaluateAll(as=>as.map(a=>[a.href,a.target,a.rel])),[
+     ['https://vaal.tools/skills/lightless_stalker/','_blank','noopener noreferrer'],
+     ['https://poe2db.tw/us/Lightless_Stalker','_blank','noopener noreferrer']]);
+    assert.doesNotMatch(await watcher.innerText(),/Level [0-9]|quality|Abyssal Pact|2 metres/);
     const copy=await s.textContent();
     assert.match(copy,/Lightless Stalker.*Persistent item skill.*stalker applies Watcher’s Gaze for 6 seconds.*under the Gaze.*can trigger Foul Eye/s);
     assert.doesNotMatch(copy,/Triggered effect|Triggered by Foul Eye/);
@@ -329,6 +337,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    const card=panel(name),section=card.locator(settled);
    await section.first().waitFor();
    assert.equal(await card.locator('[data-item-dreamer-base-defence101]').count(),0,id);
+   assert.equal(await card.locator('[data-watcher-lightless-stalker-101]').count(),0,id);
    if(id.endsWith(':runemastered')){
     for(const text of ['Evasion: 6','Energy Shield: 2','Runic Ward: 98'])assert.ok((await section.innerText()).includes(text),id+': '+text);
    }
@@ -396,6 +405,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    if(id===itemKey('the-river')||id==='socketable:legacy-of-seske-s-spoon:regular')
     assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
    assert.equal(await card.locator('[data-current-item-reference]').count(),0,id);
+   assert.equal(await card.locator('[data-watcher-lightless-stalker-101]').count(),0,id);
    assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),0,id);
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
