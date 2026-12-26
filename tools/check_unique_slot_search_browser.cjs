@@ -10,6 +10,14 @@ const aliases=Object.entries({'staves':'Staff','warstaves':'Warstaff','quarterst
   const rows=(await (await fetch(base+'data/item-catalogue/index.json')).json()).items;
   require('./named_upgrade_catalogue_scope.cjs').assertFixedUpgradeIndex(rows);
   const unique=rows.filter(r=>r.kind==='unique');
+  // Vaal 1.0.1 records #258/#259/#260: one grouped card, exact variants stay
+  // separately described in its detail; search aliases are index-only.
+  const grandID='unique:grand-spectrum:regular',grand=unique.find(r=>r.id===grandID);
+  assert.equal(unique.filter(r=>r.name==='Grand Spectrum').length,1);
+  assert.equal(grand.detail.sha256,'58fbd926ca7c72968f449b51f0582a20b38d1f9b124e4e5fe2905ea0ef81d5ba');
+  assert.deepEqual(grand.aliases,['Grand Spectrum (Ruby)','Grand Spectrum (Emerald)','Grand Spectrum (Sapphire)']);
+  assert.equal(grand.historical_identity,undefined);
+  assert.equal(unique.filter(r=>/^unique:grand-spectrum[-:]/.test(r.id)).length,1);
   // The search normalizer treats the exact older hyphenated Mace slot spelling
   // identically to the canonical new spelling. Do not split their expected IDs.
   const slotFor=r=>{const s=r.search_slot||r.slot;return s==='One-Hand Mace'?'One Hand Mace':s;};
@@ -69,6 +77,30 @@ const aliases=Object.entries({'staves':'Staff','warstaves':'Warstaff','quarterst
     ["Sentry",["unique:the-sentry:regular","socketable:legacy-of-the-sentry:regular","unique:the-sentry:runeforged","unique:the-sentry:runemastered"]],
    ];
    for(const [query,expected] of articleCore)await ordered(query,expected);
+   for(const query of ['Grand Spectrum','Grand Spectrum Ruby','Grand Spectrum (Ruby)','Grand Spectrum Emerald','Grand Spectrum (Emerald)','Grand Spectrum Sapphire','Grand Spectrum (Sapphire)'])await ordered(query,[grandID]);
+   for(const query of ['Grand Spectrum Topaz','Grand Spectrum Diamond','Runemastered Grand Spectrum','Runeforged Grand Spectrum','Legacy Grand Spectrum'])await ordered(query,[]);
+   await ordered('Grand Spectrum Ruby',[grandID]);
+   await buttons.first().press('Enter');
+   const group=page.getByRole('region',{name:'Grand Spectrum item details',exact:true});
+   const refs=group.getByRole('heading',{name:'1.0 item references',exact:true}).locator('xpath=following-sibling::dl[1]');
+   await refs.waitFor();
+   assert.deepEqual(await refs.locator('dt').evaluateAll(nodes=>nodes.map(x=>[x.textContent,x.nextElementSibling.firstChild.textContent.trim(),x.nextElementSibling.querySelector('a').href])),[
+    ['Ruby variant','2% increased Maximum Life per socketed Grand Spectrum','https://vaal.tools/uniques/grand_spectrum_ruby/'],
+    ['Emerald variant','2% increased Spirit per socketed Grand Spectrum','https://vaal.tools/uniques/grand_spectrum_emerald/'],
+    ['Sapphire variant','+6% to all Elemental Resistances per socketed Grand Spectrum','https://vaal.tools/uniques/grand_spectrum_sapphire/']
+   ]);
+   await page.goBack();
+   await page.waitForFunction(id=>{
+    const rows=[...document.querySelectorAll('#item-catalogue-list button[data-item-id]')];
+    return document.getElementById('search-global')?.value==='Grand Spectrum Ruby'&&lookupSearchState().itemCatalogueQuery==='Grand Spectrum Ruby'&&
+     rows.length===1&&rows[0].dataset.itemId===id&&rows[0].getAttribute('aria-expanded')==='false';
+   },grandID);
+   assert.deepEqual(await buttons.evaluateAll(es=>es.map(e=>e.dataset.itemId)),[grandID]);
+   await version.selectOption('historic');
+   for(const query of ['Grand Spectrum Ruby','Grand Spectrum Emerald','Grand Spectrum Sapphire'])await ordered(query,[]);
+   await version.selectOption('all');
+   for(const query of ['Grand Spectrum Ruby','Grand Spectrum Emerald','Grand Spectrum Sapphire'])await ordered(query,[grandID]);
+   await version.selectOption('current');
    for(const [query,,expected] of [
     ["The Brass Dome","current",["unique:the-brass-dome:regular","unique:the-brass-dome:runeforged"]],
     ["Runeforged Brass Dome","current",["unique:the-brass-dome:runeforged"]],

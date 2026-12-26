@@ -84,7 +84,7 @@ const WEIGHTS = {
 
 
 function isChecked(e){return e.source_status.startsWith('Checked')||e.source_status.startsWith('Confirmed');}
-function ledgerVerdict(e){return e.steamOnly?'Client':isChecked(e)?e.verdict:'DRAFT';}
+function ledgerVerdict(e){return e.steamOnly||e.currentSupportOnly?'Client':isChecked(e)?e.verdict:'DRAFT';}
 function ledgerVerdictLabel(e){
  const kind=ledgerVerdict(e);
  if(kind==='DRAFT')return 'Draft';
@@ -109,7 +109,7 @@ function numericCoverage(e){return NUMERIC_DETAILS[e.ver]?.records?.[e.id]||'';}
 function isNameOnly(e){return wasNameOnly(e)&&!numericCoverage(e);}
 function awaitsFullProperties(e){return wasNameOnly(e)||(isChecked(e)&&e.properties_pending===true);}
 function isPendingProperties(e){return awaitsFullProperties(e)&&numericCoverage(e)!=='complete';}
-function sourceTagLabel(e){return e.steamOnly?'From the 1.0 game files':!isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
+function sourceTagLabel(e){return e.currentSupportOnly?'From 1.0.1 game data':e.steamOnly?'From the 1.0 game files':!isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
 const STARTER_MINION_HASH='#starter-minion-routes',STARTER_MINION_LINK='a[href="'+STARTER_MINION_HASH+'"]';
 // Translate only known source wording for players; keep evidence keys and exports exact.
 function playerEvidenceCopy(text){
@@ -1148,6 +1148,53 @@ for(const [key,[digest,...ids]] of Object.entries(GUIDE_CLIENT_NUMERIC_ASSETS)){
   if(!CLIENT_NUMERIC_ROUTES.has(id))CLIENT_NUMERIC_ROUTES.set(id,[]);
   CLIENT_NUMERIC_ROUTES.get(id).push({build,key,digest});
  }
+}
+// Current-only reference records are separate from patch announcements and the old Steam build.
+// Tuple: exact name, Vaal slug, PoE2DB slug, Uncut crafting level (null for Lineage),
+// optional numbered family rank, socket attribute, effect, optional 1.0.1 Muffins slug, acquisition note.
+const CURRENT_SUPPORT_ROSTER_101=Object.freeze([
+ ['Chaotic Freeze','chaotic_freeze','Chaotic_Freeze',3,null,'Intelligence','Link this to a non-Ailment Chaos damage-over-time spell. Chaos hits from any source build Freeze against enemies taking damage over time from its Debuff. Cannot support Minion skills.','chaotic-freeze',null],
+ ['Concussive Spells','concussive_spells','Concussive_Spells',4,null,'Intelligence','Linked spells that hit with Physical damage Daze enemies on a critical hit.','concussive-spells',null],
+ ['Culling Strike I','culling_strike_i','Culling_Strike_I',4,1,'Dexterity','Supported attacking skills Cull Rare or Unique enemies on hit.','culling-strike-i',null],
+ ['Defy I','defy_i','Defy_I',2,1,'Strength','Hit damage from supported attacks you use yourself is Lucky while you are Surrounded.','defy-i',null],
+ ['Defy II','defy_ii','Defy_II',5,2,'Strength','Hit damage from supported attacks you use yourself is Lucky while you are Surrounded. Insufficient Mana does not stop you using them while Surrounded.','defy-ii',null],
+ ['Elemental Confluence','elemental_confluence','Elemental_Confluence',5,null,'Strength','Supported attacks deal 20% more Elemental Attack damage and 5% more Attack damage for each Elemental Ailment on enemies they hit. Use another skill to apply ailments; supported skills cannot inflict them.','elemental-confluence',null],
+ ['Lifetap','lifetap','Lifetap',2,null,'Strength','Spend Life instead of Mana on the supported skill. You cannot use this support on a Spirit-reserving skill.',null,null],
+ ['Maim','maim','Maim',2,null,'Dexterity','Supported attacks always Maim on a hit.',null,null],
+ ['Opening Move','opening_move','Opening_Move',1,null,'Strength','Link this to a hitting Travel skill. It Dazes targets you hit while they are still at full Life.',null,null],
+ ['Advancing Storm','advancing_storm','Advancing_Storm',4,null,'Intelligence','Supported Storms start at your location and move toward the targeted location.',null,null],
+ ['Neural Overload','neural_overload','Neural_Overload',3,null,'Dexterity','Nearby targets Primed for Electrocution are marked. Hitting a marked target with a supported skill Electrocutes them.',null,null],
+ ["Ahn's Citadel",'ahn_s_citadel','Ahns_Citadel',null,null,'Intelligence','Supported skills that create walls in a line create them along a fissure instead.',null,'Lineage support; requires Level 65. Reported source: global drops.'],
+ ["Arbiter's Ignition",'arbiter_s_ignition','Arbiters_Ignition',null,null,'Intelligence','Ignite an enemy with a supported Fire spell to gain Elemental Archon.',null,'Lineage support; requires Level 65. Reported drop source: Arbiter of Ash.'],
+ ["Oisín's Oath",'ois_n_s_oath','Ois%C3%ADns_Oath',null,null,'Intelligence','Supported hitting skills base Mana Leech on Elemental rather than Physical damage.',null,'Lineage support; requires Level 65. Reported source: global drops.'],
+ ['Pin','pin','Pin',1,null,'Dexterity','Supported hitting skills can Pin with Physical damage instead of stunning. Stun Buildup modifiers apply to Pin Buildup instead.',null,null],
+ ['Nova Projectiles','nova_projectiles','Nova_Projectiles',2,null,'Dexterity','Supported Projectile skills fire in a circle. Does not support skills that rain projectiles down from above.',null,null],
+]);
+const currentSupportSearchRows=new Map();
+for(const [name,slug,db,craftLevel,familyTier,attribute,note,muffins,acquisition] of CURRENT_SUPPORT_ROSTER_101){
+ const id='cs101-'+slug.replaceAll('_','-');
+ if(!/^[a-z0-9_]+$/.test(slug)||currentSupportSearchRows.has(id))continue;
+ currentSupportSearchRows.set(id,Object.freeze({id,entity:name,ver:'1.0.1',cat:'Support Gems',currentSupportOnly:true,
+  source_status:'Checked against 1.0.1 game data',delta:note,slug,db,craftLevel,familyTier,attribute,muffins,acquisition}));
+}
+function currentSupportHasNumbers(row){
+ return row.currentSupportOnly&&(Number.isInteger(row.craftLevel)||Number.isInteger(row.familyTier)||Boolean(row.acquisition&&/\d/.test(row.acquisition)));
+}
+function currentSupportRowsForSearch(view,cat,verdict,source,query){
+ if(view!=='global'||!['ALL','Support Gems'].includes(cat)||verdict!=='ALL'||
+    !['ALL','CHECKED','ALL_NUMBERS'].includes(source)||
+    !(query||cat==='Support Gems'||source==='ALL_NUMBERS'))return [];
+ return [...currentSupportSearchRows.values()].filter(row=>source!=='ALL_NUMBERS'||currentSupportHasNumbers(row));
+}
+function renderCurrentSupportRosterDetails(row){
+ const exact=currentSupportSearchRows.get(row.id);
+ if(!exact||row!==exact||row.ver!=='1.0.1'||row.cat!=='Support Gems'||row.steamOnly||!row.currentSupportOnly)return '';
+ const link=(url,label)=>'<a class="entity-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>';
+ const facts=[row.craftLevel?'Uncut Support Gem (Level '+row.craftLevel+')':row.acquisition,
+  row.familyTier?'Support family rank '+row.familyTier:null,row.attribute?'Socketing adds 5 '+row.attribute+' to your total Support Gem requirement':null].filter(Boolean);
+ const sources=[link('https://vaal.tools/gems/'+row.slug+'/','Vaal Tools 1.0.1'),link('https://poe2db.tw/us/'+row.db,'PoE2DB')];
+ if(row.muffins)sources.push(link('https://pathofmuffins.com/gems/'+row.muffins,'Path of Muffins 1.0.1'));
+ return '<section class="plain-take" data-current-support-roster-detail="1.0.1"><p><strong>Current game data · 1.0.1</strong></p><p>'+esc(row.delta)+'</p><p>'+esc(facts.join(' · '))+'</p><p>'+sources.join(' · ')+'</p><p><a class="entity-link" href="#'+esc(row.id)+'">Direct gem link ↗</a></p></section>';
 }
 function hasLazyClientNumbers(entry){return CLIENT_NUMERIC_ROUTES.has(entry.id);}
 const CLIENT_NUMERIC_REQUESTS=new Map();
@@ -3358,6 +3405,16 @@ function initItemCatalogueScope(){
   if(history.state?.globalSearchVisit&&!cancelSearchEdit)rememberGlobalSearchVisit();
  });
  const page=document.getElementById('page-search-roadmap');
+ const editCurrentSupportRoute=event=>{
+  if(!event.isTrusted||currentPage!=='search-roadmap'||!currentSupportSearchRows.has(location.hash.slice(1)))return;
+  const target=event.target;
+  const isEdit=event.type==='input'?target.matches('#search-global'):
+   event.type==='change'?target.matches('#cat-global,#source-global'):
+   target.closest('#global-reset,[data-vgroup="global"] button,#global-scope-summary button');
+  if(!isEdit)return;
+  history.pushState({currentSupportEditedSearch:true},'','#page=search-roadmap');
+ };
+ for(const type of ['input','change','click'])page.addEventListener(type,editCurrentSupportRoute,true);
  // Native in-page links bypass goPageReady. Save the viewport after the last filter edit.
  page.addEventListener('click',event=>{
   // Opening the docked detail narrows results and can push the focused button below the fold.
@@ -3743,6 +3800,35 @@ function bindSynergyLink(link,activate){
 const SYNERGY_LIMINAL_ITEM_ID='unique:liminal-coil:regular';
 const SYNERGY_LIMINAL_ITEM_HASH='#item='+encodeURIComponent(SYNERGY_LIMINAL_ITEM_ID);
 let pendingSynergyItem=null;
+const CURRENT_SUPPORT_BROWSE_DOCUMENT=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+let currentSupportBrowseSequence=0,pendingCurrentSupportBrowse=null;
+function restoreCurrentSupportBrowseOrigin(event){
+ const receipt=history.state?.currentSupportBrowseOrigin;
+ if(!event?.oldURL||new URL(event.oldURL).hash!=='#page=search-roadmap'||location.hash!==receipt?.from||
+    receipt.document!==CURRENT_SUPPORT_BROWSE_DOCUMENT||!Number.isFinite(receipt.y)||
+    activeCurrentSupportBrowse?.key!==receipt.key||activeCurrentSupportBrowse.document!==receipt.document)return false;
+ activeCurrentSupportBrowse=null;
+ routeToGuideView('p100',()=>{
+  goPageReady('p100',false);
+  const link=document.getElementById('synergy-browse-current-supports');
+  if(!link)return;
+  link.closest('details').open=true;
+  link.focus({preventScroll:true});
+  const seq=guideViewSequence,guard=new AbortController(),{signal}=guard;
+  const stop=()=>guard.abort();
+  for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide'])
+   window.addEventListener(type,stop,{capture:true,passive:true,signal});
+  const place=()=>{
+   if(signal.aborted||seq!==guideViewSequence||location.hash!==receipt.from||document.activeElement!==link){stop();return;}
+   revealGuideFocus(link);
+  };
+  window.scrollTo({top:receipt.y,behavior:'instant'});
+  place();requestAnimationFrame(()=>requestAnimationFrame(place));
+  setTimeout(()=>{place();stop();},180);
+ });
+ return true;
+}
+let activeCurrentSupportBrowse=null;
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
  if(!picker)return;
@@ -3755,6 +3841,18 @@ function initSkillSynergy(){
    delete state.skillSynergyBrowseReturn;history.replaceState(state,'',location.href);
   }
   // Leave the default link navigation and its Back/Forward entry intact.
+ });
+ const supportBrowse=picker.querySelector('#synergy-browse-current-supports');
+ bindSynergyLink(supportBrowse,(event,keyboard)=>{
+  if(!event.isTrusted||currentPage!=='p100'||!picker.open||!supportBrowse.getClientRects().length||
+     !['#skill-synergy','#page=p100'].includes(location.hash))return;
+  const state={...history.state};
+  pendingCurrentSupportBrowse=null;
+  if(keyboard){
+   const receipt={document:CURRENT_SUPPORT_BROWSE_DOCUMENT,key:++currentSupportBrowseSequence,from:location.hash,y:scrollY};
+   state.currentSupportBrowseOrigin=receipt;pendingCurrentSupportBrowse=receipt;
+  }else delete state.currentSupportBrowseOrigin;
+  history.replaceState(state,'');
  });
  const primary=picker.querySelector("#synergy-weapon");
  const secondary=picker.querySelector("#synergy-swap");
@@ -4594,7 +4692,7 @@ function layoutHomeExactSearch(){
  if(homeExactSearchMedia.matches&&currentPage==='search-roadmap'&&
     history.state?.globalSearchFocus===performance.timeOrigin&&row&&
     !row.nextElementSibling&&!results.querySelector('.result-pager,.patch-block + .patch-block')){
-  const entry=DATA.entries.find(e=>e.id===row.dataset.eid)||steamSearchRows.get(row.dataset.eid);
+  const entry=DATA.entries.find(e=>e.id===row.dataset.eid)||steamSearchRows.get(row.dataset.eid)||currentSupportSearchRows.get(row.dataset.eid);
   const raw=document.getElementById('search-global').value;
   const version=ledgerSearchVersionToken(raw);
   const name=version?raw.slice(0,version.index)+version[1]+raw.slice(version.index+version[0].length):raw;
@@ -6612,8 +6710,28 @@ function oneNameTypo(a,b){
  while(i<shorter.length&&k<longer.length){if(shorter[i]===longer[k]){i++;k++;}else{if(skipped)return false;skipped=true;k++;}}
  return true;
 }
+// Exact current support lookups use existing verified family/rank cards.
+// Search-only spellings: no mutation of authored names, tier values,
+// source status, aliases displayed as former names or watchlist matching.
+const CURRENT_SUPPORT_SEARCH_ALIASES=Object.freeze({
+ "p100-support-review-armour-demolish-i":["Armour Demolish I",["Armour Demolisher I"]],
+ "p100-support-review-armour-demolish-ii":["Armour Demolish II",["Armour Demolisher II"]],
+ "p100-sk-10":["Corrupting Cry",["Corrupting Cry I","Corrupting Cry II"]],
+ "p100-support-review-mark-for-death":["Mark for Death",["Mark for Death I"]],
+ "p100-sup-11-long-fuse":["Long Fuse",["Long Fuse I","Long Fuse II"]],
+ "p100-support-review-jagged-ground-i":["Jagged Ground I",["Jagged Ground"]],
+ "p100-sup-1":["Muster Support",["Muster"]],
+ "p100-support-review-practical-magic-i":["Practical Magic I",["Practical Magic"]],
+ "p100-sup-11":["Projectile Acceleration I",["Projectile Acceleration"]],
+ "p100-sup-remnant-potency-i":["Remnant Potency I",["Remnant Potency"]]
+});
+function currentSupportSearchAliases(e){
+ const pin=Object.hasOwn(CURRENT_SUPPORT_SEARCH_ALIASES,e.id)?CURRENT_SUPPORT_SEARCH_ALIASES[e.id]:null;
+ return pin&&e.ver==='1.0.0'&&e.cat==='Support Gems'&&!e.steamOnly&&e.verdict!=='REMOVED'&&e.entity===pin[0]?pin[1].map(normalizeLedgerSearch):[];
+}
 function ledgerSearchScore(e,q,tokens,allowTypo=false){
  const index=searchLedgerRecord(e);
+ if(currentSupportSearchAliases(e).includes(q))return index.canonical===q?1000:950;
  const missing=tokens.filter(t=>!searchTokenMatches(index.allWords,index.all,t));
  if(missing.length){
   if(!allowTypo||missing.length!==1)return -1;
@@ -6648,7 +6766,7 @@ function exactSupportVariantQuery(q,scope){
   let exists=false,known=false;
   for(const e of scope){
    if(e.cat!=='Support Gems')continue;
-   for(const name of searchLedgerRecord(e).exact){
+   for(const name of [...searchLedgerRecord(e).exact,...currentSupportSearchAliases(e)]){
     if(name===wanted)exists=true;
     if(name.startsWith(family+' ')&&SUPPORT_TIER_NAMES.has(name.slice(family.length+1)))known=true;
    }
@@ -6676,9 +6794,9 @@ function scoresForLedgerSearch(eligible,q,variantScope=eligible,rawQuery=''){
   const tokens=ledgerWords(wanted);
   for(const e of eligible){
    if(e.cat!=='Support Gems')continue;
-   const index=searchLedgerRecord(e);
-   if(index.exact.includes(wanted))scores.set(e.id,index.canonical===wanted?1000:950);
-   else if(index.exact.includes(family)&&![...SUPPORT_TIER_NAMES].some(s=>index.exact.includes(family+' '+s))&&ledgerSearchScore(e,wanted,tokens)>=0)scores.set(e.id,600);
+   const index=searchLedgerRecord(e),names=[...index.exact,...currentSupportSearchAliases(e)];
+   if(names.includes(wanted))scores.set(e.id,index.canonical===wanted?1000:950);
+   else if(names.includes(family)&&![...SUPPORT_TIER_NAMES].some(s=>names.includes(family+' '+s))&&ledgerSearchScore(e,wanted,tokens)>=0)scores.set(e.id,600);
   }
   return {scores,typoFallback:false};
  }
@@ -7355,14 +7473,15 @@ function renderPatchPage(viewKey,opts={}) {
   const gemCategory=catSel==='Skills'||catSel==='Support Gems';
   const includeClient=(catSel==='ALL'||gemCategory)&&vFilter==='ALL'&&
    (sourceFilter==='ALL_NUMBERS'||(sourceFilter==='ALL'&&(q||gemCategory)));
-  const searchScope=includeClient&&clientRows.length?patchScope.concat(clientRows):patchScope;
+  const currentSupportRows=currentSupportRowsForSearch(viewKey,catSel,vFilter,sourceFilter,q);
+  const searchScope=(includeClient&&clientRows.length?patchScope.concat(clientRows):patchScope).concat(currentSupportRows);
   const eligible=searchScope.filter(e=>{
     if(activeWatch&&!watchMatchesEntry(e))return false;
     if(sourceFilter==='CHECKED'&&!isChecked(e))return false;
     if(sourceFilter==='DRAFT'&&isChecked(e))return false;
     if(sourceFilter==='PENDING'&&!isPendingProperties(e))return false;
     if(onlyCheckedGems&&!checkedGemNumbers(e))return false;
-    if(sourceFilter==='ALL_NUMBERS'&&!anyVersionGemNumbers(e))return false;
+    if(sourceFilter==='ALL_NUMBERS'&&!anyVersionGemNumbers(e)&&!currentSupportHasNumbers(e))return false;
     if(!matchesLedgerCategory(e,catSel)||!matchesReleaseFacets(e,releaseFacets))return false;
     if(gearFamily!=='ALL'&&!(e.weapon_family||[]).includes(gearFamily)&&!((e.weapon_family||[]).includes('All martial weapons')&&["One-hand maces","Two-hand maces","Spears","Quarterstaves","Crossbows","Bows","Daggers","Swords","Traps","Talismans"].includes(gearFamily)))return false;
     return ledgerMatchesVerdict(e,vFilter,viewKey);
@@ -7395,7 +7514,7 @@ function renderPatchPage(viewKey,opts={}) {
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
   // Distinguish same-name gem results without changing the visible card.
   const isGem=e=>e.cat==='Skills'||e.cat==='Support Gems';
-  const resultSource=e=>e.steamOnly?sourceTagLabel(e):'Patch '+e.ver;
+  const resultSource=e=>e.steamOnly||e.currentSupportOnly?sourceTagLabel(e):'Patch '+e.ver;
   const gemResultSources=new Map();
   if(viewKey==='global')for(const e of eligible){
     if(!isGem(e)||(q&&!scores.has(e.id)))continue;
@@ -7415,6 +7534,7 @@ function renderPatchPage(viewKey,opts={}) {
     (catSel==='ALL'||catSel==='Classes & Ascendancies')?matchingAscendancyPoints(rawQuery):[];
   if(points.length&&typoFallback)scores.clear();
   const sections=sortedPatches.slice();
+  if(currentSupportRows.length)sections.unshift({ver:'1.0.1',currentSupportRoster:true});
   if(points.length){
     const exactPatch=eligible.some(e=>scores.get(e.id)===1000);
     if(exactPatch&&points[0].title!==q&&!points.some(p=>normalizeLedgerSearch(p.asc)===q||normalizeLedgerSearch(p.base)===q))sections.push(null);
@@ -7426,7 +7546,7 @@ function renderPatchPage(viewKey,opts={}) {
       shown+=points.length;
       return page.length?pointResults(page):'';
     }
-    const scopeRows = searchScope.filter(e => e.ver === pm.ver);
+    const scopeRows = searchScope.filter(e => e.ver === pm.ver&&Boolean(e.currentSupportOnly)===Boolean(pm.currentSupportRoster));
     totalInScope += scopeRows.length;
 
     const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id)));
@@ -7457,29 +7577,29 @@ function renderPatchPage(viewKey,opts={}) {
          (!onlyCheckedGems&&CLIENT_NUMERIC_ROUTES.get(r.id)?.some(route=>route.build==='27351993')));
       const hasMappedItem = r.cat==='Uniques & Items' &&
         Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id);
-      const rail = r.steamOnly || ['p100','global'].includes(viewKey) && isChecked(r) &&
+      const rail = r.steamOnly || r.currentSupportOnly || ['p100','global'].includes(viewKey) && isChecked(r) &&
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
       const publishedMain=renderPublishedSkillDelta101(r,viewKey);
-      const earlierSummary=esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta));
+      const earlierSummary=esc(r.currentSupportOnly?r.delta:r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta));
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent"${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?' data-has-card-thumb':''}>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'<span class="card-art-thumb" data-entry-card-art="'+esc(r.id)+'"></span><div class="card-title-text">':''}${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'</div>':''}</div>
-          <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
+          <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.currentSupportOnly?'Current data':r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
           <div class="e-delta">${publishedMain||earlierSummary}</div>
           <div class="e-actions">
-            ${r.steamOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
+            ${r.steamOnly||r.currentSupportOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity+detailSource)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
           </div>
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
-            ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
+            ${rail?`<header class="entry-rail-header"><div><p>${r.currentSupportOnly?'Current support · 1.0.1':r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderPublishedSkillDelta101(r,viewKey,"detail")}
             ${publishedMain?'<p data-skill-101-earlier-summary><strong>Earlier 1.0.0 summary:</strong> '+earlierSummary+'</p>':''}
             ${renderAnnouncedGemPatch100c(r)}
-            ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
+            ${r.currentSupportOnly?renderCurrentSupportRosterDetails(r):r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderExactPatchStatsLink(r,viewKey)}
             ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
@@ -7500,7 +7620,7 @@ function renderPatchPage(viewKey,opts={}) {
 
     return `
       <section class="patch-block">
-        ${rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
+        ${pm.currentSupportRoster?'<div class="patch-header" data-current-support-roster-heading><h3>Current support gems · 1.0.1</h3></div>':rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
           <div class="patch-title-wrap">
             <h3>
               <span class="ver-pill">${esc(pm.ver)}</span>
@@ -7518,7 +7638,7 @@ function renderPatchPage(viewKey,opts={}) {
         </details>`}
         <div class="entry-cols-head">
           <div>Category</div>
-          ${rows.some(r=>r.steamOnly)?'<div>Name</div><div>Record</div><div>Details</div>':'<div>What Changed</div><div>Verdict</div><div>Key change (old → new)</div>'}
+           ${rows.some(r=>r.steamOnly||r.currentSupportOnly)?'<div>Name</div><div>Record</div><div>Details</div>':'<div>What Changed</div><div>Verdict</div><div>Key change (old → new)</div>'}
           <div style="text-align:right;">Link / Details</div>
         </div>
         <div class="entry-list">${rowsHtml}</div>
@@ -7587,6 +7707,8 @@ function renderPatchPage(viewKey,opts={}) {
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   if(viewKey==='global'){
    // Keep edits on either side of Back/Forward. An unchanged restoration must keep its opener.
+   if(location.hash==='#page=search-roadmap'&&history.state?.currentSupportEditedSearch&&!history.state.globalSearchVisit)
+    rememberGlobalSearchVisit();
    const visit=history.state?.globalSearchVisit;
    const snapshot=visit&&globalSearchVisits.get(visit.key);
    if(snapshot&&(snapshot.values[0]!==rawQuery||snapshot.page?.key!==filterKey||snapshot.page?.offset!==offset))
@@ -7595,10 +7717,11 @@ function renderPatchPage(viewKey,opts={}) {
    const numbers=patchScope.filter(checkedGemNumbers);
    const complete=numbers.filter(e=>numericCoverage(e)==='complete').length;
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
-   const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length;
+   const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length+[...currentSupportSearchRows.values()].filter(currentSupportHasNumbers).length;
    container.classList.toggle('plain-typed-patch-query',Boolean(q)&&catSel==='ALL'&&vFilter==='ALL'&&sourceFilter==='ALL'&&!explicitLedgerSearchVersion(rawQuery));
    summary.dataset.fullCopy=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
     (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' gems from the 1.0 game files, separate from the patch notes.':'')+
+    (' '+currentSupportSearchRows.size+' additional current 1.0.1 support references are separate from patch records. Choose Support Gems to browse.')+
     (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Switch to source-checked records to include other categories.'):'')+
     (anyNumbers?' Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'');
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
@@ -8681,6 +8804,9 @@ function handleHashRoute(event) {
    delete document.documentElement.dataset.analyticsPatchReturn;
   if(restoreRolloutOrigin(event))return;
   if(restoreClassesPatchHistoryPair(event))return;
+  if(restoreCurrentSupportBrowseOrigin(event))return;
+  const browseArrival=history.state?.currentSupportBrowseArrival;
+  activeCurrentSupportBrowse=location.hash==='#page=search-roadmap'&&browseArrival?.document===CURRENT_SUPPORT_BROWSE_DOCUMENT?browseArrival:null;
   if(restoreSkillSynergyItemOrigin(event)||restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event)||restoreMomentumClassOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event)||restoreHomePatchOrigin(event)||restoreHomePlaystyleOrigin(event))return;
@@ -8984,6 +9110,33 @@ function handleHashRoute(event) {
       }
     }
     if(DATA.classes.some(c=>c.id===h))jumpToClass(h,false,mediaActivation);else goPage('classes',false);
+  } else if(h==='current-support-catalogue'||currentSupportSearchRows.has(h)){
+    const support=currentSupportSearchRows.get(h);
+    routeToGuideView('search-roadmap',()=>{
+      resetPageFilters('global',false);
+      const field=document.getElementById('search-global');
+      field.value=support?support.entity+' 1.0.1':'1.0.1';
+      document.getElementById('cat-global').value='Support Gems';
+      goPageReady('search-roadmap',false);
+      const destination=support?'#'+h:'#page=search-roadmap';
+      if(!support){
+       const receipt=pendingCurrentSupportBrowse;
+       pendingCurrentSupportBrowse=null;
+       const exact=receipt?.document===CURRENT_SUPPORT_BROWSE_DOCUMENT&&event?.oldURL&&new URL(event.oldURL).hash===receipt.from;
+       activeCurrentSupportBrowse=exact?receipt:null;
+       history.replaceState(exact?{currentSupportBrowseArrival:receipt}:null,'',destination);rememberGlobalSearchVisit();
+      }
+      const seq=guideViewSequence;
+      requestAnimationFrame(()=>{
+        if(seq!==guideViewSequence||currentPage!=='search-roadmap'||location.hash!==destination)return;
+        if(!support){field.focus({preventScroll:true});revealGuideFocus(field);return;}
+        const row=document.querySelector('#container-global [data-eid="'+h+'"]');
+        if(!row)return;
+        setEntryOpen(row,true,true);
+        const button=row.querySelector('.toggle-label');
+        button?.focus({preventScroll:true});revealGuideFocus(button);
+      });
+    });
   } else if (DATA.entries.some(e => e.id === h)||DATA.entry_aliases?.[h]||DATA.withdrawn_entries?.[h]) {
     jumpToEntry(h);
   } else {
