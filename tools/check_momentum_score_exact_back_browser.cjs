@@ -37,9 +37,10 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    await p.goBack({waitUntil:'commit'});await p.locator('#page-analytics.active').waitFor();await settled();
   };
   // Independently computed from the exact recorded timelines and default weights.
+  assert.deepEqual(await chart.locator("a[data-momentum-ascendancy]").evaluateAll(as=>as.map(a=>[a.dataset.momentumAscendancy,Number(a.getAttribute("aria-label").match(/score (\d+) out of 100/)[1])])),[["Blood Mage",100],["Infernalist",100],["Acolyte of Chayula",97],["Titan",89],["Warbringer",88],["Ritualist",85],["Shaman",85],["Smith of Kitava",82],["Chronomancer",81],["Disciple of Varashta",74],["Oracle",74],["Gemling Legionnaire",72],["Stormweaver",68],["Tactician",64],["Deadeye",61],["Pathfinder",61],["Amazon",59],["Invoker",55],["Spirit Walker",53],["Lich",26],["Martial Artist",26],["Witchhunter",21]]);
   for(const [name,score] of [['Stormweaver',68],['Chronomancer',81],['Disciple of Varashta',74]])
    assert.equal(await chart.locator('a[data-momentum-ascendancy='+JSON.stringify(name)+']').getAttribute('aria-label'),name+' patch history; score '+score+' out of 100');
-  for(const [name,next] of [['Stormweaver','Shaman'],['Chronomancer','Blood Mage'],['Acolyte of Chayula','Disciple of Varashta']]){
+  for(const [name,next] of [["Stormweaver","Tactician"],["Chronomancer","Disciple of Varashta"],["Acolyte of Chayula","Titan"]]){
    const link=chart.locator('a[aria-label^="'+name+' patch history;"]');
    await lab.getByRole('button',{name:'Set nerf weight to −24'}).focus();
    for(let i=0;i<27&&!await owns(link);i++)await p.keyboard.press('Tab');

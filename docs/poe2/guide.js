@@ -359,7 +359,8 @@ const HISTORICAL_PENETRATION_ART=Object.freeze({
  "p100-sup-rem-lightning-penetration":["Lightning Penetration","Lightning Penetration","https://exilenexus.com/poe2/gems/lightning-penetration"],
 });
 const ELEMENTAL_PENETRATION_CARD="https://vaal.tools/gems/elemental_penetration_4/";
-function hasEntityReferenceLink(ref){if(ref?.kind==='verified'&&((ref.name==='Toxic Residue – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/toxic_residue/')||(ref.name==='Scattered Fragments – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/scattered_fragments/')||(ref.name==='Solerai’s Spite – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/solerai_s_spite/')))return true;if(ref?.kind==="exact-historical-support-art")return Object.values(HISTORICAL_PENETRATION_ART).some(([,name,url])=>ref.name===name&&ref.url===url);if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
+const EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS=Object.freeze({"GGG 1.0.1 tree — Vassal of K'Tash":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Vassal%20of%20K%27Tash","GGG 1.0.1 tree — Sanguine Tides":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Sanguine%20Tides","GGG 1.0.1 tree — Shared Teachings":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Shared%20Teachings","GGG 1.0.1 tree — Threads of Chaos":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Threads%20of%20Chaos","GGG 1.0.1 tree — Unnamed Heartwood":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Unnamed%20Heartwood"});
+function hasEntityReferenceLink(ref){if(ref?.kind==="passive-export"&&Object.hasOwn(EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS,ref.name)&&ref.url===EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS[ref.name])return true;if(ref?.kind==='verified'&&((ref.name==='Toxic Residue – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/toxic_residue/')||(ref.name==='Scattered Fragments – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/scattered_fragments/')||(ref.name==='Solerai’s Spite – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/solerai_s_spite/')))return true;if(ref?.kind==="exact-historical-support-art")return Object.values(HISTORICAL_PENETRATION_ART).some(([,name,url])=>ref.name===name&&ref.url===url);if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
@@ -5909,10 +5910,26 @@ function renderOfficialAscendancyPreview(section){
   image.src=url;
  }
 }
+function classCurrentTreeOpenerId(cls,asc){
+ return 'class-current-tree-'+cls.id+'-'+asc.name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+}
+function classCurrentTreeMarkup(cls,asc){
+ return '<a id="'+esc(classCurrentTreeOpenerId(cls,asc))+'" class="asc-evidence-link" data-class-current-tree-link href="#passive-export-viewer-101">Current 1.0.1 tree</a>';
+}
+function classCurrentTreeRolloutSelector(openerId){
+ for(const cls of DATA.classes){
+  if(cls.id==='cls-unreleased'||cls.status==='ROADMAP')continue;
+  for(const asc of cls.ascendancies){
+   if(asc.name.includes('TBD')||openerId!==classCurrentTreeOpenerId(cls,asc))continue;
+   return '#page-classes #'+cls.id+' .asc-box.open .asc-body[id="'+ascendancyHistoryPanelId(cls.id,asc.name)+'"] #'+openerId+'[data-class-current-tree-link][href="#passive-export-viewer-101"]';
+  }
+ }
+ return null;
+}
 function ascendancyTreeMarkup(cls,asc){
  const name=asc.name;
  if(cls.status==='ROADMAP'||name.includes('TBD'))return '';
- if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<p><a class="asc-evidence-link" href="#'+ascPreviewId(name)+'">Open official 1.0 preview panels</a></p>';
+ if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<p><a class="asc-evidence-link" href="#'+ascPreviewId(name)+'">Open official 1.0 preview panels</a> · '+classCurrentTreeMarkup(cls,asc)+'</p>';
  const ledgerName=name==='Witchhunter'?'Witch Hunter':name;
  const prefix=ledgerName+' — ';
  const checkedChanges=DATA.entries.filter(row=>isFullReleaseVersion(row.ver)&&row.cat==='Classes & Ascendancies'&&
@@ -5921,8 +5938,8 @@ function ascendancyTreeMarkup(cls,asc){
   '<li><a href="#'+esc(row.id)+'">'+esc(row.entity.slice(owner.length))+'</a>: '+esc(row.delta)+'</li>').join('');
  const changes=renderChanges(prefix);
  const variantChanges=name==='Lich'?renderChanges('Abyssal Lich — '):'';
- return '<div class="asc-current-note"><p><strong>1.0 changes we’ve checked</strong> · A full 1.0 diagram isn’t indexed here.</p>'+
-  (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':cls.id==='cls-sorceress'&&name==='Chronomancer'?'<p>The 1.0 Temporal Rift bug fix is listed in the patch history below.</p>':'<p>No direct change for this Ascendancy is indexed here. That does not mean it went unchanged.</p>')+
+ return '<div class="asc-current-note"><p><strong>Ascendancy changes</strong> · '+classCurrentTreeMarkup(cls,asc)+'</p>'+
+  (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':cls.id==='cls-sorceress'&&name==='Chronomancer'?'<p>The 1.0 Temporal Rift bug fix is listed in the patch history below.</p>':'<p>Read the patch history below.</p>')+
   (variantChanges?'<p><strong>Abyssal Lich variant · 1.0 changes</strong></p><ul class="asc-tree-nodes">'+variantChanges+'</ul>':'')+
   '<p><a class="asc-evidence-link" href="#'+ascHistoricalId(name)+'">'+(ASCENDANCY_ORIGINAL_REVEALS[name]?.credit?'Open the annotated card and 0.5.5 node stats':'Open the original reveal and 0.5.5 node stats')+'</a></p></div>';
 }
@@ -5942,6 +5959,15 @@ function sorceressTimelineSources(cls,asc,step){
   refs.push(['GGG 1.0.1 tree',tree+'1a72b08b75823aae3110523a81f164a99511e7e7/data.json']);
  }
  return refs.length?' <span class="source-tag" data-sorceress-history-sources>'+refs.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>').join(' · ')+'</span>':'';
+}
+// Exact source links for current class history; older and current trees stay separate.
+const CURRENT_CLASS_HISTORY_SOURCES=Object.freeze({"cls-duelist":{"Knight":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG hotfix","https://pathofexile2.com/community/post/25208"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Master at Arms":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["GGG hotfix","https://pathofexile2.com/community/post/2895"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.0b":[["GGG 1.0.0b notes","https://pathofexile2.com/community/post/8442"],["GGG hotfix","https://pathofexile2.com/community/post/9380"]],"1.0.0c":[["GGG 1.0.0c notes","https://pathofexile2.com/community/post/12865"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG hotfix","https://pathofexile2.com/community/post/25208"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-shadow":{"Assassin":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.0b":[["GGG 1.0.0b notes","https://pathofexile2.com/community/post/8442"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Infiltrator":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.0b":[["GGG 1.0.0b notes","https://pathofexile2.com/community/post/8442"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-witch":{"Infernalist":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.0c":[["GGG 1.0.0c notes","https://pathofexile2.com/community/post/12865"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Blood Mage":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.0c":[["GGG 1.0.0c notes","https://pathofexile2.com/community/post/12865"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Lich":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.0c":[["GGG 1.0.0c notes","https://pathofexile2.com/community/post/12865"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-monk":{"Invoker":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Acolyte of Chayula":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Martial Artist":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-mercenary":{"Witchhunter":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Gemling Legionnaire":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Tactician":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-warrior":{"Titan":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Warbringer":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Smith of Kitava":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-ranger":{"Deadeye":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Pathfinder":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-huntress":{"Amazon":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Ritualist":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Spirit Walker":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}},"cls-druid":{"Oracle":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683/comment/1494"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]},"Shaman":{"1.0.0":[["GGG 1.0.0 notes","https://pathofexile2.com/community/post/683"],["0.5.5 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json"],["1.0 preview tree","https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json"]],"1.0.1":[["GGG 1.0.1 notes","https://pathofexile2.com/community/post/24252"],["GGG 1.0.1 tree","https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json"]]}}});
+function currentClassTimelineSources(cls,asc,step){
+ const old=sorceressTimelineSources(cls,asc,step);if(old)return old;
+ const group=Object.hasOwn(CURRENT_CLASS_HISTORY_SOURCES,cls.id)?CURRENT_CLASS_HISTORY_SOURCES[cls.id]:null;
+ const history=group&&Object.hasOwn(group,asc.name)?group[asc.name]:null;
+ const refs=history&&Object.hasOwn(history,step[0])?history[step[0]]:[];
+ return refs.length?' <span class="source-tag" data-current-class-history-sources>'+refs.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>').join(' · ')+'</span>':'';
 }
 function ascendancyHistoryPanelId(classId,name){return 'asc-history-'+classId+'-'+encodeURIComponent(name);}
 function routeAscendancyEvidence(id){
@@ -6018,7 +6044,7 @@ document.addEventListener('click',event=>{
 });
 
 function rememberAscendancyEvidenceOrigin(event){
- const link=event.target.closest?.('.asc-roster-classes a[href^="#asc-"], .asc-body .asc-evidence-link');
+ const link=event.target.closest?.('.asc-roster-classes a[href^="#asc-"], .asc-body .asc-evidence-link:not([data-class-current-tree-link])');
  if(!link||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
  const state={...history.state};
  // Firefox can send detail=1 for Enter. A non-pointer click has pointerId -1.
@@ -6067,7 +6093,7 @@ function historicalRevealMarkup(name){
  const patchSource='https://github.com/grindinggear/poe2-skilltree-export/commit/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36';
  if(name==='Disciple of Varashta')return varashtaRevealMarkup(patchSource);
  if(!card){
-  return '<p class="asc-reveal-note">No standalone original card verified. Read the 0.5.5 node stats below.</p>'+(video?'<p><a href="'+esc(video[0])+'" target="_blank" rel="noopener noreferrer">'+esc(video[1])+'</a> · Return of the Ancients, 0.5.0 reveal</p>':'');
+  return '<p class="asc-reveal-note">No original card here. Read the 0.5.5 node stats below.</p>'+(video?'<p><a href="'+esc(video[0])+'" target="_blank" rel="noopener noreferrer">'+esc(video[1])+'</a> · Return of the Ancients, 0.5.0 reveal</p>':'');
  }
  const credit=card.credit
   ? '<a href="'+esc(card.source)+'" target="_blank" rel="noopener noreferrer">Annotations: '+esc(card.credit)+' · Reddit post ↗</a> · Artwork: Grinding Gear Games'+(video?' · <a href="'+esc(video[0])+'" target="_blank" rel="noopener noreferrer">'+esc(video[1])+'</a>':'')
@@ -6194,12 +6220,12 @@ function renderAscendancyRoster(){
       const target=preview?ascPreviewId(asc.name):'asc-history-'+cls.id+'-'+encodeURIComponent(asc.name);
       const annotated=Boolean(ASCENDANCY_ORIGINAL_REVEALS[asc.name]?.credit);
       const historical=preview?'':' · <a href="#'+ascHistoricalId(asc.name)+'" aria-label="'+esc(asc.name)+': '+(annotated?'annotated card':'original reveal')+' and 0.5.5 stats">'+(annotated?'Card':'Reveal')+' &amp; 0.5.5</a>';
-      return '<li><strong>'+esc(asc.name)+'</strong> · <a href="#'+esc(target)+'" aria-label="'+esc(asc.name)+': '+(preview?'official 1.0 preview':'checked 1.0 changes')+'">'+(preview?'1.0 preview':'1.0 changes')+'</a>'+historical+'</li>';
+      return '<li><strong>'+esc(asc.name)+'</strong> · '+(preview?'<a href="#'+esc(ascendancyHistoryPanelId(cls.id,asc.name))+'" aria-label="'+esc(asc.name)+': patch changes">Changes</a> · ':'')+'<a href="#'+esc(target)+'" aria-label="'+esc(asc.name)+': '+(preview?'official 1.0 preview':'patch changes')+'">'+(preview?'1.0 preview':'Changes')+'</a>'+historical+'</li>';
     }).join('');
     return rows?`<details name="ascendancy-roster-class"><summary>${esc(cls.name)}</summary><ul>${rows}</ul></details>`:'';
   }).join('');
   if(!count)return;
-  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Choose a class for its artwork or checked changes. Current 1.0.1 node stats and older artwork are labeled separately. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical cards &amp; 0.5.5 stats</a>.</p><div class="asc-roster-classes">${groups}</div>`;
+  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Choose a class for changes, artwork and current 1.0.1 stats. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical cards &amp; 0.5.5 stats</a>.</p><div class="asc-roster-classes">${groups}</div>`;
   const backToTop='<button type="button" class="btn asc-back-top" data-asc-back-top>↑ Back to top</button>';
   const previewList=document.getElementById('ascendancy-preview-list');
   previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div>'+backToTop+'</section>').join('');
@@ -6459,7 +6485,7 @@ function renderClasses() {
         <div class="asc-step">
           <span class="p-tag">[${esc(st[0])}]</span>
           <span class="badge b-${esc(st[1])}" style="margin-right:5px;">${esc(st[1])}</span>
-          <span>${linkedNames(st[2])}${sorceressTimelineSources(cls,asc,st)}</span>
+          <span>${linkedNames(st[2])}${currentClassTimelineSources(cls,asc,st)}</span>
         </div>
       `).join('');
       return `
@@ -8605,6 +8631,7 @@ const topHistoryShortcuts={
  '#history-hotfix-100c-15409':'history-latest-hotfix-jump'
 };
 function rolloutSelector(page,to,openerId){
+ if(page==='classes'&&to==='#passive-export-viewer-101')return classCurrentTreeRolloutSelector(openerId);
  if(page==='overview'&&to==='#media-castle-event-24689'&&openerId==='home-castle-event-media')
   return '#page-overview #home-castle-event-media[href="#media-castle-event-24689"]';
  if(page==='search-roadmap'&&to==='#passive-export-viewer-101'&&openerId==='global-current-tree-link')
@@ -8685,13 +8712,28 @@ function revealAtlasHotfixRolloutLink(link){
   window.scrollBy({top:-target,behavior:'instant'});
  }
 }
+function classCurrentTreeRolloutLink(link){
+ const selector=link?.matches?.('a[data-class-current-tree-link][href="#passive-export-viewer-101"]')&&classCurrentTreeRolloutSelector(link.id);
+ return !!selector&&link.matches(selector)&&!!link.closest('#page-classes.active');
+}
+function revealClassCurrentTreeRolloutLink(link){
+ if(currentPage!=='classes'||document.activeElement!==link||!link.isConnected||!classCurrentTreeRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+ const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(fragments.length&&fragments.some(r=>r.top<top-.5||r.bottom>bottom+.5))
+  link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
 function revealExactRolloutLink(link){
+ revealClassCurrentTreeRolloutLink(link);
  revealHomeRolloutLink(link);
  revealAtlasHotfixRolloutLink(link);
 }
 document.addEventListener('focusin',event=>{
  const link=event.target;
- if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link))||!link.matches(':focus-visible'))return;
+ if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link))||!link.matches(':focus-visible'))return;
  const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
  const cancel=e=>{if(e.isTrusted)guard.abort();};
  for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
