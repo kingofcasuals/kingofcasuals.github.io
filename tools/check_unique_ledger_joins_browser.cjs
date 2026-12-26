@@ -55,13 +55,20 @@ const cases=[
      assert.ok(url.startsWith('https://pathofexile2.com/community/post/683#'+section+':~:text='));
      assert.ok(decodeURIComponent(url).includes(entity));
     }
-    const archived=panel.locator('a[href*="exiledb.com/uniques/"],a[href*="pathofmuffins.com/uniques/"]');
+    const domainCitations=panel.locator('a[href*="exiledb.com/uniques/"],a[href*="pathofmuffins.com/uniques/"]');
+    assert.equal(await domainCitations.count(),slug==='the-auspex'?3:2);
+    const archived=panel.locator('[data-item-historical-source-block] a[href*="exiledb.com/uniques/"],[data-item-historical-source-block] a[href*="pathofmuffins.com/uniques/"]');
+    const archiveSlug=({'atziri-s-acuity':'atziris-acuity','byrnabas':'brynabas'})[slug]||slug;
+    assert.equal(await archived.count(),2);
+    assert.deepEqual(await archived.allTextContents(),['Historical item record ↗','Second 0.5.5 item record ↗']);
+    assert.deepEqual(await archived.evaluateAll(links=>links.map(a=>a.href)),
+     ['https://exiledb.com/uniques/'+archiveSlug,'https://pathofmuffins.com/uniques/'+archiveSlug]);
     const older=panel.locator('details[data-item-older-sources]');
     if(await older.count()){
      assert.equal(await older.count(),1);
      const summary=older.getByText('Older sources (0.5.5)',{exact:true});
      assert.equal(await older.getAttribute('open'),null);
-     assert.equal(await archived.first().isVisible(),false);
+     for(const link of await archived.all())assert.equal(await link.isVisible(),false);
      await summary.press('Enter');
      assert.notEqual(await older.getAttribute('open'),null);
      for(const link of await archived.all())assert.ok(await link.isVisible());
@@ -69,10 +76,22 @@ const cases=[
      assert.equal(await older.getAttribute('open'),null);
     }else{
      assert.match(await panel.innerText(),/Older 0\.5\.5 item sources:/);
+     for(const link of await archived.all())assert.ok(await link.isVisible());
     }
     assert.equal(await archived.count(),2);
     assert.deepEqual((await archived.evaluateAll(links=>links.map(a=>new URL(a.href).hostname))).sort(),
      ['exiledb.com','pathofmuffins.com']);
+    const current=panel.locator('[data-current-regular-armour-base101="1.0.1"]');
+    if(slug==='the-auspex'){
+     await current.waitFor();
+     assert.equal(await current.count(),1);
+     assert.equal(await current.locator('h4').innerText(),'1.0.1 base defences');
+     const citation=current.getByRole('link',{name:'Path of Muffins 1.0.1 ↗',exact:true});
+     assert.equal(await citation.count(),1);
+     assert.equal(await citation.getAttribute('href'),'https://pathofmuffins.com/uniques/the-auspex');
+     assert.ok(await citation.isVisible());
+     assert.equal(await citation.locator('xpath=ancestor::*[@data-item-historical-source-block]').count(),0);
+    }else assert.equal(await current.count(),0);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await p.goBack();
     // Wait for the returned list, not the still-focused opener on the outgoing card.
