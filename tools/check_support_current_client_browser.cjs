@@ -50,6 +50,7 @@ const base=new URL('/',process.argv[2]).href;
   console.log('PASS',engine,width,'current Sin’s Lament; split Brutality I; Blood Reave multiplier only; linked Dreamer’s Knell scope lazy; all immutable shards HTTP 200');
   await p.close();
   const roster=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+  let operation='initial Search';
   try{
    roster.setDefaultTimeout(10000);
    await roster.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -57,6 +58,50 @@ const base=new URL('/',process.argv[2]).href;
    await roster.goto(base+'#page=search-roadmap');
    const q=roster.locator('#search-global'),scope=roster.locator('#source-global'),cat=roster.locator('#cat-global');
    await q.waitFor();
+   const activeRows='#page-search-roadmap.active #container-global';
+   async function paintedHeader(id,query){
+    const row=roster.locator(activeRows+' [data-eid="'+id+'"]');
+    await row.waitFor();
+    await row.scrollIntoViewIfNeeded();
+    const header=row.locator('.entry-main');
+    await header.scrollIntoViewIfNeeded();
+    // content-visibility:auto can give a row a box before its descendants paint.
+    // Poll the actual connected rendered header, not textContent or an async Promise.
+    const ready=await roster.waitForFunction(({id,query})=>{
+     const page=document.querySelector('#page-search-roadmap.active');
+     if(location.hash!=='#page=search-roadmap'||page?.querySelector('#search-global')?.value!==query)return false;
+     const rows=[...page.querySelectorAll('#container-global [data-eid]')].filter(el=>el.dataset.eid===id);
+     if(rows.length!==1)return false;
+     const row=rows[0],main=row.querySelector('.entry-main'),badge=main?.querySelector('.badge');
+     const r=main?.getBoundingClientRect();
+     const text=main?.innerText;
+     return main?.isConnected&&main.getClientRects().length>0&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&
+      badge?.innerText==='CURRENT DATA'&&/From 1.0.1 game data.*CURRENT DATA/s.test(text)?{text,count:rows.length}:false;
+    },{id,query});
+    try{
+     const witness=await ready.jsonValue();
+     assert.equal(witness.count,1);
+     assert.match(witness.text,/From 1.0.1 game data.*CURRENT DATA/s);
+    }finally{await ready.dispose();}
+    return row;
+   }
+   async function paintedDetail(id,query,hash,pattern){
+    const row=roster.locator(activeRows+' [data-eid="'+id+'"]');
+    const detail=row.locator('[data-current-support-roster-detail="1.0.1"]');
+    await detail.waitFor();
+    await detail.scrollIntoViewIfNeeded();
+    const ready=await roster.waitForFunction(({id,query,hash,source,flags})=>{
+     const page=document.querySelector('#page-search-roadmap.active');
+     if(location.hash!==hash||page?.querySelector('#search-global')?.value!==query)return false;
+     const rows=[...page.querySelectorAll('#container-global [data-eid]')].filter(el=>el.dataset.eid===id);
+     if(rows.length!==1||rows[0].querySelector('.toggle-label')?.getAttribute('aria-expanded')!=='true')return false;
+     const detail=rows[0].querySelector('[data-current-support-roster-detail="1.0.1"]');
+     const r=detail?.getBoundingClientRect(),text=detail?.innerText;
+     return detail?.isConnected&&detail.getClientRects().length>0&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&
+      new RegExp(source,flags).test(text)?{text}:false;
+    },{id,query,hash,source:pattern.source,flags:pattern.flags});
+    try{return (await ready.jsonValue()).text;}finally{await ready.dispose();}
+   }
    const patchCounts=(await roster.locator('#global-scope-summary').innerText()).match(/(\d+) patch records total · (\d+) source-checked/);
    assert.ok(patchCounts);
    const samples=[
@@ -80,17 +125,16 @@ const base=new URL('/',process.argv[2]).href;
    for(const [index,[slug,name,craft,rank,db,content,muffins=true,drop]] of samples.entries()){
     if(index===8){await roster.reload();await q.waitFor();}
 
+    operation='sample '+index+' '+name+' header';
     await q.fill(name);
-    const row=roster.locator('[data-eid="cs101-'+slug+'"]'),button=row.locator('.toggle-label');
-    await row.waitFor();
+    const row=await paintedHeader('cs101-'+slug,name),button=row.locator('.toggle-label');
     assert.equal(await row.count(),1);
-    assert.match(await row.locator('.entry-main').innerText(),/From 1.0.1 game data.*CURRENT DATA/s);
     assert.ok((await button.getAttribute('aria-label')).startsWith('Details for '+name));
     assert.equal(await row.locator('details[data-gem-version],details[data-client-build],[data-entry-card-art]').count(),0);
+    operation='sample '+index+' '+name+' Details';
     await button.press('Enter');
     const detail=row.locator('[data-current-support-roster-detail="1.0.1"]');
-    await detail.waitFor();
-    const text=await detail.innerText();
+    const text=await paintedDetail('cs101-'+slug,name,'#page=search-roadmap',content);
     assert.match(text,content);
     if(craft!==null)assert.ok(text.includes('Uncut Support Gem (Level '+craft+')'));
     else {assert.match(text,/Lineage support; requires Level 65/);assert.ok(text.includes(drop));assert.doesNotMatch(text,/Uncut Support Gem/);}
@@ -103,6 +147,7 @@ const base=new URL('/',process.argv[2]).href;
      ...(muffins?[['https://pathofmuffins.com/gems/'+slug,'noopener noreferrer']]:[])]);
     assert.equal(await detail.getByRole('link',{name:'Direct gem link ↗'}).getAttribute('href'),'#cs101-'+slug);
     assert.ok(await roster.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    operation='sample '+index+' '+name+' Back';
     await roster.goBack();
     await button.waitFor();
     await roster.waitForFunction(id=>document.activeElement===document.querySelector('[data-eid="'+id+'"] .toggle-label')&&document.activeElement?.getAttribute('aria-expanded')==='false','cs101-'+slug);
@@ -110,6 +155,7 @@ const base=new URL('/',process.argv[2]).href;
     assert.equal(await button.getAttribute('aria-expanded'),'false');
     assert.equal(await button.evaluate(el=>el===document.activeElement),true);
    }
+   operation='current/historical sibling and filters';
    await q.fill('Culling Strike II');await roster.locator('[data-eid="sg-5ede6f02f935c23b"]').waitFor();
    assert.equal(await roster.locator('[data-eid="cs101-culling-strike-i"]').count(),0);
    await q.fill('Culling Strike I 1.0.0');assert.equal(await roster.locator('[data-eid="cs101-culling-strike-i"]').count(),0);
@@ -130,6 +176,7 @@ const base=new URL('/',process.argv[2]).href;
    await scope.selectOption('CHECKED');await roster.locator('[data-eid="cs101-defy-ii"]').waitFor();
    await cat.selectOption('Skills');assert.equal(await roster.locator('[data-current-support-roster-heading]').count(),0);
    assert.match(await roster.locator('#global-scope-summary').innerText(),new RegExp(patchCounts[0]));
+   operation='direct Elemental Confluence, reload, edit, native Back and Forward';
    await roster.goto(base+'#cs101-elemental-confluence');const exact=roster.locator('[data-eid="cs101-elemental-confluence"]');
    await exact.locator('[data-current-support-roster-detail="1.0.1"]').waitFor();
    assert.equal(await exact.locator('.toggle-label').getAttribute('aria-expanded'),'true');
@@ -145,18 +192,23 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(new URL(roster.url()).hash,'#cs101-elemental-confluence');
    await roster.waitForFunction(()=>document.activeElement?.closest('[data-eid]')?.dataset.eid==='cs101-elemental-confluence');
    await roster.goForward();await defyButton.waitFor();
+   await roster.waitForFunction(()=>location.hash==='#page=search-roadmap'&&document.querySelector('#page-search-roadmap.active #search-global')?.value==='Defy II'&&
+    document.querySelector('#page-search-roadmap.active #container-global [data-eid="cs101-defy-ii"] .toggle-label')?.getAttribute('aria-expanded')==='false');
    assert.equal(await q.inputValue(),'Defy II');
    await roster.goForward();await defy.locator('[data-current-support-roster-detail]').waitFor();
+   operation='direct Pin filter edit and Back';
    await roster.goto(base+'#cs101-pin');await roster.locator('[data-eid="cs101-pin"] [data-current-support-roster-detail]').waitFor();
    await scope.selectOption('NUMERIC');
    assert.equal(new URL(roster.url()).hash,'#page=search-roadmap');
    assert.equal(await roster.locator('[data-current-support-roster-heading]').count(),0);
    await roster.goBack();await roster.locator('[data-eid="cs101-pin"] [data-current-support-roster-detail]').waitFor();
    assert.equal(new URL(roster.url()).hash,'#cs101-pin');
+   operation='Skill Picker browse Back and Forward';
    await roster.goto(base+'#skill-synergy');
    const browse=roster.getByRole('link',{name:'Browse current support gems',exact:true});
    await browse.waitFor();await browse.press('Enter');
    await roster.locator('[data-current-support-roster-heading]').waitFor();
+   await roster.waitForFunction(()=>location.hash==='#page=search-roadmap'&&document.querySelector('#page-search-roadmap.active #search-global')?.value==='1.0.1'&&document.getElementById('cat-global')?.value==='Support Gems');
    assert.equal(await cat.inputValue(),'Support Gems');
    assert.equal(new URL(roster.url()).hash,'#page=search-roadmap');
    assert.equal(await q.inputValue(),'1.0.1');
@@ -168,9 +220,11 @@ const base=new URL('/',process.argv[2]).href;
     return document.activeElement===link&&r.top>=0&&r.bottom<=innerHeight&&link.contains(hit);
    });
    await roster.goForward();await roster.locator('[data-current-support-roster-heading]').waitFor();
+   await roster.waitForFunction(()=>location.hash==='#page=search-roadmap'&&document.querySelector('#page-search-roadmap.active #search-global')?.value==='1.0.1'&&document.getElementById('cat-global')?.value==='Support Gems');
    assert.equal(await q.inputValue(),'1.0.1');assert.equal(await cat.inputValue(),'Support Gems');
    await roster.goBack();await browse.waitFor();
    await roster.waitForFunction(()=>document.activeElement===document.getElementById('synergy-browse-current-supports'));
+   operation='History Skill Picker browse Back';
    await roster.goto(base+'#page=p100');
    const picker=roster.locator('#skill-synergy-picker');await picker.waitFor();
    if(!await picker.evaluate(el=>el.open))await picker.locator(':scope > summary').press('Enter');
@@ -185,6 +239,21 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await roster.locator('#page-p100.active [data-current-support-roster-heading]').count(),0);
    assert.deepEqual(errors,[]);
    console.log('PASS',engine,width,'16 exact current support-only records; Search/Back, direct reload and category; older and official scope separate');
+  }catch(error){
+   try{
+    const state=await roster.evaluate(()=>{
+     const page=document.querySelector('#page-search-roadmap');
+     const ids=[...document.querySelectorAll('#container-global [data-eid]')];
+     return {hash:location.hash,query:page?.querySelector('#search-global')?.value,category:page?.querySelector('#cat-global')?.value,
+      source:page?.querySelector('#source-global')?.value,active:[...document.querySelectorAll('.page-view.active')].map(el=>el.id),
+      count:ids.length,focus:document.activeElement?.outerHTML.slice(0,250),rows:ids.slice(0,24).map(row=>{
+       const main=row.querySelector('.entry-main'),r=main?.getBoundingClientRect();
+       return {id:row.dataset.eid,text:main?.innerText,connected:row.isConnected,rect:r&&[r.top,r.bottom,r.width,r.height],badge:main?.querySelector('.badge')?.innerText};
+      })};
+    });
+    console.error('Current support roster failure',engine,width,operation,JSON.stringify(state));
+   }catch(diagnosticError){console.error('Current support roster diagnostic unavailable',String(diagnosticError));}
+   throw error;
   }finally{await roster.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
