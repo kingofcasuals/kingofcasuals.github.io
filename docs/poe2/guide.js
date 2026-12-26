@@ -4132,6 +4132,7 @@ const PAGE_PATCH_HISTORY_ORIGINS={
  classes:{id:'classes-browse-patch-history',hashes:new Set(['#page=classes','#home-playstyle-paths'])},
  tips:{id:'tips-old-build-patch-history',hashes:new Set(['#page=tips'])}
 };
+const classesPatchHistoryDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let classesPatchHistoryVisit=0, classesPatchHistoryShown=0;
 const pagePatchHistoryVisits=new Map();
 function showClassesPatchHistory(visit){
@@ -4154,10 +4155,10 @@ function initPagePatchHistory(page){
    return;
   }
   event.preventDefault();
-  const from=location.hash,visit=++classesPatchHistoryVisit,documentTime=performance.timeOrigin;
+  const from=location.hash,visit=++classesPatchHistoryVisit,documentId=classesPatchHistoryDocumentId;
   pagePatchHistoryVisits.set(visit,{page,from});
-  history.replaceState({...state,classesPatchHistoryOrigin:{documentTime,visit,page,from,y:scrollY}},'',location.href);
-  history.pushState({classesPatchHistoryLanding:{documentTime,visit,page,from}},'',CLASSES_PATCH_HISTORY_HASH);
+  history.replaceState({...state,classesPatchHistoryOrigin:{documentId,visit,page,from,y:scrollY}},'',location.href);
+  history.pushState({classesPatchHistoryLanding:{documentId,visit,page,from}},'',CLASSES_PATCH_HISTORY_HASH);
   showClassesPatchHistory(visit);
  });
 }
@@ -4169,7 +4170,7 @@ function restoreClassesPatchHistoryPair(event){
  const state=history.state;
  const origin=state?.classesPatchHistoryOrigin, landing=state?.classesPatchHistoryLanding;
  const paired=record=>{
-  if(record?.documentTime!==performance.timeOrigin)return false;
+  if(record?.documentId!==classesPatchHistoryDocumentId)return false;
   const visit=pagePatchHistoryVisits.get(record.visit);
   return !!visit&&visit.page===record.page&&visit.from===record.from&&
    Object.hasOwn(PAGE_PATCH_HISTORY_ORIGINS,record.page)&&PAGE_PATCH_HISTORY_ORIGINS[record.page].hashes.has(record.from);

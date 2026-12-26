@@ -84,7 +84,7 @@ const base=new URL('/',process.argv[2]).href;
     const row=roster.locator('[data-eid="cs101-'+slug+'"]'),button=row.locator('.toggle-label');
     await row.waitFor();
     assert.equal(await row.count(),1);
-    assert.match(await row.locator('.entry-main').innerText(),/From 1.0.1 game data.*Current data/s);
+    assert.match(await row.locator('.entry-main').innerText(),/From 1.0.1 game data.*CURRENT DATA/s);
     assert.ok((await button.getAttribute('aria-label')).startsWith('Details for '+name));
     assert.equal(await row.locator('details[data-gem-version],details[data-client-build],[data-entry-card-art]').count(),0);
     await button.press('Enter');
