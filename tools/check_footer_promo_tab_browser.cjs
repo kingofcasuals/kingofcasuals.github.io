@@ -20,16 +20,18 @@ const state=p=>p.evaluate(()=>{
  for(const [width,height] of [[320,568],[390,844]]){
   const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:engine!=='firefox',reducedMotion:'no-preference'});
   try{
+   const promoRequests=[];
+   p.on('request',r=>{if(/\/assets\/promos\/support-a-streamer\.[0-9a-f]{64}\.(?:png|webm)$/.test(new URL(r.url()).pathname))promoRequests.push(r.url());});
    await p.clock.setFixedTime(new Date('2026-12-18T02:30:00Z'));
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    if(engine==='webkit')await p.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize='200%',{once:true}));
    await p.goto(base+'#page=media');
    await p.locator('#page-media.active .media-reference-jump').waitFor();
    assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),'smooth','normal non-footer navigation remains smooth');
-   await p.locator('.release-streamer-promo a').waitFor();
+   assert.equal(await p.locator('#release-streamer-promo-template,.release-streamer-promo').count(),0);
    await p.locator('#btnPrevPage').focus();
    let seen=[];
-   const important=['Official GGG promo terms ↗','Twitch','YouTube','X','Discord','PoE 2 artwork © Grinding Gear Games'];
+   const important=['Twitch','YouTube','X','Discord','PoE 2 artwork © Grinding Gear Games'];
    for(let i=0;i<12&&seen.length<important.length;i++){
     await p.keyboard.press('Tab');await nextFrame(p);
     const a=await state(p);
@@ -39,7 +41,9 @@ const state=p=>p.evaluate(()=>{
     }
    }
    assert.deepEqual(seen,important);
-   console.log('PASS',engine,width,'native promo and footer Tab visible after two frames; all credit fragments hit');
+   assert.equal(await p.locator('#release-streamer-promo-template,.release-streamer-promo').count(),0);
+   assert.deepEqual(promoRequests,[]);
+   console.log('PASS',engine,width,'native footer Tab visible after two frames; all credit fragments hit; paid promo retired');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
