@@ -102,7 +102,7 @@ const base=new URL('/',process.argv[2]).href;
     },{id,query,hash,source:pattern.source,flags:pattern.flags});
     try{return (await ready.jsonValue()).text;}finally{await ready.dispose();}
    }
-   const patchCounts=(await roster.locator('#global-scope-summary').innerText()).match(/(\d+) patch records total · (\d+) source-checked/);
+   const patchCounts=(await roster.locator('#global-scope-summary').innerText()).match(/(\d+) patch records total · (\d+) documented/);
    assert.ok(patchCounts);
    const samples=[
     ['chaotic-freeze','Chaotic Freeze',3,null,'Chaotic_Freeze',/Chaos hits from any source build Freeze.*Cannot support Minion skills/s],

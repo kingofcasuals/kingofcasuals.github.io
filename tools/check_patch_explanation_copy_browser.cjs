@@ -23,7 +23,7 @@ const cases=[
  {id:'p100-sk-16',query:'Killing Palm',patch:'p100',splitSources:true,
   take:'2–4 additional valid targets at gem levels 1–20 (previously uncapped).',
   followup:'It disagrees with the published patch-note cap. We haven’t verified which applies in play.',
-  source:'https://poe2db.tw/us/Version_1.0.0',status:'prelaunch mirror; December 8 review'},
+  source:'https://poe2db.tw/us/Version_1.0.0',status:'prelaunch mirror; reviewed Dec 8'},
 ];
 (async()=>{
  const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
@@ -60,7 +60,7 @@ const cases=[
     assert.match(await evidence.innerText(),/3–5 additional cullable targets/);
     assert.equal(await evidence.getByRole('link',{name:'Official notes ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/683');
    }
-   const source=detail.locator('.source-line').filter({hasText:'Source status:'});
+   const source=detail.locator('.source-line').filter({hasText:'Source:'});
    assert.ok((await source.innerText()).includes(t.status),t.id+' lost source context');
    const link=source.getByRole('link',{name:'Source for this change ↗',exact:true});
    assert.equal(await link.getAttribute('href'),t.source);

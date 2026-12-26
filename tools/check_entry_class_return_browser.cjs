@@ -81,7 +81,24 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    for(const extra of c.pages())if(extra!==source)await extra.close();
    await source.close();
    const p=await c.newPage();
-   const focused=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+   const focused=async selector=>{
+    try{await p.waitForFunction(s=>document.activeElement?.matches(s),selector);}
+    catch(error){
+     const observation=await p.evaluate(({selector,row})=>{
+      const receipt=history.state?.entryClassesOrigin,target=document.querySelector(selector),r=target?.getBoundingClientRect();
+      const entry=document.querySelector(row),active=document.activeElement;
+      return {hash:location.hash,page:document.querySelector('.page-view.active')?.id,
+       receipt:receipt?{documentId:receipt.documentId,serial:receipt.serial,id:receipt.id,documentTime:receipt.documentTime,from:receipt.from,to:receipt.to}:null,
+       currentDocument:typeof entryClassesDocumentId==='string'?entryClassesDocumentId:null,currentTimeOrigin:performance.timeOrigin,
+       clockDelta:receipt?.documentTime!=null?performance.timeOrigin-receipt.documentTime:null,
+       query:document.querySelector('#search-p100')?.value,open:entry?.classList.contains('open'),target:!!target,
+       active:{tag:active?.tagName,id:active?.id,href:active?.getAttribute('href')},scrollY,
+       rect:r?[r.x,r.y,r.width,r.height]:null,hit:!!(r&&target.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))};
+     },{selector,row}).catch(()=>null);
+     console.error('Exact History-to-Classes native Back focus',engine,width,JSON.stringify(observation));
+     throw error;
+    }
+   };
    await p.goto(base);const count=await p.evaluate(()=>history.length);
    const result=p.locator(row),toggle=result.locator('.toggle-label');
    // Enter History through its real Home link. The specific patch shortcut
@@ -121,6 +138,131 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    assert.equal(new URL(cold.url()).hash,'#'+id);
    assert.equal(await cold.locator(row+'.highlight .toggle-label').getAttribute('aria-expanded'),'true');
    console.log('PASS '+engine+' '+width+'px: Back restores exact patch row and then Home; no extra history or altered cold exact links');
+   // Reverse route: exact nested change inside one expanded history.
+   await cold.goto(base+'#page=classes');
+   const classes=cold.locator('#page-classes.active');
+   const classQuery=classes.getByRole('textbox',{name:'Search classes and ascendancies'});
+   await classQuery.fill('Warbringer');
+   const war=classes.getByRole('button',{name:'History for Warbringer',exact:true}),titan=classes.getByRole('button',{name:'History for Titan',exact:true});
+   if(await war.getAttribute('aria-expanded')!=='true')await war.press('Enter');
+   assert.equal(await titan.getAttribute('aria-expanded'),'false');
+   const to='#p100-checked-warbringer-turtle-charm',openerId='class-patch-change-cls-warrior-warbringer-'+to.slice(1);
+   const selector='#page-classes.active #asc-history-cls-warrior-Warbringer .asc-tree-nodes a[data-class-patch-change-link][href="'+to+'"]';
+   const opener=cold.locator(selector);
+   assert.equal(await opener.getAttribute('id'),openerId);
+   const target=cold.locator('#page-p100.active [data-eid="'+to.slice(1)+'"].highlight'),targetToggle=target.locator('.toggle-label');
+   const readFocus=()=>opener.evaluate(a=>{
+    const r=a.getBoundingClientRect(),h=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+     .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return {focus:document.activeElement===a,visible:r.top>=h-.5&&r.bottom<=(window.visualViewport?.height||innerHeight)+.5,
+     hit:a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),y:scrollY};
+   });
+   const awaitHit=()=>cold.waitForFunction(s=>{
+    const a=document.querySelector(s),r=a?.getBoundingClientRect();
+    return r&&document.activeElement===a&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   },selector);
+   await opener.focus();await awaitHit();
+   const before=await readFocus(),nestedDepth=await cold.evaluate(()=>history.length);
+   assert.ok(before.focus&&before.visible&&before.hit&&before.y>0,JSON.stringify(before));
+   await cold.keyboard.press('Enter');await targetToggle.waitFor();
+   await cold.waitForFunction(s=>document.activeElement?.matches(s),'#page-p100.active [data-eid="'+to.slice(1)+'"].highlight .toggle-label');
+   assert.equal(new URL(cold.url()).hash,to);assert.equal(await targetToggle.getAttribute('aria-expanded'),'true');
+   assert.match(await target.innerText(),/Damage taken through block 20% → 15%/);
+   const arrival=await cold.evaluate(()=>history.state?.rolloutArrival);
+   assert.equal(arrival.to,to);assert.equal(arrival.classPatchOpener,openerId);
+   assert.equal(await cold.evaluate(()=>history.length),nestedDepth+1);
+   const nestedBack=async()=>{
+    await cold.goBack();await opener.waitFor();await awaitHit();
+    const after=await readFocus();
+    assert.ok(after.focus&&after.visible&&after.hit,JSON.stringify(after));
+    assert.ok(Math.abs(after.y-before.y)<=2,JSON.stringify({before,after}));
+    assert.equal(new URL(cold.url()).hash,'#page=classes');assert.equal(await classQuery.inputValue(),'Warbringer');
+    assert.equal(await war.getAttribute('aria-expanded'),'true');assert.equal(await titan.getAttribute('aria-expanded'),'false');
+    const origin=await cold.evaluate(()=>history.state?.rolloutOrigin);
+    assert.equal(origin.classPatchOpener,openerId);assert.equal(origin.key,arrival.key);
+   };
+   await nestedBack();await cold.goForward();await targetToggle.waitFor();
+   assert.equal(await targetToggle.getAttribute('aria-expanded'),'true');
+   assert.deepEqual(await cold.evaluate(()=>history.state?.rolloutArrival),arrival);
+   await nestedBack();await cold.keyboard.press('Tab');
+   await cold.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.equal(await opener.evaluate(a=>document.activeElement===a),false,'new keyboard focus is not reclaimed');
+   // Native pointer departure to the same href cannot inherit an earlier receipt.
+   await opener.click();await targetToggle.waitFor();
+   assert.equal(await cold.evaluate(()=>history.state?.rolloutArrival),undefined);
+   await cold.goBack();await opener.waitFor();
+   assert.equal(await opener.evaluate(a=>document.activeElement===a),false);
+   const nestedCold=await c.newPage();
+   try{
+    await nestedCold.goto(base+to);
+    await nestedCold.locator('#page-p100.active [data-eid="'+to.slice(1)+'"].highlight .toggle-label').waitFor();
+    assert.equal(await nestedCold.evaluate(()=>history.state?.rolloutArrival),undefined);
+    assert.equal(new URL(nestedCold.url()).hash,to);
+   }finally{await nestedCold.close();}
+   console.log('PASS '+engine+' '+width+'px: exact Warbringer nested launch change, one keyboard history pair, visible Back/Forward/Back and unowned pointer/cold routes');
+   if(width===320){
+    // A native History-to-Classes trip under controlled same-document timer
+    // precision drift. The ordinary native trip above remains unchanged.
+    const drift=await c.newPage();drift.setDefaultTimeout(12000);
+    try{
+     await drift.addInitScript(()=>{
+      const descriptor=Object.getOwnPropertyDescriptor(Performance.prototype,'timeOrigin');
+      if(typeof descriptor?.get!=='function')throw Error('Cannot observe native timeOrigin');
+      const nativeTimeOrigin=descriptor.get.bind(performance);
+      window.__entryClassesClockOverride=null;
+      Object.defineProperty(performance,'timeOrigin',{configurable:true,get:()=>window.__entryClassesClockOverride??nativeTimeOrigin()});
+     });
+     await drift.goto(base);
+     await drift.locator('#home-launch-hotfix-history[href="#page=p100"]').press('Enter');
+     await drift.locator('#page-p100.active').waitFor();
+     await drift.locator('#search-p100').fill('Feeding Frenzy II');
+     await drift.locator(row+' .toggle-label').press('Enter');
+     const entryLink=drift.locator(link);
+     const initial=await drift.evaluate(()=>{
+      window.__entryClassesClockOverride=performance.timeOrigin;
+      return {time:performance.timeOrigin,depth:history.length,documentId:entryClassesDocumentId};
+     });
+     await entryLink.press('Enter');await drift.locator('#page-classes.active').waitFor();
+     const receipt=await drift.evaluate(()=>history.state?.entryClassesArrival);
+     assert.equal(receipt.documentId,initial.documentId);assert.equal(receipt.id,id);assert.equal(receipt.from,'#page=p100');assert.equal(receipt.to,'#page=classes');
+     assert.equal(await drift.evaluate(()=>history.state?.entryClassesOrigin),undefined);
+     assert.equal(await drift.evaluate(()=>history.length),initial.depth+1);
+     await drift.evaluate(()=>{window.__entryClassesClockOverride+=1;});
+     assert.equal(await drift.evaluate(()=>performance.timeOrigin),initial.time+1);
+     const exactBack=async()=>{
+      await drift.goBack();await drift.locator('#page-p100.active').waitFor();
+      await drift.waitForFunction(s=>{
+       const a=document.querySelector(s),r=a?.getBoundingClientRect();
+       return r&&document.activeElement===a&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      },link);
+      assert.equal(await drift.locator('#search-p100').inputValue(),'Feeding Frenzy II');
+      assert.equal(await drift.locator(row+' .toggle-label').getAttribute('aria-expanded'),'true');
+      const source=await drift.evaluate(()=>history.state?.entryClassesOrigin);
+      assert.equal(source.documentId,initial.documentId);assert.equal(source.serial,receipt.serial);assert.equal(source.documentTime,initial.time);
+     };
+     await exactBack();await drift.goForward();await drift.locator('#page-classes.active').waitFor();
+     assert.deepEqual(await drift.evaluate(()=>history.state?.entryClassesArrival),receipt);
+     await exactBack();
+     // A later ordinary departure to Classes from this same History entry
+     // must not reuse the saved result-link receipt.
+     await drift.locator('#btnPrevPage').press('Enter');
+     await drift.locator('#page-classes.active').waitFor();
+     assert.equal(new URL(drift.url()).hash,'#page=classes');
+     assert.equal(await drift.evaluate(()=>history.state?.entryClassesArrival),undefined);
+     await drift.goBack();await drift.locator('#page-p100.active').waitFor();
+     assert.equal(await drift.evaluate(()=>activeEntryClassesArrival),null);
+     assert.equal(await entryLink.evaluate(a=>document.activeElement===a),false,'ordinary departure must not restore stale result-link focus');
+     const again=drift.locator(row+' .toggle-label');
+     if(await again.getAttribute('aria-expanded')!=='true')await again.press('Enter');
+     await entryLink.press('Enter');await drift.locator('#page-classes.active').waitFor();
+     const beforeReload=await drift.evaluate(()=>history.state?.entryClassesArrival);
+     assert.equal(beforeReload.documentId,initial.documentId);assert.notEqual(beforeReload.serial,receipt.serial);
+     await drift.reload();await drift.locator('#page-classes.active').waitFor();
+     const refreshed=await drift.evaluate(()=>({id:entryClassesDocumentId,active:activeEntryClassesArrival}));
+     assert.notEqual(refreshed.id,initial.documentId);assert.equal(refreshed.active,null,'cold reload cannot reuse previous document arrival');
+     console.log('PASS',engine,width,'History-to-Classes forced +1ms clock drift, exact native Back/Forward/Back, cold reload refuses old owner');
+    }finally{await drift.close();}
+   }
   }finally{await c.close();}
   }finally{await b.close();}
  }

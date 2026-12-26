@@ -35,7 +35,7 @@ const dropOnly={
     assert.doesNotMatch(await summary.innerText(),/(?:Equip requirements|Base requirements|Unique equip level):/i,id);
     const note=section.locator('[data-armour-equip-level-hold]');
     assert.equal(await note.count(),1,id);
-    assert.equal(await note.evaluate(el=>el.firstChild.textContent.trim()),'Equip level unverified. In the 1.0 item data, level 1 is the base’s drop level.',id);
+    assert.equal(await note.evaluate(el=>el.firstChild.textContent.trim()),'Equip level unknown. In 1.0, level 1 is the base’s drop level.',id);
     assert.equal(await note.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+slug+'/#:~:text='+baseId,id);
    }else{
     assert.equal(await section.getAttribute('data-named-armour-equip'),'1.0.0b');

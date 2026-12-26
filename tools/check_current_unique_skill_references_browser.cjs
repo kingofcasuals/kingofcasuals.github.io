@@ -85,11 +85,12 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const corroborates=await moved.corroborated(pane,rolls,id,values,'https://poe2db.tw/us/'+slug);
     assert.deepEqual(await rolls.locator('li').allTextContents(),corroborates?[]:values,id);
     assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+slug,id);
-    assert.match(await pane.innerText(),/Older source \(0\.5\.5\)\./,id);
+    assert.match(await pane.innerText(),/0\.5\.5 reference\./,id);
     const source=await rolls.innerText(), whole=await pane.innerText();
     assert.doesNotMatch(source,/Older|Drop|Obtainable|added in|new in/i,id);
     const caption=corroborates?'Matching 1.0 rolls':'Selected 1.0 rolls';
-    assert.ok(whole.indexOf(caption)>=0&&whole.indexOf(caption)<whole.indexOf('Older source (0.5.5).'),id);
+    if(corroborates)assert.equal(await rolls.innerText(),'Matching 1.0 rolls · PoE2DB ↗',id);
+    assert.ok(whole.indexOf(caption)>=0&&whole.indexOf(caption)<whole.indexOf('0.5.5 reference.'),id);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
    }
   }
@@ -106,7 +107,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    ranges+=values.length;
    assert.ok(values.length&&values.every(x=>/\d+–\d+/.test(x)),id);
    assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+r.name.replaceAll("'","").replaceAll(' ','_'));
-   assert.match(await pane.innerText(),/Older source \(0\.5\.5\)\./,id);
+   assert.match(await pane.innerText(),/0\.5\.5 reference\./,id);
    assert.doesNotMatch(await rolls.innerText(),/drop|obtainable|new in|Runemastered|Divine Orb/i);
    if(id===itemKey('svalinn'))assert.ok(values.includes('Damage you take from blocked hits: 0–20%'));
    if(id===itemKey('doomgate'))assert.ok(values.includes('Damage you take from blocked hits: 25–40%'));

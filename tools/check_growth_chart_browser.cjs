@@ -22,7 +22,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
   const fresh=await readChart();
   assert.doesNotMatch(fresh.markup,/(?:NaN|Infinity|undefined)/);
   assert.deepEqual(fresh.ticks.map(([v])=>v),['0.1.0','0.1.1','0.2.0','0.3.0','0.4.0','0.5.0','0.5.1','0.5.5','1.0.0']);
-  assert.equal(fresh.plotNote,'From Early Access 0.1.0 to launch 1.0.0. A gap means we haven’t verified a count for that patch, not that it dropped to zero.');
+  assert.equal(fresh.plotNote,'Early Access 0.1.0 to launch 1.0.0. A gap means the count is unknown, not zero.');
   assert.equal(fresh.markers.length,27);
   assert.equal(fresh.runs.length,3);
   assert.ok(fresh.runs.every(run=>run.points.length===9));

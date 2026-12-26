@@ -82,7 +82,7 @@ const verifyCsvPrimitives=async()=>{
  const offOrigin=[];
  await ctx.route('**/*',r=>{if(r.request().url().startsWith(base))return r.continue();offOrigin.push(r.request().url());return r.abort();});
  const p=await ctx.newPage();p.setDefaultTimeout(10000);
- const download=p.getByRole('button',{name:'Download source-checked results (CSV)'});
+ const download=p.getByRole('button',{name:'Download documented results (CSV)'});
  const get=async(click=()=>download.click())=>{
   const [file]=await Promise.all([p.waitForEvent('download'),click()]);
   assert.equal(file.suggestedFilename(),'king-of-casuals-1x-checked-patch-matches.csv');
@@ -96,7 +96,7 @@ const verifyCsvPrimitives=async()=>{
  const full=await get();
  const help=p.locator('#export-help-p100');
  assert.equal(await download.getAttribute('aria-describedby'),'export-help-p100');
- assert.equal(await help.textContent(),`${full.length} source-checked results across all pages. Each row identifies its source, including English mirrors. No gem stat tables or drafts.`);
+ assert.equal(await help.textContent(),`${full.length} documented results across all pages. Sources include English mirrors; gem stat tables and drafts are excluded.`);
  assert.ok(full.length>25,'export must include all pages');
  assert.ok(full.every(r=>/^(Checked|Confirmed)/.test(r[4])),'draft leakage');
 
@@ -141,7 +141,7 @@ const verifyCsvPrimitives=async()=>{
  }
  await search.fill('something_that_does_not_exist_abcdef');
  assert.ok(await download.isDisabled(),'empty results should not export');
- assert.equal(await help.textContent(),'No source-checked results match these filters.');
+ assert.equal(await help.textContent(),'No documented results match.');
  await search.fill('');
  const watch=p.locator('#build-watchlist');await watch.locator('summary').click();
  await watch.locator('#watchlist-input').fill('Feeding Frenzy II');

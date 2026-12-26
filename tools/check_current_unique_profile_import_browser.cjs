@@ -142,7 +142,7 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
       assert.deepEqual(readGate(labels.named),[],id+' do not promote a drop fallback');
       const hold=section.locator('[data-armour-equip-level-hold]');
       assert.equal(await hold.count(),1,id);
-      assert.match(await hold.innerText(),/Equip level unverified.*base’s drop level/);
+      assert.match(await hold.innerText(),/Equip level unknown\. In 1\.0, level 1 is the base’s drop level\./);
       assert.deepEqual(await hold.locator('a').evaluateAll(a=>a.map(x=>x.href)),['https://vaal.tools/uniques/'+slug+'/#:~:text='+raw]);
       assert.equal(await section.getByRole('link',{name:credit,exact:true}).count(),0,id);
      }else if(e.equipHold){
@@ -180,7 +180,7 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
     assert.equal(await summary.innerText(),'Older sources (0.5.5)',v.name);
     assert.equal(await older.getAttribute('open'),null,v.name);
     assert.equal(await older.getByRole('link').count(),0,v.name+' archive links exposed by default');
-    assert.equal(await pane.getByText(/^Older source \(0\.5\.5\): item name only\.$/).count(),0,v.name);
+    assert.equal(await pane.getByText(/^0\.5\.5 item name only\.$/).count(),0,v.name);
     if(currentAtsak){
      assert.equal(await section.getByRole('heading',{name:'Current stats',exact:true}).count(),1);
      assert.equal(await section.locator('[data-atsak-current-poison]').innerText(),'Ambushing Hits inflict Poison');

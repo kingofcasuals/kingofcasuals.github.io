@@ -32,7 +32,7 @@ for(const width of [390,1440]){
  const ess=await open('p100-sk-19');
  const ed=ess.locator('details.client-numeric[data-client-id="p100-sk-19"][data-client-build="1.0.0.2"][data-client-version="1.0.0"]');
  a.equal(await ess.locator('details[data-gem-version="1.0.0"]').count(),1,'official patch card remains separate');
- a.match(await ess.innerText(),/Checked against original English GGG 1.0 patch notes/);
+ a.match(await ess.innerText(),/GGG 1.0 patch notes \(prelaunch\)/);
  a.equal(await ed.locator('summary').innerText(),'From the 1.0.0.2 game files');
  a.equal(await ed.getAttribute('open'),null);
  a.equal(clientRequests.length,0,'opening ledger Details alone must not fetch client numbers');

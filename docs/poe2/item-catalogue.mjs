@@ -2521,7 +2521,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const [slot,uniqueId,baseId,baseName,slug,baseSlug]=evidence;
   if(row.slot!==slot||identity.slot!==slot||identity.unique_id!==uniqueId||identity.base_id!==baseId||identity.base!==baseName||
      profile.source!=='https://vaal.tools/uniques/'+slug+'/')return null;
-  const note=create('p','Equip level unverified. In the 1.0 item data, level 1 is the base’s drop level. ');
+  const note=create('p','Equip level unknown. In 1.0, level 1 is the base’s drop level. ');
   note.dataset.armourEquipLevelHold='';
   const source=create('a','Exact base data ↗');source.href='https://vaal.tools/items/'+baseSlug+'/';source.target='_blank';source.rel='noopener noreferrer';
   note.append(source);return note;
@@ -2998,6 +2998,8 @@ function collapseNamedWeaponTooltipDuplicates(body,row,envelope,tooltip){
    }
    if(!scope.querySelector(':scope > ul > li')){
     const source=create('p',attribute==='data-unique-fixed-source'?'Matching 1.0 effects · ':'Matching 1.0 rolls · ');
+    // The heading already supplies the corroboration label; keep the exact link only.
+    if(['Selected 1.0 rolls · PoE2DB ↗','Selected 1.0 rolls · PoE2DB','Fixed 1.0 effects · PoE2DB ↗','PoE2DB'].includes(links[0].textContent))links[0].textContent='PoE2DB ↗';
     source.append(links[0]);heading.replaceWith(source);
     scope.dataset.weaponLegacyCorroboration='';
    }
@@ -3932,7 +3934,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    section.append(note);
   }
   if(sevenLeagueLevelHold){
-   const note=create('p','Equip level unverified. In the 1.0 item data, level 1 is the base’s drop level. ');
+   const note=create('p','Equip level unknown. In 1.0, level 1 is the base’s drop level. ');
    note.dataset.armourEquipLevelHold='';
    const source=create('a','Exact item and base data ↗');source.href=profile.primary_source+'#:~:text=2499';
    source.target='_blank';source.rel='noopener noreferrer';note.append(source);section.append(note);
@@ -3945,14 +3947,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    source.target='_blank';source.rel='noopener noreferrer';note.append(source);section.append(note);
   }
   if(starterLevelHold){
-   const note=create('p','Equip level unverified. Level '+starterDisplay[4]+' is the base’s drop level. ');
+   const note=create('p','Equip level unknown. Level '+starterDisplay[4]+' is the base’s drop level. ');
    note.dataset.starterWeaponLevelHold='';
    const link=create('a','Exact item and base data ↗');
    link.href=profile.primary_source+(starterDisplay[5]?'#:~:text='+starterDisplay[5]:'');
    link.target='_blank';link.rel='noopener noreferrer';note.append(link);section.append(note);
   }
   if(starterSwordLevelHold){
-   const note=create('p','Equip level unverified. Level 1 is the Shortsword’s base drop level. ');
+   const note=create('p','Equip level unknown. Level 1 is the Shortsword’s base drop level. ');
    note.dataset.starterSwordLevelHold='';
    const source=create('a','Exact item and base data ↗');source.href=profile.primary_source+'#:~:text=1967';
    source.target='_blank';source.rel='noopener noreferrer';note.append(source);section.append(note);
@@ -5656,7 +5658,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    section.append(sub);
   }
   const details=document.createElement('details');
-  details.append(create('summary','Read exact changes and sources'));
+  details.append(create('summary','Patch details'));
   const list=document.createElement('ul');list.className='cheat-list';
   for(const n of d.notes){
    const original=gloomformHotfix?'Before Hotfix 3: '+n.text:n.text;
@@ -6454,7 +6456,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     const base=create('p',fields.join(' · '));base.className='item-detail-requirements';block.append(base);
    }
    if(heldHelmetLevel){
-    const note=create('p','Equip level unverified. In the 1.0 item data, level 1 is the base’s drop level. ');
+    const note=create('p','Equip level unknown. In 1.0, level 1 is the base’s drop level. ');
     note.dataset.armourEquipLevelHold='';
     note.append(link('Exact item and base data ↗',namedArmour.source+'#:~:text='+starterHelm[5]));
     block.append(note);
@@ -7804,7 +7806,7 @@ function renderNamedUpgrade(envelope,row){
    const hasCurrent=record.change_evidence==='documented_change'||heroicNow;
    const note=create('p',historic.status==='discontinued_historical'
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
-    : currentReference.length||hasUniqueStats(row,reviewed)||mountedSocketStats?'Older source (0.5.5).':'Older source (0.5.5): item name only.');
+    : currentReference.length||hasUniqueStats(row,reviewed)||mountedSocketStats?'0.5.5 reference.':'0.5.5 item name only.');
    const sourceList=document.createElement('p');
    if(!importedProfile||historic.status!=='historical')sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
@@ -7941,12 +7943,12 @@ function renderNamedUpgrade(envelope,row){
   const proof=record.slot_evidence;
   if (proof&&proof.url!==leagueReference?.dataset.uniqueRollSource) {
    const label=proof.provider==='official_notes'?'GGG patch notes':proof.provider==='versioned_showcase'?'1.0 showcase via PoE2DB':'1.0 item listing on PoE2DB';
-   const p=create('p','Gear class: '+proof.slot+(proof.base?' ('+proof.base+'). ':'. '));
+   const p=create('p',proof.base?'Base: '+proof.base+' ('+proof.slot+'). ':'Item type: '+proof.slot+'. ');
    const link=create('a',label+' ↗');link.href=proof.url;link.target='_blank';link.rel='noopener noreferrer';p.append(link);
    if (proof.base_reference) {
     const baseLink=create('a','GGG base class ↗');baseLink.href=proof.base_reference;baseLink.target='_blank';baseLink.rel='noopener noreferrer';p.append(' · ',baseLink);
    }
-   p.append(' Class only; no drop availability verified.');notices.push(p);
+   p.append(' Drop availability unknown.');notices.push(p);
   }
   const first=leagueReference?[leagueReference]:[];
   if(paired){
@@ -8236,7 +8238,7 @@ function renderNamedUpgrade(envelope,row){
    }article.append(p);}
 }
    if(row.patch101===true&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice){
-    const patchCue=create('p','1.0.1 patch notes in Details');
+    const patchCue=create('p','1.0.1 changes in Details');
     patchCue.className='item-result-meta';patchCue.dataset.itemPatch101Cue='';
     article.append(patchCue);
    }
@@ -8267,13 +8269,14 @@ function renderNamedUpgrade(envelope,row){
     filterMeta.className='item-result-meta';article.append(filterMeta);
     if(!removed&&!row.historical_identity&&!row.filter_statuses.includes('renamed'))filterMeta.hidden=true;
    }
-   const btn = create('button','Details for '+name); btn.type='button'; btn.dataset.itemId=row.id;
+   const btn = create('button','Details'); btn.type='button'; btn.dataset.itemId=row.id;
+   btn.setAttribute('aria-label','Details for '+name);
    const box = document.createElement('div'); box.id='item-panel-'+row.id; box.hidden=row.id!==openId;
    btn.setAttribute('aria-controls',box.id); btn.setAttribute('aria-expanded',String(!box.hidden));
    const choose=event=>navigate({scope:'items',id:box.hidden?row.id:null,q:search.value,page,focusId:row.id,
     phoneReveal:box.hidden&&event?.isTrusted&&event.currentTarget===btn&&phoneCatalogue.matches,...openState()});
    btn.onclick=choose;
-   if (row.ledger_ids?.length) { const patch=create('a','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberItemLink(row.id,patch.hash);});article.append(patch); }
+   if (row.ledger_ids?.length) { const patch=create('a','1.0 patch notes ↗');patch.setAttribute('aria-label','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberItemLink(row.id,patch.hash);});article.append(patch); }
    article.append(btn,box);
    if (!box.hidden) {
     article.classList.add('item-catalogue-open','entry-rail-selected','open');
@@ -8287,7 +8290,7 @@ function renderNamedUpgrade(envelope,row){
     const body=document.createElement('div');
     body.setAttribute('aria-live','polite');
     const art=document.createElement('div');art.className='item-catalogue-art';
-    const artStatus=create('p','No exact artwork verified for this item.');
+    const artStatus=create('p','');
     artStatus.className='starter-note';art.append(artStatus);
     inner.append(heading,art,body);box.append(inner);
     const docked=()=>getComputedStyle(box).position==='fixed';
@@ -9041,6 +9044,7 @@ function renderNamedUpgrade(envelope,row){
        }
        art.replaceChildren(link,note);
       } else {
+       artStatus.textContent='No exact artwork verified for this item.';
        attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
        // No-art cards need no warning. Exact artwork load failures still explain what happened.
        if(!row.historical_identity&&!record.art_id&&!record.nonunique_art&&!record.unique_art&&

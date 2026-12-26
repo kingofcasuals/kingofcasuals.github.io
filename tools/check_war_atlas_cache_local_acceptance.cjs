@@ -178,7 +178,8 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-select option').count(),101);A.equal(await p.locator('#castle-records tr').count(),100);
     A.match(await p.locator('#stats').innerText(),/32 \/ 100/);A.match(await p.locator('#event-status').innerText(),/Castle #95.*WeaponPreparing/);
     A.equal(h.rawCalls(),0);A.equal(await p.locator('#owner-results button').count(),0);
-    A.match(await p.locator('#owner-status').innerText(),/No owner handles loaded/);
+    A.equal(await p.locator('#owner-status').innerText(),'Select Show owners to search player names.');
+    A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'idle');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'true');
     A.equal(await p.locator('#background-mode').inputValue(),'decorative');
     A.match(await p.locator('#view-label').innerText(),/Schematic map.*original terrain styling/);
     A.equal(await p.locator('#status time').getAttribute('datetime'),newest);A.match(await p.locator('#status').innerText(),/Updated .*hourly snapshot/);
@@ -255,7 +256,8 @@ async function fitPoint(p,bx,by){
     A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),0);
     A.ok(await p.evaluate(()=>document.querySelector('.map-layout').compareDocumentPosition(document.querySelector('.leaderboard'))&Node.DOCUMENT_POSITION_FOLLOWING));
     await rankButton.press('Enter');
-    await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),1);
+    await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),1);
+    A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'loaded');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'false');
     await waitText(p,'leaderboard-status','2 reported owners · 3 of 100 castles in play');
     A.deepEqual(await rankList.locator('li').evaluateAll(es=>es.map(e=>[e.querySelector('bdi').textContent,e.querySelector('p').textContent])),[
      ['Fictional-Café#0001','2 castles · 5 stationed commanders · Karui / Maraketh'],
@@ -271,7 +273,8 @@ async function fitPoint(p,bx,by){
     // Both controls manage the same verified overlay. Hiding clears every rank without refetching.
     await rankButton.press('Enter');A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),1);
     A.equal(await lookup.innerText(),'Show owners');
-    await lookup.press('Enter');await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),2);
+    A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'idle');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'true');
+    await lookup.press('Enter');await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),2);
     await waitText(p,'leaderboard-status','2 reported owners');
     await owner.fill('FICTIONAL-CAFE\u0301#0001');await p.locator('#owner-exact').check();
     A.deepEqual(await p.locator('#owner-results button').evaluateAll(es=>es.map(e=>e.dataset.ownerMatch)),['0','1']);
@@ -320,7 +323,7 @@ async function fitPoint(p,bx,by){
      await fs.click();await p.waitForFunction(()=>!document.fullscreenElement);
     }else A.equal(await fs.isVisible(),false);
     A.equal(await p.locator('#attacks-only').isEnabled(),true);A.equal(await p.locator('#attacks-only').isChecked(),false);
-    await lookup.click();await waitText(p,'owner-fetch-status','3 of 100 public handles');A.equal(h.rawCalls(),3);
+    await lookup.click();await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),3);
     const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
     A.equal(await lookup.isEnabled(),false);A.equal(await newestAttack.isEnabled(),false);A.equal(await newestAttack.isChecked(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(await rankButton.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
@@ -429,20 +432,22 @@ async function fitPoint(p,bx,by){
     await p.goto(target);await waitText(p,'status','FICTIONAL TEST DATA');await waitText(p,'status',newest);
     A.equal(h.rawCalls(),0);
     if(['partial','digest','latest-owner'].includes(name)){
-     A.equal(await p.locator('#status').getAttribute('data-state'),'incomplete');A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#attacks-only').isEnabled(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+     A.equal(await p.locator('#status').getAttribute('data-state'),'incomplete');A.match(await p.locator('#status').innerText(),/Last saved .*Latest snapshot unavailable or incomplete/);A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#attacks-only').isEnabled(),false);A.equal(await p.locator('#castle-records tr').count(),100);
     }else if(name==='history-owner'){
-     A.match(await p.locator('#status').innerText(),/historical records could not be verified/);A.equal(await p.locator('#history-select option').count(),1);
+     A.match(await p.locator('#status').innerText(),/Some older snapshots unavailable/);A.equal(await p.locator('#history-select option').count(),1);
     }else if(name==='stale'){
      A.equal(await p.locator('#status').getAttribute('data-state'),'stale');A.equal(await p.locator('#show-owners').isEnabled(),false);
     }else if(name==='raw-digest'){
-     await p.locator('#show-owners').press('Enter');await waitText(p,'owner-fetch-status','could not be verified');A.equal(h.rawCalls(),1);
+     await p.locator('#show-owners').press('Enter');await waitText(p,'owner-fetch-status','Couldn’t load owners. Try again or open the source in About.');A.equal(h.rawCalls(),1);
+     A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'error');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'false');
+     await waitText(p,'leaderboard-status','Couldn’t load owners. Try again.');
     }else{
      await p.locator('#show-owners').press('Enter');
      let timer;try{await Promise.race([h.held,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('No explicit held owner request')),5000);})]);}finally{clearTimeout(timer);}
      await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);h.releaseRaw();
      await p.clock.fastForward(8100);
      A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(h.rawCalls(),1);
-     A.match(await p.locator('#owner-status').innerText(),/Historical or out-of-date/);
+     A.match(await p.locator('#owner-status').innerText(),/Owner names are unavailable for historical or out-of-date snapshots/);
     }
     A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);
     await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());
