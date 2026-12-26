@@ -5770,6 +5770,33 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   for(const link of [raw,db]){link.target='_blank';link.rel='noopener noreferrer';}
   note.append(raw,' · ',db);return note;
  }
+ // Exact Thunderstep #106 / regular Studded Boots #2497 (not the reused ordinary name).
+ // Current Vaal .1 raw a764240e4714194fcdb82e8a8d54b9835881ebff14a84bfbd678431aa2c806a9;
+ // PoE2 Way .1 named 800047feabc5d997acbe45953cacc0ed04b38cdc7367047fd43022e5d7965408.
+ // Exile Nexus current named base join 56051ff625ba8f784bed4dc11df98b9222703f24a859fe9a2c44865f1e839604.
+ function renderThunderstepBaseEvasion101(envelope,row,profile){
+  const official=envelope.official_launch_status,r=envelope.record;
+  if(row.id!=='unique:thunderstep:regular'||envelope.id!==row.id||
+     envelope.schema_version!==1||envelope.version!=='1.0.0'||
+     row.detail?.sha256!=='5bf9d148728f38d3c024443111080d4900b4b0a103fc11e6adf0b8f2b03d9a1a'||
+     ![row,r,profile].every(x=>x?.name==='Thunderstep'&&x.kind==='unique'&&x.slot==='Boots'&&x.variant==='regular'&&
+      !x.historical_identity&&!x.renamed_to&&!x.withdrawn_filter_notice&&!x.filter_statuses?.includes('removed'))||
+     profile.variant_key!=='regular-current-observation'||profile.mode!=='current_equip_only'||
+     profile.source_build!=='1.0.0b'||profile.equipment?.base!=='Studded Boots'||
+     profile.equipment.requires?.dex!==39||profile.equipment.requires?.level!==28||
+     profile.equipment.base_defence_before_modifiers||profile.native!==null||
+     !profile.sources?.includes('https://vaal.tools/uniques/thunderstep/')||
+     r.change_source!=='ggg-100-catalogue-documented-thunderstep'||
+     !r.fields?.existing_copy_policy?.value?.includes('Existing copies are unaffected')||
+     official?.name!=='Thunderstep'||official.state!=='disabled_at_launch_reenable_planned'||
+     official.source!=='https://pathofexile2.com/news/11223')return null;
+  const note=create('p','Base Evasion before quality and modifiers: 102. ');
+  note.dataset.thunderstepBaseEvasion101=row.id;note.dataset.uniqueId='106';note.dataset.baseId='2497';
+  const raw=create('a','Vaal Tools · 1.0.1 base data ↗'),db=create('a','PoE2 Way · named base stats ↗');
+  raw.href='https://vaal.tools/uniques/thunderstep/';db.href='https://www.poe2way.com/db/unique/thunderstep/en';
+  for(const link of [raw,db]){link.target='_blank';link.rel='noopener noreferrer';}
+  note.append(raw,' · ',db);return note;
+ }
  function renderNamedArmourVariant(envelope,row){
   const profile=envelope.current_armour_variant;
   if(!profile||envelope.id!==row.id||profile.name!==row.name||profile.slot!==row.slot||
@@ -5881,6 +5908,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      profile.sources.includes('https://vaal.tools/uniques/thunderstep/')&&
      envelope.official_launch_status?.state==='disabled_at_launch_reenable_planned'&&
      envelope.official_launch_status.source==='https://pathofexile2.com/news/11223'){
+   const base101=renderThunderstepBaseEvasion101(envelope,row,profile);if(base101)section.append(base101);
    const skill=create('section');skill.dataset.thunderousImpactPreview='';
    const note=create('p','Thunderous Impact has a 2.2 m impact radius and leaves Shocked Ground for 8 seconds. ');
    const a=create('a','1.0.0b skill data ↗'), b=create('a','Second skill reference ↗');
@@ -7248,6 +7276,21 @@ function renderNamedUpgrade(envelope,row){
    const src=create('a','Exact Abyssal Pact skill ↗');
    src.href='https://vaal.tools/skills/abyssal_pact/';src.target='_blank';src.rel='noopener noreferrer';note.append(src);
    currentReference.push(note);
+   const ref=record.current_item_reference,profile=envelope.current_weapon_tooltip;
+   if(!record.historical_identity&&ref.vaal_name===row.name&&ref.base==='Rotwood Oar'&&
+      ref.item_url===profile.primary_source&&profile.name===row.name&&profile.kind==='unique'&&
+      profile.slot==='Staff'&&profile.variant==='regular'&&
+      profile.secondary_source==='https://poe2db.tw/us/The_Watcher_in_the_Dark'&&
+      profile.grants.filter(name=>name==='Lightless Stalker').length===1&&
+      ref.skills?.filter(skill=>skill.name==='Lightless Stalker'&&skill.slug==='lightless_stalker'&&
+       skill.skill_gem_id===1109&&skill.role==='persistent_grant').length===1){
+    const stalker=create('p','While an enemy is under Watcher’s Gaze, your or your minions’ hits against Rare or Unique enemies have a 20% chance to trigger Foul Eye. When you or your minions kill an enemy under the Gaze, the chance is 75% Surpassing per enemy Power. Each Foul Eye lasts 10 seconds; the base limit is 12 before modifiers. ');
+    stalker.setAttribute('data-watcher-lightless-stalker-101','1.0.1');
+    for(const [label,href] of [['Vaal Tools 1.0.1 ↗','https://vaal.tools/skills/lightless_stalker/'],['PoE2DB ↗','https://poe2db.tw/us/Lightless_Stalker']]){
+     const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';stalker.append(link,' ');
+    }
+    currentReference.push(stalker);
+   }
   }
   if(row.id==='unique:igniferis:regular'&&envelope?.id===row.id&&!row.historical_identity&&
      [row,record].every(item=>item.name==='Igniferis'&&item.kind==='unique'&&item.slot==='Amulet'&&item.variant==='regular')&&

@@ -1861,6 +1861,11 @@ function renderCurrentLineageSupport101(entry){
 }
 // Current support mechanics missing from the earlier numerical observations.
 const CURRENT_SUPPORT_MECHANIC_101=Object.freeze({
+ "p100-sup-new-armour-implosion":["Armour Implosion","armour_implosion","https://poe2db.tw/us/Armour_Implosion","PoE2DB ↗","Use another skill to break armour first. The supported skill cannot break armour; its hits consume Fully Broken Armour to trigger Implosion."],
+ "p100-sup-new-infernal-empowerment":["Infernal Empowerment","infernal_empowerment","https://poe2db.tw/us/Infernal_Empowerment","PoE2DB ↗","Link this to a skill that Empowers another skill. Killing blows from melee attacks it Empowers trigger a fire explosion (Combust)."],
+ "p100-sup-new-grounding-rod":["Grounding Rod","grounding_rod","https://poe2db.tw/us/Grounding_Rod","PoE2DB ↗","Electrocute with your supported attack to apply Grounding Rod. Hit the marked enemy with a chaining Lightning beam to trigger Lightning Burst; the mark disappears when Electrocution ends."],
+ "p100-sup-new-reprieve":["Reprieve","reprieve","https://poe2db.tw/us/Reprieve","PoE2DB ↗","Using the supported skill yourself triggers the nearby Slow, without needing a hit."],
+ "p100-sup-new-sevira-s-devotion":["Sevira's Devotion","sevira_s_devotion","https://poe2db.tw/us/Seviras_Devotion","PoE2DB ↗","A supported attack hit triggers Blood Nova at the enemy and leaves Blood Ground. The Nova's base damage comes from Life spent, not your weapon, and cannot be evaded."],
  "p100-sup-new-calculated-traps":["Calculated Traps","calculated_traps","https://poe2db.tw/us/Calculated_Traps","PoE2DB ↗","Enemies walking over your supported traps won't trigger them. Detonator skills can set them off."],
  "p100-sup-new-planned-fuse":["Planned Fuse","planned_fuse","https://poe2db.tw/us/Planned_Fuse","PoE2DB ↗","Grenades from supported skills only explode when a Detonator skill sets them off."],
  "p100-sup-new-infusion-inhibitor":["Infusion Inhibitor","infusion_inhibitor","https://exilenexus.com/poe2/gems/infusion-inhibitor","Exile Nexus ↗","Supported skills cannot consume Infusions."],

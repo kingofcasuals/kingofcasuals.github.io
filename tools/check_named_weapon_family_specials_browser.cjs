@@ -52,7 +52,13 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
    assert.equal(await v.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),row.primary);
    if(id==='unique:benevolence:regular')assert.ok(cond.every(x=>x.includes('dual wielding')));
    if(id==='unique:the-searing-touch:regular')assert.doesNotMatch(await v.innerText(),/80–120% increased Fire Damage/);
+   const watcher=a.locator('[data-watcher-lightless-stalker-101]');
+   assert.equal(await watcher.count(),id==='unique:the-watcher-in-the-dark:regular'?1:0,id);
    if(id==='unique:the-watcher-in-the-dark:regular') {
+    assert.equal(await watcher.getAttribute('data-watcher-lightless-stalker-101'),'1.0.1');
+    assert.match(await watcher.innerText(),/20% chance to trigger Foul Eye.*75% Surpassing per enemy Power.*10 seconds; the base limit is 12 before modifiers/s);
+    assert.deepEqual(await watcher.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
+     'https://vaal.tools/skills/lightless_stalker/','https://poe2db.tw/us/Lightless_Stalker']);
     assert.deepEqual(grants,['Abyssal Pact']);
     assert.deepEqual(await a.getByText('Abyssal Pact',{exact:true}).allTextContents(),['Abyssal Pact']);
     assert.match(await a.innerText(),/Lightless Stalker/);
