@@ -285,6 +285,9 @@ const selector='[data-database-gem-note]';
      ["p100-sk-new-eclipse","Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null,"Requires 100 Glory to use. Darkness starts draining after the first 3 seconds.","1.0.0"],
      ["p100-sk-new-eviscerate","Eviscerate","eviscerate","Eviscerate","You cannot gain Frenzy Charges while using Eviscerate. Both weapons hit separately when dual-wielding.",null,"Requires 1 Frenzy Charge to use. The listed base action strikes 3 times per Frenzy Charge consumed, with 480% more Attack Speed for those strikes.","1.0.0"],
      ["p100-sk-new-scrap-collector","Scrap Collector","scrap_collector","Scrap_Collector","Ordnance lets you bypass Trap and Grenade skill cooldowns. Its default maximum is 3 before modifiers.","https://poe2db.tw/us/Ordnance","4 collected Scrap Parts become 1 Ordnance.","1.0.0"],
+     ["p100-sk-new-rain-of-steel","Rain of Steel","rain_of_steel","Rain_of_Steel","Heavy Stun enemies to build Glory. At 40 Glory, Rain of Steel fires 15 projectiles before modifiers, each planting a Buried Blade on impact. Buried Blades triggered this way have a base limit of 17.",null,"Base Mana for this skill's primary action before modifiers.","1.0.0"],
+     ["p100-sk-new-blade-plunge","Blade Plunge","blade_plunge","Blade_Plunge","Release Blade Plunge to explode the Buried Blades. Hold it for one additional attack time to prime them: primed explosions deal 150% more damage and have +0.4 metres to radius. From Blood Stance or Sand Stance, it creates Blood Pools or sand disks respectively around the blades while you hold the skill.",null,"Creates 3 fissures.","1.0.0"],
+     ["p100-sk-new-engage","Engage","engage","Engage","Hit a Parried enemy with Engage to consume Parried, trigger an explosion with a base radius of 2 metres, and gain Frenzy Charges (1 at gem level 1, 2 from level 8, 3 from level 16). You can use Engage to interrupt another skill.",null,"The hit grants these charges only when it consumes Parried.","1.0.0"],
      ["p100-sk-new-charged-slash","Charged Slash","charged_slash","Charged_Slash","Use regular Charged Slash if you need to apply Shock. From Ready Stance, it spins and fires 5 chaining projectiles before modifiers, but neither the spin nor its projectiles can Shock. Charged Slash also charges Buried Blades on hit.",null,"Base Mana for the primary action only. Supports, items, and other modifiers can change the amount you pay.","1.0.0"],
      ["p100-sk-new-earthrend","Earthrend","earthrend","Earthrend","Earthrend leaves a Buried Blade at the end of the fissure. From Ready Stance, it instead places blades along the fissure. Up to 12 blades can be active, each lasting 8 seconds before modifiers. Chaining Lightning beams charge them for 4 seconds so they zap nearby targets.",null,"Base Mana for the primary action only. Supports, items, and other modifiers can change the amount you pay.","1.0.0"],
      ['p100-sk-new-grim-bargain','Grim Bargain',null,null,null,null,null,'1.0.0'],
@@ -329,6 +332,40 @@ const selector='[data-database-gem-note]';
       A.ok(oldText.includes(oldFact),id+' missing prior value');
       if(id.endsWith('scrap-collector'))A.ok(oldText.includes('Remnants last 8 seconds.'),id);
       if(id.endsWith('eviscerate'))A.ok(oldText.includes('Deals 5% more damage per previous Strike during this use.'),id);
+      if(['p100-sk-new-rain-of-steel','p100-sk-new-blade-plunge','p100-sk-new-engage'].includes(id)){
+       const fullTable=async(title,header,amounts)=>{
+        const table=old.getByRole('table',{name:name+': '+title+' from the 1.0.0.2 game files',exact:true});
+        A.equal(await table.count(),1,id);
+        A.equal(await table.isVisible(),true,id);
+        A.deepEqual(await table.locator('thead th').allTextContents(),['Gem level',header],id);
+        A.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Array.from(row.querySelectorAll('th,td'),cell=>cell.innerText))),amounts.map((amount,i)=>[String(i+1),String(amount)]),id);
+       };
+       if(id.endsWith('rain-of-steel')){
+        await fullTable('Base Mana cost','Mana',[10,12,14,16,18,20,23,25,28,31,34,37,41,44,48,53,57,62,67,73]);
+       }else if(id.endsWith('blade-plunge')){
+        A.equal(await old.getByRole('table').count(),0,id);
+        A.ok(oldText.includes('4 seconds.'),id);
+        A.ok(oldText.includes('The Plunge hit has a base radius of 1.1 metres. This is separate from the later explosion, beams, and ground effects.'),id);
+        A.ok((await card.innerText()).includes('The default Buried Blade limit is now 12, up from 10.'),id);
+       }else{
+        await fullTable('Base Mana cost','Mana',[10,11,13,15,17,19,21,24,26,29,32,35,38,42,46,50,54,59,63,69]);
+        await fullTable('Frenzy Charges from consuming Parried','Frenzy Charges',[1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,3,3]);
+        A.ok(oldText.includes('Base Mana for the primary action only. Supports, items, and other modifiers can change the amount you pay.'),id);
+       }
+       const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
+       A.equal(await steam.count(),1,id);
+       A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       await steam.locator(':scope > summary').press('Enter');
+       await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
+       const steamText=await steam.innerText();
+       const expected=id.endsWith('rain-of-steel')?['Requires 40 Glory to use','Fires 15 Projectiles which Trigger Buried Blade on impact','+5 to Limit for Buried Blade Triggered this way','Limit 15 active Blades','Blade duration is 8 seconds']:
+        id.endsWith('blade-plunge')?['Weapon requirement — Two-Handed Sword','Primed blade explosions deal 150% more damage','Explosion radius is 1.4 metres','Charged Blade explosions Convert 60% of Physical damage to Lightning damage and fire lightning bolts at nearby enemies','Limit 10 active Blades']:
+        ['+0.8 metres to Melee Strike Range','100% more Stun buildup','More Knockback Distance — 200%'];
+       for(const fact of expected)A.ok(steamText.includes(fact),id+' missing old Steam '+fact);
+       A.equal(await steam.locator('[data-current-skill-mechanic-101]').count(),0,id);
+       A.ok(!steamText.includes(noteText),id+' current note must stay outside the Steam drawer');
+       A.equal(await p.evaluate(id=>renderCurrentSkillMechanic101({...DATA.entries.find(e=>e.id===id),id:id+'-other'}),id),'',id);
+      }
       if(id==='p100-sk-new-charged-slash'||id==='p100-sk-new-earthrend'){
        const mana=old.getByRole('table',{name:name+': Base Mana cost from the 1.0.0.2 game files',exact:true});
        A.equal(await mana.count(),1,id);

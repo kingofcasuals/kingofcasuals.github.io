@@ -51,7 +51,13 @@ const positive=[
      assert.match(await observation.innerText(),/Same name: Chronal Sceptre/);
      assert.equal(await pane.locator('[data-current-armour-variant]').count(),0);
     }else{
-     assert.doesNotMatch(await pane.innerText(),/Chronal Sceptre|Reckoner Jacket/);
+     const base101=pane.locator('[data-current-regular-armour-base101="1.0.1"]');await base101.waitFor();
+     assert.equal(await base101.count(),1);
+     assert.equal(await base101.locator('h4').innerText(),'1.0.1 base defences · Reckoner Jacket');
+     const visibleBaseText=await base101.innerText(),fullText=await pane.innerText();
+     assert.ok(fullText.includes(visibleBaseText));
+     assert.doesNotMatch(fullText,/Chronal Sceptre/);
+     assert.doesNotMatch(fullText.replace(visibleBaseText,''),/Reckoner Jacket/);
      assert.match(await pane.innerText(),/Existing copies are unaffected by the 1[.]0 rework/);
     }
     await p.close();
