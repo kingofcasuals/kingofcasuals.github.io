@@ -31,30 +31,50 @@ const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
     return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
    });
   async function exactDecodedArt(proof){
-   // Keep the exact readiness witness and real decode in the same browser
-   // evaluation. A later locator evaluation can select a different lazy node.
+   // Playwright evaluates waitForFunction predicates synchronously. Returning
+   // a Promise that resolves false can be mistaken for readiness. Return the
+   // actual ready image node synchronously, then decode that exact handle.
+   const deadline=performance.now()+10000;
+   let ready,failed=false;
+   async function withinDeadline(promise,phase){
+    let timer;
+    const remaining=deadline-performance.now();
+    const timeout=()=>Error('Exact sword artwork exceeded 10000ms: '+phase);
+    if(remaining<=0){Promise.resolve(promise).catch(()=>{});throw timeout();}
+    try{
+     const value=await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(timeout()),remaining);})]);
+     if(performance.now()>deadline)throw timeout();
+     return value;
+    }finally{clearTimeout(timer);}
+   }
    try{
-    const ready=await p.waitForFunction(async ({selector,url,w,h})=>{
+    ready=await p.waitForFunction(({selector,toggleSelector,url,w,h})=>{
      const im=document.querySelector(selector),absolute=new URL(url,document.baseURI).href;
-     const same=i=>i?.isConnected&&document.querySelector(selector)===i&&i.getAttribute('src')===url&&i.currentSrc===absolute&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
-     const state=i=>({sameNode:document.querySelector(selector)===i,connected:i?.isConnected,src:i?.getAttribute('src'),currentSrc:i?.currentSrc,complete:i?.complete,w:i?.naturalWidth,h:i?.naturalHeight,loading:i?.loading,visibility:document.visibilityState,hash:location.hash});
-     if(!same(im))return false;
+     return document.querySelector(toggleSelector)?.getAttribute('aria-expanded')==='false'&&im?.isConnected&&im.getAttribute('src')===url&&im.currentSrc===absolute&&im.complete&&im.naturalWidth===w&&im.naturalHeight===h?im:false;
+    },proof,{timeout:Math.max(1,deadline-performance.now())});
+    await withinDeadline(ready.evaluate(async (im,{selector,toggleSelector,url,w,h})=>{
+     const absolute=new URL(url,document.baseURI).href;
+     const same=i=>document.querySelector(toggleSelector)?.getAttribute('aria-expanded')==='false'&&i?.isConnected&&document.querySelector(selector)===i&&i.getAttribute('src')===url&&i.currentSrc===absolute&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
+     const state=i=>({closed:document.querySelector(toggleSelector)?.getAttribute('aria-expanded')==='false',sameNode:document.querySelector(selector)===i,connected:i?.isConnected,src:i?.getAttribute('src'),currentSrc:i?.currentSrc,complete:i?.complete,w:i?.naturalWidth,h:i?.naturalHeight,loading:i?.loading,visibility:document.visibilityState,hash:location.hash});
+     if(!same(im))throw Error('Exact sword artwork changed before frame: '+JSON.stringify(state(im)));
      await new Promise(requestAnimationFrame);
-     if(!same(im))return false;
+     if(!same(im))throw Error('Exact sword artwork changed after frame: '+JSON.stringify(state(im)));
      const before=state(im);
      try{await im.decode();}
      catch(error){
-      // A real rejection remains a failure, including EncodingError on a
-      // seemingly loaded image. Capture the actual same-node state at failure.
       throw Error('Exact sword native decode rejected: '+JSON.stringify({name:error.name,message:error.message,before,after:state(im)}));
      }
      if(!same(im))throw Error('Exact sword artwork changed during decode: '+JSON.stringify({before,after:state(im)}));
-     return true;
-    },proof,{timeout:10000});
-    await ready.dispose();
+    },proof),'same-node frame/decode');
    }catch(error){
+    failed=true;
     console.error('Sword art readiness/decode',e,width,proof,error.message);
     throw error;
+   }finally{
+    if(ready){
+     try{await withinDeadline(ready.dispose(),'handle disposal');}
+     catch(error){if(!failed)throw error;console.error('Sword art handle cleanup',e,width,proof,error.message);}
+    }
    }
   }
   const open=async name=>{if(e==='webkit')await p.goto('about:blank');
@@ -83,7 +103,7 @@ const nameUrl=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    A.equal(await slot.count(),1,id);
    await slot.scrollIntoViewIfNeeded();
    const thumb=slot.locator('img');await thumb.waitFor({state:'visible'});
-   const thumbProof={selector:'[data-item-card-art='+JSON.stringify(id)+'] img',url:art.image,w:art.width,h:art.height};
+   const thumbProof={toggleSelector:'[data-item-id='+JSON.stringify(id)+']',selector:'[data-item-card-art='+JSON.stringify(id)+'] img',url:art.image,w:art.width,h:art.height};
    await exactDecodedArt(thumbProof);
    A.equal(await thumb.getAttribute('src'),art.image,id);
    A.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer',id);

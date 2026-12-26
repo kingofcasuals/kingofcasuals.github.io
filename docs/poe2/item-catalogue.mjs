@@ -5744,6 +5744,32 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   details.append(list,source);
   return details;
  }
+ // Exact current .1 named base #2852 for Voll's Protector #35; regular Plated Vestments only.
+ // Vaal raw 1.0.1 b0665539cd497afa6362e84a4f5061003512c1ad90eed070a0257284f29f797d.
+ // Path of Muffins 1.0.1 3c8bfdf9338b77405d3490739f37071c73ba85de0638a2fcc465df7107b7b7d8;
+ // named corroboration PoE2 Database 36a92d151ef75ce5ddbac5bc094891924ae337318d20ee3787f7ffc0ac940e54.
+ // Base only; do not infer required level or final adjusted defences. Older/RM Ironclad remain separate.
+ function renderVollBaseDefence101(envelope,row,profile){
+  if(row.id!=='unique:voll-s-protector:regular'||envelope.id!==row.id||
+     row.detail?.sha256!=='c55c5c81a76931b2e43b8e3e314b778ac6b944ae8b937a697668677f50b3af85'||
+     envelope.schema_version!==1||envelope.version!=='1.0.0'||
+     ![row,envelope.record,profile].every(x=>x?.name==="Voll's Protector"&&x.kind==='unique'&&x.slot==='Body armour'&&x.variant==='regular'&&
+      !x.historical_identity&&!x.renamed_to&&!x.withdrawn_filter_notice&&!x.filter_statuses?.includes('removed'))||
+     profile.variant_key!=='plated-vestments-current-observation'||profile.mode!=='current_named_armour_partial'||
+     profile.source_build!=='1.0.0b'||profile.equipment?.base!=='Plated Vestments'||
+     profile.equipment.base_defence_before_modifiers||
+     profile.equipment.equipLevelHold?.reason!=='display_fallback_matches_drop_level_only'||
+     profile.equipment.equipLevelHold.regularBaseDropLevel!==59||
+     !profile.sources?.includes('https://vaal.tools/uniques/voll_s_protector/')||
+     !profile.sources.includes('https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Voll%27s%20Protector')||
+     JSON.stringify(profile.native?.explicit)!==JSON.stringify(['150–200% increased Armour and Energy Shield','25% reduced maximum Mana','+13–17% to Chaos Resistance','25% chance to gain a Power Charge on Critical Hit']))return null;
+  const note=create('p','Base defences before quality and modifiers: 249 Armour · 70 Energy Shield. ');
+  note.dataset.vollBaseDefence101=row.id;note.dataset.uniqueId='35';note.dataset.baseId='2852';
+  const raw=create('a','Vaal Tools · 1.0.1 base data ↗'),db=create('a','Path of Muffins · named base stats ↗');
+  raw.href='https://vaal.tools/uniques/voll_s_protector/';db.href='https://pathofmuffins.com/uniques/volls-protector';
+  for(const link of [raw,db]){link.target='_blank';link.rel='noopener noreferrer';}
+  note.append(raw,' · ',db);return note;
+ }
  function renderNamedArmourVariant(envelope,row){
   const profile=envelope.current_armour_variant;
   if(!profile||envelope.id!==row.id||profile.name!==row.name||profile.slot!==row.slot||
@@ -5928,6 +5954,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   if(row.id==='unique:voll-s-protector:regular'&&profile.equipment.base==='Plated Vestments'&&
      profile.sources.includes('https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Voll%27s%20Protector')){
+   const base101=renderVollBaseDefence101(envelope,row,profile);if(base101)section.append(base101);
    const history=create('details');history.dataset.namedVollEarlierPatch='';
    const source=create('a','GGG 0.4.0 notes ↗');
    source.href='https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Voll%27s%20Protector';source.target='_blank';source.rel='noopener noreferrer';
