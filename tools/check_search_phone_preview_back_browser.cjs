@@ -11,6 +11,33 @@ const position=target=>target.evaluate(el=>{
  return {y:scrollY,top:r.top,bottom:r.bottom,viewport:innerHeight,header,hit:el.contains(document.elementFromPoint(x,y)),focus:el===document.activeElement};
 });
 const isVisible=r=>r.hit&&r.top>=r.header-1&&r.bottom<=r.viewport+1;
+// Failure-only passive telemetry for the exact Search -> current tree -> Back pair.
+// Never intercept History, focus, geometry, events, or native navigation.
+const startTreeTrace=p=>p.evaluate(()=>{
+ const trace=[],controller=new AbortController(),signal=controller.signal;
+ function record(stage,e){
+  const link=document.getElementById('global-current-tree-link'),r=link?.getBoundingClientRect(),state=history.state,origin=state?.rolloutOrigin,arrival=state?.rolloutArrival;
+  const v=window.visualViewport,header=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+   .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+  const active=document.activeElement;
+  trace.push({stage,t:Math.round(performance.now()*10)/10,hash:location.hash,y:scrollY,viewport:[innerWidth,innerHeight],visual:v?[v.offsetTop,v.height,v.scale]:null,
+   behavior:getComputedStyle(document.documentElement).scrollBehavior,header,link:r?[r.top,r.bottom,r.width,link.getClientRects().length]:null,
+   focus:active?.id||active?.tagName||null,activeView:document.querySelector('.page-view.active')?.id||null,
+   origin:origin?{key:origin.key,from:origin.from,to:origin.to,openerId:origin.openerId,y:origin.y}:null,
+   arrival:arrival?{key:arrival.key,to:arrival.to}:null,
+   visit:state?.globalSearchVisit?.key||null,
+   event:e?{trusted:e.isTrusted,target:e.target?.id||e.target?.tagName||null,key:e.type==='keydown'?e.key:undefined,prevented:e.defaultPrevented}:null});
+  if(trace.length>192)trace.shift();
+ }
+ for(const type of ['keydown','click','focusin','focusout','popstate','hashchange','scroll','resize']){
+  window.addEventListener(type,e=>record(type+':capture',e),{capture:true,passive:true,signal});
+  if(type==='click'||type==='hashchange')window.addEventListener(type,e=>record(type+':bubble',e),{passive:true,signal});
+ }
+ for(const type of ['scroll','resize'])window.visualViewport?.addEventListener(type,e=>record('visual:'+type,e),{passive:true,signal});
+ window.treeBackDiagnostic={record,trace,stop:()=>controller.abort()};record('before-enter');
+});
+const treeTraceMark=(p,stage)=>p.evaluate(s=>window.treeBackDiagnostic?.record(s),stage);
+const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)return [];d.stop();return d.trace;});
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
  try{
@@ -81,11 +108,13 @@ const isVisible=r=>r.hit&&r.top>=r.header-1&&r.bottom<=r.viewport+1;
     await treeLink.focus();await settle(p);
     const treeBefore=await position(treeLink);
     assert.ok(treeBefore.focus&&isVisible(treeBefore),JSON.stringify(treeBefore));
+    await startTreeTrace(p);
     await p.keyboard.press('Enter');
     await summary.waitFor();
     await p.waitForFunction(()=>document.activeElement===document.querySelector('#passive-export-viewer-101 > summary'));
     assert.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
     assert.equal(await viewer.evaluate(el=>el.open),true);
+    await treeTraceMark(p,'summary-focused');
     assert.equal(await p.locator('#passive-export-viewer').evaluate(el=>el.open),false);
     const passiveQuery=viewer.locator('[data-export-query]');
     await passiveQuery.waitFor();await passiveQuery.fill(passiveName);
@@ -97,7 +126,9 @@ const isVisible=r=>r.hit&&r.top>=r.header-1&&r.bottom<=r.viewport+1;
     assert.ok(await passiveHeading.evaluate(el=>document.activeElement===el));
     assert.match(await passiveDetail.innerText(),/Enemies killed by your Melee Totems have a 10% chance to Explode, dealing 25% of their maximum Life as Fire Damage/);
     assert.equal(new URL(p.url()).hash,'#passive-export-viewer-101','choosing a passive in the viewer does not replace the owner route');
+    await treeTraceMark(p,'before-back');
     await p.goBack();await treeLink.waitFor();await settle(p,75);
+    await treeTraceMark(p,'after-original-settle');
     const treeAfter=await position(treeLink);
     assert.equal(await q.inputValue(),passiveName);
     assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
@@ -109,6 +140,14 @@ const isVisible=r=>r.hit&&r.top>=r.header-1&&r.bottom<=r.viewport+1;
     assert.equal(await viewer.evaluate(el=>el.open),true);
     assert.deepEqual(errors,[]);
     console.log('PASS',engine,width,motion,'2 official preview links, visible mobile stats, exact visible Back, unaltered motion outside the preview');
+   }catch(error){
+    // Capture only on failure; an unavailable/closed page cannot erase the original error.
+    let timer;try{
+     const trace=await Promise.race([takeTreeTrace(p),new Promise(resolve=>{timer=setTimeout(()=>resolve(['trace unavailable after 500ms']),500);})]);
+     if(trace.length)console.error('SEARCH_CURRENT_TREE_BACK_TRACE '+JSON.stringify({engine,width,height,motion,trace}));
+    }catch(diagnostic){console.error('SEARCH_CURRENT_TREE_BACK_TRACE unavailable: '+diagnostic.message);}
+    finally{clearTimeout(timer);}
+    throw error;
    }finally{await p.close();}
   }
  }finally{await b.close();}
