@@ -18,7 +18,7 @@ const {[e]:engine}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await target.waitFor();
   if(open){a.equal(await target.getAttribute('open'),null);await target.locator('summary').press('Enter');}
   a.match(await target.innerText(),match,id);
-  a.equal(await target.locator('a').count(),2,id+' both sources');
+  a.equal(await target.locator('a').count(),id==='unique:nightscale:regular'?3:2,id+' exact sources');
   a.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  }
  await p.close();console.log('PASS',e,'six exact next-batch controls');

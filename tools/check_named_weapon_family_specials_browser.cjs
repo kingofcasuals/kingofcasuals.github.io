@@ -71,7 +71,10 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
     assert.doesNotMatch(await v.innerText(),/Abyssal Pact/);
     assert.equal(await a.locator('[data-watcher-abyssal-pact]').count(),0);
    }
-   if(id==='unique:the-unborn-lich:regular')assert.ok(choices[0].startsWith('One of six')&&!grants.some(x=>x.startsWith('His ')));
+   if(id==='unique:the-unborn-lich:regular'){
+    assert.ok(choices[0].startsWith('The 1.0.1 item data lists five possible His skills')&&!grants.some(x=>x.startsWith('His ')));
+    assert.match(await v.locator('[data-item-unborn-skill-branches]').textContent(),/One of six His skills can be granted/);
+   }
    if(id==='unique:nightfall:regular')assert.match(await v.innerText(),/Glacial Fortress Tower Shield/);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errs,[]);
    console.log('PASS',e,width,id);

@@ -51,7 +51,7 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   ['the-empty-roar','empty-roar-runeforged-3587',/separate Runeforged Cultist Greathammer.*keeps Strike Splash.*20–30% increased Bleeding Duration/],
   ['forgotten-warden','forgotten-warden-spirit-vessel',/Bear, Werewolf, or Wyvern.*companion uses copies.*20% more damage per different skill/],
   ['reverie','reverie-rite-restoration',/Stand inside.*Life regeneration.*Armour, Evasion and Energy Shield.*allies inside.*Spending Mana inside strengthens it/],
-  ['lightning-coil','lightning-coil-valako',/taking Lightning Damage builds charge.*spends that charge to trigger a chaining lightning bolt/],
+  ['lightning-coil','lightning-coil-valako',/taking Lightning Damage from Hits builds charge.*spends that charge to trigger a chaining lightning bolt/],
   ['kaltenhalt','kaltenhalt-cold-thorns',/melee attack by default.*don’t add damage to your own attacks or require you to Parry or Block/],
   ['perfidy','perfidy-intimidated',/in your Presence.*take 10% increased damage and deal 10% reduced damage/],
   ['brain-rattler','brain-rattler-electrocution',/stops it from acting for 5 seconds by default/],

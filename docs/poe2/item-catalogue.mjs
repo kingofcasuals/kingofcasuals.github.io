@@ -2628,6 +2628,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      !Array.isArray(profile.implicits)||profile.implicits.length!==1||profile.implicits[0]!=='Grants Skill: '+skill)return null;
   const note=create('span','1.0.1 skill: '+copy+' ');note.dataset.bootGrantExample101=slug;return note;
  }
+ const armourGrantExample101Pins=Object.freeze({"unique:lightning-coil:regular":["Lightning Coil","Body armour","Ancestral Mail",376,2345,"https://vaal.tools/uniques/lightning_coil/",null,"84f5c2c1d16e83330428c18df6bc4f5fb74b57723fcbabfe9de58a466d3c2891","0ca528de0f9a38cc8e604f2a07e48e94931aefffd04ec375f8970fb87f282f7d","Valako's Charge","valako_s_charge","The bolt can target enemies within 3 metres, has a 1-second base cooldown, and contributes to Electrocution but cannot Shock. At skill level 1 it triggers after a total of 17 Lightning Hit Damage taken; at skill level 20, after 628.",null],"unique:reverie:regular":["Reverie","Body armour","Shaman Mantle",34,2356,"https://vaal.tools/uniques/reverie/","ggg-100-unique-quantified-reverie","d668323f100462e3286d6223da8124f69b1bc827e4527831cde06ad3fbecabdf","b6c0630a0c4a87169d27475fb21ff181004f4f6e65c1fd0ea09666596ef3c317","Rite of Restoration","rite_of_restoration","The sigil has a 4.5-metre base radius. Spend a total of 35% of maximum Mana while inside to gain a stage, with at least 1 second between stages. Base limits are 4 stages and 1 sigil.","https://pathofexile2.com/community/post/683#:~:text=Reverie"],"unique:nightscale:regular":["Nightscale","Gloves","Pauascale Gloves",306,2461,"https://vaal.tools/uniques/nightscale/","ggg-100-unique-quantified-nightscale","933ae4a5c82f4255f0d1b53b68b95f30cc2b8d38f2c87b416f703daffe2cd655","1ecf69bc51397777949d81c7186d2f225f0059debb0208f944c1af5c2ac9c51e","Siren's Scales","siren_s_scales","At skill level 11, Siren’s Scales drains 8.7 Mana per second and reduces Physical and Cold Hit Damage taken by 31 each. These are flat values, not percentages.","https://pathofexile2.com/community/post/683#:~:text=Nightscale"]});
+ // Exact 1.0.1 skill mechanics supplement only the pinned older regular named tooltip.
+ function armourGrantExample101(envelope,row){
+  const pin=Object.hasOwn(armourGrantExample101Pins,row.id)?armourGrantExample101Pins[row.id]:null;
+  const record=envelope.record,profile=envelope.current_armour_next_v2;
+  if(!pin||envelope.id!==row.id||row.historical_identity||record?.historical_identity)return null;
+  const [name,slot,base,uid,bid,source,patch,prior,digest,skill,slug,copy,officialUrl]=pin;
+  const official=envelope.sources?.[patch];
+  if(row.detail?.sha256!==digest||![row,record].every(x=>x?.name===name&&x.kind==='unique'&&x.slot===slot&&x.variant==='regular')||
+     profile?.name!==name||profile.slot!==slot||profile.base!==base||profile.unique_id!==uid||profile.base_id!==bid||
+     profile.source_build!=='1.0.0b'||profile.source!==source||profile.prior_detail_sha256!==prior||
+     profile.patch_source_id!==patch||record.change_source!==patch||
+     !Array.isArray(profile.implicits)||profile.implicits.length!==1||profile.implicits[0]!=='Grants Skill: '+skill)return null;
+  if(patch===null){
+   if(record.change_evidence!=='no_documented_change'||profile.exact_official_patch_fields?.length!==0||official)return null;
+  }else if(official?.version!=='1.0.0'||official.kind!=='official'||official.url!==officialUrl||
+    !Array.isArray(official.item_keys)||official.item_keys.length!==1||official.item_keys[0]!==row.id)return null;
+  const note=create('span','1.0.1 skill: '+copy+' ');note.dataset.armourGrantExample101=slug;return note;
+ }
  function renderNextArmour(envelope,row){
   const profile=envelope.current_armour_next_v2;
   if(!profile||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||
@@ -2721,8 +2740,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(row.name===name&&profile.base===base&&profile.unique_id===id&&profile.base_id===baseId&&
       profile.source==='https://vaal.tools/uniques/'+itemSlug+'/'&&profile.implicits.includes('Grants Skill: '+skill)){
     const note=create('p',copy+' ');note.dataset.currentGloveSkillPayoff=slug;
-    for(const [label,href] of [['1.0.0b skill data ↗','https://vaal.tools/skills/'+slug+'/'],
-     ['Second skill reference ↗',slug==='siren_s_scales'?'https://proexile.com/database/skills/sirens-scales':'https://poe2db.tw/us/'+dbSlug]]){
+    const example=slug==='siren_s_scales'?armourGrantExample101(envelope,row):null;if(example)note.append(example);
+    for(const [label,href] of [[example?'1.0.1 skill data ↗':'1.0.0b skill data ↗','https://vaal.tools/skills/'+slug+'/'],
+     ['Second skill reference ↗',slug==='siren_s_scales'?'https://proexile.com/database/skills/sirens-scales':'https://poe2db.tw/us/'+dbSlug],
+     ...(example?[['PoE2DB ↗','https://poe2db.tw/us/Sirens_Scales']]:[])]){
      const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
     }
     block.append(note);
@@ -4653,15 +4674,47 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    byCopy=byCopy.map(line=>line==='Fire, Cold and Lightning Skill levels receive +1, +1 and +2, one value per element.'?
      'Fire, Cold and Lightning Skills receive +2/+1/+1 levels at random, one bonus per element.':line);
   }
-  list(byCopy,'Varies by copy','itemWeaponByCopy');
   const branches=envelope.current_unborn_grant_branches;
   const sixHis=['His Dark Horizon','His Foul Emergence','His Grave Command','His Scattering Calamity','His Vile Intrusion','His Winnowing Flame'];
-  if(row.id==='unique:the-unborn-lich:regular'&&row.name==='The Unborn Lich'&&row.slot==='Staff'&&
+  const formerSix='One of six His skills can be granted. The exact skill and additional modifiers vary by copy.';
+  const unbornEarlier=row.id==='unique:the-unborn-lich:regular'&&row.name==='The Unborn Lich'&&row.slot==='Staff'&&
      profile.base==='Ravenous Staff'&&profile.grants.includes('Feast of Flesh')&&
      record.change_source==='ggg-100-unique-the-unborn-lich'&&
      branches?.source==='https://vaal.tools/uniques/the_unborn_lich/'&&
      branches.corroboration==='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L204-L234'&&
-     Array.isArray(branches.skills)&&branches.skills.length===sixHis.length&&branches.skills.every((x,i)=>x===sixHis[i])){
+     Array.isArray(branches.skills)&&branches.skills.length===sixHis.length&&branches.skills.every((x,i)=>x===sixHis[i]);
+  // Current .1 named #386 / Ravenous Staff #2213: explicit cultivation grant lines 1–5.
+  // Older six-name reference is preserved separately, not presented as current availability.
+  const unborn101=unbornEarlier&&envelope.id===row.id&&row.detail?.sha256==='d68fa775bae1e2ff905634082f8583a1d58b2f20e6ea739c633981fad31c86ca'&&
+    [row,record,profile].every(x=>x.name==='The Unborn Lich'&&x.slot==='Staff'&&x.kind==='unique'&&x.variant==='regular')&&
+    !row.historical_identity&&!record.historical_identity&&profile.build==='1.0.0b'&&profile.primary_source===branches.source&&
+    profile.secondary_source==='https://poe2db.tw/us/The_Unborn_Lich'&&profile.grants.length===1&&profile.grants[0]==='Feast of Flesh'&&
+    byCopy.length===1&&byCopy[0]===formerSix;
+  if(unbornEarlier)byCopy=byCopy.filter(line=>line!==formerSix);
+  if(unborn101)byCopy=['The 1.0.1 item data lists five possible His skills. The exact skill and additional modifiers vary by copy.'];
+  list(byCopy,'Varies by copy','itemWeaponByCopy');
+  if(unborn101){
+   const disclosure=create('details');disclosure.dataset.itemUnbornSkillBranches101='';
+   const ul=create('ul');
+   const entries=[
+    ['His Foul Emergence','his_foul_emergence','His_Foul_Emergence','A skull bites enemies in a 2.8 m radius and leaves Withering Ground for 8 seconds. Wither lasts 10 seconds. Costs no Mana and has an 8-second base cooldown.'],
+    ['His Grave Command','his_grave_command','His_Grave_Command','Hinder a Rare Undead and defeat it while Hindered to capture it in a Soul Crystal. The spirits last 8–11.8 seconds at skill levels 1–20; the summoned companion keeps up to four monster modifiers.'],
+    ['His Scattering Calamity','his_scattering_calamity','His_Scattering_Calamity','Wellsprites hover for 0.7 seconds and release 1.2 seconds apart at base. Recasting resets their timers. Each later Wellsprite in the sequence gains 10% more damage per previously fired Wellsprite. Projectile count modifiers apply to the number you can accumulate (base 8–10 at skill levels 1–20).'],
+    ['His Vile Intrusion','his_vile_intrusion','His_Vile_Intrusion','Target an enemy below the Cull threshold to teleport into and destroy it, dealing Physical explosion damage to nearby enemies. Otherwise mark it for 4 seconds; if it falls below the threshold in time, the same effect triggers. The explosion has a 4 m radius and 100% increased Impale Magnitude.'],
+    ['His Winnowing Flame','his_winnowing_flame','His_Winnowing_Flame','Consumes Ignite to create Grisly Pyres. The pyres deal unscalable Fire damage equal to 30% of the highest expected remaining damage of the consumed Ignites, within a 2 m radius. The spell itself cannot be triggered.']
+   ];
+   const cite=(label,href)=>{const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
+   for(const [name,slug,db,copy] of entries){
+    const li=create('li');li.dataset.itemUnbornSkill101=slug;
+    li.append(create('strong',name),create('p',copy),create('p'));
+    li.lastChild.append(cite('Vaal Tools 1.0.1 skill data ↗','https://vaal.tools/skills/'+slug+'/'),' · ',cite('PoE2DB skill data ↗','https://poe2db.tw/us/'+db));
+    ul.append(li);
+   }
+   const proof=create('p');proof.append(cite('1.0.1 named item data ↗',branches.source),' · ',cite('PoE2DB item modifiers ↗',profile.secondary_source));
+   disclosure.append(create('summary','See the five possible His skills in 1.0.1'),ul,proof);
+   section.append(disclosure);
+  }
+  if(unbornEarlier){
    const disclosure=create('details');disclosure.dataset.itemUnbornSkillBranches='';
    const ul=create('ul');for(const skill of branches.skills)ul.append(create('li',skill));
    const proof=create('p');
@@ -4670,7 +4723,12 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     if(proof.childNodes.length)proof.append(' · ');
     proof.append(a);
    }
-   disclosure.append(create('summary','See the six possible His skills'),ul,proof);
+   disclosure.append(create('summary','Earlier six-name reference (1.0.0b)'),create('p',formerSix),ul,proof);
+   if(unborn101){
+    const note=create('p','His Dark Horizon appears in this earlier reference, not in the current named grant rows. Its current skill description is marked unused. ');
+    const a=create('a','Current skill reference ↗');a.href='https://vaal.tools/skills/his_dark_horizon/';a.target='_blank';a.rel='noopener noreferrer';
+    note.append(a);disclosure.append(note);
+   }
    section.append(disclosure);
   }
 
@@ -7912,7 +7970,9 @@ function renderNamedUpgrade(envelope,row){
   }[row.id];
   if(keywordNotes&&envelope?.id===row.id&&!row.historical_identity&&keywordNotes[3]&&
      [row,record].every(x=>x.name===keywordNotes[0]&&x.slot===keywordNotes[1]&&x.kind==='unique'&&x.variant==='regular')){
-   const note=create('p',keywordNotes[4]+' ');note.dataset.exactCurrentItemNote=keywordNotes[2];
+   const example=armourGrantExample101(envelope,row);
+   const copy=example&&keywordNotes[2]==='lightning-coil-valako'?keywordNotes[4].replace('taking Lightning Damage','taking Lightning Damage from Hits'):keywordNotes[4];
+   const note=create('p',copy+' ');note.dataset.exactCurrentItemNote=keywordNotes[2];if(example)note.append(example);
    for(const [label,href] of [['Current reference ↗',keywordNotes[5]],['Second reference ↗',keywordNotes[6]]]){
     const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
    }
