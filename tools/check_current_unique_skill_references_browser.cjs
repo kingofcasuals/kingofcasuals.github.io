@@ -57,6 +57,16 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
   const raven=section("The Raven's Flock");
   await raven.getByText(/Up to 30 ravens count as one minion/).waitFor();
   assert.match(await raven.textContent(),/Mad Flight sends 10 out/);
+  const raven101=raven.locator('[data-item-raven-flock101]');
+  await raven101.waitFor({state:'visible'});await raven101.scrollIntoViewIfNeeded();
+  assert.equal(await raven101.count(),1);
+  assert.match(await raven101.innerText(),/You or your minions gain one Raven per point of enemy Power killed/);
+  assert.match(await raven101.innerText(),/A Rare or Unique enemy in your Presence adds a Raven every 2–1.05 seconds at skill levels 1–20/);
+  assert.match(await raven101.innerText(),/Mad Flight sends 10 ravens out, has a 10-second base cooldown, and attacks between mirrors for 5 seconds, hitting every 0.12 seconds/);
+  assert.match(await raven101.innerText(),/converts 70% of its Physical damage to Chaos/);
+  assert.deepEqual(await raven101.locator('a').evaluateAll(as=>as.map(x=>[x.href,x.textContent,x.target,x.rel])),[
+   ['https://vaal.tools/skills/spiralling_conspiracy/','Vaal Tools 1.0.1 skill data ↗','_blank','noopener noreferrer'],
+   ['https://poe2db.tw/us/Spiralling_Conspiracy','PoE2DB skill data ↗','_blank','noopener noreferrer']]);
   await page.goBack();await search.waitFor();
   assert.equal(await search.inputValue(),'The Raven’s Flock');
   for(const [query,title] of [["Ervig's Cane","Ervig's Ruin"],['Bluetongue','Blue Tongue'],['Ancestral Arbalest','Ancestral Commander'],['Brutus’ Lead Sprinkler',"Brutus' Lead Sprinkler"]]){
@@ -179,6 +189,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
     assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),0,id);
    }
+   assert.equal(await s.locator('[data-item-raven-flock101]').count(),id===itemKey('the-raven-s-flock')?1:0,id);
    const list=s.locator('dl');
    assert.equal(await list.locator('dt a').count(),ref.skills.length,id);
    const proofs=list.locator('dd a');
@@ -338,11 +349,17 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    const card=panel(name),section=card.locator(settled);
    await section.first().waitFor();
    assert.equal(await card.locator('[data-item-dreamer-base-defence101]').count(),0,id);
+   assert.equal(await card.locator('[data-item-raven-flock101]').count(),0,id);
    assert.equal(await card.locator('[data-watcher-lightless-stalker-101]').count(),0,id);
    if(id.endsWith(':runemastered')){
     for(const text of ['Evasion: 6','Energy Shield: 2','Runic Ward: 98'])assert.ok((await section.innerText()).includes(text),id+': '+text);
    }
   }
+  await page.goto(base+'#item='+encodeURIComponent('base:ravenous-staff:regular'));
+  const ravenous=panel('Ravenous Staff'),ravenousProof=ravenous.locator('[data-reviewed-properties]');
+  await ravenousProof.waitFor({state:'visible'});await ravenousProof.scrollIntoViewIfNeeded();
+  assert.match(await ravenousProof.innerText(),/Feast of Flesh/);
+  assert.equal(await ravenous.locator('[data-item-raven-flock101]').count(),0);
   // Exact alias cards now carry separate credit alongside their native comparison links.
   for(const [key,slug] of [['ervig-s-ruin','Ervigs_Cane'],['ancestral-commander','Ancestral_Arbalest'],['conqueror-s-demand','Pale_Sovereigns_Demand']]){
    const id=itemKey(key),card=await open(id),credit=card.locator('[data-current-projected-tooltip] [data-item-icon-links]');

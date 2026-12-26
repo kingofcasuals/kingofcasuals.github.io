@@ -706,6 +706,83 @@ const selector='[data-database-gem-note]';
     }
     A.deepEqual(errors,[]);await p.close();
    }
+   {
+    // Exact Puppet Master ranks and two current caster support notes; keep old game-file details separate.
+    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+    await results.locator('.entry-row').first().waitFor();
+    for(const [id,name,slug,ref,expected,puppet,tier,oldSteam,oldFacts] of [
+     ["p100-sup-new-puppet-master-i","Puppet Master I","puppet_master_i","https://poe2db.tw/us/Puppet_Master_I","Link to a Persistent Buff. While it is active, each time one of your minions revives you have a 30% Surpassing Chance to gain a Puppet Master stack. Reserves an extra 15 Spirit. Each stack lasts 8 seconds independently (base limit 5), giving minions 10% increased Command Skill damage, 2% increased Movement Speed and 3% increased Skill Speed.",true,2,[["Gem tags","Support, Buff, Persistent"],["Support family","Puppet Master"],["Support scope","Persistent Buff Skills"],["Cost multiplier","100%"]],["While a supported skill is active, you have a 30% Surpassing Chance to gain a Puppet Master stack when one of your minions revives."]],
+     ["p100-sup-new-puppet-master-ii","Puppet Master II","puppet_master_ii","https://poe2db.tw/us/Puppet_Master_II","Link to a Persistent Buff. While it is active, each time one of your minions revives you have a 50% Surpassing Chance to gain a Puppet Master stack. Reserves an extra 30 Spirit. Each stack lasts 8 seconds independently (base limit 5), giving minions 10% increased Command Skill damage, 2% increased Movement Speed and 3% increased Skill Speed.",true,4,[["Gem tags","Support, Buff, Persistent"],["Support family","Puppet Master"],["Support scope","Persistent Buff Skills"],["Cost multiplier","100%"]],["While a supported skill is active, you have a 50% Surpassing Chance to gain a Puppet Master stack when one of your minions revives."]],
+     ["p100-sup-new-imminent-doom","Imminent Doom","imminent_doom","https://poe2db.tw/us/Imminent_Doom","Link to a Curse you cast yourself. When that Curse is removed from an enemy, Doom Blast hits around that enemy after up to 0.4 seconds. It copies the linked gem’s level: 10–18 base Chaos damage at level 1 and 325–604 at level 20, with a 2-metre base radius. Linked Curses have 60% less duration.",false,1,[["Gem tags","Support, Spell, Trigger, AoE, Chaos"],["Support family","Doom"],["Support scope","Curse Skills you cast yourself"],["Cost multiplier","100%"],["Doom Blast · Effect","Blast radius is 2 metres"],["Doom Blast · Base Chaos damage",{"1":"10–18","2":"13–24","3":"18–33","4":"23–43","5":"29–54","6":"36–67","7":"44–82","8":"53–98","9":"63–117","10":"75–138","11":"88–163","12":"102–190","13":"119–222","14":"139–257","15":"160–298","16":"185–344","17":"214–397","18":"246–457","19":"283–526","20":"325–604","21":"374–694","22":"429–798","23":"493–916","24":"566–1052","25":"651–1208","26":"748–1389","27":"859–1596","28":"989–1836","29":"1138–2113","30":"1310–2433","31":"1510–2805","32":"1742–3236","33":"2012–3736","34":"2326–4319","35":"2691–4997","36":"3117–5789","37":"3615–6714","38":"4198–7796","39":"4880–9063","40":"5681–10551"}]],["Doom Blast’s trigger delay is up to 0.4 seconds.","Supported skills have 60% less Curse Duration."]],
+     ["p100-sup-new-atmospheric-mana","Atmospheric Mana","atmospheric_mana","https://poe2db.tw/us/Atmospheric_Mana","Link to a Persistent Buff (30 extra Spirit reservation). While active, reaching Low Mana lets you cast or trigger Spells despite insufficient Mana for the next 4 seconds.",false,5,[["Gem tags","Support, Buff, Persistent"],["Support family","Atmospheric Mana"],["Support scope","Persistent Buff Skills"],["Cost multiplier","100%"]],["While a supported skill is active, reaching Low Mana can let you cast or trigger Spells despite insufficient Mana. This client stores a 4-second window for the tooltip’s “Recently” condition."]]
+    ]){
+     const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     await q.fill(term);await button.press('Enter');
+     await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
+     const note=card.locator('[data-current-support-mechanic-101]');
+     A.equal(await note.count(),1,id);await note.scrollIntoViewIfNeeded();
+     const links=[['Vaal Tools 1.0.1 ↗','https://vaal.tools/gems/'+slug+'/'],['PoE2DB ↗',ref],...(puppet?[['Puppet Master buff (Vaal Tools 1.0.1) ↗','https://vaal.tools/mechanics/puppet_master/'],['Puppet Master buff (PoE2DB) ↗','https://poe2db.tw/us/Puppet_Master']]:[])];
+     A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),links[0][0]+' '+expected+' '+links.slice(1).map(x=>x[0]).join(' '),id);
+     A.equal(await note.getByRole('link').count(),links.length,id);
+     for(const [label,url] of links){
+      const link=note.getByRole('link',{name:label,exact:true});
+      A.equal(await link.getAttribute('href'),url,id);
+      A.equal(await link.getAttribute('target'),'_blank',id);
+      A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+     }
+     A.equal(await card.locator('details [data-current-support-mechanic-101],.skill-patch-scope [data-current-support-mechanic-101]').count(),0,id);
+     A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+     const old=card.locator('details[data-client-build="1.0.0.2"]');
+     A.equal(await old.count(),1,id);
+     A.equal(await old.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+     await old.locator(':scope > summary').press('Enter');
+     await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+     const oldText=await old.innerText();
+     for(const fact of oldFacts)A.ok(oldText.includes(fact),id+' old fact '+fact);
+     A.equal(await old.getByRole('table').count(),0,id);
+     A.ok(!oldText.includes(expected),id+' current mechanic separate');
+     A.equal(await old.locator('[data-current-support-mechanic-101]').count(),0,id);
+     A.ok(await old.locator('a[href^="https://patch-poe2.poecdn.com/1.0.0.2/"]').count()>0,id);
+     const steam=card.locator('details[data-reviewed-properties]');
+     A.equal(await steam.count(),1,id);
+     A.equal(await steam.getAttribute('data-client-build'),null,id+' static Steam notes');
+     A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+     await steam.locator(':scope > summary').press('Enter');
+     A.equal(await steam.getByText('Engraving tier — '+tier,{exact:true}).count(),1,id);
+     for(const [label,value] of oldSteam){
+      if(typeof value==='string')A.equal(await steam.getByText(label+' — '+value,{exact:true}).count(),1,id);
+      else{
+       const sub=steam.locator('details.core-roll').filter({hasText:label+' by effect level'});
+       A.equal(await sub.count(),1,id);A.equal(await sub.locator(':scope > summary').innerText(),label+' by effect level',id);await sub.locator(':scope > summary').press('Enter');
+       A.deepEqual(await sub.locator('li').allTextContents(),Object.entries(value).map(([lv,v])=>'Lv '+lv+' — '+v),id);
+      }
+     }
+     A.equal(await steam.locator('[data-current-support-mechanic-101]').count(),0,id);
+     A.ok(!(await steam.innerText()).includes(expected),id+' current mechanic separate');
+     A.deepEqual(await p.evaluate(({id,name,tier,oldSteam})=>{
+      const row=DATA.entries.find(e=>e.id===id);
+      return [row.ver,row.cat,row.entity,row.steamOnly||false,row.reviewed.find(r=>r[0]==='Engraving tier'),
+       ...oldSteam.map(([key])=>row.reviewed.find(r=>r[0]===key)),
+       ...[{...row,ver:'0.5.0'},{...row,ver:'1.0.1'},{...row,entity:name==='Puppet Master I'?'Puppet Master II':name==='Puppet Master II'?'Puppet Master I':name+' II'},{...row,cat:'Skills'},{...row,steamOnly:true},{...row,id:id+'-other'}].map(renderCurrentSupportMechanic101)];
+     },{id,name,tier,oldSteam}),['1.0.0','Support Gems',name,false,['Engraving tier',String(tier),'steam-27351993'],...oldSteam.map(([label,value])=>[label,value,'steam-27351993']),'','','','','',''],id);
+     if(puppet){
+      A.doesNotMatch(await note.innerText(),/10% increased Skill Speed with Command Skills|10% reduced Movement Speed Penalty/);
+      A.ok(!(await note.innerText()).includes(name==='Puppet Master I'?'50% Surpassing Chance':'30% Surpassing Chance'),id+' other rank');
+     }
+     if(id==='p100-sup-new-atmospheric-mana')A.doesNotMatch(await note.innerText(),/free|always|no cost/i,id);
+     await p.goBack({waitUntil:'commit'});
+     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+     A.equal(await q.inputValue(),term,id);
+     await scope.selectOption('NUMERIC');
+     A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     await scope.selectOption('ALL');
+    }
+    A.deepEqual(errors,[]);await p.close();
+   }
    console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
  }finally{await b.close()}

@@ -2192,6 +2192,26 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       value.append(' · ',named);
      }
     }
+    // 1.0.1 exact named #439 / Perching Staff 2217 / gem 133 (current skill base 522).
+    // Preserve the older reference’s skill base 520; effect 104 and Mad Flight 332/405 match across the versions.
+    const ravenProfile=envelope?.current_weapon_tooltip;
+    if(envelope?.id===row.id&&row.id==='unique:the-raven-s-flock:regular'&&
+       row.detail?.sha256==='275d32e6f8f723abb21fa7447d1638f8bc2186b46326666aee01a4f1b3139eed'&&
+       [row,record,ravenProfile].every(x=>x?.name==="The Raven's Flock"&&x.kind==='unique'&&x.variant==='regular'&&x.slot==='Staff')&&
+       !row.historical_identity&&!record.historical_identity&&proof.item_id===439&&proof.vaal_name===row.name&&
+       proof.base==='Perching Staff'&&proof.item_url==='https://vaal.tools/uniques/the_raven_s_flock/'&&
+       ravenProfile.build==='1.0.0b'&&ravenProfile.base===proof.base&&ravenProfile.primary_source===proof.item_url&&
+       ravenProfile.grants?.length===1&&ravenProfile.grants[0]==='Spiralling Conspiracy'&&
+       proof.skills.length===1&&skill.name==='Spiralling Conspiracy'&&skill.slug==='spiralling_conspiracy'&&
+       skill.role==='base_skill'&&skill.base_item_id===520&&skill.skill_gem_id===133&&skill.granted_effect_id===104&&
+       skill.note==='Up to 30 ravens count as one minion. Mad Flight sends 10 out to attack.'&&
+       skill.components?.length===1&&skill.components[0].name==='Mad Flight'&&
+       skill.components[0].granted_effect_id===332&&skill.components[0].stat_set_id===405){
+     const note=create('p','You or your minions gain one Raven per point of enemy Power killed. A Rare or Unique enemy in your Presence adds a Raven every 2–1.05 seconds at skill levels 1–20. Mad Flight sends 10 ravens out, has a 10-second base cooldown, and attacks between mirrors for 5 seconds, hitting every 0.12 seconds. It converts 70% of its Physical damage to Chaos. ');
+     note.dataset.itemRavenFlock101='';
+     note.append(source('https://vaal.tools/skills/spiralling_conspiracy/','Vaal Tools 1.0.1 skill data'),' · ',source('https://poe2db.tw/us/Spiralling_Conspiracy','PoE2DB skill data'));
+     linkedSkillPayoffs.push(note);
+    }
     const harbinger=envelope?.current_sadists_harbinger;
     if(row.id==='unique:sadist-s-mercy:regular'&&row.name==="Sadist's Mercy"&&row.slot==='Mace'&&
        proof.item_id===432&&proof.base==='Flanged Mace'&&envelope.current_weapon_tooltip?.build==='1.0.0b'&&
@@ -2592,6 +2612,22 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   link.target='_blank';link.rel='noopener noreferrer';block.append(link);
   return block;
  }
+ const bootGrantDetail101=Object.freeze({"unique:obern-s-bastion:regular":["Obern's Bastion","Stacked Sabatons",115,2510,"https://vaal.tools/uniques/obern_s_bastion/","ggg-100-catalogue-documented-obern-s-bastion","b92ef6ed7c14b9bc444e7bba046a29476a1c9b602228478d9687264171557d12","3461879e4ac8112f3b9a248a0a2c6267c9f2a2c1e70a63e1b00c86bf2ca55ca4","Bastion of Light","bastion_of_light","The Consecrated Ground has a 2-metre base radius. At skill levels 1 and 20, the buff grants 4 and 21.5 Life Regeneration per second respectively, and 11% and 30% increased Movement Speed.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Obern%27s%20Bastion"],"unique:powertread:regular":["Powertread","Hunting Shoes",118,2523,"https://vaal.tools/uniques/powertread/","ggg-100-unique-quantified-powertread","a3f546c21257d21950d796111a20ce0ad9f082c1f73eea3e16ba5bbbc62fc568","252a0e3247a9b2f1d4f4688e036660ee39b2e2538b89af832d8a1b90c7ef222d","Power Leylines","power_leylines","Each leyline has a 1.6-metre base radius. At skill levels 1 and 20, stand on it for 1 and 0.7 seconds respectively to gain a Power Charge.","https://pathofexile2.com/community/post/683#:~:text=Powertread"],"unique:nightwalker:regular":["Nightwalker","Frayed Shoes",494,2521,"https://vaal.tools/uniques/nightwalker/","ggg-100-unique-name-only-nightwalker","36b95461eabe97d10e93b424603ead572c1d23f0f9fd5a931bc5579287583e66","d3b335933e725b1fa296a2dec867ed685189b7e991b73d9c727c6a73adec22e6","Shadowstep","shadowstep","Using Shadowstep while you have Stealth speeds up cooldown recovery. At skill level 1, its base cooldown is 6 seconds, distance 4 metres, and Stealth grants 25% increased cooldown recovery speed. At skill level 20, those values are 4 seconds, 4.9 metres and 100%.","https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Nightwalker"]});
+ // 1.0.1 skill examples supplement the older named tooltip, not item grant ranks.
+ function bootGrantExample101(envelope,row){
+  const pin=Object.hasOwn(bootGrantDetail101,row.id)?bootGrantDetail101[row.id]:null;
+  const record=envelope.record,profile=envelope.current_armour_next_v2;
+  if(!pin||envelope.id!==row.id||row.historical_identity||record?.historical_identity)return null;
+  const [name,base,uid,bid,source,patch,prior,digest,skill,slug,copy,officialUrl]=pin;
+  const official=envelope.sources?.[patch];
+  if(row.detail?.sha256!==digest||![row,record].every(x=>x?.name===name&&x.kind==='unique'&&x.slot==='Boots'&&x.variant==='regular')||
+     profile?.name!==name||profile.slot!=='Boots'||profile.base!==base||profile.unique_id!==uid||profile.base_id!==bid||
+     profile.source_build!=='1.0.0b'||profile.source!==source||profile.prior_detail_sha256!==prior||
+     profile.patch_source_id!==patch||record.change_source!==patch||official?.version!=='1.0.0'||official.kind!=='official'||
+     official.url!==officialUrl||!Array.isArray(official.item_keys)||official.item_keys.length!==1||official.item_keys[0]!==row.id||
+     !Array.isArray(profile.implicits)||profile.implicits.length!==1||profile.implicits[0]!=='Grants Skill: '+skill)return null;
+  const note=create('span','1.0.1 skill: '+copy+' ');note.dataset.bootGrantExample101=slug;return note;
+ }
  function renderNextArmour(envelope,row){
   const profile=envelope.current_armour_next_v2;
   if(!profile||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||
@@ -2778,6 +2814,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      profile.source==='https://vaal.tools/uniques/obern_s_bastion/'&&profile.implicits.includes('Grants Skill: Bastion of Light')){
    const p=create('p','The Bastion of Light buff lasts 8 seconds before duration modifiers. ');
    p.dataset.obernBuffDuration='';
+   const example=bootGrantExample101(envelope,row);if(example)p.append(example);
    for(const [title,href] of [['Current skill data ↗','https://vaal.tools/skills/bastion_of_light/'],
     ['Second skill reference ↗','https://poe2db.tw/us/Bastion_of_Light']]){
     const a=create('a',title);a.href=href;a.target='_blank';a.rel='noopener noreferrer';p.append(a,' ');
@@ -2789,7 +2826,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      profile.source==='https://vaal.tools/uniques/powertread/'&&profile.implicits.includes('Grants Skill: Power Leylines')){
    const note=create('p','While Power Leylines is active, stand on a leyline until it dissipates to gain one Power Charge. It reappears 6 seconds after dissipating. ');
    note.dataset.namedPowerLeylines='';
-   for(const [label,href] of [['1.0.0b skill data ↗','https://vaal.tools/skills/power_leylines/#:~:text=Standing%20over'],
+   const example=bootGrantExample101(envelope,row);if(example)note.append(example);
+   for(const [label,href] of [[example?'1.0.1 skill data ↗':'1.0.0b skill data ↗','https://vaal.tools/skills/power_leylines/#:~:text=Standing%20over'],
     ['Second skill reference ↗','https://poe2db.tw/us/Power_Leylines#:~:text=Standing%20over']]){
     const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
    }
@@ -2800,7 +2838,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      profile.source==='https://vaal.tools/uniques/nightwalker/'&&profile.implicits.includes('Grants Skill: Shadowstep')){
    const note=create('p','While Shadowstep is active, it replaces your dodge roll with a short-cooldown teleport that leaves a Shade where you started. ');
    note.dataset.namedNightwalkerShadowstep='';
-   const first=create('a','1.0.0b skill data ↗'),second=create('a','Second skill reference ↗');
+   const example=bootGrantExample101(envelope,row);if(example)note.append(example);
+   const first=create('a',example?'1.0.1 skill data ↗':'1.0.0b skill data ↗'),second=create('a','Second skill reference ↗');
    first.href='https://vaal.tools/skills/shadowstep/#:~:text=While%20active';
    second.href='https://poe2db.tw/us/Shadowstep#:~:text=While%20active';
    for(const link of [first,second]){link.target='_blank';link.rel='noopener noreferrer';}
