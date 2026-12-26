@@ -12,6 +12,8 @@ const localOfficial='https://kingofcasuals.github.io';
  try{
   const page=await browser.newPage({viewport:{width:568,height:320},isMobile:name!=='firefox',hasTouch:true,reducedMotion:'reduce'});
   let playerRequests=0;
+  const promoRequests=[];
+  page.on('request',r=>{if(/\/assets\/promos\/support-a-streamer\.[0-9a-f]{64}\.(?:png|webm)$/.test(new URL(r.url()).pathname))promoRequests.push(r.url());});
   await page.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.origin===localOfficial){
@@ -28,8 +30,8 @@ const localOfficial='https://kingofcasuals.github.io';
   });
   await page.clock.setFixedTime(new Date('2026-12-16T01:15:00Z'));
   await page.goto(localOfficial+'/#page=media',{waitUntil:'domcontentloaded'});
-  const media=page.locator('#page-media.active'),promo=page.locator('.release-streamer-promo');
-  await media.waitFor();await promo.waitFor();
+  const media=page.locator('#page-media.active'),promo=page.locator('#release-streamer-promo-template,.release-streamer-promo');
+  await media.waitFor();assert.equal(await promo.count(),0);
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   const top=page.locator('main footer').getByText('↑ Back to Top',{exact:true});
   const heading=media.locator('h2').first(),watch=page.locator('#twitch-watch-fallback');
@@ -37,7 +39,6 @@ const localOfficial='https://kingofcasuals.github.io';
   assert.equal(await watch.getAttribute('href'),expectedTwitch);
   assert.ok(await watch.isVisible());
   const depth=await page.evaluate(()=>history.length);
-  const original=await promo.elementHandle();
   await top.focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(()=>scrollY===0);
@@ -60,9 +61,10 @@ const localOfficial='https://kingofcasuals.github.io';
   assert.ok(await heading.evaluate(e=>document.activeElement===e&&scrollY===0));
   assert.equal(new URL(page.url()).hash,'#page=media');
   assert.equal(await page.evaluate(()=>history.length),depth);
-  assert.ok(await original.evaluate(e=>e===document.querySelector('.release-streamer-promo')));
+  assert.equal(await promo.count(),0);
+  assert.deepEqual(promoRequests,[]);
   assert.equal(await page.locator('#twitch-watch iframe').count(),0);
   assert.equal(playerRequests,0);
-  console.log('PASS',name,'controlled return week, footer keyboard/phone tap, exact next focus, original promo and Twitch fallback');
+  console.log('PASS',name,'controlled return week, footer keyboard/phone tap, exact next focus, retired promo and Twitch fallback');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
