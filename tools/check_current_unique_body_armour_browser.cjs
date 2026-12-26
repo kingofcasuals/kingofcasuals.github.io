@@ -107,7 +107,12 @@ try{
     A.equal(await group.count(),0);
     A.match(await d.innerText(),/Existing copies are unaffected by the 1[.]0 rework[.]/);
     A.match(await d.innerText(),/Requires level 65 on the Torment Jacket base/);
-    A.doesNotMatch(await d.innerText(),/Reckoner Jacket/);
+    const base101=d.locator('[data-current-regular-armour-base101="1.0.1"]');await base101.waitFor();
+    A.equal(await base101.count(),1);
+    A.equal(await base101.locator('h4').innerText(),'1.0.1 base defences · Reckoner Jacket');
+    const visibleBaseText=await base101.innerText(),fullText=await d.innerText();
+    A.ok(fullText.includes(visibleBaseText));
+    A.doesNotMatch(fullText.replace(visibleBaseText,''),/Reckoner Jacket/);
     A.equal(await d.locator('[data-sands-sceptre-reference]').count(),0);
    }
    if(item.name!=="Zerphi's Serape")A.equal(await zerphi.count(),0);

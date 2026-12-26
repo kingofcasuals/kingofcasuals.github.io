@@ -4,7 +4,7 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
 (async()=>{
  const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of [320,390,1920]){
-  const p=await b.newPage({viewport:{width,height:850}});p.setDefaultTimeout(15000);
+  let p=await b.newPage({viewport:{width,height:850}});p.setDefaultTimeout(15000);
   await p.route('**/*',r=>r.request().url().startsWith(home)?r.continue():r.abort());
   const open=async id=>{
    await p.goto(home+'#item='+encodeURIComponent(id),{waitUntil:'commit'});
@@ -26,17 +26,18 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    const links=await q.locator('a').evaluateAll(a=>a.map(x=>x.href));
    assert.ok(links.includes('https://poe2db.tw/us/'+name.replaceAll(' ','_')),name);
   }
-  const assertCurrentBase=async(q,id,uniqueId,baseId,values,urls)=>{
+  const assertCurrentBase=async(q,id,uniqueId,baseId,values,urls,labels=['Armour','Evasion Rating','Energy Shield'],title='1.0.1 base defences',provider='Path of Muffins')=>{
    const stats=q.locator('[data-current-regular-armour-base101="1.0.1"]');
    await stats.waitFor();
    assert.equal(await stats.count(),1,id);
    assert.equal(await stats.getAttribute('data-unique-id'),String(uniqueId),id);
    assert.equal(await stats.getAttribute('data-base-id'),String(baseId),id);
-   assert.equal(await stats.locator('h4').innerText(),'1.0.1 base defences',id);
+   assert.equal(await stats.locator('h4').innerText(),title,id);
    assert.equal(await stats.locator(':scope > p').first().innerText(),'Before quality and modifiers.',id);
-   assert.deepEqual(await stats.locator('dt').allTextContents(),['Armour','Evasion Rating','Energy Shield'],id);
+   assert.deepEqual(await stats.locator('dt').allTextContents(),labels,id);
    assert.deepEqual(await stats.locator('dd').allTextContents(),values,id);
    assert.deepEqual(await stats.locator('a').evaluateAll(a=>a.map(x=>x.href)),urls,id);
+   assert.deepEqual(await stats.locator('a').allTextContents(),['Vaal Tools 1.0.1 game data ↗',provider==='RaidDex'?'RaidDex 1.0.1 item data ↗':'Path of Muffins 1.0.1 ↗'],id);
    assert.doesNotMatch(await stats.innerText(),/Requires Level|Runic Ward|Attribute Requirements/,id);
   };
   const atz=await open('unique:atziri-s-splendour:regular');
@@ -81,6 +82,29 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    await settled.first().waitFor();
    assert.equal(await other.locator('[data-morior-socket-rolls101],[data-current-regular-armour-base101]').count(),0,id);
    if(id.includes(':runemastered'))assert.equal(await other.locator('[data-standard-item-image-details]').count(),1,id);
+  }
+  // Four independent named journeys in a fresh page; old cohort assertions above are unchanged.
+  await p.close();
+  p=await b.newPage({viewport:{width,height:850}});p.setDefaultTimeout(15000);
+  await p.route('**/*',r=>r.request().url().startsWith(home)?r.continue():r.abort());
+  for(const [id,uid,bid,labels,values,urls,title,provider] of [["unique:loreweave:regular", 410, 2369, ["Armour", "Energy Shield"], ["749", "220"], ["https://vaal.tools/uniques/loreweave/", "https://raiddex.com/en/path-of-exile-2/uniques/loreweave"], "1.0.1 base defences", "RaidDex"], ["unique:the-vertex:regular", 75, 2439, ["Evasion Rating", "Energy Shield"], ["87", "30"], ["https://vaal.tools/uniques/the_vertex/", "https://pathofmuffins.com/uniques/the-vertex"], "1.0.1 base defences", "Path of Muffins"], ["unique:the-auspex:regular", 407, 2323, ["Evasion Rating"], ["425"], ["https://vaal.tools/uniques/the_auspex/", "https://pathofmuffins.com/uniques/the-auspex"], "1.0.1 base defences", "Path of Muffins"], ["unique:zerphi-s-serape:regular", 282, 2381, ["Evasion Rating", "Energy Shield"], ["234", "72"], ["https://vaal.tools/uniques/zerphi_s_serape/", "https://pathofmuffins.com/uniques/zerphis-serape"], "1.0.1 base defences · Reckoner Jacket", "Path of Muffins"]]){
+   const q=await open(id);await assertCurrentBase(q,id,uid,bid,values,urls,labels,title,provider);
+   if(id==='unique:loreweave:regular')assert.equal(await q.locator('[data-named-loreweave-ring-example]').count(),1);
+   if(id==='unique:the-vertex:regular')assert.equal(await q.locator('[data-named-vertex-equipment]').count(),1);
+   if(id==='unique:the-auspex:regular')assert.equal(await q.locator('[data-named-auspex-mist-raven]').count(),1);
+   if(id==='unique:zerphi-s-serape:regular'){
+    const effects=q.locator('[data-zerphi101="1.0.1"]');await effects.waitFor();
+    assert.match(await effects.innerText(),/Gain 1 Tailwind when you enter Stealth/);
+    assert.match(await effects.innerText(),/Lose 1% of maximum Life per second while you have a Soul/);
+    assert.match(await q.innerText(),/Requires level 65 on the Torment Jacket base/);
+   }
+   assert.equal(await q.locator('[data-item-historical-source-block] [data-current-regular-armour-base101]').count(),0,id);
+  }
+  for(const id of ["base:ornate-ringmail:regular", "unique:loreweave:runemastered", "base:tribal-mask:regular", "unique:the-vertex:runemastered", "base:exquisite-vest:regular", "unique:the-auspex:runemastered", "base:reckoner-jacket:regular", "unique:zerphi-s-serape:runemastered"]){
+   const q=await open(id),settled=q.locator(id.startsWith('base:')?'[data-base-reference],[data-reviewed-properties]':'[data-current-named-upgrade]');
+   await settled.first().waitFor();
+   assert.equal(await q.locator('[data-current-regular-armour-base101]').count(),0,id);
+   if(id.includes(':runemastered'))assert.equal(await q.locator('[data-standard-item-image-details]').count(),1,id);
   }
   await p.close();console.log('PASS',e,width,'three exact Ancient targets, Bodyguards, Masterwork and two scoped armour disclosures');
  }}finally{await b.close();}
