@@ -48,6 +48,7 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
     A.ok(late.y>=late.bar-.5&&late.hit,JSON.stringify({late}));
     // A mutable clock reading cannot own navigation. Exercise the real
     // existing keyboard entry, Back, Forward, then a distinct document.
+    A.equal(p.url(),base+'#watchlist','startup canonicalizes the test query before this owned visit');
     const stamp=await p.evaluate(()=>{
      const clock=performance.timeOrigin;
      window.__watchlistClock=clock;
@@ -58,11 +59,12 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
     await p.evaluate(()=>window.__watchlistClock+=1);
     A.equal(await p.evaluate(()=>performance.timeOrigin),stamp.clock+1);
     await p.goBack();await focus('#home-build-watchlist');
-    A.equal(p.url(),base+'?watchlist-late-scroll');A.ok((await check(home)).hit);
+    A.equal(p.url(),base);A.ok((await check(home)).hit);
+    A.deepEqual(await p.evaluate(()=>[watchlistDocumentId,performance.timeOrigin]),[stamp.documentId,stamp.clock+1]);
     A.deepEqual(await p.evaluate(()=>history.state?.watchlistHomeOrigin),{documentId:stamp.documentId,id:'home-build-watchlist'});
     A.equal(await p.evaluate(()=>history.length),stamp.depth);
     await p.goForward();await focus('#build-watchlist[open] > summary');A.ok((await check(summary)).hit);
-    A.equal(p.url(),base+'?watchlist-late-scroll#watchlist');
+    A.equal(p.url(),base+'#watchlist');
     A.deepEqual(await p.evaluate(()=>[history.state?.watchlistFocus,history.state?.watchlistRouteKey,performance.timeOrigin]),[stamp.documentId,stamp.key,stamp.clock+1]);
     await p.keyboard.press('Tab');await focus('#watchlist-input');
     await p.reload();await summary.waitFor();
