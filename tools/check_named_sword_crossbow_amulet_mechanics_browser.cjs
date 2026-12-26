@@ -250,7 +250,7 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   }
   // Exact evidence section per control: forged ordinary equipment has no generic base-reference/reviewed-properties section.
   for(const [id,selector,facts,href,outcomes] of [
-   ['base:shortbow:regular','[data-reviewed-properties]',['7–14','5%','1.25'],'https://poe2db.tw/us/Shortbow'],
+   ['base:shortbow:regular','[data-reviewed-properties]',['7–14','5%','1.25'],'https://poe2db.tw/us/Bows'],
    ['unique:quill-rain:runeforged','[data-current-named-upgrade]',['Base weapon damage: 30–56','Base weapon damage: 44–81','Upgrade from Runeforged Quill Rain'],'https://vaal.tools/uniques/quill_rain/',['FourBowVerisium2a','FourBowVerisium2b']],
    ['base:tense-crossbow:regular','[data-item-base-observation]',['Base physical damage','9–16','0.85 s']],
    ['unique:rampart-raptor:runeforged','[data-current-named-upgrade]',['Base weapon damage: 41–75','Base reload time: 0.85 s'],'https://vaal.tools/uniques/rampart_raptor/',['FourCrossbowVerisium2a']],
@@ -266,6 +266,21 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    await section.waitFor({state:'visible'});a.equal(await section.count(),1,id);
    const copy=await section.innerText();for(const fact of facts)a.ok(copy.includes(fact),id+' missing '+fact);
    if(href)a.ok((await section.locator('a').evaluateAll(xs=>xs.map(x=>x.href))).includes(href),id+' exact evidence link');
+   if(id==='base:shortbow:regular'){
+    // Bow stats link to the category; the exact per-item art source is separate (also retained in the routed-abort fallback).
+    const statsLink=section.getByRole('link',{name:'PoE2DB stats ↗',exact:true});
+    a.equal(await statsLink.count(),1,id);
+    a.equal(await statsLink.getAttribute('href'),'https://poe2db.tw/us/Bows',id);
+    a.equal(await section.locator('a[href="https://poe2db.tw/us/Shortbow"]').count(),0,id);
+    const baseRef=pane.locator('[data-base-reference] a[href="https://poe2db.tw/us/Bows#:~:text=Shortbow"]');
+    await baseRef.waitFor({state:'visible'});a.equal(await baseRef.count(),1,id);
+    a.equal(await baseRef.getAttribute('href'),'https://poe2db.tw/us/Bows#:~:text=Shortbow',id);
+    const itemArtSource=pane.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+    await itemArtSource.waitFor({state:'visible'});a.equal(await itemArtSource.count(),1,id);
+    a.equal(await itemArtSource.getAttribute('href'),'https://poe2db.tw/us/Shortbow',id);
+    a.equal(await itemArtSource.getAttribute('target'),'_blank',id);
+    a.equal(await itemArtSource.getAttribute('rel'),'noopener noreferrer',id);
+   }
    if(outcomes){
     a.equal(await section.locator('h4').innerText(),'Upgrade recipe · 1.0.1',id);
     a.deepEqual(await section.locator('[data-outcome-id]').evaluateAll(xs=>xs.map(x=>x.dataset.outcomeId)),outcomes,id);
