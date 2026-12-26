@@ -244,19 +244,33 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    return fragments.length>0&&fragments.every(r=>r.top>=top-.5&&r.bottom<=innerHeight+.5&&
     el.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)));
   };
-  const assertEventLanding=async()=>{
+  const assertEventLanding=async(phase)=>{
+   const assertReachable=async(locator,label)=>{
+    if(await locator.evaluate(reachable))return;
+    const geometry=await locator.evaluate(el=>{
+     const rect=[...el.getClientRects()].map(r=>{
+      const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+      return {box:[r.left,r.top,r.right,r.bottom],hit:hit?.id||hit?.tagName||null};
+     });
+     return {rect,y:scrollY,viewport:[innerWidth,innerHeight],visualViewport:window.visualViewport&&[visualViewport.offsetTop,visualViewport.height],
+      focus:document.activeElement?.id,hash:location.hash,header:[...document.querySelectorAll('.mobile-bar,.top-chrome')].map(n=>[n.getBoundingClientRect().bottom,getComputedStyle(n).position]),
+      motion:getComputedStyle(document.documentElement).scrollBehavior,scope:document.documentElement.hasAttribute('data-home-event-native-forward'),trace:window.eventForwardTrace||[]};
+    });
+    assert.fail(label+' '+JSON.stringify({engine,width,phase,geometry}));
+   };
    await eventTitle.waitFor();
    await p.waitForFunction(()=>document.activeElement?.id==='media-castle-event-title');
    await settle();
    assert.equal(new URL(p.url()).hash,eventHash);
    assert.equal(await eventTitle.innerText(),'Weapons of Mass Corruption');
-   assert.ok(await eventTitle.evaluate(reachable),'event title is actually visible and hit-testable');
-   assert.ok(await event.locator('time').evaluate(reachable),'event start time is visible');
-   assert.ok(await eventLink.evaluate(reachable),'official event source is visible');
+   await assertReachable(eventTitle,'event title is actually visible and hit-testable');
+   await assertReachable(event.locator('time'),'event start time is visible');
+   await assertReachable(eventLink,'official event source is visible');
+   assert.equal(await p.evaluate(()=>document.documentElement.hasAttribute('data-home-event-native-forward')),false,'native Forward motion scope does not persist');
   };
   await homeMedia.focus();await settle();
   const departure=await state();
-  await homeMedia.press('Enter');await assertEventLanding();
+  await homeMedia.press('Enter');await assertEventLanding('Enter');
   assert.equal((await state()).length,departure.length+1,'one keyboard history entry');
   await p.keyboard.press('Tab');assert.equal(await eventLink.evaluate(el=>el===document.activeElement),true);
   await p.goBack({waitUntil:'commit'});await home.waitFor();
@@ -264,12 +278,30 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   assert.equal((await state()).hash,departure.hash);
   assert.equal((await state()).documentId,departure.documentId);
   assert.ok(await homeMedia.evaluate(reachable),'keyboard Back restores the exact visible Home opener');
-  await p.goForward({waitUntil:'commit'});await assertEventLanding();
-  await p.reload({waitUntil:'domcontentloaded'});await assertEventLanding();
+  // Record passive, bounded event/geometry evidence only on this exact
+  // native traversal. Do not change its history action or settling window.
+  await p.evaluate(()=>{
+   const trace=window.eventForwardTrace=[];
+   const sample=type=>{
+    const title=document.getElementById('media-castle-event-title'),r=title?.getBoundingClientRect();
+    trace.push({type,t:Math.round(performance.now()),hash:location.hash,y:scrollY,focus:document.activeElement?.id,
+     title:r&&[r.top,r.bottom],motion:getComputedStyle(document.documentElement).scrollBehavior,
+     scope:document.documentElement.hasAttribute('data-home-event-native-forward'),
+     sticky:document.querySelector('.mobile-bar')?.getBoundingClientRect().bottom,
+     arrival:history.state?.rolloutArrival?.key});
+    if(trace.length>64)trace.shift();
+   };
+   for(const type of ['popstate','hashchange','scroll','focusin','resize'])
+    window.addEventListener(type,()=>sample(type),{capture:true,passive:true});
+   sample('before Forward');
+  });
+  await p.goForward({waitUntil:'commit'});await assertEventLanding('Forward');
+  assert.ok(await p.evaluate(()=>eventForwardTrace.some(x=>x.type==='popstate'&&x.scope&&x.motion==='auto')),'exact native Forward takes the transient instant-motion scope');
+  await p.reload({waitUntil:'domcontentloaded'});await assertEventLanding('reload');
   assert.notEqual((await state()).documentId,departure.documentId,'direct event reload has a fresh document');
   await p.goto(base,{waitUntil:'domcontentloaded'});await home.waitFor();
   if(mobile)await homeMedia.tap();else await homeMedia.click();
-  await assertEventLanding();
+  await assertEventLanding('pointer');
   assert.equal(await p.evaluate(()=>history.state?.rolloutArrival?.to===location.hash),false,'pointer link does not take keyboard ownership');
   console.log('PASS',engine,width,'exact Mac/EP links, 36 cards, focused instant Media Jump, native Back from catalogue and History, exact Home event route');
  }finally{await browser.close();}

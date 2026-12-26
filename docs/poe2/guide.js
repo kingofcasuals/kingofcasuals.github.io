@@ -8559,6 +8559,27 @@ document.addEventListener('focusin',event=>{
 });
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
+let homeEventNativeForward=null;
+function clearHomeEventNativeForward(owner=homeEventNativeForward){
+ if(!owner||homeEventNativeForward!==owner)return;
+ homeEventNativeForward=null;
+ document.documentElement.removeAttribute('data-home-event-native-forward');
+}
+// Native traversal can restore a saved scroll position after popstate and
+// before hashchange. Only the paired Home event Forward owns instant motion.
+window.addEventListener('popstate',event=>{
+ clearHomeEventNativeForward();
+ const arrival=history.state?.rolloutArrival;
+ if(!event.isTrusted||currentPage!=='overview'||location.hash!=='#media-castle-event-24689'||
+    arrival?.document!==rolloutDocument||arrival.to!==location.hash||!Number.isInteger(arrival.key))return;
+ const owner={key:arrival.key};
+ homeEventNativeForward=owner;
+ document.documentElement.setAttribute('data-home-event-native-forward','');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>clearHomeEventNativeForward(owner)));
+},{capture:true});
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide'])
+ window.addEventListener(type,event=>{if(event.isTrusted)clearHomeEventNativeForward();},{capture:true,passive:true});
+
 function rolloutOpenerLink(event){
  const opener=event.target.closest?.("a[href]");
  const selector=opener&&rolloutSelector(currentPage,opener.hash,opener.id);
@@ -8647,6 +8668,7 @@ function handleHashRoute(event) {
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
+  if(h!=='media-castle-event-24689')clearHomeEventNativeForward();
   const analyticsReturn=document.documentElement.dataset.analyticsPatchReturn;
   if(analyticsReturn&&location.hash!==analyticsReturn&&
      !(h==='page=analytics'&&event?.oldURL&&new URL(event.oldURL).hash===analyticsReturn&&
