@@ -248,11 +248,40 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
     a.match(await mods.innerText(),/lost after 30 seconds or when you next Shapeshift/);
    }
   }
-  for(const id of ["base:shortbow:regular", "unique:quill-rain:runeforged", "base:tense-crossbow:regular", "unique:rampart-raptor:runeforged", "unique:rampart-raptor:runemastered", "base:tense-crossbow:runeforged", "base:tense-crossbow:runemastered", "base:vicious-talisman:regular", "unique:the-flesh-poppet:runeforged", "base:vicious-talisman:runeforged", "unique:splinterheart:regular"]){
-   const pane=await weapon(id);
-   await pane.locator(id.startsWith('base:')?'[data-base-reference],[data-reviewed-properties]':id.endsWith(':regular')?'[data-current-unique-profile]':'[data-current-named-upgrade]').first().waitFor();
+  // Exact evidence section per control: forged ordinary equipment has no generic base-reference/reviewed-properties section.
+  for(const [id,selector,facts,href,outcomes] of [
+   ['base:shortbow:regular','[data-reviewed-properties]',['7–14','5%','1.25'],'https://poe2db.tw/us/Shortbow'],
+   ['unique:quill-rain:runeforged','[data-current-named-upgrade]',['Base weapon damage: 30–56','Base weapon damage: 44–81','Upgrade from Runeforged Quill Rain'],'https://vaal.tools/uniques/quill_rain/',['FourBowVerisium2a','FourBowVerisium2b']],
+   ['base:tense-crossbow:regular','[data-item-base-observation]',['Base physical damage','9–16','0.85 s']],
+   ['unique:rampart-raptor:runeforged','[data-current-named-upgrade]',['Base weapon damage: 41–75','Base reload time: 0.85 s'],'https://vaal.tools/uniques/rampart_raptor/',['FourCrossbowVerisium2a']],
+   ['unique:rampart-raptor:runemastered','[data-current-named-upgrade]',['Base weapon damage: 57–105','Base reload time: 0.6 s','Upgrade from Runeforged Rampart Raptor'],'https://vaal.tools/uniques/rampart_raptor/',['FourCrossbowVerisium2b']],
+   ['base:tense-crossbow:runeforged','[data-item-forged-equipment]',['41–75','5%','1.6','0.85 s','Level 38 · 39 Str · 39 Dex'],'https://poe2db.tw/us/Runeforged_Tense_Crossbow'],
+   ['base:tense-crossbow:runemastered','[data-item-forged-equipment]',['57–105','5%','1.6','0.6 s','Level 55 · 54 Str · 54 Dex'],'https://poe2db.tw/us/Runemastered_Tense_Crossbow'],
+   ['base:vicious-talisman:regular','[data-reviewed-properties]',['43–72','8%','1.25'],'https://poe2db.tw/us/Vicious_Talisman'],
+   ['unique:the-flesh-poppet:runeforged','[data-current-named-upgrade]',['Base weapon damage: 112–187','Base critical hit chance: 8%'],'https://vaal.tools/uniques/the_flesh_poppet/',['TalismanVerisium8']],
+   ['base:vicious-talisman:runeforged','[data-item-forged-equipment]',['112–187','8%','1.25','Level 65 · 74 Str · 52 Int'],'https://poe2db.tw/us/Runeforged_Vicious_Talisman'],
+   ['unique:splinterheart:regular','[data-current-unique-profile]',['Projectiles Split towards +2 targets']]
+  ]){
+   const pane=await weapon(id),section=pane.locator(selector);
+   await section.waitFor({state:'visible'});a.equal(await section.count(),1,id);
+   const copy=await section.innerText();for(const fact of facts)a.ok(copy.includes(fact),id+' missing '+fact);
+   if(href)a.ok((await section.locator('a').evaluateAll(xs=>xs.map(x=>x.href))).includes(href),id+' exact evidence link');
+   if(outcomes){
+    a.equal(await section.locator('h4').innerText(),'Upgrade recipe · 1.0.1',id);
+    a.deepEqual(await section.locator('[data-outcome-id]').evaluateAll(xs=>xs.map(x=>x.dataset.outcomeId)),outcomes,id);
+   }else if(selector==='[data-item-forged-equipment]'){
+    a.equal(await section.locator('h4').first().innerText(),'Equipment · 1.0.0.4',id);
+    a.equal(await section.getByRole('link',{name:'Equipment source ↗',exact:true}).getAttribute('href'),href,id);
+    a.deepEqual(await section.locator('dd').allTextContents(),id==='base:vicious-talisman:runeforged'
+     ?['112–187','8%','1.25','1.2','Level 65 · 74 Str · 52 Int']
+     :id==='base:tense-crossbow:runeforged'?['41–75','5%','1.6','0.85 s','Level 38 · 39 Str · 39 Dex']
+     :['57–105','5%','1.6','0.6 s','Level 55 · 54 Str · 54 Dex'],id);
+   }
    a.equal(await pane.locator('[data-current-regular-weapon-base101]').count(),0,id);
-   if(id.startsWith('unique:')&&!id.endsWith(':regular'))a.equal(await pane.locator('[data-standard-item-image-details]').count(),1,id);
+   if(id.startsWith('unique:')&&!id.endsWith(':regular')){
+    const art=pane.locator('[data-standard-item-image-details]');a.equal(await art.count(),1,id);
+    a.equal(await art.getAttribute('data-standard-item-image-details'),id,id);
+   }
   }
   await w.close(); console.log('PASS',e,width,'scoped named mechanics, by-copy jewels and separate forged outcomes; three exact current regular weapon bases');
  }
