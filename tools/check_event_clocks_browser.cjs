@@ -54,7 +54,13 @@ const at=Date.parse;
      ["2026-12-21T08:59:59Z","2026-12-21T01:00:00Z","2026-12-21T09:00:00Z",true,true],
      ["2026-12-21T09:00:00Z","2026-12-23T01:00:00Z","2026-12-23T09:00:00Z",false,false], // Monday off, next Tue
      ["2026-12-24T08:59:59Z","2026-12-24T01:00:00Z","2026-12-24T09:00:00Z",true,false], // Wed into Thu before holiday hours
-     ["2026-12-26T06:00:00Z","2026-12-27T01:00:00Z","2026-12-27T09:00:00Z",false,false], // No stale holiday banner once Dec 26 begins
+     ["2026-12-25T06:00:00Z","2026-12-26T01:00:00Z","2026-12-26T09:00:00Z",false,false], // Friday regular schedule
+     ["2026-12-26T00:59:59Z","2026-12-26T01:00:00Z","2026-12-26T09:00:00Z",false,false],
+     ["2026-12-26T01:00:00Z","2026-12-26T01:00:00Z","2026-12-26T09:00:00Z",true,false],
+     ["2026-12-26T02:51:00Z","2026-12-26T01:00:00Z","2026-12-26T09:00:00Z",true,false], // Dec 25 8:51 p.m. Central
+     ["2026-12-26T05:59:59Z","2026-12-26T01:00:00Z","2026-12-26T09:00:00Z",true,false],
+     ["2026-12-26T06:00:00Z","2026-12-26T01:00:00Z","2026-12-26T09:00:00Z",true,false], // Friday continues after midnight Central
+     ["2026-12-26T09:00:00Z","2026-12-27T01:00:00Z","2026-12-27T09:00:00Z",false,false],
      ["2026-12-27T08:59:59Z","2026-12-27T01:00:00Z","2026-12-27T09:00:00Z",true,false], // Saturday into Sunday
      ["2026-12-27T09:00:00Z","2026-12-30T01:00:00Z","2026-12-30T09:00:00Z",false,false], // Sunday/Monday off
      ["2027-03-14T07:59:59Z","2027-03-14T01:00:00Z","2027-03-14T08:00:00Z",true,false], // Spring gap makes window seven hours
@@ -69,25 +75,30 @@ const at=Date.parse;
      const b=await state();
      assert.equal(b.streamStatus,inWindow?"Scheduled window · check Twitch":returnWeek?"Return week · planned":"Next scheduled stream",time);
      assert.match(b.streamAria,inWindow?/approximate end/:/next scheduled/);
+     if(time==="2026-12-26T02:51:00Z"){
+      assert.equal(b.streamLabel,"Scheduled to ~3 a.m. CT");
+      assert.equal(b.stream,"00:06:09:00");
+      assert.deepEqual(b.live,["off","off"]);
+     }
      assert.ok(b.bottom<=height&&b.pageWidth<=width+1,JSON.stringify({time,width,height,...b}));
     }
-    for(const [time,until] of [["2026-12-24T09:00:00Z","2026-12-25T06:00:00Z"],["2026-12-25T06:00:00Z","2026-12-26T06:00:00Z"],["2026-12-26T05:59:59Z","2026-12-26T06:00:00Z"]]){
+    for(const [time,until] of [["2026-12-24T09:00:00Z","2026-12-25T06:00:00Z"],["2026-12-25T05:59:59Z","2026-12-25T06:00:00Z"]]){
      const now=at(time);
-     assert.deepEqual(await p.evaluate(now=>scheduledStream(now),now),{holiday:true,nextStart:at("2026-12-27T01:00:00Z"),until:at(until)});
+     assert.deepEqual(await p.evaluate(now=>scheduledStream(now),now),{holiday:true,nextStart:at("2026-12-26T01:00:00Z"),until:at(until)});
      await p.evaluate(now=>renderClocks(now),now);
      const b=await state();
      assert.equal(b.streamLabel,"Holiday hours TBD");
      assert.equal(b.stream,"--:--:--:--");
-     assert.equal(b.streamStatus,"Next regular: Sat · 7 p.m. CT");
+     assert.equal(b.streamStatus,"Next regular: Fri · 7 p.m. CT");
      assert.match(b.streamAria,/Holiday stream hours to be announced/);
      assert.ok(b.bottom<=height&&b.pageWidth<=width+1,JSON.stringify({time,width,height,...b}));
     }
     const streamInfo=p.locator(".home-stream-details");
     await streamInfo.locator("summary").click();
-    assert.match(await streamInfo.innerText(),/December 14–20/);
-    assert.match(await streamInfo.innerText(),/Tuesday–Saturday schedule starts December 22/);
+    assert.match(await streamInfo.innerText(),/Tuesday–Saturday, 7 p\.m\. to around 3 a\.m\. Central/);
+    assert.match(await streamInfo.innerText(),/Check Twitch to see if I’m on/);
     assert.equal(await streamInfo.locator('a[href*="20261215T010000Z"]').count(),0,"Opening-night reminder has expired");
-    assert.match(await streamInfo.innerText(),/December 24 and 25/);
+    assert.doesNotMatch(await streamInfo.innerText(),/Holiday hours TBD|December 24 and 25|still to be announced/i);
     assert.equal(await streamInfo.getByRole("link",{name:/Watch \/ follow/}).getAttribute("href"),"https://www.twitch.tv/emp1241");
     await p.goto(base.href+"#page=tips");
     const tips=p.locator("#page-tips.active #original-launch-reference");
