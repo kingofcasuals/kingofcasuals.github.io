@@ -12,22 +12,41 @@ const channel='https://www.twitch.tv/emp1241';
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const mobile=p.locator('.mobile-bar'),watch=mobile.getByRole('link',{name:'Watch EMP1241 on Twitch',exact:true});
    await p.goto(base+'#page=classes',{waitUntil:'load'});
+   // The lazy Classes view can introduce a scrollbar after document load.
+   // Measure the actual mounted page and its layout together at the breakpoint.
+   await p.locator('#page-classes.active').waitFor({state:'visible'});
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   const desktopWatch=p.locator('.top-chrome .soc-twitch');
+   const boxes=()=>mobile.evaluate(el=>{
+    const size=n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n);
+     return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,display:c.display,visibility:c.visibility,
+      visible:r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.visibility!=='collapse'};};
+    const doc=document.documentElement;void doc.offsetWidth; // Flush layout before reading the breakpoint.
+    return {compact:matchMedia('(max-width:680px)').matches,width:innerWidth,client:doc.clientWidth,
+     gutter:innerWidth-doc.clientWidth,scrollHeight:doc.scrollHeight,height:innerHeight,hash:location.hash,
+     classesReady:!!document.querySelector('#page-classes.active'),
+     brand:size(el.querySelector('.mobile-brand')),watch:size(el.querySelector('.mobile-watch')),
+     pages:size(el.querySelector('#mobile-pages-toggle')),bar:size(el),desktopWatch:size(document.querySelector('.top-chrome .soc-twitch')),
+     horizontal:doc.scrollWidth>innerWidth};
+   });
+   const initial=await boxes(),compact=initial.compact;
    // At the boundary, some desktop engines reserve a scrollbar gutter and
    // evaluate the media query against the narrower layout viewport.
-   const compact=await p.evaluate(()=>matchMedia('(max-width:680px)').matches);
-   if(width<=680)assert.equal(compact,true,'phone widths use the compact header');
-   if(width>=700)assert.equal(compact,false,'widths beyond the gutter use the full ribbon');
-   const desktopWatch=p.locator('.top-chrome .soc-twitch');
+   if(width<=680)assert.equal(compact,true,'phone widths use the compact header '+JSON.stringify({width,initial}));
+   if(width>=700)assert.equal(compact,false,'widths beyond the gutter use the full ribbon '+JSON.stringify({width,initial}));
+   const consistent=v=>{
+    const message='actual mounted header changed or disagrees with its media query '+JSON.stringify({width,initial,current:v});
+    assert.equal(v.classesReady,true,message);
+    assert.equal(v.compact,compact,message);
+    assert.equal(v.watch.visible,compact,message);
+    assert.equal(v.desktopWatch.visible,!compact,message);
+   };
+   consistent(initial);
    if(compact){
-    assert.equal(await desktopWatch.isVisible(),false,'only the compact Twitch link is shown');
+    assert.equal(await desktopWatch.isVisible(),false,JSON.stringify({width,initial,current:await boxes()}));
     assert.equal(await watch.getAttribute('href'),channel);
     assert.equal(await watch.innerText(),'Watch EMP');
     assert.equal(await watch.getAttribute('target'),'_blank');
-    const boxes=()=>mobile.evaluate(el=>{
-     const size=n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
-     return {brand:size(el.querySelector('.mobile-brand')),watch:size(el.querySelector('.mobile-watch')),
-      pages:size(el.querySelector('#mobile-pages-toggle')),bar:size(el),horizontal:document.documentElement.scrollWidth>innerWidth};
-    });
     const readable=v=>{
      for(const part of ['brand','watch','pages']){
       const r=v[part];
@@ -36,11 +55,11 @@ const channel='https://www.twitch.tv/emp1241';
      for(const part of ['watch','pages'])assert.ok(v[part].w>=44&&v[part].h>=44,JSON.stringify(v));
      assert.equal(v.horizontal,false,JSON.stringify(v));
     };
-    const normal=await boxes(); readable(normal);
+    const normal=await boxes(); consistent(normal); readable(normal);
     assert.ok(Math.abs(normal.watch.y-normal.pages.y)<2&&normal.brand.y<normal.watch.bottom&&normal.brand.bottom>normal.watch.y,JSON.stringify(normal));
     assert.ok(normal.bar.h<=55,JSON.stringify(normal));
     await p.evaluate(()=>document.documentElement.style.fontSize='200%');
-    const enlarged=await boxes(); readable(enlarged);
+    const enlarged=await boxes(); consistent(enlarged); readable(enlarged);
     if(width===320)assert.ok(enlarged.bar.h>normal.bar.h,'320px enlarged layout wraps instead of clipping');
     if(width===390){
      await p.evaluate(()=>document.documentElement.style.fontSize='');
@@ -56,9 +75,10 @@ const channel='https://www.twitch.tv/emp1241';
     }
     console.log('PASS',engine,width,'Watch EMP and Pages ≥44px; normal single row; reflow at 200%');
    }else{
-    assert.equal(await mobile.locator('.mobile-watch').isVisible(),false);
-    assert.ok(await desktopWatch.isVisible());
+    assert.equal(await mobile.locator('.mobile-watch').isVisible(),false,JSON.stringify({width,initial,current:await boxes()}));
+    assert.ok(await desktopWatch.isVisible(),JSON.stringify({width,initial,current:await boxes()}));
     assert.equal(await desktopWatch.getAttribute('href'),channel);
+    consistent(await boxes());
    }
    await p.close();
   }
