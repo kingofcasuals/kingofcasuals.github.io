@@ -26,7 +26,21 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    const links=await q.locator('a').evaluateAll(a=>a.map(x=>x.href));
    assert.ok(links.includes('https://poe2db.tw/us/'+name.replaceAll(' ','_')),name);
   }
+  const assertCurrentBase=async(q,id,uniqueId,baseId,values,urls)=>{
+   const stats=q.locator('[data-current-regular-armour-base101="1.0.1"]');
+   await stats.waitFor();
+   assert.equal(await stats.count(),1,id);
+   assert.equal(await stats.getAttribute('data-unique-id'),String(uniqueId),id);
+   assert.equal(await stats.getAttribute('data-base-id'),String(baseId),id);
+   assert.equal(await stats.locator('h4').innerText(),'1.0.1 base defences',id);
+   assert.equal(await stats.locator(':scope > p').first().innerText(),'Before quality and modifiers.',id);
+   assert.deepEqual(await stats.locator('dt').allTextContents(),['Armour','Evasion Rating','Energy Shield'],id);
+   assert.deepEqual(await stats.locator('dd').allTextContents(),values,id);
+   assert.deepEqual(await stats.locator('a').evaluateAll(a=>a.map(x=>x.href)),urls,id);
+   assert.doesNotMatch(await stats.innerText(),/Requires Level|Runic Ward|Attribute Requirements/,id);
+  };
   const atz=await open('unique:atziri-s-splendour:regular');
+  await assertCurrentBase(atz,'unique:atziri-s-splendour:regular',396,2710,['273','248','76'],['https://vaal.tools/uniques/atziri_s_splendour/','https://pathofmuffins.com/uniques/atziris-splendour']);
   const def=atz.locator('[data-named-atziri-defence-options]');
   const atzSockets=atz.locator('[data-named-armour-socket-count]');
   assert.match(await atzSockets.innerText(),/6 built-in Augment Sockets/);
@@ -41,6 +55,7 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   assert.deepEqual(await def.locator('a').evaluateAll(a=>a.map(x=>x.href)),[
    'https://vaal.tools/uniques/atziri_s_splendour/#:~:text=unique_mod_cultivation_slot','https://poe2db.tw/us/Atziris_Splendour']);
   const morior=await open('unique:morior-invictus:regular');
+  await assertCurrentBase(morior,'unique:morior-invictus:regular',225,2709,['182','165','50'],['https://vaal.tools/uniques/morior_invictus/','https://pathofmuffins.com/uniques/morior-invictus']);
   const option=morior.locator('[data-named-morior-spirit-example]');
   assert.match(await morior.locator('[data-named-armour-socket-count]').innerText(),/4 built-in Augment Sockets/);
   assert.match(await morior.locator('[data-named-armour-equip-hold]').innerText(),/Equip level not verified.*base armour’s drop level in the 1[.]0[.]0b data/);
@@ -59,12 +74,13 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   assert.doesNotMatch(await pool.innerText(),/6–10 to Spirit|Rarity of Items|5% increased (?:Attributes|Maximum Life|Maximum Mana)/);
   const neighbour=await open('unique:the-knight-errant:regular');
   assert.equal(await neighbour.locator('[data-named-morior-spirit-example],[data-named-atziri-defence-options]').count(),0);
-  assert.equal(await neighbour.locator('[data-morior-socket-rolls101]').count(),0);
-  for(const id of ['base:grand-regalia:regular','unique:morior-invictus:runemastered']){
+  assert.equal(await neighbour.locator('[data-morior-socket-rolls101],[data-current-regular-armour-base101]').count(),0);
+  for(const id of ['base:grand-regalia:regular','unique:morior-invictus:runemastered','base:sacrificial-regalia:regular','unique:atziri-s-splendour:runemastered']){
    const other=await open(id);
    const settled=other.locator(id.startsWith('base:')?'[data-base-reference],[data-reviewed-properties]':'[data-current-named-upgrade]');
    await settled.first().waitFor();
-   assert.equal(await other.locator('[data-morior-socket-rolls101]').count(),0,id);
+   assert.equal(await other.locator('[data-morior-socket-rolls101],[data-current-regular-armour-base101]').count(),0,id);
+   if(id.includes(':runemastered'))assert.equal(await other.locator('[data-standard-item-image-details]').count(),1,id);
   }
   await p.close();console.log('PASS',e,width,'three exact Ancient targets, Bodyguards, Masterwork and two scoped armour disclosures');
  }}finally{await b.close();}

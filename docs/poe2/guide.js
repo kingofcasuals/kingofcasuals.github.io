@@ -1951,6 +1951,8 @@ function renderCurrentSupportMechanic101(entry){
 }
 // Current skill mechanics separate from the earlier numerical observations.
 const CURRENT_SKILL_MECHANIC_101=Object.freeze({
+ "p100-sk-new-charged-slash":["Charged Slash","charged_slash","Charged_Slash","Use regular Charged Slash if you need to apply Shock. From Ready Stance, it spins and fires 5 chaining projectiles before modifiers, but neither the spin nor its projectiles can Shock. Charged Slash also charges Buried Blades on hit.",null],
+ "p100-sk-new-earthrend":["Earthrend","earthrend","Earthrend","Earthrend leaves a Buried Blade at the end of the fissure. From Ready Stance, it instead places blades along the fissure. Up to 12 blades can be active, each lasting 8 seconds before modifiers. Chaining Lightning beams charge them for 4 seconds so they zap nearby targets.",null],
  "p100-sk-new":["Arcane Parry","arcane_parry","Arcane_Parry","While active, Arcane Parry imbues your Parry in 4 seconds before modifiers. Cooldown Recovery Rate also changes imbuement speed. Once fully imbued, your next successful Parry triggers Arcane Wave. It applies Parried to enemies hit and gives you Arcane Enhancement for 4 seconds, letting your Physical Attack damage leech Mana.",null],
  "p100-sk-new-whispers-of-the-damned":["Whispers of the Damned","whispers_of_the_damned","Whispers_of_the_Damned","The Warcry has a 6-metre radius. It Empowers one Attack per 10 enemy Power in range, counting up to 50 Power.",null],
  "p100-sk-new-eclipse":["Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null],
