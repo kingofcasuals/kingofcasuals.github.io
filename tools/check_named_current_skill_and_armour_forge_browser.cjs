@@ -61,5 +61,44 @@ try{const p=await b.newPage({viewport:{width:390,height:850},reducedMotion:'redu
   const pane=await open(id,name,kind,variant);await pane.locator(settled).waitFor({timeout:30000});
   a.equal(await pane.locator('[data-named-heart-of-ice101]').count(),0);
  }
- console.log('PASS',engine,'six exact named skill descriptions, two current Heart of Ice grants and two scoped Runemastered families');
+ for(const [id,name,slug,db,patterns,old] of [
+  ['blueflame-bracers','Blueflame Bracers','frostflame','Frostflame',[
+   /Igniting an enemy triggers Volatile Ice.*hits every 0.5 seconds until that Ignite expires.*cannot be Ignited again/,
+   /5% more Freeze Buildup for each 1% of the enemy’s Ailment Threshold dealt by that Ignite per second/,
+   /2–3 at skill level 1, 81–122 at skill level 20; base critical chance 12%/,
+   /Quality gives up to 15% more Freeze Duration/],/Volatile Ice skill-bar display fixed/],
+  ['keelhaul','Keelhaul','geyser','Geyser',[
+   /flask use pulses every 0.15 seconds for 6 seconds at base, in a 1.2 m radius/,
+   /100% more Chill magnitude and 100% more Freeze Buildup/,
+   /1 at skill level 1, 40–60 at skill level 20; base critical chance 13%/,
+   /Quality gives up to 40% more Chill magnitude and 40% more Freeze Buildup/],/Geyser skill-bar display fixed/],
+  ['gloomform','Gloomform','shadow_illusion','Shadow_Illusion',[
+   /requires a Martial Weapon or Unarmed/,
+   /Shade lasts 2 seconds, and the explosion has a 3 m base radius/,
+   /Modifiers to Shade damage apply to the explosion/,
+   /Quality adds up to 0.4 m to the explosion radius/],/Sprint-hit trigger: no cooldown. Tooltip corrected/],
+ ]){
+  const pane=await open(id,name),patch=pane.locator('[data-item-patch101]'),note=patch.locator('[data-named-granted-effect101="'+slug+'"]');
+  await note.waitFor({timeout:30000});a.equal(await pane.locator('[data-named-granted-effect101]').count(),1);
+  a.match(await patch.innerText(),old);
+  for(const pattern of patterns)a.match(await note.innerText(),pattern,id);
+  a.doesNotMatch(await note.innerText(),/cooldown|grants Level|requires Level|damage over time/i);
+  if(slug!=='shadow_illusion')a.match(await note.innerText(),/skill values, not item grant levels/);
+  a.deepEqual(await note.locator('a').evaluateAll(es=>es.map(e=>e.href)),['https://vaal.tools/skills/'+slug+'/','https://poe2db.tw/us/'+db]);
+  a.equal(await pane.locator('[data-item-historical-source-block] [data-named-granted-effect101]').count(),0);
+  if(slug==='frostflame')a.match(await pane.textContent(),/Volatile Ice, which deals Cold damage over the Ignite’s duration/);
+  else if(slug==='geyser')a.match(await pane.textContent(),/Geyser — levels 1–20 in the 1.0.0c item data/);
+  else a.match(await patch.locator('[data-gloomform-hotfix101]').innerText(),/skill still works the same/);
+ }
+ for(const [id,name,kind,variant,settled] of [
+  ['goldcast-cuffs','Goldcast Cuffs','base','regular','[data-base-reference]'],
+  ['linen-belt','Linen Belt','base','regular','[data-base-reference]'],
+  ['waxed-jacket','Waxed Jacket','base','regular','[data-item-base-movement-penalty]'],
+  ['blueflame-bracers','Runemastered Blueflame Bracers','unique','runemastered','[data-current-named-upgrade]'],
+  ['gloomform','Runemastered Gloomform','unique','runemastered','[data-current-named-upgrade]'],
+ ]){
+  const pane=await open(id,name,kind,variant);await pane.locator(settled).first().waitFor({timeout:30000});
+  a.equal(await pane.locator('[data-named-granted-effect101]').count(),0);
+ }
+ console.log('PASS',engine,'six exact named skill descriptions, two current Heart of Ice grants, three current named granted effects and two scoped Runemastered families');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

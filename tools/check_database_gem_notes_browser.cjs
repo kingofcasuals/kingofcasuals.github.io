@@ -200,6 +200,77 @@ const selector='[data-database-gem-note]';
     }
     A.deepEqual(errors,[]);await p.close();
    }
+   {
+    // Independent support journeys start with a fresh document, rather than
+    // extending the History budget of the original and Lineage cohorts.
+    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+    await results.locator('.entry-row').first().waitFor();
+    for(const [id,name,slug,ref,provider,noteText,oldFact,version] of [
+     ["p100-sup-new-infusion-inhibitor","Infusion Inhibitor","infusion_inhibitor","https://exilenexus.com/poe2/gems/infusion-inhibitor","Exile Nexus ↗","Supported skills cannot consume Infusions.","Supported skills deal 15% more Damage while you have an Infusion.","1.0.0"],
+     ["p100-sup-new-fire-inhibitor","Fire Inhibitor","fire_inhibitor","https://poe2db.tw/us/Fire_Inhibitor","PoE2DB ↗","Supported skills cannot consume Fire Infusions.","Supported skills deal 15% more Cold and Lightning Damage while you have a Fire Infusion.","1.0.0"],
+     ["p100-sup-new-cold-inhibitor","Cold Inhibitor","cold_inhibitor","https://poe2db.tw/us/Cold_Inhibitor","PoE2DB ↗","Supported skills cannot consume Cold Infusions.","Supported skills deal 15% more Fire and Lightning Damage while you have a Cold Infusion.","1.0.0"],
+     ["p100-sup-new-lightning-inhibitor","Lightning Inhibitor","lightning_inhibitor","https://poe2db.tw/us/Lightning_Inhibitor","PoE2DB ↗","Supported skills cannot consume Lightning Infusions.","Supported skills deal 15% more Fire and Cold Damage while you have a Lightning Infusion.","1.0.0"],
+     ["p100-sup-new-overchannel","Overchannel","overchannel","https://poe2db.tw/us/Overchannel","PoE2DB ↗","After gaining Overchannel, use a non-Channelling skill immediately after you stop Channelling to Empower it with the same 15% more damage bonus.","Channel a supported skill for 1.5 seconds to gain Overchannel.","1.0.0"],
+     ['sg-1099f35c105ae184','Charge Inhibitor',null,null,null,null,null,'1.0.0'],
+     ['p100-sup-new-innocence-s-ambition',"Innocence's Ambition",null,null,null,null,null,'1.0.0'],
+     ['p050-sup-1-advancing-storm','Advancing Storm',null,null,null,null,null,'0.5.0']
+    ]){
+     const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     await q.fill(term);await button.press('Enter');
+     try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
+     catch(error){
+      const witness=await p.evaluate(id=>{
+       const row=document.querySelector('#container-global [data-eid="'+id+'"]'),button=row?.querySelector('.toggle-label');
+       const visit=history.state?.globalSearchVisit;
+       return {id,query:document.querySelector('#search-global')?.value,hash:location.hash,historyLength:history.length,visit:visit?{key:visit.key,parent:visit.parent}:null,
+        row:row?.className,expanded:button?.getAttribute('aria-expanded'),activeElement:document.activeElement?.outerHTML.slice(0,250)};
+      },id);
+      console.error('Current Support Search open witness',JSON.stringify({width,errors,witness}));throw error;
+     }
+     const note=card.locator('[data-current-support-mechanic-101]');
+     A.equal(await note.count(),Number(Boolean(slug)),id);
+     if(slug){
+      await note.scrollIntoViewIfNeeded();
+      A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),'Vaal Tools 1.0.1 ↗ '+noteText+' '+provider,id);
+      const vaal=note.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}),other=note.getByRole('link',{name:provider,exact:true});
+      A.equal(await note.getByRole('link').count(),2,id);
+      A.equal(await vaal.getAttribute('href'),'https://vaal.tools/gems/'+slug+'/',id);
+      A.equal(await other.getAttribute('href'),ref,id);
+      for(const link of [vaal,other]){
+       A.equal(await link.getAttribute('target'),'_blank',id);
+       A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+      }
+      A.equal(await card.locator('details [data-current-support-mechanic-101],.skill-patch-scope [data-current-support-mechanic-101]').count(),0,id);
+      A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+      const old=card.locator('details[data-client-build="1.0.0.2"]');
+      A.equal(await old.count(),1,id);
+      A.equal(await old.locator('summary').innerText(),'From the 1.0.0.2 game files',id);
+      await old.locator('summary').press('Enter');
+      await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+      const oldText=await old.innerText();
+      A.ok(oldText.includes(oldFact),id+' missing prior value');
+      if(id.endsWith('overchannel'))A.ok(oldText.includes('Overchannel grants skills 15% more Damage.'),id);
+      A.ok(!oldText.includes(noteText),id+' current mechanic must stay separate');
+      A.equal(await old.locator('[data-current-support-mechanic-101]').count(),0,id);
+      A.deepEqual(await p.evaluate(id=>{
+       const row=DATA.entries.find(e=>e.id===id);
+       return [{...row,ver:'0.5.0'},{...row,entity:'Different Support'},{...row,cat:'Skills'},{...row,steamOnly:true}].map(renderCurrentSupportMechanic101);
+      },id),['','','',''],id);
+     }
+     if(id==='p100-sup-new-innocence-s-ambition')A.equal(await card.locator('[data-current-lineage-support-101]').count(),1,id);
+     await p.goBack({waitUntil:'commit'});
+     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+     A.equal(await q.inputValue(),term,id);
+     await scope.selectOption('NUMERIC');
+     A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     await scope.selectOption('ALL');
+    }
+    A.deepEqual(errors,[]);await p.close();
+   }
    console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
  }finally{await b.close()}

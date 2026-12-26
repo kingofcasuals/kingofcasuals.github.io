@@ -5544,6 +5544,50 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    }
    section.append(heart);
   }
+  // Exact regular granted effects from the 1.0.1 skill data; do not infer
+  // grant ranks from the named item's underlying 1–20 game-file text.
+  const namedEffect101={
+   'unique:blueflame-bracers:regular':{
+    name:'Blueflame Bracers',slot:'Gloves',base:'Goldcast Cuffs',priorBaseId:2473,uniqueId:96,slug:'blueflame_bracers',
+    skill:'Frostflame',skillSlug:'frostflame',db:'Frostflame',anchor:'the Triggered Volatile Ice Skill from the Blueflame Bracers',
+    summary:'Volatile Ice skill-bar display fixed.',copy:'With Frostflame active, Igniting an enemy triggers Volatile Ice. It hits every 0.5 seconds until that Ignite expires, and the enemy cannot be Ignited again in the meantime. It has 5% more Freeze Buildup for each 1% of the enemy’s Ailment Threshold dealt by that Ignite per second. Volatile Ice base Cold damage per hit: 2–3 at skill level 1, 81–122 at skill level 20; base critical chance 12%. Quality gives up to 15% more Freeze Duration. These are skill values, not item grant levels.'
+   },
+   'unique:keelhaul:regular':{
+    name:'Keelhaul',slot:'Belt',base:'Linen Belt',uniqueId:182,slug:'keelhaul',
+    skill:'Geyser',skillSlug:'geyser',db:'Geyser',anchor:"Keelhaul's Triggered Geyser Skill",
+    summary:'Geyser skill-bar display fixed.',copy:'Geyser triggered by flask use pulses every 0.15 seconds for 6 seconds at base, in a 1.2 m radius. Its hits have 100% more Chill magnitude and 100% more Freeze Buildup. Base Cold damage per pulse: 1 at skill level 1, 40–60 at skill level 20; base critical chance 13%. Quality gives up to 40% more Chill magnitude and 40% more Freeze Buildup. These are skill values, not item grant levels.'
+   },
+   'unique:gloomform:regular':{
+    name:'Gloomform',slot:'Body armour',base:'Waxed Jacket',priorBaseId:2369,uniqueId:38,slug:'gloomform',
+    skill:'Shadow Illusion',skillSlug:'shadow_illusion',db:'Shadow_Illusion',anchor:'The change to Gloomform present in an earlier version of these patch notes has been removed.',
+    summary:'Sprint-hit trigger: no cooldown, despite misleading tooltip.',copy:'Shadow Illusion requires a Martial Weapon or Unarmed. The Shade lasts 2 seconds, and the explosion has a 3 m base radius. Modifiers to Shade damage apply to the explosion. Quality adds up to 0.4 m to the explosion radius.'
+   }
+  }[row.id];
+  if(namedEffect101&&row.kind==='unique'&&row.variant==='regular'&&!r.historical_identity&&!r.renamed_to&&
+     row.name===namedEffect101.name&&row.slot===namedEffect101.slot&&d.summary===namedEffect101.summary&&
+     d.notes.length===1&&d.notes[0].anchor===namedEffect101.anchor){
+   const a=envelope.current_armour_next_v2,b=envelope.current_projected_tooltip,q=envelope.current_keelhaul_geyser_range;
+   const itemSource='https://vaal.tools/uniques/'+namedEffect101.slug+'/';
+   // Prior typed base IDs belong to 1.0.0b/0c, not renumbered 1.0.1 raw IDs.
+   const exactArmour=!!namedEffect101.priorBaseId&&a?.name===row.name&&a.slot===row.slot&&a.base===namedEffect101.base&&
+    a.unique_id===namedEffect101.uniqueId&&a.base_id===namedEffect101.priorBaseId&&a.source_build==='1.0.0b'&&a.source===itemSource&&
+    Array.isArray(a.implicits)&&a.implicits.includes('Grants Skill: '+namedEffect101.skill)&&
+    (row.id!=='unique:gloomform:regular'||gloomformHotfix);
+   const exactBelt=row.id==='unique:keelhaul:regular'&&b?.name===row.name&&b.kind==='unique'&&b.slot===row.slot&&
+    b.variant==='regular'&&b.base===namedEffect101.base&&b.build==='1.0.0b'&&b.primary_source===itemSource&&
+    Array.isArray(b.grants)&&b.grants.includes(namedEffect101.skill)&&Array.isArray(b.native)&&
+    b.native.includes('Trigger Geyser Skill when you use a Flask')&&q?.unique_id===namedEffect101.uniqueId&&q.source===itemSource&&
+    q.build==='1.0.0c'&&q.base_id===2641&&q.skill===namedEffect101.skill;
+   if(exactArmour||exactBelt){
+    const note=create('p',namedEffect101.copy+' ');note.dataset.namedGrantedEffect101=namedEffect101.skillSlug;
+    for(const [label,href] of [['Vaal Tools · 1.0.1 skill data ↗','https://vaal.tools/skills/'+namedEffect101.skillSlug+'/'],
+     ['PoE2DB · exact skill ↗','https://poe2db.tw/us/'+namedEffect101.db]]){
+     if(note.querySelector('a'))note.append(' · ');
+     const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+    }
+    section.append(note);
+   }
+  }
   // Only exact named Runemastered upgrades: these are base defences, not regular or finished rolled values.
   const observed=d.observed_upgrade_base;
   const expected={
