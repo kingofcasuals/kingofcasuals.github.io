@@ -150,6 +150,24 @@ async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stal
   if(allowed.has(u)||withHome&&new URL(u).origin===new URL(home).origin&&!u.startsWith(target))return route.continue();
   return route.abort();
  });
+ if(withHome)await p.addInitScript(home=>{
+  const trace=window.__atlasBackDiagnostic=[];
+  const record=(name,e)=>{
+   if(trace.length>=80)return;
+   const nav=window.navigation,entry=nav?.currentEntry,active=document.querySelector('#page-overview.active');
+   trace.push({name,trusted:e?.isTrusted??null,persisted:e?.persisted??null,at:performance.now(),
+    href:location.href,entry:entry?.key,focus:document.activeElement?.id||document.activeElement?.tagName,
+    homeReady:!!active,y:scrollY});
+  };
+  for(const name of ['pageshow','popstate','hashchange','focusin','pagehide','DOMContentLoaded','pointerdown','touchstart','wheel','keydown','input'])
+   window.addEventListener(name,e=>record(name,e),{capture:true,passive:true});
+  if(location.href===home||location.href===home+'#page=overview'){
+   const observer=new MutationObserver(()=>{
+    if(document.querySelector('#page-overview.active #home-war-atlas')){record('home-ready');observer.disconnect();}
+   });
+   observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  }
+ },home);
  await p.clock.install({time:stale?new Date(Date.parse(newest)+7200001):now});
  return {p,requests,errors,syntheticResponses,rawCalls:()=>rawCalls,held,releaseRaw};
 }
@@ -488,10 +506,33 @@ async function fitPoint(p,bx,by){
      const nav=window.navigation,current=nav?.currentEntry,from=nav?.activation?.from;
      return {entry:current?.key,from:from?.key,receipt:JSON.parse(sessionStorage.getItem(key)||'null')};
     },key);
-    A.ok(receipt.entry&&receipt.from&&receipt.receipt?.to===receipt.entry&&receipt.receipt.from===receipt.from&&receipt.receipt.token,JSON.stringify(receipt));
+    const diagnostic=async phase=>{
+     try{
+      const state=await p.evaluate(()=>{
+       const nav=window.navigation,entry=nav?.currentEntry,next=entry&&nav.entries()[entry.index+1],
+        saved=entry?.getState()?.homeAtlasOrigin;
+       const receipt=JSON.parse(sessionStorage.getItem('koc-home-atlas-arrival-v1')||'null');
+       const link=document.querySelector('#home-war-atlas'),r=link?.getBoundingClientRect();
+       return {href:location.href,focus:document.activeElement?.id||document.activeElement?.tagName,y:scrollY,
+        type:performance.getEntriesByType('navigation')[0]?.type,activation:nav?.activation?.navigationType,
+        from:nav?.activation?.from?.key,entry:entry?.key,next:next?.key,nextURL:next?.url,
+        saved:saved?{key:saved.key,from:saved.from,to:saved.to,y:saved.y}:null,
+        pair:{source:receipt?.from===entry?.key,destination:receipt?.to===next?.key,token:!!saved?.token&&receipt?.token===saved.token},
+        homeReady:!!document.querySelector('#page-overview.active'),linkRect:r?[r.left,r.top,r.right,r.bottom]:null,
+        trace:window.__atlasBackDiagnostic};
+      });
+      console.error('Atlas return diagnostic',JSON.stringify({phase,width,state}));
+     }catch(error){console.error('Atlas return diagnostic unavailable',phase,width,error.message);}
+    };
+    try{A.ok(receipt.entry&&receipt.from&&receipt.receipt?.to===receipt.entry&&receipt.receipt.from===receipt.from&&receipt.receipt.token,JSON.stringify(receipt));}
+    catch(error){await diagnostic('arrival receipt');throw error;}
+    const waitFocus=async phase=>{
+     try{await p.waitForFunction(s=>document.activeElement?.matches(s),selector);}
+     catch(error){await diagnostic(phase);throw error;}
+    };
     const back=async()=>{
      await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});
-     await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+     await waitFocus('Back exact link');
      await p.evaluate(()=>new Promise(r=>setTimeout(r,510)));
      const witness=await link.evaluate(e=>{
       const r=e.getBoundingClientRect(),safe=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
@@ -501,23 +542,23 @@ async function fitPoint(p,bx,by){
        hit:[...e.getClientRects()].every(z=>e.contains(document.elementFromPoint(z.x+z.width/2,z.y+z.height/2))),
        source:window.navigation?.currentEntry?.getState()?.homeAtlasOrigin};
      });
-     A.ok(witness.active&&witness.visible&&witness.hit&&witness.y>0&&witness.source?.token===receipt.receipt.token,JSON.stringify({width,witness}));
+     try{A.ok(witness.active&&witness.visible&&witness.hit&&witness.y>0&&witness.source?.token===receipt.receipt.token,JSON.stringify({width,witness}));}catch(error){await diagnostic('Back focus geometry and ownership');throw error;}
      await noOverflow(p);return witness;
     };
     const first=await back();
-    A.ok(Math.abs(first.y-origin.y)<=1&&Math.abs(first.rect[1]-origin.top)<=1,JSON.stringify({width,origin,first}));
+    try{A.ok(Math.abs(first.y-origin.y)<=1&&Math.abs(first.rect[1]-origin.top)<=1,JSON.stringify({width,origin,first}));}catch(error){await diagnostic('Back exact reading position');throw error;}
     await p.goForward({waitUntil:'commit'});await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
     const second=await back();
-    A.ok(Math.abs(first.y-second.y)<=1&&Math.abs(first.rect[1]-second.rect[1])<=1,JSON.stringify({width,first,second}));
+    try{A.ok(Math.abs(first.y-second.y)<=1&&Math.abs(first.rect[1]-second.rect[1])<=1,JSON.stringify({width,first,second}));}catch(error){await diagnostic('Forward Back exact reading position');throw error;}
     // Real input during the bounded correction must prevent a pullback.
     await p.goForward({waitUntil:'commit'});await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
     await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});
-    await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+    await waitFocus('cancellation Back');
     await p.keyboard.press('Tab');
     const next=p.locator('#page-overview.active .home-launch-clock--stream a.home-clock-label');
-    A.ok(await next.evaluate(e=>document.activeElement===e));
+    try{A.ok(await next.evaluate(e=>document.activeElement===e));}catch(error){await diagnostic('next Tab focus');throw error;}
     await p.evaluate(()=>new Promise(r=>setTimeout(r,510)));
-    A.ok(await next.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'no delayed Atlas return pulls the next focus offscreen');
+    try{A.ok(await next.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'no delayed Atlas return pulls the next focus offscreen');}catch(error){await diagnostic('next Tab visible after correction');throw error;}
     if(width<400)await link.tap();else await link.click();
     await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
     A.equal(await p.evaluate(key=>{
@@ -529,7 +570,7 @@ async function fitPoint(p,bx,by){
     // is discarded when Home is reloaded.
     await link.press('Enter');await p.waitForURL(target);await waitText(p,'status',newest);A.equal(h.rawCalls(),0);
     await p.goBack({waitUntil:'commit'});await link.waitFor({state:'visible'});
-    await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+    await waitFocus('reload-control Back');
     A.ok(await p.evaluate(()=>window.navigation?.currentEntry?.getState()?.homeAtlasOrigin?.token));
     await p.reload({waitUntil:'domcontentloaded'});await link.waitFor({state:'visible'});
     A.equal(await p.evaluate(()=>window.navigation?.currentEntry?.getState()?.homeAtlasOrigin),undefined);

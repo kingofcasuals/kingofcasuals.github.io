@@ -4396,7 +4396,13 @@ function restoreHomeAtlasBack(persisted=false){
   if(!saved||!receipt||saved.key!==entry.key||saved.from!==location.href||saved.to!==new URL('./war-atlas/',location.href).href||!next?.key||(next.url&&next.url!==saved.to)||nav.activation?.from?.key!==next.key||
      receipt.from!==entry.key||receipt.to!==next.key||receipt.token!==saved.token||!Number.isFinite(saved.y))return false;
   const stop=new AbortController();
-  const cancel=event=>{if(event.isTrusted)stop.abort();};
+  const cancel=event=>{
+   if(!event.isTrusted)return;
+   // The arriving native traversal may emit its own trusted route event
+   // before the deferred Home view is ready. It does not supersede itself.
+   if(['popstate','hashchange'].includes(event.type)&&location.href===saved.from&&nav.currentEntry?.key===saved.key)return;
+   stop.abort();
+  };
   for(const name of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
    window.addEventListener(name,cancel,{capture:true,passive:true,signal:stop.signal});
   routeToGuideView('overview',()=>{
