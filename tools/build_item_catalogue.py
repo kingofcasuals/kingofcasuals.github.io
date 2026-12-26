@@ -4710,6 +4710,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and (record['name'],record['kind'],record['slot'],record['variant'])==("The Master's Reach",'unique','Gloves','regular'),
                     'Wrong exact Master Reach base defence predecessor')
             envelope['current_master_reach_base_defence_101']={'version': '1.0.1', 'name': "The Master's Reach", 'kind': 'unique', 'slot': 'Gloves', 'variant': 'regular', 'unique_id': 10040, 'base_id': 3034, 'base': 'Tethering Bands', 'metadata': 'Metadata/Items/Armours/Gloves/FourGlovesStrIntUnique1', 'armour': 98, 'energy_shield': 27, 'source': 'https://vaal.tools/uniques/the_master_s_reach/', 'prior_source_sha256': 'df7c77892c183499caaf4be245c53c8c29c93e4a6aa75622f33483b31e431b04', 'corroboration': 'https://ninthskygames.com/en/poe2/items/gloves/the-masters-reach', 'corroboration_version': '1.0.1.2.2', 'observed_date': '2026-12-25', 'second_corroboration': 'https://poe2database.com/uniques/the-masters-reach', 'second_version': '1.0.1'}
+        if exact_recovery_witnesses and id_=='unique:dreamer-s-benediction:regular':
+            # Exact named regular game-file join; not the Runemastered outcome 5651.
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='5ed16421d9e99e0e2540dcf71b7225b63367629cc13cbfaddf83a256e9f9d0dd'
+                    and (record['name'],record['kind'],record['slot'],record['variant'])==("Dreamer's Benediction",'unique','Gloves','regular')
+                    and record['current_item_reference']['item_id']==507 and record['current_item_reference']['base']=='Spiral Wraps'
+                    and record['current_item_reference']['item_url']=='https://vaal.tools/uniques/dreamer_s_benediction/',
+                    'Wrong exact Dreamer base defence predecessor')
+            envelope['current_dreamer_base_defence_101']={'version': '1.0.1', 'name': "Dreamer's Benediction", 'kind': 'unique', 'slot': 'Gloves', 'variant': 'regular', 'unique_id': 507, 'base_id': 2482, 'base': 'Spiral Wraps', 'metadata': 'Metadata/Items/Armours/Gloves/FourGlovesDexInt3', 'evasion': 43, 'energy_shield': 15, 'source': 'https://vaal.tools/uniques/dreamer_s_benediction/', 'prior_source_sha256': '3c48e23004ebf3a05b93e3a1c0501a696fd38642a505acbde8652820254fc4bc', 'current_source_sha256': '201a9007d7edfa14da574e5a181b46f87a4e2d7f85df63f52f00e557b7ffb2ea', 'corroboration': 'https://poe2database.com/uniques/dreamers-benediction', 'corroboration_version': '1.0.1', 'second_corroboration': 'https://www.poe2way.com/db/unique/dreamer-s-benediction/en', 'second_version': '1.0.1', 'observed_date': '2026-12-26'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"

@@ -300,6 +300,16 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
      'https://vaal.tools/uniques/the_master_s_reach/','https://ninthskygames.com/en/poe2/items/gloves/the-masters-reach'],id);
     assert.doesNotMatch(await masterDefence.textContent(),/353|470|97–130|Fists of Stone|Untether/);
    }
+   const dreamDefence=card.locator('[data-item-dreamer-base-defence101]');
+   assert.equal(await dreamDefence.count(),id===dreamer?1:0,id);
+   if(id===dreamer){
+    assert.equal(await dreamDefence.getAttribute('data-unique-id'),'507',id);
+    assert.equal(await dreamDefence.getAttribute('data-base-id'),'2482',id);
+    assert.equal(await dreamDefence.textContent(),'Base defences before quality and modifiers: 43 Evasion · 15 Energy Shield. Vaal Tools 1.0.1 base data ↗ · PoE2 Database base stats ↗',id);
+    assert.deepEqual(await dreamDefence.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
+     'https://vaal.tools/uniques/dreamer_s_benediction/','https://poe2database.com/uniques/dreamers-benediction'],id);
+    assert.doesNotMatch(await dreamDefence.textContent(),/Runic Ward|60–100|Level 13|48 Dexterity/);
+   }
   }
   for(const id of ['base:tethering-bands:regular','unique:caged-mammoth:regular']){
    const card=await open(id);
@@ -309,6 +319,19 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const p=await card.locator('[data-reviewed-properties]').innerText();
     assert.match(p,/Armour[\s\S]*98/);assert.match(p,/Energy Shield[\s\S]*27/);
    }else assert.equal(await card.locator('[data-item-named101-transformed]').count(),1,id);
+  }
+  for(const [id,name,settled] of [
+   ['base:spiral-wraps:regular','Spiral Wraps','[data-reviewed-properties]'],
+   ['unique:hand-of-wisdom-and-action:regular','Hand of Wisdom and Action','[data-current-unique-profile]'],
+   ['unique:dreamer-s-benediction:runemastered',"Runemastered Dreamer's Benediction",'[data-current-named-upgrade]']
+  ]){
+   await page.goto(base+'#item='+encodeURIComponent(id));
+   const card=panel(name),section=card.locator(settled);
+   await section.first().waitFor();
+   assert.equal(await card.locator('[data-item-dreamer-base-defence101]').count(),0,id);
+   if(id.endsWith(':runemastered')){
+    for(const text of ['Evasion: 6','Energy Shield: 2','Runic Ward: 98'])assert.ok((await section.innerText()).includes(text),id+': '+text);
+   }
   }
   // Exact alias cards now carry separate credit alongside their native comparison links.
   for(const [key,slug] of [['ervig-s-ruin','Ervigs_Cane'],['ancestral-commander','Ancestral_Arbalest'],['conqueror-s-demand','Pale_Sovereigns_Demand']]){
