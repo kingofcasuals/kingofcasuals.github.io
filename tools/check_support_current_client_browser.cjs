@@ -198,11 +198,53 @@ const base=new URL('/',process.argv[2]).href;
    await roster.goForward();await defy.locator('[data-current-support-roster-detail]').waitFor();
    operation='direct Pin filter edit and Back';
    await roster.goto(base+'#cs101-pin');await roster.locator('[data-eid="cs101-pin"] [data-current-support-roster-detail]').waitFor();
-   await scope.selectOption('NUMERIC');
+   // Playwright selectOption dispatches untrusted synthetic change events.
+   // Direct-bookmark ownership intentionally requires a real user edit.
+   await roster.evaluate(()=>{
+    window.currentSupportNativeFilterChanges=[];
+    document.addEventListener('change',event=>{
+     if(event.target.matches('#source-global,#cat-global'))
+      window.currentSupportNativeFilterChanges.push({control:event.target.id,value:event.target.value,trusted:event.isTrusted,from:location.hash});
+    },{capture:true,passive:true});
+   });
+   assert.equal(await scope.inputValue(),'ALL');
+   assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>o.value)),['ALL','CHECKED','ALL_NUMBERS','NUMERIC','DRAFT','PENDING']);
+   const sourceHistoryLength=await roster.evaluate(()=>history.length);
+   await scope.focus();
+   await scope.press('Home');
+   for(const expected of ['CHECKED','ALL_NUMBERS','NUMERIC']){
+    await scope.press('ArrowDown');
+    assert.equal(await scope.inputValue(),expected);
+   }
+   assert.deepEqual(await roster.evaluate(()=>window.currentSupportNativeFilterChanges),[
+    {control:'source-global',value:'CHECKED',trusted:true,from:'#cs101-pin'},
+    {control:'source-global',value:'ALL_NUMBERS',trusted:true,from:'#page=search-roadmap'},
+    {control:'source-global',value:'NUMERIC',trusted:true,from:'#page=search-roadmap'}
+   ]);
+   assert.equal(await roster.evaluate(()=>history.length),sourceHistoryLength+1);
    assert.equal(new URL(roster.url()).hash,'#page=search-roadmap');
    assert.equal(await roster.locator('[data-current-support-roster-heading]').count(),0);
    await roster.goBack();await roster.locator('[data-eid="cs101-pin"] [data-current-support-roster-detail]').waitFor();
    assert.equal(new URL(roster.url()).hash,'#cs101-pin');
+   assert.equal(await q.inputValue(),'Pin 1.0.1');
+   assert.equal(await scope.inputValue(),'ALL');
+   assert.equal(await cat.inputValue(),'Support Gems');
+   await roster.waitForFunction(()=>document.activeElement?.closest('[data-eid]')?.dataset.eid==='cs101-pin');
+   operation='direct Pin category edit and Back';
+   assert.deepEqual(await cat.locator('option').evaluateAll(options=>options.slice(0,4).map(o=>o.value)),['ALL','Classes & Ascendancies','Skills','Support Gems']);
+   await cat.focus();await cat.press('ArrowUp');
+   assert.equal(await cat.inputValue(),'Skills');
+   assert.deepEqual(await roster.evaluate(()=>window.currentSupportNativeFilterChanges.slice(3)),[
+    {control:'cat-global',value:'Skills',trusted:true,from:'#cs101-pin'}
+   ]);
+   assert.equal(new URL(roster.url()).hash,'#page=search-roadmap');
+   assert.equal(await roster.locator('[data-current-support-roster-heading]').count(),0);
+   await roster.goBack();await roster.locator('[data-eid="cs101-pin"] [data-current-support-roster-detail]').waitFor();
+   assert.equal(new URL(roster.url()).hash,'#cs101-pin');
+   assert.equal(await cat.inputValue(),'Support Gems');
+   assert.equal(await scope.inputValue(),'ALL');
+   assert.equal(await q.inputValue(),'Pin 1.0.1');
+   await roster.waitForFunction(()=>document.activeElement?.closest('[data-eid]')?.dataset.eid==='cs101-pin');
    operation='Skill Picker browse Back and Forward';
    await roster.goto(base+'#skill-synergy');
    const browse=roster.getByRole('link',{name:'Browse current support gems',exact:true});
