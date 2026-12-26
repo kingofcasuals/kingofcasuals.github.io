@@ -1940,7 +1940,10 @@ const CURRENT_SUPPORT_MECHANIC_101=Object.freeze({
  "p100-sup-new-fire-inhibitor":["Fire Inhibitor","fire_inhibitor","https://poe2db.tw/us/Fire_Inhibitor","PoE2DB ↗","Supported skills cannot consume Fire Infusions."],
  "p100-sup-new-cold-inhibitor":["Cold Inhibitor","cold_inhibitor","https://poe2db.tw/us/Cold_Inhibitor","PoE2DB ↗","Supported skills cannot consume Cold Infusions."],
  "p100-sup-new-lightning-inhibitor":["Lightning Inhibitor","lightning_inhibitor","https://poe2db.tw/us/Lightning_Inhibitor","PoE2DB ↗","Supported skills cannot consume Lightning Infusions."],
- "p100-sup-new-overchannel":["Overchannel","overchannel","https://poe2db.tw/us/Overchannel","PoE2DB ↗","After gaining Overchannel, use a non-Channelling skill immediately after you stop Channelling to Empower it with the same 15% more damage bonus."]
+ "p100-sup-new-overchannel":["Overchannel","overchannel","https://poe2db.tw/us/Overchannel","PoE2DB ↗","After gaining Overchannel, use a non-Channelling skill immediately after you stop Channelling to Empower it with the same 15% more damage bonus."],
+ "p100-sup-new-beguiling-shades":["Beguiling Shades","beguiling_shades","https://pathofmuffins.com/gems/beguiling-shades","Path of Muffins 1.0.1 ↗","Link it to a skill that puts you into Stealth. When you’re about to be detected, it sacrifices your nearest Shade to avoid detection for 1 second. This can happen repeatedly while you have Shades to sacrifice."],
+ "p100-sup-new-explosive-retreat":["Explosive Retreat","explosive_retreat","https://poe2db.tw/us/Explosive_Retreat","PoE2DB ↗","When the supported skill puts you into Stealth, it drops a detonating projectile at your feet. The bomb copies the linked skill gem’s level: at gem levels 1–20 its Attack Damage is 50–181% of base. Its projectiles cannot Fork."],
+ "p100-sup-new-volatile-shades":["Volatile Shades","volatile_shades","https://poe2db.tw/us/Volatile_Shades","PoE2DB ↗","Shades created by the linked skill trigger a separate explosion on death. The explosion copies that skill gem’s level, dealing 60–245% of base Attack Damage at gem levels 1–20. Shade damage modifiers also apply to the explosion."]
 });
 function renderCurrentSupportMechanic101(entry){
  if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||entry.steamOnly||!Object.hasOwn(CURRENT_SUPPORT_MECHANIC_101,entry.id))return '';

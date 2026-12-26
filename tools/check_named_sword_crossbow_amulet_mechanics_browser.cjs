@@ -213,6 +213,47 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   ]);
   const neighbor=await open('the-adorned');
   a.equal(await neighbor.locator('[data-named-jewel-by-copy-extra]').count(),0);
-  await p.close(); console.log('PASS',e,width,'scoped named mechanics, by-copy jewels and separate forged outcomes');
+  await p.close();
+  const w=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});w.setDefaultTimeout(14000);
+  await w.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  const weapon=async id=>{
+   await w.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded'});
+   const pane=w.locator('[id="item-panel-'+id+'"]');await pane.waitFor();
+   await pane.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});return pane;
+  };
+  for(const [id,uid,bid,labels,values,urls] of [["unique:quill-rain:regular", 215, 2220, ["Physical Damage", "Critical Hit Chance", "Attacks per Second"], ["7–14", "5.00%", "1.25"], ["https://vaal.tools/uniques/quill_rain/", "https://pathofmuffins.com/uniques/quill-rain"]], ["unique:rampart-raptor:regular", 219, 2233, ["Physical Damage", "Critical Hit Chance", "Attacks per Second", "Reload Time"], ["9–16", "5.00%", "1.60", "0.85 seconds"], ["https://vaal.tools/uniques/rampart_raptor/", "https://pathofmuffins.com/uniques/rampart-raptor"]], ["unique:the-flesh-poppet:regular", 395, 2290, ["Physical Damage", "Critical Hit Chance", "Attacks per Second"], ["43–72", "8.00%", "1.25"], ["https://vaal.tools/uniques/the_flesh_poppet/", "https://pathofmuffins.com/uniques/the-flesh-poppet"]]]){
+   const pane=await weapon(id),stats=pane.locator('[data-current-regular-weapon-base101="1.0.1"]');
+   await stats.waitFor();a.equal(await stats.count(),1,id);
+   a.equal(await stats.getAttribute('data-unique-id'),String(uid),id);
+   a.equal(await stats.getAttribute('data-base-id'),String(bid),id);
+   a.equal(await stats.locator('h4').innerText(),'1.0.1 base weapon stats',id);
+   a.equal(await stats.locator(':scope > p').first().innerText(),'Before quality and modifiers.',id);
+   a.deepEqual(await stats.locator('dt').allTextContents(),labels,id);
+   a.deepEqual(await stats.locator('dd').allTextContents(),values,id);
+   a.deepEqual(await stats.locator('a').evaluateAll(es=>es.map(x=>[x.href,x.innerText,x.target,x.rel])),
+    [[urls[1],'Path of Muffins 1.0.1 ↗','_blank','noopener noreferrer']],id);
+   a.equal(await pane.locator('[data-item-historical-source-block] [data-current-regular-weapon-base101]').count(),0,id);
+   const mods=pane.locator('[data-current-unique-profile]');await mods.waitFor();
+   if(id==='unique:quill-rain:regular'){
+    a.match(await mods.innerText(),/100% increased Attack Speed/);
+    a.match(await mods.innerText(),/40% less Attack Damage/);
+    a.equal(await pane.locator('[data-quill-rain-second-forge]').count(),1);
+   }
+   if(id==='unique:rampart-raptor:regular'){
+    a.match(await mods.innerText(),/30% reduced Reload speed/i);
+    a.match(await mods.innerText(),/100% chance to not expend Ammunition if you've Reloaded Recently/);
+   }
+   if(id==='unique:the-flesh-poppet:regular'){
+    a.match(await mods.innerText(),/Copy a random Modifier from each enemy in your Presence when you Shapeshift to an Animal form/);
+    a.match(await mods.innerText(),/lost after 30 seconds or when you next Shapeshift/);
+   }
+  }
+  for(const id of ["base:shortbow:regular", "unique:quill-rain:runeforged", "base:tense-crossbow:regular", "unique:rampart-raptor:runeforged", "unique:rampart-raptor:runemastered", "base:tense-crossbow:runeforged", "base:tense-crossbow:runemastered", "base:vicious-talisman:regular", "unique:the-flesh-poppet:runeforged", "base:vicious-talisman:runeforged", "unique:splinterheart:regular"]){
+   const pane=await weapon(id);
+   await pane.locator(id.startsWith('base:')?'[data-base-reference],[data-reviewed-properties]':id.endsWith(':regular')?'[data-current-unique-profile]':'[data-current-named-upgrade]').first().waitFor();
+   a.equal(await pane.locator('[data-current-regular-weapon-base101]').count(),0,id);
+   if(id.startsWith('unique:')&&!id.endsWith(':regular'))a.equal(await pane.locator('[data-standard-item-image-details]').count(),1,id);
+  }
+  await w.close(); console.log('PASS',e,width,'scoped named mechanics, by-copy jewels and separate forged outcomes; three exact current regular weapon bases');
  }
 }finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1});
