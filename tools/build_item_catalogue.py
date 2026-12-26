@@ -4726,6 +4726,20 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and envelope['current_silks_regular_profile']['base_id']==2336,
                     'Wrong exact Silks regular 1.0.1 base predecessor')
             envelope['current_silks_base_101']={'version': '1.0.1', 'name': 'Silks of Veneration', 'kind': 'unique', 'slot': 'Body armour', 'variant': 'regular', 'unique_id': 294, 'base_id': 2339, 'base': 'Arcane Raiment', 'metadata': 'Metadata/Items/Armours/BodyArmours/FourBodyInt14', 'energy_shield': 138, 'base_intelligence': 116, 'displayed_intelligence': 121, 'named_req_level': 0, 'base_req_level': 0, 'base_drop_level': 67, 'excluded_runemastered_base_id': 5453, 'source': 'https://vaal.tools/uniques/silks_of_veneration/', 'recipe_corroboration_sha256': '8e8fc7b7cbd1f0cd3d183aaf99322b49ce747fabe804c09d19a0b09a7a7bd6ad', 'corroboration': 'https://pathofmuffins.com/uniques/silks-of-veneration', 'corroboration_version': '1.0.1', 'corroboration_steam_build': 27643583, 'second_corroboration': 'https://poe2db.tw/us/Arcane_Raiment', 'observed_date': '2026-12-26'}
+        if exact_recovery_witnesses and id_=='unique:morior-invictus:regular':
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='24583ca5899a9f29ac561ef7fde3a7d9cf53390f4403f16bde2e7c62af77bd4e'
+                    and (record['name'],record['kind'],record['slot'],record['variant'])==('Morior Invictus','unique','Body armour','regular')
+                    and envelope['current_armour_variant']['variant_key']=='grand-regalia-current-observation'
+                    and envelope['current_armour_variant']['equipment']['base']=='Grand Regalia',
+                    'Wrong exact regular armour 1.0.1 base predecessor')
+            envelope['current_regular_armour_base_101']={'version': '1.0.1', 'name': 'Morior Invictus', 'kind': 'unique', 'slot': 'Body armour', 'variant': 'regular', 'unique_id': 225, 'base_id': 2709, 'base': 'Grand Regalia', 'metadata': 'Metadata/Items/Armours/BodyArmours/FourBodyStrDexInt1', 'armour': 182, 'evasion': 165, 'energy_shield': 50, 'excluded_runemastered_base_id': 5487, 'source': 'https://vaal.tools/uniques/morior_invictus/', 'recipe_corroboration_sha256': '669047174e60c67873f78638852aec4a7f2159dd0af41c968c72b14fce7a936e', 'corroboration': 'https://pathofmuffins.com/uniques/morior-invictus', 'corroboration_version': '1.0.1', 'corroboration_steam_build': 27643583, 'observed_date': '2026-12-26'}
+        if exact_recovery_witnesses and id_=='unique:atziri-s-splendour:regular':
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='ac5215973431f2920622ef86e496d5f4c1ed52b3ab26baffaf2a6c5c628c6494'
+                    and (record['name'],record['kind'],record['slot'],record['variant'])==("Atziri's Splendour",'unique','Body armour','regular')
+                    and envelope['current_armour_variant']['variant_key']=='sacrificial-regalia-hybrid-focus-observation'
+                    and envelope['current_armour_variant']['equipment']['base']=='Sacrificial Regalia',
+                    'Wrong exact regular armour 1.0.1 base predecessor')
+            envelope['current_regular_armour_base_101']={'version': '1.0.1', 'name': "Atziri's Splendour", 'kind': 'unique', 'slot': 'Body armour', 'variant': 'regular', 'unique_id': 396, 'base_id': 2710, 'base': 'Sacrificial Regalia', 'metadata': 'Metadata/Items/Armours/BodyArmours/FourBodyStrDexInt2', 'armour': 273, 'evasion': 248, 'energy_shield': 76, 'excluded_runemastered_base_id': 5488, 'source': 'https://vaal.tools/uniques/atziri_s_splendour/', 'recipe_corroboration_sha256': '784801b90f64de41a465038c0bd109a0bba1f5b39f6636f91efa160b5bcb4044', 'corroboration': 'https://pathofmuffins.com/uniques/atziris-splendour', 'corroboration_version': '1.0.1', 'corroboration_steam_build': 27643583, 'observed_date': '2026-12-26'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"

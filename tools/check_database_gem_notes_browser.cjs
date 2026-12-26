@@ -285,6 +285,8 @@ const selector='[data-database-gem-note]';
      ["p100-sk-new-eclipse","Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null,"Requires 100 Glory to use. Darkness starts draining after the first 3 seconds.","1.0.0"],
      ["p100-sk-new-eviscerate","Eviscerate","eviscerate","Eviscerate","You cannot gain Frenzy Charges while using Eviscerate. Both weapons hit separately when dual-wielding.",null,"Requires 1 Frenzy Charge to use. The listed base action strikes 3 times per Frenzy Charge consumed, with 480% more Attack Speed for those strikes.","1.0.0"],
      ["p100-sk-new-scrap-collector","Scrap Collector","scrap_collector","Scrap_Collector","Ordnance lets you bypass Trap and Grenade skill cooldowns. Its default maximum is 3 before modifiers.","https://poe2db.tw/us/Ordnance","4 collected Scrap Parts become 1 Ordnance.","1.0.0"],
+     ["p100-sk-new-charged-slash","Charged Slash","charged_slash","Charged_Slash","Use regular Charged Slash if you need to apply Shock. From Ready Stance, it spins and fires 5 chaining projectiles before modifiers, but neither the spin nor its projectiles can Shock. Charged Slash also charges Buried Blades on hit.",null,"Base Mana for the primary action only. Supports, items, and other modifiers can change the amount you pay.","1.0.0"],
+     ["p100-sk-new-earthrend","Earthrend","earthrend","Earthrend","Earthrend leaves a Buried Blade at the end of the fissure. From Ready Stance, it instead places blades along the fissure. Up to 12 blades can be active, each lasting 8 seconds before modifiers. Chaining Lightning beams charge them for 4 seconds so they zap nearby targets.",null,"Base Mana for the primary action only. Supports, items, and other modifiers can change the amount you pay.","1.0.0"],
      ['p100-sk-new-grim-bargain','Grim Bargain',null,null,null,null,null,'1.0.0'],
      ['p100-sk-new-cloak-of-darkness','Cloak of Darkness',null,null,null,null,null,'1.0.0'],
      ['sg-89f20a3ea76a7dbc','Blink',null,null,null,null,null,'1.0.0'],
@@ -327,6 +329,37 @@ const selector='[data-database-gem-note]';
       A.ok(oldText.includes(oldFact),id+' missing prior value');
       if(id.endsWith('scrap-collector'))A.ok(oldText.includes('Remnants last 8 seconds.'),id);
       if(id.endsWith('eviscerate'))A.ok(oldText.includes('Deals 5% more damage per previous Strike during this use.'),id);
+      if(id==='p100-sk-new-charged-slash'||id==='p100-sk-new-earthrend'){
+       const mana=old.getByRole('table',{name:name+': Base Mana cost from the 1.0.0.2 game files',exact:true});
+       A.equal(await mana.count(),1,id);
+       A.equal(await mana.isVisible(),true,id);
+       A.deepEqual(await mana.locator('thead th').allTextContents(),['Gem level','Mana'],id);
+       const amounts=id==='p100-sk-new-charged-slash'?[4,5,6,7,8,9,10,11,12,14,15,17,18,20,22,24,26,28,30,33]:[5,5,6,7,8,9,10,12,13,14,16,17,19,21,23,25,27,29,32,34];
+       A.deepEqual(await mana.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Array.from(row.querySelectorAll('th,td'),cell=>cell.innerText))),amounts.map((amount,i)=>[String(i+1),String(amount)]),id);
+       const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
+       A.equal(await steam.count(),1,id);
+       A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       await steam.locator(':scope > summary').press('Enter');
+       await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
+       const steamText=await steam.innerText();
+       if(id==='p100-sk-new-charged-slash'){
+        A.match(steamText,/325% more chance to Shock/,id);
+        A.match(steamText,/40% less Attack Speed/,id);
+        A.match(steamText,/Chains 3 times/,id);
+        A.match(steamText,/Converts 100% of Physical damage to Lightning damage/,id);
+        A.ok(!steamText.includes('neither the spin nor its projectiles can Shock'),id);
+        const oldVaal=card.locator('[data-vaal-skill]');
+        A.equal(await oldVaal.count(),1,id);
+        A.match(await oldVaal.innerText(),/Readied Spin 30% → 306%.*projectiles 60% → 187%/,id);
+       }else{
+        A.match(steamText,/Blades charge for 4 seconds when Hit by Lightning beams/,id);
+        A.match(steamText,/Zaps targets within 3.5 metre radius/,id);
+        A.match(steamText,/Converts 100% of Physical damage to Lightning damage/,id);
+        A.ok(!steamText.includes('Up to 12 blades can be active'),id);
+       }
+       A.equal(await steam.locator('[data-current-skill-mechanic-101]').count(),0,id);
+       A.equal(await p.evaluate(id=>renderCurrentSkillMechanic101({...DATA.entries.find(e=>e.id===id),id:id+'-other'}),id),'',id);
+      }
       if(id==='p100-sk-new'){
        const damage=old.getByRole('table',{name:'Arcane Parry: Arcane Wave base Physical Damage from the 1.0.0.2 game files',exact:true});
        A.equal(await damage.count(),1,id);
