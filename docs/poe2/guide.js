@@ -1861,6 +1861,8 @@ function renderCurrentLineageSupport101(entry){
 }
 // Current support mechanics missing from the earlier numerical observations.
 const CURRENT_SUPPORT_MECHANIC_101=Object.freeze({
+ "p100-sup-new-calculated-traps":["Calculated Traps","calculated_traps","https://poe2db.tw/us/Calculated_Traps","PoE2DB ↗","Enemies walking over your supported traps won't trigger them. Detonator skills can set them off."],
+ "p100-sup-new-planned-fuse":["Planned Fuse","planned_fuse","https://poe2db.tw/us/Planned_Fuse","PoE2DB ↗","Grenades from supported skills only explode when a Detonator skill sets them off."],
  "p100-sup-new-infusion-inhibitor":["Infusion Inhibitor","infusion_inhibitor","https://exilenexus.com/poe2/gems/infusion-inhibitor","Exile Nexus ↗","Supported skills cannot consume Infusions."],
  "p100-sup-new-fire-inhibitor":["Fire Inhibitor","fire_inhibitor","https://poe2db.tw/us/Fire_Inhibitor","PoE2DB ↗","Supported skills cannot consume Fire Infusions."],
  "p100-sup-new-cold-inhibitor":["Cold Inhibitor","cold_inhibitor","https://poe2db.tw/us/Cold_Inhibitor","PoE2DB ↗","Supported skills cannot consume Cold Infusions."],
@@ -5325,7 +5327,7 @@ window.addEventListener('popstate',event=>{
 for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide'])
  window.addEventListener(type,event=>{if(event.isTrusted)clearHomePagesNativeReturn();},{capture:true,passive:true});
 function isMediaRoute(hash=location.hash){
- return ['#page=media','#official-media','#trailer-gallery'].includes(hash);
+ return ['#page=media','#official-media','#trailer-gallery','#media-castle-event-24689'].includes(hash);
 }
 function mediaVisitMarker(){
  const marker=history.state?.mediaVisit;
@@ -8457,6 +8459,8 @@ const topHistoryShortcuts={
  '#history-hotfix-100c-15409':'history-latest-hotfix-jump'
 };
 function rolloutSelector(page,to,openerId){
+ if(page==='overview'&&to==='#media-castle-event-24689'&&openerId==='home-castle-event-media')
+  return '#page-overview #home-castle-event-media[href="#media-castle-event-24689"]';
  if(page==='search-roadmap'&&to==='#passive-export-viewer-101'&&openerId==='global-current-tree-link')
   return '#page-search-roadmap #container-global .search-miss #global-current-tree-link[href="#passive-export-viewer-101"]';
  if(page==='search-roadmap'&&to==='#history-patch-101-24252'){
@@ -8742,6 +8746,24 @@ function handleHashRoute(event) {
    return;
   }
   if(h==='home-playstyle-paths')showClassesFromHash();
+  else if(h==='media-castle-event-24689'&&(!event||currentPage==='overview'||!mediaVisitMarker())){
+   routeToGuideView('media',()=>{
+    goPageReady('media',false,true);
+    const title=document.getElementById('media-castle-event-title');
+    if(!title)return;
+    title.focus({preventScroll:true});
+    const align=()=>window.scrollBy({top:title.getBoundingClientRect().top-globalSearchViewportTop()-12,behavior:'instant'});
+    align();
+    startMediaVisit();
+    const seq=guideViewSequence,allowed=itemArrival('#media-castle-event-24689');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
+     const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
+     const bottom=window.visualViewport?.height||innerHeight;
+     if(r.top<top+4||r.bottom>bottom-4){align();rememberMediaVisit();}
+    }));
+   });
+  }
   else if(isMediaRoute()&&event&&restoreMediaVisit(event))return;
   else if(h==='official-media'||h==='trailer-gallery'){
    routeToGuideView('media',()=>{

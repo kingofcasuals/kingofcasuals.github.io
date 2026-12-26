@@ -19,10 +19,40 @@ try{
    assert.doesNotMatch(await followup.innerText(),/next restart patch|will show the limit/);
    assert.match(await cradle.innerText(),/8[–-]12 seconds/i);
    assert.equal(await followup.locator('a').getAttribute('href'),link);
+   const capacity=cradle.locator('[data-cradle-capacity101]');
+   await capacity.waitFor();
+   assert.equal(await capacity.count(),1);
+   assert.equal(await capacity.innerText(),'Holds 150–250 Charges after its own modifier (base 50). There is no minimum charge cost to use it; it spends all stored charges to grant Bloodwell. Vaal Tools · 1.0.1 item data ↗ · PoE2K · named capacity ↗');
+   assert.deepEqual(await capacity.locator('a').evaluateAll(es=>es.map(e=>e.getAttribute('href'))),[
+    'https://vaal.tools/uniques/cradle_of_blood/','https://poe2k.com/db/uniques/cradle-of-blood']);
+   assert.match(await cradle.locator('[data-exact-current-item-note="cradle-bloodwell"]').innerText(),/1% of Damage as Extra Physical Damage per 10 flask charges.*charges spent, not the flask’s capacity/);
+   assert.doesNotMatch(await capacity.innerText(),/333 Mana|10 charges to use/);
+   assert.equal(await cradle.locator('[data-lavianga-base-recovery101]').count(),0);
+
    await p.goto(base+'#item='+encodeURIComponent('flask:anemic-flask:regular'),{waitUntil:'commit'});
    const anemic=p.getByRole('region',{name:'Anemic Flask item details',exact:true});
    await anemic.waitFor();await anemic.getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
    assert.equal(await anemic.locator('[data-item-official-followup="15301"]').count(),0);
+   assert.equal(await anemic.locator('[data-cradle-capacity101],[data-lavianga-base-recovery101]').count(),0);
+   await p.goto(base+'#item='+encodeURIComponent('unique:lavianga-s-spirits:regular'),{waitUntil:'commit'});
+   const lavi=p.getByRole('region',{name:"Lavianga's Spirits item details",exact:true});
+   const recovery=lavi.locator('[data-current-unique-profile] [data-lavianga-base-recovery101]');
+   await recovery.waitFor();assert.equal(await recovery.count(),1);
+   assert.equal(await recovery.innerText(),'Base recovery before the Unique’s modifiers: 185 Mana over 2 seconds. This flask reduces that amount by 70–80%, and its effect applies constantly rather than on manual use. Vaal Tools · 1.0.1 item data ↗ · Path of Muffins · named base stats ↗');
+   assert.deepEqual(await recovery.locator('a').evaluateAll(es=>es.map(e=>e.getAttribute('href'))),[
+    'https://vaal.tools/uniques/lavianga_s_spirits/','https://pathofmuffins.com/uniques/laviangas-spirits']);
+   assert.doesNotMatch(await recovery.innerText(),/36–55|37–56|37–57|charges per use|Level 40/);
+   assert.equal(await lavi.locator('[data-cradle-capacity101]').count(),0);
+   for(const [id,name,settled] of [
+    ['flask:gargantuan-mana-flask:regular','Gargantuan Mana Flask','[data-item-charge-observation]'],
+    ['unique:melting-maelstrom:regular','Melting Maelstrom','[data-current-accessory-base]']
+   ]){
+    await p.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'commit'});
+    const other=p.getByRole('region',{name:name+' item details',exact:true});
+    await other.locator(settled).first().waitFor();
+    assert.equal(await other.locator('[data-cradle-capacity101],[data-lavianga-base-recovery101]').count(),0,id);
+   }
+
    await p.goto(base+'#page=p100',{waitUntil:'commit'});
    const history=p.locator('#page-p100.active');
    await history.locator('#cat-p100').selectOption('Skills');
@@ -34,6 +64,7 @@ try{
    await note.waitFor();assert.equal(await note.locator('a').getAttribute('href'),link);
    assert.match(await note.innerText(),/no longer ignores chilled ground.*fixed missing visual effects/);
    assert.equal(await p.locator('.page-view.active [data-hotfix-100c-4]').count(),1);
+   assert.equal(await history.locator('[data-cradle-capacity101],[data-lavianga-base-recovery101]').count(),0);
    await p.goto(base+'#page=tips',{waitUntil:'commit'});
    const tips=p.locator('#page-tips.active'),tip=tips.locator('#tip-100c-hotfix-4');
    await tip.waitFor();assert.equal(await tip.locator('a').getAttribute('href'),link);

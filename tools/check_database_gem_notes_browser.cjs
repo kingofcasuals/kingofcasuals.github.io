@@ -343,6 +343,83 @@ const selector='[data-database-gem-note]';
     }
     A.deepEqual(errors,[]);await p.close();
    }
+   {
+    // These independent Detonator supports do not share the earlier search history.
+    const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+    await results.locator('.entry-row').first().waitFor();
+    for(const [id,name,slug,ref,expected,version] of [
+     ["p100-sup-new-calculated-traps","Calculated Traps","calculated_traps","https://poe2db.tw/us/Calculated_Traps","Enemies walking over your supported traps won't trigger them. Detonator skills can set them off.","1.0.0"],
+     ["p100-sup-new-planned-fuse","Planned Fuse","planned_fuse","https://poe2db.tw/us/Planned_Fuse","Grenades from supported skills only explode when a Detonator skill sets them off.","1.0.0"],
+     ['p100-sup-new-chain-reaction','Chain Reaction',null,null,null,'1.0.0'],
+     ['p100-sup-11-long-fuse','Long Fuse',null,null,null,'1.0.0'],
+     ['p050-sup-1-advancing-storm','Advancing Storm',null,null,null,'0.5.0']
+    ]){
+     const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+     await q.fill(term);await button.press('Enter');
+     try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
+     catch(error){
+      const witness=await p.evaluate(id=>{
+       const row=document.querySelector('#container-global [data-eid="'+id+'"]'),button=row?.querySelector('.toggle-label');
+       const visit=history.state?.globalSearchVisit;
+       return {id,query:document.querySelector('#search-global')?.value,hash:location.hash,historyLength:history.length,visit:visit?{key:visit.key,parent:visit.parent}:null,
+        row:row?.className,expanded:button?.getAttribute('aria-expanded'),activeElement:document.activeElement?.outerHTML.slice(0,250)};
+      },id);
+      console.error('Detonator Support Search open witness',JSON.stringify({width,errors,witness}));throw error;
+     }
+     const note=card.locator('[data-current-support-mechanic-101]');
+     A.equal(await note.count(),Number(Boolean(slug)),id);
+     if(slug){
+      await note.scrollIntoViewIfNeeded();
+      A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),'Vaal Tools 1.0.1 ↗ '+expected+' PoE2DB ↗',id);
+      const vaal=note.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}),other=note.getByRole('link',{name:'PoE2DB ↗',exact:true});
+      A.equal(await note.getByRole('link').count(),2,id);
+      A.equal(await vaal.getAttribute('href'),'https://vaal.tools/gems/'+slug+'/',id);
+      A.equal(await other.getAttribute('href'),ref,id);
+      for(const link of [vaal,other]){
+       A.equal(await link.getAttribute('target'),'_blank',id);
+       A.equal(await link.getAttribute('rel'),'noopener noreferrer',id);
+      }
+      A.equal(await card.locator('details [data-current-support-mechanic-101],.skill-patch-scope [data-current-support-mechanic-101]').count(),0,id);
+      A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().left>=-1&&el.getBoundingClientRect().right<=innerWidth+1),id+' overflow '+width);
+      const calculated=id.endsWith('calculated-traps');
+      const old=calculated?card.locator('details.client-observation:not([data-client-build])').filter({hasText:'From the 1.0.0.2 game files'}):card.locator('details[data-client-build="1.0.0.2"]');
+      A.equal(await old.count(),1,id);
+      A.equal(await old.locator('summary').innerText(),'From the 1.0.0.2 game files',id);
+      await old.locator('summary').press('Enter');
+      if(!calculated)await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+      const oldText=await old.innerText();
+      if(calculated)A.ok(oldText.includes('Supported skills deal 15% more Trap Damage.'),id);
+      else{
+       A.ok(oldText.includes('Supported skills have a Grenade limit of 4.'),id);
+       A.ok(oldText.includes('Detonations from supported skills deal 40% more Damage.'),id);
+      }
+      A.ok(!oldText.includes(expected),id+' current mechanic must stay separate');
+      A.equal(await old.locator('[data-current-support-mechanic-101]').count(),0,id);
+      A.deepEqual(await p.evaluate(id=>{
+       const row=DATA.entries.find(e=>e.id===id);
+       return [{...row,ver:'0.5.0'},{...row,entity:'Different Support'},{...row,cat:'Skills'},{...row,steamOnly:true}].map(renderCurrentSupportMechanic101);
+      },id),['','','',''],id);
+     }else if(id==='p100-sup-11-long-fuse'){
+      const old=card.locator('details[data-client-build="1.0.0.2"]');
+      A.equal(await old.count(),1,id);await old.locator('summary').press('Enter');
+      await card.locator('details[data-client-build="1.0.0.2"][data-load-state="loaded"]').waitFor();
+      const text=(await old.innerText()).replace(/\s+/g,' ');
+      A.ok(text.includes('Long Fuse I: Detonations from supported skills deal 30% more damage. Supported skills have 50% increased detonation time.'),id);
+      A.ok(text.includes('Long Fuse II: Detonations from supported skills deal 35% more damage. Supported skills have 70% increased detonation time.'),id);
+     }
+     await p.goBack({waitUntil:'commit'});
+     await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+     A.equal(await q.inputValue(),term,id);
+     await scope.selectOption('NUMERIC');
+     A.equal(await results.locator('[data-current-support-mechanic-101]').count(),0,id);
+     await scope.selectOption('ALL');
+    }
+    A.deepEqual(errors,[]);await p.close();
+   }
    console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
  }finally{await b.close()}

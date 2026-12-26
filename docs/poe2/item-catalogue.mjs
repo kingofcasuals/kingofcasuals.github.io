@@ -5821,7 +5821,29 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     const note=create('p','One possible roll: +10–14 Spirit per filled socket. This is not guaranteed. ');
     const old=create('p','Before 0.4.0, that roll was +6–10. GGG said existing copies could be updated with a Divine Orb. ');
     note.append(a);old.append(b);
-    options.append(create('summary','Example socket modifier'),note,old);section.append(options);
+    const exactPool=envelope.id===row.id&&row.id==='unique:morior-invictus:regular'&&row.detail?.sha256==='24583ca5899a9f29ac561ef7fde3a7d9cf53390f4403f16bde2e7c62af77bd4e'&&
+     [row,envelope.record,profile].every(x=>x?.name==='Morior Invictus'&&x.kind==='unique'&&x.slot==='Body armour'&&x.variant==='regular')&&
+     !row.historical_identity&&!envelope.record.historical_identity&&profile.source_build==='1.0.0b'&&
+     profile.variant_key==='grand-regalia-current-observation'&&profile.mode==='current_named_armour_partial'&&
+     profile.sources.includes('https://vaal.tools/uniques/morior_invictus/')&&
+     profile.equipment.base==='Grand Regalia'&&profile.equipment.built_in_augment_sockets===4&&
+     native.explicit.length===1&&native.explicit[0]==='Rolls three random socket modifiers.';
+    options.append(create('summary',exactPool?'Possible socket modifiers (3 on each copy)':'Example socket modifier'),note);
+    if(exactPool){
+     // 1.0.1 exact named Unique 225 / regular Grand Regalia 2709;
+     // raw cultivation rows 6, 26, 13, 15, 9, 20, 11, 17, 4, 28.
+     // Current named PoE2DB lists exactly these ten options, not the older raw rows.
+     const pool=create('div');pool.dataset.moriorSocketRolls101='';
+     const list=create('ul');
+     for(const line of ["+5–7 to all Attributes", "+8–10% to all Elemental Resistances", "+45–60 to maximum Life", "+50–60 to maximum Mana", "+10–13% to Chaos Resistance", "9–12% increased Global Armour, Evasion and Energy Shield", "8–12 Life Regeneration per second", "Hits against you have 15–20% reduced Critical Damage Bonus", "+10–14 to Spirit", "+70–90 to Stun Threshold"])list.append(create('li',line+' per filled socket'));
+     const src=create('div'),raw=create('a','Vaal Tools · 1.0.1 item data ↗'),db=create('a','PoE2DB · current modifier pool ↗');
+     raw.href='https://vaal.tools/uniques/morior_invictus/';
+     db.href='https://poe2db.tw/us/Morior_Invictus#:~:text=Morior%20Invictus%20Modifiers';
+     for(const link of [raw,db]){link.target='_blank';link.rel='noopener noreferrer';}
+     src.append(raw,' · ',db);
+     pool.append(create('div','These are the ten possible rolls. Only the three on your copy apply.'),list,src);options.append(pool);
+    }
+    options.append(old);section.append(options);
    }
    if(profile.equipment.equipLevelHold?.regularBaseId===2704){
     const caution=create('p','Equip level not verified. Level 65 is confirmed only as the base armour’s drop level in the 1.0.0b data.');
@@ -6302,6 +6324,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    info.className='item-detail-base';
    info.textContent=profile.base;
    block.append(heading,info);
+   // 1.0.1 exact named Unique 392 / regular Gargantuan Mana Flask 2680.
+   if(envelope.id===row.id&&row.id==='unique:lavianga-s-spirits:regular'&&row.detail?.sha256==='ef2ac7ecfd707e7da30c7e25c8adfea9e0fd96eb5c2861ee7427c27f255d9787'&&
+      [row,record,profile].every(x=>x?.name==="Lavianga's Spirits"&&x.slot==='Flask')&&
+      [row,record].every(x=>x.kind==='unique'&&x.variant==='regular'&&!x.historical_identity)&&
+      profile.unique_id===392&&profile.base==='Gargantuan Mana Flask'&&
+      profile.base_metadata==='Metadata/Items/Flasks/FourFlaskMana7'&&profile.evidence==='pob_repoe'&&
+      profile.stats.some(f=>f[1]==='This Flask cannot be Used but applies its Effect constantly')&&
+      profile.stats.some(f=>f[1]==='(70-80)% reduced Amount Recovered')){
+    const note=create('p','Base recovery before the Unique’s modifiers: 185 Mana over 2 seconds. This flask reduces that amount by 70–80%, and its effect applies constantly rather than on manual use. ');
+    note.dataset.laviangaBaseRecovery101='';
+    note.append(link('Vaal Tools · 1.0.1 item data ↗','https://vaal.tools/uniques/lavianga_s_spirits/'),
+     ' · ',link('Path of Muffins · named base stats ↗','https://pathofmuffins.com/uniques/laviangas-spirits'));
+    block.append(note);
+   }
    const fields=[];
    const verification=envelope.named_body_equip||envelope.named_armour_equip;
    const sources={'Body armour':'https://poe2db.tw/Body_Armours',Helmet:'https://poe2db.tw/us/Helmets',Gloves:'https://poe2db.tw/us/Gloves',Boots:'https://poe2db.tw/us/Boots'};
@@ -7654,6 +7690,22 @@ function renderNamedUpgrade(envelope,row){
     const link=create('a','1.0.0c named item data ↗');link.href='https://vaal.tools/uniques/hinekora_s_will/#:~:text=Raw%20Data%20from%20Game%20Files';
     link.target='_blank';link.rel='noopener noreferrer';rank.append(link);currentReference.push(rank);
    }
+  }
+  // 1.0.1 exact named Unique 453 / regular Anemic Flask 2683.
+  const cradleCapacity=envelope?.current_projected_tooltip;
+  if(envelope?.id===row.id&&row.id==='unique:cradle-of-blood:regular'&&row.detail?.sha256==='d45151d696410aec09b093da69e2ee5803c69d5c7b3e6735cabc322c535580bc'&&
+     [row,record,cradleCapacity].every(x=>x?.name==='Cradle of Blood'&&x.kind==='unique'&&x.slot==='Flask'&&x.variant==='regular')&&
+     !row.historical_identity&&!record.historical_identity&&cradleCapacity.build==='1.0.0b'&&
+     cradleCapacity.base==='Anemic Flask'&&cradleCapacity.primary_source==='https://vaal.tools/uniques/cradle_of_blood/'&&
+     ['No Mana Recovery','(200-400)% increased maximum Charges','Requires no charge to use','Consumes all charges when used to grant Bloodwell for (8-12) seconds'].every(x=>cradleCapacity.native.includes(x))){
+   const note=create('p','Holds 150–250 Charges after its own modifier (base 50). There is no minimum charge cost to use it; it spends all stored charges to grant Bloodwell. ');
+   note.dataset.cradleCapacity101='';
+   for(const [i,[label,href]] of [['Vaal Tools · 1.0.1 item data ↗','https://vaal.tools/uniques/cradle_of_blood/'],
+    ['PoE2K · named capacity ↗','https://poe2k.com/db/uniques/cradle-of-blood']].entries()){
+    if(i)note.append(' · ');
+    const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a);
+   }
+   currentReference.push(note);
   }
   const belt=beltNote(row,record,sources);
   if(belt)currentReference.push(belt);

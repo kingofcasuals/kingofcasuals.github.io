@@ -94,9 +94,9 @@ function syncAttackFilter(){
  setText('attack-status',!view?'Attack flags unavailable.':!n?(allowed?(control.checked?'No attack reports available. Castle safety is unknown. Search matches and weapon flags remain visible.':'No attack reports available. Castle safety is unknown.'):'No attack flags supplied for this observation. This does not mean castles are safe.'):attacked+(attacked===1?' castle':' castles')+' reported under attack; '+n+' of '+view.data.length+(n===1?' has':' have')+' an explicit attack flag. '+(allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
 }
 function visibleCastle(c){if(!c)return false;return ownerMatches.has(c.index)||isWeapon(c)||((!$('attacks-only').checked||isAttacked(c))&&(filter==='all'||(inPlay(c)&&c.faction===filter)));}
-// A numeric result is below the details on a narrow layout. Keep its exact
-// keyboard destination visible if native focus/scroll or layout settles later.
-function revealNumericCastleDetails(id,snapshot,query){
+// Keyboard shortcuts can be below the details. Keep their exact selected
+// castle visible if native focus/scroll or layout settles later.
+function revealCastleDetails(id,snapshot,query){
  const heading=$('detail-title'),details=$('details'),cancel=new AbortController();
  const signal=cancel.signal;
  for(const type of ['pointerdown','touchstart','wheel','keydown','pagehide'])
@@ -129,7 +129,7 @@ function updateOwnerMatches(){
   const li=make('li'),button=make('button','#'+c.index+' · '+c.faction+' · '),name=make('bdi',ownerName(c)||'Owner unavailable in saved data');
   button.type='button';button.dataset.ownerMatch=String(c.index);button.append(name);
   if(!inPlay(c))button.append(document.createTextNode(' · Destroyed (not in play)'));
-  button.addEventListener('click',e=>{selectCastle(c.index,{center:true});if(castleId&&e.isTrusted&&e.detail===0)revealNumericCastleDetails(c.index,view,query);else $('castle-select').focus();});li.append(button);return li;
+  button.addEventListener('click',e=>{selectCastle(c.index,{center:true});if(castleId&&e.isTrusted&&e.detail===0)revealCastleDetails(c.index,view,query);else $('castle-select').focus();});li.append(button);return li;
  }));
 }
 function refreshOwnerSearch(){
@@ -318,7 +318,14 @@ $('background-file').onchange=async()=>{const f=$('background-file').files?.[0];
  finally{if(gen===backgroundGeneration){$('background-file').value='';if(!backgroundImage){const b=$('background-remove');if(document.activeElement===b)$('background-mode').focus();b.disabled=true;}}}};
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-faction]');if(b)setFilter(b.dataset.faction);});
 $('castle-select').onchange=()=>{const v=$('castle-select').value;if(v===''){selection=null;renderRecords();renderDetails();draw();}else selectCastle(Number(v),{center:true});};
-$('find-weapon').onclick=()=>{const matches=view?.data.filter(isWeapon)||[];if(matches.length!==1)return;selectCastle(matches[0].index,{center:true});$('castle-select').focus();};
+$('find-weapon').onclick=e=>{
+ const matches=view?.data.filter(isWeapon)||[];
+ if(matches.length!==1)return;
+ const id=matches[0].index;
+ selectCastle(id,{center:true});
+ if(e.isTrusted&&e.detail===0)revealCastleDetails(id,view,$('owner-query').value.trim());
+ else $('castle-select').focus();
+};
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.map-layout').requestFullscreen();}catch{setText('map-help','Fullscreen is unavailable on this device. Use zoom and Fit map instead.');}};
 $('fullscreen').hidden=!document.fullscreenEnabled;document.addEventListener('fullscreenchange',()=>{setText('fullscreen',document.fullscreenElement?'Exit fullscreen':'Fullscreen');scheduleResize();});
 function scheduleResize(){if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize();});}

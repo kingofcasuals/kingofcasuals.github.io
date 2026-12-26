@@ -47,30 +47,50 @@ const knownInline=new Set(inline.values());
    return r.abort();
   });
   async function exactDecodedArt(proof){
-   // Keep the exact readiness witness and real decode in the same browser
-   // evaluation. A later locator evaluation can select a different lazy node.
+   // Playwright evaluates waitForFunction predicates synchronously. Returning
+   // a Promise that resolves false can be mistaken for readiness. Return the
+   // actual ready image node synchronously, then decode that exact handle.
+   const deadline=performance.now()+12000;
+   let ready,failed=false;
+   async function withinDeadline(promise,phase){
+    let timer;
+    const remaining=deadline-performance.now();
+    const timeout=()=>Error('Exact caster artwork exceeded 12000ms: '+phase);
+    if(remaining<=0){Promise.resolve(promise).catch(()=>{});throw timeout();}
+    try{
+     const value=await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(timeout()),remaining);})]);
+     if(performance.now()>deadline)throw timeout();
+     return value;
+    }finally{clearTimeout(timer);}
+   }
    try{
-    const ready=await page.waitForFunction(async ({selector,url,w,h})=>{
+    ready=await page.waitForFunction(({selector,url,w,h})=>{
      const im=document.querySelector(selector),absolute=new URL(url,document.baseURI).href;
+     return im?.isConnected&&im.getAttribute('src')===url&&im.currentSrc===absolute&&im.complete&&im.naturalWidth===w&&im.naturalHeight===h?im:false;
+    },proof,{timeout:Math.max(1,deadline-performance.now())});
+    await withinDeadline(ready.evaluate(async (im,{selector,url,w,h})=>{
+     const absolute=new URL(url,document.baseURI).href;
      const same=i=>i?.isConnected&&document.querySelector(selector)===i&&i.getAttribute('src')===url&&i.currentSrc===absolute&&i.complete&&i.naturalWidth===w&&i.naturalHeight===h;
      const state=i=>({sameNode:document.querySelector(selector)===i,connected:i?.isConnected,src:i?.getAttribute('src'),currentSrc:i?.currentSrc,complete:i?.complete,w:i?.naturalWidth,h:i?.naturalHeight,loading:i?.loading,visibility:document.visibilityState,hash:location.hash});
-     if(!same(im))return false;
+     if(!same(im))throw Error('Exact caster artwork changed before frame: '+JSON.stringify(state(im)));
      await new Promise(requestAnimationFrame);
-     if(!same(im))return false;
+     if(!same(im))throw Error('Exact caster artwork changed after frame: '+JSON.stringify(state(im)));
      const before=state(im);
      try{await im.decode();}
      catch(error){
-      // A real rejection remains a failure, including EncodingError on a
-      // seemingly loaded image. Capture the actual same-node state at failure.
       throw Error('Exact caster native decode rejected: '+JSON.stringify({name:error.name,message:error.message,before,after:state(im)}));
      }
      if(!same(im))throw Error('Exact caster artwork changed during decode: '+JSON.stringify({before,after:state(im)}));
-     return true;
-    },proof,{timeout:12000});
-    await ready.dispose();
+    },proof),'same-node frame/decode');
    }catch(error){
+    failed=true;
     console.error('Caster art readiness/decode',engine,width,proof,error.message);
     throw error;
+   }finally{
+    if(ready){
+     try{await withinDeadline(ready.dispose(),'handle disposal');}
+     catch(error){if(!failed)throw error;console.error('Caster art handle cleanup',engine,width,proof,error.message);}
+    }
    }
   }
   async function open(name,itemId){
