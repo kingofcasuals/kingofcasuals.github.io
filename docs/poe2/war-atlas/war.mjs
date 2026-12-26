@@ -2,6 +2,21 @@ import {drawBackground} from './background.mjs';
 import {FACTIONS,isWeapon,isAttacked,graph,summarize,changes,formatTime,timeOf,findOwners,inPlay,rankOwners} from './model.mjs';
 import {loadCache,topologyKey,withoutOwners,STALE_MS} from './cache.mjs';
 import {fetchOwnerOverlay} from './owner-source.mjs';
+// Pair only an exact native Home keyboard departure with the adjacent Atlas entry.
+(function bindHomeAtlasArrival(){
+ try{
+  const nav=window.navigation,current=nav?.currentEntry,activation=nav?.activation,from=activation?.from;
+  if(activation?.navigationType!=='push'||!from?.key||!current?.key||from.index!==current.index-1)return;
+  const source=new URL('../',location.href),expected=new URL('./',location.href);
+  const saved=from.getState()?.homeAtlasOrigin;
+  if(location.href!==expected.href||!saved||saved.key!==from.key||saved.to!==location.href||!saved.token||
+     (from.url&&from.url!==saved.from))return;
+  const previous=new URL(saved.from);
+  if(previous.origin!==source.origin||previous.pathname!==source.pathname||previous.search||
+     !['','#page=overview'].includes(previous.hash))return;
+  sessionStorage.setItem('koc-home-atlas-arrival-v1',JSON.stringify({from:from.key,to:current.key,token:saved.token}));
+ }catch{/* Ordinary Atlas loading is unaffected if a native receipt is unavailable. */}
+})();
 const demo=document.documentElement.dataset.cacheMode==='synthetic-test';
 let cacheInfo={},loading=false,resizeFrame=0,expiryTimer=0,historySummaries=new Map();
 let ownerOverlay=null,ownerController=null,ownerEpoch=0;
