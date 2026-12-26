@@ -42,6 +42,18 @@ const channel='https://www.twitch.tv/emp1241';
     await p.evaluate(()=>document.documentElement.style.fontSize='200%');
     const enlarged=await boxes(); readable(enlarged);
     if(width===320)assert.ok(enlarged.bar.h>normal.bar.h,'320px enlarged layout wraps instead of clipping');
+    if(width===390){
+     await p.evaluate(()=>document.documentElement.style.fontSize='');
+     const pages=mobile.locator('#mobile-pages-toggle');
+     await pages.click();
+     await p.locator('#sidebar.open .nav-link[data-page="overview"]').click();
+     await p.locator('#page-overview.active #home-build-query').waitFor();
+     assert.equal(await p.locator('.page-tabs-bar').isVisible(),false,'compact Home still uses Pages');
+     await pages.click();
+     assert.equal(await pages.getAttribute('aria-expanded'),'true');
+     await p.locator('#sidebar.open .nav-link[data-page="classes"]').click();
+     await p.locator('#page-classes.active').waitFor();
+    }
     console.log('PASS',engine,width,'Watch EMP and Pages ≥44px; normal single row; reflow at 200%');
    }else{
     assert.equal(await mobile.locator('.mobile-watch').isVisible(),false);
@@ -49,6 +61,72 @@ const channel='https://www.twitch.tv/emp1241';
     assert.equal(await desktopWatch.getAttribute('href'),channel);
    }
    await p.close();
+  }
+  // Desktop Home must keep the same navigation as every other guide page, even
+  // after a player leaves the tab strip's focus or uses browser Back.
+  for(const [width,height] of [[1152,540],[1363,936],[1920,720]]){
+   const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+   try{
+    p.setDefaultTimeout(10000);
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    const bar=p.locator('nav.page-tabs-bar');
+    const home=bar.locator('[data-page="overview"]'),analysis=bar.locator('[data-page="analytics"]');
+    const field=p.locator('#page-overview.active #home-build-query');
+    const state=()=>bar.evaluate(el=>{
+     const rect=el.getBoundingClientRect(),nodes=[...el.querySelectorAll('.page-tab')];
+     const witness=node=>{
+      const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      return {page:node.dataset.page,rect:[r.left,r.top,r.right,r.bottom],
+       visible:r.width>0&&r.height>0,hit:node.contains(document.elementFromPoint(x,y))};
+     };
+     return {width:innerWidth,height:innerHeight,doc:document.documentElement.scrollWidth,
+      hash:location.hash,y:scrollY,display:getComputedStyle(el).display,rect:[rect.left,rect.top,rect.right,rect.bottom],
+      scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,active:document.activeElement?.dataset.page,
+      focus:document.activeElement?.id,tabs:nodes.map(witness)};
+    });
+    const verify=async label=>{
+     const s=await state(),msg=label+' '+JSON.stringify(s);
+     assert.equal(s.display,'flex',msg);
+     assert.equal(s.tabs.length,8,msg);
+     assert.ok(s.rect[2]<=s.width+1&&s.rect[1]>=-1&&s.rect[3]<=s.height+1,msg);
+     assert.ok(s.tabs.every(x=>x.visible),msg);
+     // At narrower desktop widths the existing horizontal strip scrolls; do
+     // not require all eight tabs to fit at once.
+     assert.ok(s.tabs[0].hit&&s.tabs[1].hit,msg);
+     assert.ok(s.doc<=s.width+1,msg);
+    };
+    await p.goto(base);await field.waitFor();
+    await verify('canonical cold Home');
+    await home.press('Tab');
+    assert.equal(await analysis.evaluate(el=>el===document.activeElement),true);
+    await p.keyboard.press('Enter');
+    await p.locator('#page-analytics.active').waitFor();
+    await p.keyboard.press('End');
+    await home.click();await field.waitFor();
+    assert.equal(new URL(p.url()).hash,'#page=overview');
+    await field.click();
+    assert.equal(await field.evaluate(el=>el===document.activeElement),true);
+    await verify('Home after top page tab and focus leaves navigation');
+    await p.goBack({waitUntil:'commit'});await p.locator('#page-analytics.active').waitFor();
+    await p.goBack({waitUntil:'commit'});await field.waitFor();
+    assert.equal(new URL(p.url()).hash,'');
+    await verify('canonical Home native Back');
+    // Real sidebar Home activation must not depend on focus inside the strip.
+    await analysis.click();await p.locator('#page-analytics.active').waitFor();
+    await p.locator('#sidebar .nav-link[data-page="overview"]').click();await field.waitFor();
+    await verify('Home from sidebar');
+    // The existing tab strip remains keyboard reachable when horizontally
+    // clipped. Native Tab scrolls its final route into the viewport.
+    await home.press('Tab');
+    for(let i=0;i<6;i++)await p.keyboard.press('Tab');
+    const media=bar.locator('[data-page="media"]');
+    assert.equal(await media.evaluate(el=>el===document.activeElement),true);
+    const last=await state();
+    assert.ok(last.tabs.at(-1).hit,JSON.stringify(last));
+    await p.keyboard.press('Enter');
+    await p.locator('#page-media.active').waitFor();
+    console.log('PASS',engine,width+'×'+height,'desktop Home tabs visible without focus, Back, sidebar and horizontal keyboard navigation');
+   }finally{await p.close();}
   }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

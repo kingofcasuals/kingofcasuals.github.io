@@ -5921,9 +5921,26 @@ function ascendancyTreeMarkup(cls,asc){
  const changes=renderChanges(prefix);
  const variantChanges=name==='Lich'?renderChanges('Abyssal Lich — '):'';
  return '<div class="asc-current-note"><p><strong>1.0 changes we’ve checked</strong> · A full 1.0 diagram isn’t indexed here.</p>'+
-  (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':'<p>No direct change for this Ascendancy is indexed here. That does not mean it went unchanged.</p>')+
+  (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':cls.id==='cls-sorceress'&&name==='Chronomancer'?'<p>The 1.0 Temporal Rift bug fix is listed in the patch history below.</p>':'<p>No direct change for this Ascendancy is indexed here. That does not mean it went unchanged.</p>')+
   (variantChanges?'<p><strong>Abyssal Lich variant · 1.0 changes</strong></p><ul class="asc-tree-nodes">'+variantChanges+'</ul>':'')+
   '<p><a class="asc-evidence-link" href="#'+ascHistoricalId(name)+'">'+(ASCENDANCY_ORIGINAL_REVEALS[name]?.credit?'Open the annotated card and 0.5.5 node stats':'Open the original reveal and 0.5.5 node stats')+'</a></p></div>';
+}
+// Checked Sorceress history links are scoped by exact class, Ascendancy and version.
+function sorceressTimelineSources(cls,asc,step){
+ if(cls.id!=='cls-sorceress'||!['Stormweaver','Chronomancer','Disciple of Varashta'].includes(asc.name))return '';
+ const ver=step[0],base='https://pathofexile2.com/community/post/',tree='https://github.com/grindinggear/poe2-skilltree-export/blob/';
+ const refs=[];
+ if(ver==='1.0.0'){
+  const fragments={'Stormweaver':'The Elemental Storm skill granted by the Tempest Caller','Chronomancer':"Fixed a bug where the Chronomancer's Temporal Rift",'Disciple of Varashta':"The Kelari's Malediction Skill granted by"};
+  refs.push(['GGG 1.0 notes',base+'683#:~:text='+encodeURIComponent(fragments[asc.name])]);
+  if(asc.name!=='Disciple of Varashta')refs.push(['0.5.5 tree',tree+'bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json'],['1.0 preview tree',tree+'73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json']);
+ }else if(ver==='1.0.0c'&&asc.name==='Disciple of Varashta'){
+  refs.push(['GGG 1.0.0c notes',base+'12865']);
+ }else if(ver==='1.0.1'){
+  if(asc.name!=='Chronomancer')refs.push(['GGG 1.0.1 notes',base+'24252']);
+  refs.push(['GGG 1.0.1 tree',tree+'1a72b08b75823aae3110523a81f164a99511e7e7/data.json']);
+ }
+ return refs.length?' <span class="source-tag" data-sorceress-history-sources>'+refs.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>').join(' · ')+'</span>':'';
 }
 function ascendancyHistoryPanelId(classId,name){return 'asc-history-'+classId+'-'+encodeURIComponent(name);}
 function routeAscendancyEvidence(id){
@@ -6441,7 +6458,7 @@ function renderClasses() {
         <div class="asc-step">
           <span class="p-tag">[${esc(st[0])}]</span>
           <span class="badge b-${esc(st[1])}" style="margin-right:5px;">${esc(st[1])}</span>
-          <span>${linkedNames(st[2])}</span>
+          <span>${linkedNames(st[2])}${sorceressTimelineSources(cls,asc,st)}</span>
         </div>
       `).join('');
       return `

@@ -99,6 +99,39 @@ const includes = (text, s) => assert.ok(text.includes(s), 'Expected: '+s);
    includes(await lichPreview.innerText(),'These stats are for Lich.');
    assert.doesNotMatch(await lichPreview.innerText(),/Umbral Well|25% chance to Pierce/);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   // Exact new Sorceress history and evidence, separate from the original reveal.
+   const sorcCases=[
+    ['Stormweaver',[['1.0.0','MIXED',['20% more damage','12% increased spell Critical Hit Chance','20% increased Critical Spell Damage Bonus']],['1.0.1','REWORK',['Chill strength and Shock chance','Reallocate points if you had either old Shaper']]]],
+    ['Chronomancer',[['1.0.0','REWORK',['Temporal Rift now works at extreme cast speed','20% Repeat chance for repeatable spells','Separate support buffs']],['1.0.1','UNTOUCHED',['No passive-tree balance changes in 1.0.1.']]]],
+    ['Disciple of Varashta',[['1.0.0','MIXED',['Cooldown Recovery Speed','Ruzhan’s Gambit','socketed augments','Detonators','Separate nerfs','Undead']],['1.0.0c','BUFF',['Spell Cascade','Ruzhan’s Brand Command','not Ruzhan’s Gambit']],['1.0.1','UNTOUCHED',['No node changes.','Undamageable minions no longer die through Last Gasp or Conqueror’s Demand.']]]]
+   ];
+   for(const [name,expected] of sorcCases){
+    const id='asc-history-cls-sorceress-'+encodeURIComponent(name);
+    await go(id);
+    const panel=active('[id='+JSON.stringify(id)+']'),classBadge=active('#cls-sorceress .class-card-actions .badge');
+    await panel.locator('.asc-timeline').waitFor({state:'visible'});
+    assert.equal(await classBadge.innerText(),'MIXED');
+    const steps=panel.locator('.asc-step');
+    const current=steps.filter({has:p.locator('.p-tag').filter({hasText:/^\[1\.0\./})});
+    assert.equal(await current.count(),expected.length,name);
+    for(let i=0;i<expected.length;i++){
+     const [version,verdict,needles]=expected[i],step=current.nth(i);
+     assert.equal(await step.locator('.p-tag').innerText(),'['+version+']');
+     assert.equal(await step.locator('.badge').innerText(),verdict);
+     for(const needle of needles)includes(await step.innerText(),needle);
+     const refs=await step.locator('[data-sorceress-history-sources] a').evaluateAll(as=>as.map(a=>[a.getAttribute('href'),a.target,a.rel]));
+     const wanted=version==='1.0.0c'?['https://pathofexile2.com/community/post/12865']:version==='1.0.1'?
+      [...(name==='Chronomancer'?[]:['https://pathofexile2.com/community/post/24252']),'https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json']:
+      ['https://pathofexile2.com/community/post/683#:~:text='+encodeURIComponent({'Stormweaver':'The Elemental Storm skill granted by the Tempest Caller','Chronomancer':"Fixed a bug where the Chronomancer's Temporal Rift",'Disciple of Varashta':"The Kelari's Malediction Skill granted by"}[name]),...(name==='Disciple of Varashta'?[]:['https://github.com/grindinggear/poe2-skilltree-export/blob/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json','https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json'])];
+     assert.deepEqual(refs,wanted.map(href=>[href,'_blank','noopener noreferrer']));
+    }
+    if(name==='Chronomancer'){
+     assert.match(await panel.locator('.asc-current-note').innerText(),/Temporal Rift bug fix/);
+     assert.doesNotMatch(await panel.locator('.asc-current-note').innerText(),/No direct change/);
+     assert.match(await steps.filter({hasText:'[0.5.0]'}).innerText(),/four seconds after that hit.*Temporal Rift clears the delayed damage/);
+    }
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   }
    console.log('PASS',engine,width,'4 Pathfinder grants + exact Umbral variant, official sources and current scope, unchanged Acidic/base-Lich/preview routes');
    await c.close();
  } } finally { await b.close(); }

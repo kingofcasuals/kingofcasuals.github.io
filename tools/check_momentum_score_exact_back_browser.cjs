@@ -36,7 +36,10 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    await p.locator('#page-classes.active').waitFor();assert.equal(new URL(p.url()).hash,hash);
    await p.goBack({waitUntil:'commit'});await p.locator('#page-analytics.active').waitFor();await settled();
   };
-  for(const [name,next] of [['Stormweaver','Martial Artist'],['Chronomancer','Infernalist'],['Acolyte of Chayula','Invoker']]){
+  // Independently computed from the exact recorded timelines and default weights.
+  for(const [name,score] of [['Stormweaver',68],['Chronomancer',81],['Disciple of Varashta',74]])
+   assert.equal(await chart.locator('a[data-momentum-ascendancy='+JSON.stringify(name)+']').getAttribute('aria-label'),name+' patch history; score '+score+' out of 100');
+  for(const [name,next] of [['Stormweaver','Shaman'],['Chronomancer','Blood Mage'],['Acolyte of Chayula','Disciple of Varashta']]){
    const link=chart.locator('a[aria-label^="'+name+' patch history;"]');
    await lab.getByRole('button',{name:'Set nerf weight to −24'}).focus();
    for(let i=0;i<27&&!await owns(link);i++)await p.keyboard.press('Tab');
