@@ -236,6 +236,44 @@ try{
    A.equal(await plain.locator('[data-current-armour-granted-skill101]').count(),0,baseId);
    A.ok(!(await plain.innerText()).includes(copy),baseId);
   }
+  // Skill-level examples on the exact three regular boots only.
+  for(const [key,name,skill,slug,attr,copy,itemSource,official,baseKey,baseVals,vaal,db,policy] of [
+   ["obern-s-bastion", "Obern's Bastion", "Bastion of Light", "bastion_of_light", "data-obern-buff-duration", "The Consecrated Ground has a 2-metre base radius. At skill levels 1 and 20, the buff grants 4 and 21.5 Life Regeneration per second respectively, and 11% and 30% increased Movement Speed.", "https://vaal.tools/uniques/obern_s_bastion/", "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Obern%27s%20Bastion", "stacked-sabatons", ["73", "65"], "https://vaal.tools/skills/bastion_of_light/", "https://poe2db.tw/us/Bastion_of_Light", "Stand still to charge Bastion of Light."],
+   ["powertread", "Powertread", "Power Leylines", "power_leylines", "data-named-power-leylines", "Each leyline has a 1.6-metre base radius. At skill levels 1 and 20, stand on it for 1 and 0.7 seconds respectively to gain a Power Charge.", "https://vaal.tools/uniques/powertread/", "https://pathofexile2.com/community/post/683#:~:text=Powertread", "hunting-shoes", ["65", "22"], "https://vaal.tools/skills/power_leylines/#:~:text=Standing%20over", "https://poe2db.tw/us/Power_Leylines#:~:text=Standing%20over", "Older copies do not get this change."],
+   ["nightwalker", "Nightwalker", "Shadowstep", "shadowstep", "data-named-nightwalker-shadowstep", "Using Shadowstep while you have Stealth speeds up cooldown recovery. At skill level 1, its base cooldown is 6 seconds, distance 4 metres, and Stealth grants 25% increased cooldown recovery speed. At skill level 20, those values are 4 seconds, 4.9 metres and 100%.", "https://vaal.tools/uniques/nightwalker/", "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Nightwalker", "frayed-shoes", ["15", "10"], "https://vaal.tools/skills/shadowstep/#:~:text=While%20active", "https://poe2db.tw/us/Shadowstep#:~:text=While%20active", "GGG announced this Unique in 1.0."]
+  ]){
+   const id='unique:'+key+':regular',sel='[data-boot-grant-example101="'+slug+'"]';
+   await p.goto(site+'#item='+encodeURIComponent(id));
+   const named=p.locator('[id="item-panel-'+id+'"]'),example=named.locator(sel),old=named.locator('[data-current-armour-next]');
+   await example.waitFor({state:'visible'});A.equal(await example.count(),1,id);
+   A.equal((await example.innerText()).trim(),'1.0.1 skill: '+copy,id);
+   A.equal(await old.count(),1,id);A.equal(await old.getByText('Grants Skill: '+skill,{exact:true}).count(),1,id);
+   A.equal(await old.getByRole('link',{name:'Item tooltip (1.0.0b) ↗',exact:true}).getAttribute('href'),itemSource,id);
+   const previous=old.locator('['+attr+']');
+   A.equal(await previous.count(),1,id);
+   A.equal(await previous.locator(sel).count(),1,id);
+   A.deepEqual(await previous.locator('a').evaluateAll(xs=>xs.map(x=>[x.getAttribute('href'),x.getAttribute('target'),x.getAttribute('rel')])),[[vaal,'_blank','noopener noreferrer'],[db,'_blank','noopener noreferrer']],id);
+   const history=named.locator('[data-item-official-changes]');
+   A.equal(await history.count(),1,id);A.equal(await history.locator(sel).count(),0,id);
+   A.ok(await history.locator('a[href="'+official+'"]').count()>0,id+' original official link');
+   if(key==='powertread')A.ok((await named.innerText()).includes(policy),id+' original policy');
+   if(key==='obern-s-bastion')A.match(await previous.innerText(),/Bastion of Light buff lasts 8 seconds before duration modifiers/);
+   if(key==='powertread')A.match(await previous.innerText(),/stand on a leyline until it dissipates to gain one Power Charge.*6 seconds/);
+   if(key==='nightwalker')A.match(await previous.innerText(),/active.*replaces your dodge roll.*teleport.*Shade/);
+   const upgraded='unique:'+key+':runemastered';
+   await p.goto(site+'#item='+encodeURIComponent(upgraded));
+   const rm=p.locator('[id="item-panel-'+upgraded+'"]'),recipe=rm.locator('[data-current-named-upgrade]');
+   await recipe.waitFor({state:'visible'});A.equal(await recipe.count(),1,upgraded);
+   A.equal(await recipe.locator('h4').innerText(),'Upgrade recipe · 1.0.1',upgraded);
+   A.equal(await recipe.getByRole('link',{name:'Game-file recipe ↗',exact:true}).getAttribute('href'),itemSource,upgraded);
+   A.equal(await rm.locator('[data-boot-grant-example101]').count(),0,upgraded);
+   const baseId='base:'+baseKey+':regular';
+   await p.goto(site+'#item='+encodeURIComponent(baseId));
+   const plain=p.locator('[id="item-panel-'+baseId+'"]'),review=plain.locator('[data-reviewed-properties]');
+   await review.waitFor({state:'visible'});A.equal(await review.count(),1,baseId);
+   A.deepEqual(await review.locator('dd').evaluateAll(es=>es.map(e=>e.firstChild.textContent.trim())),baseVals,baseId);
+   A.equal(await plain.locator('[data-boot-grant-example101]').count(),0,baseId);
+  }
   A.deepEqual(errors,[]);await p.close();
   console.log('PASS',engine,width,'20 regular Unique body armour cards, 39 selected ranges and five scope controls');
  }
