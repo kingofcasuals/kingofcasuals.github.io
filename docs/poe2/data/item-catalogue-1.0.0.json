@@ -61528,6 +61528,11 @@
     "unique:horns-of-bynden:regular": [
       "Horns of Bynden"
     ],
+    "unique:grand-spectrum:regular": [
+      "Grand Spectrum (Ruby)",
+      "Grand Spectrum (Emerald)",
+      "Grand Spectrum (Sapphire)"
+    ],
     "base:chronal-sceptre:regular": [
       "Transience"
     ],

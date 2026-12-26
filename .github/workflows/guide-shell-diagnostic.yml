@@ -89,7 +89,7 @@ jobs:
           actual_pw="$(node -e 'process.stdout.write(require(process.argv[1]+"/package.json").version)' "$PLAYWRIGHT_MODULE")"
           [[ "$actual_pw" == "$PLAYWRIGHT_VERSION" ]]
           printf 'actual_playwright=%s\n' "$actual_pw" >> "$receipt/identity.txt"
-          printf '%s  %s\n' 97e8efd8b14540542a365868d16576778ee5ea98442c3a611c0cd6f8a35027ad tools/check_classes_patch_history_focus_browser.cjs | sha256sum --check --strict
+          printf '%s  %s\n' 1402c9c8c9107ae70d79d0d57b7f7c6db763059a93f9d2500dbe3129c87726cf tools/check_classes_patch_history_focus_browser.cjs | sha256sum --check --strict
           printf '%s  %s\n' \
             47eb7acdc7263911f56ad3b8d4e4452be14cda11704c84b638533e6f6c8ce491 tools/check_exact_patch_stats_handoff_browser.cjs \
             85ca3a1069981bd12d49c0b25ba88bc7a83ad3188203e1738c3d34e8e1ceaea7 tools/native_popup_observer.cjs \

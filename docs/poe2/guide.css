@@ -798,11 +798,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  .home-entry-box .btn{min-height:44px}
 }
 
-/* The desktop sidebar has the same routes. Keep the tab strip on all other views. */
-@media(min-width:1081px){
- .page-wrap:has(#page-overview.active) .page-tabs-bar:not(:focus-within){display:none}
-}
-
 /* Closed by default: one decision before the detail. */
 .starter-playstyles>h2{margin-top:0}
 .starter-playstyles>p{margin:4px 0 10px;color:var(--text-secondary)}

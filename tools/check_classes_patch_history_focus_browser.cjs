@@ -31,7 +31,18 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
    const opener=p.locator(classes+' #classes-browse-patch-history');
    const heading=p.locator(history+' .sec-head h2').first();
    const owned=loc=>loc.evaluate(el=>document.activeElement===el);
-   const waitFocus=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+   const waitFocus=async selector=>{
+    try{return await p.waitForFunction(s=>document.activeElement?.matches(s),selector);}
+    catch(error){
+     const receipt=await p.evaluate(()=>({hash:location.hash,scrollY,timeOrigin:performance.timeOrigin,
+      documentId:typeof classesPatchHistoryDocumentId==='string'?classesPatchHistoryDocumentId:null,
+      shown:typeof classesPatchHistoryShown==='number'?classesPatchHistoryShown:null,
+      origin:history.state?.classesPatchHistoryOrigin??null,landing:history.state?.classesPatchHistoryLanding??null,
+      active:document.activeElement?.id||document.activeElement?.tagName,
+      page:document.querySelector('.page-view.active')?.id})).catch(()=>null);
+     console.error('Classes keyboard focus failure',JSON.stringify({engine,width,height,selector,receipt}));throw error;
+    }
+   };
    const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
    for(const hash of ['#home-playstyle-paths','#page=classes']){
     await p.goto('about:blank');
@@ -183,6 +194,38 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
    await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
    await p.goForward();await opener.waitFor();
    await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
+   // An actual same-document clock rounding change must not invalidate the paired visit.
+   // Keep every preceding natural-history, pointer, cold and modified-click case.
+   if(width===320){
+    await p.goto('about:blank');await p.goto(base+'#page=classes');await opener.waitFor();
+    A.equal(await owned(opener),false);
+    const stamp=await p.evaluate(()=>{
+     const clock=performance.timeOrigin;
+     window.__classesPatchHistoryClock=clock;
+     Object.defineProperty(performance,'timeOrigin',{configurable:true,get:()=>window.__classesPatchHistoryClock});
+     return {clock,documentId:classesPatchHistoryDocumentId};
+    });
+    await opener.scrollIntoViewIfNeeded();
+    const y=await p.evaluate(()=>scrollY);
+    await opener.press('Enter');await heading.waitFor();await waitFocus(history+' .sec-head h2');
+    const landing=await p.evaluate(()=>history.state?.classesPatchHistoryLanding);
+    A.equal(landing.documentId,stamp.documentId);
+    A.ok(Number.isInteger(landing.visit));
+    await p.evaluate(()=>window.__classesPatchHistoryClock+=1);
+    A.equal(await p.evaluate(()=>performance.timeOrigin),stamp.clock+1);
+    await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
+    A.equal(new URL(p.url()).hash,'#page=classes');
+    A.ok(Math.abs((await p.evaluate(()=>scrollY))-y)<=2,'Clock drift keeps exact Classes scroll origin');
+    const origin=await p.evaluate(()=>history.state?.classesPatchHistoryOrigin);
+    A.equal(origin.documentId,stamp.documentId);A.equal(origin.visit,landing.visit);
+    await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
+    A.equal(await p.evaluate(()=>performance.timeOrigin),stamp.clock+1);
+    // Reload is a distinct document: its old history marker cannot replay focus.
+    await p.reload();await heading.waitFor();await settle();
+    A.notEqual(await p.evaluate(()=>classesPatchHistoryDocumentId),stamp.documentId);
+    A.equal(await p.evaluate(()=>classesPatchHistoryShown),0,'Reload cannot adopt the old paired visit');
+    console.log('PASS',engine,width,'Classes paired visit survives 1ms same-document clock drift; reload rejects old ownership');
+   }
    await ctx.close();
    console.log('Completed',engine,width,'keyboard Back/Forward, class origin scroll, native modified click, pointer and cold controls');
   }

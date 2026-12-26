@@ -36,6 +36,54 @@ try {
  assert.equal(await p.locator('#page-search-roadmap [data-eid]').count(),0);
  await global.fill('Armor Break 1');
  assert.match(await p.locator('#page-search-roadmap .e-ent').first().textContent(),/Armour Break I/);
+ // Search-only exact support spellings/ranks, and no fabricated removed tiers.
+ const exactRows=async(query,ids)=>{
+  await global.fill(query);
+  await p.waitForFunction(({query,ids})=>document.querySelector('#search-global')?.value===query&&
+   JSON.stringify([...document.querySelectorAll('#page-search-roadmap [data-eid]')].map(e=>e.dataset.eid))===JSON.stringify(ids),{query,ids});
+  assert.deepEqual(await p.locator('#page-search-roadmap [data-eid]').evaluateAll(es=>es.map(x=>x.dataset.eid)),ids,query);
+ };
+ for(const [query,id] of [
+  ["Armour Demolisher I","p100-support-review-armour-demolish-i"],
+  ["Armour Demolisher II","p100-support-review-armour-demolish-ii"],
+  ["Armor Demolisher 1","p100-support-review-armour-demolish-i"],
+  ["Armor Demolisher 2","p100-support-review-armour-demolish-ii"],
+  ["Corrupting Cry I","p100-sk-10"],
+  ["Corrupting Cry II","p100-sk-10"],
+  ["Mark for Death I","p100-support-review-mark-for-death"],
+  ["Mark for Death II","p100-support-review-mark-for-death-ii"],
+  ["Long Fuse I","p100-sup-11-long-fuse"],
+  ["Long Fuse II","p100-sup-11-long-fuse"],
+  ["Long Fuse 2","p100-sup-11-long-fuse"],
+  ["Practical Magic II","p100-sup-rem-practical-magic-ii"],
+  ["Projectile Acceleration III","p100-sup-rem-projectile-acceleration-iii"],
+  ["Remnant Potency III","p100-sup-rem-remnant-potency-iii"]
+ ])await exactRows(query,[id]);
+ for(const query of ["Armour Demolisher III","Corrupting Cry III","Mark for Death III","Long Fuse III","1.0.1 Long Fuse II","0.5.0 Armour Demolisher II"])await exactRows(query,[]);
+ // Jagged Ground is independently an exact mechanic name: never displace it.
+ await global.fill('Jagged Ground');
+ await p.waitForFunction(()=>document.querySelector('#search-global')?.value==='Jagged Ground'&&
+  document.querySelector('#page-search-roadmap [data-eid]')?.dataset.eid==='p100-checked-jagged-ground'&&
+  document.querySelectorAll('#page-search-roadmap [data-eid="p100-support-review-jagged-ground-i"]').length===1);
+ assert.equal(await a.getAttribute('data-eid'),'p100-checked-jagged-ground');
+ assert.equal(await p.locator('#page-search-roadmap [data-eid="p100-support-review-jagged-ground-i"]').count(),1);
+ await p.locator('#cat-global').selectOption('Support Gems');
+ for(const [query,id] of [
+  ["Jagged Ground","p100-support-review-jagged-ground-i"],
+  ["Muster","p100-sup-1"],
+  ["Practical Magic","p100-support-review-practical-magic-i"],
+  ["Projectile Acceleration","p100-sup-11"],
+  ["Remnant Potency","p100-sup-remnant-potency-i"]
+ ]){
+  await global.fill(query);
+  await p.waitForFunction(({query,id})=>document.querySelector('#search-global')?.value===query&&
+   document.querySelector('#page-search-roadmap [data-eid]')?.dataset.eid===id,{query,id});
+  assert.equal(await a.getAttribute('data-eid'),id,query);
+ }
+ await p.locator('#cat-global').selectOption('ALL');
+ // Restore the original query before exercising the original Back/Forward path.
+ await global.fill('Armor Break 1');
+ assert.match(await p.locator('#page-search-roadmap .e-ent').first().textContent(),/Armour Break I/);
  await p.goBack();await p.locator('#page-classes.active').waitFor();assert.equal(new URL(p.url()).hash,'#page=classes');
  await p.goBack();await p.locator('[data-eid="'+gem+'"].highlight').waitFor();assert.equal(new URL(p.url()).hash,'#'+gem);
  await p.goForward();await p.locator('#page-classes.active').waitFor();
