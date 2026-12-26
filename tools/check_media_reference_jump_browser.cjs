@@ -266,7 +266,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
      });
      return {rect,y:scrollY,viewport:[innerWidth,innerHeight],visualViewport:window.visualViewport&&[visualViewport.offsetTop,visualViewport.height],
       focus:document.activeElement?.id,hash:location.hash,header:[...document.querySelectorAll('.mobile-bar,.top-chrome')].map(n=>[n.getBoundingClientRect().bottom,getComputedStyle(n).position]),
-      motion:getComputedStyle(document.documentElement).scrollBehavior,scope:document.documentElement.hasAttribute('data-home-event-native-forward'),trace:window.eventForwardTrace||[]};
+      motion:getComputedStyle(document.documentElement).scrollBehavior,scope:document.documentElement.hasAttribute('data-home-event-native-forward'),trace:window.eventForwardTrace||[],pointerTrace:window.eventPointerTrace||[]};
     });
     assert.fail(label+' '+JSON.stringify({engine,width,phase,geometry}));
    };
@@ -312,8 +312,42 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.reload({waitUntil:'domcontentloaded'});await assertEventLanding('reload');
   assert.notEqual((await state()).documentId,departure.documentId,'direct event reload has a fresh document');
   await p.goto(base,{waitUntil:'domcontentloaded'});await home.waitFor();
+  const pointerDeparture=await state();
+  await p.evaluate(({forceLate})=>{
+   window.eventPointerTrace=[];
+   window.addEventListener('click',event=>{
+    if(!event.target.closest?.('#home-castle-event-media[href="#media-castle-event-24689"]'))return;
+    window.eventPointerTrace.push({type:'click',trusted:event.isTrusted,detail:event.detail,prevented:event.defaultPrevented,hash:location.hash,length:history.length});
+   },{once:true});
+   if(forceLate){const lateTitle=event=>{
+    const title=event.target;
+    if(title.id!=='media-castle-event-title')return;
+    document.removeEventListener('focusin',lateTitle);
+    // Reproduce a late native scroll after the title has been focused and
+    // initially aligned, before the app's existing guarded correction.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(document.activeElement!==title||location.hash!=='#media-castle-event-24689')return;
+     const edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+      .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     const before=title.getBoundingClientRect().top;
+     window.scrollBy({top:before-edge+28,behavior:'instant'});
+     window.eventPointerTrace.push({type:'late-displacement',before,after:title.getBoundingClientRect().top,edge});
+    }));
+   };document.addEventListener('focusin',lateTitle);}
+  },{forceLate:width===390});
   if(mobile)await homeMedia.tap();else await homeMedia.click();
   await assertEventLanding('pointer');
+  const pointerArrival=await state();
+  assert.equal(pointerArrival.documentId,pointerDeparture.documentId);
+  assert.equal(pointerArrival.length,pointerDeparture.length+1,'one ordinary pointer history entry');
+  const pointerTrace=await p.evaluate(()=>window.eventPointerTrace);
+  const pointerClick=pointerTrace.find(x=>x.type==='click');
+  assert.ok(pointerClick?.trusted&&pointerClick.detail>0&&pointerClick.prevented,JSON.stringify(pointerTrace));
+  assert.equal(pointerClick.hash,eventHash);assert.equal(pointerClick.length,pointerArrival.length);
+  if(width===390){
+   const late=pointerTrace.find(x=>x.type==='late-displacement');
+   assert.ok(late&&late.before>=late.edge+4&&late.after<late.edge-.5,JSON.stringify(pointerTrace));
+  }
   assert.equal(await p.evaluate(()=>history.state?.rolloutArrival?.to===location.hash),false,'pointer link does not take keyboard ownership');
   console.log('PASS',engine,width,'exact Mac/EP links, 36 cards, focused instant Media Jump, native Back from catalogue and History, exact Home event route');
  }finally{await browser.close();}

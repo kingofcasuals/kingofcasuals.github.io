@@ -8881,7 +8881,21 @@ document.addEventListener('click',event=>{
  if(!event.isTrusted||!plainGemCatalogueClick(event))return;
  const link=rolloutOpenerLink(event);
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
- if(!link||(event.detail!==0&&link!==enter)||link.hash===location.hash)return;
+ const keyboard=!!link&&(event.detail===0||link===enter);
+ if(!keyboard&&event.detail>0&&currentPage==='overview'){
+  const pointer=event.target.closest?.('#page-overview.active #home-castle-event-media[href="#media-castle-event-24689"]');
+  if(pointer&&pointer.hash!==location.hash){
+   // Let the same explicit event route own scroll. A native fragment scroll
+   // can otherwise move its focused heading behind the sticky bar after alignment.
+   // Pointer activation gets no keyboard return receipt.
+   const oldURL=location.href;
+   event.preventDefault();
+   history.pushState(null,'',pointer.hash);
+   handleHashRoute({oldURL});
+   return;
+  }
+ }
+ if(!keyboard||link.hash===location.hash)return;
  if(currentPage==='search-roadmap'){
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
