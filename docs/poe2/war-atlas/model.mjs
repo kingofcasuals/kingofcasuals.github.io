@@ -13,7 +13,7 @@ export function findOwners(snapshot,query,exact=false){
  const key=ownerKey(query);
  return key&&snapshot? snapshot.data.filter(c=>{
   const owner=ownerKey(c.account);
-  return owner&&(exact?owner===key:owner.includes(key));
+  return inPlay(c)&&owner&&(exact?owner===key:owner.includes(key));
  }):[];
 }
 
@@ -98,6 +98,13 @@ export function changes(before,after) {
   const previous=new Map(before.data.map(c=>[c.index,c]));
   return after.data.filter(c=>previous.has(c.index)&&inPlay(c)&&inPlay(previous.get(c.index))&&previous.get(c.index).faction!==c.faction)
     .map(c=>({index:c.index,from:previous.get(c.index).faction,to:c.faction,captured:c.captured}));
+}
+// Report changes between the two complete observations, not a cause or event time.
+export function newlyDestroyed(before,after){
+ if(!before||!after)return [];
+ const previous=new Map(before.data.map(c=>[c.index,c]));
+ return after.data.filter(c=>previous.has(c.index)&&inPlay(previous.get(c.index))&&!inPlay(c))
+  .map(c=>({index:c.index,faction:c.faction}));
 }
 export function mergeHistory(history,snapshot,max=48) {
   const byTime=new Map(history.map(s=>[s.meta.last_update,s]));
