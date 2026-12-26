@@ -271,8 +271,8 @@ const selector='[data-database-gem-note]';
     }
     A.deepEqual(errors,[]);await p.close();
    }
-   {
-    // Independent active-skill journeys have their own search document and History budget.
+   for(const shadowCohort of [false,true]){
+    // The three Shadow additions get a fresh search document and History budget; all prior journeys remain together.
     const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
     const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -285,6 +285,9 @@ const selector='[data-database-gem-note]';
      ["p100-sk-new-eclipse","Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null,"Requires 100 Glory to use. Darkness starts draining after the first 3 seconds.","1.0.0"],
      ["p100-sk-new-eviscerate","Eviscerate","eviscerate","Eviscerate","You cannot gain Frenzy Charges while using Eviscerate. Both weapons hit separately when dual-wielding.",null,"Requires 1 Frenzy Charge to use. The listed base action strikes 3 times per Frenzy Charge consumed, with 480% more Attack Speed for those strikes.","1.0.0"],
      ["p100-sk-new-scrap-collector","Scrap Collector","scrap_collector","Scrap_Collector","Ordnance lets you bypass Trap and Grenade skill cooldowns. Its default maximum is 3 before modifiers.","https://poe2db.tw/us/Ordnance","4 collected Scrap Parts become 1 Ordnance.","1.0.0"],
+     ["p100-sk-new-duplicity","Duplicity","duplicity","Duplicity","Bait the next nearby enemy hit with Duplicity. A Shade takes the triggering hit instead as you teleport behind the enemy in Stealth, but avoiding damage builds Heavy Stun on you. If that hit Heavy Stuns you, none of Duplicity’s other effects happen. Its Grasp of Darkness makes affected enemies explode when killed, immobilised or when the debuff is consumed. Collect the Remnant for 3 Darkness.",null,"Base maximum Life of the Shade, not the player's Life.","1.0.0"],
+     ["p100-sk-new-shadow-extraction","Shadow Extraction","shadow_extraction","Shadow_Extraction","Hit an enemy Engulfed in Darkness to consume the debuff and summon a Shade that backstabs them. Dual-wielding adds a main-hand hit to the spinning attack. The separate Backstab hits with both weapons at 35% less damage when dual-wielding.",null,"Base maximum Life of the Shade, not the player's Life.","1.0.0"],
+     ["p100-sk-new-shroud","Shroud","shroud","Shroud","Shroud dashes you into Stealth, leaving a Shade where you started; you can use it to interrupt another skill. If it has no uses left, killing an enemy resets its cooldown only while you are out of Stealth. Shroud’s own damage cannot reset it.",null,"Base maximum Life of the Shade, not the player's Life.","1.0.0"],
      ["p100-sk-new-rain-of-steel","Rain of Steel","rain_of_steel","Rain_of_Steel","Heavy Stun enemies to build Glory. At 40 Glory, Rain of Steel fires 15 projectiles before modifiers, each planting a Buried Blade on impact. Buried Blades triggered this way have a base limit of 17.",null,"Base Mana for this skill's primary action before modifiers.","1.0.0"],
      ["p100-sk-new-blade-plunge","Blade Plunge","blade_plunge","Blade_Plunge","Release Blade Plunge to explode the Buried Blades. Hold it for one additional attack time to prime them: primed explosions deal 150% more damage and have +0.4 metres to radius. From Blood Stance or Sand Stance, it creates Blood Pools or sand disks respectively around the blades while you hold the skill.",null,"Creates 3 fissures.","1.0.0"],
      ["p100-sk-new-engage","Engage","engage","Engage","Hit a Parried enemy with Engage to consume Parried, trigger an explosion with a base radius of 2 metres, and gain Frenzy Charges (1 at gem level 1, 2 from level 8, 3 from level 16). You can use Engage to interrupt another skill.",null,"The hit grants these charges only when it consumes Parried.","1.0.0"],
@@ -294,7 +297,7 @@ const selector='[data-database-gem-note]';
      ['p100-sk-new-cloak-of-darkness','Cloak of Darkness',null,null,null,null,null,'1.0.0'],
      ['sg-89f20a3ea76a7dbc','Blink',null,null,null,null,null,'1.0.0'],
      ['p020-sk-shard-scavenger','Shard Scavenger',null,null,null,null,null,'0.2.0']
-    ]){
+    ].filter(([id])=>shadowCohort===['p100-sk-new-duplicity','p100-sk-new-shadow-extraction','p100-sk-new-shroud'].includes(id))){
      const term=version+' '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
      await q.fill(term);await button.press('Enter');
      try{await card.locator('.toggle-label[aria-expanded="true"]').waitFor();}
@@ -332,6 +335,52 @@ const selector='[data-database-gem-note]';
       A.ok(oldText.includes(oldFact),id+' missing prior value');
       if(id.endsWith('scrap-collector'))A.ok(oldText.includes('Remnants last 8 seconds.'),id);
       if(id.endsWith('eviscerate'))A.ok(oldText.includes('Deals 5% more damage per previous Strike during this use.'),id);
+      if(['p100-sk-new-duplicity','p100-sk-new-shadow-extraction','p100-sk-new-shroud'].includes(id)){
+       const fullTable=async(title,header,amounts)=>{
+        const table=old.getByRole('table',{name:name+': '+title+' from the 1.0.0.2 game files',exact:true});
+        A.equal(await table.count(),1,id);
+        A.equal(await table.isVisible(),true,id);
+        A.deepEqual(await table.locator('thead th').allTextContents(),['Gem level',header],id);
+        A.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Array.from(row.querySelectorAll('th,td'),cell=>cell.innerText))),amounts.map((amount,i)=>[String(i+1),String(amount)]),id);
+       };
+       const shroud=id.endsWith('shroud'),duplicity=id.endsWith('duplicity');
+       A.equal(await old.getByRole('table').count(),duplicity?1:2,id);
+       await fullTable('Shade maximum Life','Maximum Life',shroud?[25,45,77,116,162,215,275,342,416,497,586,683,788,901,1022,1151,1288,1433,1586,1747]:[20,39,63,92,126,167,214,267,327,393,469,551,641,740,847,964,1091,1227,1374,1533]);
+       if(!duplicity){
+        A.ok(oldText.includes('Base Mana for the primary action only. Supports, items, and other modifiers can change the amount you pay.'),id);
+        await fullTable('Base Mana cost','Mana',shroud?[12,13,15,18,20,22,25,28,31,34,38,41,45,49,54,58,63,69,74,81]:[12,14,16,18,20,23,25,28,31,35,38,42,46,50,55,59,65,70,76,82]);
+       }
+       const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
+       A.equal(await steam.count(),1,id);
+       A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       await steam.locator(':scope > summary').press('Enter');
+       await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
+       const steamText=await steam.innerText();
+       const expected=duplicity?['Weapon requirement — Dagger and a parrying off hand (Buckler or Targe)','Triggers Grasp of Darkness on enemies within 2.5 metre radius','Can Block Projectile Damage from enemies within 3 metres','Engulfed in Darkness duration is 6 seconds','Remnants last for 12 seconds','Explosion radius is 1.8 metres']:
+        shroud?['Weapon requirement — Dagger','Base cooldown — Effect Lv 1–20 · 9 s / Effect Lv 21–40 (client definitions) · 9 s','Blinds Unique monsters within 8 metre radius','300% more Stun buildup']:['Weapon requirement — Dagger','Engraving tier — 7'];
+       for(const fact of expected)A.ok(steamText.includes(fact),id+' missing old Steam '+fact);
+       A.equal(await steam.locator('[data-current-skill-mechanic-101]').count(),0,id);
+       A.ok(!steamText.includes(noteText),id+' current note must stay outside the Steam drawer');
+       A.equal(await p.evaluate(id=>renderCurrentSkillMechanic101({...DATA.entries.find(e=>e.id===id),id:id+'-other'}),id),'',id);
+       A.doesNotMatch(await note.innerText(),/Quality|equip|Requires Level|Reservation/i,id);
+       if(shroud){
+        const patch=card.locator('[data-announced-gem-patch="1.0.0c"]');
+        A.equal(await patch.count(),1,id);
+        A.match(await patch.innerText(),/Shroud’s own damage killing an enemy no longer resets its cooldown. GGG removed the temporary Hotfix 4 restrictions on killing enemies and applying damaging ailments./,id);
+        A.equal(await patch.getByRole('link',{name:'1.0.0c notes ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/12865',id);
+        const archive=card.locator('.launch-fix:not([data-announced-gem-patch]):has(a[href="https://pathofexile2.com/community/post/2895"])');
+        A.equal(await archive.count(),1,id);
+        A.match(await archive.innerText(),/Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments/,id);
+        const radius=card.locator('[data-vaal-skill]');
+        A.equal(await radius.count(),1,id);
+        A.match(await radius.innerText(),/Shroud hits and Blinds within 2.5 m of the Shade. Against Unique monsters, the Blind reaches 8 m./,id);
+       }else if(!duplicity){
+        const delta=card.locator('.published-skill-delta[data-published-skill-patch="1.0.1"]');
+        A.equal(await delta.count(),1,id);
+        A.match(await delta.innerText(),/Backstab Attack Damage at gem levels 7–20: 147–281% → 197–374%./,id);
+        A.equal(await delta.getByRole('link',{name:'Read 1.0.1 History for Shadow Extraction (Details)',exact:true}).getAttribute('href'),'#history-patch-101-24252',id);
+       }
+      }
       if(['p100-sk-new-rain-of-steel','p100-sk-new-blade-plunge','p100-sk-new-engage'].includes(id)){
        const fullTable=async(title,header,amounts)=>{
         const table=old.getByRole('table',{name:name+': '+title+' from the 1.0.0.2 game files',exact:true});

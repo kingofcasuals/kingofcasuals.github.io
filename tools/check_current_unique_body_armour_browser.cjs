@@ -155,6 +155,42 @@ try{
    A.equal(await plain.locator('[data-named-armour-condition]').count(),0);
    A.doesNotMatch(await plain.innerText(),copy);
   }
+  // Exact named current skill effects stay outside older 1.0.0b tooltip and official 1.0 policy, with no ordinary/upgrade transfer.
+  for(const [key,name,slug,skill,copy,vaal,db,baseKey,baseName,policy,official] of [
+   ["titanrot-cataphract","Titanrot Cataphract","stone-ward","Stone Ward","While active, Stone Ward stores 30% of Physical damage prevented from Hits, up to its skill-level cap. Use it to gain that much Guard for 6 seconds before modifiers. It cannot store more damage while its own Guard is active.","https://vaal.tools/skills/stone_ward/","https://poe2db.tw/us/Stone_Ward","maraketh-cuirass","Maraketh Cuirass","Existing copies are unaffected by these changes.","https://pathofexile2.com/community/post/683#unique-items:~:text=Reworked%20Unique%20item%3A%20Titanrot%20Cataphract"],
+   ["icetomb","Icetomb","arctic-tomb","Arctic Tomb","When an enemy hits you while the Arctic Tomb barrier has stages, it spends all stages to trigger Arctic Force. The blast has a 1.6-metre base radius, 50% more area of effect per stage lost, 100% more Chill magnitude and 100% more Freeze buildup.","https://vaal.tools/skills/arctic_tomb/","https://poe2db.tw/us/Arctic_Tomb","mail-vestments","Mail Vestments","A Divine Orb can update Cold Resistance on older copies. It does not grant Arctic Tomb, remove the old Thorns modifier, or apply the new defence and Mana changes.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Icetomb"],
+   ["quatl-s-molt","Quatl's Molt","serpent-bearer","Serpent Bearer","When you stop sprinting while Serpent Bearer is active, it releases the stored Venom as an area hit. Its base Physical damage equals the stored Venom. It has 100% chance to Poison on Hit (Necrotic Poison), a 1.5-metre base radius and up to 600% more area of effect from stored Venom.","https://vaal.tools/skills/serpent_bearer/","https://poe2db.tw/us/Serpent_Bearer","serpentscale-coat","Serpentscale Coat","A Divine Orb can update Chaos Resistance on existing copies, but cannot grant Serpent Bearer.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Quatl%27s%20Molt"],
+   ["ashrend","Ashrend","oaksworn-flame","Oaksworn Flame","While Oaksworn Flame is active, stand on an Oaksworn Path for extra Fire damage. Paths have a 1.6-metre base radius, disappear after 4 seconds standing on them and reappear 8 seconds later.","https://vaal.tools/skills/oaksworn_flame/","https://poe2db.tw/us/Oaksworn_Flame","pathfinder-coat","Pathfinder Coat","Existing copies cannot gain this change.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Ashrend"],
+  ]){
+   const id='unique:'+key+':regular',sel='[data-current-armour-granted-skill101="'+slug+'"]';
+   await p.goto(site+'#item='+encodeURIComponent(id));
+   const named=p.locator('[id="item-panel-'+id+'"]'),note=named.locator(sel);
+   await note.waitFor({state:'visible'});
+   A.equal(await note.count(),1,id);
+   A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),copy+' Vaal Tools 1.0.1 ↗ PoE2DB ↗',id);
+   A.deepEqual(await note.locator('a').evaluateAll(xs=>xs.map(x=>[x.getAttribute('href'),x.getAttribute('target'),x.getAttribute('rel')])),[[vaal,'_blank','noopener noreferrer'],[db,'_blank','noopener noreferrer']],id);
+   const older=named.locator('[data-current-armour-next]'),history=named.locator('[data-item-official-changes]');
+   A.equal(await older.count(),1,id);A.equal(await history.count(),1,id);
+   A.equal(await older.getByText('Grants Skill: '+skill,{exact:true}).count(),1,id);
+   A.equal(await older.locator(sel).count(),0,id);A.equal(await history.locator(sel).count(),0,id);
+   A.ok((await history.innerText()).includes(policy),id+' original copy policy');
+   const citations=history.locator('a[href="'+official+'"]');
+   A.ok(await citations.count()>0,id+' original patch source');
+   if(key==='icetomb')A.equal(await citations.count(),1,id+' old shared source remains deduplicated');
+   A.ok(await note.evaluate(x=>x.scrollWidth<=x.clientWidth+1),id+' no note overflow');
+   const upgraded='unique:'+key+':runemastered';
+   await p.goto(site+'#item='+encodeURIComponent(upgraded));
+   const rm=p.locator('[id="item-panel-'+upgraded+'"]');
+   await rm.locator('[data-current-named-upgrade]').waitFor({state:'visible'});
+   A.equal(await rm.locator('[data-current-armour-granted-skill101]').count(),0,upgraded);
+   A.ok(!(await rm.innerText()).includes(copy),upgraded);
+   const plainId='base:'+baseKey+':regular';
+   await p.goto(site+'#item='+encodeURIComponent(plainId));
+   const plain=p.getByRole('region',{name:baseName+' item details',exact:true});
+   await plain.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+   A.equal(await plain.locator('[data-current-armour-granted-skill101]').count(),0,plainId);
+   A.ok(!(await plain.innerText()).includes(copy),plainId);
+  }
   A.deepEqual(errors,[]);await p.close();
   console.log('PASS',engine,width,'20 regular Unique body armour cards, 39 selected ranges and five scope controls');
  }

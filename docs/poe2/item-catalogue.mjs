@@ -6695,6 +6695,32 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   section.append(refs);return section;
  }
+ const currentArmourGrantedSkills101=Object.freeze({
+   "unique:titanrot-cataphract:regular":["Titanrot Cataphract","Maraketh Cuirass",4,2297,"https://vaal.tools/uniques/titanrot_cataphract/","ggg-100-catalogue-documented-titanrot-cataphract","5c6728429535d8a7ecfa0d562592aca8baaaf082c57b27f54c4007df4ad031a9","5eaf289597983a186f4cbb284b5cced59a9eed1552d9dbee269556a22879ff52","Stone Ward","stone-ward","stone_ward","Stone_Ward","While active, Stone Ward stores 30% of Physical damage prevented from Hits, up to its skill-level cap. Use it to gain that much Guard for 6 seconds before modifiers. It cannot store more damage while its own Guard is active."],
+   "unique:icetomb:regular":["Icetomb","Mail Vestments",33,2355,"https://vaal.tools/uniques/icetomb/","ggg-100-unique-quantified-icetomb","839be2639752259583e15bddcb0d608520e894a0b12009a332595275e4cfc67e","47eb1bace42b7b1574832f1627452e03d3ad77c38019eebd7ec0ad2e24eecb57","Arctic Tomb","arctic-tomb","arctic_tomb","Arctic_Tomb","When an enemy hits you while the Arctic Tomb barrier has stages, it spends all stages to trigger Arctic Force. The blast has a 1.6-metre base radius, 50% more area of effect per stage lost, 100% more Chill magnitude and 100% more Freeze buildup."],
+   "unique:quatl-s-molt:regular":["Quatl's Molt","Serpentscale Coat",16,2315,"https://vaal.tools/uniques/quatl_s_molt/","ggg-100-unique-quatl-s-molt","25d6ce92890ca0986cf31709a12cefa069084271dd6e1627a2a5d6ba505e6e51","b3d0e7b78d4fa9658a6d47c41df5b130d2db8dc0dcc4af4e115e40b303d68e09","Serpent Bearer","serpent-bearer","serpent_bearer","Serpent_Bearer","When you stop sprinting while Serpent Bearer is active, it releases the stored Venom as an area hit. Its base Physical damage equals the stored Venom. It has 100% chance to Poison on Hit (Necrotic Poison), a 1.5-metre base radius and up to 600% more area of effect from stored Venom."],
+   "unique:ashrend:regular":["Ashrend","Pathfinder Coat",12,2310,"https://vaal.tools/uniques/ashrend/","ggg-100-unique-ashrend","49afbd3872ffee1c6d0324f04844dbad5cb91e3281c7fcd00963e7354374baef","177d66aecde83cf8728e5cedbd3064caa18b323edf4bb3e64513fe997b177438","Oaksworn Flame","oaksworn-flame","oaksworn_flame","Oaksworn_Flame","While Oaksworn Flame is active, stand on an Oaksworn Path for extra Fire damage. Paths have a 1.6-metre base radius, disappear after 4 seconds standing on them and reappear 8 seconds later."],
+ });
+ // Current 1.0.1 granted skill mechanics only. Item tooltip lineage remains the older 1.0.0b named regular profile.
+ // Current game files: Titanrot #4/base2300 skill1288/9714+9715; Icetomb #33/base2358 skill1293/681+682;
+ // Quatl #16/base2318 skill162/366+368; Ashrend #12/base2313 skill1226/608.
+ function renderCurrentArmourGrantedSkill101(envelope,row,record){
+  const pin=Object.hasOwn(currentArmourGrantedSkills101,row.id)?currentArmourGrantedSkills101[row.id]:null;
+  if(!pin||envelope?.id!==row.id||row.historical_identity||record?.historical_identity)return null;
+  const [name,base,uniqueId,oldBaseId,source,patchId,priorSha,detailSha,skill,key,slug,db,copy]=pin;
+  const profile=envelope.current_armour_next_v2,official=envelope.sources?.[patchId];
+  if(row.detail?.sha256!==detailSha||![row,record].every(x=>x?.name===name&&x.kind==='unique'&&x.slot==='Body armour'&&x.variant==='regular')||
+     profile?.name!==name||profile.slot!=='Body armour'||profile.base!==base||profile.unique_id!==uniqueId||profile.base_id!==oldBaseId||
+     profile.source_build!=='1.0.0b'||profile.source!==source||profile.prior_detail_sha256!==priorSha||
+     profile.patch_source_id!==patchId||record.change_source!==patchId||official?.version!=='1.0.0'||official.kind!=='official'||
+     !Array.isArray(official.item_keys)||official.item_keys.length!==1||official.item_keys[0]!==row.id||
+     !Array.isArray(profile.implicits)||profile.implicits.length!==1||profile.implicits[0]!=='Grants Skill: '+skill)return null;
+  const note=create('p',copy+' ');note.dataset.currentArmourGrantedSkill101=key;
+  for(const [label,href] of [['Vaal Tools 1.0.1 ↗','https://vaal.tools/skills/'+slug+'/'],['PoE2DB ↗','https://poe2db.tw/us/'+db]]){
+   const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';note.append(link,' ');
+  }
+  return note;
+ }
  function renderExactSilksBase101(envelope,row,record,older){
   const v=envelope?.current_silks_base_101;
   if(!older||envelope?.id!==row.id||row.id!=='unique:silks-of-veneration:regular'||row.historical_identity||
@@ -7281,6 +7307,7 @@ function renderNamedUpgrade(envelope,row){
   const silksRegular=renderExactSilksRegular(envelope,row,record);if(silksRegular)currentReference.unshift(silksRegular);
   const silksBase101=renderExactSilksBase101(envelope,row,record,silksRegular);if(silksBase101)currentReference.unshift(silksBase101);
   const namedArmourBase101=renderExactRegularArmourBase101(envelope,row,record);if(namedArmourBase101)currentReference.unshift(namedArmourBase101);
+  const grantedArmourSkill101=renderCurrentArmourGrantedSkill101(envelope,row,record);if(grantedArmourSkill101)currentReference.push(grantedArmourSkill101);
   if(row.id==='unique:the-dark-defiler:regular'&&envelope.id===row.id&&!row.historical_identity&&
      [row,record].every(item=>item.name==='The Dark Defiler'&&item.kind==='unique'&&item.slot==='Sceptre'&&item.variant==='regular')&&
      record.current_item_reference?.item_id===220&&envelope.current_weapon_tooltip?.base==='Rattling Sceptre'&&
