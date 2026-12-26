@@ -280,6 +280,7 @@ const selector='[data-database-gem-note]';
     const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
     await results.locator('.entry-row').first().waitFor();
     for(const [id,name,slug,db,noteText,keyword,oldFact,version] of [
+     ["p100-sk-new","Arcane Parry","arcane_parry","Arcane_Parry","While active, Arcane Parry imbues your Parry in 4 seconds before modifiers. Cooldown Recovery Rate also changes imbuement speed. Once fully imbued, your next successful Parry triggers Arcane Wave. It applies Parried to enemies hit and gives you Arcane Enhancement for 4 seconds, letting your Physical Attack damage leech Mana.",null,"These are its base damage values, not damage for the parry or a gameplay trigger claim.","1.0.0"],
      ["p100-sk-new-whispers-of-the-damned","Whispers of the Damned","whispers_of_the_damned","Whispers_of_the_Damned","The Warcry has a 6-metre radius. It Empowers one Attack per 10 enemy Power in range, counting up to 50 Power.",null,"Chaos damage taken by one linked enemy makes the others lose Life equal to 25% of that damage. The Life loss is 10% less per linked target, up to 50% less.","1.0.0"],
      ["p100-sk-new-eclipse","Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null,"Requires 100 Glory to use. Darkness starts draining after the first 3 seconds.","1.0.0"],
      ["p100-sk-new-eviscerate","Eviscerate","eviscerate","Eviscerate","You cannot gain Frenzy Charges while using Eviscerate. Both weapons hit separately when dual-wielding.",null,"Requires 1 Frenzy Charge to use. The listed base action strikes 3 times per Frenzy Charge consumed, with 480% more Attack Speed for those strikes.","1.0.0"],
@@ -326,6 +327,28 @@ const selector='[data-database-gem-note]';
       A.ok(oldText.includes(oldFact),id+' missing prior value');
       if(id.endsWith('scrap-collector'))A.ok(oldText.includes('Remnants last 8 seconds.'),id);
       if(id.endsWith('eviscerate'))A.ok(oldText.includes('Deals 5% more damage per previous Strike during this use.'),id);
+      if(id==='p100-sk-new'){
+       const damage=old.getByRole('table',{name:'Arcane Parry: Arcane Wave base Physical Damage from the 1.0.0.2 game files',exact:true});
+       A.equal(await damage.count(),1,id);
+       A.deepEqual(await damage.locator('tbody tr').first().locator('th,td').allTextContents(),['1','3','5'],id);
+       A.deepEqual(await damage.locator('tbody tr').last().locator('th,td').allTextContents(),['20','94','141'],id);
+       const steam=card.locator('details[data-client-build="27351993"][data-reviewed-properties]');
+       A.equal(await steam.count(),1,id);
+       A.equal(await steam.locator(':scope > summary').innerText(),'From the 1.0 game files',id);
+       await steam.locator(':scope > summary').press('Enter');
+       await card.locator('details[data-client-build="27351993"][data-load-state="loaded"]').waitFor();
+       const steamText=await steam.innerText();
+       A.match(steamText,/Fully imbues your Parry in 4 seconds/,id);
+       A.match(steamText,/\+4 metres to Parry Range while fully Imbued/,id);
+       A.match(steamText,/Wave radius is 4 metres/,id);
+       const leech=steam.getByText('Arcane Wave · Arcane Enhancement · Physical attack damage leeched as Mana (%) by effect level',{exact:true});
+       await leech.press('Enter');
+       A.equal(await steam.getByText('Lv 19–20 — 9',{exact:true}).isVisible(),true,id);
+       A.ok(!steamText.includes(noteText),id+' current mechanic stays outside older Steam drawer');
+       A.equal(await steam.locator('[data-current-skill-mechanic-101]').count(),0,id);
+       A.doesNotMatch(await note.innerText(),/Lament|Quality|equip|Requires Level|Reservation/i,id);
+       A.equal(await p.evaluate(()=>renderCurrentSkillMechanic101({...DATA.entries.find(e=>e.id==='p100-sk-new'),id:'p100-sk-new-arcane-parry'})),'',id);
+      }
       A.ok(!oldText.includes(noteText),id+' current mechanic must stay separate');
       A.equal(await old.locator('[data-current-skill-mechanic-101]').count(),0,id);
       A.deepEqual(await p.evaluate(id=>{

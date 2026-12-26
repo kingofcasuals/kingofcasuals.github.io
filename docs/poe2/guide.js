@@ -1951,6 +1951,7 @@ function renderCurrentSupportMechanic101(entry){
 }
 // Current skill mechanics separate from the earlier numerical observations.
 const CURRENT_SKILL_MECHANIC_101=Object.freeze({
+ "p100-sk-new":["Arcane Parry","arcane_parry","Arcane_Parry","While active, Arcane Parry imbues your Parry in 4 seconds before modifiers. Cooldown Recovery Rate also changes imbuement speed. Once fully imbued, your next successful Parry triggers Arcane Wave. It applies Parried to enemies hit and gives you Arcane Enhancement for 4 seconds, letting your Physical Attack damage leech Mana.",null],
  "p100-sk-new-whispers-of-the-damned":["Whispers of the Damned","whispers_of_the_damned","Whispers_of_the_Damned","The Warcry has a 6-metre radius. It Empowers one Attack per 10 enemy Power in range, counting up to 50 Power.",null],
  "p100-sk-new-eclipse":["Eclipse","eclipse","Eclipse","After the first 3 seconds, the Darkness drain rate increases by 100% each second. While active, attacks count as used from Stealth and as expending maximum Darkness; Shade durations pause.",null],
  "p100-sk-new-eviscerate":["Eviscerate","eviscerate","Eviscerate","You cannot gain Frenzy Charges while using Eviscerate. Both weapons hit separately when dual-wielding.",null],
