@@ -4626,7 +4626,7 @@ function showHomeFromHash(event){
  const classOrigin=history.state?.homeStarterClassOrigin;
  const classReturn=currentPage==='classes'&&classOrigin?.documentId===homeStarterClassDocumentId?classOrigin.id:'';
  const watchOrigin=history.state?.watchlistHomeOrigin;
- const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
+ const watchReturn=currentPage==='p100'&&watchOrigin?.documentId===watchlistDocumentId?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
   const keepPosition=restoreSynergy&&document.documentElement.clientWidth<=640;
   goPageReady('overview',false,keepPosition);
@@ -7118,11 +7118,13 @@ function toggleWatchEntry(id,ev){
 // Keep temporarily selected filters in this document, without adding history entries
 // or persisting queries. History holds only an opaque key for an explicit visit.
 const watchlistRouteStates=new Map();
+// Watchlist history ownership must survive rounding changes to the browser clock.
+const watchlistDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let watchlistRouteSequence=0;
 const WATCHLIST_PRIMARY_FILTERS=['search-p100','ver-p100','cat-p100','source-p100'];
 const WATCHLIST_SECONDARY_FILTERS=['weapon-family-p100','facet-tag-p100','facet-weapon-p100','facet-level-p100'];
 function watchlistRouteKey(){
- return location.hash==='#watchlist'&&history.state?.watchlistFocus===performance.timeOrigin?history.state.watchlistRouteKey:null;
+ return location.hash==='#watchlist'&&history.state?.watchlistFocus===watchlistDocumentId?history.state.watchlistRouteKey:null;
 }
 function rememberWatchlistFilters(){
  const key=watchlistRouteKey();
@@ -7162,8 +7164,8 @@ function jumpToWatchlistReady(origin){
  const panel=document.getElementById("build-watchlist");
  if(!panel)return;
  if(origin&&currentPage==='overview'&&location.hash!=='#watchlist'){
-  history.replaceState({...history.state,watchlistHomeOrigin:{documentTime:performance.timeOrigin,id:origin}},'');
-  history.pushState({watchlistFocus:performance.timeOrigin,watchlistRouteKey:++watchlistRouteSequence},'','#watchlist');
+  history.replaceState({...history.state,watchlistHomeOrigin:{documentId:watchlistDocumentId,id:origin}},'');
+  history.pushState({watchlistFocus:watchlistDocumentId,watchlistRouteKey:++watchlistRouteSequence},'','#watchlist');
  }
  const previous=watchlistRouteStates.get(watchlistRouteKey());
  resetPageFilters("p100",false);
@@ -7172,7 +7174,7 @@ function jumpToWatchlistReady(origin){
  goPageReady("p100",false);
  panel.open=true;
  const summary=panel.querySelector('summary');
- if(history.state?.watchlistFocus===performance.timeOrigin)summary?.focus({preventScroll:true});
+ if(watchlistRouteKey())summary?.focus({preventScroll:true});
  // Route landing is immediate: CSS smooth scrolling can move the form during its first tap.
  panel.scrollIntoView({behavior:'instant',block:'start'});
  // The desktop sticky bar can cover the focused heading at larger text sizes.
