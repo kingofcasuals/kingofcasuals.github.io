@@ -191,6 +191,51 @@ try{
    A.equal(await plain.locator('[data-current-armour-granted-skill101]').count(),0,plainId);
    A.ok(!(await plain.innerText()).includes(copy),plainId);
   }
+  // Four further exact current skill mechanics. Earlier tooltip, official policy and named upgrades stay distinct.
+  for(const [key,name,slug,skill,copy,vaal,db,baseKey,baseName,lane,itemSource,policy,official,baseVals] of [
+   ["apron-of-emiran","Apron of Emiran","guillotine","Guillotine","Guillotine falls after 2.5 seconds, hits in a 2.2-metre base radius and cannot be evaded. It inflicts Bleeding, and a killing blow with Guillotine has a 5% chance per enemy Power to grant Executioner for 20 seconds.","https://vaal.tools/skills/guillotine/","https://poe2db.tw/us/Guillotine","hermit-garb","Hermit Garb","next","https://vaal.tools/uniques/apron_of_emiran/","A Divine Orb can update the defence roll on older copies; the new Life and skill are separate changes.","https://pathofexile2.com/community/post/683#:~:text=Apron%20of%20Emiran",["16","16"]],
+   ["beetlebite","Beetlebite","beetle-swarm","Beetle Swarm","While active, Beetle Swarm creates a Beetle every 2 seconds and consumes corpses in your Presence every 1.2 seconds to summon 2 Beetles per corpse. Cooldown Recovery Rate speeds up both.","https://vaal.tools/skills/beetle_swarm/","https://poe2db.tw/us/Beetle_Swarm","threaded-shoes","Threaded Shoes","coexist","https://vaal.tools/uniques/beetlebite/","Drops in Act 2, no longer from the King in the Mists.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Beetlebite",["14","14","35","15"]],
+   ["birth-of-fury","Birth of Fury","flamewalker","Flamewalker","Flamewalker Ignites spread to other enemies that stay within 2 metres for 0.5 seconds.","https://vaal.tools/skills/flamewalker/","https://poe2db.tw/us/Flamewalker","stone-greaves","Stone Greaves","next","https://vaal.tools/uniques/birth_of_fury/","Existing copies cannot gain these changes.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Birth%20of%20Fury",["133"]],
+   ["idle-hands","Idle Hands","idle-hands","Idle Hands","Each spell your Puppets could cast gives 20% more Puppet frequency. Cooldown Recovery Rate also makes Puppets appear more often. Gain 3% increased Skill Speed per different spell your Puppets cast in the past 20 seconds.","https://vaal.tools/skills/idle_hands/","https://poe2db.tw/us/Idle_Hands","sectioned-bracers","Sectioned Bracers","next","https://vaal.tools/uniques/idle_hands/","Idle Hands; Puppets cast eligible non-Channelling, non-Buff damaging Spells with no cooldown from your first valid Weapon Set. Different Spells build stacking Skill Speed.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Idle%20Hands",["68"]],
+  ]){
+   const id='unique:'+key+':regular',sel='[data-current-armour-granted-skill101="'+slug+'"]';
+   await p.goto(site+'#item='+encodeURIComponent(id));
+   const named=p.locator('[id="item-panel-'+id+'"]'),note=named.locator(sel);
+   await note.waitFor({state:'visible'});A.equal(await note.count(),1,id);
+   A.equal((await note.innerText()).replace(/\s+/g,' ').trim(),copy+' Vaal Tools 1.0.1 ↗ PoE2DB ↗',id);
+   A.deepEqual(await note.locator('a').evaluateAll(xs=>xs.map(x=>[x.getAttribute('href'),x.getAttribute('target'),x.getAttribute('rel')])),[[vaal,'_blank','noopener noreferrer'],[db,'_blank','noopener noreferrer']],id);
+   const older=named.locator(lane==='coexist'?'[data-current-armour-coexist]':'[data-current-armour-next]');
+   await older.waitFor({state:'visible'});A.equal(await older.count(),1,id);
+   A.equal(await older.getByText('Grants Skill: '+skill,{exact:true}).count(),1,id);
+   A.equal(await older.getByRole('link',{name:'Item tooltip (1.0.0b) ↗',exact:true}).getAttribute('href'),itemSource,id);
+   A.equal(await older.locator('[data-current-armour-granted-skill101]').count(),0,id);
+   const history=named.locator('[data-item-official-changes]');
+   A.equal(await history.count(),1,id);
+   A.equal(await history.locator('[data-current-armour-granted-skill101]').count(),0,id);
+   A.ok(await history.locator('a[href="'+official+'"]').count()>0,id+' original official link');
+   A.ok((await named.innerText()).includes(policy),id+' original policy or availability');
+   if(key==='beetlebite')A.match(await history.innerText(),/Thorns/);
+   if(key==='idle-hands'){
+    A.match(await older.innerText(),/You count as on Full Mana while at 90% of maximum Mana or above/);
+    A.match(await older.innerText(),/12% increased Skill Speed while on Full Mana/);
+   }
+   A.ok(await note.evaluate(x=>x.scrollWidth<=x.clientWidth+1),id+' no note overflow');
+   const upgraded='unique:'+key+':runemastered';
+   await p.goto(site+'#item='+encodeURIComponent(upgraded));
+   const rm=p.locator('[id="item-panel-'+upgraded+'"]'),recipe=rm.locator('[data-current-named-upgrade]');
+   await recipe.waitFor({state:'visible'});A.equal(await recipe.count(),1,upgraded);
+   A.equal(await recipe.locator('h4').innerText(),'Upgrade recipe · 1.0.1',upgraded);
+   A.equal(await recipe.getByRole('link',{name:'Game-file recipe ↗',exact:true}).getAttribute('href'),itemSource,upgraded);
+   A.equal(await rm.locator('[data-current-armour-granted-skill101]').count(),0,upgraded);
+   A.ok(!(await rm.innerText()).includes(copy),upgraded);
+   const baseId='base:'+baseKey+':regular';
+   await p.goto(site+'#item='+encodeURIComponent(baseId));
+   const plain=p.locator('[id="item-panel-'+baseId+'"]'),review=plain.locator('[data-reviewed-properties]');
+   await review.waitFor({state:'visible'});A.equal(await review.count(),1,baseId);
+   A.deepEqual(await review.locator('dd').evaluateAll(es=>es.map(e=>e.firstChild.textContent.trim())),baseVals,baseId);
+   A.equal(await plain.locator('[data-current-armour-granted-skill101]').count(),0,baseId);
+   A.ok(!(await plain.innerText()).includes(copy),baseId);
+  }
   A.deepEqual(errors,[]);await p.close();
   console.log('PASS',engine,width,'20 regular Unique body armour cards, 39 selected ranges and five scope controls');
  }
