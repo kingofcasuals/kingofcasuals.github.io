@@ -4833,23 +4833,34 @@ function initHomeBuildSearch(){
  });
 }
 // Only the Classes shortcut inside an open 1.x result owns a return target.
-function openClassesFromEntry(link){
+const entryClassesDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+let entryClassesSerial=0,activeEntryClassesArrival=null;
+function openClassesFromEntry(link,event){
  const row=link.closest('.entry-row');
  const fromResults=currentPage==='p100'&&location.hash==='#page=p100'&&row?.classList.contains('open');
- if(!fromResults){goPage('classes');return;}
+ if(!fromResults||!event?.isTrusted){goPage('classes');return;}
  routeToGuideView('classes',()=>{
   if(currentPage!=='p100'||location.hash!=='#page=p100'){goPageReady('classes');return;}
   const previousState=history.state;
-  const {entryClassesOrigin:_previous,...destination}=previousState||{};
-  const origin={documentTime:performance.timeOrigin,id:row.dataset.eid,homeToken:homeSearchReturnToken};
+  const {entryClassesOrigin:_previous,entryClassesArrival:_arrival,...destination}=previousState||{};
+  // timeOrigin remains a diagnostic, not an identity: its reported precision
+  // can differ within one document. Pair only this exact result and departure.
+  const origin={documentId:entryClassesDocumentId,serial:++entryClassesSerial,documentTime:performance.timeOrigin,
+   id:row.dataset.eid,homeToken:homeSearchReturnToken,from:'#page=p100',to:'#page=classes'};
   history.replaceState({...destination,entryClassesOrigin:origin},'');
   goPageReady('classes');
-  history.replaceState(previousState===null?null:destination,'');
+  const arrival={documentId:origin.documentId,serial:origin.serial,id:origin.id,from:origin.from,to:origin.to};
+  activeEntryClassesArrival=arrival;
+  history.replaceState({...destination,entryClassesArrival:arrival},'');
  });
 }
-function restoreEntryClassesOrigin(){
+function restoreEntryClassesOrigin(event,departed){
  const origin=history.state?.entryClassesOrigin;
- if(currentPage!=='classes'||origin?.documentTime!==performance.timeOrigin)return false;
+ if(currentPage!=='classes'||!event?.oldURL||location.hash!=='#page=p100'||
+    new URL(event.oldURL).hash!=='#page=classes'||origin?.documentId!==entryClassesDocumentId||
+    departed?.documentId!==entryClassesDocumentId||!Number.isInteger(origin.serial)||origin.serial!==departed.serial||
+    origin.id!==departed.id||origin.from!==location.hash||origin.to!==new URL(event.oldURL).hash||
+    departed.from!==origin.from||departed.to!==origin.to)return false;
  routeToGuideView('p100',()=>{
   goPageReady('p100',false);
   homeSearchReturnToken=origin.homeToken;
@@ -5663,6 +5674,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   if(updateHash&&location.hash!==nextHash){
    activeSearchEntryAnalyticsArrival=null;
    activeSearchSidebarAnalyticsArrival=null;
+   activeEntryClassesArrival=null;
    let nextState=history.state;
    if(nextState?.searchSidebarAnalyticsArrival){
     const {searchSidebarAnalyticsArrival:_sidebarField,...rest}=nextState;
@@ -5675,9 +5687,9 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
     nextState=rest;
    }
    if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival||nextState?.cataloguePagesReturn||
-      nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding){
+      nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding||nextState?.entryClassesOrigin||nextState?.entryClassesArrival){
     const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,cataloguePagesReturn:_cataloguePagesFrom,
-     classesPatchHistoryOrigin:_historyFrom,classesPatchHistoryLanding:_historyTo,...rest}=nextState;
+     classesPatchHistoryOrigin:_historyFrom,classesPatchHistoryLanding:_historyTo,entryClassesOrigin:_entryClassesFrom,entryClassesArrival:_entryClassesTo,...rest}=nextState;
     nextState=rest;
    }
    if(archiveFromSearchOpener)nextState={...nextState,archiveFromSearchOpener:true};
@@ -7698,7 +7710,7 @@ function renderPatchPage(viewKey,opts={}) {
              <div class="source-line"><strong>Source:</strong> ${esc(playerSourceStatusLabel(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Remove from watchlist':'Add to watchlist'}</button>
-              <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
+              <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this,event)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
               <a href="#page=analytics" data-entry-analytics-link style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
             </div>`}
@@ -8896,6 +8908,12 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const departedEntryClassesArrival=activeEntryClassesArrival;
+ const entryClassesArrival=history.state?.entryClassesArrival;
+ activeEntryClassesArrival=location.hash==='#page=classes'&&
+  event?.oldURL&&new URL(event.oldURL).hash==='#page=p100'&&
+  entryClassesArrival?.documentId===entryClassesDocumentId&&Number.isInteger(entryClassesArrival.serial)&&
+  entryClassesArrival.from==='#page=p100'&&entryClassesArrival.to==='#page=classes'?entryClassesArrival:null;
  const departedSidebarAnalyticsArrival=activeSearchSidebarAnalyticsArrival;
  const sidebarArrival=history.state?.searchSidebarAnalyticsArrival;
  activeSearchSidebarAnalyticsArrival=location.hash==='#page=analytics'&&
@@ -9189,7 +9207,7 @@ function handleHashRoute(event) {
       });
       return;
     }
-    if(id==='p100'&&(restoreEntryAnalyticsOrigin(event)||restoreEntryClassesOrigin()))return;
+    if(id==='p100'&&(restoreEntryAnalyticsOrigin(event)||restoreEntryClassesOrigin(event,departedEntryClassesArrival)))return;
     if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash(event);
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);
