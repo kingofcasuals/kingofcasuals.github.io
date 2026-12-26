@@ -33,7 +33,7 @@ const rings=[
    const sources=await card.locator('a').evaluateAll(xs=>xs.map(a=>a.href));
    assert.ok(sources.includes('https://exiledb.com/uniques/'+slug),id+' historical origin retained');
    assert.ok(sources.includes('https://pathofmuffins.com/uniques/'+slug),id+' historical corroboration retained');
-   assert.match(await card.innerText(),/Older source \(0\.5\.5\)\./,id);
+   assert.match(await card.innerText(),/0\.5\.5 reference\./,id);
    if(slug==='grip-of-kulemak'){
     assert.equal(await card.locator('[data-item-acquisition] a').getAttribute('href'),
      'https://poe2db.tw/us/Grip_of_Kulemak#:~:text=Drops%20from%20Vessel%20of%20Kulemak');

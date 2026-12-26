@@ -85,6 +85,13 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
    const links=sourceScope.getByRole('link');
    assert.equal(await links.count(),1,row.name);
    assert.equal(await links.getAttribute('href'),row.sourceUrl,row.name);
+   if(await block.getAttribute('data-weapon-legacy-corroboration')!==null){
+    assert.doesNotMatch(await sourceScope.innerText(),/Matching 1\.0 rolls · Selected 1\.0 rolls/);
+    if(['unique:winter-s-bite:regular','unique:belmund-s-bane:regular'].includes(row.id)){
+     assert.equal(await sourceScope.innerText(),'Matching 1.0 rolls · PoE2DB ↗',row.name);
+     assert.equal(await links.innerText(),'PoE2DB ↗',row.name);
+    }
+   }
    const owner=moved.expected[moved.key(row.id)];
    const hasNative=owner&&await moved.native(reg).count();
    if(hasNative){

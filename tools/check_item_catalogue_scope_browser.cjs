@@ -64,6 +64,8 @@ for(const width of [320,390,1280,1920]){
    await search.fill(grant);
    await details(name).waitFor();
    assert.equal(await details(name).getAttribute('data-item-id'),id);
+   assert.equal(await details(name).innerText(),'Details');
+   assert.equal(await details(name).getAttribute('aria-label'),'Details for '+name);
    await details(name).press('Enter');
    await exactCasterGrant(panel(name).locator('[data-reviewed-properties]'),grant,level,source);
    await scope.selectOption('historic');
@@ -229,7 +231,7 @@ for(const width of [320,390,1280,1920]){
  assert.equal(await scope.inputValue(),'current');
  assert.match(await subtitle('Font of Power').innerText(),/1\.0 · Item reference$/);
  await panel('Font of Power').locator('[data-current-item-reference]').getByRole('link',{name:'Malice ↗'}).waitFor();
- await panel('Font of Power').getByText(/^Older source \(0\.5\.5\)\.$/).waitFor();
+ await panel('Font of Power').getByText(/^0\.5\.5 reference\.$/).waitFor();
  assert.match(await panel('Font of Power').getByRole('link',{name:'Historical item record ↗',exact:true}).getAttribute('href'),/exiledb\.com\/uniques\/font-of-power/);
  assert.match(await panel('Font of Power').getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),/pathofmuffins\.com\/uniques\/font-of-power/);
  assert.doesNotMatch(await panel('Font of Power').innerText(),/Read official source/);
@@ -328,7 +330,7 @@ for(const width of [320,390,1280,1920]){
  assert.equal(await rubyPatch.getByRole('heading',{name:'1.0.1 patch notes',exact:true}).count(),1);
  const patchDisclosure=rubyPatch.locator('details');
  assert.equal(await patchDisclosure.getAttribute('open'),null);
- await patchDisclosure.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+ await patchDisclosure.getByText('Patch details',{exact:true}).press('Enter');
  assert.notEqual(await patchDisclosure.getAttribute('open'),null);
  assert.match(await rubyPatch.innerText(),/8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%/);
  assert.match(await rubyPatch.innerText(),/Existing items can be updated with a Divine Orb/);
@@ -348,7 +350,7 @@ for(const width of [320,390,1280,1920]){
    await p.goto(base+'#item='+encodeURIComponent(id));
    const pane=panel(name),overlay=pane.locator('[data-item-patch101]');
    await overlay.waitFor();
-   await overlay.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+   await overlay.getByText('Patch details',{exact:true}).press('Enter');
    assert.match(await overlay.innerText(),patchText,id);
    assert.match(await pane.innerText(),oldText,id);
    if(id==='base:clasped-sceptre:regular'){
@@ -370,7 +372,7 @@ for(const width of [320,390,1280,1920]){
    const pane=p.locator('[id="item-panel-'+id+'"]'),overlay=pane.locator('[data-item-patch101]');
    await overlay.waitFor();
    assert.equal(await overlay.getByText(scope,{exact:true}).count(),1,id);
-   await overlay.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+   await overlay.getByText('Patch details',{exact:true}).press('Enter');
    assert.ok((await overlay.locator('li').first().innerText()).startsWith(text),id);
    assert.equal(await overlay.getByRole('link',{name:'GGG’s note for '+anchor,exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/24252#:~:text='+encodeURIComponent(anchor),id);
    assert.equal(await overlay.getByRole('link',{name:'Full 1.0.1 History ↗',exact:true}).getAttribute('href'),'#history-patch-101-24252',id);
@@ -408,7 +410,7 @@ for(const width of [320,390,1280,1920]){
     assert.match(await native.innerText(),/Ignores movement penalties from armour/);
     assert.equal(await native.locator('a').getAttribute('href'),'https://vaal.tools/items/body_armour_runeforged_exquisite_vest/');
    }
-   await note.getByText('Read exact changes and sources',{exact:true}).press('Enter');
+   await note.getByText('Patch details',{exact:true}).press('Enter');
    assert.equal(await note.getByRole('link',{name:'Full 1.0.1 History ↗',exact:true}).getAttribute('href'),'#history-patch-101-24252');
    assert.ok(await note.locator('a[href^="https://pathofexile2.com/community/post/24252#:~:text="]').count(),id);
   }
@@ -569,7 +571,7 @@ for(const width of [320,390,1280,1920]){
  await p.goto(base+'#item=unique%3Asylvan-s-effigy%3Aregular');
  const sylvan=panel("Sylvan's Effigy");
  await sylvan.locator('[data-current-item-reference]').getByRole('link',{name:'Azmerian Wolf ↗'}).waitFor();
- await sylvan.getByText(/^Older source \(0\.5\.5\)\.$/).waitFor();
+ await sylvan.getByText(/^0\.5\.5 reference\.$/).waitFor();
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
  assert.ok(immutable>0);assert.equal(legacy,0,'pinned guide requested mutable index');
  console.log('PASS',engine,width,`current ${CURRENT}, historical ${HISTORICAL}, all ${TOTAL}, exact Rending Staff, version-scoped alias, Sceptre, held, exact provenance, direct link and overflow`);

@@ -12,7 +12,8 @@ let backgroundMode='decorative',backgroundImage=null,backgroundGeneration=0;
 let frames=[],view=null,network=null,topology=null,selection=null,filter='all',ownerMatches=new Set();
 let bounds=null,zoom=1,pan={x:0,y:0},pointers=new Map(),gesture=null,canvas=$('map'),ctx=canvas.getContext('2d'),width=0,height=0;
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
-function setText(id,text){const el=$(id);if(el.textContent!==text)el.textContent=text;if(id==='owner-fetch-status')el.dataset.idle=String(text==='No owner handles loaded.');}
+function setText(id,text){const el=$(id);if(el.textContent!==text)el.textContent=text;}
+function setOwnerFetchStatus(state,text){const el=$('owner-fetch-status');el.dataset.state=state;el.dataset.idle=String(state==='idle');setText('owner-fetch-status',text);}
 function updateStatus(){
  const at=view?.meta.last_update,latest=view&&cacheInfo.latest===view,expired=latest&&Date.now()-timeOf(at)>STALE_MS;
  const state=$('status');state.replaceChildren();
@@ -20,17 +21,17 @@ function updateStatus(){
  if(at){
   const t=make('time',new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(timeOf(at)));
   t.dateTime=at;t.title='Observation '+at+' (UTC)';
-  state.append(document.createTextNode(!cacheInfo.latestValid?'Last verified ':latest?'Updated ':'Viewing '),t);
+  state.append(document.createTextNode(!cacheInfo.latestValid?'Last saved ':latest?'Updated ':'Viewing '),t);
   if(!cacheInfo.latestValid)state.append(document.createTextNode(' · Latest snapshot unavailable or incomplete'));
   else if(latest&&(cacheInfo.stale||expired))state.append(document.createTextNode(' · more than two hours old; current control unknown.'));
   else state.append(document.createTextNode(latest?' · hourly snapshot':' · older snapshot'));
- }else state.append(document.createTextNode('No verified castle snapshot available.'));
- if(cacheInfo.historyError&&at)state.append(document.createTextNode(' · Some historical records could not be verified.'));
+ }else state.append(document.createTextNode('Map unavailable.'));
+ if(cacheInfo.historyError&&at)state.append(document.createTextNode(' · Some older snapshots unavailable.'));
  if(demo)state.append(document.createTextNode(' · Not live'));
  $('status').dataset.state=!at?'unavailable':!cacheInfo.latestValid?'incomplete':latest&&(cacheInfo.stale||expired)?'stale':latest?'saved':'historical';
  const source=$('source-record');
  if(view&&!demo){source.href=view.source.url;source.hidden=false;}else{source.hidden=true;source.removeAttribute('href');}
- setText('source-times',view?'Observed '+at+' (UTC) · '+(demo?'Invented fixture retrieval ':'Jozzzo retrieval ')+view.source.provider_fetched_at+' (UTC) · Guide cache retrieved '+view.source.retrieved_at+' (UTC).':'No source timestamp verified.');
+ setText('source-times',view?'Observed '+at+' (UTC) · '+(demo?'Invented fixture retrieval ':'Jozzzo retrieval ')+view.source.provider_fetched_at+' (UTC) · Guide cache retrieved '+view.source.retrieved_at+' (UTC).':'No saved timestamp.');
 }
 function refreshEvent(){
  const matches=view?.data.filter(isWeapon)||[],c=matches.length===1?matches[0]:null;
@@ -48,7 +49,7 @@ function clearOwnerOverlay(){
  ownerEpoch++;ownerController?.abort();ownerController=null;ownerOverlay=null;
  if(!/^#(?:0|[1-9][0-9]{0,6})$/.test($('owner-query').value.trim()))$('owner-query').value='';
  $('owner-exact').checked=false;
- setText('owner-fetch-status','No owner handles loaded.');
+ setOwnerFetchStatus('idle','Owners not loaded.');
 }
 function renderLeaderboard(){
  const rows=ownersAvailable()?rankOwners(view,ownerOverlay):[];
@@ -59,29 +60,29 @@ function renderLeaderboard(){
   return li;
  }));
  scroll.hidden=!rows.length;
- setText('leaderboard-status',!ownerFrame()?'Rankings are available for the latest update only.':ownerController?'Loading owners…':!ownersAvailable()?($('owner-fetch-status').textContent.includes('could not be verified')?'Owner names could not be verified. Try again.':'Select Show owners to see the rankings.'):!rows.length?'No reported owners of castles in play.':rows.length+(rows.length===1?' reported owner':' reported owners')+' · '+rows.reduce((n,r)=>n+r.castles,0)+' of '+view.data.filter(inPlay).length+' castles in play have reported owners.');
+ setText('leaderboard-status',!ownerFrame()?'Rankings are available for the latest update only.':ownerController?'Loading owners…':!ownersAvailable()?($('owner-fetch-status').dataset.state==='error'?'Couldn’t load owners. Try again.':'Select Show owners to see the rankings.'):!rows.length?'No reported owners of castles in play.':rows.length+(rows.length===1?' reported owner':' reported owners')+' · '+rows.reduce((n,r)=>n+r.castles,0)+' of '+view.data.filter(inPlay).length+' castles in play have reported owners.');
 }
 function syncOwnerButton(){
  const b=$('show-owners'),rank=$('leaderboard-owners');
  const disabled=!ownerFrame()||loading,pending=!!ownerController;
  for(const control of [b,rank]){control.disabled=disabled;control.setAttribute('aria-disabled',String(pending||disabled));}
- b.textContent=pending?'Loading public owner handles…':ownersAvailable()?'Hide owners':'Show owners';
- rank.textContent=pending?'Loading public owner handles…':ownersAvailable()?'Hide leaderboard owners':'Show owners in leaderboard';
+ b.textContent=pending?'Loading owners…':ownersAvailable()?'Hide owners':'Show owners';
+ rank.textContent=pending?'Loading owners…':ownersAvailable()?'Hide leaderboard owners':'Show owners in leaderboard';
  renderLeaderboard();
 }
 async function toggleOwners(){
  if(!ownerFrame()||ownerController||loading)return;
  if(ownerOverlay!==null){clearOwnerOverlay();syncOwnerButton();refreshOwnerSearch();return;}
  const snapshot=view,epoch=++ownerEpoch,controller=new AbortController();ownerController=controller;syncOwnerButton();
- setText('owner-fetch-status','Checking the exact public source.');
+ setOwnerFetchStatus('loading','Loading owners…');
  const deadline=setTimeout(()=>controller.abort(),8000);
  try{
   const names=await fetchOwnerOverlay(snapshot,{demo,signal:controller.signal});
   if(ownerEpoch!==epoch||view!==snapshot||!ownerFrame()||controller.signal.aborted)return;
-  ownerOverlay=names;setText('owner-fetch-status',names.size+' of '+snapshot.data.length+' public handles available for this snapshot.');
+  ownerOverlay=names;setOwnerFetchStatus('loaded',names.size+' of '+snapshot.data.length+' castles have a reported owner.');
   refreshOwnerSearch();
  }catch{
-  if(ownerEpoch===epoch&&view===snapshot){ownerOverlay=null;setText('owner-fetch-status','Owner handles could not be verified. Open the source link in About the map & data.');refreshOwnerSearch();}
+  if(ownerEpoch===epoch&&view===snapshot){ownerOverlay=null;setOwnerFetchStatus('error','Couldn’t load owners. Try again or open the source in About.');refreshOwnerSearch();}
  }finally{clearTimeout(deadline);if(ownerEpoch===epoch){ownerController=null;syncOwnerButton();}}
 }
 $('show-owners').onclick=toggleOwners;
@@ -124,7 +125,7 @@ function updateOwnerMatches(){
  ownerMatches=new Set(matches.map(c=>c.index));
  input.disabled=!view;$('owner-exact').disabled=!ownersAllowed;
  $('owner-clear').disabled=!view||(!input.value&&!exact);
- setText('owner-status',!view?'Owner data unavailable.':castleId?(matches.length?('Castle #'+castleId[1]+' found in this observation.'):('Castle #'+castleId[1]+' not in this observation.')):!ownersAllowed?(ownerFrame()?'No owner handles loaded. Select Show owners.':'Historical or out-of-date owner handles are not shown. Search by castle number.'):!names?'Owner unavailable in saved data for all castles.':!query?names+' of '+view.data.length+' castles have a recorded owner.':matches.length+' matching '+(matches.length===1?'castle':'castles')+' in this observation. '+(view.data.length-names)+' castles have no saved owner name.');
+ setText('owner-status',!view?'Owner data unavailable.':castleId?(matches.length?('Castle #'+castleId[1]+' found in this observation.'):('Castle #'+castleId[1]+' not in this observation.')):!ownersAllowed?(ownerFrame()?'Select Show owners to search player names.':'Owner names are unavailable for historical or out-of-date snapshots. Search by castle number.'):!names?'Owner unavailable in saved data for all castles.':!query?names+' of '+view.data.length+' castles have a recorded owner.':matches.length+' matching '+(matches.length===1?'castle':'castles')+' in this observation. '+(view.data.length-names)+' castles have no saved owner name.');
  const list=$('owner-results');list.replaceChildren(...matches.map(c=>{
   const li=make('li'),button=make('button','#'+c.index+' · '+c.faction+' · '),name=make('bdi',ownerName(c)||'Owner unavailable in saved data');
   button.type='button';button.dataset.ownerMatch=String(c.index);button.append(name);
@@ -385,7 +386,7 @@ function adopt(result){
  }));
  $('history-select').disabled=false;
  showSnapshot(followNewest?frames[frames.length-1]:frames.find(r=>r.meta.last_update===oldAt)||frames[frames.length-1]);
- setText('history-status',frames.length+' verified saved '+(frames.length===1?'observation':'observations')+'. Historical owner handles are not retained. Changes between or after records may be missing.');
+ setText('history-status',frames.length+' saved '+(frames.length===1?'observation':'observations')+'. Owner names are not kept in history. Changes between or after snapshots may be missing.');
  clearTimeout(expiryTimer);
  if(cacheInfo.latest&&!cacheInfo.stale){
   const expires=timeOf(cacheInfo.latest.meta.last_update)+STALE_MS-Date.now();
@@ -408,7 +409,7 @@ function unavailable(){
  }else{
   cacheInfo={};view=null;topology=null;network=null;bounds=null;
   $('history-select').disabled=true;syncAttackFilter();updateStatus();refreshEvent();
-  setText('history-status','No verified saved observations available.');
+  setText('history-status','No saved observations available.');
  }
 }
 async function start(){

@@ -109,7 +109,27 @@ function numericCoverage(e){return NUMERIC_DETAILS[e.ver]?.records?.[e.id]||'';}
 function isNameOnly(e){return wasNameOnly(e)&&!numericCoverage(e);}
 function awaitsFullProperties(e){return wasNameOnly(e)||(isChecked(e)&&e.properties_pending===true);}
 function isPendingProperties(e){return awaitsFullProperties(e)&&numericCoverage(e)!=='complete';}
-function sourceTagLabel(e){return e.currentSupportOnly?'From 1.0.1 game data':e.steamOnly?'From the 1.0 game files':!isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
+function sourceTagLabel(e){return e.currentSupportOnly?'From 1.0.1 game data':e.steamOnly?'From the 1.0 game files':!isChecked(e)?'Draft':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'All listed patch stats':numericCoverage(e)==='partial'?'Some patch stats':(wasNameOnly(e)?'Name listed · stats pending':'Stats pending'):'Patch record';}
+const PLAYER_SOURCE_STATUS_COPY=Object.freeze({
+ "Checked against English PoE2DB notes (prelaunch mirror)": "PoE2DB English notes (prelaunch mirror)",
+ "Checked against English PoE2DB notes (prelaunch mirror; December 8 review)": "PoE2DB English notes (prelaunch mirror; reviewed Dec 8)",
+ "Checked against original English GGG 1.0 patch notes; partial figures": "GGG 1.0 patch notes (partial stats)",
+ "Checked against original English GGG 1.0 patch notes; partial effect values": "GGG 1.0 patch notes (partial effect stats)",
+ "Checked against original English GGG 1.0 patch notes (prelaunch)": "GGG 1.0 patch notes (prelaunch)",
+ "Checked against original GGG 0.5.0 patch notes; partial historical values, not 1.0": "GGG 0.5.0 patch notes (partial older stats)",
+ "Checked against original GGG historical patch notes; partial values only": "Older GGG patch notes (partial stats)",
+ "Checked against GGG’s 1.0 item filter information (name and identity only)": "GGG 1.0 item filter (name and identity only)",
+ "Checked against original English GGG December 11 NZT amendment (prelaunch)": "GGG Dec 11 NZT amendment (prelaunch)",
+ "Checked against original English GGG December 10 NZT amendment (prelaunch)": "GGG Dec 10 NZT amendment (prelaunch)",
+ "Confirmed in official GGG patch notes": "GGG patch notes",
+ "Checked against the official English 1.0 patch notes": "GGG 1.0 patch notes",
+ "Checked against original GGG 0.2.0 patch notes; historical, not 1.0": "GGG 0.2.0 patch notes (older)",
+ "Checked against original GGG 0.3.0 patch notes; historical, not 1.0": "GGG 0.3.0 patch notes (older)",
+ "Checked against original GGG 0.4.0 patch notes; historical, not 1.0": "GGG 0.4.0 patch notes (older)",
+ "Checked against original GGG 0.5.0 patch notes; historical, not 1.0": "GGG 0.5.0 patch notes (older)",
+ "Checked against original GGG 0.5.1 patch notes; historical, not 1.0": "GGG 0.5.1 patch notes (older)"
+});
+function playerSourceStatusLabel(value){return Object.hasOwn(PLAYER_SOURCE_STATUS_COPY,value)?PLAYER_SOURCE_STATUS_COPY[value]:playerEvidenceCopy(value);}
 const STARTER_MINION_HASH='#starter-minion-routes',STARTER_MINION_LINK='a[href="'+STARTER_MINION_HASH+'"]';
 // Translate only known source wording for players; keep evidence keys and exports exact.
 function playerEvidenceCopy(text){
@@ -224,11 +244,11 @@ function initLedgerControls(key) {
   source.setAttribute('aria-describedby','global-scope-summary');
   for(const [value,label] of [
    ['ALL','All results'],
-   ['CHECKED','Source-checked records'],
+   ['CHECKED','Documented records'],
    ['ALL_NUMBERS','Gems with numbers (any version)'],
    ['NUMERIC','Gems with GGG patch-note values'],
    ['DRAFT','Draft / not checked'],
-   ['PENDING','Source checked, stats incomplete']
+   ['PENDING','Documented, stats incomplete']
   ])source.add(new Option(label,value));
   source.onchange=()=>renderPatchPage(key);
   bar.insertBefore(source,document.getElementById('global-reset'));
@@ -243,7 +263,7 @@ function initLedgerControls(key) {
   summary.id='global-scope-summary';summary.className='chart-note global-scope-summary';summary.setAttribute('data-global-patch-only','');
   const scopeCopy=document.createElement('span');summary.append(scopeCopy);
   const broaden=document.createElement('button');
-  broaden.type='button';broaden.className='btn';broaden.textContent='Show source-checked records';
+  broaden.type='button';broaden.className='btn';broaden.textContent='Show documented records';
   broaden.onclick=()=>{source.value='CHECKED';source.focus({preventScroll:true});renderPatchPage(key);};
   summary.append(broaden);bar.after(summary);
   homeExactSearchMedia.addEventListener('change',()=>{
@@ -259,8 +279,8 @@ function initLedgerControls(key) {
   });
   return;
  }
- source.setAttribute('aria-label','Source verification');
- for(const [value,label] of [['ALL','All records'],['CHECKED','Source checked only'],['DRAFT','Draft / not checked'],['PENDING','Source checked, stats incomplete']])source.add(new Option(label,value));
+ source.setAttribute('aria-label','Source');
+ for(const [value,label] of [['ALL','All records'],['CHECKED','Documented records'],['DRAFT','Draft / not checked'],['PENDING','Documented, stats incomplete']])source.add(new Option(label,value));
  source.value=key==='p100'?'CHECKED':'ALL';
  source.onchange=()=>renderPatchPage(key);bar.append(source);
  const label=document.createElement('label'),checked=document.createElement('input');
@@ -2316,7 +2336,7 @@ function openCheckedGemPatch(wanted){
    resetPageFilters('archive',false);
    goPageReady('archive',false);
    const results=document.getElementById('container-archive');
-   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No GGG-verified gem stats are indexed for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
+   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No gem stats are listed from GGG for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
    document.getElementById('count-archive').textContent='Patch not indexed';
    const notice=results.firstElementChild;
    notice.focus({preventScroll:true});
@@ -5747,8 +5767,16 @@ function jumpToEntryReady(entryId,targetPage){
   if([...versionSelect.options].some(o=>o.value===e.ver))versionSelect.value=e.ver;
   goPageReady(targetPage, false);
   renderPatchPage(targetPage,{targetId:entryId});
-  // An exact arriving hash does not need another history API write.
-  if(location.hash!=='#'+entryId||history.state!==null)history.replaceState(null, '', '#' + entryId);
+  // Preserve only the matching nested class-patch arrival for its native Forward/Back pair.
+  const saved=history.state?.rolloutArrival;
+  const classPatchArrival=saved?.document===rolloutDocument&&Number.isInteger(saved.key)&&
+   saved.key===rolloutArrival?.key&&saved.to===rolloutArrival.to&&saved.to==='#'+entryId&&
+   saved.classPatchOpener===rolloutArrival.classPatchOpener&&
+   classPatchChangeRolloutSelector(saved.classPatchOpener,saved.to)?saved:null;
+  if(classPatchArrival){
+   if(location.hash!==classPatchArrival.to||Object.keys(history.state).length!==1)
+    history.replaceState({rolloutArrival:classPatchArrival},'',classPatchArrival.to);
+  }else if(location.hash!=='#'+entryId||history.state!==null)history.replaceState(null,'','#'+entryId);
   const seq=guideViewSequence;
   requestAnimationFrame(() => {
     if(seq!==guideViewSequence||currentPage!==targetPage||location.hash!==('#'+entryId))return;
@@ -5926,16 +5954,36 @@ function classCurrentTreeRolloutSelector(openerId){
  }
  return null;
 }
+function classPatchChangeOpenerId(cls,asc,row){
+ return 'class-patch-change-'+cls.id+'-'+ascendancySlug(asc.name)+'-'+row.id;
+}
+function classPatchChangeRows(){
+ return DATA.entries.filter(row=>isFullReleaseVersion(row.ver)&&row.cat==='Classes & Ascendancies'&&
+  isChecked(row)&&!row.id.startsWith('p100-gemling-quality-'));
+}
+function classPatchChangeOwner(asc){return (asc.name==='Witchhunter'?'Witch Hunter':asc.name)+' — ';}
+function classPatchChangeRolloutSelector(openerId,to){
+ if(!/^#p[0-9]+-[a-z0-9-]+$/.test(to||'')||!/^class-patch-change-[a-z0-9-]+$/.test(openerId||''))return null;
+ const row=classPatchChangeRows().find(row=>'#'+row.id===to);
+ if(!row)return null;
+ for(const cls of DATA.classes){
+  if(cls.id==='cls-unreleased'||cls.status==='ROADMAP')continue;
+  for(const asc of cls.ascendancies){
+   if(asc.name.includes('TBD')||Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)||openerId!==classPatchChangeOpenerId(cls,asc,row)||
+      (!row.entity.startsWith(classPatchChangeOwner(asc))&&!(asc.name==='Lich'&&row.entity.startsWith('Abyssal Lich — '))))continue;
+   return '#page-classes #'+cls.id+' .asc-box.open .asc-body[id="'+ascendancyHistoryPanelId(cls.id,asc.name)+'"] .asc-tree-nodes a#'+openerId+'[data-class-patch-change-link][href="'+to+'"]';
+  }
+ }
+ return null;
+}
 function ascendancyTreeMarkup(cls,asc){
  const name=asc.name;
  if(cls.status==='ROADMAP'||name.includes('TBD'))return '';
  if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<p><a class="asc-evidence-link" href="#'+ascPreviewId(name)+'">Open official 1.0 preview panels</a> · '+classCurrentTreeMarkup(cls,asc)+'</p>';
- const ledgerName=name==='Witchhunter'?'Witch Hunter':name;
- const prefix=ledgerName+' — ';
- const checkedChanges=DATA.entries.filter(row=>isFullReleaseVersion(row.ver)&&row.cat==='Classes & Ascendancies'&&
-   isChecked(row)&&!row.id.startsWith('p100-gemling-quality-'));
+ const prefix=classPatchChangeOwner(asc);
+ const checkedChanges=classPatchChangeRows();
  const renderChanges=owner=>checkedChanges.filter(row=>row.entity.startsWith(owner)).map(row=>
-  '<li><a href="#'+esc(row.id)+'">'+esc(row.entity.slice(owner.length))+'</a>: '+esc(row.delta)+'</li>').join('');
+  '<li><a id="'+esc(classPatchChangeOpenerId(cls,asc,row))+'" data-class-patch-change-link href="#'+esc(row.id)+'">'+esc(row.entity.slice(owner.length))+'</a>: '+esc(row.delta)+'</li>').join('');
  const changes=renderChanges(prefix);
  const variantChanges=name==='Lich'?renderChanges('Abyssal Lich — '):'';
  return '<div class="asc-current-note"><p><strong>Ascendancy changes</strong> · '+classCurrentTreeMarkup(cls,asc)+'</p>'+
@@ -6586,7 +6634,7 @@ function gearSummary(view,cat,allowed){
  const rows=DATA.entries.filter(e=>allowed.includes(e.ver)&&matchesLedgerCategory(e,cat)),checked=rows.filter(isChecked),newItems=checked.filter(e=>e.verdict==="NEW").length;
  const listed=checked.filter(e=>e.verdict==='LISTED').length;
  const counts=listed?(newItems+listed)+' launch listings ('+newItems+' new, '+listed+' unconfirmed)':newItems+' new';
- panel.innerHTML='<div class="gear-counts">'+checked.length+' source-checked records · '+counts+' · '+(checked.length-newItems-listed)+' changed/removed</div><strong>'+(weaponMode?'Check your weapon before copying an old build.':'Unique items: new finds vs changes to existing gear.')+'</strong> '+(weaponMode?'Attack speed, crit, reload, implicit modifiers and level requirements are listed by base. The notes do not give new hit damage for every weapon, so speed changes are classified as reworks rather than automatic buffs or nerfs. Unique weapons appear here and in Uniques.':'Each named item has its own row. New-item announcements do not establish complete stats; database pages may show prelaunch rolls. Open details for changes, old-copy rules and links.')+' Check each record’s source status and version before using its values.';
+ panel.innerHTML='<div class="gear-counts">'+checked.length+' documented records · '+counts+' · '+(checked.length-newItems-listed)+' changed/removed</div><strong>'+(weaponMode?'Check your weapon before copying an old build.':'Unique items: new finds vs changes to existing gear.')+'</strong> '+(weaponMode?'Check attack speed, crit, reload, built-in mods and level requirements for your weapon. A speed change alone doesn’t tell you the damage change. Unique weapons are also listed under Uniques.':'Open Details for item changes, old-copy rules and source links. New-item announcements may not list all stats; database rolls may be from before launch.')+' Check the patch version before using these values.';
  if(weaponMode){const current=sel.value||"ALL",names=[...new Set(rows.flatMap(e=>Array.isArray(e.weapon_family)?e.weapon_family:[]))].sort();sel.innerHTML='<option value="ALL">All weapon families</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");sel.value=names.includes(current)?current:"ALL";}
 }
 
@@ -6950,7 +6998,7 @@ function renderWatchlistPanel(versions){
  const matches=watchTopics.length?DATA.entries.filter(e=>versions.includes(e.ver)&&watchMatchesEntry(e)):[];
  const checked=matches.filter(isChecked).length,scope=versions.length===1?versions[0]:"selected 1.x patches";
  summary.textContent=watchTopics.length?"· "+watchTopics.length+" saved · "+matches.length+" matches":"· Save your build topics";
- count.textContent=watchTopics.length?matches.length+" indexed matches in "+scope+" ("+checked+" source-checked, "+(matches.length-checked)+" draft). Other filters may narrow the results.":"Save a topic to see matches in the selected patch.";
+ count.textContent=watchTopics.length?matches.length+" indexed matches in "+scope+" ("+checked+" documented, "+(matches.length-checked)+" draft). Other filters may narrow the results.":"Save a topic to see matches in the selected patch.";
  toggle.disabled=!watchTopics.length;toggle.setAttribute("aria-pressed",String(watchOnly));
  clear.disabled=!watchTopics.length;
 }
@@ -7368,8 +7416,8 @@ function updatePatchExport(rows){
  const checked=rows.filter(isChecked);
  button.disabled=!checked.length;
  help.textContent=checked.length
-  ? `${checked.length} source-checked ${checked.length===1?'result':'results'} across all pages. Each row identifies its source, including English mirrors. No gem stat tables or drafts.`
-  : 'No source-checked results match these filters.';
+  ? `${checked.length} documented ${checked.length===1?'result':'results'} across all pages. Sources include English mirrors; gem stat tables and drafts are excluded.`
+  : 'No documented results match.';
  button.onclick=checked.length?()=>{
   const link=document.createElement('a');
   const url=URL.createObjectURL(new Blob([makePatchCsv(checked)],{type:'text/csv;charset=utf-8'}));
@@ -7647,7 +7695,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderExactPatchStatsLink(r,viewKey)}
             ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
-             <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a></div>
+             <div class="source-line"><strong>Source:</strong> ${esc(playerSourceStatusLabel(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Remove from watchlist':'Add to watchlist'}</button>
               <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
@@ -7763,10 +7811,10 @@ function renderPatchPage(viewKey,opts={}) {
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
    const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length+[...currentSupportSearchRows.values()].filter(currentSupportHasNumbers).length;
    container.classList.toggle('plain-typed-patch-query',Boolean(q)&&catSel==='ALL'&&vFilter==='ALL'&&sourceFilter==='ALL'&&!explicitLedgerSearchVersion(rawQuery));
-   summary.dataset.fullCopy=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
+   summary.dataset.fullCopy=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' documented · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
     (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' gems from the 1.0 game files, separate from the patch notes.':'')+
     (' '+currentSupportSearchRows.size+' additional current 1.0.1 support references are separate from patch records. Choose Support Gems to browse.')+
-    (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Switch to source-checked records to include other categories.'):'')+
+    (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Show documented records to include other categories.'):'')+
     (anyNumbers?' Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'');
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
    layoutHomeExactSearch();
@@ -7858,7 +7906,7 @@ function renderPatchCoverageChart() {
     .filter(v=>v>200),200,...lowerTicks]:
     Array.from({length:ceiling/step+1},(_,i)=>ceiling-i*step);
   const axisLabel=broke?`Scale break: ${fmt.format(lowEnd+1)}–199 are skipped. Read exact totals on the bars.`:
-    `Scale: 0–${fmt.format(ceiling)} source-checked records.`;
+    `Scale: 0–${fmt.format(ceiling)} documented records.`;
   scaleNote.textContent=axisLabel;
   let svg=`<svg aria-hidden="true" viewBox="0 0 ${W} ${H}" class="patch-plot-svg">`;
   for(const v of ticks){
@@ -8206,7 +8254,7 @@ function refreshDerivedData(){
  kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+nArchive+' in Early Access';
  kpis[4].querySelector('.kpi-label').textContent='Checked entries';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
  kpis[4].querySelector('.kpi-sub').textContent='Official sources or labeled copies';
- kpis[5].querySelector('.kpi-label').textContent='Draft records';kpis[5].querySelector('.kpi-val').textContent=DATA.entries.filter(e=>!isChecked(e)).length;kpis[5].querySelector('.kpi-sub').textContent='Not individually verified';
+ kpis[5].querySelector('.kpi-label').textContent='Draft records';kpis[5].querySelector('.kpi-val').textContent=DATA.entries.filter(e=>!isChecked(e)).length;kpis[5].querySelector('.kpi-sub').textContent='Unconfirmed drafts';
  }
  renderHomePatchStatus();renderCurrentHighlights(rosterPatch);
  const sel=document.getElementById('cat-p100');
@@ -8632,6 +8680,7 @@ const topHistoryShortcuts={
 };
 function rolloutSelector(page,to,openerId){
  if(page==='classes'&&to==='#passive-export-viewer-101')return classCurrentTreeRolloutSelector(openerId);
+ if(page==='classes'&&openerId?.startsWith('class-patch-change-'))return classPatchChangeRolloutSelector(openerId,to);
  if(page==='overview'&&to==='#media-castle-event-24689'&&openerId==='home-castle-event-media')
   return '#page-overview #home-castle-event-media[href="#media-castle-event-24689"]';
  if(page==='search-roadmap'&&to==='#passive-export-viewer-101'&&openerId==='global-current-tree-link')
@@ -8716,8 +8765,13 @@ function classCurrentTreeRolloutLink(link){
  const selector=link?.matches?.('a[data-class-current-tree-link][href="#passive-export-viewer-101"]')&&classCurrentTreeRolloutSelector(link.id);
  return !!selector&&link.matches(selector)&&!!link.closest('#page-classes.active');
 }
+function classPatchChangeRolloutLink(link){
+ const selector=link?.matches?.('a[data-class-patch-change-link][href]')&&classPatchChangeRolloutSelector(link.id,link.hash);
+ return !!selector&&link.matches(selector)&&!!link.closest('#page-classes.active');
+}
 function revealClassCurrentTreeRolloutLink(link){
- if(currentPage!=='classes'||document.activeElement!==link||!link.isConnected||!classCurrentTreeRolloutLink(link))return;
+ if(currentPage!=='classes'||document.activeElement!==link||!link.isConnected||
+    !(classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link)))return;
  const v=window.visualViewport;
  const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
   .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
@@ -8733,7 +8787,7 @@ function revealExactRolloutLink(link){
 }
 document.addEventListener('focusin',event=>{
  const link=event.target;
- if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link))||!link.matches(':focus-visible'))return;
+ if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link))||!link.matches(':focus-visible'))return;
  const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
  const cancel=e=>{if(e.isTrusted)guard.abort();};
  for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
@@ -8793,6 +8847,7 @@ document.addEventListener('click',event=>{
   rememberGlobalSearchVisit();
  }
  const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,openerId:link.id,y:scrollY};
+ if(classPatchChangeRolloutLink(link))origin.classPatchOpener=link.id;
  history.replaceState({...history.state,rolloutOrigin:origin},'');
  rolloutPending=origin;
  // Commit this keyboard-owned fragment before Chromium can traverse Back ahead of hashchange.
@@ -8808,12 +8863,16 @@ function restoreRolloutOrigin(event){
  rolloutArrival=history.state?.rolloutArrival;
  if(pending?.from===from&&pending.to===location.hash){
   rolloutArrival={document:rolloutDocument,key:pending.key,to:pending.to};
+  if(pending.classPatchOpener)rolloutArrival.classPatchOpener=pending.classPatchOpener;
   history.replaceState({...history.state,rolloutArrival},'');
  }
  const origin=history.state?.rolloutOrigin;
  if(!departed||!origin||departed.document!==rolloutDocument||origin.document!==rolloutDocument||
   departed.key!==origin.key||from!==origin.to||departed.to!==origin.to||
   location.hash!==origin.from||!Number.isFinite(origin.y)||(!Object.hasOwn(rolloutOriginSelectors,origin.page)&&origin.page!=='search-roadmap'))return false;
+ if(origin.classPatchOpener&&
+    (origin.page!=='classes'||origin.classPatchOpener!==origin.openerId||departed.classPatchOpener!==origin.classPatchOpener||
+     !classPatchChangeRolloutSelector(origin.classPatchOpener,origin.to)))return false;
  if(origin.page==='search-roadmap'){
   if(origin.from!=='#page=search-roadmap'||!rolloutSelector(origin.page,origin.to,origin.openerId))return false;
   return restoreGlobalSearchVisit(event,origin);

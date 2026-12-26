@@ -86,7 +86,7 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await p.setViewportSize({width,height:850});
   for(const [modern,old,jewel] of [['eshtera-s-path','cold','Sapphire'],['safrin-s-resolve','fire','Ruby'],['zaida-s-longevity','lightning','Emerald']]){
    const current=await open(modern),disclosure=current.locator('[data-socket-ring-history]');
-   await current.getByText('Older source (0.5.5).',{exact:true}).waitFor();
+   await current.getByText('0.5.5 reference.',{exact:true}).waitFor();
    a.equal(await disclosure.getAttribute('open'),null);
    a.equal(await current.getByText('1 Jewel Socket · '+jewel+' Jewels only',{exact:true}).count(),1);
    a.equal(await disclosure.locator('[data-socket-ring-archive-link]').getAttribute('href'),'#item='+encodeURIComponent('unique:sekhema-s-resolve-'+old+':regular'));
@@ -94,7 +94,7 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    await p.goto(base+'#item='+encodeURIComponent(archiveId));
    const archive=p.locator('[id="item-panel-'+archiveId+'"]');
    await archive.locator('[data-historical-rename-link]').waitFor();
-   await archive.getByText('Older source (0.5.5): item name only.',{exact:true}).waitFor();
+   await archive.getByText('0.5.5 item name only.',{exact:true}).waitFor();
    a.equal(await archive.locator('[data-socket-ring-history]').count(),0);
   }
  }

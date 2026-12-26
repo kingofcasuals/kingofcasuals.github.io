@@ -51,9 +51,9 @@ const rows=[
    await artwork.focus();a.ok(await artwork.evaluate(el=>document.activeElement===el));
    if(id==='p100-sup-new-elemental-penetration'){
     a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
-    a.match(await row.innerText(),/Name checked · stats pending/);
+    a.match(await row.innerText(),/Name listed · stats pending/);
     a.match(await row.innerText(),/The patch notes don’t list all the stats/);
-    a.match(await row.innerText(),/Source status: Checked against English PoE2DB notes/);
+    a.match(await row.innerText(),/Source: PoE2DB English notes \(prelaunch mirror\)/);
     a.equal(await row.getByText('Exact database link pending verification.',{exact:true}).count(),0);
     a.ok(!ledger.references.some(x=>x.url==='https://poe2db.tw/us/Elemental_Penetration'));
     a.equal(await row.locator('[data-support-card-reference] a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),0);
@@ -94,7 +94,7 @@ const rows=[
    a.equal(await change.getAttribute('target'),'_blank');
    a.equal(await change.getAttribute('rel'),'noopener noreferrer');
    await change.focus();a.ok(await change.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
-   a.match(await row.locator('.source-line').filter({hasText:'Source status:'}).innerText(),/official English 1\.0 patch notes/);
+   a.match(await row.locator('.source-line').filter({hasText:'Source:'}).innerText(),/GGG 1\.0 patch notes/);
    a.match(await row.innerText(),scope,id);
    a.equal(await row.locator('[data-support-card-reference], [data-entry-art], [data-entry-card-art], details[data-gem-version="1.0.0"]').count(),0,id);
    a.equal(await row.locator('a[href="https://poe2db.tw/us/Fire_Penetration"], a[href*="/us/Version_1.0.0"]').count(),0,id);

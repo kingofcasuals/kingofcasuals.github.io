@@ -62,7 +62,7 @@ const ws=s=>s.replace(/\s+/g,' ').trim();
    A.equal(await card('p100-sk-sys2').count(),0,'shared family note is not an independent numerical gem');
    await scope.selectOption('ALL');
    await card('p100-sk-sys2').waitFor({timeout:9000});
-   A.match(ws(await card('p100-sk-sys2').textContent()),/Source checked/);
+   A.match(ws(await card('p100-sk-sys2').textContent()),/Patch record/);
    await scope.selectOption('ALL_NUMBERS');
    const named=await match('Trail of Caltrops',trail);
    A.equal(await card(oldTrail).count(),0,'no second Steam-only search card');

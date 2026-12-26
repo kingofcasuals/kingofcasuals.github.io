@@ -57,7 +57,7 @@ const proof=[
     const soleraiMain=solerai.locator('.e-delta');
     await soleraiMain.waitFor({timeout:15000});
     assert.equal(await soleraiMain.textContent(),"Start with an already Ignited enemy. Your linked spell cannot Ignite; its hit consumes that Ignite to create Solerai’s Sun, which follows enemies and spreads it.");
-    assert.match(await solerai.locator('.entry-main').textContent(),/Name checked · stats pending/);
+    assert.match(await solerai.locator('.entry-main').textContent(),/Name listed · stats pending/);
     const soleraiDetail=solerai.locator('.entry-detail');
     const current=await soleraiDetail.textContent();
     assert.match(current,/Current 1[.]0[.]1 game data/);

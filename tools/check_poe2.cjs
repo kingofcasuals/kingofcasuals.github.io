@@ -142,7 +142,7 @@ function checkPendingIndexRow(row){
  assert.ok(call('awaitsFullProperties',row),row.id+' retains its incomplete-announcement marker');
  const level=checkOptionalProfile(row);
  assert.equal(call('isPendingProperties',row),level!=='complete',row.id);
- assert.match(call('sourceTagLabel',row),level==='complete'?/full properties indexed/:level==='partial'?/partial properties/:/stats pending/,row.id);
+ assert.equal(call('sourceTagLabel',row),level==='complete'?'All listed patch stats':level==='partial'?'Some patch stats':call('wasNameOnly',row)?'Name listed · stats pending':'Stats pending',row.id);
 }
 const partialUniques=['p100-uni-2-ashcaller','p100-uni-2-hiltless','p100-uni-2-redbeak'];
 for(const id of partialUniques){
@@ -550,9 +550,15 @@ for(const slug of ['blackfire-crossbow','bleak-crossbow','construct-crossbow','d
   official_url:'https://pathofexile2.com/community/post/683#updated-patch-notes',primary_verified:true});
  assert.equal(call('isChecked',row),true,row.id);
  assert.equal(call('ledgerVerdict',row),row.verdict);
- assert.equal(call('sourceTagLabel',row),'Source checked');
+ assert.equal(call('sourceTagLabel',row),'Patch record');
  assert.equal(call('isChecked',{...row,source_status:'Draft'}),false);
 }
+const knownSourceCopy={"Checked against English PoE2DB notes (prelaunch mirror)": "PoE2DB English notes (prelaunch mirror)", "Checked against English PoE2DB notes (prelaunch mirror; December 8 review)": "PoE2DB English notes (prelaunch mirror; reviewed Dec 8)", "Checked against original English GGG 1.0 patch notes; partial figures": "GGG 1.0 patch notes (partial stats)", "Checked against original English GGG 1.0 patch notes; partial effect values": "GGG 1.0 patch notes (partial effect stats)", "Checked against original English GGG 1.0 patch notes (prelaunch)": "GGG 1.0 patch notes (prelaunch)", "Checked against original GGG 0.5.0 patch notes; partial historical values, not 1.0": "GGG 0.5.0 patch notes (partial older stats)", "Checked against original GGG historical patch notes; partial values only": "Older GGG patch notes (partial stats)", "Checked against GGG’s 1.0 item filter information (name and identity only)": "GGG 1.0 item filter (name and identity only)", "Checked against original English GGG December 11 NZT amendment (prelaunch)": "GGG Dec 11 NZT amendment (prelaunch)", "Checked against original English GGG December 10 NZT amendment (prelaunch)": "GGG Dec 10 NZT amendment (prelaunch)", "Confirmed in official GGG patch notes": "GGG patch notes", "Checked against the official English 1.0 patch notes": "GGG 1.0 patch notes", "Checked against original GGG 0.2.0 patch notes; historical, not 1.0": "GGG 0.2.0 patch notes (older)", "Checked against original GGG 0.3.0 patch notes; historical, not 1.0": "GGG 0.3.0 patch notes (older)", "Checked against original GGG 0.4.0 patch notes; historical, not 1.0": "GGG 0.4.0 patch notes (older)", "Checked against original GGG 0.5.0 patch notes; historical, not 1.0": "GGG 0.5.0 patch notes (older)", "Checked against original GGG 0.5.1 patch notes; historical, not 1.0": "GGG 0.5.1 patch notes (older)"};
+for(const [raw,display] of Object.entries(knownSourceCopy)){assert.equal(call('playerSourceStatusLabel',raw),display);}
+for(const raw of ['Draft — original English GGG 1.0 notes contain both removal and rename lines','Checked against original English GGG 1.0 patch notes; partial figures and conflicting game data','__proto__','constructor'])assert.equal(call('playerSourceStatusLabel',raw),raw);
+assert.equal(call('sourceTagLabel',{currentSupportOnly:true}),'From 1.0.1 game data');
+assert.equal(call('sourceTagLabel',{steamOnly:true}),'From the 1.0 game files');
+assert.equal(call('sourceTagLabel',{source_status:'Draft'}),'Draft');
 const unresolved=fullVersion.filter(r=>!call('isChecked',r));
 assert.ok(unresolved.length>0);
 for(const r of unresolved){

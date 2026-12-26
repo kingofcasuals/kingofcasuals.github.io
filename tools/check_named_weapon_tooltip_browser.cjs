@@ -17,9 +17,12 @@ const samples=(process.env.GUIDE_TEST_WEAPONS||'aegis-aurora,ako-s-answer,death-
    const shell=pane.locator('[data-current-weapon-tooltip="1.0.0b"]');await shell.waitFor({timeout:22000});
    assert.equal(await shell.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),data.primary_source);
    if(slug==='winter-s-bite'){
+    const corroboration=pane.locator('[data-unique-roll-source][data-weapon-legacy-corroboration]');
+    assert.equal(await corroboration.innerText(),'Matching 1.0 rolls · PoE2DB ↗');
+    assert.equal(await corroboration.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Winter%27s%20Bite');
     const hold=shell.locator('[data-starter-weapon-level-hold]');
     assert.equal(await hold.count(),1,id);
-    assert.match(await hold.innerText(),/Equip level unverified\. Level 1 is the base’s drop level\./);
+    assert.match(await hold.innerText(),/Equip level unknown\. Level 1 is the base’s drop level\./);
     assert.equal(await hold.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),data.primary_source+'#:~:text=2121');
     assert.equal(await shell.locator('[data-item-weapon-equip]').count(),0,id);
    }else assert.equal(await shell.locator('[data-item-weapon-equip] dd').first().innerText(),String(data.equip.level));
