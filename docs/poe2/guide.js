@@ -4359,8 +4359,88 @@ function restoreHomePlannerBack(){
  }catch{return false;}
 }
 
+const HOME_ATLAS_OPEN='#page-overview #home-war-atlas';
+function initHomeAtlasBack(){
+ const link=document.querySelector(HOME_ATLAS_OPEN);
+ if(!link)return;
+ let enter=null;
+ link.addEventListener('keydown',e=>{enter=e.isTrusted&&e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&document.activeElement===link?{y:scrollY}:null;});
+ for(const name of ['keyup','pointerdown','blur'])link.addEventListener(name,()=>{enter=null;});
+ link.addEventListener('click',e=>{
+  const key=enter,keyboard=key||e.detail===0;
+  enter=null;
+  if(!e.isTrusted||!plainGemCatalogueClick(e)||currentPage!=='overview'||location.search||!['','#page=overview'].includes(location.hash))return;
+  const nav=window.navigation,entry=nav?.currentEntry;
+  if(!entry?.key||entry.url!==location.href||link.href!==new URL('./war-atlas/',location.href).href)return;
+  try{
+   const {homeAtlasOrigin:_,...state}=entry.getState()||{};
+   if(keyboard&&document.activeElement===link)
+    state.homeAtlasOrigin={key:entry.key,from:location.href,to:link.href,y:key?.y??scrollY,token:crypto.randomUUID()};
+   nav.updateCurrentEntry({state});
+  }catch{/* Keep the native link on browsers without adjacent-entry state. */}
+ });
+}
+function restoreHomeAtlasBack(persisted=false){
+ if(location.search||!['','#page=overview'].includes(location.hash))return false;
+ const type=performance.getEntriesByType('navigation')[0]?.type;
+ try{
+  const nav=window.navigation,entry=nav?.currentEntry,saved=entry?.getState()?.homeAtlasOrigin;
+  if(type==='reload'&&!persisted&&saved){
+   const {homeAtlasOrigin:_,...state}=entry.getState()||{};
+   nav.updateCurrentEntry({state});
+   return false;
+  }
+  if((type!=='back_forward'&&!persisted)||nav?.activation?.navigationType!=='traverse')return false;
+  const next=entry&&nav.entries()[entry.index+1];
+  const receipt=JSON.parse(sessionStorage.getItem('koc-home-atlas-arrival-v1')||'null');
+  if(!saved||!receipt||saved.key!==entry.key||saved.from!==location.href||saved.to!==new URL('./war-atlas/',location.href).href||!next?.key||(next.url&&next.url!==saved.to)||nav.activation?.from?.key!==next.key||
+     receipt.from!==entry.key||receipt.to!==next.key||receipt.token!==saved.token||!Number.isFinite(saved.y))return false;
+  const stop=new AbortController();
+  const cancel=event=>{
+   if(!event.isTrusted)return;
+   // The arriving native traversal may emit its own trusted route event
+   // before the deferred Home view is ready. It does not supersede itself.
+   if(['popstate','hashchange'].includes(event.type)&&location.href===saved.from&&nav.currentEntry?.key===saved.key)return;
+   stop.abort();
+  };
+  for(const name of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+   window.addEventListener(name,cancel,{capture:true,passive:true,signal:stop.signal});
+  routeToGuideView('overview',()=>{
+   if(location.href!==saved.from||nav.currentEntry?.key!==saved.key){stop.abort();return;}
+   goPageReady('overview',false,true);
+   const link=document.querySelector(HOME_ATLAS_OPEN);
+   if(stop.signal.aborted||!link?.isConnected||(document.activeElement!==document.body&&document.activeElement!==link)){stop.abort();return;}
+   link.focus({preventScroll:true});
+   window.scrollTo({top:saved.y,behavior:'instant'});
+   const align=()=>{
+    const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+     .filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+    const r=link.getBoundingClientRect();
+    if(r.top<edge+8||r.bottom>(window.visualViewport?.height||innerHeight)-8)
+     link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   };
+   align();
+   const seq=guideViewSequence;
+   window.addEventListener('focusin',cancel,{capture:true,passive:true,signal:stop.signal});
+   const correct=()=>{
+    if(stop.signal.aborted||location.href!==saved.from||nav.currentEntry?.key!==saved.key||
+       seq!==guideViewSequence||!link?.isConnected||document.activeElement!==link)return;
+    if(Math.abs(window.scrollY-saved.y)>.5)window.scrollTo({top:saved.y,behavior:'instant'});
+    align();
+   };
+   // Mobile WebKit can restore its visual viewport after the first paint.
+   // Make one final correction, but never after the player has taken over.
+   requestAnimationFrame(()=>requestAnimationFrame(correct));
+   const close=setTimeout(()=>{correct();stop.abort();},420);
+   stop.signal.addEventListener('abort',()=>clearTimeout(close),{once:true});
+  });
+  return true;
+ }catch{return false;}
+}
+
 function initHomeResourceLinks(){
  initHomePlannerBack();
+ initHomeAtlasBack();
  const patchLink=document.getElementById('hero-patch-action');
  const openPatchFromKeyboard=event=>{
   const link=event.currentTarget;
@@ -8932,6 +9012,7 @@ function handleHashRoute(event) {
  const mediaShadowPointer=pendingMediaShadowPointer;pendingMediaShadowPointer=false;
  const patchStatsArrival=pendingPatchStatsArrival;pendingPatchStatsArrival=null;
  if(!event&&restoreHomePlannerBack())return;
+ if(!event&&restoreHomeAtlasBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
   if(h!=='media-castle-event-24689')clearHomeEventNativeForward();
@@ -9284,6 +9365,7 @@ function handleHashRoute(event) {
 if(guideDataReady){
  handleHashRoute();
  window.addEventListener('hashchange', handleHashRoute);
+ window.addEventListener('pageshow',e=>{if(e.persisted)restoreHomeAtlasBack(true);});
 }
 
 function initReleaseStreamerPromo(){
