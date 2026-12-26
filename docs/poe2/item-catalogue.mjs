@@ -7285,7 +7285,7 @@ function renderNamedUpgrade(envelope,row){
       ref.skills?.filter(skill=>skill.name==='Lightless Stalker'&&skill.slug==='lightless_stalker'&&
        skill.skill_gem_id===1109&&skill.role==='persistent_grant').length===1){
     const stalker=create('p','While an enemy is under Watcher’s Gaze, your or your minions’ hits against Rare or Unique enemies have a 20% chance to trigger Foul Eye. When you or your minions kill an enemy under the Gaze, the chance is 75% Surpassing per enemy Power. Each Foul Eye lasts 10 seconds; the base limit is 12 before modifiers. ');
-    stalker.dataset.watcherLightlessStalker101='1.0.1';
+    stalker.setAttribute('data-watcher-lightless-stalker-101','1.0.1');
     for(const [label,href] of [['Vaal Tools 1.0.1 ↗','https://vaal.tools/skills/lightless_stalker/'],['PoE2DB ↗','https://poe2db.tw/us/Lightless_Stalker']]){
      const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';stalker.append(link,' ');
     }

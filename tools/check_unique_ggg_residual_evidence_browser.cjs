@@ -90,7 +90,8 @@ const cases={
       const toggle=p.locator('[data-item-id='+JSON.stringify(itemID)+']');assert.equal(await toggle.count(),1);
       if(await toggle.getAttribute('aria-expanded')==='true')await toggle.press('Enter');
       await p.locator('[data-item-id='+JSON.stringify(itemID)+'][aria-expanded="false"]').waitFor();
-      const img=p.locator(selector);await img.waitFor();await img.scrollIntoViewIfNeeded();
+      const slot=p.locator(selector.replace(/ img$/,''));assert.equal(await slot.count(),1);await slot.scrollIntoViewIfNeeded();
+      const img=slot.locator('img');await img.waitFor({state:'visible'});await img.scrollIntoViewIfNeeded();
       const proof={selector,toggleSelector:'[data-item-id='+JSON.stringify(itemID)+']',url:art,w:212,h:212};
       const deadline=performance.now()+10000;
       let ready,failed=false;
