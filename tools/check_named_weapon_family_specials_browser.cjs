@@ -39,7 +39,8 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
     assert.deepEqual(await amor.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[row.primary+'#:~:text=Raw%20Data%20from%20Game%20Files','https://mobalytics.gg/poe-2/database/weapons/amor-mandragora']);
    }
    const expectedChoices=name==='sunsplinter'?
-    ['Fire, Cold and Lightning Skills receive +2/+1/+1 levels at random, one bonus per element.',row.byCopy[1]]:row.byCopy;
+    ['Fire, Cold and Lightning Skills receive +2/+1/+1 levels at random, one bonus per element.',row.byCopy[1]]:
+    name==='the-unborn-lich'?['The 1.0.1 item data lists five possible His skills. The exact skill and additional modifiers vary by copy.']:row.byCopy;
    const riptide=id==='unique:riptide:regular',reported=v.locator('[data-item-reported-grant-level]');
    assert.equal(await reported.count(),riptide?1:0,id);
    const observed=riptide?await v.locator('[data-item-weapon-granted] li').evaluateAll(xs=>xs.map(x=>x.firstChild.textContent)):grants;
@@ -71,7 +72,17 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
     assert.doesNotMatch(await v.innerText(),/Abyssal Pact/);
     assert.equal(await a.locator('[data-watcher-abyssal-pact]').count(),0);
    }
-   if(id==='unique:the-unborn-lich:regular')assert.ok(choices[0].startsWith('One of six')&&!grants.some(x=>x.startsWith('His ')));
+   if(id==='unique:the-unborn-lich:regular'){
+    assert.ok(choices[0].startsWith('The 1.0.1 item data lists five possible His skills')&&!grants.some(x=>x.startsWith('His ')));
+    const older=v.locator('[data-item-unborn-skill-branches]'),current=v.locator('[data-item-unborn-skill-branches101]');
+    assert.equal(await older.count(),1,id);assert.equal(await current.count(),1,id);
+    assert.deepEqual(row.byCopy,['One of six His skills can be granted. The exact skill and additional modifiers vary by copy.'],id);
+    assert.equal(await older.locator('summary').textContent(),'Earlier six-name reference (1.0.0b)',id);
+    assert.equal(await older.getByText(row.byCopy[0],{exact:true}).textContent(),row.byCopy[0],id);
+    assert.deepEqual(await older.locator('li').allTextContents(),['His Dark Horizon','His Foul Emergence','His Grave Command','His Scattering Calamity','His Vile Intrusion','His Winnowing Flame'],id);
+    assert.equal(await current.locator('summary').textContent(),'See the five possible His skills in 1.0.1',id);
+    assert.equal(await current.locator('li').count(),5,id);
+   }
    if(id==='unique:nightfall:regular')assert.match(await v.innerText(),/Glacial Fortress Tower Shield/);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errs,[]);
    console.log('PASS',e,width,id);

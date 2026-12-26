@@ -274,6 +274,51 @@ try{
    A.deepEqual(await review.locator('dd').evaluateAll(es=>es.map(e=>e.firstChild.textContent.trim())),baseVals,baseId);
    A.equal(await plain.locator('[data-boot-grant-example101]').count(),0,baseId);
   }
+  // Three regular named skill mechanics: exact current example, prior profile, history and variant controls.
+  for(const [key,name,skill,slug,attr,copy,itemSource,official,baseKey,baseVals,refs,policy] of [
+   ["lightning-coil", "Lightning Coil", "Valako's Charge", "valako_s_charge", "data-exact-current-item-note=\"lightning-coil-valako\"", "The bolt can target enemies within 3 metres, has a 1-second base cooldown, and contributes to Electrocution but cannot Shock. At skill level 1 it triggers after a total of 17 Lightning Hit Damage taken; at skill level 20, after 628.", "https://vaal.tools/uniques/lightning_coil/", null, "ancestral-mail", ["214", "194", "50", "44", "44"], ["https://vaal.tools/skills/valako_s_charge/", "https://poe2db.tw/us/Valakos_Charge"], null],
+   ["reverie", "Reverie", "Rite of Restoration", "rite_of_restoration", "data-exact-current-item-note=\"reverie-rite-restoration\"", "The sigil has a 4.5-metre base radius. Spend a total of 35% of maximum Mana while inside to gain a stage, with at least 1 second between stages. Base limits are 4 stages and 1 sigil.", "https://vaal.tools/uniques/reverie/", "https://pathofexile2.com/community/post/683#:~:text=Reverie", "shaman-mantle", ["129", "41", "28", "26", "26"], ["https://vaal.tools/skills/rite_of_restoration/", "https://poe2db.tw/us/Rite_of_Restoration"], "A Divine Orb can update the roll on older copies."],
+   ["nightscale", "Nightscale", "Siren's Scales", "siren_s_scales", "data-current-glove-skill-payoff=\"siren_s_scales\"", "At skill level 11, Siren’s Scales drains 8.7 Mana per second and reduces Physical and Cold Hit Damage taken by 31 each. These are flat values, not percentages.", "https://vaal.tools/uniques/nightscale/", "https://pathofexile2.com/community/post/683#:~:text=Nightscale", "pauascale-gloves", ["34"], ["https://vaal.tools/skills/siren_s_scales/", "https://proexile.com/database/skills/sirens-scales", "https://poe2db.tw/us/Sirens_Scales"], "A Divine Orb can update those rolls on older copies."]
+  ]){
+   const id='unique:'+key+':regular',sel='[data-armour-grant-example101="'+slug+'"]';
+   await p.goto(site+'#item='+encodeURIComponent(id));
+   const named=p.locator('[id="item-panel-'+id+'"]'),example=named.locator(sel),old=named.locator('[data-current-armour-next]');
+   await example.waitFor({state:'visible'});A.equal(await example.count(),1,id);
+   A.equal((await example.innerText()).trim(),'1.0.1 skill: '+copy,id);
+   A.equal(await old.count(),1,id);A.equal(await old.getByText('Grants Skill: '+skill,{exact:true}).count(),1,id);
+   A.equal(await old.getByRole('link',{name:'Item tooltip (1.0.0b) ↗',exact:true}).getAttribute('href'),itemSource,id);
+   const previous=named.locator('['+attr+']');A.equal(await previous.count(),1,id);
+   A.equal(await previous.locator(sel).count(),1,id);
+   A.deepEqual(await previous.locator('a').evaluateAll(xs=>xs.map(x=>[x.getAttribute('href'),x.getAttribute('target'),x.getAttribute('rel')])),refs.map(url=>[url,'_blank','noopener noreferrer']),id);
+   const history=named.locator('[data-item-official-changes]');A.equal(await history.locator(sel).count(),0,id);
+   if(official){A.equal(await history.count(),1,id);A.ok(await history.locator('a[href="'+official+'"]').count()>0,id);A.ok((await history.innerText()).includes(policy),id);}
+   if(key==='lightning-coil'){
+    A.match(await previous.innerText(),/taking Lightning Damage from Hits builds charge.*spends that charge to trigger a chaining lightning bolt/);
+    A.match(await old.innerText(),/30–50.*Physical damage from Hits taken as Lightning damage/);
+   }else if(key==='reverie'){
+    A.match(await previous.innerText(),/Stand inside.*Life regeneration.*Armour, Evasion and Energy Shield.*allies inside.*Spending Mana inside strengthens it/);
+    A.match(await old.innerText(),/60–70.*less Life Flask Recovery/);
+   }else{
+    A.match(await previous.innerText(),/continuously drains Mana and reduces Physical and Cold damage taken from Hits/);
+    const rank=old.locator('[data-item-reported-grant-level="siren-scales"]');
+    A.match(await rank.innerText(),/^Named item tooltips show Level 11 Siren's Scales/);
+    A.deepEqual(await rank.locator('a').evaluateAll(es=>es.map(e=>e.href)),['https://poe2db.tw/us/Gloves#:~:text=Nightscale%20Pauascale%20Gloves','https://exile.codex-wiki.com/uniques/nightscale/']);
+    A.doesNotMatch(await history.innerText(),/Level 11/);
+   }
+   const upgraded='unique:'+key+':runemastered';
+   await p.goto(site+'#item='+encodeURIComponent(upgraded));
+   const rm=p.locator('[id="item-panel-'+upgraded+'"]'),recipe=rm.locator('[data-current-named-upgrade]');
+   await recipe.waitFor({state:'visible'});A.equal(await recipe.count(),1,upgraded);
+   A.equal(await recipe.locator('h4').innerText(),'Upgrade recipe · 1.0.1',upgraded);
+   A.equal(await recipe.getByRole('link',{name:'Game-file recipe ↗',exact:true}).getAttribute('href'),itemSource,upgraded);
+   A.equal(await rm.locator('[data-armour-grant-example101]').count(),0,upgraded);
+   const baseId='base:'+baseKey+':regular';
+   await p.goto(site+'#item='+encodeURIComponent(baseId));
+   const plain=p.locator('[id="item-panel-'+baseId+'"]'),review=plain.locator('[data-reviewed-properties]');
+   await review.waitFor({state:'visible'});A.equal(await review.count(),1,baseId);
+   A.deepEqual(await review.locator('dd').evaluateAll(es=>es.map(e=>e.firstChild.textContent.trim())),baseVals,baseId);
+   A.equal(await plain.locator('[data-armour-grant-example101]').count(),0,baseId);
+  }
   A.deepEqual(errors,[]);await p.close();
   console.log('PASS',engine,width,'20 regular Unique body armour cards, 39 selected ranges and five scope controls');
  }
