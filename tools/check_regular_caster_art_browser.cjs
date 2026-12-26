@@ -34,7 +34,7 @@ const knownInline=new Set(inline.values());
  try{for(const width of [390,1920]){
   const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
   const offsite=[],errors=[],inlineRequests=new Set();
-  let delayDetail=null,brokenImage=null;
+  let delayDetail=null;
   const detailGate=id=>{
    let release;
    const held=new Promise(resolve=>{release=resolve;});
@@ -68,7 +68,6 @@ const knownInline=new Set(inline.values());
     return r.continue();
    }
    if(!thumbnailRequest(r.request(),allowed)&&!(knownInline.has(url)&&r.request().resourceType()==='image'&&r.request().headers().referer===undefined))offsite.push(url);
-   if(url===brokenImage&&thumbnailRequest(r.request(),allowed))return r.abort();
    const art=promotedImages.get(url);
    if(art&&thumbnailRequest(r.request(),allowed))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
    if(knownInline.has(url)){inlineRequests.add(url);return r.fulfill({status:200,contentType:'image/svg+xml',
@@ -180,15 +179,82 @@ const knownInline=new Set(inline.values());
   assert.deepEqual(offsite,[]);
   if(width===390){
    const id='base:acrid-wand:regular',art=promoted.get(id);
-   brokenImage=art.image;
-   const broken=await open('Acrid Wand',id);
-   const failure=broken.locator('.item-catalogue-art > .starter-note');
-   await broken.getByText(/^Exact artwork could not load\./).waitFor({state:'visible'});
-   assert.equal(await failure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),art.source);
-   assert.match(await failure.innerText(),/Artwork: Grinding Gear Games/);
-   assert.equal(await broken.locator('.item-catalogue-art img').count(),0);
-   assert.equal(await broken.getByText('No exact artwork verified for this item.',{exact:true}).count(),0);
-   brokenImage=null;
+   // Fresh BrowserContext within this same native browser: no earlier successful
+   // decode or same-document image-cache entry can satisfy the negative test.
+   const failedPage=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+   failedPage.setDefaultTimeout(12000);
+   failedPage.on('pageerror',e=>errors.push(e.message));
+   const aborts=[],failures=[],witnesses=[];
+   let releaseAbort;
+   const holdAbort=new Promise(resolve=>{releaseAbort=resolve;});
+   const exact=r=>r.url()===art.image&&thumbnailRequest(r,allowed);
+   failedPage.on('requestfailed',r=>{if(exact(r))failures.push(r);});
+   try{
+    await failedPage.route('**/*',async route=>{
+     const req=route.request(),url=req.url();
+     if(url.startsWith(base))return route.continue();
+     if(exact(req)){
+      aborts.push(req);
+      const witness=failedPage.waitForEvent('requestfailed',{predicate:r=>r===req,timeout:12000});
+      witness.catch(()=>{}); // exact failure remains required after the consumer fallbacks
+      witnesses.push(witness);
+      // Keep each real request pending until both consumers have attached.
+      await holdAbort;
+      return route.abort('failed');
+     }
+     if(!thumbnailRequest(req,allowed)&&!(knownInline.has(url)&&req.resourceType()==='image'&&req.headers().referer===undefined))offsite.push(url);
+     return route.abort();
+    });
+    const requested=failedPage.waitForRequest(exact,{timeout:12000});
+    const terminal=failedPage.waitForEvent('requestfailed',{predicate:exact,timeout:12000});
+    requested.catch(()=>{});terminal.catch(()=>{});
+    await failedPage.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded'});
+    const broken=failedPage.getByRole('region',{name:'Acrid Wand item details',exact:true});
+    const img=broken.locator('figure[data-catalogue-art] img');
+    const thumbSlot=failedPage.locator('[data-item-card-art='+JSON.stringify(id)+']');
+    await img.waitFor({state:'attached'});
+    assert.equal(await img.getAttribute('src'),art.image);
+    assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer');
+    await thumbSlot.scrollIntoViewIfNeeded();
+    const thumb=thumbSlot.locator('img');
+    await thumb.waitFor({state:'attached'});
+    assert.equal(await thumb.getAttribute('src'),art.image);
+    assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer');
+    const sent=await requested;
+    assert.equal(sent.url(),art.image);assert.equal(sent.resourceType(),'image');
+    assert.equal(sent.headers().referer,undefined);
+    assert.equal(await img.evaluate(i=>i.complete),false);
+    releaseAbort();
+    const failed=await terminal;
+    assert.equal(failed.url(),art.image);assert.ok(failed.failure()?.errorText);
+    const failure=broken.locator('.item-catalogue-art > .starter-note').filter({hasText:/^Exact artwork could not load\./});
+    await failure.waitFor({state:'visible'});
+    assert.equal(await failure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),art.source);
+    assert.match(await failure.innerText(),/Artwork: Grinding Gear Games/);
+    assert.equal(await broken.locator('.item-catalogue-art img').count(),0);
+    assert.equal(await broken.getByText('No exact artwork verified for this item.',{exact:true}).count(),0);
+    await thumbSlot.locator('img').waitFor({state:'detached'});
+    assert.equal(await thumbSlot.getAttribute('data-card-art-unavailable'),'');
+    // Native engines may coalesce the two real image consumers or issue
+    // distinct requests. Every actual request must have its own terminal failure.
+    assert.ok(aborts.length>=1&&aborts.length<=2,JSON.stringify(aborts.map(r=>r.url())));
+    assert.equal(new Set(aborts).size,aborts.length);
+    assert.equal(witnesses.length,aborts.length);
+    const ended=await Promise.all(witnesses);
+    assert.equal(new Set(ended).size,aborts.length);
+    assert.deepEqual(new Set(ended),new Set(aborts));
+    assert.deepEqual(new Set(failures),new Set(aborts));
+    assert.equal(failures.length,aborts.length);
+    for(const req of ended){
+     assert.ok(exact(req));
+     assert.ok(req.failure()?.errorText);
+    }
+    assert.ok(aborts.includes(sent));assert.ok(ended.includes(failed));
+    assert.deepEqual(offsite,[]);
+   }finally{
+    releaseAbort();
+    await failedPage.close();
+   }
   }
   if(width===390){
    for(const [name,href] of inline){
