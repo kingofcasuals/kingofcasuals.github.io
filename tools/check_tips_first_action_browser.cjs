@@ -74,6 +74,29 @@ const base=new URL('/',process.argv[2]).href;
 
     await rollout.press('Enter');await p.waitForFunction(()=>document.activeElement?.id==='history-upcoming-11223');
     await p.goBack();await p.waitForFunction(()=>document.activeElement?.matches('#page-tips [aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]'));
+
+    // First weapon currency choices: exact current item destinations, not patch-history lookalikes.
+    const crafting=p.locator('#page-tips.active #tip-first-weapon-crafting');
+    await crafting.waitFor();
+    a.equal(await crafting.getByRole('heading',{name:'A better weapon without wasting an orb',exact:true}).count(),1);
+    a.equal(await crafting.evaluate(e=>e.previousElementSibling?.querySelector('h3')?.innerText),'Stay alive');
+    a.match(await crafting.locator('p').first().innerText(),/white \(Normal\) weapon.*blue \(Magic\) with one modifier.*adds one random modifier if there’s room.*yellow \(Rare\) and keeps them, adding one more.*adds one random modifier to a Rare item if there’s room\./s);
+    a.match(await crafting.locator('p').nth(1).innerText(),/four random modifiers, replacing the existing rolls.*replaces one random Rare modifier, so you could lose a good roll.*rerolls the numbers on existing modifiers, which can make them worse\./s);
+    a.deepEqual(await crafting.locator('a').evaluateAll(anchors=>anchors.map(e=>[e.innerText,e.getAttribute('href'),e.target])),[["Orb of Transmutation","#item=currency%3Aorb-of-transmutation%3Aregular",""],["Orb of Augmentation","#item=currency%3Aorb-of-augmentation%3Aregular",""],["Regal Orb","#item=currency%3Aregal-orb%3Aregular",""],["Exalted Orb","#item=currency%3Aexalted-orb%3Aregular",""],["Orb of Alchemy","#item=currency%3Aorb-of-alchemy%3Aregular",""],["Chaos Orb","#item=currency%3Achaos-orb%3Aregular",""],["Divine Orb","#item=currency%3Adivine-orb%3Aregular",""]]);
+    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    const transmute=crafting.getByRole('link',{name:'Orb of Transmutation',exact:true});
+    const craftingOrigin=await p.evaluate(()=>location.hash);
+    await transmute.press('Enter');
+    const currency=p.getByRole('region',{name:'Orb of Transmutation item details',exact:true}).locator('[data-current-basic-currency101]');
+    await currency.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),'#item=currency%3Aorb-of-transmutation%3Aregular');
+    a.equal(await currency.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).count(),1);
+    a.equal(await currency.locator('p').first().innerText(),'Turn a Normal (white) item into a Magic (blue) item with one modifier. Use it to start crafting a plain item.');
+    a.equal(await currency.locator('p').nth(1).innerText(),'Maximum stack size: 40.');
+    await p.goBack();await crafting.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+    a.ok(await transmute.isVisible());
+    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     console.log('PASS',name,width,heights,'tips-first, no horizontal overflow, exact rollout and Back');
    }finally{await p.close();}
   }
