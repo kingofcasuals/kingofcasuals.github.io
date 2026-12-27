@@ -9246,8 +9246,21 @@ function handleHashRoute(event) {
     if(!title){clearHomeEventPointerArrival(pointerOwner);return;}
     title.focus({preventScroll:true});
     const align=()=>{
-     const dy=title.getBoundingClientRect().top-globalSearchViewportTop()-12;
-     if(pointerOwner&&homeEventPointerArrival===pointerOwner)window.scrollTo({top:scrollY+dy,behavior:'instant'});
+     const titleTop=title.getBoundingClientRect().top;
+     const ownedPointerArrival=pointerOwner&&homeEventPointerArrival===pointerOwner;
+     let safeTop=globalSearchViewportTop();
+     if(ownedPointerArrival){
+      // A shifted mobile visual viewport can temporarily report a sticky
+      // edge below its full height. Use the visible top:0 bar as a floor,
+      // not an additive offset that would double-count a stable edge.
+      const mobileBar=document.querySelector('.mobile-bar');
+      if(mobileBar?.offsetHeight){
+       const style=getComputedStyle(mobileBar);
+       if(style.position==='sticky'&&style.top==='0px')safeTop=Math.max(safeTop,mobileBar.getBoundingClientRect().height);
+      }
+     }
+     const dy=titleTop-safeTop-12;
+     if(ownedPointerArrival)window.scrollTo({top:scrollY+dy,behavior:'instant'});
      else window.scrollBy({top:dy,behavior:'instant'});
     };
     align();
