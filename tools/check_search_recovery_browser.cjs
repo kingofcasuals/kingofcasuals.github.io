@@ -355,6 +355,37 @@ async function tabToClear(p,clear){
     assert.equal(await field.inputValue(),'Lifesprig');
     await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
     assert.ok(await home.evaluate(el=>el===document.activeElement));
+    // Diagnostic-only: capture a small passive event ring for the existing
+    // exact Close. No layout measurements or timers in event listeners.
+    await items.evaluate(()=>{
+     const ring={armed:false,first:null,entries:[],dropped:0};
+     window.__kocShortcutCloseTrace=ring;
+     const brief=el=>el instanceof Element?{tag:el.tagName,id:el.id,aria:el.getAttribute('aria-label')}:null;
+     const sample=event=>{
+      if(!ring.armed)return;
+      const pending=typeof patchShortcutClosePending!=='undefined'?patchShortcutClosePending:null;
+      const owner=typeof patchShortcutCloseOwner!=='undefined'?patchShortcutCloseOwner:null;
+      const marker=history.state?.globalSearchVisit;
+      const entry={type:event.type,surface:event.currentTarget===window.visualViewport?'visualViewport':'window',t:performance.now(),trusted:event.isTrusted,hash:location.hash,
+       oldHash:event.oldURL?new URL(event.oldURL).hash:null,detail:event.type==='click'?event.detail:null,
+       active:brief(document.activeElement),target:brief(event.target),
+       searchMarker:!!marker,targetToken:!!history.state?.patchShortcutCloseToken,
+       pending:!!pending,owner:!!owner,sourceKeyMatches:!!(pending&&marker?.key===pending.sourceKey),sourceEntryKeyMatches:pending?.sourceEntryKey?window.navigation?.currentEntry?.key===pending.sourceEntryKey:null,targetTokenMatches:!!(owner&&history.state?.patchShortcutCloseToken===owner.token)};
+      if(ring.entries.length===64){ring.entries.shift();ring.dropped++;}
+      ring.entries.push(entry);
+      if(!ring.first)ring.first=entry;
+      if(event.type==='hashchange'&&!['#page=search-roadmap','#item='+encodeURIComponent('unique:lifesprig:regular')].includes(location.hash))ring.armed=false;
+     };
+     window.addEventListener('click',event=>{
+      if(location.hash!=='#item='+encodeURIComponent('unique:lifesprig:regular')||
+         !event.target.closest?.('.entry-rail-close'))return;
+      ring.armed=true;ring.first=null;ring.entries=[];ring.dropped=0;sample(event);
+     },{capture:true,passive:true});
+     for(const type of ['popstate','hashchange','focusin','focusout','scroll'])
+      window.addEventListener(type,sample,{capture:true,passive:true});
+     for(const type of ['scroll','resize'])
+      window.visualViewport?.addEventListener(type,event=>{sample(event);},{passive:true});
+    });
     // Rail Close on an uninterrupted exact positive shortcut returns to the
     // two original patch rows without creating a catalogue-close entry.
     for(const keyboard of [true,false]){
@@ -379,7 +410,48 @@ async function tabToClear(p,clear){
      const settledAt=await items.evaluate(()=>performance.now()+200);
      // Check after the existing final 180ms guarded return adjustment, not
      // merely at the first synchronous focus. No change to action deadlines.
+     try{
      await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},settledAt);
+     }catch(error){
+      // Report facts only on failure. Keep the exact original predicate,
+      // default 10-second deadline, and original thrown error.
+      try{
+       const witness=await items.evaluate(when=>{
+        const el=document.getElementById('search-global'),r=el?.getBoundingClientRect();
+        const sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')].map(e=>({
+         id:e.id,cls:e.className,position:getComputedStyle(e).position,offsetHeight:e.offsetHeight,rect:e.getBoundingClientRect().toJSON()}));
+        const top=Math.max(0,...sticky.filter(e=>e.offsetHeight&&e.position==='sticky').map(e=>e.rect.bottom));
+        const hit=r?document.elementFromPoint(r.left+r.width/2,r.top+r.height/2):null;
+        const brief=e=>e instanceof Element?{tag:e.tagName,id:e.id,cls:String(e.className),aria:e.getAttribute('aria-label')}:null;
+        const hitChain=[];for(let e=hit;e&&hitChain.length<6;e=e.parentElement)hitChain.push(brief(e));
+        const vv=window.visualViewport,page=document.querySelector('#page-search-roadmap'),style=page&&getComputedStyle(page);
+        const marker=history.state?.globalSearchVisit;
+        const saved=typeof globalSearchVisits!=='undefined'&&marker?globalSearchVisits.get(marker.key):null;
+        const pending=typeof patchShortcutClosePending!=='undefined'?patchShortcutClosePending:null;
+        const owner=typeof patchShortcutCloseOwner!=='undefined'?patchShortcutCloseOwner:null;
+        const homeOwner=typeof patchShortcutHomeOwner!=='undefined'?patchShortcutHomeOwner:null;
+        const clock=performance.now();
+        return {predicates:{elapsed:clock>=when,focus:document.activeElement===el,top:!!r&&r.top>=top-.5,
+         bottom:!!r&&r.bottom<=innerHeight+.5,hit:!!el&&el.contains(hit)},clock,when,
+         active:brief(document.activeElement),field:brief(el),rect:r?.toJSON(),top,hitChain,sticky,
+         viewport:{width:innerWidth,height:innerHeight,visual:vv?{width:vv.width,height:vv.height,offsetLeft:vv.offsetLeft,offsetTop:vv.offsetTop,pageLeft:vv.pageLeft,pageTop:vv.pageTop,scale:vv.scale}:null},
+         scroll:{y:scrollY,x:scrollX,height:document.documentElement.scrollHeight,clientHeight:document.documentElement.clientHeight,max:document.documentElement.scrollHeight-innerHeight},
+         page:{active:page?.classList.contains('active'),opacity:style?.opacity,transform:style?.transform,
+          scrollBehavior:getComputedStyle(document.documentElement).scrollBehavior,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+          animations:typeof page?.getAnimations==='function'?page.getAnimations().slice(0,12).map(a=>({state:a.playState,time:a.currentTime})):null},
+         hash:location.hash,historyLength:history.length,query:el?.value,count:document.getElementById('count-global')?.textContent,
+         rows:[...document.querySelectorAll('#container-global .entry-row')].map(e=>e.dataset.eid),
+         state:{searchMarker:!!marker,parent:!!marker?.parent,targetToken:!!history.state?.patchShortcutCloseToken,
+          homeToken:!!history.state?.patchShortcutHomeToken,localSaved:!!saved,savedY:saved?.scrollY,
+          savedQuery:saved?.values?.[0],savedOffset:saved?.page?.offset,
+          savedFilterMatches:typeof rowPages!=='undefined'&&saved?rowPages.global?.key===saved.page?.key:null,
+          pending:!!pending,owner:!!owner,homeOwner:!!homeOwner,sourceKeyMatches:!!(pending&&marker?.key===pending.sourceKey)},
+         ring:window.__kocShortcutCloseTrace||null};
+       },settledAt);
+       console.error('SHORTCUT_CLOSE_SETTLED_FAILURE',JSON.stringify({engine,width,height,keyboard,witness}));
+      }catch(diagnosticError){console.error('SHORTCUT_CLOSE_DIAGNOSTIC_UNAVAILABLE',String(diagnosticError));}
+      throw error;
+     }
      assert.ok((await visible(field)).focused);
      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
      assert.ok(await home.evaluate(el=>el===document.activeElement),'Close then Back returns Home, not the closed item');
@@ -457,15 +529,25 @@ async function tabToClear(p,clear){
       const coldPane=coldClose.getByRole('region',{name:'Lifesprig item details',exact:true});
       await coldPane.locator('[data-current-weapon-tooltip] [data-lifesprig-grant-scaling]').waitFor();
       const coldVersion=coldClose.getByRole('combobox',{name:'Version',exact:true});
-      const coldBefore={...await coldClose.evaluate(()=>({length:history.length,token:history.state?.patchShortcutCloseToken||null,q:document.getElementById('search-global').value})),version:await coldVersion.inputValue()};
+      const coldPager=coldClose.locator('.item-catalogue-pager');
+      const coldBefore={...await coldClose.evaluate(()=>({length:history.length,token:history.state?.patchShortcutCloseToken||null,q:document.getElementById('search-global').value})),version:await coldVersion.inputValue(),pager:await coldPager.getAttribute('aria-label')};
       assert.equal(coldBefore.token,null);
+      assert.equal(coldBefore.q,'');assert.equal(coldBefore.version,'current');
+      // The cold direct item is on page 40 of the unfiltered pinned
+      // catalogue, not page 1. Ordinary Close stays on its actual list page.
+      assert.equal(coldBefore.pager,'Item catalogue pages: Page 40 of 90');
       await coldPane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
-      await coldClose.waitForURL('**/#items');await coldPane.waitFor({state:'detached'});
+      await coldClose.waitForURL('**/#items=40');await coldPane.waitFor({state:'detached'});
+      const closedRow=coldClose.locator('[data-item-id="unique:lifesprig:regular"][aria-expanded="false"]');
+      await closedRow.waitFor();assert.equal(await closedRow.count(),1);
+      assert.equal(await coldPager.getAttribute('aria-label'),coldBefore.pager);
       assert.equal(await coldClose.evaluate(()=>history.length),coldBefore.length+1);
+      assert.equal(await coldClose.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
       assert.equal(await coldClose.locator('#search-global').inputValue(),coldBefore.q);
       assert.equal(await coldVersion.inputValue(),coldBefore.version);
       await coldClose.goBack();await coldClose.waitForURL('**/'+itemHash);
       await coldPane.locator('[data-current-weapon-tooltip] [data-lifesprig-grant-scaling]').waitFor();
+      assert.equal(await coldPager.getAttribute('aria-label'),coldBefore.pager);
       assert.equal(await coldClose.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
       assert.equal(await coldClose.locator('#search-global').inputValue(),coldBefore.q);
       assert.equal(await coldVersion.inputValue(),coldBefore.version);
