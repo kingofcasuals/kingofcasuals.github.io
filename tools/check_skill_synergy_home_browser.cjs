@@ -147,25 +147,29 @@ async function assertHomeOpener(page) {
    await p.waitForURL(base);
    await assertHomeOpener(p);
    if(!touch){
-    // The public report reproduced this ordinary-motion 1363px desktop route.
-    // Reuse the existing native page and traverse real Tab order to the opener.
-    await p.setViewportSize({width:1363,height:936});
-    await p.emulateMedia({reducedMotion:'no-preference'});
-    await p.goto(base,{waitUntil:'domcontentloaded'});
-    await p.locator('#page-overview.active #home-skill-synergy').waitFor();
-    await p.locator('.home-avatar img').first().evaluate(img=>img.decode());
-    for(let i=0;i<80&&await p.evaluate(()=>document.activeElement?.id!=='home-skill-synergy');i++)await p.keyboard.press('Tab');
-    const before=await assertHomeOpener(p);
-    const start=await p.evaluate(()=>history.length);
-    await p.keyboard.press('Enter');
-    await p.waitForURL(href);
-    assert.ok(await (await assertOpen(p)).evaluate(el=>el===document.activeElement));
-    assert.equal(await p.evaluate(()=>history.length),start+1);
-    await p.goBack();
-    await p.waitForURL(base);
-    const after=await assertHomeOpener(p);
-    assert.ok(Math.abs(after.y-before.y)<=2,JSON.stringify({before,after}));
-    console.log('PASS',engine,1363,'ordinary-motion native Tab/Enter/Back; visible focused Home opener at original position',after);
+    // A fresh ordinary-motion document has no forward entries to truncate.
+    // Keep the same native browser process and existing context.
+    const desktop=await p.context().newPage();
+    try{
+     await desktop.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+     await desktop.setViewportSize({width:1363,height:936});
+     await desktop.emulateMedia({reducedMotion:'no-preference'});
+     await desktop.goto(base,{waitUntil:'domcontentloaded'});
+     await desktop.locator('#page-overview.active #home-skill-synergy').waitFor();
+     await desktop.locator('.home-avatar img').first().evaluate(img=>img.decode());
+     for(let i=0;i<80&&await desktop.evaluate(()=>document.activeElement?.id!=='home-skill-synergy');i++)await desktop.keyboard.press('Tab');
+     const before=await assertHomeOpener(desktop);
+     const start=await desktop.evaluate(()=>history.length);
+     await desktop.keyboard.press('Enter');
+     await desktop.waitForURL(href);
+     assert.ok(await (await assertOpen(desktop)).evaluate(el=>el===document.activeElement));
+     assert.equal(await desktop.evaluate(()=>history.length),start+1);
+     await desktop.goBack();
+     await desktop.waitForURL(base);
+     const after=await assertHomeOpener(desktop);
+     assert.ok(Math.abs(after.y-before.y)<=2,JSON.stringify({before,after}));
+     console.log('PASS',engine,1363,'ordinary-motion native Tab/Enter/Back; visible focused Home opener at original position',after);
+    }finally{await desktop.close();}
    }
   }finally{await p.close();}
  }

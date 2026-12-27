@@ -5413,7 +5413,7 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null)
   // Closing the selected detail leaves the rendered list and its measured rows intact.
   const selected=state.opener&&document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
   if(selected&&selected.dataset.eid===state.opener)setEntryOpen(selected,false);
-  else goPageReady('search-roadmap',false);
+  else goPageReady('search-roadmap',false,skill101Origin?.openerId==='global-current-tree-link'&&skill101Origin.to==='#passive-export-viewer-101');
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
   let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null;
   if(row){
@@ -5455,14 +5455,37 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null)
     const stop=()=>repair.abort();
     for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
      window.addEventListener(type,stop,{capture:true,passive:true,signal});
+    const currentTree=skill101Origin.openerId==='global-current-tree-link'&&skill101Origin.to==='#passive-export-viewer-101';
+    const sameReturn=()=>!signal.aborted&&seq===guideViewSequence&&location.hash===skill101Origin.from&&target.isConnected&&document.activeElement===target;
     const place=()=>{
-     if(signal.aborted||seq!==guideViewSequence||location.hash!==skill101Origin.from||document.activeElement!==target){stop();return;}
+     if(!sameReturn()){stop();return;}
      scroll();
      if(detail&&Number.isFinite(state.railScroll))detail.scrollTop=state.railScroll;
-     revealGuideFocus(target);
+     if(!currentTree)revealGuideFocus(target);
+    };
+    const finish=()=>{
+     if(!sameReturn()){stop();return;}
+     place();
+     if(currentTree){
+      // The saved current-tree opener may already fit at its exact reading
+      // position. Check the settled visible viewport, including its offset.
+      const v=window.visualViewport,top=Math.max(v?.offsetTop||0,globalSearchViewportTop());
+      const bottom=(v?.offsetTop||0)+(v?.height||innerHeight),r=target.getBoundingClientRect();
+      if(r.height&&bottom>top&&(r.top<top||r.bottom>bottom)){
+       const dy=r.height<=bottom-top?(r.top+r.bottom-top-bottom)/2:r.top-top;
+       window.scrollBy({top:dy,behavior:'instant'});
+      }
+     }
+     stop();
     };
     place();requestAnimationFrame(()=>requestAnimationFrame(place));
-    setTimeout(place,75);setTimeout(()=>{place();stop();},180);
+    setTimeout(place,75);setTimeout(()=>{
+     if(!currentTree){place();stop();return;}
+     if(!sameReturn()){stop();return;}
+     const animations=target.closest('.page-view.active')?.getAnimations().filter(a=>a.playState==='running')||[];
+     if(animations.length)Promise.allSettled(animations.map(a=>a.finished)).then(finish);
+     else finish();
+    },180);
     return;
    }
   }
