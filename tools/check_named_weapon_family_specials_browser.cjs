@@ -31,11 +31,11 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
    assert.equal(await amor.count(),id==='unique:amor-mandragora:regular'?1:0,id);
    if(id==='unique:marohi-erqi:regular'){
     assert.equal(await v.getByText('Strength required',{exact:true}).locator('+ dd').innerText(),'239');
-    assert.match(await marohi.innerText(),/unverified.*Vaal lists level 60.*Mobalytics lists level 50.*239 Strength/s);
+    assert.match(await marohi.innerText(),/^Required level unclear: Vaal lists level 60; Mobalytics lists level 50 \(also the base’s drop level\)\. Vaal’s 239 Strength includes the item’s \+150 requirement\. Check the required level on the item before buying\./);
     assert.deepEqual(await marohi.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[row.primary,'https://mobalytics.gg/poe-2/database/weapons/marohi-erqi']);
    }
    if(id==='unique:amor-mandragora:regular'){
-    assert.match(await amor.innerText(),/level 1.*base’s drop level.*isn’t independently verified/s);
+    assert.match(await amor.innerText(),/^The tooltip shows level 1, also the base’s drop level\. Required level unknown\. Check the required level on the item before buying\./);
     assert.deepEqual(await amor.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[row.primary+'#:~:text=Raw%20Data%20from%20Game%20Files','https://mobalytics.gg/poe-2/database/weapons/amor-mandragora']);
    }
    const expectedChoices=name==='sunsplinter'?

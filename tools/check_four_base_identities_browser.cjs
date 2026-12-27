@@ -38,7 +38,7 @@ const cases=[
      assert.match(await dd.innerText(),/^4%/);
      assert.equal(await dd.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Body_Armours#:~:text=Knight%20Armour');
     }
-    assert.equal(await identity.innerText(),'GGG 1.0 · Base named for '+subject+' ↗ Ordinary acquisition not verified.');
+    assert.equal(await identity.innerText(),'GGG 1.0 · Base named for '+subject+' ↗ How to get the regular base is unknown.');
     const link=identity.locator('a');
     assert.equal(await link.innerText(),'GGG 1.0 · Base named for '+subject+' ↗');
     const url=new URL(await link.getAttribute('href'));

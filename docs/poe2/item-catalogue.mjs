@@ -14,7 +14,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const evidenceLabel=document.createElement('label');
  evidenceLabel.textContent='Version ';
  const evidenceFilter=document.createElement('select');
- for(const [value,text] of [['current','1.0 gear'],['historic','Older gear'],['all','All gear']]){
+ for(const [value,text] of [['current','1.0 items'],['historic','Older items'],['all','All items']]){
   const option=document.createElement('option'); option.value=value; option.textContent=text; evidenceFilter.append(option);
  }
  evidenceLabel.append(evidenceFilter);
@@ -139,7 +139,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    box.dataset.itemCurrentImplicits='';
    for(const line of ranges.current_implicit)list.append(create('li',line));
    box.append(create('h4','Built-in modifiers from the 1.0.0.2 game files'),
-    create('p','Built-in modifiers, not the random rolls an item can gain.'),list);
+    create('p','These modifiers come with this base item. Other modifiers can roll separately.'),list);
    const trapName={'base:lead-trap:regular':'Lead Trap','base:heavy-trap:regular':'Heavy Trap',
     'base:clockwork-trap:regular':'Clockwork Trap','base:mechanised-trap:regular':'Mechanised Trap'}[row.id];
    if(trapName&&row.name===trapName&&record.name===trapName&&row.kind==='base'&&record.kind==='base'&&
@@ -276,7 +276,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        forged.native_damage_components.length===2&&
        forged.native_damage_components[0]==='85% of base damage is Lightning'&&
        forged.native_damage_components[1]==='Adds a 0–67 Lightning Damage component'){
-     const note=create('p','The combined damage range isn’t verified.');
+     const note=create('p','The total damage range is unknown.');
      note.dataset.itemForgedDamageHold='';box.append(note);
     }
    }
@@ -3942,7 +3942,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   if(amorDisplayOnly){
    // Named Unique #394 and regular Changeling Talisman #2280 both record req_level 0.
-   const note=create('p','The tooltip shows level 1, which is also the base’s drop level. Equip level isn’t independently verified. ');
+   const note=create('p','The tooltip shows level 1, also the base’s drop level. Required level unknown. Check the required level on the item before buying. ');
    note.dataset.amorEquipHold='';
    for(const [title,url] of [['Vaal item and raw base data ↗',profile.primary_source+'#:~:text=Raw%20Data%20from%20Game%20Files'],
     ['Mobalytics tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/amor-mandragora']]){
@@ -3974,7 +3974,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   if(hoghuntLevelHold||marohiLevelHold){
    const note=create('p',hoghuntLevelHold?
     'Equip level unverified. The named tooltips show level 1, also the base’s drop level. ':
-    'Equip level unverified. Vaal lists level 60. Mobalytics lists level 50, also the base’s drop level. Vaal’s 239 Strength includes the item’s +150 requirement. ');
+    'Required level unclear: Vaal lists level 60; Mobalytics lists level 50 (also the base’s drop level). Vaal’s 239 Strength includes the item’s +150 requirement. Check the required level on the item before buying. ');
    note.dataset[hoghuntLevelHold?'hoghuntEquipHold':'marohiEquipHold']='';
    for(const [label,href] of [['Vaal named data ↗',profile.primary_source],
     ['Mobalytics named tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/'+(hoghuntLevelHold?'hoghunt':'marohi-erqi')]]){
@@ -4025,7 +4025,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      riptideRef.item_url===profile.primary_source&&profile.primary_source==='https://vaal.tools/uniques/riptide/'&&
      profile.secondary_source==='https://poe2db.tw/us/Riptide'&&profile.base===riptideRef.base&&
      profile.equip.level===null&&profile.equip.strength===29&&profile.equip.dexterity===71&&profile.equip.intelligence===50){
-   const help=create('p','Equip level is not verified. ');
+   const help=create('p','Required level unclear. Check the required level on the item before buying. ');
    help.dataset.itemRiptideEquipLevelHold='';
    const ref=(label,href)=>{
     const a=create('a',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;
@@ -4033,7 +4033,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    help.append('Level 51: ',ref('Vaal tooltip',profile.primary_source),' and ',
     ref('Mobalytics','https://mobalytics.gg/poe-2/database/weapons/riptide'),
     '. Level 65: ',ref('PoE2DB',profile.secondary_source),
-    '. In the raw 1.0.0b data, 51 is the base drop level; neither the base nor the Unique sets an equip level there.');
+    '. In the 1.0.0b game data, 51 is the base drop level; neither the base nor the Unique lists a required equip level.');
    section.append(help);
   }
   const keys={
@@ -5946,7 +5946,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   if(profile.equipment.requires.no_attributes===true)equip.append(create('dt','Item attribute requirements'),create('dd','None'));
   if(equip.children.length)section.append(equip);
   if(tabulaHold){
-   const note=create('p','Equip level unverified. The tooltip shows level 1, also the base’s drop level. ');
+   const note=create('p','The tooltip shows level 1, also the base’s drop level. Required level unknown. Check the required level on the item before buying. ');
    const source=create('a','Exact item and base data ↗');source.href='https://vaal.tools/uniques/tabula_rasa/#:~:text=Raw%20Data%20from%20Game%20Files';
    source.target='_blank';source.rel='noopener noreferrer';note.dataset.tabulaDropLevelHold='';note.append(source);section.append(note);
   }
@@ -7186,7 +7186,7 @@ function renderNamedUpgrade(envelope,row){
    const note=create('p'), link=create('a','GGG 1.0 · Base named for '+identity.value+' ↗');
    note.dataset.baseIdentity='';link.className='entity-link';
    link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
-   note.append(link,' Ordinary acquisition not verified.');
+   note.append(link,' How to get the regular base is unknown.');
    parent.replaceChildren(note);
    return false;
   }
@@ -8399,7 +8399,7 @@ function renderNamedUpgrade(envelope,row){
    const showHistorical=committedVersion==='current';
    if(index.some(r=>!!r.historical_identity===showHistorical&&matchesQuery(r))){
     otherVersion.hidden=false;
-    otherVersionNote.textContent=showHistorical?'Matching items are under Older gear.':'These matches are under 1.0 gear. Some cards also list older stats separately.';
+    otherVersionNote.textContent=showHistorical?'Try Older items.':'Try 1.0 items. Some cards also list older stats.';
     otherVersionButton.textContent=showHistorical?'Show older matches':'Show 1.0 matches';
     otherVersionButton.onclick=event=>{
      if(generation!==ticket)return;
@@ -8698,7 +8698,7 @@ function renderNamedUpgrade(envelope,row){
          /^https:\/\/pathofexile2\.com\/news\/1420#:~:text=/.test(retiredSource||'')){
        const refs=body.querySelector('[data-reviewed-properties] h4');
        if(refs)refs.textContent='Archived item reference';
-       const note=create('p','GGG’s 1.0 filter notice lists this name as removed. These reference stats are not proof of current availability. ');
+       const note=create('p','Removed from the 1.0 loot filter. These older stats don’t tell us if the item can still drop. ');
        const link=create('a','Read GGG filter notice ↗');link.href=retiredSource;link.target='_blank';link.rel='noopener noreferrer';
        note.append(link);note.dataset.itemRetiredQuarterstaff='';body.prepend(note);
       }

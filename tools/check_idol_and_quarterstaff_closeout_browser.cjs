@@ -34,7 +34,7 @@ const removals={'bladed':'Bladed Quarterstaff','guardian':'Guardian Quarterstaff
     await p.locator('button[data-item-id="unclassified:'+slug+'-quarterstaff:regular"]').waitFor();
     await baseRecord.click();
     const historical=details(name).locator('[data-item-retired-quarterstaff]');
-    await historical.waitFor(); assert.match(await historical.innerText(),/not proof of current availability/);
+    await historical.waitFor(); assert.match(await historical.innerText(),/Removed from the 1\.0 loot filter\. These older stats don’t tell us if the item can still drop\./);
     assert.match(await historical.locator('a').getAttribute('href'),/^https:\/\/pathofexile2.com\/news\/1420/);
    }
    await goto('base:crescent-quarterstaff:runeforged');

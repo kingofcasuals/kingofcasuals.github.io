@@ -5985,6 +5985,7 @@ function classCurrentTreeMarkup(cls,asc){
  return '<a id="'+esc(classCurrentTreeOpenerId(cls,asc))+'" class="asc-evidence-link" data-class-current-tree-link href="#passive-export-viewer-101">Current 1.0.1 tree</a>';
 }
 function classCurrentTreeRolloutSelector(openerId){
+ if(openerId==='classes-search-passives-link')return '#page-classes #classes-101-tree-notice #classes-search-passives-link[data-class-current-tree-link][href="#passive-export-viewer-101"]';
  for(const cls of DATA.classes){
   if(cls.id==='cls-unreleased'||cls.status==='ROADMAP')continue;
   for(const asc of cls.ascendancies){
@@ -6615,7 +6616,7 @@ function renderClasses() {
         ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div></div>`:''}
         ${ascHtml}
         <details class="core-roll" data-class-core-kit>
-          <summary>Core kit &amp; synergy</summary>
+          <summary>How the class plays</summary>
           <p>${linkedNames(cls.core_mechanics)}</p>
         </details>
       </article>

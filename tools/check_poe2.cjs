@@ -33,6 +33,20 @@ for(const [state,previous,current,expected] of [
 const pending=data.entries.filter(e=>call('isPendingProperties',e));
 assert.equal(pending.length,data.entries.filter(e=>call('awaitsFullProperties',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
 const entries=new Map(data.entries.map(e=>[e.id,e]));
+// Casual wording belongs only to these exact 1.0 patch cards, not to other ranks
+// or historical/current-client number tables.
+for(const [id,name,category,delta,detail,source] of [
+ ["p100-sk-6-elemental-sundering","Elemental Sundering","Skills","Base attack-speed multiplier 55% → 80%; removed 50% more Cold Pulse damage from unique enemies","The attack swings faster, but Cold Pulses that start from a Unique enemy no longer get the extra 50% more damage.","https://poe2db.tw/us/Version_1.0.0"],
+ ["p100-sk-11","Magma Barrier","Skills","Full charge 8s → 4s; cooldown recovery modifies the interval","Base full charge now takes 4 seconds instead of 8. Cooldown Recovery Rate affects how quickly it charges; the notes clarify that interaction.","https://poe2db.tw/us/Version_1.0.0"],
+ ["p100-sk-12","Charge Regulation","Skills","Power Charge: 24–26% more → 27–30% increased critical chance; Frenzy: 24–25% → 18–19% increased skill speed","At gem levels 14–20, the Power Charge bonus adds to other increases in Critical Hit Chance instead of multiplying separately. The Frenzy Charge bonus is to Skill Speed, not just Attack Speed.","https://poe2db.tw/us/Version_1.0.0"],
+ ["p100-sk-17-overwhelming-presence","Overwhelming Presence","Skills","Threshold modifier becomes less rather than reduced: ailments 18–24%; stun 19–25%","At gem levels 8–20, it takes less buildup to inflict elemental ailments (18–24% less threshold) and Stun enemies (19–25% less threshold) within your Presence. These multiply separately rather than adding to other reductions. The notes do not give the old numeric range.","https://poe2db.tw/us/Version_1.0.0"],
+ ["p100-sup-5-cooldown-recovery-i","Cooldown Recovery I","Support Gems","25% → 30% increased cooldown recovery rate","The skill recharges faster; the new 30% is recovery rate, not 30% off the cooldown timer.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Cooldown%20Recovery%20I%3A"],
+ ["p100-sup-5-cooldown-recovery-ii","Cooldown Recovery II","Support Gems","30% → 40% increased cooldown recovery rate","The skill recharges faster; the new 40% is recovery rate, not 40% off the cooldown timer.","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Cooldown%20Recovery%20II%3A"],
+ ["p100-sup-11","Projectile Acceleration I","Support Gems","40% more → 40% increased projectile speed","The 40% now adds to other increases in Projectile Speed instead of multiplying your speed separately. How much speed you gain now depends on your other Projectile Speed bonuses.","https://poe2db.tw/us/Version_1.0.0"],
+ ]){
+ const row=entries.get(id);
+ assert.deepEqual([row.entity,row.cat,row.ver,row.delta,row.detail,row.source_url],[name,category,'1.0.0',delta,detail,source],id+' exact casual detail, version, original change and source');
+}
 for(const [id,slug] of [['p100-uni-2','Abyssus'],['p100-uni-2-siegebreaker','Siegebreaker']]){
  const row=entries.get(id);
  assert.ok(row.references.some(ref=>ref.kind==='verified'&&ref.url==='https://poe2db.tw/us/'+slug));

@@ -979,7 +979,7 @@
   "Metadata/Items/Gem/SkillGemChargeInfusion": {
     "ledgerId": "p100-sk-12",
     "omit": [],
-    "reviewSha256": "3f0a612361f7d4f35f58006af1fa699e9ec8c2b4f3d3ada0071fa101108755b7",
+    "reviewSha256": "212fb3f6fc44855fd62532483dbf3b0433e11296e0d73ed6c1aa43a8ee56e9a8",
     "title": "Charge Regulation"
   },
   "Metadata/Items/Gem/SkillGemClusterGrenade": {
@@ -1021,7 +1021,7 @@
   "Metadata/Items/Gem/SkillGemMagmaBarrier": {
     "ledgerId": "p100-sk-11",
     "omit": [],
-    "reviewSha256": "7ee8db47ed484caf976e589881638257403d4876e39d1b5d01b8e5db4fae00b3",
+    "reviewSha256": "7ba08d3c47a7cc5471c3ed4dd9a7a122cd826044afb814dc2ab060e21148265c",
     "title": "Magma Barrier"
   },
   "Metadata/Items/Gem/SkillGemMoltenForge": {
@@ -1033,7 +1033,7 @@
   "Metadata/Items/Gem/SkillGemOverwhelmingPresence": {
     "ledgerId": "p100-sk-17-overwhelming-presence",
     "omit": [],
-    "reviewSha256": "9361876ce6ce6e716728fa01ee5404875b2fa58964e2f9fb54485a0f61a9c7af",
+    "reviewSha256": "6671b83760e02582dc5c4744815e9b303e8158780cfab5c1821bab535095df6b",
     "title": "Overwhelming Presence"
   },
   "Metadata/Items/Gem/SkillGemScrapCollector": {

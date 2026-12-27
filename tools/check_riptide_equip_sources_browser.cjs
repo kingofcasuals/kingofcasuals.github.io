@@ -20,8 +20,8 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await hold.count(),1);
    assert.deepEqual(await profile.locator('[data-item-weapon-equip] :is(dt,dd)').allTextContents(),
     ['Strength required','29','Dexterity required','71','Intelligence required','50']);
-   assert.match(await hold.innerText(),/Equip level is not verified.*Level 51:.*Vaal.*Mobalytics.*Level 65:.*PoE2DB/s);
-   assert.match(await hold.innerText(),/raw 1\.0\.0b data, 51 is the base drop level/);
+   assert.match(await hold.innerText(),/^Required level unclear\. Check the required level on the item before buying\. Level 51:.*Vaal.*Mobalytics.*Level 65:.*PoE2DB/s);
+   assert.match(await hold.innerText(),/1\.0\.0b game data, 51 is the base drop level; neither the base nor the Unique lists a required equip level\./);
    assert.deepEqual(await hold.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
     'https://vaal.tools/uniques/riptide/','https://mobalytics.gg/poe-2/database/weapons/riptide','https://poe2db.tw/us/Riptide']);
    const granted=profile.locator('[data-item-weapon-granted] li');

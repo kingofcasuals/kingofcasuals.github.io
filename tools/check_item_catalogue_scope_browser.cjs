@@ -27,14 +27,14 @@ for(const width of [320,390,1280,1920]){
  const search=p.getByRole('textbox',{name:'Search item catalogue'});
  const scope=p.getByRole('combobox',{name:'Version'});
  await scope.waitFor();
- assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0 gear'],['historic','Older gear'],['all','All gear']]);
+ assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0 items'],['historic','Older items'],['all','All items']]);
  const help=p.locator('#page-search-roadmap.active .item-catalogue-help');
- const helpSummary=help.getByText('About versions and sources',{exact:true});
+ const helpSummary=help.getByText('Finding old items',{exact:true});
  await helpSummary.press('Enter');
  const wording=help.locator('p');
  await wording.waitFor({state:'visible'});
- assert.equal(await wording.innerText(),'Choose Older gear to find catalogue entries labeled with an older version. Open Details for stats by version and any documented patch changes. Game files don’t confirm drops or changes to copies you own.');
- assert.equal(await scope.locator('option[value="historic"]').innerText(),'Older gear');
+ assert.equal(await wording.innerText(),'Choose Older items for earlier versions. Open Details for stats and patch changes. Item stats alone don’t tell you where an item drops or whether your old copy changes.');
+ assert.equal(await scope.locator('option[value="historic"]').innerText(),'Older items');
  await helpSummary.press('Space');
  const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
  const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
@@ -85,7 +85,7 @@ for(const width of [320,390,1280,1920]){
   const shrine=panel('Shrine Sceptre').locator('[data-reviewed-properties] dl');
   await shrine.waitFor();
   assert.equal(await panel('Shrine Sceptre').getByText('Not verified for 1.0',{exact:true}).count(),0);
-  assert.equal(await p.getByText(/Game files don’t confirm drops or changes to copies you own/).count(),1);
+  assert.equal(await p.getByText(/Item stats alone don’t tell you where an item drops or whether your old copy changes\./).count(),1);
   assert.deepEqual(await propertyLabels(shrine),[
    'Granted skill','Purity of Fire, Purity of Ice or Purity of Lightning (one per variant)',
    'Strength required','17','Intelligence required','38','Base Spirit','100']);

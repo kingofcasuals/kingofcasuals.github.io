@@ -63,7 +63,7 @@ try{for(const width of [320,1920]){
   await current.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files',exact:true}).waitFor();
   await current.getByText('2–4 Life Regeneration per second.',{exact:true}).waitFor();
   a.deepEqual(await current.getByRole('listitem').allTextContents(),['2–4 Life Regeneration per second.']);
-  a.match(await current.innerText(),/Built-in modifiers, not the random rolls/);
+  a.match(await current.innerText(),/These modifiers come with this base item\. Other modifiers can roll separately\./);
   a.equal(await crimson.locator('details[data-item-historical-ranges]').getAttribute('open'),null);
   a.equal(await crimson.locator('[data-item-patch-announcement],a[href*="/community/post/2941"],a[href*="/community/post/15409"]').count(),0);
   a.doesNotMatch(await crimson.innerText(),/temporary rate|mistakenly gave/);

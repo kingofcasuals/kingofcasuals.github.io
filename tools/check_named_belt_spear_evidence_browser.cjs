@@ -34,7 +34,7 @@ const cases=[
     assert.doesNotMatch(await found.innerText(),/Spear Throw/);
     assert.deepEqual(await found.getByRole('link').evaluateAll(x=>x.map(a=>a.href)),[
      'https://poe2db.tw/us/'+db,'https://mobalytics.gg/poe-2/database/weapons/'+id]);
-    if(id==='riptide') assert.match(await pane.locator('[data-item-riptide-equip-level-hold]').innerText(),/not verified.*Level 51.*Level 65/);
+    if(id==='riptide') assert.match(await pane.locator('[data-item-riptide-equip-level-hold]').innerText(),/^Required level unclear\. Check the required level on the item before buying\. Level 51:.*Level 65:/s);
     if(id==='spire-of-ire') assert.match(await pane.innerText(),/2 Chaos Surges/);
     if(id==='the-ordained'){
      assert.match(await pane.innerText(),/1\.0 · Added attack time: \+2\.5 s/);

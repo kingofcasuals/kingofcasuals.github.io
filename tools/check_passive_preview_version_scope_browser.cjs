@@ -28,7 +28,7 @@ async function exactVisibleLink(link,context){
    const cue=p.locator('#page-classes.active #classes-101-tree-notice');
    const topLink=cue.getByRole('link',{name:'Read the 1.0.1 changes ↗',exact:true});
    await topLink.waitFor();
-   a.match(await cue.innerText(),/1[.]0[.]1 passive map and text viewer available[.] Older 1[.]0 preview preserved below[.]/);
+   a.match(await cue.innerText(),/Find passive or Ascendancy points in the current 1[.]0[.]1 tree[.] Older 1[.]0 preview stays separate[.]/);
    a.equal(await topLink.getAttribute('href'),'#history-patch-101-24252');
    await topLink.focus();
    const topY=await p.evaluate(()=>scrollY);
@@ -83,6 +83,41 @@ async function exactVisibleLink(link,context){
    a.equal(await currentQuery.inputValue(),'Avatar of Fire');
    await exactVisibleLink(nested,{engine,w,h,opener:'nested',beforeY:nestedY});
    a.ok(Math.abs((await p.evaluate(()=>scrollY))-nestedY)<=1,'return to the open current viewer link without jumping to the top notice');
+   // Top-of-page search shortcut opens the existing exact current viewer.
+   // Run after the original failure/Retry and nested Back tests so their
+   // cold request and original focus ownership are unchanged.
+   const searchPassives=cue.getByRole('link',{name:'Find passive or Ascendancy points',exact:true});
+   a.equal(await searchPassives.getAttribute('id'),'classes-search-passives-link');
+   a.equal(await searchPassives.getAttribute('href'),'#passive-export-viewer-101');
+   await searchPassives.focus();
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await exactVisibleLink(searchPassives,{engine,w,h,opener:'search-current-passives'});
+   const searchY=await p.evaluate(()=>scrollY);
+   await searchPassives.press('Enter');
+   a.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
+   a.equal(await currentViewer.evaluate(el=>el.open),true);
+   a.equal(await p.locator('#passive-export-viewer').evaluate(el=>el.open),false);
+   const currentSummary=currentViewer.locator(':scope > summary');
+   await p.waitForFunction(()=>document.activeElement?.matches('#passive-export-viewer-101 > summary'));
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await exactVisibleLink(currentSummary,{engine,w,h,opener:'current-summary'});
+   await currentQuery.fill('Shaper of Storms');
+   await currentViewer.locator('[data-export-choice="39640"]').waitFor();
+   await currentViewer.locator('[data-export-choice="39640"]').press('Enter');
+   a.equal(await currentViewer.locator('[data-export-detail] h3').innerText(),'Shaper of Storms');
+   a.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
+   await p.goBack();await searchPassives.waitFor();
+   await p.waitForFunction(()=>document.activeElement?.id==='classes-search-passives-link');
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   a.equal(new URL(p.url()).hash,'#page=classes');
+   await exactVisibleLink(searchPassives,{engine,w,h,opener:'search-current-passives-back',beforeY:searchY});
+   a.equal(await currentQuery.inputValue(),'Shaper of Storms');
+   await p.goForward();
+   await p.waitForFunction(()=>document.activeElement?.matches('#passive-export-viewer-101 > summary'));
+   a.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
+   a.equal(await currentQuery.inputValue(),'Shaper of Storms');
+   await p.goBack();await p.waitForFunction(()=>document.activeElement?.id==='classes-search-passives-link');
+   a.equal(new URL(p.url()).hash,'#page=classes');
    const viewer=p.locator('#page-classes.active #passive-export-viewer');
    await viewer.locator(':scope > summary').press('Enter');
    const note=viewer.locator('[data-passive-preview-scope]');await note.waitFor();

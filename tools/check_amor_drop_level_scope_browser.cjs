@@ -23,7 +23,7 @@ const base=new URL('/',process.argv[2]).href;
    const weapon=panel.locator('[data-current-weapon-tooltip]');
    const hold=weapon.locator('[data-amor-equip-hold]');
    await hold.waitFor({timeout:7000});assert.equal(await hold.count(),1);
-   assert.match(await hold.innerText(),/level 1.*drop level.*Equip level isn’t independently verified/);
+   assert.match(await hold.innerText(),/^The tooltip shows level 1, also the base’s drop level\. Required level unknown\. Check the required level on the item before buying\./);
    assert.equal(await weapon.getByText('Required level',{exact:true}).count(),0);
    assert.deepEqual(await hold.getByRole('link').evaluateAll(x=>x.map(a=>a.href)),[
     'https://vaal.tools/uniques/amor_mandragora/#:~:text=Raw%20Data%20from%20Game%20Files',

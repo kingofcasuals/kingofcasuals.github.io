@@ -22,7 +22,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const observed=panel.locator('[data-item-current-implicits]');
     await observed.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files'}).waitFor();
     await observed.getByText(line,{exact:true}).waitFor();
-    assert.match(await observed.innerText(),/Built-in modifiers, not the random rolls/);
+    assert.match(await observed.innerText(),/These modifiers come with this base item\. Other modifiers can roll separately\./);
     assert.equal(await panel.locator('[data-item-base-observation]').count(),0);
     assert.deepEqual(await observed.getByRole('listitem').allTextContents(),[line]);
     assert.doesNotMatch(await observed.innerText(),/Dropped|Requires level|Availability|0\.5\.5\.10/i);
