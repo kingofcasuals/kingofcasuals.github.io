@@ -141,6 +141,19 @@ function playerEvidenceCopy(text){
   .replaceAll('client table below','table below')
   .replaceAll('The patch notes and Steam client disagree on Corrupted Blood against Unique enemies.','The 1.0 patch notes and game files disagree on Corrupted Blood against Unique enemies.');
 }
+// Ordinary caster example. The current named skill pages report both as
+// tier-one gems, with no weapon requirement. Current mechanics are distinct
+// from this guide's 1.0 patch/client records; no new ledger rows or stats.
+function sorceressStarterCombo(cls,detail=false){
+ if(cls?.id!=='cls-sorceress'||cls.name!=='Sorceress')return '';
+ const copy='Try Spark and Flame Wall when you have both tier 1 skill gems and meet their requirements. At gem level 1, both need 4 Intelligence. Put Flame Wall between you and the enemies, then cast Spark through it. Sparks that cross the wall gain extra Fire damage. No Infusion or Unique item needed.';
+ if(!detail)return '<p data-sorceress-starter-combo><strong>Try this combo:</strong> '+esc(copy)+'</p>';
+ return '<div data-sorceress-starter-combo><strong>Try this combo:</strong> '+esc(copy)+
+  '<p class="starter-caster-source">Current skill descriptions (1.0.1): '+
+  '<a class="btn" href="https://vaal.tools/skills/spark/" target="_blank" rel="noopener noreferrer">Spark · 1.0.1 ↗</a>'+
+  '<a class="btn" href="https://vaal.tools/skills/flame_wall/" target="_blank" rel="noopener noreferrer">Flame Wall · 1.0.1 ↗</a></p>'+
+  '<p>For the 1.0 records in this guide, search <strong>1.0.0 Spark</strong> or <strong>1.0.0 Flame Wall</strong>.</p></div>';
+}
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
@@ -168,7 +181,7 @@ function initCasualGuide(){
   grid.innerHTML=cards.map(c=>{
    const path=wantsMinions?minionRoutes[c.id]:null;
    const type=path||c.casual.style+' · '+c.casual.effort;
-   const content=path?`<p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
+   const content=path?`<p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>${sorceressStarterCombo(c)}`;
    return `<article class="starter-card"><span class="starter-type">${esc(type)}</span><h3>${esc(c.name)}</h3>${content}<a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`;
   }).join('');
  };
@@ -6701,7 +6714,7 @@ function renderClasses() {
         </div>
         ${CLASS_BACKGROUNDS[cls.id]?`<p class="class-art-credit"><a href="https://pathofexile2.com/about">Class artwork: Grinding Gear Games</a> · <a href="${esc(CLASS_BACKGROUNDS[cls.id])}" class="class-art-source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Image source for ${esc(cls.name)}">Image source</a></p>`:''}
         <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}${renderReviewedProperties(cls)}
-        ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div></div>`:''}
+        ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div>${sorceressStarterCombo(cls,true)}</div>`:''}
         ${ascHtml}
         <details class="core-roll" data-class-core-kit>
           <summary>How the class plays</summary>
