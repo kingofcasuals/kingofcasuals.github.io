@@ -17,6 +17,27 @@ async function assertOpen(page) {
   return summary;
 }
 
+async function assertHomeOpener(page) {
+  await page.waitForFunction(()=>document.activeElement?.id==='home-skill-synergy');
+  const opener=page.locator('#page-overview.active #home-skill-synergy');
+  // Observe final geometry after the existing view animation, not an early
+  // frame that can subsequently slide behind the sticky ribbon.
+  await page.locator('#page-overview.active').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const result=await opener.evaluate(el=>{
+    const v=window.visualViewport,top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+    const rects=[...el.getClientRects()].filter(r=>r.width&&r.height).map(r=>({
+      top:r.top,bottom:r.bottom,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    }));
+    return {focused:document.activeElement===el,y:scrollY,top,bottom,rects};
+  });
+  assert.ok(result.focused&&result.rects.length&&result.rects.every(r=>r.top>=result.top-.5&&r.bottom<=result.bottom+.5&&r.hit),
+    JSON.stringify({width:page.viewportSize().width,result}));
+  return result;
+}
+
 (async () => {
   const b = await browser.launch({executablePath});
   try {
@@ -50,6 +71,7 @@ async function assertOpen(page) {
         assert.equal(viewRequests.length,2); assert.match(viewRequests[1], /\/views\/p100\./);
         await page.goBack(); await home.waitFor();
         await page.waitForFunction(()=>document.activeElement?.id==='home-skill-synergy');
+        await assertHomeOpener(page);
         assert.equal(page.url(),base);
         await page.goForward(); await assertOpen(page);
         assert.equal(page.url(),href);
@@ -121,6 +143,30 @@ async function assertOpen(page) {
    await skill.selectOption({label:'Tornado Shot'});
    assert.equal(await link.count(),0,'unrelated combo remains unchanged');
    console.log('PASS',engine,width,'exact local Lightning Arrow, database links, native route and Back retained selection');
+   await p.goBack();
+   await p.waitForURL(base);
+   await assertHomeOpener(p);
+   if(!touch){
+    // The public report reproduced this ordinary-motion 1363px desktop route.
+    // Reuse the existing native page and traverse real Tab order to the opener.
+    await p.setViewportSize({width:1363,height:936});
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    await p.goto(base,{waitUntil:'domcontentloaded'});
+    await p.locator('#page-overview.active #home-skill-synergy').waitFor();
+    await p.locator('.home-avatar img').first().evaluate(img=>img.decode());
+    for(let i=0;i<80&&await p.evaluate(()=>document.activeElement?.id!=='home-skill-synergy');i++)await p.keyboard.press('Tab');
+    const before=await assertHomeOpener(p);
+    const start=await p.evaluate(()=>history.length);
+    await p.keyboard.press('Enter');
+    await p.waitForURL(href);
+    assert.ok(await (await assertOpen(p)).evaluate(el=>el===document.activeElement));
+    assert.equal(await p.evaluate(()=>history.length),start+1);
+    await p.goBack();
+    await p.waitForURL(base);
+    const after=await assertHomeOpener(p);
+    assert.ok(Math.abs(after.y-before.y)<=2,JSON.stringify({before,after}));
+    console.log('PASS',engine,1363,'ordinary-motion native Tab/Enter/Back; visible focused Home opener at original position',after);
+   }
   }finally{await p.close();}
  }
   } finally { await b.close(); }

@@ -4731,7 +4731,8 @@ function showHomeFromHash(event){
  const watchOrigin=history.state?.watchlistHomeOrigin;
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentId===watchlistDocumentId?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
-  const keepPosition=restoreSynergy&&document.documentElement.clientWidth<=640;
+  // Preserve the native Home reading position for this exact paired return.
+  const keepPosition=restoreSynergy;
   goPageReady('overview',false,keepPosition);
   if(pagesOrigin&&document.activeElement===pagesToggle){
    const displaced=scrollY!==pagesOrigin.y;
@@ -4755,7 +4756,8 @@ function showHomeFromHash(event){
   const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
    classReturn?[...document.querySelectorAll('#starter-grid a[data-starter-class]')].find(a=>a.dataset.starterClass===classReturn):null;
   target?.focus({preventScroll:true});
-  if(!keepPosition)target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
+  if(restoreSynergy)revealGuideFocus(target);
+  else target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
  });
 }
 function focusGuideTop(){
