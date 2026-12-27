@@ -3013,7 +3013,22 @@ function exactCurrentCatalogueHint(items,query){
   const names=[name,...aliases.filter(a=>(r.aliases||[]).some(x=>normalizeLedgerSearch(x)===a))];
   return names.some(n=>candidate===n||Boolean(slot&&(candidate===n+' '+slot||candidate===n+' '+slot.replace(/s$/,''))));
  });
- if(exact.length===1&&exact[0].kind==='unique')return exact[0];
+ if(exact.length===1){
+  const item=exact[0];
+  if(item.kind==='unique')return item;
+  const currencies={"currency:chaos-orb:regular":"Chaos Orb","currency:divine-orb:regular":"Divine Orb","currency:exalted-orb:regular":"Exalted Orb","currency:orb-of-alchemy:regular":"Orb of Alchemy","currency:orb-of-augmentation:regular":"Orb of Augmentation","currency:orb-of-transmutation:regular":"Orb of Transmutation","currency:regal-orb:regular":"Regal Orb"};
+  if(item.kind==='currency'&&item.slot==='Orb'&&item.variant==='regular'&&item.current_basic_currency_101===true&&
+     !item.named_upgrade_of&&!item.filter_statuses?.includes('removed')&&Object.hasOwn(currencies,item.id)&&
+     currencies[item.id]===item.name)return item;
+  // Exact ordinary current charge records only; broad flask/charm searches stay generic.
+  const charm=/^(?:Amethyst|Antidote|Cleansing|Dousing|Golden|Grounding|Ruby|Sapphire|Silver|Staunching|Stone|Thawing|Topaz) Charm$/.test(item.name);
+  const flask=item.name==='Anemic Flask'?['Anemic Flask','Mana Flask']:String(item.name||'').match(/^(?:Lesser|Medium|Greater|Grand|Giant|Colossal|Gargantuan|Transcendent|Ultimate) (Life Flask|Mana Flask)$/);
+  if(item.variant==='regular'&&item.current_charge_observed===true&&item.reviewed_properties===true&&
+     !item.named_upgrade_of&&!item.filter_statuses?.includes('removed')&&term===normalizeLedgerSearch(item.name)&&
+     item.id===item.kind+':'+term.replaceAll(' ','-')+':regular'&&
+     ((item.kind==='charm'&&item.slot==='Charm'&&charm)||(item.kind==='flask'&&flask&&item.slot===flask[1]))&&
+     !items.some(r=>r!==item&&[r.name,...(r.aliases||[])].some(n=>normalizeLedgerSearch(n)===term)))return item;
+ }
  if(exact.length)return null;
  const older=items.filter(r=>r.historical_identity&&r.kind==='unique'&&r.variant==='regular'&&
     ((r.historical_disabled_101===true&&['unique:forgotten-by-time:regular','unique:the-remembered-tales:regular'].includes(r.id))||
@@ -8704,7 +8719,7 @@ function restoreAnalyticsPatchOrigin(event){
  });
  return true;
 }
-// Only these exact History links own keyboard Back restoration.
+// Only these exact authored links own keyboard Back restoration.
 const rolloutOriginSelectors={
  classes:null,
  overview:'#page-overview section[aria-labelledby="home-upcoming-title"] a[href="#history-upcoming-11223"]',
@@ -8721,7 +8736,13 @@ const topHistoryShortcuts={
  '#history-patch-100c-12865':'history-100c-patch-jump',
  '#history-hotfix-100c-15409':'history-latest-hotfix-jump'
 };
+const tipsCraftingItemSlugs=Object.freeze(['orb-of-transmutation','orb-of-augmentation','regal-orb','exalted-orb','orb-of-alchemy','chaos-orb','divine-orb']);
+function tipsCraftingRolloutSelector(openerId,to){
+ const slug=tipsCraftingItemSlugs.find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
+ return slug?'#page-tips #tip-first-weapon-crafting #'+openerId+'[href="'+to+'"]':null;
+}
 function rolloutSelector(page,to,openerId){
+ if(page==='tips'&&openerId?.startsWith('tip-crafting-'))return tipsCraftingRolloutSelector(openerId,to);
  if(page==='classes'&&to==='#passive-export-viewer-101')return classCurrentTreeRolloutSelector(openerId);
  if(page==='classes'&&openerId?.startsWith('class-patch-change-'))return classPatchChangeRolloutSelector(openerId,to);
  if(page==='overview'&&to==='#media-castle-event-24689'&&openerId==='home-castle-event-media')
@@ -8823,14 +8844,33 @@ function revealClassCurrentTreeRolloutLink(link){
  if(fragments.length&&fragments.some(r=>r.top<top-.5||r.bottom>bottom+.5))
   link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
 }
+function tipsCraftingRolloutLink(link){
+ const selector=link?.matches?.('a[href]')&&tipsCraftingRolloutSelector(link.id,link.hash);
+ return !!selector&&link.matches(selector)&&!!link.closest('#page-tips.active');
+}
+function revealTipsCraftingRolloutLink(link){
+ if(currentPage!=='tips'||document.activeElement!==link||!link.isConnected||!tipsCraftingRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+ const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(!fragments.length||bottom<=top)return;
+ const first=Math.min(...fragments.map(r=>r.top)),last=Math.max(...fragments.map(r=>r.bottom));
+ if(first<top-.5||last>bottom+.5){
+  const target=last-first<=bottom-top?(top+bottom)/2-(first+last)/2:top-first;
+  window.scrollBy({top:-target,behavior:'instant'});
+ }
+}
 function revealExactRolloutLink(link){
+ revealTipsCraftingRolloutLink(link);
  revealClassCurrentTreeRolloutLink(link);
  revealHomeRolloutLink(link);
  revealAtlasHotfixRolloutLink(link);
 }
 document.addEventListener('focusin',event=>{
  const link=event.target;
- if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link))||!link.matches(':focus-visible'))return;
+ if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link)||tipsCraftingRolloutLink(link))||!link.matches(':focus-visible'))return;
  const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
  const cancel=e=>{if(e.isTrusted)guard.abort();};
  for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
@@ -8945,6 +8985,8 @@ function restoreRolloutOrigin(event){
  if(!departed||!origin||departed.document!==rolloutDocument||origin.document!==rolloutDocument||
   departed.key!==origin.key||from!==origin.to||departed.to!==origin.to||
   location.hash!==origin.from||!Number.isFinite(origin.y)||(!Object.hasOwn(rolloutOriginSelectors,origin.page)&&origin.page!=='search-roadmap'))return false;
+ if(origin.page==='tips'&&origin.openerId?.startsWith('tip-crafting-')&&
+    !tipsCraftingRolloutSelector(origin.openerId,origin.to))return false;
  if(origin.classPatchOpener&&
     (origin.page!=='classes'||origin.classPatchOpener!==origin.openerId||departed.classPatchOpener!==origin.classPatchOpener||
      !classPatchChangeRolloutSelector(origin.classPatchOpener,origin.to)))return false;
