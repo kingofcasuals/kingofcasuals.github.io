@@ -772,6 +772,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 }
 .home-entry-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .home-entry-box .btn{min-height:40px;text-align:center}
+.home-current-patch .home-entry-actions{margin-top:0}
+#page-overview .home-current-patch .btn,#page-overview .home-early-launch .btn{min-inline-size:48px;min-block-size:48px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.home-quick-tools{display:grid;gap:6px;min-width:0;margin-bottom:12px}
+.home-quick-tools .home-resource-links{margin:0}
+.home-quick-tools .home-resource-links a,.home-quick-tools .home-guide-planner .btn,.home-launch-amendments a:not([hidden]){display:inline-flex;align-items:center;min-inline-size:48px;min-block-size:48px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.home-quick-tools .home-guide-planner{margin:0}
+.home-early-launch{display:grid;gap:6px;min-width:0}
+.home-early-launch h3,.home-early-launch p{margin:0}
+.home-launch-actions,.home-launch-amendments{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
 .home-playstyle-paths{scroll-margin-top:72px}
 .home-playstyle-paths:focus-visible{outline:2px solid #f2d896;outline-offset:2px}
 .home-secondary{margin:0 0 13px}
@@ -850,7 +859,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  #page-overview.active .home-start-header{margin-bottom:2px}
  #page-overview.active .home-entry-grid{gap:3px}
  #page-overview.active .home-entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- #page-overview.active .home-entry-box[aria-labelledby="home-change-title"] .home-entry-actions{grid-template-columns:minmax(0,1fr)}
+ #page-overview.active .home-current-patch .home-entry-actions{grid-template-columns:minmax(0,1fr)}
  #page-overview.active .home-entry-actions .btn{justify-content:center;white-space:normal;line-height:1.24}
 }
 
