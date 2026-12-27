@@ -335,11 +335,38 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.evaluate(({forceLate})=>{
    window.eventPointerTrace=[];
    const motion=window.eventPointerMotion=[];
-   const sample=type=>{
-    const title=document.getElementById('media-castle-event-title'),r=title?.getBoundingClientRect();
-    motion.push({type,t:Math.round(performance.now()),hash:location.hash,y:scrollY,focus:document.activeElement?.id,title:r&&[r.top,r.bottom],scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior});
-    if(motion.length>64)motion.shift();
+   let diagnosticPhase='native/product';
+   const scalar=v=>typeof v==='number'||typeof v==='string'||v===null?v:String(v);
+   const sample=(type,extra={})=>{
+    const title=document.getElementById('media-castle-event-title'),r=title?.getBoundingClientRect(),v=window.visualViewport;
+    const active=document.querySelector('.page-view.active'),main=document.querySelector('main.content');
+    const pageStyle=active&&getComputedStyle(active),mainStyle=main&&getComputedStyle(main);
+    const animations=active?.getAnimations().slice(0,8).map(a=>({currentTime:scalar(a.currentTime),startTime:scalar(a.startTime),playState:a.playState}))||[];
+    const edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+     .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    motion.push({type,phase:diagnosticPhase,t:performance.now(),hash:location.hash,y:scrollY,scrollTop:document.scrollingElement?.scrollTop,
+     scrollHeight:document.scrollingElement?.scrollHeight,clientHeight:document.scrollingElement?.clientHeight,
+     viewport:[innerWidth,innerHeight],visualViewport:v&&[v.offsetTop,v.pageTop,v.height,v.scale],
+     focus:document.activeElement?.id,view:active?.id,title:r&&[r.top,r.bottom],documentPosition:r&&r.top+scrollY,edge,
+     pageTransform:pageStyle?.transform,pageAnimation:pageStyle?.animationName,animations,
+     mainPadding:mainStyle&&[mainStyle.paddingTop,mainStyle.paddingBottom],
+     scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior,...extra});
+    if(motion.length>128)motion.shift();
    };
+   // Diagnostic-only: forward the original native calls, exactly once each.
+   // No extra scroll, RAF, wait, callback or route is introduced.
+   const scrollMethods={scrollTo:window.scrollTo,scrollBy:window.scrollBy};
+   for(const [name,original] of Object.entries(scrollMethods)){
+    window[name]=function(...args){
+     const observed=document.documentElement.hasAttribute('data-home-event-pointer-arrival')||location.hash==='#media-castle-event-24689';
+     const requested=args.map(v=>v&&typeof v==='object'?{top:v.top,left:v.left,behavior:v.behavior}:v);
+     const source=(new Error().stack||'').split('\n').slice(0,4).join(' | ');
+     if(observed)sample(name+':before',{requested,source});
+     try{return Reflect.apply(original,this,args);}
+     finally{if(observed)sample(name+':after',{requested,source});}
+    };
+   }
+   window.restoreEventPointerScrollDiagnostics=()=>{sample('after pointer landing');for(const [name,original] of Object.entries(scrollMethods))window[name]=original;};
    for(const type of ['scroll','focusin','hashchange','pointerdown','touchstart'])
     window.addEventListener(type,()=>sample(type),{capture:true,passive:true});
    sample('before pointer');
@@ -358,7 +385,8 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
      const edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
       .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
      const before=title.getBoundingClientRect().top;
-     window.scrollBy({top:before-edge+offset,behavior:'instant'});
+     diagnosticPhase=type;
+     try{window.scrollBy({top:before-edge+offset,behavior:'instant'});}finally{diagnosticPhase='native/product';}
      window.eventPointerTrace.push({type,before,after:title.getBoundingClientRect().top,edge,scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior});
     };
     requestAnimationFrame(()=>{
@@ -372,16 +400,22 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const pointerArrival=await state();
   assert.equal(pointerArrival.documentId,pointerDeparture.documentId);
   assert.equal(pointerArrival.length,pointerDeparture.length+1,'one ordinary pointer history entry');
-  const pointerTrace=await p.evaluate(()=>window.eventPointerTrace);
+  const pointerDiagnostics=await p.evaluate(()=>{
+   const result={trace:window.eventPointerTrace,motion:window.eventPointerMotion};
+   window.restoreEventPointerScrollDiagnostics();
+   return result;
+  });
+  const pointerTrace=pointerDiagnostics.trace;
+  console.log('EVENT_POINTER_DIAGNOSTIC',engine,width,JSON.stringify(pointerDiagnostics));
   const pointerClick=pointerTrace.find(x=>x.type==='click');
   assert.ok(pointerClick?.trusted&&pointerClick.detail>0&&pointerClick.prevented,JSON.stringify(pointerTrace));
   assert.equal(pointerClick.hash,eventHash);assert.equal(pointerClick.length,pointerArrival.length);
   assert.ok(pointerClick.scope&&pointerClick.motion==='auto',JSON.stringify(pointerTrace));
   if(width===390){
    const early=pointerTrace.find(x=>x.type==='early-displacement');
-   assert.ok(early&&early.after<early.edge-.5&&early.scope&&early.motion==='auto',JSON.stringify(pointerTrace));
+   assert.ok(early&&early.after<early.edge-.5&&early.scope&&early.motion==='auto',JSON.stringify(pointerDiagnostics));
    const late=pointerTrace.find(x=>x.type==='late-displacement');
-   assert.ok(late&&late.before>=late.edge+4&&late.after<late.edge-.5&&late.scope&&late.motion==='auto',JSON.stringify(pointerTrace));
+   assert.ok(late&&late.before>=late.edge+4&&late.after<late.edge-.5&&late.scope&&late.motion==='auto',JSON.stringify(pointerDiagnostics));
   }
   assert.equal(await p.evaluate(()=>history.state?.rolloutArrival?.to===location.hash),false,'pointer link does not take keyboard ownership');
   // The public 1363×936 desktop previously split the event link into two fragments.
