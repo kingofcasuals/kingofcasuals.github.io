@@ -4254,13 +4254,15 @@ function routeToGuideView(id,action,pagerTrigger){
 }
 // Only a successful Home search can request one focus restoration to its origin.
 let homeSearchReturnToken=null,homeSearchSequence=0,homeCatalogueReturnToken=null;
-let skillSynergyReturnToken=null,skillSynergySequence=0;
+let skillSynergyReturnToken=null,skillSynergySequence=0,skillSynergyReturnPosition=null;
 function initHomeSkillSynergy(){
  const link=document.getElementById('home-skill-synergy');
  link?.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
-  openSkillSynergy(true);
+  const origin=event.isTrusted?{from:location.hash,entryKey:window.navigation?.currentEntry?.key||null,y:scrollY,
+   allowed:itemArrival(location.hash)}:null;
+  openSkillSynergy(true,origin);
  });
 }
 function initClassesSkillSynergy(){
@@ -4404,7 +4406,7 @@ function restoreClassesSkillSynergyOrigin(event){
  });
  return true;
 }
-function openSkillSynergy(deliberate=false){
+function openSkillSynergy(deliberate=false,homeOrigin=null){
  routeToGuideView('p100',()=>{
   const disclosure=document.getElementById('skill-synergy-picker');
   if(!disclosure)return;
@@ -4413,6 +4415,12 @@ function openSkillSynergy(deliberate=false){
   if(deliberate&&location.hash!=='#skill-synergy'){
    if(currentPage==='overview'){
     skillSynergyReturnToken=performance.timeOrigin+':'+(++skillSynergySequence);
+    // Consume the trusted opener's one-shot guard before the Home entry is
+    // recorded; a player who scrolled or moved focus during loading owns it.
+    const uninterrupted=homeOrigin?.allowed();
+    skillSynergyReturnPosition=uninterrupted&&homeOrigin.from===location.hash&&
+     (!homeOrigin.entryKey||homeOrigin.entryKey===window.navigation?.currentEntry?.key)&&Number.isFinite(homeOrigin.y)
+     ?{from:homeOrigin.from,entryKey:homeOrigin.entryKey,y:homeOrigin.y,token:skillSynergyReturnToken}:null;
     history.replaceState({...history.state,skillSynergyOrigin:skillSynergyReturnToken},'');
    }
    history.pushState(null,'','#skill-synergy');
@@ -4729,13 +4737,18 @@ function showHomeFromHash(event){
  const nativeInstant=Boolean(pagesOrigin&&nativeOwner?.visit===activeMediaVisit&&nativeOwner.receipt===pagesOrigin);
  const restore=['p100','search-roadmap'].includes(currentPage)&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
- if(restoreSynergy)skillSynergyReturnToken=null;
+ const savedSynergy=skillSynergyReturnPosition;
+ const synergyOrigin=restoreSynergy&&savedSynergy?.token===skillSynergyReturnToken&&
+  event?.isTrusted&&event.oldURL&&new URL(event.oldURL).hash==='#skill-synergy'&&savedSynergy.from===location.hash&&
+  (!savedSynergy.entryKey||savedSynergy.entryKey===window.navigation?.currentEntry?.key)&&Number.isFinite(savedSynergy.y)?savedSynergy:null;
+ if(restoreSynergy){skillSynergyReturnToken=null;skillSynergyReturnPosition=null;}
  const classOrigin=history.state?.homeStarterClassOrigin;
  const classReturn=currentPage==='classes'&&classOrigin?.documentId===homeStarterClassDocumentId?classOrigin.id:'';
  const watchOrigin=history.state?.watchlistHomeOrigin;
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentId===watchlistDocumentId?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
-  const keepPosition=restoreSynergy&&document.documentElement.clientWidth<=640;
+  // Preserve the native Home reading position for this exact paired return.
+  const keepPosition=restoreSynergy;
   goPageReady('overview',false,keepPosition);
   if(pagesOrigin&&document.activeElement===pagesToggle){
    const displaced=scrollY!==pagesOrigin.y;
@@ -4759,7 +4772,27 @@ function showHomeFromHash(event){
   const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
    classReturn?[...document.querySelectorAll('#starter-grid a[data-starter-class]')].find(a=>a.dataset.starterClass===classReturn):null;
   target?.focus({preventScroll:true});
-  if(!keepPosition)target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
+  if(synergyOrigin&&target){
+   // The exact Home entry owns its original reading position, not a generic
+   // center alignment of a link already clear of sticky chrome.
+   const place=()=>{if(scrollY!==synergyOrigin.y)window.scrollTo({top:synergyOrigin.y,behavior:'instant'});};
+   place();
+   const seq=guideViewSequence,allowed=itemArrival(synergyOrigin.from,true);
+   const finish=()=>{
+    if(!allowed()||seq!==guideViewSequence||currentPage!=='overview'||!target.isConnected||document.activeElement!==target)return;
+    place();
+    const v=window.visualViewport,top=Math.max(v?.offsetTop||0,globalSearchViewportTop());
+    const bottom=(v?.offsetTop||0)+(v?.height||innerHeight),r=target.getBoundingClientRect();
+    if(r.height&&bottom>top&&(r.top<top||r.bottom>bottom)){
+     const dy=r.height<=bottom-top?(r.top+r.bottom-top-bottom)/2:r.top-top;
+     window.scrollBy({top:dy,behavior:'instant'});
+    }
+   };
+   const animations=target.closest('.page-view.active')?.getAnimations().filter(a=>a.pending||a.playState==='running')||[];
+   if(animations.length)Promise.allSettled(animations.map(a=>a.finished)).then(()=>requestAnimationFrame(finish));
+   else requestAnimationFrame(finish);
+  }else if(restoreSynergy)revealGuideFocus(target);
+  else target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
  });
 }
 function focusGuideTop(){

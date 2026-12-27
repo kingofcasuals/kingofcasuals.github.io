@@ -17,6 +17,27 @@ async function assertOpen(page) {
   return summary;
 }
 
+async function assertHomeOpener(page) {
+  await page.waitForFunction(()=>document.activeElement?.id==='home-skill-synergy');
+  const opener=page.locator('#page-overview.active #home-skill-synergy');
+  // Observe final geometry after the existing view animation, not an early
+  // frame that can subsequently slide behind the sticky ribbon.
+  await page.locator('#page-overview.active').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const result=await opener.evaluate(el=>{
+    const v=window.visualViewport,top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+    const rects=[...el.getClientRects()].filter(r=>r.width&&r.height).map(r=>({
+      top:r.top,bottom:r.bottom,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    }));
+    return {focused:document.activeElement===el,y:scrollY,top,bottom,rects};
+  });
+  assert.ok(result.focused&&result.rects.length&&result.rects.every(r=>r.top>=result.top-.5&&r.bottom<=result.bottom+.5&&r.hit),
+    JSON.stringify({width:page.viewportSize().width,result}));
+  return result;
+}
+
 (async () => {
   const b = await browser.launch({executablePath});
   try {
@@ -50,6 +71,7 @@ async function assertOpen(page) {
         assert.equal(viewRequests.length,2); assert.match(viewRequests[1], /\/views\/p100\./);
         await page.goBack(); await home.waitFor();
         await page.waitForFunction(()=>document.activeElement?.id==='home-skill-synergy');
+        await assertHomeOpener(page);
         assert.equal(page.url(),base);
         await page.goForward(); await assertOpen(page);
         assert.equal(page.url(),href);
@@ -121,6 +143,34 @@ async function assertOpen(page) {
    await skill.selectOption({label:'Tornado Shot'});
    assert.equal(await link.count(),0,'unrelated combo remains unchanged');
    console.log('PASS',engine,width,'exact local Lightning Arrow, database links, native route and Back retained selection');
+   await p.goBack();
+   await p.waitForURL(base);
+   await assertHomeOpener(p);
+   if(!touch){
+    // A fresh ordinary-motion document has no forward entries to truncate.
+    // Use the same native browser process with its own fresh page context.
+    const desktop=await b.newPage({viewport:{width:1363,height:936},reducedMotion:'no-preference'});
+    try{
+     await desktop.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+     await desktop.setViewportSize({width:1363,height:936});
+     await desktop.emulateMedia({reducedMotion:'no-preference'});
+     await desktop.goto(base,{waitUntil:'domcontentloaded'});
+     await desktop.locator('#page-overview.active #home-skill-synergy').waitFor();
+     await desktop.locator('.home-avatar img').first().evaluate(img=>img.decode());
+     for(let i=0;i<80&&await desktop.evaluate(()=>document.activeElement?.id!=='home-skill-synergy');i++)await desktop.keyboard.press('Tab');
+     const before=await assertHomeOpener(desktop);
+     const start=await desktop.evaluate(()=>history.length);
+     await desktop.keyboard.press('Enter');
+     await desktop.waitForURL(href);
+     assert.ok(await (await assertOpen(desktop)).evaluate(el=>el===document.activeElement));
+     assert.equal(await desktop.evaluate(()=>history.length),start+1);
+     await desktop.goBack();
+     await desktop.waitForURL(base);
+     const after=await assertHomeOpener(desktop);
+     assert.ok(Math.abs(after.y-before.y)<=2,JSON.stringify({before,after}));
+     console.log('PASS',engine,1363,'ordinary-motion native Tab/Enter/Back; visible focused Home opener at original position',after);
+    }finally{await desktop.close();}
+   }
   }finally{await p.close();}
  }
   } finally { await b.close(); }
