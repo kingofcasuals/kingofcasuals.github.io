@@ -131,7 +131,10 @@ const base=new URL('/',process.argv[2]).href;
   ["Orb of Augmentation","currency:orb-of-augmentation:regular","Add one random modifier to a Magic (blue) item. Magic items can hold up to two random modifiers, so use it on an item with room for another one.","orb_of_augmentation","Orb_of_Augmentation",30],
   ["Exalted Orb","currency:exalted-orb:regular","Add one random modifier to a Rare (yellow) item. Rare items can hold up to six random modifiers, so use it on an item with room for another one.","exalted_orb","Exalted_Orb",20],
   ["Chaos Orb","currency:chaos-orb:regular","Replace one random modifier on a Rare (yellow) item with a new random modifier. You could lose a roll you wanted to keep.","chaos_orb","Chaos_Orb",20],
-  ["Divine Orb","currency:divine-orb:regular","Reroll the numbers on an item’s existing modifiers. The new rolls can be better or worse, so check the current values before spending it.","divine_orb","Divine_Orb",10]
+  ["Divine Orb","currency:divine-orb:regular","Reroll the numbers on an item’s existing modifiers. The new rolls can be better or worse, so check the current values before spending it.","divine_orb","Divine_Orb",10],
+  ["Lesser Jeweller's Orb","currency:lesser-jeweller-s-orb:regular","Set a Skill Gem to 3 support sockets total. Use it only on a gem with fewer than 3 support sockets. Right-click the orb, then left-click the Skill Gem.","lesser_jeweller_s_orb","Lesser_Jewellers_Orb",20],
+  ["Greater Jeweller's Orb","currency:greater-jeweller-s-orb:regular","Set a Skill Gem to 4 support sockets total. Use it only on a gem with fewer than 4 support sockets. Right-click the orb, then left-click the Skill Gem.","greater_jeweller_s_orb","Greater_Jewellers_Orb",20],
+  ["Perfect Jeweller's Orb","currency:perfect-jeweller-s-orb:regular","Set a Skill Gem to 5 support sockets total. Use it only on a gem with fewer than 5 support sockets. Right-click the orb, then left-click the Skill Gem.","perfect_jeweller_s_orb","Perfect_Jewellers_Orb",20]
  ]){
   await search.fill(name);
   const opener=global.getByRole('button',{name:'Details for '+name,exact:true});
@@ -154,6 +157,34 @@ const base=new URL('/',process.argv[2]).href;
   assert.equal(await search.inputValue(),name);assert.equal(await ver.inputValue(),'current');
   await ver.selectOption('historic');await global.getByText('No match in the item catalogue.',{exact:true}).waitFor();
   await ver.selectOption('current');await opener.waitFor();
+  if(id.includes('-jeweller-s-orb:')){
+   for(const spelling of [name.replace('Jeweller','Jeweler'),name.replace("'","’"),name.replace("'","")]){
+    await p.evaluate(()=>{window.__priorJewellerRow=document.querySelector('#page-search-roadmap.active [data-item-results] button[data-item-id]');});
+    await search.fill(spelling);
+    await p.waitForFunction(({spelling,id})=>document.querySelector('#search-global')?.value===spelling&&
+     !window.__priorJewellerRow?.isConnected&&document.querySelector('#page-search-roadmap.active [data-item-results] button[data-item-id]')?.dataset.itemId===id,{spelling,id});
+    await opener.waitFor();
+    assert.equal(await opener.getAttribute('data-item-id'),id);
+    assert.deepEqual(await global.locator('[data-item-results] button[data-item-id]').evaluateAll(nodes=>nodes.map(e=>e.dataset.itemId)),[id]);
+   }
+   await p.evaluate(()=>{window.__priorJewellerRow=document.querySelector('#page-search-roadmap.active [data-item-results] button[data-item-id]');});
+   await ver.selectOption('all');
+   await p.waitForFunction(id=>!window.__priorJewellerRow?.isConnected&&
+    document.querySelector('#page-search-roadmap.active [data-item-results] button[data-item-id]')?.dataset.itemId===id,id);
+   await opener.waitFor();
+   assert.equal(await opener.getAttribute('data-item-id'),id);
+   await ver.selectOption('current');
+  }
+ }
+ for(const version of ['current','all']){
+  await ver.selectOption(version);
+  for(const term of ['Jeweller','Jeweler']){
+   await p.evaluate(()=>{window.__priorJewellerRow=document.querySelector('#page-search-roadmap.active [data-item-results] button[data-item-id]');});
+   await search.fill(term);
+   const want=["currency:greater-jeweller-s-orb:regular","currency:lesser-jeweller-s-orb:regular","currency:perfect-jeweller-s-orb:regular"];
+   await p.waitForFunction(({want,term})=>document.querySelector('#search-global')?.value===term&&
+    !window.__priorJewellerRow?.isConnected&&JSON.stringify([...document.querySelectorAll('#page-search-roadmap.active [data-item-results] button[data-item-id]')].map(e=>e.dataset.itemId).sort())===JSON.stringify(want),{want,term});
+  }
  }
  await ver.selectOption('all');
  assert.match(await text('crafting:ancient-liquid-despair:regular','Ancient Liquid Despair'),/Sapphires\. Amount not listed in the 1\.0\.0 patch notes/);

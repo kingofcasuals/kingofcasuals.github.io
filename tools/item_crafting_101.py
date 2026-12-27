@@ -22,6 +22,10 @@ BASIC_CURRENCY_101 = {'currency:orb-of-alchemy:regular': {'version': '1.0.1', 'e
 # Five additional exact ordinary currency tooltip receipts; the original two stay byte-identical.
 BASIC_CURRENCY_101.update({'currency:orb-of-transmutation:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Orb of Transmutation', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/orb_of_transmutation/', 'corroboration': 'https://poe2db.tw/us/Orb_of_Transmutation', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 40, 'target_rarities': ['Normal'], 'outcome_rarity': 'Magic', 'operation': 'upgrade_to_magic', 'random_modifiers': 1}, 'currency:orb-of-augmentation:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Orb of Augmentation', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/orb_of_augmentation/', 'corroboration': 'https://poe2db.tw/us/Orb_of_Augmentation', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 30, 'target_rarities': ['Magic'], 'operation': 'augment_magic', 'random_modifiers': 1, 'max_random_modifiers': 2}, 'currency:exalted-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Exalted Orb', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/exalted_orb/', 'corroboration': 'https://poe2db.tw/us/Exalted_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'target_rarities': ['Rare'], 'operation': 'augment_rare', 'random_modifiers': 1, 'max_random_modifiers': 6}, 'currency:chaos-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Chaos Orb', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/chaos_orb/', 'corroboration': 'https://poe2db.tw/us/Chaos_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'target_rarities': ['Rare'], 'operation': 'replace_random_modifier', 'removed_random_modifiers': 1, 'added_random_modifiers': 1}, 'currency:divine-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Divine Orb', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/divine_orb/', 'corroboration': 'https://poe2db.tw/us/Divine_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 10, 'target_description': 'item', 'operation': 'reroll_numeric_values'}})
 
+# Exact current gem-socket currencies. Alternate spelling is search-only, not a second item.
+BASIC_CURRENCY_101.update({'currency:lesser-jeweller-s-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': "Lesser Jeweller's Orb", 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/lesser_jeweller_s_orb/', 'corroboration': 'https://poe2db.tw/us/Lesser_Jewellers_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'target_description': 'Skill Gem', 'operation': 'set_skill_support_sockets', 'target_socket_count': 3, 'requires_fewer_sockets': True, 'metadata_id': 'Metadata/Items/Currency/CurrencyAddSkillGemSocket3'}, 'currency:greater-jeweller-s-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': "Greater Jeweller's Orb", 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/greater_jeweller_s_orb/', 'corroboration': 'https://poe2db.tw/us/Greater_Jewellers_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'target_description': 'Skill Gem', 'operation': 'set_skill_support_sockets', 'target_socket_count': 4, 'requires_fewer_sockets': True, 'metadata_id': 'Metadata/Items/Currency/CurrencyAddSkillGemSocket4'}, 'currency:perfect-jeweller-s-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': "Perfect Jeweller's Orb", 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/perfect_jeweller_s_orb/', 'corroboration': 'https://poe2db.tw/us/Perfect_Jewellers_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'target_description': 'Skill Gem', 'operation': 'set_skill_support_sockets', 'target_socket_count': 5, 'requires_fewer_sockets': True, 'metadata_id': 'Metadata/Items/Currency/CurrencyAddSkillGemSocket5'}})
+BASIC_CURRENCY_SEARCH_ALIASES_101 = {'currency:lesser-jeweller-s-orb:regular': ["Lesser Jeweler's Orb"], 'currency:greater-jeweller-s-orb:regular': ["Greater Jeweler's Orb"], 'currency:perfect-jeweller-s-orb:regular': ["Perfect Jeweler's Orb"]}
+
 def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUMMARY):
     if version != '1.0.0':
         raise ValueError('Unexpected catalogue envelope version')
@@ -35,6 +39,11 @@ def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUM
         record = {'name': proof['name'], 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular',
                   'item_coverage': 'unpublished', 'change_evidence': 'no_documented_change',
                   'change_source': None, 'fields': {}}
+        spellings = BASIC_CURRENCY_SEARCH_ALIASES_101.get(id_, [])
+        if any(normalized(alias) in existing_names for alias in spellings):
+            raise ValueError('Duplicate exact current currency search alias '+id_)
+        if spellings:
+            record['aliases'] = deepcopy(spellings)
         envelope = {'schema_version': 1, 'version': version, 'id': id_, 'record': record,
                     'sources': {}, 'current_basic_currency_101': deepcopy(proof)}
         raw = json_bytes(envelope)
@@ -44,6 +53,11 @@ def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUM
         if path in files:
             raise ValueError('Duplicate exact current currency path '+id_)
         files[path] = raw
-        items.append({'id': id_, **{k: record[k] for k in SUMMARY}, 'current_basic_currency_101': True,
-                      'detail': {'url': path.as_posix(), 'sha256': digest}})
+        row = {'id': id_, **{k: record[k] for k in SUMMARY}, 'current_basic_currency_101': True,
+               'detail': {'url': path.as_posix(), 'sha256': digest}}
+        if spellings:
+            row['aliases'] = deepcopy(spellings)
+        items.append(row)
+        existing.add(id_)
+        existing_names.update(normalized(n) for n in [record['name'], *spellings])
     items.sort(key=lambda r:r['id'])

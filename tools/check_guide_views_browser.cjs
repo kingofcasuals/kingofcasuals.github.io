@@ -225,7 +225,7 @@ try{
    const originalNote=gemTip.getByRole('link',{name:'Read the official 1.0 patch note ↗',exact:true});
    const screenshot=gemTip.getByRole('link',{name:'Open the full-size Gem Reshaping screenshot',exact:true});
    assert.equal(await socketWarning.getAttribute('target'),'_blank');
-   for(const next of [originalNote,socketWarning,screenshot]){
+   for(const next of [socketWarning,originalNote,screenshot]){
     await p.keyboard.press('Tab');
     assert.ok(await next.evaluate(el=>el===document.activeElement),'Gem Reshaping controls in visible order');
    }
