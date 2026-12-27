@@ -41,7 +41,7 @@ const facts={
    A.equal(await link.evaluate(a=>a===document.activeElement),true);
    return r;
   }
-  await p.goto(base+'#page=p100');
+  await p.goto(base+'#patch=1.0.0');
   const patch='#container-p100', patchRows=p.locator(patch+' .entry-row');
   const cat=p.locator('#cat-p100'),tag=p.locator('#facet-tag-p100'),level=p.locator('#facet-level-p100');
   const patchQuery=p.locator('#search-p100');

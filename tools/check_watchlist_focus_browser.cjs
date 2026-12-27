@@ -27,6 +27,7 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     const length=await p.evaluate(()=>history.length);
     await p.locator(hero).press('Enter');await active(summary);await visible(summary);
     assert.equal(p.url(),base+'#watchlist');assert.equal(await p.evaluate(()=>history.length),length+1);
+    assert.equal(await p.locator('#ver-p100').inputValue(),'1.0.0','new Watchlist retains the complete release');
     await p.keyboard.press('Tab');await active('#watchlist-input');
     const input=watch.getByRole('textbox',{name:'What do you want to watch?',exact:true});
     for(const term of [one,two]){await input.fill(term);await input.press('Enter');await topic(term).waitFor();}
@@ -60,6 +61,7 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     await reset.press('Enter');await active('#search-p100');
     assert.equal(await filter.getAttribute('aria-pressed'),'false');
     assert.equal(await stored(one).count(),1);
+    assert.equal(await watchPatch.inputValue(),'ALL','ordinary filter Reset browses all indexed full-release patches');
     await topic(two).press('Enter');await active('#watchlist-topics button[aria-label="Remove '+one+' from watchlist"]');
     assert.match(await status.textContent(),/Removed Gas Grenade/);
     await search.fill(one);
@@ -81,10 +83,12 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     assert.equal(await category.inputValue(),'Support Gems');
     assert.equal(await checkedGems.isChecked(),true);
     assert.equal(await filter.getAttribute('aria-pressed'),'false');
+    assert.equal(await watchPatch.inputValue(),'ALL','saved Watchlist visit restores its deliberately reset scope');
     const cleanState=await p.evaluate(()=>JSON.stringify(history.state));
     assert.doesNotMatch(cleanState,/Feeding Frenzy|Support Gems|checkedGems/i,'history must not retain private filter text');
     const cold=await ctx.newPage();await cold.goto(base+'#watchlist',{waitUntil:'domcontentloaded'});
     await cold.locator(summary).waitFor();
+    assert.equal(await cold.locator('#ver-p100').inputValue(),'1.0.0','cold Watchlist retains the complete release');
     assert.equal(await cold.locator(summary).evaluate(e=>document.activeElement===e),false,'cold URLs must not take focus');
     await cold.locator('#watchlist-topics [aria-label="Remove '+one+' from watchlist"]').waitFor();
     await cold.close();

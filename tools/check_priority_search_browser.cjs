@@ -142,6 +142,7 @@ try {
  await p.goForward();await p.locator('#page-classes.active').waitFor();
  await p.goForward();await p.locator('#page-search-roadmap.active').waitFor();
  await openPage('p100');
+ assert.equal(await p.locator('#ver-p100').inputValue(),'1.0.0','explicit 1.0 entry scope survives the same-document journey');
  const group=p.locator('#release-facets-p100'),cat=p.locator('#cat-p100'),matches=p.locator('#page-p100 [data-eid]');
  assert.equal(await group.isVisible(),false);
  await cat.selectOption('Skills');

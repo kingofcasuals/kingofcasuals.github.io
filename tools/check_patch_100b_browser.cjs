@@ -140,13 +140,14 @@ const cases=[
    await latest.getByRole('heading',{name:'1.0.0b · Restartless patch',exact:true}).waitFor();
    A.equal(await latest.getByRole('link',{name:'Official 1.0.0b notes ↗'}).getAttribute('href'),source);
    A.equal(await history.locator('#launch-hotfixes>ol>li').count(),9);
-   // A History bookmark opens independent, versioned release panels. The
-   // initial ledger keeps the complete launch patch, not the partial 1.0.1 index.
-   A.equal(await history.locator('#ver-p100').inputValue(),'1.0.0');
+   // A History bookmark keeps separate versioned release panels, with both
+   // the newer partial and older complete notes visible in ordinary browsing.
+   A.equal(await history.locator('#ver-p100').inputValue(),'ALL');
    const ledger=history.locator('#container-p100');
-   await ledger.locator('.patch-header .ver-pill').waitFor();
-   A.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.0']);
-   A.equal(await ledger.locator('.entry-row[data-eid^="p101-"]').count(),0);
+   await ledger.locator('.patch-header .ver-pill').first().waitFor();
+   A.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.1','1.0.0']);
+   A.equal(await ledger.locator('.entry-row[data-eid^="p101-"]').count(),19);
+   A.equal(await ledger.locator('.entry-row[data-eid^="p100-"]').count(),6);
    await latest.getByText('All 1.0.0b fixes',{exact:true}).press('Enter');
    A.equal(await latest.locator('details').evaluate(e=>e.open),true);
    A.match(await latest.innerText(),/Viper’s Bite now has a Mana cost/);
