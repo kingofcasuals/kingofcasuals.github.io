@@ -124,9 +124,14 @@ const base=new URL('/',process.argv[2]).href;
  await p.goto(base+'#items');
  const ver=global.getByRole('combobox',{name:'Version',exact:true});
  await ver.selectOption('current');
- for(const [name,id,copy,vaal,db] of [
-  ['Orb of Alchemy','currency:orb-of-alchemy:regular','Turn a Normal (white) or Magic (blue) item into a Rare (yellow) item with four random modifiers. It replaces the item’s existing rolls, so use it only if you are willing to reroll them.','orb_of_alchemy','Orb_of_Alchemy'],
-  ['Regal Orb','currency:regal-orb:regular','Turn a Magic (blue) item into a Rare (yellow) item, keeping its existing modifiers and adding one. Use it when you want to keep a Magic item’s existing rolls.','regal_orb','Regal_Orb']
+ for(const [name,id,copy,vaal,db,stack] of [
+  ['Orb of Alchemy','currency:orb-of-alchemy:regular','Turn a Normal (white) or Magic (blue) item into a Rare (yellow) item with four random modifiers. It replaces the item’s existing rolls, so use it only if you are willing to reroll them.','orb_of_alchemy','Orb_of_Alchemy',20],
+  ['Regal Orb','currency:regal-orb:regular','Turn a Magic (blue) item into a Rare (yellow) item, keeping its existing modifiers and adding one. Use it when you want to keep a Magic item’s existing rolls.','regal_orb','Regal_Orb',20],
+  ["Orb of Transmutation","currency:orb-of-transmutation:regular","Turn a Normal (white) item into a Magic (blue) item with one modifier. Use it to start crafting a plain item.","orb_of_transmutation","Orb_of_Transmutation",40],
+  ["Orb of Augmentation","currency:orb-of-augmentation:regular","Add one random modifier to a Magic (blue) item. Magic items can hold up to two random modifiers, so use it on an item with room for another one.","orb_of_augmentation","Orb_of_Augmentation",30],
+  ["Exalted Orb","currency:exalted-orb:regular","Add one random modifier to a Rare (yellow) item. Rare items can hold up to six random modifiers, so use it on an item with room for another one.","exalted_orb","Exalted_Orb",20],
+  ["Chaos Orb","currency:chaos-orb:regular","Replace one random modifier on a Rare (yellow) item with a new random modifier. You could lose a roll you wanted to keep.","chaos_orb","Chaos_Orb",20],
+  ["Divine Orb","currency:divine-orb:regular","Reroll the numbers on an item’s existing modifiers. The new rolls can be better or worse, so check the current values before spending it.","divine_orb","Divine_Orb",10]
  ]){
   await search.fill(name);
   const opener=global.getByRole('button',{name:'Details for '+name,exact:true});
@@ -137,7 +142,7 @@ const base=new URL('/',process.argv[2]).href;
   const current=pane.locator('[data-current-basic-currency101]');await current.waitFor();
   assert.equal(await current.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).count(),1);
   assert.equal(await current.locator('p').nth(0).innerText(),copy);
-  assert.equal(await current.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+  assert.equal(await current.locator('p').nth(1).innerText(),'Maximum stack size: '+stack+'.');
   assert.deepEqual(await current.locator('a').evaluateAll(links=>links.map(a=>a.href)),['https://vaal.tools/currency/'+vaal+'/','https://poe2db.tw/us/'+db]);
   assert.doesNotMatch(await pane.innerText(),/Required level|Minimum Modifier Level|1\.0\.0 patch notes/);
   assert.equal(await pane.locator('[data-item-current-crafting101], [data-current-named-upgrade]').count(),0);
