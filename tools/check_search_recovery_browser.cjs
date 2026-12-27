@@ -372,6 +372,65 @@ async function tabToClear(p,clear){
     assert.equal(manifests.length,1,'one lazy manifest across miss and catalogue routes');
     console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');
    }finally{await items.close();}
+   const jewels=await browser.newPage({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'reduce'});
+   try{
+    jewels.setDefaultTimeout(10000);
+    const detailRequests=[],errors=[];jewels.on('pageerror',e=>errors.push(e.message));
+    jewels.on('request',r=>{if(/\/data\/item-catalogue\/(?!index\.)[^/]+\.[a-f0-9]{64}\.json$/.test(r.url()))detailRequests.push(r.url());});
+    await jewels.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await jewels.goto(base);
+    const home=jewels.locator('#home-build-query'),field=jewels.locator('#search-global');
+    for(const [name,id,query,n] of [["Lesser Jeweller's Orb","currency:lesser-jeweller-s-orb:regular","Lesser Jeweller’s Orb",3],["Greater Jeweller's Orb","currency:greater-jeweller-s-orb:regular","Greater Jeweler's Orb",4],["Perfect Jeweller's Orb","currency:perfect-jeweller-s-orb:regular","Perfect Jewellers Orb",5]]){
+     const before=detailRequests.length;
+     await home.fill(query);await home.press('Enter');
+     const direct=jewels.getByRole('button',{name:'View item: '+name+', Orb, 1 catalogue match',exact:true});
+     await direct.waitFor();
+     assert.equal(await direct.getAttribute('data-exact-catalogue-match'),id);
+     assert.equal(await field.inputValue(),query);
+     assert.equal(await direct.locator('img').count(),0);
+     assert.equal(detailRequests.length,before,'exact current hint is index-only');
+     await direct.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await direct.focus();
+     assert.ok((await visible(direct)).focused);
+     await jewels.keyboard.press('Enter');await jewels.waitForURL('**/#item='+encodeURIComponent(id));
+     const detail=jewels.getByRole('region',{name:name+' item details',exact:true}).locator('[data-current-basic-currency101]');
+     await detail.waitFor();
+     assert.equal(await detail.locator('p').first().innerText(),'Set a Skill Gem to '+n+' support sockets total. Use it only on a gem with fewer than '+n+' support sockets. Right-click the orb, then left-click the Skill Gem.');
+     assert.equal(await detail.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+     assert.equal(await jewels.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+     await jewels.goBack();await direct.waitFor();
+     assert.equal(await field.inputValue(),query);
+     await jewels.goBack();await home.waitFor();
+     assert.equal(await home.inputValue(),query);assert.ok(await home.evaluate(el=>el===document.activeElement));
+    }
+    // Observe the real scheduled exact-hint function after its actual query guard.
+    // No timer replacement, forced result, or sleep-only negative: the original stays authoritative.
+    await jewels.evaluate(()=>{
+     const native=exactCurrentCatalogueHint;
+     window.__jewellerHintReceipts=[];
+     exactCurrentCatalogueHint=function(...args){
+      const result=Reflect.apply(native,this,args);
+      window.__jewellerHintReceipts.push({query:args[1],id:result?.id??null});
+      return result;
+     };
+    });
+    const miss=jewels.locator('#container-global .search-miss');
+    for(const term of ['Jeweller','Jeweler','Lesser Jeweller','Runemastered Lesser Jeweller’s Orb']){
+     const before=await jewels.evaluate(()=>window.__jewellerHintReceipts.length);
+     if(term==='Jeweller'){await home.fill(term);await home.press('Enter');}
+     else await field.fill(term);
+     await jewels.waitForFunction(({term,before})=>{
+      const search=document.querySelector('#page-search-roadmap.active #search-global');
+      return search?.value===term&&window.__jewellerHintReceipts.slice(before).some(r=>r.query===term);
+     },{term,before});
+     const receipt=await jewels.evaluate(({term,before})=>window.__jewellerHintReceipts.slice(before).filter(r=>r.query===term),{term,before});
+     assert.ok(receipt.length>0&&receipt.every(r=>r.id===null),JSON.stringify(receipt));
+     await miss.waitFor();
+     assert.equal(await field.inputValue(),term);
+     assert.equal(await miss.getByRole('button',{name:'Search all items',exact:true}).count(),1);
+     assert.equal(await miss.locator('[data-exact-catalogue-match]').count(),0);
+    }
+    assert.deepEqual(errors,[]);
+   }finally{await jewels.close();}
    // A rejected lookup while the immutable index is still downloading
    // must not publish results from controls that never committed to history.
    const cold=await browser.newPage({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'reduce'});

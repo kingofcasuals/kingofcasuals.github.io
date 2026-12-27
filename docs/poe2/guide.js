@@ -3021,7 +3021,7 @@ function exactCurrentCatalogueHint(items,query){
   const name=normalizeLedgerSearch((upgrade?r.variant+' ':'')+r.name),slot=normalizeLedgerSearch(r.search_slot||r.slot);
   if(!name)return false;
   const candidate=r.kind==='unique'?term.replace(/^unique | unique$/g,''):term;
-  const alternate={'unique:the-splinter-of-lorrata:regular':'Splinter of Lorrata','unique:vow-of-noama:regular':'Vow of Naoma'}[upgrade?r.named_upgrade_of:r.id];
+  const alternate={'unique:the-splinter-of-lorrata:regular':'Splinter of Lorrata','unique:vow-of-noama:regular':'Vow of Naoma','currency:lesser-jeweller-s-orb:regular':"Lesser Jeweler's Orb",'currency:greater-jeweller-s-orb:regular':"Greater Jeweler's Orb",'currency:perfect-jeweller-s-orb:regular':"Perfect Jeweler's Orb"}[upgrade?r.named_upgrade_of:r.id];
   const aliases=alternate?[normalizeLedgerSearch((upgrade?r.variant+' ':'')+alternate)]:[];
   const names=[name,...aliases.filter(a=>(r.aliases||[]).some(x=>normalizeLedgerSearch(x)===a))];
   return names.some(n=>candidate===n||Boolean(slot&&(candidate===n+' '+slot||candidate===n+' '+slot.replace(/s$/,''))));
@@ -3029,10 +3029,14 @@ function exactCurrentCatalogueHint(items,query){
  if(exact.length===1){
   const item=exact[0];
   if(item.kind==='unique')return item;
-  const currencies={"currency:chaos-orb:regular":"Chaos Orb","currency:divine-orb:regular":"Divine Orb","currency:exalted-orb:regular":"Exalted Orb","currency:orb-of-alchemy:regular":"Orb of Alchemy","currency:orb-of-augmentation:regular":"Orb of Augmentation","currency:orb-of-transmutation:regular":"Orb of Transmutation","currency:regal-orb:regular":"Regal Orb"};
+  const currencies={"currency:chaos-orb:regular":"Chaos Orb","currency:divine-orb:regular":"Divine Orb","currency:exalted-orb:regular":"Exalted Orb","currency:orb-of-alchemy:regular":"Orb of Alchemy","currency:orb-of-augmentation:regular":"Orb of Augmentation","currency:orb-of-transmutation:regular":"Orb of Transmutation","currency:regal-orb:regular":"Regal Orb","currency:lesser-jeweller-s-orb:regular":"Lesser Jeweller's Orb","currency:greater-jeweller-s-orb:regular":"Greater Jeweller's Orb","currency:perfect-jeweller-s-orb:regular":"Perfect Jeweller's Orb"};
   if(item.kind==='currency'&&item.slot==='Orb'&&item.variant==='regular'&&item.current_basic_currency_101===true&&
      !item.named_upgrade_of&&!item.filter_statuses?.includes('removed')&&Object.hasOwn(currencies,item.id)&&
-     currencies[item.id]===item.name)return item;
+     currencies[item.id]===item.name){
+   // Newly indexed gem-socket orbs accept their exact names and explicit alternate spelling only.
+   if(!['currency:lesser-jeweller-s-orb:regular','currency:greater-jeweller-s-orb:regular','currency:perfect-jeweller-s-orb:regular'].includes(item.id)||
+      [item.name,...(item.aliases||[])].some(n=>normalizeLedgerSearch(n)===term))return item;
+  }
   // Exact ordinary current charge records only; broad flask/charm searches stay generic.
   const charm=/^(?:Amethyst|Antidote|Cleansing|Dousing|Golden|Grounding|Ruby|Sapphire|Silver|Staunching|Stone|Thawing|Topaz) Charm$/.test(item.name);
   const flask=item.name==='Anemic Flask'?['Anemic Flask','Mana Flask']:String(item.name||'').match(/^(?:Lesser|Medium|Greater|Grand|Giant|Colossal|Gargantuan|Transcendent|Ultimate) (Life Flask|Mana Flask)$/);
@@ -8836,7 +8840,9 @@ const topHistoryShortcuts={
 const tipsCraftingItemSlugs=Object.freeze(['orb-of-transmutation','orb-of-augmentation','regal-orb','exalted-orb','orb-of-alchemy','chaos-orb','divine-orb']);
 function tipsCraftingRolloutSelector(openerId,to){
  const slug=tipsCraftingItemSlugs.find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
- return slug?'#page-tips #tip-first-weapon-crafting #'+openerId+'[href="'+to+'"]':null;
+ if(slug)return '#page-tips #tip-first-weapon-crafting #'+openerId+'[href="'+to+'"]';
+ const sockets=['lesser-jeweller-s-orb','greater-jeweller-s-orb','perfect-jeweller-s-orb'].find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
+ return sockets?'#page-tips #gem-reshaping-details[open] #tip-gem-sockets #'+openerId+'[href="'+to+'"]':null;
 }
 function rolloutSelector(page,to,openerId){
  if(page==='tips'&&openerId?.startsWith('tip-crafting-'))return tipsCraftingRolloutSelector(openerId,to);

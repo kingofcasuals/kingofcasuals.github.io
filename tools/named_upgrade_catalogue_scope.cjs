@@ -3,8 +3,8 @@ const A=require('node:assert/strict'),{createHash}=require('node:crypto');
 const pack=require('../docs/poe2/data/named-upgrade-variants-101.json');
 const groups=pack.groups;
 const NEW=305,PRIOR=1942,OLD_CURRENT=1919,HISTORICAL=23;
-const CURRENT_CURRENCY={"currency:orb-of-alchemy:regular":"ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd","currency:regal-orb:regular":"31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63","currency:orb-of-transmutation:regular":"8ff7db6983b2590d22c99c9a27f96444f1fe35d2dd08f7d984e93765f7596154","currency:orb-of-augmentation:regular":"449aacf9a81c99d41ee8536b959828b6cac0b4958bac7094b71a8244ba4cfc96","currency:exalted-orb:regular":"58eecb4c45acc128dacf0990d7fa66d069634f29e85150f4e78dd9c7698c3dcd","currency:chaos-orb:regular":"ccd7202de7dc17ca24c5cc1ee87a95ceb8e3134d511361668555ea612ba24d78","currency:divine-orb:regular":"87b8e8913165036b7779e85df8fb64b95c3abf49f3c8d45cb6960d8f02e18081"};
-const CURRENT=OLD_CURRENT+NEW+7,TOTAL=PRIOR+NEW+7;
+const CURRENT_CURRENCY={"currency:orb-of-alchemy:regular":"ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd","currency:regal-orb:regular":"31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63","currency:orb-of-transmutation:regular":"8ff7db6983b2590d22c99c9a27f96444f1fe35d2dd08f7d984e93765f7596154","currency:orb-of-augmentation:regular":"449aacf9a81c99d41ee8536b959828b6cac0b4958bac7094b71a8244ba4cfc96","currency:exalted-orb:regular":"58eecb4c45acc128dacf0990d7fa66d069634f29e85150f4e78dd9c7698c3dcd","currency:chaos-orb:regular":"ccd7202de7dc17ca24c5cc1ee87a95ceb8e3134d511361668555ea612ba24d78","currency:divine-orb:regular":"87b8e8913165036b7779e85df8fb64b95c3abf49f3c8d45cb6960d8f02e18081","currency:lesser-jeweller-s-orb:regular":"b6fd9e21e2a3e72af9b3eb54905e20b77221bc8eb8256058ee45fffa63d69f45","currency:greater-jeweller-s-orb:regular":"c83e2d390e545611e0226578c78f73e749415bc7516314ca1c956ca6fa33252d","currency:perfect-jeweller-s-orb:regular":"a6d489567d42d34c8533a489f7e738e317dea7d04975bafaf6b95ff46afd2041"};
+const CURRENT=OLD_CURRENT+NEW+10,TOTAL=PRIOR+NEW+10;
 A.equal(pack.schema,1);A.equal(pack.version,'1.0.1');A.equal(pack.snapshot,'320dfed2fa05');A.equal(groups.length,NEW);
 A.equal(groups.reduce((n,g)=>n+g.outcomes.length,0),337);
 const ids=new Set(groups.map(g=>g.id));A.equal(ids.size,NEW);
@@ -14,10 +14,11 @@ function assertFixedUpgradeIndex(rows){
  A.equal(rows.length,TOTAL);A.equal(byId.size,TOTAL);
  const upgraded=rows.filter(r=>r.named_upgrade_of);A.deepEqual(upgraded.map(r=>r.id).sort(),[...ids].sort());
  const newCurrency=rows.filter(r=>Object.hasOwn(CURRENT_CURRENCY,r.id));
- A.equal(newCurrency.length,7);
- for(const [id,name] of [['currency:orb-of-alchemy:regular','Orb of Alchemy'],['currency:regal-orb:regular','Regal Orb'],["currency:orb-of-transmutation:regular","Orb of Transmutation"],["currency:orb-of-augmentation:regular","Orb of Augmentation"],["currency:exalted-orb:regular","Exalted Orb"],["currency:chaos-orb:regular","Chaos Orb"],["currency:divine-orb:regular","Divine Orb"]]){
+ A.equal(newCurrency.length,10);
+ for(const [id,name] of [['currency:orb-of-alchemy:regular','Orb of Alchemy'],['currency:regal-orb:regular','Regal Orb'],["currency:orb-of-transmutation:regular","Orb of Transmutation"],["currency:orb-of-augmentation:regular","Orb of Augmentation"],["currency:exalted-orb:regular","Exalted Orb"],["currency:chaos-orb:regular","Chaos Orb"],["currency:divine-orb:regular","Divine Orb"],["currency:lesser-jeweller-s-orb:regular","Lesser Jeweller's Orb"],["currency:greater-jeweller-s-orb:regular","Greater Jeweller's Orb"],["currency:perfect-jeweller-s-orb:regular","Perfect Jeweller's Orb"]]){
   const row=byId.get(id);A.deepEqual([row.name,row.kind,row.slot,row.variant,row.change_evidence,row.current_basic_currency_101],[name,'currency','Orb','regular','no_documented_change',true]);
   A.equal(row.detail.sha256,CURRENT_CURRENCY[id]);A.equal(row.historical_identity,undefined);A.equal(row.thumbnail,undefined);A.equal(row.ledger_ids,undefined);
+  if(id.includes('-jeweller-s-orb:'))A.deepEqual(row.aliases,[name.replace('Jeweller','Jeweler')]);
  }
  const old=rows.filter(r=>!ids.has(r.id)&&!Object.hasOwn(CURRENT_CURRENCY,r.id)),archive=old.filter(r=>r.historical_identity),current=old.filter(r=>!r.historical_identity);
  A.equal(old.length,PRIOR);A.equal(archive.length,HISTORICAL);A.equal(current.length,OLD_CURRENT);

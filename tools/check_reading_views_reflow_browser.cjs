@@ -65,6 +65,9 @@ const focusIsReachable=locator=>locator.evaluate(el=>el===document.activeElement
        await p.keyboard.press('ArrowLeft');
       }else{
        await p.keyboard.press('Tab');
+       const warning=roll.getByRole('link',{name:'GGG: 1.0.0c socket warning ↗',exact:true});
+       assert.ok(await focusIsReachable(warning),'keyboard first reaches the unobstructed socket warning');
+       await p.keyboard.press('Tab');
        const source=roll.getByRole('link',{name:/Read the official 1.0 patch note/});
        assert.ok(await focusIsReachable(source),'keyboard reaches the unobstructed official source');
       }
