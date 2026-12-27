@@ -8431,23 +8431,7 @@ function refreshDerivedData(){
  if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} entries in the archive`;
  if(scopeGlobal)scopeGlobal.textContent=`Search ${DATA.entries.length} indexed records`;
 
- const current=fullPatches[0],rosterPatch=fullPatches.find(p=>!p.partial_index),oldest=[...DATA.patches].sort(comparePatchVersions).at(-1);
- const kpis=document.querySelectorAll('#page-analytics .coverage-drawer .kpi');
- if(kpis.length>=6){
- kpis[0].querySelector('.kpi-val').textContent=DATA.patches.length;
- kpis[0].querySelector('.kpi-sub').textContent=oldest.ver+' → '+(current?.ver||'not indexed');
- kpis[1].querySelector('.kpi-val').textContent=Number.isFinite(rosterPatch?.classes)?oldest.classes+' → '+rosterPatch.classes:'Not confirmed';
- kpis[1].querySelector('.kpi-sub').textContent=Number.isFinite(rosterPatch?.ascendancies)?rosterPatch.ascendancies+' Ascendancies · '+rosterPatch.ver:'Latest roster not confirmed';
- const launchCampaign=DATA.patches.find(p=>p.ver==='1.0.0');
- const hasCampaignSpan=Number.isFinite(oldest?.acts)&&Number.isFinite(launchCampaign?.acts);
- kpis[2].querySelector('.kpi-val').textContent=hasCampaignSpan?oldest.acts+' → '+launchCampaign.acts+' Acts':'Not confirmed';
- kpis[2].querySelector('.kpi-sub').textContent=hasCampaignSpan?'Early Access '+oldest.ver+' → 1.0.0 launch':'Early Access to full release';
- kpis[3].querySelector('.kpi-val').textContent=DATA.entries.length;
- kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+nArchive+' in Early Access';
- kpis[4].querySelector('.kpi-label').textContent='Checked entries';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
- kpis[4].querySelector('.kpi-sub').textContent='Official sources or labeled copies';
- kpis[5].querySelector('.kpi-label').textContent='Draft records';kpis[5].querySelector('.kpi-val').textContent=DATA.entries.filter(e=>!isChecked(e)).length;kpis[5].querySelector('.kpi-sub').textContent='Unconfirmed drafts';
- }
+ const rosterPatch=fullPatches.find(p=>!p.partial_index);
  renderHomePatchStatus();renderCurrentHighlights(rosterPatch);
  const sel=document.getElementById('cat-p100');
  if(n100>0&&sel&&!document.getElementById('p100-category-tabs')){
