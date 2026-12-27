@@ -5637,7 +5637,18 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
         history.state?.globalSearchVisit?.key!==marker.key||document.activeElement!==fieldTarget||
         !fieldTarget.isConnected){settleRound.abort();return;}
      if(Math.abs(window.scrollY-state.scrollY)>1)restoreY();
-     const r=fieldTarget.getBoundingClientRect(),top=globalSearchViewportTop()+4,bottom=(visualViewport?.height||innerHeight)-4;
+     let safeTop=globalSearchViewportTop();
+     if(shortcutCloseReturn){
+      // As with an owned Home event arrival, a shifted visual viewport can
+      // momentarily report the sticky edge below the full top:0 bar height.
+      // Use its height as a floor only for this exact Close return.
+      const mobileBar=document.querySelector('.mobile-bar');
+      if(mobileBar?.offsetHeight){
+       const style=getComputedStyle(mobileBar);
+       if(style.position==='sticky'&&style.top==='0px')safeTop=Math.max(safeTop,mobileBar.getBoundingClientRect().height);
+      }
+     }
+     const r=fieldTarget.getBoundingClientRect(),top=safeTop+4,bottom=(visualViewport?.height||innerHeight)-4;
      if(r.top<top||r.bottom>bottom)window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
     };
     placeField();
