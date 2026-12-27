@@ -400,7 +400,7 @@ try{
   await nav.locator('#page-overview.active').waitFor();
   const count=await nav.evaluate(()=>history.length);
   const amended=nav.locator('details.note-revision-roll[open]');
-  const homeAmendments=nav.getByRole('link',{name:/Latest patch note updates/});
+  const homeAmendments=nav.getByRole('link',{name:/1\.0\.0 launch-note amendments/});
   if(width===1280)await homeAmendments.press('Enter');else await homeAmendments.click();
   try{
    await nav.waitForFunction(()=>document.activeElement?.matches("details.note-revision-roll[open] > summary"));

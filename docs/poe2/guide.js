@@ -3075,7 +3075,8 @@ const patchCurrentItemNames=Object.freeze({
  'divine orb':'currency:divine-orb:regular',
  'exalted orb':'currency:exalted-orb:regular',
  'regal orb':'currency:regal-orb:regular',
- 'ultimate mana flask':'flask:ultimate-mana-flask:regular'
+ 'ultimate mana flask':'flask:ultimate-mana-flask:regular',
+ 'lifesprig':'unique:lifesprig:regular'
 });
 function showPatchCurrentItemShortcut(container,rawQuery,filterKey){
  const term=normalizeLedgerSearch(rawQuery);
@@ -3109,6 +3110,35 @@ function showPatchCurrentItemShortcut(container,rawQuery,filterKey){
    button.hidden=false;
   }catch{/* The patch results are still complete if the optional item index cannot load. */}
  },180);
+}
+
+// Exact Arc shortcut opens the existing Search detail rail, not a duplicate
+// or a differently versioned record. The normal row owns Back and Forward.
+function showExactArcShortcut(container,rawQuery,filterKey){
+ if(normalizeLedgerSearch(rawQuery)!=='arc')return;
+ const record=DATA.entries.find(e=>e.id==='p100-checked-arc');
+ if(record?.entity!=='Arc'||record.ver!=='1.0.0'||record.cat!=='Skills')return;
+ const row=container.querySelector('.entry-row[data-eid="p100-checked-arc"][data-entry-rail]');
+ const opener=row?.querySelector('.toggle-label');
+ if(!opener)return;
+ const button=document.createElement('button');
+ button.type='button';button.className='btn btn-gold patch-current-arc-shortcut';
+ button.dataset.patchCurrentArcShortcut=record.id;
+ button.textContent='View Arc · 1.0 patch notes →';
+ button.onclick=()=>{
+  if(!button.isConnected||!row.isConnected||button.parentElement!==container||container.hidden||
+     currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap'||
+     document.getElementById('search-global')?.value!==rawQuery||
+     document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="patch"]')?.getAttribute('aria-pressed')!=='true'||
+     document.getElementById('cat-global')?.value!=='ALL'||document.getElementById('source-global')?.value!=='ALL'||
+     (document.getElementById('ver-global')?.value||'ALL')!=='ALL'||(pageVerdicts.global||'ALL')!=='ALL'||
+     rowPages.global?.key!==filterKey||rowPages.global.offset!==0)return;
+  opener.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  opener.focus({preventScroll:true});
+  if(!row.classList.contains('entry-rail-selected')||!row.classList.contains('open'))toggleGuideResult(row,true);
+  revealGuideFocus(opener);
+ };
+ container.prepend(button);
 }
 
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
@@ -6747,14 +6777,14 @@ function renderHomePatchStatus(){
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
  const noteText=top?`Latest patch note updates: ${esc(top.ver)} · ${esc(amendmentDateLabel(top.notes_revision.date))} · ${n} ${n===1?"record":"records"}`:"No dated updates listed here yet. Check the original notes for more.";
- if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">INDEXED PATCH NOTES</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest patch note updates →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">INDEXED PATCH NOTES</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>${top.ver==="1.0.0"?"1.0.0 launch-note amendments →":esc(top.ver)+" note amendments →"}</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
  panel?.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
   if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
   ev.preventDefault();jumpToNoteRevisions(top.ver,true);
  });
  refreshHomeWatchlistLink();
  const quickAmendments=document.getElementById('home-latest-amendments');
- if(quickAmendments){quickAmendments.hidden=!top;if(top)quickAmendments.href='#updates='+encodeURIComponent(top.ver);}
+ if(quickAmendments){quickAmendments.hidden=!top;if(top){quickAmendments.href='#updates='+encodeURIComponent(top.ver);quickAmendments.textContent=top.ver==='1.0.0'?'1.0.0 launch-note amendments →':top.ver+' note amendments →';}}
  const quickDate=document.getElementById('home-latest-amendments-date');
  if(quickDate){quickDate.hidden=!top;quickDate.textContent=top?amendmentDateLabel(top.notes_revision.date):'';}
  const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=pm.ver==="1.0.0"?"Browse 1.0.0 launch changes →":`Browse ${pm.ver} changes →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
@@ -7899,8 +7929,10 @@ function renderPatchPage(viewKey,opts={}) {
    showExactCatalogueHint(catalogueLink,rawQuery);
   if(viewKey==='global'&&blocksHtml&&offset===0&&catSel==='ALL'&&verSel==='ALL'&&
      vFilter==='ALL'&&sourceFilter==='ALL'&&!onlyCheckedGems&&!noteVersion&&!uniqueDaggers&&
-     !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue&&!points.length)
-   showPatchCurrentItemShortcut(container,rawQuery,filterKey);
+     !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue){
+   if(!points.length)showPatchCurrentItemShortcut(container,rawQuery,filterKey);
+   if(scores.get('p100-checked-arc')===1000)showExactArcShortcut(container,rawQuery,filterKey);
+  }
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   if(viewKey==='global'){
    // Keep edits on either side of Back/Forward. An unchanged restoration must keep its opener.

@@ -35,7 +35,8 @@ const widths=(process.env.GUIDE_TEST_WIDTHS||'320,390,1920').split(',').map(Numb
    await link.waitFor();
    if(font===200)await p.evaluate(()=>document.documentElement.style.fontSize='200%');
    const hash=await link.getAttribute('href'),ver=hash.slice(9);
-   assert.match(hash,/^#updates=1\./);
+   assert.equal(hash,'#updates=1.0.0');
+   assert.equal(await link.innerText(),'1.0.0 launch-note amendments →');
    const details=p.locator('#page-p100.active details[id="note-revisions-'+ver+'"][open]');
    const summary=details.locator(':scope > summary');
    const visible=async loc=>p.waitForFunction(e=>{
