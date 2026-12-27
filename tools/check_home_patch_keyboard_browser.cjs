@@ -37,7 +37,8 @@ const watchActive=locator=>locator.evaluate(el=>{
    await p.goto(base,{waitUntil:'domcontentloaded'});await cta.waitFor();
    const destination=await cta.getAttribute('href');assert.match(destination,/^#patch=1\./);
    assert.equal(await cta.evaluate(el=>el.tagName),'A');
-   await cta.focus();await p.evaluate(()=>window.scrollTo({top:110,behavior:'instant'}));
+   await cta.focus();
+   await cta.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollTo({top:Math.max(110,scrollY+(r.top+r.bottom-innerHeight)/2),behavior:'instant'});});
    assert.ok(await watchActive(cta));
    const previousY=await p.evaluate(()=>scrollY),historySize=await p.evaluate(()=>history.length);
    assert.ok(previousY>=100,'exercise restoration to a nonzero prior position');

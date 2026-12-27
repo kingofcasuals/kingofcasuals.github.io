@@ -351,16 +351,20 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
     const title=event.target;
     if(title.id!=='media-castle-event-title')return;
     document.removeEventListener('focusin',lateTitle);
-    // Reproduce a late native scroll after the title has been focused and
-    // initially aligned, before the app's existing guarded correction.
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    // Reproduce a first-paint native adjustment and then the original late
+    // native scroll, both before the app's exact guarded correction.
+    const displace=(type,offset)=>{
      if(document.activeElement!==title||location.hash!=='#media-castle-event-24689')return;
      const edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
       .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
      const before=title.getBoundingClientRect().top;
-     window.scrollBy({top:before-edge+28,behavior:'instant'});
-     window.eventPointerTrace.push({type:'late-displacement',before,after:title.getBoundingClientRect().top,edge,scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior});
-    }));
+     window.scrollBy({top:before-edge+offset,behavior:'instant'});
+     window.eventPointerTrace.push({type,before,after:title.getBoundingClientRect().top,edge,scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior});
+    };
+    requestAnimationFrame(()=>{
+     displace('early-displacement',14);
+     requestAnimationFrame(()=>displace('late-displacement',28));
+    });
    };document.addEventListener('focusin',lateTitle);}
   },{forceLate:width===390});
   if(mobile)await homeMedia.tap();else await homeMedia.click();
@@ -374,6 +378,8 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   assert.equal(pointerClick.hash,eventHash);assert.equal(pointerClick.length,pointerArrival.length);
   assert.ok(pointerClick.scope&&pointerClick.motion==='auto',JSON.stringify(pointerTrace));
   if(width===390){
+   const early=pointerTrace.find(x=>x.type==='early-displacement');
+   assert.ok(early&&early.after<early.edge-.5&&early.scope&&early.motion==='auto',JSON.stringify(pointerTrace));
    const late=pointerTrace.find(x=>x.type==='late-displacement');
    assert.ok(late&&late.before>=late.edge+4&&late.after<late.edge-.5&&late.scope&&late.motion==='auto',JSON.stringify(pointerTrace));
   }

@@ -9246,21 +9246,47 @@ function handleHashRoute(event) {
     if(!title){clearHomeEventPointerArrival(pointerOwner);return;}
     title.focus({preventScroll:true});
     const align=()=>{
-     const dy=title.getBoundingClientRect().top-globalSearchViewportTop()-12;
-     if(pointerOwner&&homeEventPointerArrival===pointerOwner)window.scrollTo({top:scrollY+dy,behavior:'instant'});
+     const titleTop=title.getBoundingClientRect().top;
+     const ownedPointerArrival=pointerOwner&&homeEventPointerArrival===pointerOwner;
+     let safeTop=globalSearchViewportTop();
+     if(ownedPointerArrival){
+      // A shifted mobile visual viewport can temporarily report a sticky
+      // edge below its full height. Use the visible top:0 bar as a floor,
+      // not an additive offset that would double-count a stable edge.
+      const mobileBar=document.querySelector('.mobile-bar');
+      if(mobileBar?.offsetHeight){
+       const style=getComputedStyle(mobileBar);
+       if(style.position==='sticky'&&style.top==='0px')safeTop=Math.max(safeTop,mobileBar.getBoundingClientRect().height);
+      }
+     }
+     const dy=titleTop-safeTop-12;
+     if(ownedPointerArrival)window.scrollTo({top:scrollY+dy,behavior:'instant'});
      else window.scrollBy({top:dy,behavior:'instant'});
     };
     align();
     startMediaVisit();
     const seq=guideViewSequence,allowed=itemArrival('#media-castle-event-24689');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const correctIfClipped=(topMargin=4)=>{
+     const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
+     const bottom=window.visualViewport?.height||innerHeight;
+     if(r.top<top+topMargin||r.bottom>bottom-4){align();rememberMediaVisit();}
+    };
+    requestAnimationFrame(()=>{
      try{
-      if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
-      const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
-      const bottom=window.visualViewport?.height||innerHeight;
-      if(r.top<top+4||r.bottom>bottom-4){align();rememberMediaVisit();}
-     }finally{clearHomeEventPointerArrival(pointerOwner);}
-    }));
+      // A native adjustment after leaving Home can occur before the final
+      // two-frame check. Only the still-owned exact pointer arrival may
+      // repair this first paint; trusted input or route change cancels it.
+      if(pointerOwner&&homeEventPointerArrival===pointerOwner&&seq===guideViewSequence&&
+       currentPage==='media'&&location.hash==='#media-castle-event-24689'&&title.isConnected&&document.activeElement===title)correctIfClipped(8);
+     }finally{
+      requestAnimationFrame(()=>{
+       try{
+        if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
+        correctIfClipped();
+       }finally{clearHomeEventPointerArrival(pointerOwner);}
+      });
+     }
+    });
    });
   }
   else if(isMediaRoute()&&event&&restoreMediaVisit(event))return;

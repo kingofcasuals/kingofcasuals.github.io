@@ -11,12 +11,11 @@ if(engine==='chromium'){
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
  ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/^Latest notes:\s*1\.0\.1 Hotfix 5$/i],
- ['#home-101-hotfix5-link','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/Read Hotfix 5/],
  ['#home-101-hotfix4-link','#history-hotfix-101-25389','https://pathofexile2.com/community/post/25389',/Read Hotfix 4/],
  ['#home-101-hotfix3-link','#history-hotfix-101-25208','https://pathofexile2.com/community/post/25208',/Read Hotfix 3/],
  ['#home-101-hotfix2-link','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/Read Hotfix 2/],
  ['#home-101-hotfix-link','#history-hotfix-101-24401','https://pathofexile2.com/community/post/24401',/Read the hotfix/],
- ['#home-101-notice-title ~ p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
+ ['#home-101-earlier-title ~ p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
  ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-15409','https://pathofexile2.com/community/post/15409',/1\.0\.0c Hotfix 5/i],
  ['#home-101-notice-link','#history-patch-101-24252','https://pathofexile2.com/community/post/24252',/Read the 1\.0\.1 update/]
 ];
@@ -46,6 +45,8 @@ const visible=loc=>loc.evaluate(n=>{
     const primary=home.locator(routes[0][0]);
     assert.equal(await p.evaluate(()=>scrollY),0);
     assert(await visible(primary),'current patch direct link on first screen, not only visible in DOM');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-26966"]').count(),1,'one prominent current Hotfix 5 route');
+    assert.equal(await home.locator('#home-101-hotfix5-link').count(),0,'no duplicate Hotfix 5 action');
     assert.equal(await home.locator('[data-patch-100c-link]').count(),1);
     assert.equal(await home.locator('[data-patch-100c-hotfix-link]').count(),1);
     assert.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0','indexed browse route stays separate');
@@ -53,11 +54,26 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-change-title').innerText(),'What changed at launch?');
     assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
     const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
-    assert.match(await currentPanel.innerText(),/you can have seven traps active instead of five by default/);
-    assert.match(await currentPanel.innerText(),/Pale Sovereign’s Demand \(Conqueror’s Demand\) stats now work in every weapon set/);
-    assert.equal(await home.locator('section[aria-labelledby="home-upcoming-title"] a[href="#history-upcoming-11223"]').count(),1);
+    assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
+    assert.match(await currentPanel.innerText(),/Dec 24 Hotfix 5:.*Secrets of the Ancients’ extra Restricted Room placement is temporarily disabled/);
+    const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
+    assert.match(await earlierPanel.innerText(),/Pale Sovereign’s Demand \(Conqueror’s Demand\) stats now work in every weapon set/);
+    const rollout=home.locator('section[aria-labelledby="home-upcoming-title"]');
+    assert.equal(await rollout.locator('a[href="#history-upcoming-11223"]').count(),1);
+    assert.equal(await rollout.locator('#home-upcoming-title').innerText(),'Earlier 1.0 rollout plans');
+    assert.equal(await rollout.locator('p').innerText(),'See GGG’s earlier rollout plans and what was later addressed in 1.0.0c.');
+    assert.equal(await home.locator('#home-build-watchlist').getAttribute('href'),'#watchlist');
+    assert.equal(await home.locator('#home-skill-synergy').getAttribute('href'),'#skill-synergy');
+    assert.equal(await home.locator('.home-guide-planner a').getAttribute('href'),'https://www.poe-vault.com/poe2/tools/build-planner');
+    assert.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
+    assert.ok(await home.locator('#home-latest-amendments').evaluate(el=>{
+     const previous=el.hidden;el.hidden=true;
+     const hidden=getComputedStyle(el).display==='none';el.hidden=previous;
+     return hidden;
+    }),'a hidden amendments action stays hidden after being relocated');
+    assert.match(await home.locator('.home-early-launch').innerText(),/Dec 11, 2026 · Original 1.0 launch/);
     assert(await home.evaluate(root=>{
-     const list=['#home-build-search','#home-play-title','#home-change-title','#home-upcoming-title'].map(s=>root.querySelector(s));
+     const list=['#home-build-search','#home-play-title','#home-101-notice-title','#home-101-notice-link','.home-quick-tools','#home-build-watchlist','#home-skill-synergy','.home-guide-planner','#home-change-title','#hero-patch-action','#home-live-patch','#home-latest-amendments','#home-101-earlier-title','#home-upcoming-title','#home-castle-event-title','.home-clock-strip'].map(s=>root.querySelector(s));
      return list.slice(1).every((node,i)=>list[i].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING)
       &&document.documentElement.scrollWidth===document.documentElement.clientWidth;
     }));
@@ -91,6 +107,16 @@ const visible=loc=>loc.evaluate(n=>{
      assert(await visible(link),'Back restores the same visible link');
     }
     if(width===1920&&height===900){
+     // A separate pointer visit does not replay a prior keyboard return receipt.
+     for(const [selector,hash] of [[routes[0][0],routes[0][1]],['#home-101-notice-link','#history-patch-101-24252']]){
+      const link=home.locator(selector);
+      await link.scrollIntoViewIfNeeded();await link.click();
+      await p.locator('#page-p100.active '+hash).waitFor();
+      assert.equal(new URL(p.url()).hash,hash);
+      assert.equal(await p.evaluate(()=>history.state?.rolloutArrival??null),null);
+      await p.goBack({waitUntil:'commit'});await home.waitFor();await paint(p);
+      assert(await visible(link),'pointer Back leaves the prominent opener visible');
+     }
      // Reproduce the actual old-Hotfix link being in the viewport but covered by
      // the sticky social ribbon. Setup positions it; one real Tab must reveal it.
      const old=home.locator('#home-live-patch [data-patch-100c-hotfix-link]');

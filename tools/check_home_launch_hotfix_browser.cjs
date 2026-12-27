@@ -73,6 +73,39 @@ async function sources(section) {
    await context.route('**/*', r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const p = await context.newPage();
    await p.goto(base,{waitUntil:'domcontentloaded'});
+   const home=p.locator('#page-overview.active');
+   const measure=async()=>home.evaluate(async root=>{
+    await document.fonts.ready;
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};};
+    const priority=root.querySelector('.home-entry-grid'),tools=root.querySelector('.home-quick-tools'),old=root.querySelector('.home-early-launch'),older=root.querySelector('[aria-labelledby="home-101-earlier-title"]'),upcoming=root.querySelector('[aria-labelledby="home-upcoming-title"]'),event=root.querySelector('.home-event-art-grid');
+    const groups=[priority,tools,old,older,upcoming,event,root.querySelector('.home-clock-strip')];
+    const targets=['#home-101-notice-link','#home-build-watchlist','#home-skill-synergy','.home-guide-planner .btn'].map(s=>box(root.querySelector(s)));
+    const rects=groups.map(box);
+    return {ordered:groups.slice(1).every((n,i)=>groups[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING),rects,targets,viewport:[innerWidth,innerHeight],scroll:scrollY,overflow:document.documentElement.scrollWidth>innerWidth+1};
+   });
+   await home.locator('#home-101-notice-link').waitFor();
+   const checkLayout=async()=>{
+    const m=await measure();
+    assert.ok(m.ordered&&!m.overflow&&m.rects.every(r=>r.w>0&&r.h>0&&r.left>=-1&&r.right<=m.viewport[0]+1)&&m.rects.slice(1).every((r,i)=>r.top>=m.rects[i].bottom-1),JSON.stringify(m));
+    assert.ok(m.targets.every(r=>r.w>=44&&r.h>=44&&r.left>=-1&&r.right<=m.viewport[0]+1),JSON.stringify(m));
+    return m;
+   };
+   if(width===320||width===390){
+    const before=await p.evaluate(()=>document.documentElement.style.fontSize);
+    for(const scale of [100,200]){
+     await p.evaluate(scale=>{document.documentElement.style.fontSize=scale+'%'},scale);
+     await checkLayout();
+    }
+    await p.evaluate(before=>{document.documentElement.style.fontSize=before},before);
+   }
+   if(width===1440){
+    await p.setViewportSize({width:1363,height:936});
+    const m=await checkLayout();
+    assert.equal(m.scroll,0,JSON.stringify(m));
+    assert.ok(m.targets.every(r=>r.top>=0&&r.bottom<=936&&r.hit),JSON.stringify(m));
+    await p.setViewportSize({width,height:850});
+   }
    const banner = p.locator('#page-overview.active #home-launch-stability');
    await banner.waitFor();
    const earlier=banner.locator('[data-home-earlier-hotfixes]');
