@@ -221,11 +221,71 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(bounds.content,bounds.viewport,'Archive chart never overflows the scrollbar-adjusted viewport');
    await p.goto('about:blank'); // Cold page: a same-document return intentionally keeps its selected version.
    await p.goto(base+'#page=p100');
+   {
    const complete=p.locator('#page-p100.active');
-   await complete.locator('#container-p100 .patch-header .ver-pill').first().waitFor();
-   assert.equal(await complete.locator('#ver-p100').inputValue(),'1.0.0');
-   assert.deepEqual(await complete.locator('#container-p100 .patch-header .ver-pill').allTextContents(),['1.0.0']);
-   assert.equal(await complete.locator('#container-p100 .entry-row[data-eid^="p101-"]').count(),0);
+   const browse=complete.locator('#container-p100'),versions=complete.locator('#ver-p100'),source=complete.locator('#source-p100'),query=complete.locator('#search-p100');
+   const rows=browse.locator('.entry-row'),visibleIds=()=>rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid));
+   const restricted='p101-hf5-secrets-of-the-ancients-restricted-room',perforate='p100-sk-new-perforate';
+   await browse.locator('.patch-header .ver-pill').first().waitFor();
+   assert.equal(await versions.inputValue(),'ALL');
+   assert.equal(await source.inputValue(),'CHECKED');
+   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1','1.0.0']);
+   const firstPage=await visibleIds();
+   assert.equal(firstPage.length,25);
+   assert.ok(firstPage.slice(0,19).every(id=>id.startsWith('p101-')));
+   assert.ok(firstPage.slice(19).every(id=>id.startsWith('p100-')));
+   await query.fill('Restricted Room');
+   await browse.locator('[data-eid="'+restricted+'"]').waitFor();
+   assert.deepEqual(await visibleIds(),[restricted]);
+   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
+   await query.fill('Perforate');
+   await browse.locator('[data-eid="'+perforate+'"]').waitFor();
+   assert.deepEqual(await visibleIds(),[perforate]);
+   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.0']);
+   await versions.selectOption('1.0.0');
+   await query.fill('Restricted Room');
+   const reset=browse.getByRole('button',{name:'Reset',exact:true});
+   await reset.waitFor();
+   assert.equal(await rows.count(),0);
+   // A deliberate historical scope and exact query survive leaving and returning.
+   await p.goto(base+'#page=overview');await p.locator('#page-overview.active').waitFor();
+   await p.goBack();await reset.waitFor();
+   assert.equal(await versions.inputValue(),'1.0.0');
+   assert.equal(await source.inputValue(),'CHECKED');
+   assert.equal(await query.inputValue(),'Restricted Room');
+   assert.equal(await rows.count(),0);
+   await p.goto(base+'#page=overview');await p.locator('#page-overview.active').waitFor();
+   await p.goto(base+'#page=p100');await reset.waitFor();
+   assert.equal(await versions.inputValue(),'1.0.0');
+   assert.equal(await source.inputValue(),'CHECKED');
+   assert.equal(await query.inputValue(),'Restricted Room');
+   await reset.press('Enter');
+   await p.waitForFunction(()=>document.activeElement?.id==='search-p100');
+   assert.equal(await versions.inputValue(),'ALL');
+   assert.equal(await source.inputValue(),'ALL');
+   assert.equal(await query.inputValue(),'');
+   await query.fill('Restricted Room');await browse.locator('[data-eid="'+restricted+'"]').waitFor();
+   assert.deepEqual(await visibleIds(),[restricted]);
+   await versions.selectOption('1.0.1');await query.fill('Perforate');await reset.waitFor();
+   assert.equal(await rows.count(),0);
+   await complete.locator('.toolbar-row').getByRole('button',{name:'Reset',exact:true}).press('Enter');
+   assert.equal(await versions.inputValue(),'ALL');
+   assert.equal(await source.inputValue(),'ALL');
+   assert.equal(await query.inputValue(),'');
+   await query.fill('Perforate');await browse.locator('[data-eid="'+perforate+'"]').waitFor();
+   assert.deepEqual(await visibleIds(),[perforate]);
+   // Cold explicit routes still own their exact versions, not the ordinary default.
+   for(const [version,id,excluded] of [['1.0.0',perforate,'p101-'],['1.0.1',restricted,'p100-']]){
+    await p.goto('about:blank');await p.goto(base+'#patch='+version);
+    await browse.locator('.patch-header .ver-pill').first().waitFor();
+    assert.equal(await versions.inputValue(),version);
+    assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),[version]);
+    assert.equal(await browse.locator('.entry-row[data-eid^="'+excluded+'"]').count(),0);
+    await query.fill(version==='1.0.0'?'Perforate':'Restricted Room');
+    await browse.locator('[data-eid="'+id+'"]').waitFor();
+    assert.deepEqual(await visibleIds(),[id]);
+   }
+   }
    console.log('PASS '+engine+' '+width+'px: one broken axis, exact visual segments and counts, pointer, keyboard and archive history.');
   }finally{await context.close();}
  }

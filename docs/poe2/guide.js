@@ -52,8 +52,8 @@ function initReleaseTimeline(){
  if(!patches.length||!select||!panel)return;
  const current=patches[0];
  select.innerHTML='<option value="ALL">All 1.x patches (newest first)</option>'+patches.map(p=>'<option value="'+esc(p.ver)+'">'+esc(p.ver+' — '+releaseDay(p))+'</option>').join("");
- // The newest indexed patch can be partial; start browsing the last complete release.
- select.value=latestFullReleaseVersion();
+ // Ordinary History starts with all indexed full-release patches, newest first.
+ select.value="ALL";
  const previous=patches.slice(1);
  panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">INDEXED PATCH NOTES</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+(notesDateLabel(p)?'<br><small class="release-notes">'+esc(notesDateLabel(p))+'</small>':'')+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
 }
@@ -6749,7 +6749,7 @@ function resetPageFilters(viewKey, render = true) {
   const gf=document.getElementById('weapon-family-'+viewKey);if(gf)gf.value='ALL';
  if(viewKey==='p100')document.querySelectorAll('#release-facets-p100 select').forEach(select=>{select.value='';});
   const v = document.getElementById('ver-' + viewKey);
-  if (v) v.value = viewKey==='p100'?latestFullReleaseVersion():'ALL';
+  if (v) v.value = 'ALL';
   document.querySelectorAll(`[data-vgroup="${viewKey}"] .chip`).forEach((ch, i) => ch.classList.toggle('active', i === 0));
   if(render)renderPatchPage(viewKey);
 }
@@ -7274,7 +7274,12 @@ function jumpToWatchlistReady(origin){
  const previous=watchlistRouteStates.get(watchlistRouteKey());
  resetPageFilters("p100",false);
  if(previous)applyWatchlistFilters(previous);
- else watchOnly=watchTopics.length>0;
+ else{
+  // A new Watchlist visit retains the latest complete release; a saved visit keeps its exact selected scope.
+  const version=document.getElementById('ver-p100');
+  if(version)version.value=latestFullReleaseVersion();
+  watchOnly=watchTopics.length>0;
+ }
  goPageReady("p100",false);
  panel.open=true;
  const summary=panel.querySelector('summary');
