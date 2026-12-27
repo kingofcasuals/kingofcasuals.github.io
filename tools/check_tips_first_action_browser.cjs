@@ -86,6 +86,16 @@ const base=new URL('/',process.argv[2]).href;
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     const transmute=crafting.getByRole('link',{name:'Orb of Transmutation',exact:true});
     const craftingOrigin=await p.evaluate(()=>location.hash);
+    const craftingOriginReceipt=()=>p.evaluate(()=>history.state?.rolloutOrigin);
+    const focusCraftingLink=async link=>{
+     const id=await link.getAttribute('id');
+     await p.waitForFunction(id=>{
+      const el=document.getElementById(id);
+      if(!el||el!==document.activeElement||!el.closest('#page-tips.active #tip-first-weapon-crafting'))return false;
+      const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+     },id);
+    };
     await transmute.press('Enter');
     const currency=p.getByRole('region',{name:'Orb of Transmutation item details',exact:true}).locator('[data-current-basic-currency101]');
     await currency.waitFor();
@@ -96,7 +106,34 @@ const base=new URL('/',process.argv[2]).href;
     await p.goBack();await crafting.waitFor();
     a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
     a.ok(await transmute.isVisible());
+    await focusCraftingLink(transmute);
+    const pair=await craftingOriginReceipt();a.equal(pair?.page,'tips');a.equal(pair?.from,craftingOrigin);a.equal(pair?.openerId,'tip-crafting-orb-of-transmutation');
+    await p.goForward();await currency.waitFor();a.deepEqual(await p.evaluate(()=>history.state?.rolloutArrival),{document:pair.document,key:pair.key,to:pair.to});
+    a.equal(await p.evaluate(()=>location.hash),'#item=currency%3Aorb-of-transmutation%3Aregular');
+    await p.goBack();await crafting.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+    await focusCraftingLink(transmute);
+    const chaos=crafting.getByRole('link',{name:'Chaos Orb',exact:true});
+    const chaosDetail=p.getByRole('region',{name:'Chaos Orb item details',exact:true}).locator('[data-current-basic-currency101]');
+    await chaos.press('Enter');await chaosDetail.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),'#item=currency%3Achaos-orb%3Aregular');
+    a.equal(await chaosDetail.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+    await p.goBack();await crafting.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+    await focusCraftingLink(chaos);
+    // The same exact destination by pointer does not get a keyboard receipt.
+    await chaos.click();await chaosDetail.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),'#item=currency%3Achaos-orb%3Aregular');
+    a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null));
+    await p.goBack();await crafting.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    // Direct cold item navigation must not fabricate a prior Tips owner.
+    await p.goto('about:blank');
+    await p.goto(base+'#item=currency%3Achaos-orb%3Aregular',{waitUntil:'domcontentloaded'});
+    await chaosDetail.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),'#item=currency%3Achaos-orb%3Aregular');
+    a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
     console.log('PASS',name,width,heights,'tips-first, no horizontal overflow, exact rollout and Back');
    }finally{await p.close();}
   }

@@ -217,6 +217,60 @@ async function tabToClear(p,clear){
     await items.locator('#source-global').selectOption('NUMERIC');
     await items.locator('#container-global .filtered-search-miss').waitFor();
     assert.equal(await items.locator('[data-exact-catalogue-match]').count(),0);
+    // Exact ordinary current-item misses retain both native Home Back entries.
+    // Use only names that have no patch, client-gem or Ascendancy matches.
+    await items.goto(base+'#page=overview');await home.waitFor();
+    for(const [name,id,slot,stack,charges] of [
+     ['Orb of Alchemy','currency:orb-of-alchemy:regular','Orb',20,null],
+     ['Orb of Transmutation','currency:orb-of-transmutation:regular','Orb',40,null],
+     ['Ruby Charm','charm:ruby-charm:regular','Charm',null,['40','20']],
+     ['Lesser Life Flask','flask:lesser-life-flask:regular','Life Flask',null,['60','10']]
+    ]){
+     const beforeDetails=details.length;
+     await home.fill(name);await home.press('Enter');
+     const direct=items.getByRole('button',{name:'View item: '+name+', '+slot+', 1 catalogue match',exact:true});
+     await direct.waitFor();assert.equal(new URL(items.url()).hash,'#page=search-roadmap');
+     assert.match(await items.locator('#container-global .search-miss strong').innerText(),/No matching patch changes/);
+     assert.equal(await field.inputValue(),name);assert.equal(await direct.getAttribute('data-exact-catalogue-match'),id);
+     if(stack!==null)assert.equal(await direct.locator('.card-art-thumb img').count(),0);
+     assert.equal(details.length,beforeDetails,'miss does not fetch item detail');
+     await direct.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     await direct.focus();assert.ok((await visible(direct)).focused);await items.keyboard.press('Enter');
+     await items.waitForURL('**/#item='+encodeURIComponent(id));
+     const pane=items.getByRole('region',{name:name+' item details',exact:true});
+     if(stack!==null){
+      const current=pane.locator('[data-current-basic-currency101]');
+      await current.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).waitFor();
+      assert.equal(await current.locator('p').nth(1).innerText(),'Maximum stack size: '+stack+'.');
+     }else{
+      const current=pane.locator('[data-item-charge-observation]');
+      await current.getByRole('heading',{name:'Base charges from the 1.0.0.2 game files',exact:true}).waitFor();
+      assert.deepEqual(await current.locator('dt').allTextContents(),['Maximum charges','Charges used per use']);
+      assert.deepEqual(await current.locator('dd').allTextContents(),charges);
+      await pane.locator('[data-reviewed-properties]').getByText('From the 1.0 game files',{exact:false}).waitFor();
+      const older=pane.locator('[data-item-historical-ranges]');
+      await older.getByText('Older base stats (0.5.5.10)',{exact:true}).waitFor();
+      assert.equal(await older.getAttribute('open'),null);
+      if(name==='Ruby Charm')assert.equal(await pane.locator('[data-practical-item-use]').innerText(),'The extra Fire Resistance only applies while the Charm is active, not all the time.');
+     }
+     assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+     assert.equal(await field.inputValue(),name);
+     await items.goBack();await direct.waitFor();assert.equal(new URL(items.url()).hash,'#page=search-roadmap');
+     assert.equal(await field.inputValue(),name);
+     await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),name);
+     assert.ok(await home.evaluate(el=>el===document.activeElement),'Home query regains focus after native Back');
+    }
+    // Exact name alone never supersedes actual patch hits.
+    for(const [name,knownId] of [['Divine Orb',null],['Ultimate Mana Flask','p100-gear-unique-midnight-braid']]){
+     await home.fill(name);await home.press('Enter');
+     await items.locator('#container-global .entry-row').first().waitFor();
+     assert.equal(await field.inputValue(),name);
+     assert.equal(await items.locator('#container-global .search-miss').count(),0);
+     assert.equal(await items.locator('[data-exact-catalogue-match]').count(),0);
+     if(knownId)await items.locator('#container-global [data-eid="'+knownId+'"]').waitFor();
+     else await items.waitForFunction(()=>document.getElementById('count-global')?.textContent==='Showing 1–25 of 28 matches');
+     await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),name);
+    }
     assert.equal(manifests.length,1,'one lazy manifest across miss and catalogue routes');
     console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');
    }finally{await items.close();}
