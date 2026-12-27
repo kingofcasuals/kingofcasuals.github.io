@@ -282,7 +282,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
      });
      return {rect,y:scrollY,viewport:[innerWidth,innerHeight],visualViewport:window.visualViewport&&[visualViewport.offsetTop,visualViewport.height],
       focus:document.activeElement?.id,hash:location.hash,header:[...document.querySelectorAll('.mobile-bar,.top-chrome')].map(n=>[n.getBoundingClientRect().bottom,getComputedStyle(n).position]),
-      motion:getComputedStyle(document.documentElement).scrollBehavior,scope:document.documentElement.hasAttribute('data-home-event-native-forward'),trace:window.eventForwardTrace||[],pointerTrace:window.eventPointerTrace||[]};
+      motion:getComputedStyle(document.documentElement).scrollBehavior,scope:document.documentElement.hasAttribute('data-home-event-native-forward'),pointerScope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),trace:window.eventForwardTrace||[],pointerTrace:window.eventPointerTrace||[],pointerMotion:window.eventPointerMotion||[]};
     });
     assert.fail(label+' '+JSON.stringify({engine,width,phase,geometry}));
    };
@@ -295,6 +295,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    await assertReachable(event.locator('time'),'event start time is visible');
    await assertReachable(eventLink,'official event source is visible');
    assert.equal(await p.evaluate(()=>document.documentElement.hasAttribute('data-home-event-native-forward')),false,'native Forward motion scope does not persist');
+   assert.equal(await p.evaluate(()=>document.documentElement.hasAttribute('data-home-event-pointer-arrival')),false,'pointer arrival motion scope does not persist');
   };
   await homeMedia.focus();await settle();
   await assertHomeEventTarget("before Enter");
@@ -333,9 +334,18 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const pointerDeparture=await state();
   await p.evaluate(({forceLate})=>{
    window.eventPointerTrace=[];
+   const motion=window.eventPointerMotion=[];
+   const sample=type=>{
+    const title=document.getElementById('media-castle-event-title'),r=title?.getBoundingClientRect();
+    motion.push({type,t:Math.round(performance.now()),hash:location.hash,y:scrollY,focus:document.activeElement?.id,title:r&&[r.top,r.bottom],scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior});
+    if(motion.length>64)motion.shift();
+   };
+   for(const type of ['scroll','focusin','hashchange','pointerdown','touchstart'])
+    window.addEventListener(type,()=>sample(type),{capture:true,passive:true});
+   sample('before pointer');
    window.addEventListener('click',event=>{
     if(!event.target.closest?.('#home-castle-event-media[href="#media-castle-event-24689"]'))return;
-    window.eventPointerTrace.push({type:'click',trusted:event.isTrusted,detail:event.detail,prevented:event.defaultPrevented,hash:location.hash,length:history.length});
+    window.eventPointerTrace.push({type:'click',trusted:event.isTrusted,detail:event.detail,prevented:event.defaultPrevented,hash:location.hash,length:history.length,scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior});
    },{once:true});
    if(forceLate){const lateTitle=event=>{
     const title=event.target;
@@ -349,7 +359,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
       .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
      const before=title.getBoundingClientRect().top;
      window.scrollBy({top:before-edge+28,behavior:'instant'});
-     window.eventPointerTrace.push({type:'late-displacement',before,after:title.getBoundingClientRect().top,edge});
+     window.eventPointerTrace.push({type:'late-displacement',before,after:title.getBoundingClientRect().top,edge,scope:document.documentElement.hasAttribute('data-home-event-pointer-arrival'),motion:getComputedStyle(document.documentElement).scrollBehavior});
     }));
    };document.addEventListener('focusin',lateTitle);}
   },{forceLate:width===390});
@@ -362,9 +372,10 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const pointerClick=pointerTrace.find(x=>x.type==='click');
   assert.ok(pointerClick?.trusted&&pointerClick.detail>0&&pointerClick.prevented,JSON.stringify(pointerTrace));
   assert.equal(pointerClick.hash,eventHash);assert.equal(pointerClick.length,pointerArrival.length);
+  assert.ok(pointerClick.scope&&pointerClick.motion==='auto',JSON.stringify(pointerTrace));
   if(width===390){
    const late=pointerTrace.find(x=>x.type==='late-displacement');
-   assert.ok(late&&late.before>=late.edge+4&&late.after<late.edge-.5,JSON.stringify(pointerTrace));
+   assert.ok(late&&late.before>=late.edge+4&&late.after<late.edge-.5&&late.scope&&late.motion==='auto',JSON.stringify(pointerTrace));
   }
   assert.equal(await p.evaluate(()=>history.state?.rolloutArrival?.to===location.hash),false,'pointer link does not take keyboard ownership');
   // The public 1363×936 desktop previously split the event link into two fragments.
