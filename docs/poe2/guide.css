@@ -626,7 +626,7 @@
 html[data-analytics-patch-return],
 html:has(#page-search-roadmap.active),
 html[data-archive-search-opener-return],
-html[data-home-pages-native-return],html[data-home-event-native-forward]{scroll-behavior:auto}
+html[data-home-pages-native-return],html[data-home-event-native-forward],html[data-home-event-pointer-arrival]{scroll-behavior:auto}
 /* Firefox can start a smooth scroll from an open phone preview before Back activates Search. */
 @supports(-moz-appearance:none){
  @media(max-width:680px){
@@ -680,6 +680,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .release-panel{border:1px solid var(--border-bright);border-radius:11px;padding:12px 15px;margin:0 0 15px;background:var(--bg-panel)}
 .home-event-art-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .home-event-art-card{min-width:0}.home-event-art-card h3{margin:0 0 8px}
+#home-castle-event-media{min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .home-event-art{margin:0 0 10px}.home-event-art img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;border-radius:8px;border:1px solid var(--border-bright);box-sizing:border-box}
 .home-event-art figcaption{margin-top:5px;color:var(--text-secondary);font-size:11.5px;line-height:1.35}
 @media(max-width:760px){.home-event-art-grid{grid-template-columns:minmax(0,1fr);gap:16px}.home-event-art-card+.home-event-art-card{padding-top:12px;border-top:1px solid var(--border-dim)}}

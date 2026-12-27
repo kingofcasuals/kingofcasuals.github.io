@@ -156,13 +156,14 @@ async function fitPoint(p,bx,by){
   const r=e.getBoundingClientRect(),scale=Math.max(1,Math.min((r.width-42)/9,(r.height-42)/9)),d=Math.min(devicePixelRatio||1,2);
   const x=r.width/2+(bx-2.5)*scale,y=r.height/2-(by-16.5)*scale;
   const ctx=e.getContext('2d'),sx=Math.max(0,Math.floor((x-18)*d)),sy=Math.max(0,Math.floor((y-18)*d)),ex=Math.min(e.width,Math.ceil((x+18)*d)),ey=Math.min(e.height,Math.ceil((y+18)*d));
-  const im=ctx.getImageData(sx,sy,ex-sx,ey-sy);let gold=0,orange=0;
+  const im=ctx.getImageData(sx,sy,ex-sx,ey-sy);let gold=0,orange=0,selected=0;
   for(let i=0;i<im.data.length;i+=4){
    const dx=(sx+(i/4)%im.width+.5)/d-x,dy=(sy+Math.floor(i/4/im.width)+.5)/d-y;
    if(Math.abs(Math.hypot(dx,dy)-11)<=2.5&&im.data[i]>=245&&im.data[i+1]>=210&&im.data[i+1]<=235&&im.data[i+2]>=140&&im.data[i+2]<=170&&im.data[i+3]>=250)gold++;
    if(Math.hypot(dx,dy)>=8&&Math.hypot(dx,dy)<=17&&im.data[i]>=235&&im.data[i+1]>=135&&im.data[i+1]<=175&&im.data[i+2]>=65&&im.data[i+2]<=105&&im.data[i+3]>=245)orange++;
+   if(Math.abs(Math.hypot(dx,dy)-11)<=1.5&&im.data[i]>=245&&im.data[i+1]>=245&&im.data[i+2]>=245&&im.data[i+3]>=245)selected++;
   }
-  return {x:r.left+x,y:r.top+y,localX:x,localY:y,gold,orange,hit:e.contains(document.elementFromPoint(r.left+x,r.top+y))};
+  return {x:r.left+x,y:r.top+y,localX:x,localY:y,gold,orange,selected,hit:e.contains(document.elementFromPoint(r.left+x,r.top+y))};
  },[bx,by]);
 }
 (async()=>{
@@ -213,6 +214,61 @@ async function fitPoint(p,bx,by){
     A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[95]);
     A.deepEqual(await p.locator('#castle-select option').evaluateAll(es=>es.map(e=>e.value)),['','95']);
     const filteredRing=await fitPoint(p,3,21);A.ok(filteredRing.gold>=4,JSON.stringify(filteredRing));
+    // Unflagged reciprocal neighbors are still useful to inspect while a
+    // current attack filter is on. Only the exact selected destination is added.
+    const filterQuery=p.locator('#owner-query'),filterSelect=p.locator('#castle-select');
+    const visibleIds=()=>p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle)));
+    const optionIds=()=>filterSelect.locator('option').evaluateAll(es=>es.map(e=>e.value));
+    const assertNeighbor=async()=>{
+     A.equal(await filterSelect.inputValue(),'1');
+     A.equal(await filterQuery.inputValue(),'#0');A.equal(await p.locator('#history-select').inputValue(),newest);
+     A.equal(await newestAttack.isChecked(),true);
+     A.deepEqual(await visibleIds(),[0,1,95]);A.deepEqual(await optionIds(),['','0','1','95']);
+     A.equal(await p.locator('#castle-records tr[data-selected="true"] [data-record-castle]').getAttribute('data-record-castle'),'1');
+     A.equal(await p.locator('#details h3').first().innerText(),'Castle #1 · Maraketh');
+     A.equal(await p.locator('#castle-selected-label').innerText(),'#1 · Maraketh · Shown outside filters');
+     A.match(await p.locator('#attack-status').innerText(),/No attack reports available. Castle safety is unknown./);
+     A.doesNotMatch(await p.locator('#details').innerText(),/Reported under attack|Source flag:/);
+     A.equal(h.rawCalls(),0);
+    };
+    await filterQuery.fill('#0');await openKeyboardCastleResult(p,width,0,newest,'#0');
+    A.deepEqual(await visibleIds(),[0,95]);A.deepEqual(await optionIds(),['','0','95']);
+    const neighbor=p.locator('#details button[data-castle-neighbor="1"]');
+    await neighbor.press('Enter');await assertNeighbor();
+    A.ok(await filterSelect.evaluate(e=>e===document.activeElement),'neighbor keyboard activation focuses exact populated selector');
+    A.equal(await p.locator('#details button[data-castle-neighbor="0"]').count(),1);
+    const selectedPoint=await fitPoint(p,-1,12);A.ok(selectedPoint.hit&&selectedPoint.selected>=4,JSON.stringify(selectedPoint));
+    if(width<400)await p.touchscreen.tap(selectedPoint.x,selectedPoint.y);else await p.mouse.click(selectedPoint.x,selectedPoint.y);
+    await assertNeighbor(); // selected destination retains its visible marker
+    const oldPoint=await fitPoint(p,-2,12);A.ok(oldPoint.hit,JSON.stringify(oldPoint));
+    if(width<400)await p.touchscreen.tap(oldPoint.x,oldPoint.y);else await p.mouse.click(oldPoint.x,oldPoint.y);
+    A.equal(await filterSelect.inputValue(),'0');A.deepEqual(await visibleIds(),[0,95]);A.deepEqual(await optionIds(),['','0','95']);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#0 · Karui');
+    await neighbor.press('Enter');await assertNeighbor();
+    await filterSelect.selectOption('');A.deepEqual(await visibleIds(),[0,95]);A.deepEqual(await optionIds(),['','0','95']);
+    A.ok(await p.locator('#castle-selected-label').isHidden());A.equal(await p.locator('#details h3').count(),0);
+    await p.locator('#filters button[data-faction="Ezomyte"]').click();
+    await openKeyboardCastleResult(p,width,0,newest,'#0');
+    if(width<400)await neighbor.tap();else await neighbor.click();
+    await assertNeighbor();
+    A.ok(await filterSelect.evaluate(e=>e===document.activeElement),'neighbor pointer activation retains selector focus');
+    A.equal(await p.locator('#filters button[data-faction="Ezomyte"]').getAttribute('aria-pressed'),'true');
+    await noOverflow(p);const neighborZoom=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);await neighborZoom.evaluate(e=>e.remove());
+    // Changing the search, faction or observation never leaves a hidden
+    // selected exception behind. The regular search and weapon exceptions remain.
+    await p.locator('#owner-clear').click();A.deepEqual(await visibleIds(),[95]);A.deepEqual(await optionIds(),['','95']);
+    A.equal(await filterSelect.inputValue(),'');A.ok(await p.locator('#castle-selected-label').isHidden());
+    await filterQuery.fill('#0');await openKeyboardCastleResult(p,width,0,newest,'#0');await neighbor.press('Enter');await assertNeighbor();
+    await p.locator('#filters button[data-faction="all"]').click();A.deepEqual(await visibleIds(),[0,95]);A.equal(await filterSelect.inputValue(),'');
+    await openKeyboardCastleResult(p,width,0,newest,'#0');await neighbor.press('Enter');await assertNeighbor();
+    await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
+    A.equal(await newestAttack.isChecked(),false);A.equal(await newestAttack.isEnabled(),false);
+    A.equal(await filterSelect.inputValue(),'1');A.equal(await p.locator('#castle-selected-label').innerText(),'#1 · Karui');
+    A.equal(await p.locator('#castle-records tr').count(),100);
+    await p.locator('#replay').press('End');await waitText(p,'status',newest);
+    A.equal(await filterSelect.inputValue(),'1');A.equal(await p.locator('#castle-selected-label').innerText(),'#1 · Maraketh');
+    await filterSelect.selectOption('');await p.locator('#owner-clear').click();
+    await newestAttack.press('Space');A.equal(await newestAttack.isChecked(),true);
     await newestAttack.press('Space');A.equal(await newestAttack.isChecked(),false);
     A.equal(await p.locator('#attack-status').innerText(),'No attack reports available. Castle safety is unknown.');
     A.equal(await p.locator('#castle-records tr').count(),100);A.equal(await p.locator('#castle-select option').count(),101);

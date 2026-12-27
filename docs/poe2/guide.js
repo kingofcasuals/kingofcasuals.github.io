@@ -4083,6 +4083,7 @@ function routeToGuideView(id,action,pagerTrigger){
  if(id!=='overview')clearHomePagesNativeReturn();
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
+ if(homeEventPointerArrival&&(homeEventPointerArrival.seq!==seq||id!=='media'||location.hash!=='#media-castle-event-24689'))clearHomeEventPointerArrival();
  guideViewAbort?.abort();
  guideViewAbort=null;
  const box=document.getElementById('guide-view-status'), message=document.getElementById('guide-view-message'), retry=document.getElementById('guide-view-retry');
@@ -4110,6 +4111,7 @@ function routeToGuideView(id,action,pagerTrigger){
  const label=PAGES.find(p=>p.id===id).label;
  const failed=()=>{
   if(seq!==guideViewSequence)return;
+  if(homeEventPointerArrival?.seq===seq)clearHomeEventPointerArrival();
   box.classList.remove('floating-view-loading');
   box.hidden=false;message.textContent='Couldn’t load '+label+'. Your saved choices are still here.';
   retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
@@ -8841,7 +8843,24 @@ document.addEventListener('focusin',event=>{
 });
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
-let homeEventNativeForward=null;
+let homeEventNativeForward=null,homeEventPointerArrival=null;
+function clearHomeEventPointerArrival(owner=homeEventPointerArrival){
+ if(!owner||homeEventPointerArrival!==owner)return;
+ homeEventPointerArrival=null;
+ document.documentElement.removeAttribute('data-home-event-pointer-arrival');
+}
+// An exact Home event pointer action may begin while the opener's native
+// smooth scroll is still active. Own instant motion only for this arrival.
+function startHomeEventPointerArrival(){
+ clearHomeEventPointerArrival();
+ const owner={seq:guideViewSequence+1};
+ homeEventPointerArrival=owner;
+ document.documentElement.setAttribute('data-home-event-pointer-arrival','');
+ window.scrollTo({top:scrollY,behavior:'instant'});
+ return owner;
+}
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+ window.addEventListener(type,event=>{if(event.isTrusted)clearHomeEventPointerArrival();},{capture:true,passive:true});
 function clearHomeEventNativeForward(owner=homeEventNativeForward){
  if(!owner||homeEventNativeForward!==owner)return;
  homeEventNativeForward=null;
@@ -8891,7 +8910,8 @@ document.addEventListener('click',event=>{
    const oldURL=location.href;
    event.preventDefault();
    history.pushState(null,'',pointer.hash);
-   handleHashRoute({oldURL});
+   const owner=startHomeEventPointerArrival();
+   try{handleHashRoute({oldURL});}catch(e){clearHomeEventPointerArrival(owner);throw e;}
    return;
   }
  }
@@ -8975,7 +8995,7 @@ function handleHashRoute(event) {
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
-  if(h!=='media-castle-event-24689')clearHomeEventNativeForward();
+  if(h!=='media-castle-event-24689'){clearHomeEventNativeForward();clearHomeEventPointerArrival();}
   const analyticsReturn=document.documentElement.dataset.analyticsPatchReturn;
   if(analyticsReturn&&location.hash!==analyticsReturn&&
      !(h==='page=analytics'&&event?.oldURL&&new URL(event.oldURL).hash===analyticsReturn&&
@@ -9079,20 +9099,27 @@ function handleHashRoute(event) {
   }
   if(h==='home-playstyle-paths')showClassesFromHash();
   else if(h==='media-castle-event-24689'&&(!event||currentPage==='overview'||!mediaVisitMarker())){
+   const pointerOwner=homeEventPointerArrival;
    routeToGuideView('media',()=>{
     goPageReady('media',false,true);
     const title=document.getElementById('media-castle-event-title');
-    if(!title)return;
+    if(!title){clearHomeEventPointerArrival(pointerOwner);return;}
     title.focus({preventScroll:true});
-    const align=()=>window.scrollBy({top:title.getBoundingClientRect().top-globalSearchViewportTop()-12,behavior:'instant'});
+    const align=()=>{
+     const dy=title.getBoundingClientRect().top-globalSearchViewportTop()-12;
+     if(pointerOwner&&homeEventPointerArrival===pointerOwner)window.scrollTo({top:scrollY+dy,behavior:'instant'});
+     else window.scrollBy({top:dy,behavior:'instant'});
+    };
     align();
     startMediaVisit();
     const seq=guideViewSequence,allowed=itemArrival('#media-castle-event-24689');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
-     const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
-     const bottom=window.visualViewport?.height||innerHeight;
-     if(r.top<top+4||r.bottom>bottom-4){align();rememberMediaVisit();}
+     try{
+      if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
+      const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
+      const bottom=window.visualViewport?.height||innerHeight;
+      if(r.top<top+4||r.bottom>bottom-4){align();rememberMediaVisit();}
+     }finally{clearHomeEventPointerArrival(pointerOwner);}
     }));
    });
   }
