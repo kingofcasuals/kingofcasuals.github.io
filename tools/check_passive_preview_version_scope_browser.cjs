@@ -28,7 +28,7 @@ async function exactVisibleLink(link,context){
    const cue=p.locator('#page-classes.active #classes-101-tree-notice');
    const topLink=cue.getByRole('link',{name:'Read the 1.0.1 changes ↗',exact:true});
    await topLink.waitFor();
-   a.match(await cue.innerText(),/Find passive or Ascendancy points in the current 1[.]0[.]1 tree[.] Older 1[.]0 preview stays separate[.]/);
+   a.match(await cue.innerText(),/1[.]0[.]1: Find passive or Ascendancy points[.] Older 1[.]0 preview below[.]/);
    a.equal(await topLink.getAttribute('href'),'#history-patch-101-24252');
    await topLink.focus();
    const topY=await p.evaluate(()=>scrollY);

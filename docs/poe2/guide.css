@@ -1383,6 +1383,11 @@ html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
  .classes-roster-toolbar .toolbar-row input {grid-column:1/-1}
  .classes-roster-toolbar #classResultCount {margin-inline-start:0}
 }
+@media(max-width:375px){
+ /* Keep the class list in view without shrinking any touch target. */
+ .classes-route-actions {margin-bottom:6px}
+ .classes-roster-toolbar {padding-block:8px;margin-bottom:8px}
+}
 
 /* Catalogue: foreground what the item does; leave links and patch history easy to find. */
 [data-item-list] .item-result-meta,

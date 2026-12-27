@@ -125,7 +125,14 @@ if(require.main===module)(async()=>{
     const unfiltered=await chapter.locator('#class-grid-container .class-card').count();
     assert.ok(unfiltered>=10);
     const firstBox=await first.boundingBox();
-    assert.ok(firstBox?.y<Math.min(height*.85,640),'first class appears before the fold: '+JSON.stringify(firstBox));
+    const fold=Math.min(height*.85,640);
+    if(!(firstBox?.y<fold)){
+     const layout=await chapter.evaluate(root=>Object.fromEntries(['.sec-head','.classes-route-actions','#classes-101-tree-notice','.classes-roster-toolbar','.toolbar-row','#classFilterChips','#class-grid-container'].map(selector=>{
+      const n=root.querySelector(selector),r=n.getBoundingClientRect(),s=getComputedStyle(n);
+      return [selector,{y:r.y,height:r.height,width:r.width,marginBottom:s.marginBottom,paddingBlock:s.paddingBlock,scrollWidth:n.scrollWidth,clientWidth:n.clientWidth}];
+     })));
+     assert.fail('first class appears before the fold: '+JSON.stringify({engine,width,height,firstBox,fold,layout}));
+    }
     const broken=chapter.locator('#class-grid-container .class-background').first();
     assert.equal(await broken.evaluate(image=>getComputedStyle(image).visibility),'hidden','blocked decorative image doesn’t show a broken frame');
     const lookup=chapter.getByRole('textbox',{name:'Search classes and ascendancies'});
