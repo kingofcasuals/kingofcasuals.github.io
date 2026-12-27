@@ -12,6 +12,7 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
  // not against an inert map while the automatic modal is already opening.
  if(!loaded){
   await p.locator('#planner-identity[open] #planner-class').waitFor();
+  A.equal(await p.locator('#planner-choice-note').innerText(),'Plans save in this browser. Cancel to browse.');
   await p.locator('#planner-choose-cancel').press('Enter');
   await p.locator('#planner-identity[open]').waitFor({state:'hidden'});
   A.ok(!await p.locator('#planner-summary').isVisible(),'Cancel must leave no active plan');
@@ -23,6 +24,19 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
  await p.keyboard.press('Tab');const next=await snap();A.ok(next[4],JSON.stringify(next));
  if(loaded)A.match(next[1],/Combined passive stats|Chosen nodes/);
  await p.keyboard.press('Shift+Tab');await p.keyboard.press('Escape');const back=await snap();A.equal(back[0],'planner-focus');A.ok(Math.abs(back[5]-orig[5])<=1,'Escape restores the prior position within one CSS pixel');A.equal(await draft(),saved);A.equal(await toggle.getAttribute('aria-pressed'),'false');
+ if(!loaded){
+  // The first-run Cancel path is real inspection without a saved plan.
+  await p.locator('#query').fill('Shaper of Storms');await p.locator('#query').press('Enter');
+  const match=p.locator('#results button[data-node-id="39640"]');
+  A.equal(await p.locator('#results button[data-node-id]').count(),1);
+  A.match(await match.innerText(),/Shaper of Storms[\s\S]*Stormweaver · Node 39640/);
+  await match.press('Enter');
+  A.equal(await p.locator('#node h2').innerText(),'Shaper of Storms');
+  A.ok(!await p.locator('#planner-summary').isVisible(),'browsing does not start a plan');
+  A.ok(!await p.locator('#planner-actions').isVisible(),'browsing does not enable allocation');
+  A.equal(await draft(),null,'browsing does not save an empty draft');
+  A.equal(await p.evaluate(()=>history.state?.kocPlannerDraft??null),null);
+ }
  console.log('PASS',engine,w,loaded?'saved plan':'no plan','stats heading visible, next Tab, exact Escape return and unchanged draft');await p.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

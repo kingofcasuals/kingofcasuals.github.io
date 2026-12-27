@@ -258,6 +258,20 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    return fragments.length>0&&fragments.every(r=>r.top>=top-.5&&r.bottom<=innerHeight+.5&&
     el.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)));
   };
+  const assertHomeEventTarget=async phase=>{
+   const witness=await homeMedia.evaluate(el=>{
+    const rects=[...el.getClientRects()].filter(r=>r.width&&r.height);
+    const r=el.getBoundingClientRect(),card=el.closest('.home-event-art-card').getBoundingClientRect();
+    const top=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+     .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+    return {viewport:[innerWidth,innerHeight],fragments:rects.length,rect:[r.left,r.top,r.width,r.height],top,
+     hit:hit?.id||hit?.tagName||null,inside:el.contains(hit),bounds:r.left>=card.left-.5&&r.right<=card.right+.5&&r.left>=0&&r.right<=innerWidth+.5,
+     visible:r.top>=top-.5&&r.bottom<=innerHeight+.5,documentWidth:document.documentElement.scrollWidth};
+   });
+   assert.ok(witness.fragments===1&&witness.rect[2]>=44&&witness.rect[3]>=44&&witness.inside&&witness.bounds&&
+    witness.visible&&witness.documentWidth<=witness.viewport[0]+1,phase+' exact Home event click target '+JSON.stringify(witness));
+  };
   const assertEventLanding=async(phase)=>{
    const assertReachable=async(locator,label)=>{
     if(await locator.evaluate(reachable))return;
@@ -283,6 +297,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    assert.equal(await p.evaluate(()=>document.documentElement.hasAttribute('data-home-event-native-forward')),false,'native Forward motion scope does not persist');
   };
   await homeMedia.focus();await settle();
+  await assertHomeEventTarget("before Enter");
   const departure=await state();
   await homeMedia.press('Enter');await assertEventLanding('Enter');
   assert.equal((await state()).length,departure.length+1,'one keyboard history entry');
@@ -292,6 +307,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   assert.equal((await state()).hash,departure.hash);
   assert.equal((await state()).documentId,departure.documentId);
   assert.ok(await homeMedia.evaluate(reachable),'keyboard Back restores the exact visible Home opener');
+  await assertHomeEventTarget('keyboard Back');
   // Record passive, bounded event/geometry evidence only on this exact
   // native traversal. Do not change its history action or settling window.
   await p.evaluate(()=>{
@@ -351,6 +367,23 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    assert.ok(late&&late.before>=late.edge+4&&late.after<late.edge-.5,JSON.stringify(pointerTrace));
   }
   assert.equal(await p.evaluate(()=>history.state?.rolloutArrival?.to===location.hash),false,'pointer link does not take keyboard ownership');
+  // The public 1363×936 desktop previously split the event link into two fragments.
+  // Reuse the existing desktop browser, retaining the original 1440 and 390 journeys.
+  if(width===1440){
+   await p.setViewportSize({width:1363,height:936});
+   await p.goto(base,{waitUntil:'domcontentloaded'});await home.waitFor();
+   await homeMedia.scrollIntoViewIfNeeded();await settle();
+   await assertHomeEventTarget('1363 desktop before pointer');
+   const exactDeparture=await state();
+   await homeMedia.click();await assertEventLanding('pointer-1363');
+   const exactArrival=await state();
+   assert.equal(exactArrival.documentId,exactDeparture.documentId);
+   assert.equal(exactArrival.length,exactDeparture.length+1);
+   assert.equal(await p.evaluate(()=>history.state?.rolloutArrival?.to===location.hash),false);
+   await p.goBack({waitUntil:'commit'});await home.waitFor();
+   assert.equal((await state()).documentId,exactDeparture.documentId);
+   assert.equal((await state()).hash,exactDeparture.hash);
+  }
   console.log('PASS',engine,width,'exact Mac/EP links, 36 cards, focused instant Media Jump, native Back from catalogue and History, exact Home event route');
  }finally{await browser.close();}
 }})().catch(e=>{console.error(e);process.exitCode=1});
