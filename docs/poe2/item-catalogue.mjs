@@ -8594,7 +8594,8 @@ function renderNamedUpgrade(envelope,row){
    btn.setAttribute('aria-label','Details for '+name);
    const box = document.createElement('div'); box.id='item-panel-'+row.id; box.hidden=row.id!==openId;
    btn.setAttribute('aria-controls',box.id); btn.setAttribute('aria-expanded',String(!box.hidden));
-   const choose=event=>navigate({scope:'items',id:box.hidden?row.id:null,q:search.value,page,focusId:row.id,
+   const choose=(event,railClose=false)=>navigate({scope:'items',id:box.hidden?row.id:null,q:search.value,page,focusId:row.id,
+    railCloseId:railClose&&!box.hidden&&event?.isTrusted&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey?row.id:null,
     phoneReveal:box.hidden&&event?.isTrusted&&event.currentTarget===btn&&phoneCatalogue.matches,...openState()});
    btn.onclick=choose;
    if (row.ledger_ids?.length) { const patch=create('a','1.0 patch notes ↗');patch.setAttribute('aria-label','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberItemLink(row.id,patch.hash);});article.append(patch); }
@@ -8607,7 +8608,7 @@ function renderNamedUpgrade(envelope,row){
     const inner=document.createElement('div');inner.className='entry-detail-inner';
     const heading=document.createElement('div');heading.className='entry-rail-header';
     const close=create('button','Close item details');close.type='button';close.className='btn entry-rail-close';
-    close.onclick=choose; heading.append(create('h3',name+' item details'),close);
+    close.onclick=event=>choose(event,true); heading.append(create('h3',name+' item details'),close);
     const body=document.createElement('div');
     body.setAttribute('aria-live','polite');
     const art=document.createElement('div');art.className='item-catalogue-art';

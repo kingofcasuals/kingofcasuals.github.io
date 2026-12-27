@@ -355,6 +355,45 @@ async function tabToClear(p,clear){
     assert.equal(await field.inputValue(),'Lifesprig');
     await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
     assert.ok(await home.evaluate(el=>el===document.activeElement));
+    // Rail Close on an uninterrupted exact positive shortcut returns to the
+    // two original patch rows without creating a catalogue-close entry.
+    for(const keyboard of [true,false]){
+     await home.fill('Lifesprig');await home.press('Enter');await life.waitFor();
+     if(keyboard)await life.press('Enter');else if(phone){
+      await life.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));const hit=await visible(life);
+      await items.touchscreen.tap(hit.x,hit.y);
+     }else await life.click();
+     await items.waitForURL('**/#item='+encodeURIComponent('unique:lifesprig:regular'));
+     const originLength=await items.evaluate(()=>history.length);
+     await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+     const close=lifePane.getByRole('button',{name:'Close item details',exact:true});
+     if(keyboard)await close.press('Enter');else if(phone){
+      await close.evaluate(el=>el.scrollIntoView({block:'nearest',behavior:'instant'}));const hit=await visible(close);
+      await items.touchscreen.tap(hit.x,hit.y);
+     }else await close.click();
+     await items.waitForURL('**/#page=search-roadmap');await life.waitFor();
+     assert.equal(await items.evaluate(()=>history.length),originLength);
+     assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
+     assert.equal(await field.inputValue(),'Lifesprig');
+     assert.equal(await items.locator('#count-global').innerText(),'Showing 1–2 of 2 matches');
+     const settledAt=await items.evaluate(()=>performance.now()+200);
+     // Check after the existing final 180ms guarded return adjustment, not
+     // merely at the first synchronous focus. No change to action deadlines.
+     await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},settledAt);
+     assert.ok((await visible(field)).focused);
+     await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
+     assert.ok(await home.evaluate(el=>el===document.activeElement),'Close then Back returns Home, not the closed item');
+    }
+    // Forward is deliberately an ordinary catalogue arrival. Its Close stays
+    // on the catalogue rather than trusting old paired history after traversal.
+    await items.goForward();await life.waitFor();await items.goForward();
+    await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+    await lifePane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
+    await items.waitForURL('**/#items');
+    assert.equal(await field.inputValue(),'Lifesprig');
+    await items.goBack();await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+    await items.goBack();await life.waitFor();await items.goBack();await home.waitFor();
+    assert.equal(await home.inputValue(),'Lifesprig');
     // Keep existing Home search history checks above intact; use the same
     // Search document for exact filtered/versioned/generic negatives.
     await home.fill('Divine Orb');await home.press('Enter');
@@ -370,6 +409,100 @@ async function tabToClear(p,clear){
      await field.fill(term);await noShortcut();
     }
     assert.equal(manifests.length,1,'one lazy manifest across miss and catalogue routes');
+    if(width===1920){
+     const itemHash='#item='+encodeURIComponent('unique:lifesprig:regular');
+     const enterHome=async(query='Lifesprig')=>{await items.goto(base);await home.fill(query);await home.press('Enter');};
+     const loadedLife=async()=>{await items.waitForURL('**/'+itemHash);await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();};
+     const ordinaryClose=async()=>{await lifePane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');await items.waitForURL('**/#items');};
+     // The old Home token can survive a catalogue-to-patch scope switch:
+     // this is not a direct Home patch search and may not own native Close.
+     await enterHome('unique gloves');await items.waitForURL('**/#items');
+     await items.getByRole('button',{name:'Patch changes',exact:true}).click();
+     await field.fill('Lifesprig');await life.waitFor();await life.press('Enter');await loadedLife();await ordinaryClose();
+     assert.equal(await field.inputValue(),'Lifesprig');
+     // Even on a genuine Home predecessor, a changed filter then restored
+     // exact query may not recover the original shortcut Close owner.
+     await enterHome();await life.waitFor();
+     await items.locator('#source-global').selectOption('NUMERIC');
+     await life.waitFor({state:'detached'});
+     assert.equal(await field.inputValue(),'Lifesprig');
+     await items.locator('#source-global').selectOption('ALL');
+     await life.waitFor();assert.equal(await field.inputValue(),'Lifesprig');
+     assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
+     await life.press('Enter');await loadedLife();await ordinaryClose();
+     // Modified button activation still follows its ordinary navigation,
+     // but cannot mint the trusted unmodified shortcut Close owner.
+     await enterHome();await life.waitFor();await life.click({modifiers:['Shift']});await loadedLife();await ordinaryClose();
+     // A real list toggle is not the explicit rail Close, and Back cannot rearm.
+     await enterHome();await life.waitFor();await life.press('Enter');await loadedLife();
+     await items.getByRole('button',{name:'Details for Lifesprig',exact:true}).press('Enter');await items.waitForURL('**/#items');
+     await items.goBack();await loadedLife();await ordinaryClose();
+     // A catalogue edit replaces the selected route. The newly opened list
+     // item may not retain the old exact shortcut receipt.
+     await enterHome();await life.waitFor();await life.press('Enter');await loadedLife();
+     await field.fill('Lifesprig ');await items.waitForURL('**/#items');
+     const editedDetails=items.getByRole('button',{name:'Details for Lifesprig',exact:true});
+     await items.waitForFunction(()=>{const field=document.getElementById('search-global'),b=document.querySelector('[data-item-id="unique:lifesprig:regular"][aria-expanded="false"]');return field?.value==='Lifesprig '&&b?.getClientRects().length>0;});
+     assert.equal(await editedDetails.getAttribute('aria-expanded'),'false');
+     assert.equal(await field.inputValue(),'Lifesprig ');assert.equal(await lifePane.count(),0);
+     await editedDetails.press('Enter');await loadedLife();await ordinaryClose();
+     assert.equal(await field.inputValue(),'Lifesprig ');
+     // A fresh cold direct item has no local owner. Use the already
+     // launched browser, a fresh isolated page/context, no prior hash entry.
+     const coldClose=await browser.newPage({viewport:{width,height},isMobile:false,hasTouch:false,reducedMotion:'reduce'});
+     try{
+      coldClose.setDefaultTimeout(10000);
+      await coldClose.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+      await coldClose.goto(base+itemHash);await coldClose.waitForURL('**/'+itemHash);
+      const coldPane=coldClose.getByRole('region',{name:'Lifesprig item details',exact:true});
+      await coldPane.locator('[data-current-weapon-tooltip] [data-lifesprig-grant-scaling]').waitFor();
+      const coldVersion=coldClose.getByRole('combobox',{name:'Version',exact:true});
+      const coldBefore={...await coldClose.evaluate(()=>({length:history.length,token:history.state?.patchShortcutCloseToken||null,q:document.getElementById('search-global').value})),version:await coldVersion.inputValue()};
+      assert.equal(coldBefore.token,null);
+      await coldPane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
+      await coldClose.waitForURL('**/#items');await coldPane.waitFor({state:'detached'});
+      assert.equal(await coldClose.evaluate(()=>history.length),coldBefore.length+1);
+      assert.equal(await coldClose.locator('#search-global').inputValue(),coldBefore.q);
+      assert.equal(await coldVersion.inputValue(),coldBefore.version);
+      await coldClose.goBack();await coldClose.waitForURL('**/'+itemHash);
+      await coldPane.locator('[data-current-weapon-tooltip] [data-lifesprig-grant-scaling]').waitFor();
+      assert.equal(await coldClose.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
+      assert.equal(await coldClose.locator('#search-global').inputValue(),coldBefore.q);
+      assert.equal(await coldVersion.inputValue(),coldBefore.version);
+     }finally{await coldClose.close();}
+     // A reloaded newly armed route has its stale destination token but no local owner.
+     await enterHome();await life.waitFor();await life.press('Enter');await loadedLife();
+     const reloadToken=await items.evaluate(()=>history.state?.patchShortcutCloseToken||null);assert.ok(reloadToken);
+     await items.reload();await loadedLife();
+     assert.equal(await items.evaluate(()=>history.state?.patchShortcutCloseToken||null),reloadToken);
+     await ordinaryClose();assert.equal(await field.inputValue(),'Lifesprig');
+     // Native document departure must clear even a BFCache-preserved owner.
+     await enterHome();await life.waitFor();await life.press('Enter');await loadedLife();
+     await items.goto(base+'?close-return-probe=1');await home.waitFor();
+     await items.goBack();await loadedLife();await ordinaryClose();
+    }
+    if(width===320){
+     // Real native history without Navigation API, reusing this page only
+     // after all original lazy request/negative assertions have completed.
+     await items.addInitScript(()=>Object.defineProperty(window,'navigation',{value:undefined,configurable:true}));
+     await items.goto(base);await items.reload();assert.equal(await items.evaluate(()=>typeof window.navigation),'undefined');
+     await home.fill('Lifesprig');await home.press('Enter');await life.waitFor();await life.press('Enter');
+     await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+     const length=await items.evaluate(()=>history.length);
+     await lifePane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
+     await items.waitForURL('**/#page=search-roadmap');await life.waitFor();
+     assert.equal(await items.evaluate(()=>history.length),length);
+     assert.equal(await field.inputValue(),'Lifesprig');
+     assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
+     await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},await items.evaluate(()=>performance.now()+200));
+     assert.ok((await visible(field)).focused);
+     await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
+     assert.ok(await home.evaluate(el=>el===document.activeElement));
+     await items.goForward();await life.waitFor();await items.goForward();
+     await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+     await lifePane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
+     await items.waitForURL('**/#items');assert.equal(await field.inputValue(),'Lifesprig');
+    }
     console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');
    }finally{await items.close();}
    const jewels=await browser.newPage({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'reduce'});
