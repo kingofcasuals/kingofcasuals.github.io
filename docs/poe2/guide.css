@@ -1031,7 +1031,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .exact-catalogue-hint-copy{display:grid;min-width:0;overflow-wrap:anywhere;gap:3px}
 .exact-catalogue-hint-name{font-weight:700;font-size:1.05em}
 .patch-current-item-shortcut[hidden]{display:none}
-.patch-current-item-shortcut:not([hidden]){display:block;max-inline-size:100%;min-block-size:44px;margin-block:0 8px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+:is(.patch-current-item-shortcut,.patch-current-arc-shortcut):not([hidden]){display:block;max-inline-size:100%;min-block-size:44px;margin-block:0 8px;white-space:normal;overflow-wrap:anywhere;text-align:left}
 
 
 /* Very narrow phones keep the headline and choices first, without deleting the introduction. */

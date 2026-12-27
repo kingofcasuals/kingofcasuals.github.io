@@ -331,6 +331,30 @@ async function tabToClear(p,clear){
      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),name);
      assert.ok(await home.evaluate(el=>el===document.activeElement),'Home query regains focus after positive patch shortcut Back');
     }
+    // Exact Lifesprig is a separate current catalogue route, not the Legacy of Lifesprig patch.
+    const beforeLifeDetails=details.length;
+    await home.fill('Lifesprig');await home.press('Enter');
+    const life=items.locator('[data-patch-current-item-shortcut="unique:lifesprig:regular"]');
+    await life.waitFor();
+    assert.equal(await life.innerText(),'View current item: Lifesprig →');
+    const lifeRows=await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid));
+    assert.deepEqual(lifeRows,['p100-gear-unique-lifesprig','p100-rev1210-legacy-of-lifesprig']);
+    assert.equal(details.length,beforeLifeDetails);
+    await life.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await life.focus();
+    assert.ok((await visible(life)).focused);await items.keyboard.press('Enter');
+    await items.waitForURL('**/#item='+encodeURIComponent('unique:lifesprig:regular'));
+    const lifePane=items.getByRole('region',{name:'Lifesprig item details',exact:true});
+    const lifeNative=lifePane.locator('[data-current-weapon-tooltip]');
+    await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+    assert.equal(await lifeNative.getByText('Mana Drain',{exact:true}).count(),1);
+    assert.equal(await lifeNative.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/lifesprig/');
+    assert.match(await lifePane.innerText(),/After spending 200 Mana/);
+    assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+    await items.goBack();await life.waitFor();
+    assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
+    assert.equal(await field.inputValue(),'Lifesprig');
+    await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
+    assert.ok(await home.evaluate(el=>el===document.activeElement));
     // Keep existing Home search history checks above intact; use the same
     // Search document for exact filtered/versioned/generic negatives.
     await home.fill('Divine Orb');await home.press('Enter');
@@ -342,7 +366,7 @@ async function tabToClear(p,clear){
     await items.locator('#cat-global').selectOption('ALL');
     await items.locator('[data-vgroup="global"] [data-v="BUFF"]').click();await noShortcut();
     await items.locator('[data-vgroup="global"] [data-v="ALL"]').click();
-    for(const term of ['Divine Orb 0.5.0','Orb','Mana Flask','Runemastered Divine Orb','zzkocnomatch']){
+    for(const term of ['Divine Orb 0.5.0','Orb','Mana Flask','Runemastered Divine Orb','Lifesprigg','Lifesprig 0.5.0','Legacy of Lifesprig','Runemastered Lifesprig','zzkocnomatch']){
      await field.fill(term);await noShortcut();
     }
     assert.equal(manifests.length,1,'one lazy manifest across miss and catalogue routes');
