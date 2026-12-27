@@ -78,9 +78,22 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
   await p.waitForFunction(before=>window.backdropGeometryWitness.deliveries>before.deliveries&&window.backdropGeometryWitness.analyticsEntryHeight>innerHeight*.65+100&&document.getElementById('page-analytics').getBoundingClientRect().height>innerHeight*.65+100,before);
   assert.ok(await art.locator('img[src]').count()>=1,'motion-enabled multi-scene artwork remains rendered when active view grows');
   await p.evaluate(old=>{const style=document.getElementById('page-analytics').style;for(const [key,value,priority] of old){if(value)style.setProperty(key,value,priority);else style.removeProperty(key);}},original);
-  await p.locator('.sidebar .nav-link[data-page="overview"]').click();await p.locator('#page-overview.active #home-build-query').waitFor();
+  // This middle width uses the closed mobile Pages drawer (sidebar hides at <=1080px).
+  // Open the actual visible control, follow the in-document route, and let it close.
+  const pages=p.locator('#mobile-pages-toggle');
+  async function choosePage(id){
+   assert.equal(await pages.getAttribute('aria-expanded'),'false');
+   await pages.click();
+   assert.equal(await pages.getAttribute('aria-expanded'),'true');
+   const link=p.locator('#sidebar.open .nav-link[data-page="'+id+'"]');
+   await link.waitFor({state:'visible'});
+   await link.click();
+   await p.locator('#page-'+id+'.active').waitFor();
+   assert.equal(await pages.getAttribute('aria-expanded'),'false');
+  }
+  await choosePage('overview');await p.locator('#page-overview.active #home-build-query').waitFor();
   await p.waitForFunction(()=>document.querySelector('#guide-backdrop')?.dataset.view==='overview'&&!window.backdropGeometryWitness.active.length);
-  await p.locator('.sidebar .nav-link[data-page="classes"]').click();await p.locator('#page-classes.active').waitFor();
+  await choosePage('classes');await p.locator('#page-classes.active').waitFor();
   await p.waitForFunction(()=>window.backdropGeometryWitness.active.join(',')==='page-classes');
   await p.setViewportSize({width:390,height});
   await p.waitForFunction(()=>document.querySelector('#guide-backdrop').hidden&&!window.backdropGeometryWitness.active.length);
