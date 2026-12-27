@@ -265,6 +265,40 @@ if(require.main===module)(async()=>{
      await next.close();
     }
     console.log('PASS',engine,width,'first class title at y='+Math.round(firstBox.y)+', Knight filter, accessible playstyle jump');
+    // The first-night ordinary caster example is visible without expanding an Ascendancy.
+    await chapter.locator('#starter-filters').getByRole('button',{name:'Fight from range',exact:true}).press('Enter');
+    const sorc=chapter.locator('#starter-grid .starter-card').filter({has:page.locator('a[data-starter-class="cls-sorceress"]')});
+    const combo=sorc.locator('[data-sorceress-starter-combo]');
+    await combo.scrollIntoViewIfNeeded();
+    assert.match(await combo.innerText(),/both tier 1 skill gems.*4 Intelligence.*Flame Wall between you and the enemies.*cast Spark through it.*cross the wall gain extra Fire damage.*No Infusion or Unique item needed/);
+    assert.equal(await chapter.locator('#starter-grid [data-sorceress-starter-combo]').count(),1);
+    assert.equal(await combo.locator('a').count(),0,'ordinary starter keeps its existing layout');
+    const sorcExplore=sorc.getByRole('link',{name:'Explore Sorceress →',exact:true});
+    await sorcExplore.scrollIntoViewIfNeeded();await sorcExplore.press('Enter');
+    await page.waitForURL(base+'#cls-sorceress');
+    await page.waitForFunction(()=>document.activeElement.matches('#cls-sorceress .class-name'));
+    const full=chapter.locator('#class-grid-container #cls-sorceress [data-sorceress-starter-combo]');
+    await full.scrollIntoViewIfNeeded();
+    assert.match(await full.innerText(),/No Infusion or Unique item needed/);
+    assert.equal(await chapter.locator('#class-grid-container [data-sorceress-starter-combo]').count(),1);
+    assert.deepEqual(await full.locator('a').evaluateAll(as=>as.map(a=>[a.textContent,a.href,a.target,a.rel])),[
+     ['Spark · 1.0.1 ↗','https://vaal.tools/skills/spark/','_blank','noopener noreferrer'],
+     ['Flame Wall · 1.0.1 ↗','https://vaal.tools/skills/flame_wall/','_blank','noopener noreferrer']
+    ]);
+    assert.equal(await full.getByText('1.0.0 Spark',{exact:true}).count(),1);
+    assert.equal(await full.getByText('1.0.0 Flame Wall',{exact:true}).count(),1);
+    const sparkSource=full.getByRole('link',{name:'Spark · 1.0.1 ↗',exact:true});
+    const wallSource=full.getByRole('link',{name:'Flame Wall · 1.0.1 ↗',exact:true});
+    await sparkSource.scrollIntoViewIfNeeded();await sparkSource.focus();await page.keyboard.press('Tab');
+    assert.ok(await wallSource.evaluate(el=>el===document.activeElement),'both current skill references are keyboard reachable');
+    for(const link of [sparkSource,wallSource]){
+     const bounds=await link.boundingBox();
+     assert.ok(bounds&&bounds.height>=44&&bounds.width>=44,'current skill source has a real touch target');
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await page.goBack({waitUntil:'commit'});await page.waitForURL(base+'#home-playstyle-paths');
+    await page.waitForFunction(()=>document.activeElement.matches('#starter-grid a[data-starter-class="cls-sorceress"]'));
+    assert.equal(await combo.count(),1);
     await verifyLanes(page);
     if(width===320){
      assert.equal(await witch.locator('p a[href="#starter-minion-routes"]').count(),1);
