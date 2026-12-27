@@ -32,7 +32,7 @@ const query='1.0.0 Feeding Frenzy II';
   await p.evaluate(()=>document.documentElement.style.zoom='2');
   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await overview.getByRole('heading',{name:'What should I play?'}).waitFor();
-  await overview.getByRole('heading',{name:'What changed for my build?'}).waitFor();
+  await overview.getByRole('heading',{name:'What changed at launch?'}).waitFor();
   console.log('PASS',engine,width,'Home search controls, exact submit/Back and 200% page reflow');
   await ctx.close();
  }

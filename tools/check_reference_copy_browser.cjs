@@ -30,7 +30,7 @@ const caveats=text=>text.split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length
     const sources=panel.locator('details.classes-sources');
     const summary=sources.locator(':scope > summary');
     const note=sources.locator(':scope > p').filter({hasText:/^Based on patch notes and game data, not in-game testing\.$/});
-    const context=sources.locator(':scope > p').filter({hasText:/^The core kit and synergy notes explain how each class plays\. They aren’t tested builds\.$/});
+    const context=sources.locator(':scope > p').filter({hasText:/^How the class plays covers the class’s basic mechanics and skill combinations, not full builds\.$/});
     assert.equal(await note.count(),1);assert.equal(await context.count(),1);
     assert.equal(await sources.count(),1,'one Classes source disclosure');
     assert.equal(await summary.innerText(),'About these suggestions');

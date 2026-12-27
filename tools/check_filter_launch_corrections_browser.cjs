@@ -70,10 +70,10 @@ function compare(rows){
   })));
   const filter=p.getByRole('textbox',{name:'Search item filter records'});
   const panel=p.locator('[data-filter-records]');
-  const shared=panel.getByText('A removal doesn’t say what happens to copies you own.',{exact:false});
+  const shared=panel.getByText('not what happens to items you already own.',{exact:false});
   assert.equal(await shared.count(),1);
   assert.ok(await shared.isVisible());
-  assert.match(await shared.innerText(),/Names and classes only\./);
+  assert.match(await shared.innerText(),/This list tracks item names and types, not what happens to items you already own\./);
   assert.equal(await shared.getByRole('link',{name:'GGG’s 1.0 item filter notice ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1420');
   await filter.fill('focus');
   for(const name of ['Arrayed Focus','Cultist Focus','Hallowed Focus']){

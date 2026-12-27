@@ -50,6 +50,11 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('[data-patch-100c-hotfix-link]').count(),1);
     assert.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0','indexed browse route stays separate');
     assert.equal(await home.locator('#hero-patch-action').innerText(),'Browse 1.0.0 launch changes →','the launch index is not the current patch');
+    assert.equal(await home.locator('#home-change-title').innerText(),'What changed at launch?');
+    assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
+    const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
+    assert.match(await currentPanel.innerText(),/you can have seven traps active instead of five by default/);
+    assert.match(await currentPanel.innerText(),/Pale Sovereign’s Demand \(Conqueror’s Demand\) stats now work in every weapon set/);
     assert.equal(await home.locator('section[aria-labelledby="home-upcoming-title"] a[href="#history-upcoming-11223"]').count(),1);
     assert(await home.evaluate(root=>{
      const list=['#home-build-search','#home-play-title','#home-change-title','#home-upcoming-title'].map(s=>root.querySelector(s));

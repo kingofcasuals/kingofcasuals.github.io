@@ -39,7 +39,7 @@ const tested={
    if(id==='base:guardian-quarterstaff:regular'){
     await open(id,x.name,'[data-item-retired-quarterstaff]',async pane=>{
      const retired=pane.locator('[data-item-retired-quarterstaff]');
-     assert.match(await retired.innerText(),/lists this name as removed/);
+     assert.match(await retired.innerText(),/Removed from the 1\.0 loot filter\. These older stats don’t tell us if the item can still drop\./);
      assert.match(await retired.getByRole('link',{name:'Read GGG filter notice ↗'}).getAttribute('href'),/^https:\/\/pathofexile2\.com\/news\/1420#:~:text=/);
      assert.equal(await pane.locator('[data-item-native-base-implicits]').count(),0);
     });

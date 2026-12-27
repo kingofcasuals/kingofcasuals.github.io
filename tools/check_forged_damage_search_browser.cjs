@@ -42,7 +42,7 @@ const samples=['base:sturdy-crossbow:runeforged','base:zealot-bow:runeforged','b
    A.equal(await components.count(),data.native_damage_components?.length?1:0,title);
    A.equal(await equipment.getByRole('heading',{name:'Base damage components',exact:true}).count(),0,title+' added damage is not labeled a base component');
    if(key===samples[0]){
-    A.equal(await hold.innerText(),'The combined damage range isn’t verified.');
+    A.equal(await hold.innerText(),'The total damage range is unknown.');
     A.match(text,/85% of base damage is Lightning/);
     A.match(text,/Adds a 0–67 Lightning Damage component/);
     A.equal(await equipment.locator('dt').filter({hasText:'Damage'}).count(),0,'unsupported totals absent');
@@ -64,7 +64,7 @@ const samples=['base:sturdy-crossbow:runeforged','base:zealot-bow:runeforged','b
   await control.locator('[aria-live=polite] > :not(:empty)').first().waitFor();
   await p.waitForFunction(()=>{const n=document.querySelector('[id="item-panel-base:sturdy-crossbow:regular"] [aria-live="polite"]');return n?.textContent.trim()&&!n.textContent.includes('Loading item details');});
   A.equal(await control.locator('[data-item-forged-equipment],[data-item-forged-damage-hold]').count(),0,'regular Sturdy has no forged stats or hold');
-  A.doesNotMatch(await control.innerText(),/combined damage range|0–67 Lightning|85% of base damage is Lightning/);
+  A.doesNotMatch(await control.innerText(),/combined damage range|total damage range|0–67 Lightning|85% of base damage is Lightning/);
   console.log('PASS',engine,width,ids.length,'exact forge searches and detail routes; Sturdy hold isolated; no recipe/availability invented');
   await p.close();
  }}finally{await b.close();}

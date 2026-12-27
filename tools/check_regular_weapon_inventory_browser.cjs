@@ -34,7 +34,7 @@ for (const [slot,n] of [['Spear',13],['One Hand Mace',2],['Two Hand Mace',12],['
      assert.equal(await retireNotice.count(),1,name);
      const link=await retireNotice.getByRole('link',{name:'Read GGG filter notice ↗',exact:true}).getAttribute('href');
      assert.ok(link.startsWith('https://pathofexile2.com/news/1420#:~:text='),link);
-     assert.match(await retireNotice.innerText(),/not proof of current availability/);
+     assert.match(await retireNotice.innerText(),/Removed from the 1\.0 loot filter\. These older stats don’t tell us if the item can still drop\./);
      assert.equal(await pane.locator('[data-base-reference], [data-item-base-observation]').count(),0,name);
     }else{
      assert.equal(await retireNotice.count(),0,name);

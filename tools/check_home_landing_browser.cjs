@@ -73,7 +73,7 @@ async function verifyLegacy(p){
        const p=await c.newPage(),errors=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
        if(width===1366)await p.clock.install({time:new Date('2026-12-09T14:12:34Z')});
        await p.goto(base,{waitUntil:'domcontentloaded'});
-       const m=p.locator(home),left=m.getByRole('heading',{name:/^What should I play\?$/i}),right=m.getByRole('heading',{name:/^What changed for my build\?$/i});
+       const m=p.locator(home),left=m.getByRole('heading',{name:/^What should I play\?$/i}),right=m.getByRole('heading',{name:/^What changed at launch\?$/i});
        await left.waitFor();await right.waitFor();await overflow(p,`home ${width}`);
        const avatar=m.locator('.home-start-header .home-avatar img');
        await avatar.waitFor();

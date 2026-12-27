@@ -28,7 +28,7 @@ const tests=[...Object.entries(armour),...Object.entries(amulets),...Object.entr
     if(tabulaHold){
      const hold=panel.locator('[data-tabula-drop-level-hold]');
      assert.equal(await hold.count(),1);
-     assert.match(await hold.innerText(),/Equip level unverified\. The tooltip shows level 1, also the base’s drop level\./);
+     assert.match(await hold.innerText(),/^The tooltip shows level 1, also the base’s drop level\. Required level unknown\. Check the required level on the item before buying\./);
      assert.equal(await hold.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/tabula_rasa/#:~:text=Raw%20Data%20from%20Game%20Files');
      assert.equal(await panel.getByText('Required level',{exact:true}).count(),0);
     }
