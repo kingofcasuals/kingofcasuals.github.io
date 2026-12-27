@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 const fixtures=[
+ ["Rune of the Prism","rune-of-the-prism",[["Body Armour","-10% to all Maximum Elemental Resistances"],["Body Armour","+20% to all Elemental Resistances"],["Required level","15"],["Limit","1"],["Body Armour · Bonded","20% of Damage is taken from Mana before Life"],["Inventory size","1 cell"],["Socket-bound","No"],["Inventory stack limit","10"]],[["Body Armours","+20% to all Elemental Resistances","-10% to all Maximum Elemental Resistances","Bonded: 20% of Damage is taken from Mana before Life"]]],
+ ["Rune of the Blossom","rune-of-the-blossom",[["Body Armour","+50 to Spirit"],["Body Armour","-1 to Spirit per 2 Levels"],["Required level","15"],["Limit","1"],["Body Armour · Bonded","5% increased Spirit Reservation Efficiency of Skills"],["Inventory size","1 cell"],["Socket-bound","No"],["Inventory stack limit","10"]],[["Body Armours","+50 to Spirit","-1 to Spirit per 2 Levels","Bonded: 5% increased Spirit Reservation Efficiency of Skills"]]],
  ['Iron Rune','iron-rune',[
   ['Required level','15'],['Socket-bound','No'],['Inventory size','1 cell'],['Inventory stack limit','10'],
   ['Armour','16% increased Armour, Evasion and Energy Shield'],['Armour · Bonded','+20 to maximum Life'],['Armour · Bonded','+20 to maximum Mana'],
@@ -72,6 +74,14 @@ const fixtures=[
    assert.ok(await observed.isVisible());
    const pairs=await observed.locator(':scope > dl > dt').evaluateAll(terms=>terms.map(t=>[t.textContent.trim(),t.nextElementSibling.textContent.trim()]));
    assert.deepEqual(pairs.sort(),current.slice().sort(),name);
+   const takeaway={
+     "Rune of the Prism":"This gives more elemental resistance but lowers how high those resistances can go. Check your resistance caps before socketing it.",
+     "Rune of the Blossom":"This gives extra Spirit early, but the bonus shrinks as you level. Check your Spirit as you level up.",
+   }[name];
+   const practical=observed.locator('[data-practical-item-use]');
+   assert.equal(await practical.count(),takeaway?1:0);
+   if(takeaway)assert.equal(await practical.innerText(),takeaway);
+   assert.equal(await hist.locator('[data-practical-item-use]').count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   for(const [prefix,n] of [['Lesser ',25],['',40],['Greater ',50],['Perfect ',60]]){
@@ -95,7 +105,7 @@ const fixtures=[
   await p.goto(base+'#item='+encodeURIComponent('socketable:perfect-vision-rune:regular'));
   const excluded=p.getByRole('region',{name:'Perfect Vision Rune item details',exact:true});
   await excluded.locator('[data-item-historical-ranges]').waitFor();
-  assert.equal(await excluded.locator('[data-reviewed-properties],[data-item-current-socket-effects]').count(),0);
+  assert.equal(await excluded.locator('[data-reviewed-properties],[data-item-current-socket-effects],[data-practical-item-use]').count(),0);
   assert.equal(await p.getByRole('button',{name:'Details for Perfect Vision Rune',exact:true}).locator('..').locator(':scope > p').first().innerText(),'Socketable · Rune · Older version');
   await p.close();
  }

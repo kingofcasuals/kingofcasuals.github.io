@@ -42,8 +42,29 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.match(await hist.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
    assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
    assert.equal(await pane.getByText(/New name in the 1\.0 loot filter/).count(),0);
+   const takeaway={
+    "Golden Charm":["At base, one use spends all 80 charges. The rarity bonus lasts one second, not all the time.",[["While active","15% increased Rarity of Items found"],["Trigger","Used when you kill a Rare or Unique enemy"],["Base duration","1 second"],["Inventory size","1 cell"]]],
+    "Ultimate Life Flask":["Base recovery is spread over 3 seconds, not instant. A full unmodified flask covers seven uses before gaining more charges.",[["Base recovery per use","920 Life"],["Base recovery time","3 seconds"],["Inventory size","1 × 2 cells"]]],
+    "Antidote Charm":["Removes Poison and prevents new Poison while active for 3 seconds at base. Full base charges cover two uses before gaining more charges.",[["While active","All Poison has been removed from you, and you cannot be Poisoned."],["Trigger","Used when you become Poisoned"],["Base duration","3 seconds"],["Inventory size","1 cell"]]],
+    "Ruby Charm":["The extra Fire Resistance only applies while the Charm is active, not all the time.",[["While active","+25% to Fire Resistance"],["Trigger","Used when you take Fire damage from a Hit"],["Base duration","4 seconds"],["Inventory size","1 cell"]]],
+   }[name];
+   const reviewed=pane.locator('[data-reviewed-properties]');
+   const practical=reviewed.locator('[data-practical-item-use]');
+   assert.equal(await practical.count(),takeaway?1:0);
+   if(takeaway){
+    assert.equal(await practical.innerText(),takeaway[0]);
+    const pairs=await reviewed.locator(':scope > dl > dt').evaluateAll(terms=>terms.map(t=>[t.textContent.trim(),t.nextElementSibling.textContent.trim()]));
+    for(const pair of takeaway[1])assert.ok(pairs.some(p=>JSON.stringify(p)===JSON.stringify(pair)),JSON.stringify(pair));
+   }
+   assert.equal(await hist.locator('[data-practical-item-use]').count(),0);
   };
   await check('Golden Charm',{'Maximum charges':'80','Charges used per use':'80'});
+  await p.goto(base+'#item='+encodeURIComponent('flask:ultimate-life-flask:regular'));
+  await check('Ultimate Life Flask',{'Life recovered per use':'920','Maximum charges':'75','Charges used per use':'10'});
+  await p.goto(base+'#item='+encodeURIComponent('charm:antidote-charm:regular'));
+  await check('Antidote Charm',{'Maximum charges':'40','Charges used per use':'20'});
+  await p.goto(base+'#item='+encodeURIComponent('charm:ruby-charm:regular'));
+  await check('Ruby Charm',{'Maximum charges':'40','Charges used per use':'20'});
   await p.goto(base+'#item='+encodeURIComponent('flask:ultimate-mana-flask:regular'));
   await check('Ultimate Mana Flask',{'Mana recovered per use':'310','Maximum charges':'75','Charges used per use':'10'});
   await p.goto(base+'#item='+encodeURIComponent('flask:lesser-life-flask:regular'));
@@ -62,7 +83,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   await p.goto(base+'#item='+encodeURIComponent('unique:olroth-s-resolve:regular'));
   const unique=p.getByRole('region',{name:'Olroth’s Resolve item details',exact:false}).or(p.getByRole('region',{name:"Olroth's Resolve item details",exact:true}));
   await unique.locator('[data-item-before-comparison]').waitFor();
-  assert.equal(await unique.locator('[data-item-historical-ranges],[data-item-charge-observation]').count(),0);
+  assert.equal(await unique.locator('[data-item-historical-ranges],[data-item-charge-observation],[data-practical-item-use]').count(),0);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.close();
  }

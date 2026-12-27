@@ -870,6 +870,29 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   source.href='https://vaal.tools/crafting/?tab=soulcores#:~:text='+encodeURIComponent(row.name).replaceAll("'",'%27');
   source.target='_blank';source.rel='noopener noreferrer';note.append(source);drawer.prepend(note);
  }
+ function appendPracticalItemUse(drawer,envelope,row,reviewed) {
+  // Explain the exact displayed 1.0 observations, not unrecorded later changes.
+  const exact={
+   "socketable:rune-of-the-prism:regular":["Rune of the Prism","socketable","Rune",[["Body Armour","-10% to all Maximum Elemental Resistances"],["Body Armour","+20% to all Elemental Resistances"],["Required level","15"],["Limit","1"],["Body Armour · Bonded","20% of Damage is taken from Mana before Life"],["Inventory size","1 cell"],["Socket-bound","No"],["Inventory stack limit","10"]],null,"This gives more elemental resistance but lowers how high those resistances can go. Check your resistance caps before socketing it."],
+   "socketable:rune-of-the-blossom:regular":["Rune of the Blossom","socketable","Rune",[["Body Armour","+50 to Spirit"],["Body Armour","-1 to Spirit per 2 Levels"],["Required level","15"],["Limit","1"],["Body Armour · Bonded","5% increased Spirit Reservation Efficiency of Skills"],["Inventory size","1 cell"],["Socket-bound","No"],["Inventory stack limit","10"]],null,"This gives extra Spirit early, but the bonus shrinks as you level. Check your Spirit as you level up."],
+   "charm:golden-charm:regular":["Golden Charm","charm","Charm",[["While active","15% increased Rarity of Items found"],["Trigger","Used when you kill a Rare or Unique enemy"],["Base duration","1 second"],["Inventory size","1 cell"]],[80,80],"At base, one use spends all 80 charges. The rarity bonus lasts one second, not all the time."],
+   "flask:ultimate-life-flask:regular":["Ultimate Life Flask","flask","Life Flask",[["Base recovery per use","920 Life"],["Base recovery time","3 seconds"],["Inventory size","1 × 2 cells"]],[75,10],"Base recovery is spread over 3 seconds, not instant. A full unmodified flask covers seven uses before gaining more charges."],
+   "charm:antidote-charm:regular":["Antidote Charm","charm","Charm",[["While active","All Poison has been removed from you, and you cannot be Poisoned."],["Trigger","Used when you become Poisoned"],["Base duration","3 seconds"],["Inventory size","1 cell"]],[40,20],"Removes Poison and prevents new Poison while active for 3 seconds at base. Full base charges cover two uses before gaining more charges."],
+   "charm:ruby-charm:regular":["Ruby Charm","charm","Charm",[["While active","+25% to Fire Resistance"],["Trigger","Used when you take Fire damage from a Hit"],["Base duration","4 seconds"],["Inventory size","1 cell"]],[40,20],"The extra Fire Resistance only applies while the Charm is active, not all the time."],
+  }[row.id];
+  if(!exact||envelope.schema_version!==1||envelope.id!==row.id||envelope.version!=='1.0.0')return;
+  const [name,kind,slot,expected,charge,copy]=exact,record=envelope.record;
+  if(![row,record].every(x=>x.name===name&&x.kind===kind&&x.slot===slot&&x.variant==='regular'&&!x.historical_identity&&!x.renamed_to)||
+     !Array.isArray(reviewed)||reviewed.filter(line=>line[2]==='steam-27351993').length!==expected.length||
+     !expected.every(([label,value])=>reviewed.some(line=>line[0]===label&&line[1]===value&&line[2]==='steam-27351993')))return;
+  if(charge){
+   const sample=envelope.charge_observations;
+   if(!row.current_charge_observed||sample?.build!=='1.0.0.2'||sample.item_id!==row.id||
+      sample.name!==name||sample.variant!=='regular'||sample.charges_max!==charge[0]||sample.charges_per_use!==charge[1])return;
+  }
+  const note=create('p',copy);note.dataset.practicalItemUse='';
+  drawer.append(note);
+ }
  function appendCurrentSocketEffects(drawer,envelope,row) {
   const {record,range_observations:ranges}=envelope;
   const current=ranges?.current_socket_effects;
@@ -8633,6 +8656,7 @@ function renderNamedUpgrade(envelope,row){
        appendNamedSocketBound(section,record,row,shown);
        appendJiquaniUsageLimit(section,record,row,shown);
        appendCurrentSocketEffects(section,record,row);
+       appendPracticalItemUse(section,record,row,currentShown);
        const primary=paired?body.querySelector('.item-decision'):
         reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
        if(routineFirst){body.prepend(normal);normal.after(section);}
