@@ -293,6 +293,18 @@ if(require.main===module)(async()=>{
     assert.ok(await wallSource.evaluate(el=>el===document.activeElement),'both current skill references are keyboard reachable');
     for(const link of [sparkSource,wallSource]){
      const bounds=await link.boundingBox();
+     if(!bounds||bounds.height<44||bounds.width<44){
+      const geometry=await link.evaluate(el=>{
+       const style=getComputedStyle(el),parent=getComputedStyle(el.parentElement);
+       return {label:el.textContent,rect:el.getBoundingClientRect().toJSON(),display:style.display,
+        width:style.width,height:style.height,minWidth:style.minWidth,minHeight:style.minHeight,
+        minInlineSize:style.minInlineSize,minBlockSize:style.minBlockSize,maxInlineSize:style.maxInlineSize,
+        flex:style.flex,flexShrink:style.flexShrink,boxSizing:style.boxSizing,
+        parentDisplay:parent.display,parentWidth:el.parentElement.getBoundingClientRect().width,
+        parentFlexWrap:parent.flexWrap,devicePixelRatio,viewport:{width:innerWidth,height:innerHeight}};
+      });
+      assert.fail('current skill source has a real touch target: '+JSON.stringify({engine,width,bounds,geometry}));
+     }
      assert.ok(bounds&&bounds.height>=44&&bounds.width>=44,'current skill source has a real touch target');
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
