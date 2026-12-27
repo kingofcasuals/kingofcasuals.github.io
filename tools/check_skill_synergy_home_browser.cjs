@@ -148,8 +148,8 @@ async function assertHomeOpener(page) {
    await assertHomeOpener(p);
    if(!touch){
     // A fresh ordinary-motion document has no forward entries to truncate.
-    // Keep the same native browser process and existing context.
-    const desktop=await p.context().newPage();
+    // Use the same native browser process with its own fresh page context.
+    const desktop=await b.newPage({viewport:{width:1363,height:936},reducedMotion:'no-preference'});
     try{
      await desktop.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
      await desktop.setViewportSize({width:1363,height:936});
