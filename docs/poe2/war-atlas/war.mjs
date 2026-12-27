@@ -33,6 +33,16 @@ function updateStatus(){
  if(view&&!demo){source.href=view.source.url;source.hidden=false;}else{source.hidden=true;source.removeAttribute('href');}
  setText('source-times',view?'Observed '+at+' (UTC) · '+(demo?'Invented fixture retrieval ':'Jozzzo retrieval ')+view.source.provider_fetched_at+' (UTC) · Guide cache retrieved '+view.source.retrieved_at+' (UTC).':'No saved timestamp.');
 }
+function refreshDestroyed(){
+ const matches=view?.data.filter(c=>!inPlay(c))||[],group=$('destroyed-actions'),choice=$('destroyed-choice'),button=$('find-destroyed');
+ group.hidden=!matches.length;$('destroyed-choice-label').hidden=matches.length<2;
+ choice.disabled=matches.length<2;choice.replaceChildren(new Option('Choose',''),...matches.map(c=>new Option('#'+c.index,String(c.index))));
+ button.disabled=matches.length!==1;
+ setText('destroyed-count',matches.length+' destroyed castles');
+ // Reuse the exact selected-outside-filter path; a choice never alters the
+ // current snapshot, search, attack or faction filters.
+ button.textContent=matches.length===1?'View destroyed castle #'+matches[0].index:'View destroyed castle';
+}
 function refreshEvent(){
  const matches=view?.data.filter(isWeapon)||[],c=matches.length===1?matches[0]:null;
  $('find-weapon').disabled=!c;
@@ -41,6 +51,7 @@ function refreshEvent(){
   setText('event-status','Castle #'+c.index+' · '+c.faction+' · Source flag: '+recorded+'.');
  }else setText('event-status',!view?'Saved records unavailable.':matches.length>1?matches.length+' castles have weapon-related source flags; no unique event castle established.':view.data.some(c=>!inPlay(c)&&(c.flags.HasWeapon===true||c.flags.WeaponPreparing===true))?'No castle in play has a reported weapon flag.':'No weapon-related flag supplied in this snapshot.');
  setText('event-clock',view?'Event castle and availability unconfirmed.':'');
+ refreshDestroyed();
 }
 const ownerFrame=()=>view&&cacheInfo.latest===view&&cacheInfo.latestValid&&!cacheInfo.stale&&Date.now()-timeOf(view.meta.last_update)<=STALE_MS;
 const ownersAvailable=()=>ownerFrame()&&ownerOverlay!==null;
@@ -188,12 +199,12 @@ function setFilter(f){
   for(const b of $('filters').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.faction===f));
   if(view){if(selection!==null&&!visibleCastle(network.nodes.get(selection)))selection=null;rebuildSelect();renderDetails();draw();}
 }
-function selectCastle(id,{center=false,neighbor=false}={}){
+function selectCastle(id,{center=false,keepOutsideFilters=false}={}){
   if(!network?.nodes.has(id))return;
   const c=network.nodes.get(id),previousException=selectionException;
-  // Following a neighbor is an explicit selection, not a change to the filters.
+  // Following a neighbor or explicitly finding a destroyed record is not a change to the filters.
   // Keep only that destination visible until another selection or filter change.
-  selectionException=!matchesCastleFilters(c)&&(neighbor||previousException===id)?id:null;
+  selectionException=!matchesCastleFilters(c)&&(keepOutsideFilters||previousException===id)?id:null;
   if(!visibleCastle(c))setFilter('all');
   selection=id;
   if(previousException!==selectionException)rebuildSelect();
@@ -222,7 +233,7 @@ function renderDetails(){
   for(const [k,v] of rows)dl.append(make('dt',k),make('dd',v));d.append(dl);
   d.append(make('h3','Neighbors'));
   const n=make('div',undefined,'neighbors');
-  for(const index of c.adjacent_castle_indices){const target=network.nodes.get(index),b=make('button','#'+index+' · '+(inPlay(target)?target.faction:'Destroyed (not in play)'));b.type='button';b.dataset.castleNeighbor=String(index);b.addEventListener('click',()=>{selectCastle(index,{center:true,neighbor:true});$('castle-select').focus();});n.append(b);}
+  for(const index of c.adjacent_castle_indices){const target=network.nodes.get(index),b=make('button','#'+index+' · '+(inPlay(target)?target.faction:'Destroyed (not in play)'));b.type='button';b.dataset.castleNeighbor=String(index);b.addEventListener('click',()=>{selectCastle(index,{center:true,keepOutsideFilters:true});$('castle-select').focus();});n.append(b);}
   d.append(n);
 }
 function projection(c){
@@ -327,6 +338,15 @@ $('background-file').onchange=async()=>{const f=$('background-file').files?.[0];
  finally{if(gen===backgroundGeneration){$('background-file').value='';if(!backgroundImage){const b=$('background-remove');if(document.activeElement===b)$('background-mode').focus();b.disabled=true;}}}};
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-faction]');if(b)setFilter(b.dataset.faction);});
 $('castle-select').onchange=()=>{const v=$('castle-select').value;if(v===''){selection=null;if(selectionException!==null){selectionException=null;rebuildSelect();}else renderRecords();renderDetails();draw();}else selectCastle(Number(v),{center:true});};
+$('destroyed-choice').onchange=()=>{$('find-destroyed').disabled=!$('destroyed-choice').value;};
+$('find-destroyed').onclick=e=>{
+ const matches=view?.data.filter(c=>!inPlay(c))||[];
+ const chosen=$('destroyed-choice').value,c=matches.length===1?matches[0]:matches.find(c=>String(c.index)===chosen);
+ if(!c)return;
+ selectCastle(c.index,{center:true,keepOutsideFilters:true});
+ if(e.isTrusted&&e.detail===0)revealCastleDetails(c.index,view,$('owner-query').value.trim());
+ else $('castle-select').focus();
+};
 $('find-weapon').onclick=e=>{
  const matches=view?.data.filter(isWeapon)||[];
  if(matches.length!==1)return;

@@ -17,7 +17,7 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
   // Separate invented post-event case, with exact known status and unchanged topology.
   if(destroyedFlags){
    row.flags=!later&&index===95?{HasWeapon:true,WeaponPreparing:true}:{};
-   if(later&&index===43){
+   if(later&&(index===43||destroyedFlags==='multiple'&&index===44)){
     row.faction='Maraketh';row.flags.Destroyed=true;row.relative_strength=0;row.commanders=0;
     if(destroyedExtras){row.flags.HasWeapon=true;row.flags.UnderAttack=true;row.commanders=1000000000;row.account='Fictional-Ruin#0003';}
    }
@@ -31,7 +31,7 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
  const envelope={schema:1,league:LEAGUE,projection,source:{repository:'synthetic-test-fixture',path:'latest.json',commit:(later?'a':'b').repeat(40),git_blob:blob(raw),url:null,raw_sha256:sha(raw),provider_fetched_at:at,retrieved_at:at},meta:{last_update:at},data:data.map(({account,...r})=>r)};
  return {envelope,raw};
 }
-function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false}={}){
+function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false}={}){
  const current=frame(newest,true,attackFlags,destroyedFlags,destroyedExtras),latest=current.envelope,old=frame(older,false,false,destroyedFlags).envelope;
  const historical={projection,source:old.source,meta:old.meta,data:old.data};
  const tail={projection,source:latest.source,meta:latest.meta,data:structuredClone(latest.data)};
@@ -39,7 +39,13 @@ function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLa
  if(badHistoryOwner)historical.data[0].account='Synthetic historical leak#0000';
  if(badLatestOwner)latest.data[0].account='Synthetic public cache leak#0000';
  if(badTopology){historical.data[0].block_x=-3;tail.data[0].block_x=-3;}
- const history={schema:1,league:LEAGUE,projection,observations:[historical,tail]};
+ const observations=[historical,tail];
+ if(destroyedChoiceHistory){
+  const multi=frame('2026-01-01T10:00:00Z',true,false,'multiple').envelope;
+  multi.source.commit='c'.repeat(40);
+  observations.unshift({projection,source:multi.source,meta:multi.meta,data:multi.data});
+ }
+ const history={schema:1,league:LEAGUE,projection,observations};
  const files={latest:JSON.stringify(latest),history:JSON.stringify(history),raw:current.raw};
  files.index=JSON.stringify({schema:1,league:LEAGUE,projection,latest_sha256:badLatestDigest?'0'.repeat(64):sha(files.latest),history_sha256:sha(files.history),source_last_update:newest,source_commit:latest.source.commit});
  return files;
