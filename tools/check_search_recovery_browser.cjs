@@ -124,6 +124,28 @@ async function tabToClear(p,clear){
     assert.ok(await query.evaluate(e=>e===document.activeElement));
     console.log('PASS',engine,w,h,'same button, Enter, query, focus; scroll delta',moved,'scripted reveals',requests.length);
    }
+   // The same real index request can complete after a query/filter change.
+   // Hold it, remove its original rendering, then prove only the later exact
+   // eligible name can reveal a shortcut when the shared index resolves.
+   const heldIndex=/\/data\/item-catalogue\/index(?:\.[a-f0-9]{64})?\.json$/;
+   let releaseHeld;
+   const heldGate=new Promise(done=>{releaseHeld=done;});
+   await p.route(heldIndex,async r=>{await heldGate;await r.continue();},{times:1});
+   try{
+    const pendingIndex=p.waitForRequest(heldIndex);
+    await query.fill('Divine Orb');await pendingIndex;
+    await p.waitForFunction(()=>document.getElementById('count-global')?.textContent==='Showing 1–25 of 28 matches');
+    await scope.selectOption('NUMERIC');
+    await query.fill('Arc');
+    releaseHeld();
+    await scope.selectOption('ALL');
+    await query.fill('Ultimate Mana Flask');
+    const freshShortcut=p.locator('[data-patch-current-item-shortcut="flask:ultimate-mana-flask:regular"]');
+    await freshShortcut.waitFor();
+    assert.equal(await p.locator('[data-patch-current-item-shortcut]').count(),1);
+    assert.equal(await p.locator('[data-patch-current-item-shortcut="currency:divine-orb:regular"]').count(),0);
+    assert.equal(await query.inputValue(),'Ultimate Mana Flask');
+   }finally{releaseHeld();}
    await p.close();
    const items=await browser.newPage({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'reduce'});
    try{
@@ -260,7 +282,7 @@ async function tabToClear(p,clear){
      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),name);
      assert.ok(await home.evaluate(el=>el===document.activeElement),'Home query regains focus after native Back');
     }
-    // Exact name alone never supersedes actual patch hits.
+    // Exact current-item shortcuts never supersede actual patch hits.
     for(const [name,knownId] of [['Divine Orb',null],['Ultimate Mana Flask','p100-gear-unique-midnight-braid']]){
      await home.fill(name);await home.press('Enter');
      await items.locator('#container-global .entry-row').first().waitFor();
@@ -269,7 +291,59 @@ async function tabToClear(p,clear){
      assert.equal(await items.locator('[data-exact-catalogue-match]').count(),0);
      if(knownId)await items.locator('#container-global [data-eid="'+knownId+'"]').waitFor();
      else await items.waitForFunction(()=>document.getElementById('count-global')?.textContent==='Showing 1–25 of 28 matches');
+     const expectedId=knownId?'flask:ultimate-mana-flask:regular':'currency:divine-orb:regular';
+     const shortcut=items.getByRole('button',{name:'View current item: '+name+' →',exact:true});
+     const patchSnapshot=()=>items.evaluate(()=>({
+      count:document.getElementById('count-global').textContent,
+      rows:[...document.querySelectorAll('#container-global .entry-row')].map(el=>el.dataset.eid),
+      pagers:[...document.querySelectorAll('#container-global .result-pager')].map(el=>el.innerText)
+     }));
+     const original=await patchSnapshot(),beforeDetails=details.length;
+     assert.equal(original.count,knownId?'Showing 1–1 of 1 matches':'Showing 1–25 of 28 matches');
+     await shortcut.waitFor();assert.equal(await shortcut.getAttribute('data-patch-current-item-shortcut'),expectedId);
+     assert.equal(await items.locator('[data-patch-current-item-shortcut]').count(),1);
+     assert.deepEqual(await patchSnapshot(),original);
+     assert.equal(details.length,beforeDetails,'positive patch shortcut does not fetch item detail');
+     assert.ok(await items.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     if(!knownId){
+      const next=items.locator('#container-global .result-pager').first().getByRole('button',{name:'Next results →',exact:true});
+      await next.click();await items.waitForFunction(()=>document.getElementById('count-global').textContent==='Showing 26–28 of 28 matches');
+      assert.equal(await items.locator('[data-patch-current-item-shortcut]').count(),0);
+      await items.locator('#container-global .result-pager').first().getByRole('button',{name:'← Previous results',exact:true}).click();
+      await shortcut.waitFor();assert.deepEqual(await patchSnapshot(),original);
+     }
+     await shortcut.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     await shortcut.focus();assert.ok((await visible(shortcut)).focused);await items.keyboard.press('Enter');
+     await items.waitForURL('**/#item='+encodeURIComponent(expectedId));
+     const pane=items.getByRole('region',{name:name+' item details',exact:true});
+     if(knownId){
+      const current=pane.locator('[data-item-charge-observation]');
+      await current.getByRole('heading',{name:'Base charges from the 1.0.0.2 game files',exact:true}).waitFor();
+      assert.deepEqual(await current.locator('dd').allTextContents(),['75','10']);
+     }else{
+      const current=pane.locator('[data-current-basic-currency101]');
+      await current.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).waitFor();
+      assert.equal(await current.locator('p').nth(1).innerText(),'Maximum stack size: 10.');
+     }
+     assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+     await items.goBack();await shortcut.waitFor();assert.equal(new URL(items.url()).hash,'#page=search-roadmap');
+     assert.equal(await field.inputValue(),name);assert.deepEqual(await patchSnapshot(),original);
      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),name);
+     assert.ok(await home.evaluate(el=>el===document.activeElement),'Home query regains focus after positive patch shortcut Back');
+    }
+    // Keep existing Home search history checks above intact; use the same
+    // Search document for exact filtered/versioned/generic negatives.
+    await home.fill('Divine Orb');await home.press('Enter');
+    await items.locator('[data-patch-current-item-shortcut="currency:divine-orb:regular"]').waitFor();
+    const noShortcut=async()=>assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
+    await items.locator('#source-global').selectOption('NUMERIC');await noShortcut();
+    await items.locator('#source-global').selectOption('ALL');
+    await items.locator('#cat-global').selectOption('Weapons');await noShortcut();
+    await items.locator('#cat-global').selectOption('ALL');
+    await items.locator('[data-vgroup="global"] [data-v="BUFF"]').click();await noShortcut();
+    await items.locator('[data-vgroup="global"] [data-v="ALL"]').click();
+    for(const term of ['Divine Orb 0.5.0','Orb','Mana Flask','Runemastered Divine Orb','zzkocnomatch']){
+     await field.fill(term);await noShortcut();
     }
     assert.equal(manifests.length,1,'one lazy manifest across miss and catalogue routes');
     console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');

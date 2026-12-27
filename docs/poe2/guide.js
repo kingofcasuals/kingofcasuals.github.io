@@ -3068,6 +3068,49 @@ function showExactCatalogueHint(button,rawQuery){
  },180);
 }
 
+// Some exact ordinary names have real patch hits about other items. Keep
+// those patch rows and offer one separate route to the current item itself.
+const patchCurrentItemNames=Object.freeze({
+ 'chaos orb':'currency:chaos-orb:regular',
+ 'divine orb':'currency:divine-orb:regular',
+ 'exalted orb':'currency:exalted-orb:regular',
+ 'regal orb':'currency:regal-orb:regular',
+ 'ultimate mana flask':'flask:ultimate-mana-flask:regular'
+});
+function showPatchCurrentItemShortcut(container,rawQuery,filterKey){
+ const term=normalizeLedgerSearch(rawQuery);
+ if(!Object.hasOwn(patchCurrentItemNames,term))return;
+ const expected=patchCurrentItemNames[term];
+ const button=document.createElement('button');
+ button.type='button';button.className='btn btn-gold patch-current-item-shortcut';button.hidden=true;
+ container.prepend(button);
+ const current=()=>button.isConnected&&button.parentElement===container&&!container.hidden&&
+  currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
+  document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="patch"]')?.getAttribute('aria-pressed')==='true'&&
+  document.getElementById('search-global')?.value===rawQuery&&
+  document.getElementById('cat-global')?.value==='ALL'&&document.getElementById('source-global')?.value==='ALL'&&
+  (document.getElementById('ver-global')?.value||'ALL')==='ALL'&&(pageVerdicts.global||'ALL')==='ALL'&&
+  !explicitLedgerSearchVersion(rawQuery)&&rowPages.global?.key===filterKey&&rowPages.global.offset===0;
+ setTimeout(async()=>{
+  if(!current())return;
+  try{
+   const manifest=await loadCatalogueManifest();
+   if(!current())return;
+   const item=exactCurrentCatalogueHint(manifest.items,rawQuery);
+   if(!item||item.id!==expected||normalizeLedgerSearch(item.name)!==term||
+      item.historical_identity||item.renamed_to||item.withdrawn_filter_notice||
+      item.variant!=='regular'||item.named_upgrade_of||item.filter_statuses?.includes('removed'))return;
+   button.dataset.patchCurrentItemShortcut=item.id;
+   button.textContent='View current item: '+item.name+' →';
+   button.onclick=()=>{
+    if(!current())return;
+    changeItemCatalogue({scope:'items',id:item.id,q:rawQuery,version:'current',open:true,focusId:item.id});
+   };
+   button.hidden=false;
+  }catch{/* The patch results are still complete if the optional item index cannot load. */}
+ },180);
+}
+
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
 let namedUpgradeSerial=0,activeNamedUpgradeReceipt=null;
 // A browser may reject rapid History API writes. Keep the requested controls
@@ -7854,6 +7897,10 @@ function renderPatchPage(viewKey,opts={}) {
   if(catalogueLink&&viewKey==='global'&&!blocksHtml&&!uniqueDaggers&&!clearSearchFilters&&
      !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue&&!noteVersion)
    showExactCatalogueHint(catalogueLink,rawQuery);
+  if(viewKey==='global'&&blocksHtml&&offset===0&&catSel==='ALL'&&verSel==='ALL'&&
+     vFilter==='ALL'&&sourceFilter==='ALL'&&!onlyCheckedGems&&!noteVersion&&!uniqueDaggers&&
+     !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue&&!points.length)
+   showPatchCurrentItemShortcut(container,rawQuery,filterKey);
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   if(viewKey==='global'){
    // Keep edits on either side of Back/Forward. An unchanged restoration must keep its opener.
