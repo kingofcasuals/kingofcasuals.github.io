@@ -72,6 +72,23 @@ const base=new URL('/',process.argv[2]).href;
     a.equal(template.searchParams.get('dates'),'20261211T190000Z/20261211T191500Z');
     await originalSummary.press('Enter');a.ok(!(await calendar.isVisible()));
 
+    a.equal(await p.locator('#tips-upcoming-title').innerText(),'Earlier 1.0 rollout plans');
+    a.equal(await rollout.locator('..').innerText(),'See GGG’s earlier rollout plans and what was later addressed in 1.0.0c.');
+    const plan=p.locator('#page-tips.active #launch-plan'), planSummary=plan.locator(':scope > summary');
+    a.equal(await planSummary.locator('span').first().innerText(),'My starter plan & checklist');
+    a.equal(await plan.getAttribute('open'),null);
+    await planSummary.press('Enter');
+    a.ok(await plan.locator('#launch-plan-title').isVisible());
+    a.equal(await plan.locator('#launch-plan-title').innerText(),'My starter plan');
+    a.equal(await plan.locator('.check-top strong').innerText(),'First-night checklist');
+    const checklist=plan.locator('#launch-checklist');
+    a.deepEqual(await checklist.locator('input').evaluateAll(es=>es.map(e=>e.value)),['space','account','league','class','gear','drops']);
+    a.equal(await checklist.locator('label').filter({has:p.locator('input[value="space"]')}).innerText(),'Check your disk space and make sure the game is up to date before you play.');
+    a.equal(await checklist.locator('label').filter({has:p.locator('input[value="drops"]')}).innerText(),'If you want Twitch Drops, check for an active campaign and link the correct account.');
+    a.doesNotMatch(await checklist.innerText(),/Dec 11|opens at launch|pre-download/i);
+    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await planSummary.press('Enter');a.equal(await plan.getAttribute('open'),null);
+
     await rollout.press('Enter');await p.waitForFunction(()=>document.activeElement?.id==='history-upcoming-11223');
     await p.goBack();await p.waitForFunction(()=>document.activeElement?.matches('#page-tips [aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]'));
 
