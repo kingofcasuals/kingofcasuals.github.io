@@ -9253,14 +9253,27 @@ function handleHashRoute(event) {
     align();
     startMediaVisit();
     const seq=guideViewSequence,allowed=itemArrival('#media-castle-event-24689');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const correctIfClipped=(topMargin=4)=>{
+     const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
+     const bottom=window.visualViewport?.height||innerHeight;
+     if(r.top<top+topMargin||r.bottom>bottom-4){align();rememberMediaVisit();}
+    };
+    requestAnimationFrame(()=>{
      try{
-      if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
-      const r=title.getBoundingClientRect(),top=globalSearchViewportTop();
-      const bottom=window.visualViewport?.height||innerHeight;
-      if(r.top<top+4||r.bottom>bottom-4){align();rememberMediaVisit();}
-     }finally{clearHomeEventPointerArrival(pointerOwner);}
-    }));
+      // A native adjustment after leaving Home can occur before the final
+      // two-frame check. Only the still-owned exact pointer arrival may
+      // repair this first paint; trusted input or route change cancels it.
+      if(pointerOwner&&homeEventPointerArrival===pointerOwner&&seq===guideViewSequence&&
+       currentPage==='media'&&location.hash==='#media-castle-event-24689'&&title.isConnected&&document.activeElement===title)correctIfClipped(8);
+     }finally{
+      requestAnimationFrame(()=>{
+       try{
+        if(!allowed()||seq!==guideViewSequence||document.activeElement!==title)return;
+        correctIfClipped();
+       }finally{clearHomeEventPointerArrival(pointerOwner);}
+      });
+     }
+    });
    });
   }
   else if(isMediaRoute()&&event&&restoreMediaVisit(event))return;

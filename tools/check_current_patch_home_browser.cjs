@@ -54,7 +54,7 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-change-title').innerText(),'What changed at launch?');
     assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
     const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
-    assert.match(await currentPanel.innerText(),/you can have seven traps active instead of five by default/);
+    assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
     assert.match(await currentPanel.innerText(),/Dec 24 Hotfix 5:.*Secrets of the Ancients’ extra Restricted Room placement is temporarily disabled/);
     const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
     assert.match(await earlierPanel.innerText(),/Pale Sovereign’s Demand \(Conqueror’s Demand\) stats now work in every weapon set/);
