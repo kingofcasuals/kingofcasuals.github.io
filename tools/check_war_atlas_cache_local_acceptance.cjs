@@ -463,13 +463,15 @@ async function fitPoint(p,bx,by){
   // Exact post-event-style destruction case, synthetic data only. Every prior
   // ordinary/attack/owner fixture above runs unchanged against cache-v4.
   for(const width of widths){
-   const h=await harness(browser,width,{variant:{destroyedFlags:true}}),p=h.p,attack=p.locator('#attacks-only');
+   const h=await harness(browser,width,{variant:{destroyedFlags:true,destroyedChoiceHistory:true}}),p=h.p,attack=p.locator('#attacks-only');
    try{
     await p.goto(target);await waitText(p,'status',newest);
     A.equal(await p.locator('#status').getAttribute('data-state'),'saved');
     A.equal(await p.locator('#castle-select option').count(),101);
     A.match(await p.locator('#stats').innerText(),/32 \/ 99.*32 \/ 99.*35 \/ 99.*1 destroyed/s);
     A.equal(await p.locator('#event-status').innerText(),'No weapon-related flag supplied in this snapshot.');
+    const findDestroyed=p.locator('#find-destroyed'),destroyedChoice=p.locator('#destroyed-choice');
+    A.equal(await findDestroyed.innerText(),'View destroyed castle #43');A.ok(await findDestroyed.isVisible());A.ok(await destroyedChoice.isHidden());
     const about=p.locator('#about-data'),result=about.locator('#event-official-result');
     A.equal(await about.getAttribute('open'),null);await about.locator('summary').press('Enter');await result.scrollIntoViewIfNeeded();
     A.ok(await result.isVisible());
@@ -508,7 +510,47 @@ async function fitPoint(p,bx,by){
     A.equal(h.rawCalls(),0);
     await p.locator('#owner-clear').press('Enter');await attack.check();
     A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[70,92]);
+    // Discover the exact destroyed record even with both faction and attack filters.
+    await p.locator('#filters [data-faction="Maraketh"]').click();
+    await p.locator('#owner-query').fill('#0');
+    await findDestroyed.press('Space');await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
+    A.equal(await p.locator('#castle-select').inputValue(),'43');
+    A.equal(await p.locator('#owner-query').inputValue(),'#0');A.ok(await attack.isChecked());
+    A.equal(await p.locator('#filters [data-faction="Maraketh"]').getAttribute('aria-pressed'),'true');
+    A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[0,43,70,92]);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play) · Shown outside filters');
+    await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    const selectedRuins=await fitPoint(p,1,16);A.ok(selectedRuins.hit&&selectedRuins.selected>=4,JSON.stringify(selectedRuins));
+    await p.locator('#castle-select').selectOption('');
+    A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[0,70,92]);
+    await p.locator('#owner-clear').click();await p.locator('#filters [data-faction="all"]').click();
+    await p.locator('#history-select').selectOption('2026-01-01T10:00:00Z');await waitText(p,'status','2026-01-01T10:00:00Z');
+    A.ok(await destroyedChoice.isVisible());A.equal(await p.locator('#destroyed-count').textContent(),'2 destroyed castles');
+    A.deepEqual(await destroyedChoice.locator('option').evaluateAll(es=>es.map(e=>e.value)),['','43','44']);
+    A.equal(await destroyedChoice.inputValue(),'');A.ok(await findDestroyed.isDisabled());
+    await destroyedChoice.selectOption('44');await findDestroyed.click();
+    await waitText(p,'details','Castle #44 · Destroyed — no longer in play');A.equal(await p.locator('#castle-select').inputValue(),'44');
+    A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));
+    A.equal(await p.locator('#history-select').inputValue(),'2026-01-01T10:00:00Z');
+    await noOverflow(p);const enlarged=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    const controls=await p.evaluate(()=>['destroyed-choice','find-destroyed'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {id,height:r.height,width:r.width,left:r.left,right:r.right,viewport:innerWidth};}));
+    A.ok(controls.every(r=>r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=r.viewport+1),'enlarged destroyed shortcut controls retain their hit area: '+JSON.stringify(controls));
+    await destroyedChoice.selectOption('43');A.equal(await destroyedChoice.inputValue(),'43');A.ok(await findDestroyed.isEnabled());
+    await findDestroyed.press('Enter');
+    await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
+    A.equal(await p.locator('#castle-select').inputValue(),'43');
+    A.equal(await p.locator('#castle-records tr[data-selected="true"] [data-record-castle]').getAttribute('data-record-castle'),'43');
+    A.equal(await p.locator('#history-select').inputValue(),'2026-01-01T10:00:00Z');
+    A.equal(await p.locator('#owner-query').inputValue(),'');
+    A.equal(await p.locator('#filters [data-faction="all"]').getAttribute('aria-pressed'),'true');
+    A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play)');
+    await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    await noOverflow(p);
+    await enlarged.evaluate(e=>e.remove());
+    A.equal(h.rawCalls(),0);
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
+    A.ok(await p.locator('#destroyed-actions').isHidden());A.ok(await findDestroyed.isDisabled());A.equal(await destroyedChoice.inputValue(),'');
     A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal(await p.locator('#show-owners').isEnabled(),false);
     A.equal(await p.locator('#castle-select option').count(),101);A.equal(await p.locator('#castle-records tr').count(),100);
     A.doesNotMatch(await p.locator('#stats').innerText(),/destroyed/);
@@ -528,6 +570,7 @@ async function fitPoint(p,bx,by){
     A.match(await p.locator('#history-metrics').innerText(),/1 destroyed/);
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play)');
+    A.equal(await findDestroyed.innerText(),'View destroyed castle #43');A.ok(await findDestroyed.isEnabled());A.ok(await destroyedChoice.isHidden());
     A.equal(h.rawCalls(),0);A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'destroyed castle history, no active weapon/attack/owner implication, layout and no raw requests');
    }finally{h.releaseRaw();await p.close();}
