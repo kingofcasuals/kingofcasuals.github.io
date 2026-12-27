@@ -119,6 +119,38 @@ const base=new URL('/',process.argv[2]).href;
  const orb=await text('currency:fracturing-orb:regular','Fracturing Orb');
  assert.match(orb,/at least four Fracturable Modifiers/);
  assert.doesNotMatch(orb,/Strength requirement|Required level/);
+
+ // Actual current-only currency cards: exact name, distinct operation, stack, source and return.
+ await p.goto(base+'#items');
+ const ver=global.getByRole('combobox',{name:'Version',exact:true});
+ await ver.selectOption('current');
+ for(const [name,id,copy,vaal,db] of [
+  ['Orb of Alchemy','currency:orb-of-alchemy:regular','Turn a Normal (white) or Magic (blue) item into a Rare (yellow) item with four random modifiers. It replaces the item’s existing rolls, so use it only if you are willing to reroll them.','orb_of_alchemy','Orb_of_Alchemy'],
+  ['Regal Orb','currency:regal-orb:regular','Turn a Magic (blue) item into a Rare (yellow) item, keeping its existing modifiers and adding one. Use it when you want to keep a Magic item’s existing rolls.','regal_orb','Regal_Orb']
+ ]){
+  await search.fill(name);
+  const opener=global.getByRole('button',{name:'Details for '+name,exact:true});
+  await opener.waitFor();assert.equal(await opener.getAttribute('data-item-id'),id);
+  assert.equal(await opener.evaluate(e=>e.closest('article').querySelector('.item-result-meta').innerText),'Currency · Orb · 1.0.1');
+  await opener.press('Enter');
+  const pane=global.getByRole('region',{name:name+' item details',exact:true});
+  const current=pane.locator('[data-current-basic-currency101]');await current.waitFor();
+  assert.equal(await current.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).count(),1);
+  assert.equal(await current.locator('p').nth(0).innerText(),copy);
+  assert.equal(await current.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+  assert.deepEqual(await current.locator('a').evaluateAll(links=>links.map(a=>a.href)),['https://vaal.tools/currency/'+vaal+'/','https://poe2db.tw/us/'+db]);
+  assert.doesNotMatch(await pane.innerText(),/Required level|Minimum Modifier Level|1\.0\.0 patch notes/);
+  assert.equal(await pane.locator('[data-item-current-crafting101], [data-current-named-upgrade]').count(),0);
+  await p.goBack();await opener.waitFor();
+  await p.waitForFunction(itemId=>{
+   const button=[...document.querySelectorAll('#page-search-roadmap.active button[data-item-id]')].find(e=>e.dataset.itemId===itemId);
+   return button?.getAttribute('aria-expanded')==='false'&&document.activeElement===button;
+  },id,{timeout:8000});
+  assert.equal(await search.inputValue(),name);assert.equal(await ver.inputValue(),'current');
+  await ver.selectOption('historic');await global.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  await ver.selectOption('current');await opener.waitFor();
+ }
+ await ver.selectOption('all');
  assert.match(await text('crafting:ancient-liquid-despair:regular','Ancient Liquid Despair'),/Sapphires\. Amount not listed in the 1\.0\.0 patch notes/);
  assert.match(await p.locator('[data-item-current-crafting101]').innerText(),/Sapphire: 3–5% increased Skill Effect Duration/);
  assert.match(await text('socketable:idol-of-maxarius:regular','Idol of Maxarius'),/0\.30 Flask Charges per Second when socketed into a Sceptre/);

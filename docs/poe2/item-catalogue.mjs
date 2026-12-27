@@ -7159,7 +7159,39 @@ function renderNamedUpgrade(envelope,row){
  }
  return section;
 }
+
+ // Current-only separately sourced ordinary currency profiles. No patch-history or art claim.
+ function currentBasicCurrency101(envelope,row){
+  const pins={"currency:orb-of-alchemy:regular":{"observation":{"version":"1.0.1","evidence_scope":"rendered_exact_item_tooltips","source_version_label":"PoE2 v1.0.1","name":"Orb of Alchemy","kind":"currency","slot":"Orb","variant":"regular","source":"https://vaal.tools/currency/orb_of_alchemy/","corroboration":"https://poe2db.tw/us/Orb_of_Alchemy","corroboration_listing":"https://poe2db.tw/us/Currency_Tab","stack_max":20,"target_rarities":["Normal","Magic"],"outcome_rarity":"Rare","operation":"reroll_to_rare","random_modifiers":4,"retains_existing_modifiers":false},"record":{"name":"Orb of Alchemy","kind":"currency","slot":"Orb","variant":"regular","item_coverage":"unpublished","change_evidence":"no_documented_change","change_source":null,"fields":{}},"detail_sha256":"ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd"},"currency:regal-orb:regular":{"observation":{"version":"1.0.1","evidence_scope":"rendered_exact_item_tooltips","source_version_label":"PoE2 v1.0.1","name":"Regal Orb","kind":"currency","slot":"Orb","variant":"regular","source":"https://vaal.tools/currency/regal_orb/","corroboration":"https://poe2db.tw/us/Regal_Orb","corroboration_listing":"https://poe2db.tw/us/Currency_Tab","stack_max":20,"target_rarities":["Magic"],"outcome_rarity":"Rare","operation":"upgrade_to_rare","random_modifiers":1,"retains_existing_modifiers":true},"record":{"name":"Regal Orb","kind":"currency","slot":"Orb","variant":"regular","item_coverage":"unpublished","change_evidence":"no_documented_change","change_source":null,"fields":{}},"detail_sha256":"31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63"}};
+  const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
+  const o=envelope?.current_basic_currency_101,r=envelope?.record;
+  const same=(a,b)=>{
+   if(a===b)return true;
+   if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+   const keys=Object.keys(b);return Object.keys(a).length===keys.length&&keys.every(k=>Object.hasOwn(a,k)&&same(a[k],b[k]));
+  };
+  if(!pin||!o||!r||envelope.schema_version!==1||envelope.version!=='1.0.0'||envelope.id!==row.id||
+     row.current_basic_currency_101!==true||row.detail?.sha256!==pin.detail_sha256||row.historical_identity||
+     row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed')||
+     !['name','kind','slot','variant','item_coverage','change_evidence'].every(k=>row[k]===r[k])||
+     !same(envelope.sources,{})||!same(o,pin.observation)||!same(r,pin.record))return null;
+  const section=create('section');section.dataset.currentBasicCurrency101='';
+  section.append(create('h4','What it does · 1.0.1'));
+  if(o.operation==='reroll_to_rare'){
+   section.append(create('p','Turn a Normal (white) or Magic (blue) item into a Rare (yellow) item with four random modifiers. It replaces the item’s existing rolls, so use it only if you are willing to reroll them.'));
+  }else{
+   section.append(create('p','Turn a Magic (blue) item into a Rare (yellow) item, keeping its existing modifiers and adding one. Use it when you want to keep a Magic item’s existing rolls.'));
+  }
+  section.append(create('p','Maximum stack size: '+o.stack_max+'.'));
+  const refs=create('p');
+  for(const [i,[label,url]] of [['Vaal Tools · 1.0.1 item data ↗',o.source],['PoE2DB · exact item ↗',o.corroboration]].entries()){
+   if(i)refs.append(' · ');const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a);
+  }
+  section.append(refs);return section;
+ }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null, mountedSocketStats=false, named101Stats=false) {
+  const ordinaryCurrency=currentBasicCurrency101(envelope,row);
+  if(ordinaryCurrency){parent.replaceChildren(ordinaryCurrency);return false;}
   const special=envelope?.historical_special_lookup;
   const specialExact={
     'unique:demigod-s-virtue:regular':["Demigod's Virtue",'Helmet','Golden Visage','race_prize','https://www.pathofexile.com/forum/view-thread/3782632','https://poe2db.tw/us/Demigods_Virtue','https://poe2db.tw/us/Unrevealed'],
@@ -8464,7 +8496,7 @@ function renderNamedUpgrade(envelope,row){
    const article = document.createElement('article');
    const name=displayName(row);
    const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
-   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':row.named_upgrade_of?'1.0.1':'1.0';
+   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':(row.named_upgrade_of||row.current_basic_currency_101===true)?'1.0.1':'1.0';
    const removed=row.filter_statuses?.includes('removed');
    const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.acquisition_only?'How to get it':row.reviewed_properties&&row.kind!=='unique'?'Some stats':!row.reviewed_properties&&row.current_item_reference?'Item reference':'';
    const meta=create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · '));

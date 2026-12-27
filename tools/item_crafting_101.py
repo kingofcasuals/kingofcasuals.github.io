@@ -13,3 +13,34 @@ def selected_crafting_101(key, record, sources):
     if record != EXPECTED_ITEMS[key] or any(sources.get(sid) != proof for sid, proof in EXPECTED_SOURCES[key].items()):
         raise ValueError('Wrong exact 1.0.1 crafting predecessor: ' + key)
     return deepcopy(obs)
+
+# These two exact current currency pages were rendered with a 1.0.1 version
+# label and their effects/stack corroborated by the named PoE2DB currency listing.
+# This is a semantic tooltip witness, not a hash of source HTTP bytes or a 1.0 patch change.
+BASIC_CURRENCY_101 = {'currency:orb-of-alchemy:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Orb of Alchemy', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/orb_of_alchemy/', 'corroboration': 'https://poe2db.tw/us/Orb_of_Alchemy', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'target_rarities': ['Normal', 'Magic'], 'outcome_rarity': 'Rare', 'operation': 'reroll_to_rare', 'random_modifiers': 4, 'retains_existing_modifiers': False}, 'currency:regal-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Regal Orb', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/regal_orb/', 'corroboration': 'https://poe2db.tw/us/Regal_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'target_rarities': ['Magic'], 'outcome_rarity': 'Rare', 'operation': 'upgrade_to_rare', 'random_modifiers': 1, 'retains_existing_modifiers': True}}
+
+def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUMMARY):
+    if version != '1.0.0':
+        raise ValueError('Unexpected catalogue envelope version')
+    def normalized(s):
+        return ' '.join(s.casefold().split())
+    existing = {row['id'] for row in items}
+    existing_names = {normalized(n) for row in items for n in [row['name'], *row.get('aliases', [])]}
+    for id_, proof in BASIC_CURRENCY_101.items():
+        if id_ in existing or normalized(proof['name']) in existing_names:
+            raise ValueError('Duplicate exact current currency '+id_)
+        record = {'name': proof['name'], 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular',
+                  'item_coverage': 'unpublished', 'change_evidence': 'no_documented_change',
+                  'change_source': None, 'fields': {}}
+        envelope = {'schema_version': 1, 'version': version, 'id': id_, 'record': record,
+                    'sources': {}, 'current_basic_currency_101': deepcopy(proof)}
+        raw = json_bytes(envelope)
+        from hashlib import sha256
+        digest = sha256(raw).hexdigest()
+        path = DIR / (id_.replace(':', '--') + '.' + digest + '.json')
+        if path in files:
+            raise ValueError('Duplicate exact current currency path '+id_)
+        files[path] = raw
+        items.append({'id': id_, **{k: record[k] for k in SUMMARY}, 'current_basic_currency_101': True,
+                      'detail': {'url': path.as_posix(), 'sha256': digest}})
+    items.sort(key=lambda r:r['id'])

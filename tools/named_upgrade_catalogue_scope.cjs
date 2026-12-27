@@ -2,7 +2,9 @@
 const A=require('node:assert/strict'),{createHash}=require('node:crypto');
 const pack=require('../docs/poe2/data/named-upgrade-variants-101.json');
 const groups=pack.groups;
-const NEW=305,PRIOR=1942,OLD_CURRENT=1919,HISTORICAL=23,CURRENT=OLD_CURRENT+NEW,TOTAL=PRIOR+NEW;
+const NEW=305,PRIOR=1942,OLD_CURRENT=1919,HISTORICAL=23;
+const CURRENT_CURRENCY={"currency:orb-of-alchemy:regular":"ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd","currency:regal-orb:regular":"31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63"};
+const CURRENT=OLD_CURRENT+NEW+2,TOTAL=PRIOR+NEW+2;
 A.equal(pack.schema,1);A.equal(pack.version,'1.0.1');A.equal(pack.snapshot,'320dfed2fa05');A.equal(groups.length,NEW);
 A.equal(groups.reduce((n,g)=>n+g.outcomes.length,0),337);
 const ids=new Set(groups.map(g=>g.id));A.equal(ids.size,NEW);
@@ -11,7 +13,13 @@ function assertFixedUpgradeIndex(rows){
  const byId=new Map(rows.map(r=>[r.id,r]));
  A.equal(rows.length,TOTAL);A.equal(byId.size,TOTAL);
  const upgraded=rows.filter(r=>r.named_upgrade_of);A.deepEqual(upgraded.map(r=>r.id).sort(),[...ids].sort());
- const old=rows.filter(r=>!ids.has(r.id)),archive=old.filter(r=>r.historical_identity),current=old.filter(r=>!r.historical_identity);
+ const newCurrency=rows.filter(r=>Object.hasOwn(CURRENT_CURRENCY,r.id));
+ A.equal(newCurrency.length,2);
+ for(const [id,name] of [['currency:orb-of-alchemy:regular','Orb of Alchemy'],['currency:regal-orb:regular','Regal Orb']]){
+  const row=byId.get(id);A.deepEqual([row.name,row.kind,row.slot,row.variant,row.change_evidence,row.current_basic_currency_101],[name,'currency','Orb','regular','no_documented_change',true]);
+  A.equal(row.detail.sha256,CURRENT_CURRENCY[id]);A.equal(row.historical_identity,undefined);A.equal(row.thumbnail,undefined);A.equal(row.ledger_ids,undefined);
+ }
+ const old=rows.filter(r=>!ids.has(r.id)&&!Object.hasOwn(CURRENT_CURRENCY,r.id)),archive=old.filter(r=>r.historical_identity),current=old.filter(r=>!r.historical_identity);
  A.equal(old.length,PRIOR);A.equal(archive.length,HISTORICAL);A.equal(current.length,OLD_CURRENT);
  const dreamer=byId.get('unique:dreamer-s-benediction:regular');
  A.deepEqual([dreamer.name,dreamer.kind,dreamer.slot,dreamer.variant,dreamer.change_evidence],["Dreamer's Benediction",'unique','Gloves','regular','no_documented_change']);
