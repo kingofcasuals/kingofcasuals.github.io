@@ -4130,16 +4130,77 @@ const SYNERGY_LIMINAL_ITEM_HASH='#item='+encodeURIComponent(SYNERGY_LIMINAL_ITEM
 let pendingSynergyItem=null;
 const CURRENT_SUPPORT_BROWSE_DOCUMENT=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let currentSupportBrowseSequence=0,pendingCurrentSupportBrowse=null;
+const CURRENT_SUPPORT_BROWSE_TARGETS=Object.freeze({
+ '#current-support-catalogue':Object.freeze({opener:'synergy-browse-current-supports',query:'1.0.1'}),
+ '#current-support-catalogue-long-fuse':Object.freeze({opener:'synergy-compare-long-fuse',query:'Long Fuse 1.0.1'})
+});
+function currentSupportBrowseTarget(hash){
+ return Object.hasOwn(CURRENT_SUPPORT_BROWSE_TARGETS,hash)?CURRENT_SUPPORT_BROWSE_TARGETS[hash]:null;
+}
+function grenadeComparisonAvailable(){
+ const exact=(id,name,rank,craft,slug,db,delta)=>{
+  const row=currentSupportSearchRows.get(id);
+  return row?.id===id&&row.entity===name&&row.ver==='1.0.1'&&row.cat==='Support Gems'&&
+   row.currentSupportOnly===true&&!row.steamOnly&&row.familyTier===rank&&row.craftLevel===craft&&
+   row.slug===slug&&row.db===db&&row.source_status==='Checked against 1.0.1 game data'&&row.delta===delta;
+ };
+ return exact('cs101-long-fuse-i','Long Fuse I',1,4,'long_fuse_i','Long_Fuse_I','Supported skills have 50% increased Detonation Time; their detonations deal 30% more damage. Grenades can still be detonated early for the bonus.')&&
+  exact('cs101-long-fuse-ii','Long Fuse II',2,5,'long_fuse_ii','Long_Fuse_II','Supported skills have 70% increased Detonation Time; their detonations deal 35% more damage. Grenades can still be detonated early for the bonus.');
+}
+function grenadeComparisonRoute(steps,selected){
+ return Array.isArray(steps)&&steps.length===2&&steps[0]==='p100-sk-2'&&steps[1]==='p100-sk-18-explosive-grenade'&&
+  steps.includes(selected)&&grenadeComparisonAvailable();
+}
+function currentSupportBrowseValues(picker){
+ return ['#synergy-weapon','#synergy-swap','#synergy-skill'].map(id=>picker?.querySelector(id)?.value??'');
+}
+function currentSupportCompareSelection(picker,link){
+ const values=currentSupportBrowseValues(picker);
+ return picker?.querySelector('#synergy-compare-long-fuse')===link&&picker.querySelector('#synergy-result')?.contains(link)&&
+  (values[0]==='crossbow'||(values[0]&&values[1]==='crossbow'))&&
+  grenadeComparisonRoute(['p100-sk-2','p100-sk-18-explosive-grenade'],values[2]);
+}
+function currentSupportCompareOriginReady(receipt){
+ const picker=document.getElementById('skill-synergy-picker'),link=document.getElementById('synergy-compare-long-fuse');
+ return receipt?.route==='#current-support-catalogue-long-fuse'&&receipt.opener==='synergy-compare-long-fuse'&&
+  picker?.open===true&&link?.isConnected&&link.getAttribute('href')===receipt.route&&
+  currentSupportCompareSelection(picker,link)&&Array.isArray(receipt.selection)&&
+  JSON.stringify(currentSupportBrowseValues(picker))===JSON.stringify(receipt.selection);
+}
+function bindCurrentSupportBrowse(link,picker,hash){
+ const target=currentSupportBrowseTarget(hash);
+ if(!target||link?.id!==target.opener||link.getAttribute('href')!==hash)return;
+ const compare=hash==='#current-support-catalogue-long-fuse';
+ bindSynergyLink(link,(event,keyboard)=>{
+  if(!event.isTrusted||currentPage!=='p100'||!picker.open||!link.getClientRects().length||
+     !['#skill-synergy','#page=p100'].includes(location.hash)||
+     (compare&&!currentSupportCompareSelection(picker,link)))return;
+  const state={...history.state};
+  pendingCurrentSupportBrowse=null;
+  if(keyboard){
+   const receipt={document:CURRENT_SUPPORT_BROWSE_DOCUMENT,key:++currentSupportBrowseSequence,from:location.hash,y:scrollY,
+    route:hash,opener:target.opener,selection:compare?currentSupportBrowseValues(picker):null};
+   state.currentSupportBrowseOrigin=receipt;pendingCurrentSupportBrowse=receipt;
+  }else delete state.currentSupportBrowseOrigin;
+  history.replaceState(state,'');
+ });
+}
 function restoreCurrentSupportBrowseOrigin(event){
  const receipt=history.state?.currentSupportBrowseOrigin;
+ const target=currentSupportBrowseTarget(receipt?.route);
+ const compare=receipt?.route==='#current-support-catalogue-long-fuse';
  if(!event?.oldURL||new URL(event.oldURL).hash!=='#page=search-roadmap'||location.hash!==receipt?.from||
-    receipt.document!==CURRENT_SUPPORT_BROWSE_DOCUMENT||!Number.isFinite(receipt.y)||
-    activeCurrentSupportBrowse?.key!==receipt.key||activeCurrentSupportBrowse.document!==receipt.document)return false;
+    !target||receipt.opener!==target.opener||receipt.document!==CURRENT_SUPPORT_BROWSE_DOCUMENT||!Number.isFinite(receipt.y)||
+    activeCurrentSupportBrowse?.key!==receipt.key||activeCurrentSupportBrowse.document!==receipt.document||
+    activeCurrentSupportBrowse.route!==receipt.route||activeCurrentSupportBrowse.opener!==receipt.opener||
+    (compare&&(!event.isTrusted||!currentSupportCompareOriginReady(receipt)||
+     JSON.stringify(activeCurrentSupportBrowse.selection)!==JSON.stringify(receipt.selection))))return false;
  activeCurrentSupportBrowse=null;
  routeToGuideView('p100',()=>{
   goPageReady('p100',false);
-  const link=document.getElementById('synergy-browse-current-supports');
-  if(!link)return;
+  const link=document.getElementById(target.opener);
+  if(!link||link.getAttribute('href')!==receipt.route)return;
+  if(compare&&!currentSupportCompareOriginReady(receipt))return;
   link.closest('details').open=true;
   link.focus({preventScroll:true});
   const seq=guideViewSequence,guard=new AbortController(),{signal}=guard;
@@ -4171,17 +4232,7 @@ function initSkillSynergy(){
   // Leave the default link navigation and its Back/Forward entry intact.
  });
  const supportBrowse=picker.querySelector('#synergy-browse-current-supports');
- bindSynergyLink(supportBrowse,(event,keyboard)=>{
-  if(!event.isTrusted||currentPage!=='p100'||!picker.open||!supportBrowse.getClientRects().length||
-     !['#skill-synergy','#page=p100'].includes(location.hash))return;
-  const state={...history.state};
-  pendingCurrentSupportBrowse=null;
-  if(keyboard){
-   const receipt={document:CURRENT_SUPPORT_BROWSE_DOCUMENT,key:++currentSupportBrowseSequence,from:location.hash,y:scrollY};
-   state.currentSupportBrowseOrigin=receipt;pendingCurrentSupportBrowse=receipt;
-  }else delete state.currentSupportBrowseOrigin;
-  history.replaceState(state,'');
- });
+ bindCurrentSupportBrowse(supportBrowse,picker,'#current-support-catalogue');
  const primary=picker.querySelector("#synergy-weapon");
  const secondary=picker.querySelector("#synergy-swap");
  const select=picker.querySelector("#synergy-skill");
@@ -4308,7 +4359,8 @@ function initSkillSynergy(){
     return `<li><strong>${esc(item.name)} · ${esc(copy.role)}</strong><div>${esc(requirement)}</div><div>${esc(copy.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a>${guideLink}</li>`;
    }).join("");
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
-   return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
+   const comparison=grenadeComparisonRoute(route.steps,select.value)?'<div data-synergy-grenade-compare><p>Long Fuse trades a longer fuse for more detonation damage. I: 50% increased time, 30% more damage. II: 70% increased time, 35% more damage. Grenades detonated early still get the bonus.</p><a class="btn" id="synergy-compare-long-fuse" href="#current-support-catalogue-long-fuse">Compare Long Fuse →</a></div>':'';
+   return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p>${comparison}</section>`};
   });
   showIndependentChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)));
   const weapon=stepWeaponLabel(select.value);
@@ -4316,6 +4368,7 @@ function initSkillSynergy(){
   const affected=[...new Set(steps.map(id=>SYNERGY_SKILLS[id].name))];
   const announced=steps.map(renderAnnouncedPickerPatch100c).join("");
   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${renderPickerSkillDelta101(select.value,anchor)}${announced}${affected.map(renderHotfix9).join("")}${cards.map(card=>card.html).join("")}`;
+  bindCurrentSupportBrowse(result.querySelector('#synergy-compare-long-fuse'),picker,'#current-support-catalogue-long-fuse');
   const conditions=[...new Set(cards.map(card=>card.condition))];
   const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" interaction examples. ")+conditions.join(" ");
   if(status.textContent!==announcement)status.textContent=announcement;
@@ -9570,6 +9623,10 @@ function handleHashRoute(event) {
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
+  // Consume only the finite contextual intent now, before an async view load.
+  // A different hash drops it; the existing generic browse receipt is unchanged.
+  const compareBrowseReceipt=pendingCurrentSupportBrowse?.route==='#current-support-catalogue-long-fuse'?pendingCurrentSupportBrowse:null;
+  if(compareBrowseReceipt)pendingCurrentSupportBrowse=null;
   if(h!=='media-castle-event-24689'){clearHomeEventNativeForward();clearHomeEventPointerArrival();}
   const analyticsReturn=document.documentElement.dataset.analyticsPatchReturn;
   if(analyticsReturn&&location.hash!==analyticsReturn&&
@@ -9944,19 +10001,23 @@ function handleHashRoute(event) {
       }
     }
     if(DATA.classes.some(c=>c.id===h))jumpToClass(h,false,mediaActivation);else goPage('classes',false);
-  } else if(h==='current-support-catalogue'||currentSupportSearchRows.has(h)){
+  } else if(currentSupportBrowseTarget('#'+h)||currentSupportSearchRows.has(h)){
     const support=currentSupportSearchRows.get(h);
+    const target=currentSupportBrowseTarget('#'+h);
     routeToGuideView('search-roadmap',()=>{
       resetPageFilters('global',false);
       const field=document.getElementById('search-global');
-      field.value=support?support.entity+' 1.0.1':'1.0.1';
+      field.value=support?support.entity+' 1.0.1':target.query;
       document.getElementById('cat-global').value='Support Gems';
       goPageReady('search-roadmap',false);
       const destination=support?'#'+h:'#page=search-roadmap';
       if(!support){
-       const receipt=pendingCurrentSupportBrowse;
-       pendingCurrentSupportBrowse=null;
-       const exact=receipt?.document===CURRENT_SUPPORT_BROWSE_DOCUMENT&&event?.oldURL&&new URL(event.oldURL).hash===receipt.from;
+       const compare=h==='current-support-catalogue-long-fuse';
+       const receipt=compare?compareBrowseReceipt:pendingCurrentSupportBrowse;
+       if(!compare)pendingCurrentSupportBrowse=null;
+       const exact=receipt?.document===CURRENT_SUPPORT_BROWSE_DOCUMENT&&receipt.route==='#'+h&&receipt.opener===target.opener&&
+        event?.oldURL&&new URL(event.oldURL).hash===receipt.from&&
+        (!compare||(event.isTrusted&&currentSupportCompareOriginReady(receipt)));
        activeCurrentSupportBrowse=exact?receipt:null;
        history.replaceState(exact?{currentSupportBrowseArrival:receipt}:null,'',destination);rememberGlobalSearchVisit();
       }
