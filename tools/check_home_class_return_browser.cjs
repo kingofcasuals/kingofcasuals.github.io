@@ -5,6 +5,8 @@ const { [engine]:browser }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlight .class-name';
+const mercenary='#starter-grid [href="#cls-mercenary"]', mercenaryDestination='#cls-mercenary.highlight .class-name';
+const witchHistories=['Infernalist','Blood Mage','Lich'], mercenaryHistories=['Witchhunter','Gemling Legionnaire','Tactician'];
 (async()=>{const b=await browser.launch({executablePath});try{
  for(const [width,height] of [[320,568],[390,600]]){
   const c=await b.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
@@ -28,6 +30,27 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
     }
    };
    const clearOfSticky=(sel,page=p)=>page.locator(sel).evaluate(n=>{const r=n.getBoundingClientRect(),bar=document.querySelector('.mobile-bar');return r.top>=Math.floor(bar?.offsetHeight?bar.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;});
+   const profile=async(page,id,names,opened=[])=>{
+    const card=page.locator('#page-classes.active #'+id);
+    assert.equal(await card.locator('.class-guide').count(),1,id+' has its practical guide');
+    assert.ok(await card.locator('.class-guide').isVisible(),id+' practical guide is displayed');
+    assert.deepEqual(await card.locator('.class-guide > div > strong').allTextContents(),
+     ['Playstyle:','Which Ascendancy?','First night:','What to watch for:'],id+' existing guide');
+    const state=await card.evaluate(el=>{
+     const guide=el.querySelector(':scope > .class-guide'),core=el.querySelector(':scope > details[data-class-core-kit]');
+     const boxes=[...el.querySelectorAll(':scope > .asc-box')],children=[...el.children];
+     return {guideFirst:!!guide&&boxes.every(box=>children.indexOf(guide)<children.indexOf(box)),
+      coreLast:!!core&&boxes.every(box=>children.indexOf(core)>children.indexOf(box)),coreOpen:core?.open,
+      coreLabel:core?.querySelector('summary')?.textContent,
+      histories:boxes.map(box=>{const head=box.querySelector('.asc-head'),panel=box.querySelector('.asc-body');
+       return [head.getAttribute('aria-label'),box.classList.contains('open'),head.getAttribute('aria-expanded'),
+        head.getAttribute('aria-controls')===panel.id,getComputedStyle(panel).display];
+      })};
+    });
+    assert.deepEqual(state,{guideFirst:true,coreLast:true,coreOpen:false,coreLabel:'How the class plays',
+     histories:names.map(name=>['History for '+name,opened.includes(name),String(opened.includes(name)),
+      true,opened.includes(name)?'block':'none'])},id+' practical first, exact history and optional mechanics state');
+   };
    await p.goto(base+'__qa_origin__');await p.goto(base);
    await p.locator('#page-overview.active [href="#home-playstyle-paths"]').press('Enter');await active('#home-playstyle-paths');
    const before=await p.evaluate(()=>history.length);
@@ -48,13 +71,14 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
    await p.waitForFunction(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;},destination);
    assert.equal(await clearOfSticky(destination),true);
    assert.equal(await p.locator('#cls-witch').getByRole('heading',{name:'Witch',exact:true,level:3}).count(),1);
-   assert.ok(await p.locator('#cls-witch .asc-box.open').count()>0);
+   await profile(p,'cls-witch',witchHistories);
    await p.goBack();await active(witch);
    assert.equal(await filter.getAttribute('aria-pressed'),'true');
    assert.equal(p.url(),base+'#home-playstyle-paths');
    assert.equal(await clearOfSticky(witch),true);
    await p.goForward();await active(destination);
    assert.equal(await p.evaluate(()=>history.length),before+1);
+   await profile(p,'cls-witch',witchHistories);
    assert.deepEqual(await p.evaluate(()=>[
     matchMedia('(prefers-reduced-motion: reduce)').matches,getComputedStyle(document.documentElement).scrollBehavior,
     window.guideScrollChecks.filter(([id])=>id==='class-name').map(([,behavior])=>behavior)
@@ -64,6 +88,20 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
    await cold.locator(destination).waitFor();
    assert.equal(await cold.locator(destination).evaluate(n=>n===document.activeElement),false);
    assert.ok(await cold.locator('#cls-witch .asc-box.open').count()>0);
+   await profile(cold,'cls-witch',witchHistories,witchHistories);
+   // Manual history remains opt-in and independent after a native Forward.
+   const infernalist=p.locator('#cls-witch').getByRole('button',{name:'History for Infernalist',exact:true});
+   await infernalist.press('Enter');
+   await profile(p,'cls-witch',witchHistories,['Infernalist']);
+   await infernalist.press('Space');
+   await profile(p,'cls-witch',witchHistories);
+   const core=p.locator('#cls-witch details[data-class-core-kit]');
+   await core.locator('summary').press('Enter');
+   assert.equal(await core.evaluate(el=>el.open),true);
+   assert.match(await core.locator('p').innerText(),/^In 1\.0\.0, Witch also gains Soul Extraction/);
+   assert.equal(await p.locator('#cls-witch .asc-box.open').count(),0);
+   await core.locator('summary').press('Enter');
+   await profile(p,'cls-witch',witchHistories);
    await p.goBack();await active(witch);
    const tree='#page-classes a[href="./passive-map/"]';
    const lane=p.locator('#starter-minion-routes');
@@ -111,6 +149,7 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
      await drift.locator(witch).press('Enter');await active(destination,drift);
      assert.equal(new URL(drift.url()).hash,'#cls-witch');
      assert.equal(await drift.evaluate(()=>history.length),initial.depth+1);
+     await profile(drift,'cls-witch',witchHistories);
      const owner=await drift.evaluate(()=>history.state?.homeStarterClassDestination?.documentId);
      assert.equal(typeof owner,'string');assert.ok(owner.length>0);
      await drift.evaluate(()=>{window.__homeStarterClockOverride+=1;});
@@ -126,15 +165,39 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
      assert.equal(await drift.evaluate(()=>history.state?.homeStarterClassDestination?.documentId),owner);
      assert.equal(await drift.evaluate(()=>performance.timeOrigin),initial.clock+1);
      assert.equal(await clearOfSticky(destination,drift),true);
+     await profile(drift,'cls-witch',witchHistories);
      // Reload retains the URL, not the previous document's focus receipt.
      await drift.reload();await drift.locator(destination).waitFor();
      assert.equal(await drift.locator(destination).evaluate(n=>n===document.activeElement),false);
      assert.notEqual(await drift.evaluate(()=>homeStarterClassDocumentId),owner);
      assert.ok(await drift.locator('#cls-witch .asc-box.open').count()>0);
+     await profile(drift,'cls-witch',witchHistories,witchHistories);
      console.log('PASS',engine,width,'Home starter receipt survives forced +1ms same-document precision shift; reload cannot reuse old owner');
     }finally{await drift.close();}
    }
-   console.log('PASS '+engine+' '+width+'×'+height+': Home card keyboard, history/focus/filtered Home return, cold fragment, modified link and reduced motion');
+   // Same browser/page, second class through the real playstyle pointer/touch route.
+   // This visit can truncate old forward entries, so do not infer new history depth.
+   const ranged=p.getByRole('button',{name:'Fight from range',exact:true});
+   await ranged.press('Space');
+   assert.equal(await ranged.getAttribute('aria-pressed'),'true');
+   await p.locator(mercenary).scrollIntoViewIfNeeded();
+   if(width===320)await p.locator(mercenary).tap();else await p.locator(mercenary).click();
+   await active(mercenaryDestination);
+   assert.equal(p.url(),base+'#cls-mercenary');
+   assert.equal(await clearOfSticky(mercenaryDestination),true);
+   await profile(p,'cls-mercenary',mercenaryHistories);
+   await p.goBack();await active(mercenary);
+   assert.equal(p.url(),base+'#home-playstyle-paths');
+   assert.equal(await ranged.getAttribute('aria-pressed'),'true');
+   assert.equal(await clearOfSticky(mercenary),true);
+   await p.goForward();await active(mercenaryDestination);
+   assert.equal(p.url(),base+'#cls-mercenary');
+   await profile(p,'cls-mercenary',mercenaryHistories);
+   await p.goBack();await active(mercenary);
+   assert.equal(p.url(),base+'#home-playstyle-paths');
+   assert.equal(await ranged.getAttribute('aria-pressed'),'true');
+   assert.equal(await clearOfSticky(mercenary),true);
+   console.log('PASS '+engine+' '+width+'×'+height+': Home card keyboard, history/focus/filtered Home return, cold fragment, modified link and reduced motion; Witch and Mercenary practical-first Explore, optional separate histories');
   }finally{await c.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
