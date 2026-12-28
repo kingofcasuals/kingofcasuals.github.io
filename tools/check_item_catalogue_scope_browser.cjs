@@ -13,13 +13,18 @@ function assertBlankCatalogueParity(index,source){
  const browseRank="   if(exactBrowseSlot&&r.slot===exactBrowseSlot)return 1;\n";
  assert.equal(match.split(browseSlot).length,2,'one exact item-type lookup');
  assert.equal(match.split(browseRank).length,2,'one exact item-type rank');
- const legacy=match.replace(fast,'').replace(browseSlot,'').replace(browseRank,'');
+ // The reviewed selected-effect aliases are an intentional addition, not
+ // part of the pre-optimization matcher. Strip only that exact fallback.
+ const selectedEffect='||matchesSelectedItemEffect(r,normalized)';
+ assert.equal(match.split(selectedEffect).length,2,'one selected-effect fallback');
+ const legacy=match.replace(fast,'').replace(browseSlot,'').replace(browseRank,'').replace(selectedEffect,'');
  assert.equal(require('node:crypto').createHash('sha256').update(legacy).digest('hex'),'78bcbad7649d19d62b3b328711e81d730b4b6ae509619f58e94990584be6ef16','pre-optimization matching/rank source');
  const normalization=slice(' const trim =',' const create =').replace('const trim = x =>','const normalizeText = x =>')
   .replace(' // Only normalize slot spellings',' const trim=x=>{trimCalls++;return normalizeText(x);};\n // Only normalize slot spellings');
  const order=block=>new Function('index','committedQuery','committedVersion',
   'let trimCalls=0;\n'+slice(' const kindLabels=',' const status =')+normalization+
-  slice(' const patch100cCurrencyNames=',' function exactCurrentAtsak')+block+
+  slice(' const patch100cCurrencyNames=',' function exactCurrentAtsak')+
+  slice(' function exactCardEffectHint(row){','function renderNamedUpgrade(')+block+
   'return {ordered,trimCalls};');
  const old=order(legacy),current=order(match);
  const route=new Function('index','ordered','openId','requestedPage',
