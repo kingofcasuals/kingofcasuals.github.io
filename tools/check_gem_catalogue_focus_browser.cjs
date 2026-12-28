@@ -31,7 +31,35 @@ const base=new URL('/',process.argv[2]).href;
    await p.goForward();
    await p.locator('#page-archive.active #checked-gems-archive:checked').waitFor();
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS '+engine+' '+width+'px: keyboard focus, retained query and native Back/Forward');
+   // A generic 1.x visit retains its deliberate scope, while a legacy
+   // catalogue link still explicitly requests the named patch's numbers.
+   await p.goBack();await view.waitFor();
+   assert.equal(new URL(p.url()).hash,'#page=p100');
+   assert.equal(await view.locator('#ver-p100').inputValue(),'ALL');
+   assert.equal(await view.locator('#source-p100').inputValue(),'CHECKED');
+   assert.ok(await box.isChecked());
+   const category=view.locator('#cat-p100');
+   await category.selectOption('Weapons');
+   assert.equal(await box.isChecked(),false);assert.ok(await box.isDisabled());
+   assert.equal(await search.inputValue(),'feeding frenzy ii');
+   await search.fill('');
+   const fullWeapons=require('../docs/poe2/ledger.json').entries.filter(e=>e.ver.startsWith('1.')&&/^(Checked|Confirmed)/.test(e.source_status)&&(e.cat==='Weapons'||e.cat==='Unique Items'&&e.weapon_family?.length)).length;
+   assert.equal(await view.locator('#count-p100').innerText(),'Showing 1–'+Math.min(25,fullWeapons)+' of '+fullWeapons+' matches');
+   await search.fill('The Last Lament');
+   const weapon=view.locator('[data-eid="p100-gear-unique-the-last-lament"]');
+   await weapon.waitFor({state:'attached'});
+   await p.goForward();await p.locator('#page-archive.active #checked-gems-archive:checked').waitFor();
+   assert.ok(await p.locator('#checked-gems-archive').isEnabled());
+   assert.equal(await p.locator('#ver-archive').inputValue(),'0.5.0');
+   await p.goBack();await view.waitFor();await weapon.waitFor({state:'attached'});
+   assert.equal(new URL(p.url()).hash,'#page=p100');
+   assert.equal(await search.inputValue(),'The Last Lament');
+   assert.equal(await category.inputValue(),'Weapons');
+   assert.equal(await view.locator('#ver-p100').inputValue(),'ALL');
+   assert.equal(await view.locator('#source-p100').inputValue(),'CHECKED');
+   assert.equal(await box.isChecked(),false);assert.ok(await box.isDisabled());
+   assert.ok(await view.locator('#checked-gems-status-p100').isVisible());
+   console.log('PASS '+engine+' '+width+'px: keyboard focus, retained query and native Back/Forward; incompatible generic filter and explicit older catalogue preserved');
    await ctx.close();
   }
  }finally{await b.close();}

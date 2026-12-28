@@ -2364,6 +2364,21 @@ function plainGemCatalogueClick(e){
 function checkedGemNumbers(entry){
  return (entry.cat==='Skills'||entry.cat==='Support Gems')&&isChecked(entry)&&numericCoverage(entry);
 }
+// A gem category can be intentionally empty in a particular patch or query.
+function syncCheckedGemFilter(view,cat){
+ const control=['p100','archive'].includes(view)?document.getElementById('checked-gems-'+view):null;
+ if(!control)return {checked:false,blocked:false};
+ // Allow a future gem cross-indexed in another category as well as the two
+ // primary gem categories. Query, patch, sources and Watchlist do not decide compatibility.
+ const compatible=['ALL','Skills','Support Gems'].includes(cat)||
+  DATA.entries.some(entry=>matchesLedgerCategory(entry,cat)&&checkedGemNumbers(entry));
+ control.disabled=!compatible;
+ if(!compatible){
+  control.checked=false;
+  control.setAttribute('aria-describedby','checked-gems-status-'+view);
+ }else control.removeAttribute('aria-describedby');
+ return {checked:control.checked,blocked:!compatible};
+}
 function anyVersionGemNumbers(entry){
  if(entry.cat!=='Skills'&&entry.cat!=='Support Gems')return false;
  return Boolean(checkedGemNumbers(entry)||
@@ -7840,7 +7855,8 @@ function renderPatchPage(viewKey,opts={}) {
   gearSummary(viewKey,catSel,allowedPatches);
   const gearFamily=viewKey==='p100'&&catSel==='Weapons'?(document.getElementById('weapon-family-p100')?.value||'ALL'):'ALL';
   const sourceFilter=document.getElementById('source-'+viewKey)?.value||'ALL';
-  const onlyCheckedGems=viewKey==='global'?sourceFilter==='NUMERIC':(document.getElementById('checked-gems-'+viewKey)?.checked??false);
+  const checkedGemFilter=syncCheckedGemFilter(viewKey,catSel);
+  const onlyCheckedGems=viewKey==='global'?sourceFilter==='NUMERIC':checkedGemFilter.checked;
   const activeWatch=viewKey==='p100'&&watchOnly&&watchTopics.length>0;
   const patchScope=DATA.entries.filter(e=>allowedPatches.includes(e.ver));
   const releaseFacets=drawReleaseFacetControls(viewKey,catSel,patchScope);
@@ -8116,8 +8132,9 @@ function renderPatchPage(viewKey,opts={}) {
   }
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
   if(gemsStatus){
-   gemsStatus.hidden=!onlyCheckedGems;
-   if(onlyCheckedGems){
+   gemsStatus.hidden=!onlyCheckedGems&&!checkedGemFilter.blocked;
+   if(checkedGemFilter.blocked)gemsStatus.textContent='Choose Skills or Support Gems to use numbers-only.';
+   else if(onlyCheckedGems){
     const rows=patchScope.filter(checkedGemNumbers);
     const complete=rows.filter(e=>numericCoverage(e)==='complete').length;
     const singlePatch=allowedPatches.length===1;

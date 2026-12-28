@@ -14,6 +14,24 @@ const base=new URL('/',process.argv[2]).href;
    await p.waitForURL('**/#patch=1.0.0');
    await p.locator('#page-p100.active #ver-p100').waitFor();
    assert.equal(await p.locator('#ver-p100').inputValue(),'1.0.0');
+   // Direct launch route: only the incompatible checkbox is cleared.
+   const current=p.locator('#page-p100.active'),currentNumbers=current.locator('#checked-gems-p100'),currentQuery=current.locator('#search-p100');
+   await currentNumbers.check();
+   await currentQuery.fill('The Last Lament');
+   await current.locator('#p100-category-tabs button[data-category="Weapons"]').press('Enter');
+   await current.locator('[data-eid="p100-gear-unique-the-last-lament"]').waitFor({state:'attached'});
+   assert.equal(await currentNumbers.isChecked(),false);assert.ok(await currentNumbers.isDisabled());
+   assert.equal(await current.locator('#checked-gems-status-p100').innerText(),'Choose Skills or Support Gems to use numbers-only.');
+   assert.ok(await current.locator('#checked-gems-status-p100').isVisible());
+   assert.equal(await current.locator('#cat-p100').inputValue(),'Weapons');
+   assert.equal(await current.locator('#ver-p100').inputValue(),'1.0.0');
+   assert.equal(await current.locator('#source-p100').inputValue(),'ALL');
+   assert.equal(await currentQuery.inputValue(),'The Last Lament');
+   assert.equal(new URL(p.url()).hash,'#patch=1.0.0');
+   await current.locator('#cat-p100').selectOption('ALL');
+   assert.ok(await currentNumbers.isEnabled());assert.equal(await currentNumbers.isChecked(),false);
+   assert.equal(await current.locator('#checked-gems-status-p100').isVisible(),false);
+   await currentQuery.fill('');
    const nav=async id=>{
     const link=p.locator('#sidebar .nav-link[data-page="'+id+'"]');
     if(touch){await p.locator('#mobile-pages-toggle').tap();await p.locator('#sidebar.open').waitFor();await link.tap();}
@@ -48,6 +66,45 @@ const base=new URL('/',process.argv[2]).href;
    await p.locator('#page-archive .toolbar-row > button').press('Enter');
    assert.equal(await filter.inputValue(),'');
    assert.equal(await p.locator('#ver-archive').inputValue(),'ALL');
+   const archive=p.locator('#page-archive.active'),numbers=archive.locator('#checked-gems-archive'),category=archive.locator('#cat-archive'),numericStatus=archive.locator('#checked-gems-status-archive');
+   const blocked=async value=>{
+    assert.equal(await category.inputValue(),value);
+    assert.equal(await numbers.isChecked(),false);assert.ok(await numbers.isDisabled());
+    assert.equal(await numbers.getAttribute('aria-describedby'),'checked-gems-status-archive');
+    assert.ok(await numericStatus.isVisible());
+    assert.equal(await numericStatus.innerText(),'Choose Skills or Support Gems to use numbers-only.');
+    assert.ok(await desktopRows.count()>0,'non-gem category shows its own patch records: '+value);
+   };
+   await numbers.check();
+   const numericManifest=require('../docs/poe2/numeric-manifest.json'),ledgerRows=require('../docs/poe2/ledger.json').entries;
+   // The archive's gem filter excludes numeric profiles belonging to Unique items.
+   const numericTotal=ledgerRows.filter(e=>e.ver.startsWith('0.')&&['Skills','Support Gems'].includes(e.cat)&&/^(Checked|Confirmed)/.test(e.source_status)&&Boolean(numericManifest[e.ver]?.records?.[e.id])).length;
+   assert.ok((await numericStatus.innerText()).startsWith('Selected patches: '+numericTotal+' gems with numbers from patch notes'));
+   await category.selectOption('Weapons');await blocked('Weapons');
+   const expectedWeapons=ledgerRows.filter(e=>e.ver.startsWith('0.')&&(e.cat==='Weapons'||e.cat==='Unique Items'&&e.weapon_family?.length)).map(e=>e.id).sort();
+   const shownWeapons=(await desktopRows.evaluateAll(rows=>rows.map(r=>r.dataset.eid))).sort();
+   assert.equal(shownWeapons.length,Math.min(25,expectedWeapons.length));
+   assert.ok(shownWeapons.every(id=>expectedWeapons.includes(id)));
+   if(expectedWeapons.length<=25)assert.deepEqual(shownWeapons,expectedWeapons);
+   assert.ok(['p050-uni-1-brutus-lead-sprinkler','p050-uni-1-death-s-harp','p050-uni-1-svalinn'].every(id=>expectedWeapons.includes(id)));
+   for(const value of ['Unique Items','Uniques & Items','Classes & Ascendancies','Core Mechanics & Tree','Endgame & League','Monsters & QoL']){
+    await category.selectOption(value);await blocked(value);
+   }
+   await category.selectOption('ALL');
+   assert.ok(await numbers.isEnabled());assert.equal(await numbers.isChecked(),false);assert.equal(await numericStatus.isVisible(),false);
+   await numbers.check();
+   for(const value of ['Skills','Support Gems']){
+    await category.selectOption(value);assert.ok(await numbers.isEnabled());assert.ok(await numbers.isChecked());assert.ok(await desktopRows.count()>0);
+   }
+   // A compatible category may deliberately have no numerical records.
+   await p.locator('#ver-archive').selectOption('0.5.5');
+   assert.ok(await numbers.isEnabled());assert.ok(await numbers.isChecked());
+   assert.match(await numericStatus.innerText(),/No gems with numbers from patch notes/);
+   await p.locator('#ver-archive').selectOption('0.5.0');
+   await category.selectOption('Weapons');await blocked('Weapons');
+   await filter.fill("Death's Harp");await p.locator('#source-archive').selectOption('CHECKED');
+   assert.deepEqual(await desktopRows.evaluateAll(rows=>rows.map(r=>r.dataset.eid)),['p050-uni-1-death-s-harp']);
+   const savedArchiveHash=new URL(p.url()).hash;
    await nav('search-roadmap');
    assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
    assert.equal(await p.locator('[data-item-scope] button[value="patch"]').getAttribute('aria-pressed'),'true');
@@ -55,7 +112,14 @@ const base=new URL('/',process.argv[2]).href;
    await p.locator('#container-global .entry-row').first().waitFor({state:'attached'});
    assert.equal(await filter.inputValue(),'Rapid Attacks');
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,'native Home→1.0→Archive→Global, five unobstructed Archive keyboard stops, size, filter/reset, patch scope.');
+   await p.goBack();await archive.waitFor();
+   assert.equal(new URL(p.url()).hash,savedArchiveHash);
+   assert.equal(await archive.locator('#search-archive').inputValue(),"Death's Harp");
+   assert.equal(await archive.locator('#ver-archive').inputValue(),'0.5.0');
+   assert.equal(await archive.locator('#source-archive').inputValue(),'CHECKED');
+   await blocked('Weapons');
+   assert.deepEqual(await desktopRows.evaluateAll(rows=>rows.map(r=>r.dataset.eid)),['p050-uni-1-death-s-harp']);
+   console.log('PASS',engine,width,'native Home→1.0→Archive→Global, five unobstructed Archive keyboard stops, size, filter/reset, patch scope; compatible numerical and non-gem categories, exact Archive Back.');
   }finally{await ctx.close()}
  }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
