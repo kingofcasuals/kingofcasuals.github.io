@@ -159,7 +159,55 @@ try{
    assert.equal(await view.locator('.media-credit').count(),mediaCardCount);
    const rows=view.locator('.media-strip[role=region]');
    assert.equal(await rows.count(),3);
-   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[18,14,4]);
+   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[9,23,4]);
+   assert.deepEqual(await rows.evaluateAll(rr=>rr.map(r=>[...r.querySelectorAll(':scope > .media-card a.media-title-link')].map(a=>a.getAttribute('href')))),[
+    [
+     "https://www.youtube.com/watch?v=mqC-WetT0Yo",
+     "https://www.youtube.com/watch?v=8bxlHscVJLk",
+     "https://www.youtube.com/watch?v=QMb8xzK6GP0",
+     "https://www.youtube.com/watch?v=DIvu2oVc7jY",
+     "https://www.youtube.com/watch?v=izk8UgMAtaQ",
+     "https://www.youtube.com/watch?v=0fK8QAPmvBI",
+     "https://www.youtube.com/watch?v=NVLdP41VBfk",
+     "https://www.youtube.com/watch?v=G8qaLROgcC8",
+     "https://www.youtube.com/watch?v=DxPKg25nyac"
+    ],
+    [
+     "https://www.youtube.com/watch?v=NpK-q2hoazc",
+     "https://www.youtube.com/watch?v=OMZWxGkBE2w",
+     "https://www.youtube.com/watch?v=GiJ_2QdjoWg",
+     "https://www.youtube.com/watch?v=FD-lo79LtAM",
+     "https://www.youtube.com/watch?v=EbDVFY13mvw",
+     "https://www.youtube.com/watch?v=WMo3RYyr4vY",
+     "https://www.reddit.com/r/PathOfExile2/comments/1yh8ac6/path_of_exile_2_the_master_at_arms_ascendancy/",
+     "https://www.youtube.com/watch?v=Tx7VaE47_Rc",
+     "https://www.youtube.com/watch?v=XdfmZydfO0Y",
+     "https://www.pathofexile.com/forum/view-thread/4000864",
+     "https://www.youtube.com/watch?v=vxgYGGFNs98",
+     "https://www.youtube.com/watch?v=7nH1hHyzUSk",
+     "https://www.youtube.com/watch?v=zXLzXS4I2ak",
+     "https://www.youtube.com/watch?v=J6RGbL4MtBs",
+     "https://www.youtube.com/watch?v=86MS6GHBAOg",
+     "https://www.youtube.com/watch?v=cOZJcWgntiM",
+     "https://drive.google.com/file/d/154hAjeyQsWf8ksK8IRjDf2jTshxPztCO/view",
+     "https://drive.google.com/file/d/1ey9h0_QJX_1WsqFAaIsY_N2j2EL9YmKv/view",
+     "https://www.youtube.com/watch?v=HUsjULYd2q8",
+     "https://drive.google.com/file/d/1YTjl2znrYLYe24MNfik9C-VuYb1LlFOv/view",
+     "https://drive.google.com/file/d/1akGLyBP4j3Sv7uZc6jFBfI6TMbhJYeDJ/view",
+     "https://www.youtube.com/watch?v=xIhIXv9b7Qo",
+     "https://www.youtube.com/watch?v=0VZsq_vJjGk"
+    ],
+    [
+     "https://store.steampowered.com/news/app/2694490/view/698781869448103483",
+     "https://store.steampowered.com/news/app/2694490",
+     "https://poe2db.tw/Conquerors_of_Wraeclast_league",
+     "https://www.youtube.com/watch?v=1l_XWh5Weac"
+    ]
+   ],'practical and dated league extras first; original release/EA and source cards keep exact identities and order');
+   assert.deepEqual(await view.locator(':scope > section.media-drawer').evaluateAll(ss=>ss.map(s=>s.getAttribute('aria-labelledby'))),
+    ['media-gallery-title','media-early-access-title','media-resources-title','media-soundtrack-title']);
+   assert.deepEqual(await view.locator('[aria-labelledby="media-resources-title"] > .launch-strip > div').evaluateAll(ds=>ds.map(d=>d.id)),
+    ['media-castle-event-24689','media-conquerors-api','media-ggg-wallpapers','media-exilecon-behind-scenes']);
    const mac=rows.first().locator('#media-mac-client');
    assert.equal(await mac.count(),1);
    assert.equal(await mac.locator('.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=0fK8QAPmvBI');

@@ -11,7 +11,7 @@ const base=new URL('/',process.argv[2]).href;
   const media=p.locator('#page-media.active'),strips=media.locator('.media-strip');
   await strips.first().waitFor();assert.equal(await strips.count(),3);
   // The outer section and its keyboard-scrolling inner landmark must have different names.
-  for(const [i,name] of ['1.0 official trailers & reveal gallery','Early Access trailers & artwork','Developer panels & reference links'].entries()){
+  for(const [i,name] of ['1.0 gameplay help, league rewards & extras','Original release trailers, reveals & Early Access artwork','Developer panels & reference links'].entries()){
    const outer=media.getByRole('region',{name,exact:true});
    const inner=media.getByRole('region',{name:name+' scrollable gallery',exact:true});
    assert.equal(await outer.count(),1,name);
@@ -23,11 +23,13 @@ const base=new URL('/',process.argv[2]).href;
   }
   const trailer=media.locator('#media-full-release-trailer');
   assert.equal(await trailer.count(),1);
-  assert.equal(await strips.first().locator('.media-card').first().getAttribute('id'),'media-full-release-trailer');
+  assert.equal(await strips.first().locator('.media-card').first().getAttribute('id'),'media-death-recap');
+  assert.equal(await strips.nth(1).locator('.media-card').first().getAttribute('id'),'media-full-release-trailer');
+  assert.equal(await strips.first().locator('#media-death-recap .media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=mqC-WetT0Yo');
   assert.equal(await trailer.locator('.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=NpK-q2hoazc');
   assert.equal(await trailer.getByRole('link',{name:/Official GGG announcement/}).getAttribute('href'),'https://pathofexile2.com/news/1488');
   assert.equal(await trailer.locator('img').getAttribute('src'),'https://i.ytimg.com/vi/NpK-q2hoazc/hqdefault.jpg');
-  for(const strip of await strips.all()){
+  for(const [i,strip] of (await strips.all()).entries()){
    const target=await strip.elementHandle();await strip.focus();
    assert.ok(await strip.evaluate(n=>document.activeElement===n));
    assert.equal(await strip.evaluate(n=>getComputedStyle(n).flexWrap),'nowrap');
@@ -37,6 +39,8 @@ const base=new URL('/',process.argv[2]).href;
    await p.keyboard.press('ArrowLeft');await p.waitForFunction(({n,right})=>n.scrollLeft<right,{n:target,right});
    assert.ok(await strip.evaluate(n=>document.activeElement===n));
    await p.keyboard.press('Tab');assert.ok(await strip.evaluate(n=>n.contains(document.activeElement)&&document.activeElement.tagName==='A'));
+   const firstTitle=strip.locator('.media-card').first().locator('a.media-title-link');
+   assert.equal(await firstTitle.evaluate(n=>n===document.activeElement),true,'first actual title in rail '+i);
    const prevented=await p.evaluate(()=>{
     const a=document.activeElement, ev=new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true});
     a.dispatchEvent(ev);return ev.defaultPrevented;

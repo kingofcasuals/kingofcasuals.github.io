@@ -319,7 +319,7 @@ def check(artifact, authored):
             "const NUMERIC_PROFILE_ASSETS = true;", "const NUMERIC_PROFILE_ASSETS = false;")
     require(authored_bytes(html) == authored_bytes(source), "Published HTML, CSS or JS differs from source")
     # Dec 24 dated cosmetics offer is an addition to the existing exact video card, not a new trailer/patch/drop.
-    box = re.search(r'<div class="media-card" id="media-conquerors-mystery-box">(.*?)<div class="media-card">', html, re.S)
+    box = re.search(r'^<div class="media-card" id="media-conquerors-mystery-box">(.*?)^</div>$', html, re.S | re.M)
     require(box is not None, "Missing exact Mystery Box Media card")
     box = box[1]
     require(html.count('id="media-holiday-box-23006"') == 1

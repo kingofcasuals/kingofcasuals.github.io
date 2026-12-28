@@ -3121,11 +3121,35 @@ const patchCurrentItemNames=Object.freeze({
  'ultimate mana flask':'flask:ultimate-mana-flask:regular',
  'lifesprig':'unique:lifesprig:regular'
 });
+// This one named Diamond appears under two explicit source names. Keep its
+// pair separate from the six curated names and the generic alias-free map.
+const sovereignDemandItemId='unique:conqueror-s-demand:regular';
+const sovereignDemandNames=Object.freeze(['pale sovereigns demand','conquerors demand']);
+function exactSovereignDemandItem(items,term,entries=DATA.entries,withdrawn=DATA.withdrawn_entries){
+ if(!sovereignDemandNames.includes(term))return null;
+ const matches=items.filter(r=>r.id===sovereignDemandItemId);
+ if(matches.length!==1)return null;
+ const row=matches[0];
+ if(row.name!=="Conqueror's Demand"||row.kind!=='unique'||row.slot!=='Jewel'||row.variant!=='regular'||
+    row.aliases?.length!==1||row.aliases[0]!=="Pale Sovereign's Demand"||row.patch101!==true||
+    row.change_evidence!=='documented_change'||row.ledger_ids?.length!==1||row.ledger_ids[0]!=='p100-uni-2-conqueror-s-demand'||
+    row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||row.named_upgrade_of||
+    row.filter_statuses?.some(s=>['removed','renamed','withdrawn'].includes(s))||
+    items.some(r=>r!==row&&r.variant==='regular'&&[r.name,...(r.aliases||[])].some(n=>sovereignDemandNames.includes(normalizeLedgerSearch(n)))))return null;
+ const launch=entries.filter(e=>e.id==='p100-uni-2-conqueror-s-demand');
+ const fix=entries.filter(e=>e.id==='p101-hf3-pale-sovereign-affinities');
+ if(launch.length!==1||fix.length!==1||[launch[0],fix[0]].some(e=>Object.hasOwn(withdrawn||{},e.id))||
+    launch[0].entity!==row.name||launch[0].ver!=='1.0.0'||launch[0].cat!=='Unique Items'||launch[0].gear_kind!=='unique'||launch[0].verdict!=='NEW'||
+    normalizeLedgerSearch(fix[0].entity)!==sovereignDemandNames[0]||fix[0].ver!=='1.0.1'||fix[0].cat!=='Unique Items'||fix[0].verdict!=='REWORK'||
+    fix[0].source_url!=='https://pathofexile2.com/community/post/25208'||!(fix[0].aliases||[]).some(n=>normalizeLedgerSearch(n)===sovereignDemandNames[1]))return null;
+ return row;
+}
 // The generated map contains only exact, unambiguous regular identities joined
 // to a current named ledger record. The curated six keep their existing rules.
 function patchCurrentItemId(query){
  const term=normalizeLedgerSearch(query);
  return Object.hasOwn(patchCurrentItemNames,term)?patchCurrentItemNames[term]:
+  sovereignDemandNames.includes(term)?sovereignDemandItemId:
   Object.hasOwn(GUIDE_PATCH_ITEM_PROJECTION,term)?GUIDE_PATCH_ITEM_PROJECTION[term]:null;
 }
 function exactProjectedCurrentItem(items,term,expected,entries=DATA.entries,withdrawn=DATA.withdrawn_entries){
@@ -3195,13 +3219,15 @@ function showPatchCurrentItemShortcut(container,rawQuery,filterKey){
   try{
    const manifest=await loadCatalogueManifest();
    if(!current())return;
-   const item=Object.hasOwn(patchCurrentItemNames,term)?exactCurrentCatalogueHint(manifest.items,rawQuery):
+   const sovereign=sovereignDemandNames.includes(term);
+   const item=sovereign?exactSovereignDemandItem(manifest.items,term):
+    Object.hasOwn(patchCurrentItemNames,term)?exactCurrentCatalogueHint(manifest.items,rawQuery):
     exactProjectedCurrentItem(manifest.items,term,expected);
-   if(!item||item.id!==expected||normalizeLedgerSearch(item.name)!==term||
+   if(!item||item.id!==expected||(!sovereign&&normalizeLedgerSearch(item.name)!==term)||
       item.historical_identity||item.renamed_to||item.withdrawn_filter_notice||
       item.variant!=='regular'||item.named_upgrade_of||item.filter_statuses?.includes('removed'))return;
    button.dataset.patchCurrentItemShortcut=item.id;
-   button.textContent='View current item: '+item.name+' →';
+   button.textContent='View current item: '+(sovereign?'Pale Sovereign’s Demand (Conqueror’s Demand)':item.name)+' →';
    button.onclick=event=>{
     if(!current())return;
     changeItemCatalogue({scope:'items',id:item.id,q:rawQuery,version:'current',open:true,focusId:item.id,

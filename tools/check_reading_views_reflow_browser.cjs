@@ -74,23 +74,30 @@ const focusIsReachable=locator=>locator.evaluate(el=>el===document.activeElement
       await summary.press('Enter');
       assert.equal(await roll.getAttribute('open'),null);
      }else{
-      const gallery=view.locator('.media-strip').first();
-      await gallery.focus();
-      assert.ok(await gallery.evaluate(n=>n===document.activeElement));
-      const link=gallery.getByRole('link',{name:/Path of Exile 2 Full Release Trailer/}).first();
-      await p.keyboard.press('Tab');
-      // Tab must immediately select the exact title, not its thumbnail. Native
-      // scrolling in the zoomed rail can update hit testing on the next paint.
-      const title=gallery.locator('.media-title-link').first();
-      assert.ok(await title.evaluate(el=>el===document.activeElement),'Tab from the gallery focuses the first title');
-      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      assert.ok(await title.evaluate(el=>{
-       const target=el.querySelector('.media-video-title')||el;
-       const r=target.getBoundingClientRect();
-       return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-      }),'The first title remains focused and its visible name is unobstructed after paint');
-      assert.ok(await link.isVisible());
       assert.equal(await view.locator('.media-strip').count(),3);
+      for(const [i,cardId,href] of [
+       [0,'media-death-recap','https://www.youtube.com/watch?v=mqC-WetT0Yo'],
+       [1,'media-full-release-trailer','https://www.youtube.com/watch?v=NpK-q2hoazc']
+      ]){
+       const gallery=view.locator('.media-strip').nth(i);
+       assert.equal(await gallery.locator('.media-card').first().getAttribute('id'),cardId);
+       await gallery.focus();
+       assert.ok(await gallery.evaluate(n=>n===document.activeElement));
+       const link=gallery.locator('#'+cardId+' a.media-title-link');
+       assert.equal(await link.getAttribute('href'),href);
+       await p.keyboard.press('Tab');
+       // Tab must immediately select the exact title, not its thumbnail. Native
+       // scrolling in the zoomed rail can update hit testing on the next paint.
+       const title=gallery.locator('.media-title-link').first();
+       assert.ok(await title.evaluate(el=>el===document.activeElement),'Tab from the gallery focuses the first title');
+       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       assert.ok(await title.evaluate(el=>{
+        const target=el.querySelector('.media-video-title')||el;
+        const r=target.getBoundingClientRect();
+        return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+       }),'The first title remains focused and its visible name is unobstructed after paint');
+       assert.ok(await link.isVisible());
+      }
      }
      console.log('PASS',engine,width,pageName,zoom*100+'%','visible keyboard path and reflow');
     }
