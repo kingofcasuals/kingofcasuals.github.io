@@ -106,6 +106,13 @@ export function newlyDestroyed(before,after){
  return after.data.filter(c=>previous.has(c.index)&&inPlay(previous.get(c.index))&&!inPlay(c))
   .map(c=>({index:c.index,faction:c.faction}));
 }
+// Compare the recorded Destroyed marker, without inferring a missing flag is false.
+export function noLongerMarkedDestroyed(before,after){
+ if(!before||!after)return [];
+ const previous=new Map(before.data.map(c=>[c.index,c]));
+ return after.data.filter(c=>previous.get(c.index)?.flags.Destroyed===true&&c.flags.Destroyed!==true)
+  .map(c=>({index:c.index,faction:c.faction,reported:c.flags.Destroyed===false?false:null}));
+}
 export function mergeHistory(history,snapshot,max=48) {
   const byTime=new Map(history.map(s=>[s.meta.last_update,s]));
   if(!byTime.has(snapshot.meta.last_update))byTime.set(snapshot.meta.last_update,snapshot);

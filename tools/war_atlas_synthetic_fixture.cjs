@@ -5,12 +5,12 @@ const LEAGUE='Conquerors of Wraeclast',older='2026-01-01T11:00:00Z',newest='2026
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const blob=x=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(x)+'\0').update(x).digest('hex');
 const projection='public-without-accounts';
-function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=false){
+function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=false,{matchFaction=false,clearedDestroyedFlag=false}={}){
  const data=Array.from({length:100},(_,index)=>{
   const x=index%10,y=Math.floor(index/10);
   const adjacent=[x>0&&index-1,x<9&&index+1,y>0&&index-10,y<9&&index+10].filter(v=>v!==false);
   const faction=index<33?'Karui':index<66?'Ezomyte':'Maraketh';
-  const row={index,block_x:x-2,block_y:y+12,captured:at,faction:later&&index===1?'Maraketh':faction,relative_strength:((index+3)%100)/100,commanders:index+(later?2:1),adjacent_castle_indices:adjacent,flags:index===(later?95:94)?{WeaponPreparing:true}:{}};
+  const row={index,block_x:x-2,block_y:y+12,captured:at,faction:(later||matchFaction)&&index===1?'Maraketh':faction,relative_strength:((index+3)%100)/100,commanders:index+(later?2:1),adjacent_castle_indices:adjacent,flags:index===(later?95:94)?{WeaponPreparing:true}:{}};
   if(later&&attackFlags==='single'&&index===33)row.flags.UnderAttack=true;
   else if(later&&attackFlags==='zero'&&index===0)row.flags.UnderAttack=false;
   else if(later&&attackFlags===true){if([33,67,95].includes(index))row.flags.UnderAttack=true;else if(index===0)row.flags.UnderAttack=false;}
@@ -22,6 +22,7 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
     if(destroyedExtras){row.flags.HasWeapon=true;row.flags.UnderAttack=true;row.commanders=1000000000;row.account='Fictional-Ruin#0003';}
    }
    if(later&&[70,92].includes(index))row.flags.UnderAttack=true;
+   if(!later&&clearedDestroyedFlag&&index===44)row.flags.Destroyed=false;
   }
   if(later&&[0,1].includes(index))row.account='Fictional-Café#0001';
   if(later&&index===2)row.account='Fictional-<img src=x onerror=alert(1)>#0002';
@@ -31,8 +32,8 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
  const envelope={schema:1,league:LEAGUE,projection,source:{repository:'synthetic-test-fixture',path:'latest.json',commit:(later?'a':'b').repeat(40),git_blob:blob(raw),url:null,raw_sha256:sha(raw),provider_fetched_at:at,retrieved_at:at},meta:{last_update:at},data:data.map(({account,...r})=>r)};
  return {envelope,raw};
 }
-function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false}={}){
- const current=frame(newest,true,attackFlags,destroyedFlags,destroyedExtras),latest=current.envelope,old=frame(older,false,false,destroyedFlags).envelope;
+function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false,comparisonNoChange=false}={}){
+ const current=frame(newest,true,attackFlags,destroyedFlags,destroyedExtras),latest=current.envelope,old=frame(older,false,false,destroyedFlags,false,{matchFaction:comparisonNoChange,clearedDestroyedFlag:destroyedChoiceHistory}).envelope;
  const historical={projection,source:old.source,meta:old.meta,data:old.data};
  const tail={projection,source:latest.source,meta:latest.meta,data:structuredClone(latest.data)};
  if(partial)latest.data.pop();

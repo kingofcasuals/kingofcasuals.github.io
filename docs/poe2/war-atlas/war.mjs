@@ -1,5 +1,5 @@
 import {drawBackground} from './background.mjs';
-import {FACTIONS,isWeapon,isAttacked,graph,summarize,changes,formatTime,timeOf,findOwners,inPlay,rankOwners,newlyDestroyed} from './model.mjs';
+import {FACTIONS,isWeapon,isAttacked,graph,summarize,changes,formatTime,timeOf,findOwners,inPlay,rankOwners,newlyDestroyed,noLongerMarkedDestroyed} from './model.mjs';
 import {loadCache,topologyKey,withoutOwners,STALE_MS} from './cache.mjs';
 import {fetchOwnerOverlay} from './owner-source.mjs';
 const demo=document.documentElement.dataset.cacheMode==='synthetic-test';
@@ -373,21 +373,54 @@ function refreshHistory(){
   for(const f of FACTIONS){const b=make('i');b.style.width=(row.total?100*row.counts[f]/row.total:0)+'%';b.style.background=COLORS[f];bars.append(b);}
   bars.setAttribute('aria-hidden','true');r.append(d,bars,make('span',FACTIONS.map(f=>SYMBOLS[f]+' '+row.counts[f]).join(' · ')+(row.destroyed?' · '+row.destroyed+' destroyed':'')));list.append(r);
  }section.append(list);
- const diffArea=$('changes');diffArea.replaceChildren();
- if(i>0){
-  const before=frames[i-1],diff=changes(before,view);diffArea.append(make('h3','Recorded faction changes'));
-  diffArea.append(make('p','Compared with '+formatTime(before.meta.last_update)+'. Captures between observations may be missed.','small'));
-  if(!diff.length)diffArea.append(make('p','No faction changes recorded between these two observations.','small'));
-  else{const ul=make('ul',undefined,'change-list');for(const c of diff)ul.append(make('li','#'+c.index+': '+c.from+' → '+c.to));diffArea.append(ul);}
-  const destroyed=newlyDestroyed(before,view);
-  if(destroyed.length){
-   diffArea.append(make('h3','Castles newly marked destroyed'));
-   const ul=make('ul',undefined,'change-list');ul.dataset.destroyedChanges='';
-   for(const c of destroyed)ul.append(make('li','#'+c.index+': Destroyed · recorded faction: '+c.faction));
-   diffArea.append(ul);
+ refreshChanges(i);
+}
+function refreshChanges(i){
+ const action=$('recent-changes'),diffArea=$('changes');diffArea.replaceChildren();
+ action.disabled=i<=0;
+ if(i<=0){
+  const message=view?'No earlier saved observation to compare.':'No saved observations to compare.';
+  setText('recent-changes',message);diffArea.append(make('p',message,'small'));return;
+ }
+ const before=frames[i-1],snapshot=view,diff=changes(before,snapshot),destroyed=newlyDestroyed(before,snapshot),unmarked=noLongerMarkedDestroyed(before,snapshot);
+ const count=diff.length+destroyed.length+unmarked.length;
+ setText('recent-changes',count+' castle '+(count===1?'change':'changes')+' (faction / destroyed reports) →');
+ const heading=make('h3','Recorded faction changes');heading.id='changes-title';heading.tabIndex=-1;diffArea.append(heading);
+ const caption=make('p',undefined,'small'),previousTime=make('time',before.meta.last_update),selectedTime=make('time',snapshot.meta.last_update);
+ previousTime.dateTime=before.meta.last_update;selectedTime.dateTime=snapshot.meta.last_update;
+ caption.append('Previous saved: ',previousTime,' · Selected: ',selectedTime,' (UTC). Captures between observations may be missed.');
+ diffArea.append(caption);
+ const addList=(rows,label,kind)=>{
+  if(!rows.length)return;
+  const ul=make('ul',undefined,'change-list');ul.dataset[kind]='';
+  for(const c of rows){
+   const li=make('li'),button=make('button',label(c));button.type='button';button.dataset.changeCastle=String(c.index);
+   button.setAttribute('aria-label','Inspect castle '+label(c));
+   button.onclick=()=>{
+    if(view!==snapshot)return;
+    selectCastle(c.index,{center:true,keepOutsideFilters:true});
+    revealCastleDetails(c.index,snapshot,$('owner-query').value.trim());
+   };
+   li.append(button);ul.append(li);
   }
+  diffArea.append(ul);
+ };
+ if(!diff.length)diffArea.append(make('p',count?'No faction changes recorded between these two observations.':'No faction or destroyed report changes recorded between these two observations.','small'));
+ else addList(diff,c=>'#'+c.index+': '+c.from+' → '+c.to,'factionChanges');
+ if(destroyed.length){
+  diffArea.append(make('h3','Castles newly marked destroyed'));
+  addList(destroyed,c=>'#'+c.index+': Destroyed · recorded faction: '+c.faction,'destroyedChanges');
+ }
+ if(unmarked.length){
+  diffArea.append(make('h3','Castles no longer marked destroyed'));
+  addList(unmarked,c=>'#'+c.index+': '+(c.reported===false?'Source reports not destroyed':'Destroyed flag missing; status unconfirmed')+' · recorded faction: '+c.faction,'unmarkedDestroyedChanges');
  }
 }
+$('recent-changes').onclick=()=>{
+ const heading=$('changes-title');if(!heading||$('recent-changes').disabled)return;
+ $('history-disclosure').open=true;
+ heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+};
 function choose(at){const snapshot=frames.find(x=>x.meta.last_update===at);if(snapshot)showSnapshot(snapshot);}
 $('history-select').onchange=()=>choose($('history-select').value);$('replay').oninput=()=>{const v=frames[Number($('replay').value)];if(v)showSnapshot(v);};
 $('prev').onclick=()=>{const i=frames.indexOf(view);if(i>0)showSnapshot(frames[i-1]);};
@@ -396,8 +429,8 @@ $('latest').onclick=()=>{if(frames.length)showSnapshot(frames[frames.length-1]);
 function adopt(result){
  // Capture only focus on generated controls; never refocus a stable control or
  // pull a keyboard user away from a new control while the cache is loading.
- const active=document.activeElement,focusKey=['ownerMatch','recordCastle','castleNeighbor'].find(key=>active?.dataset[key]!==undefined);
- const focusId=focusKey?active.dataset[focusKey]:null;
+ const active=document.activeElement,focusKey=['ownerMatch','recordCastle','castleNeighbor','changeCastle'].find(key=>active?.dataset[key]!==undefined);
+ const focusId=focusKey?active.dataset[focusKey]:null,comparisonHeading=active?.id==='changes-title';
  const oldAt=view?.meta.last_update,followNewest=!view||view===frames[frames.length-1];
  if(result.frames.length&&topology&&topologyKey(result.frames[0])!==topologyKey({data:[...topology.nodes.values()]}))
   throw Error('New cache topology differs');
@@ -431,9 +464,18 @@ function adopt(result){
    adopt({...cacheInfo,frames:frames.map(r=>r===current?redacted:r),latest:redacted,stale:true});
   },Math.max(1,expires+1)); // Local expiry only; never polls or fetches.
  }
- if(focusKey&&!active.isConnected&&document.activeElement===document.body){
-  const controls=[...document.querySelectorAll('button')],exact=controls.find(b=>b.dataset[focusKey]===focusId&&b.getClientRects().length);
-  (exact||$('castle-select')).focus({preventScroll:true});
+ if((focusKey||comparisonHeading)&&!active.isConnected&&document.activeElement===document.body){
+  const controls=[...document.querySelectorAll('button')],exact=focusKey&&controls.find(b=>b.dataset[focusKey]===focusId&&b.getClientRects().length);
+  if(comparisonHeading||focusKey==='changeCastle'){
+   // Keep the reader in the open comparison, including when expiry or an
+   // incomplete refreshed archive removes the formerly focused comparison.
+   const candidate=$('history-disclosure').open?(comparisonHeading?$('changes-title'):exact):null;
+   const destination=candidate?.getClientRects().length?candidate:$('history-title');
+   if(destination.getClientRects().length){
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   }
+  }else (exact||$('castle-select')).focus({preventScroll:true});
  }
 }
 function unavailable(){
@@ -443,7 +485,7 @@ function unavailable(){
   adopt({frames:old,latest:null,latestValid:false,stale:false,historyError:true});
  }else{
   cacheInfo={};view=null;topology=null;network=null;bounds=null;
-  $('history-select').disabled=true;syncAttackFilter();updateStatus();refreshEvent();
+  $('history-select').disabled=true;syncAttackFilter();updateStatus();refreshEvent();refreshChanges(-1);
   setText('history-status','No saved observations available.');
  }
 }

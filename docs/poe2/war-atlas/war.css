@@ -44,6 +44,9 @@ select,input[type=search],input[type=file],input[type=range]{min-inline-size:0;m
 #castle-select-legend{display:none}
 @media(max-width:1199px){#castle-select-legend{display:block}}
 #history-title{overflow-wrap:anywhere}
+#recent-changes{justify-self:start;text-align:left}
+.change-list li+li{margin-block-start:4px}
+.change-list button{text-align:left}
 @media(max-width:470px){
  .select-row{display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;min-inline-size:0;max-inline-size:100%;align-items:start}
  .history-controls label[for="history-select"],.map-controls label[for="map-labels"]{
