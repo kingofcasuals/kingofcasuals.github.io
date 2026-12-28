@@ -45,6 +45,43 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const pool=tips.getByRole('link',{name:'GGG: Act 3 map fix ↗',exact:true});
   assert.equal(await pool.getAttribute('href'),'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Scrying%20Pool');
   assert.ok(await overflow());
+
+  // Exact Act 1 power pickups, not an extrapolation of the old Interludes.
+  const rewards=p.locator('#page-tips.active #act1-permanent-rewards'),rewardSummary=rewards.locator(':scope > summary');
+  const rewardRows=rewards.locator('ol > li'),migrationSummary=box.locator('xpath=..');
+  assert.equal(await rewardSummary.locator('span').first().innerText(),'Act 1 permanent rewards');
+  assert.equal(await rewards.evaluate(el=>el.open),false);
+  assert.equal(await rewardRows.first().isVisible(),false);
+  await migrationSummary.press('Enter');assert.equal(await tips.isVisible(),false);
+  const rewardOrigin=await p.evaluate(()=>[location.hash,history.length]);
+  await p.keyboard.press('Tab');assert.ok(await rewardSummary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Enter');assert.equal(await rewards.evaluate(el=>el.open),true);
+  assert.equal(await rewardRows.count(),5);
+  const expected=[["Clearfell","https://poe2db.tw/us/Clearfell","Defeat Beira of the Rotten Pack. Use the Head of the Winter Wolf.","+10% Cold Resistance"],["Hunting Grounds","https://poe2db.tw/us/Hunting_Grounds","Defeat the Crowbell. Use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["Freythorn","https://poe2db.tw/us/Freythorn","Defeat the King in the Mists. Use the Gembloom Skull.","+30 to maximum Spirit"],["Ogham Farmlands","https://poe2db.tw/us/The_Lost_Lute","Find Una’s Lute and return it to Una in Clearfell Encampment. Use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["Ogham Manor","https://poe2db.tw/us/Ogham_Manor","Defeat Candlemass, the Living Rite. Use Candlemass’ Essence.","+20 to maximum Life"]];
+  assert.deepEqual(await rewardRows.evaluateAll(rows=>rows.map(row=>{
+   const link=row.querySelector('a'),strong=row.querySelectorAll('strong');
+   return [link.textContent,link.getAttribute('href'),row.querySelector('p').childNodes[1].textContent.trim().replace(/^— /,''),strong[1].textContent];
+  })),expected);
+  assert.deepEqual(await rewardRows.locator('a').evaluateAll(as=>as.map(a=>[a.target,a.rel])),Array(5).fill(['_blank','noopener noreferrer']));
+  const data=rewards.getByRole('link',{name:'1.0.1 campaign reward data ↗',exact:true});
+  assert.equal(await data.getAttribute('href'),'https://poexile.com/campaign/rewards/');
+  assert.deepEqual(await data.evaluate(a=>[a.target,a.rel]),['_blank','noopener noreferrer']);
+  assert.equal(await rewardRows.evaluateAll(rows=>rows.every(row=>row.getClientRects().length>0)),true);
+  assert.ok(await overflow());
+  await p.keyboard.press('Tab');
+  const firstSource=rewardRows.first().locator('a');
+  assert.ok(await firstSource.evaluate(el=>{
+   const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return el===document.activeElement&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+  }));
+  await p.keyboard.press('Shift+Tab');assert.ok(await rewardSummary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Space');assert.equal(await rewards.evaluate(el=>el.open),false);
+  assert.equal(await rewardRows.first().isVisible(),false);
+  assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
+  assert.equal(await p.locator('#tip-campaign-bonus-respec').count(),1);
+  assert.equal(await p.locator('#campaign-bonus-clip').count(),1);
+  assert.equal(await p.locator('#tip-first-ascendancy').count(),1);
+  assert.ok(await overflow());
   for(const [id,selector,expect,parry] of [
    ['holy-longsword','[data-reviewed-properties]','Purifies corpses on a killing hit. Purified corpses can’t be consumed. Only purified Undead or Demons explode for 10% of their maximum Life as Lightning Damage.',false],
    ['commander-sword','[data-item-current-implicits]',rally,true],
@@ -66,7 +103,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const text=await ordinary.locator('[data-item-current-implicits]').innerText();
   assert.match(text,/8–12%/);
   assert.doesNotMatch(text,/Vampirically Boosted|30%/);
-  await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, four item lines plus two-handed control');
+  await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, five Act 1 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

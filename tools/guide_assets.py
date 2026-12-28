@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 from client_numeric_assets import EMPTY as CLIENT_NUMERIC_EMPTY, DECL as CLIENT_NUMERIC_DECL, assemble_client_numeric, validate_client_numeric_output
@@ -23,6 +24,8 @@ VIEW_MANIFEST = re.compile(r"(?m)^const GUIDE_VIEW_ASSETS=(\{.*\});$")
 RETAINED_VIEW = re.compile(rf"views/(?:{'|'.join(map(re.escape,VIEWS))})\.({DIGEST})\.html")
 RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger|entry-art|item-catalogue)\.({DIGEST})\.(?:css|js)")
 ITEM_INDEX_EMPTY = 'const GUIDE_ITEM_CATALOGUE_INDEX="";'
+PATCH_ITEM_PROJECTION_EMPTY = 'const GUIDE_PATCH_ITEM_PROJECTION={};'
+PATCH_ITEM_PROJECTION_DECL = re.compile(r'^const GUIDE_PATCH_ITEM_PROJECTION=.*?;$', re.M)
 ITEM_INDEX_PATH = re.compile(rf'const GUIDE_ITEM_CATALOGUE_INDEX="\./(data/item-catalogue/index\.({DIGEST})\.json)";')
 ITEM_CATALOGUE_EMPTY = 'const GUIDE_ITEM_CATALOGUE_ASSET="";'
 ITEM_CATALOGUE_PATH = re.compile(rf'const GUIDE_ITEM_CATALOGUE_ASSET="\./(assets/item-catalogue\.({DIGEST})\.js)";')
@@ -139,6 +142,55 @@ def unique_records(pairs):
 
 def art_json(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=True, sort_keys=True)
+
+
+def patch_item_key(value):
+    # Keep identical to normalizeLedgerSearch for these canonical item names.
+    value = re.sub(r"[\u0300-\u036f]", "", unicodedata.normalize("NFKD", value or "")).lower()
+    value = re.sub(r"['‘’]", "", value)
+    value = re.sub(r"\barmor(s)?\b", r"armour\1", value, flags=re.ASCII)
+    value = re.sub(r"\bscep(?:tre|ter)s?\b", "sceptre", value, flags=re.ASCII)
+    return re.sub(r"[^a-z0-9]+", " ", value).strip()
+
+
+def patch_item_projection(index, data):
+    """Exact regular current item navigation, not a new stat/availability assertion."""
+    if index.get("schema_version") != 1 or index.get("version") != "1.0.0":
+        raise ValueError("Unexpected item index for exact patch shortcuts")
+    entries = {e["id"]: e for e in data["entries"]}
+    owners = {}
+    for row in index["items"]:
+        if row["variant"] == "regular":
+            for name in [row["name"], *row.get("aliases", [])]:
+                owners.setdefault(patch_item_key(name), set()).add(row["id"])
+    result = {}
+    for row in index["items"]:
+        kind, rid = row["kind"], row["id"]
+        term = patch_item_key(row["name"])
+        if (kind not in ("base", "unique") or row["variant"] != "regular" or
+                not re.fullmatch(kind + r":[a-z0-9-]+:regular", rid) or not term or
+                row.get("aliases") or
+                any(row.get(key) for key in ("historical_identity", "renamed_to",
+                    "withdrawn_filter_notice", "named_upgrade_of")) or
+                set(row.get("filter_statuses", [])) & {"removed", "renamed", "withdrawn"} or
+                not (row.get("reviewed_properties") is True or row.get("current_item_reference") is True) or
+                owners.get(term) != {rid}):
+            continue
+        if not any(entry_id not in data.get("withdrawn_entries", {}) and
+                (entry := entries.get(entry_id)) and entry.get("gear_kind") == kind and
+                entry["ver"] in ("1.0.0", "1.0.1") and
+                entry["cat"] in ("Weapons", "Unique Items", "Other items & crafting") and
+                entry["verdict"] != "REMOVED" and patch_item_key(entry["entity"]) == term
+                for entry_id in row.get("ledger_ids", [])):
+            continue
+        if term in result:
+            raise ValueError("Duplicate exact item shortcut")
+        result[term] = rid
+    return result
+
+
+def patch_item_projection_decl(index, data):
+    return "const GUIDE_PATCH_ITEM_PROJECTION=" + art_json(patch_item_projection(index, data)) + ";"
 
 
 def modern_skill_art_matches(key, item):
@@ -793,6 +845,12 @@ def externalize(root, source):
             raise ValueError("Missing or invalid immutable catalogue index")
         assets["app"] = assets["app"].replace(ITEM_INDEX_EMPTY,
             f'const GUIDE_ITEM_CATALOGUE_INDEX="./{rel}";', 1)
+        if PATCH_ITEM_PROJECTION_DECL.search(assets["app"]):
+            marker = only(PATCH_ITEM_PROJECTION_DECL, assets["app"])
+            if marker[0] != PATCH_ITEM_PROJECTION_EMPTY:
+                raise ValueError("Exact patch item shortcuts must come from the build")
+            decl = patch_item_projection_decl(json.loads(legacy_index.read_bytes()), json.loads(ledger[1]))
+            assets["app"] = assets["app"].replace(PATCH_ITEM_PROJECTION_EMPTY, decl, 1)
     if CLIENT_NUMERIC_DECL.search(assets["app"]):
         marker = only(CLIENT_NUMERIC_DECL, assets["app"])
         if marker[0] != CLIENT_NUMERIC_EMPTY:
@@ -918,6 +976,11 @@ def reassemble(root, text):
             raise ValueError("Missing catalogue index or invalid digest")
         files.add(rel)
         app_js = ITEM_INDEX_PATH.sub(lambda _: ITEM_INDEX_EMPTY, app_js, count=1)
+        if PATCH_ITEM_PROJECTION_DECL.search(app_js):
+            marker = only(PATCH_ITEM_PROJECTION_DECL, app_js)
+            if marker[0] != patch_item_projection_decl(json.loads(index.read_bytes()), json.loads(only(LEDGER, data_js)[1])):
+                raise ValueError("Exact patch item shortcut projection does not match the published index and ledger")
+            app_js = app_js.replace(marker[0], PATCH_ITEM_PROJECTION_EMPTY, 1)
     item_module = ITEM_CATALOGUE_PATH.search(app_js)
     if item_module:
         rel, digest = item_module.groups()

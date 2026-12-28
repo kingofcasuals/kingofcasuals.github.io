@@ -2816,6 +2816,7 @@ function initMobilePages(){
 // Item Catalogue is another scope of global search, not another patch ledger.
 const GUIDE_ITEM_CATALOGUE_ASSET="";
 const GUIDE_ITEM_CATALOGUE_INDEX="";
+const GUIDE_PATCH_ITEM_PROJECTION={};
 let itemCatalogueController, itemCatalogueModule, itemCatalogueSequence=0, itemCatalogueRouteHash;
 const itemCatalogueHash=(hash=location.hash)=>/^#items(?:=[1-9][0-9]{0,5})?$/.test(hash)||hash.startsWith('#item=');
 const catalogueItemFromHash=hash=>{
@@ -3119,6 +3120,30 @@ const patchCurrentItemNames=Object.freeze({
  'ultimate mana flask':'flask:ultimate-mana-flask:regular',
  'lifesprig':'unique:lifesprig:regular'
 });
+// The generated map contains only exact, unambiguous regular identities joined
+// to a current named ledger record. The curated six keep their existing rules.
+function patchCurrentItemId(query){
+ const term=normalizeLedgerSearch(query);
+ return Object.hasOwn(patchCurrentItemNames,term)?patchCurrentItemNames[term]:
+  Object.hasOwn(GUIDE_PATCH_ITEM_PROJECTION,term)?GUIDE_PATCH_ITEM_PROJECTION[term]:null;
+}
+function exactProjectedCurrentItem(items,term,expected,entries=DATA.entries,withdrawn=DATA.withdrawn_entries){
+ if(!Object.hasOwn(GUIDE_PATCH_ITEM_PROJECTION,term)||GUIDE_PATCH_ITEM_PROJECTION[term]!==expected)return null;
+ const matches=items.filter(row=>row.id===expected);
+ if(matches.length!==1)return null;
+ const row=matches[0],kind=row.kind;
+ if(!['base','unique'].includes(kind)||!new RegExp('^'+kind+':[a-z0-9-]+:regular$').test(row.id)||
+    row.variant!=='regular'||normalizeLedgerSearch(row.name)!==term||row.aliases?.length||
+    row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||row.named_upgrade_of||
+    row.filter_statuses?.some(s=>['removed','renamed','withdrawn'].includes(s))||
+    !(row.reviewed_properties===true||row.current_item_reference===true)||
+    items.some(x=>x!==row&&x.variant==='regular'&&[x.name,...(x.aliases||[])].some(n=>normalizeLedgerSearch(n)===term)))return null;
+ if(!entries.some(e=>(row.ledger_ids||[]).includes(e.id)&&!Object.hasOwn(withdrawn||{},e.id)&&
+     e.gear_kind===kind&&['1.0.0','1.0.1'].includes(e.ver)&&
+     ['Weapons','Unique Items','Other items & crafting'].includes(e.cat)&&e.verdict!=='REMOVED'&&
+     normalizeLedgerSearch(e.entity)===term))return null;
+ return row;
+}
 // An explicit Close may traverse only the uninterrupted visit created by this
 // exact positive Search shortcut. A native traversal or competing navigation
 // deliberately disarms it; a later Forward uses the ordinary catalogue Close.
@@ -3128,8 +3153,8 @@ window.addEventListener('pagehide',()=>{
 });
 function showPatchCurrentItemShortcut(container,rawQuery,filterKey){
  const term=normalizeLedgerSearch(rawQuery);
- if(!Object.hasOwn(patchCurrentItemNames,term))return;
- const expected=patchCurrentItemNames[term];
+ const expected=patchCurrentItemId(rawQuery);
+ if(!expected)return;
  const button=document.createElement('button');
  button.type='button';button.className='btn btn-gold patch-current-item-shortcut';button.hidden=true;
  container.prepend(button);
@@ -3145,7 +3170,8 @@ function showPatchCurrentItemShortcut(container,rawQuery,filterKey){
   try{
    const manifest=await loadCatalogueManifest();
    if(!current())return;
-   const item=exactCurrentCatalogueHint(manifest.items,rawQuery);
+   const item=Object.hasOwn(patchCurrentItemNames,term)?exactCurrentCatalogueHint(manifest.items,rawQuery):
+    exactProjectedCurrentItem(manifest.items,term,expected);
    if(!item||item.id!==expected||normalizeLedgerSearch(item.name)!==term||
       item.historical_identity||item.renamed_to||item.withdrawn_filter_notice||
       item.variant!=='regular'||item.named_upgrade_of||item.filter_statuses?.includes('removed'))return;
@@ -3642,7 +3668,7 @@ function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneRe
   patchShortcutIntent&&typeof id==='string'&&patchShortcutIntent.id===id&&patchShortcutIntent.filterKey===homeOwner.filterKey&&
   scope==='items'&&current==='#page=search-roadmap'&&
   !replace&&!typing&&page===1&&version==='current'&&open===true&&
-  patchCurrentItemNames[normalizeLedgerSearch(q)]===id&&source?.homeToken&&source.homeToken===homeSearchReturnToken&&
+  patchCurrentItemId(q)===id&&source?.homeToken&&source.homeToken===homeSearchReturnToken&&
   !searchMarker.parent&&!source.id&&!source.opener&&!source.pager&&source.values[0]===q&&
   source.page?.key===patchShortcutIntent.filterKey&&source.page.offset===0
   ?{token:crypto.randomUUID(),id,q,to:next,sourceKey:searchMarker.key,sourceEntryKey:window.navigation?.currentEntry?.key||null}:null;
@@ -5080,7 +5106,7 @@ function initHomeBuildSearch(){
    const previousState=history.state;
    const remember=currentPage==='overview'&&location.hash!=='#page=search-roadmap';
    const exactHomeOrigin=remember&&trustedHomeSubmit&&['','#page=overview'].includes(location.hash)&&
-    Object.hasOwn(patchCurrentItemNames,normalizeLedgerSearch(query));
+    !!patchCurrentItemId(query);
    if(remember){
     homeSearchReturnToken=performance.timeOrigin+':'+(++homeSearchSequence);
     history.replaceState({...previousState,homeSearchOrigin:homeSearchReturnToken},'');
@@ -9337,6 +9363,14 @@ function restoreRolloutOrigin(event){
  }
  routeToGuideView(origin.page,()=>{
   goPageReady(origin.page,false,true);
+  // A paired class link can depart from the generic current viewer on the
+  // same Classes page. Restore its independent manual lookup before restoring
+  // the originating link; this early Back path bypasses the generic hash branch.
+  if(origin.page==='classes'&&origin.from==='#passive-export-viewer-101'&&
+     classCurrentTreeRoute(origin.to)&&classCurrentTreeRolloutSelector(origin.openerId,origin.to)){
+   const current=document.getElementById('passive-export-viewer-101'),archive=document.getElementById('passive-export-viewer');
+   if(current&&archive){current.openGeneralLookup();archive.open=false;current.open=true;}
+  }
   const link=document.querySelector(rolloutSelector(origin.page,origin.to,origin.openerId));
   if(!link?.getClientRects().length)return;
   link.focus({preventScroll:true});
