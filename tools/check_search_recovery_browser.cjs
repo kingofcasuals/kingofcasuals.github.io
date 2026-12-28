@@ -802,6 +802,90 @@ async function tabToClear(p,clear){
      assert.deepEqual(projection.curated,[['chaos orb','currency:chaos-orb:regular'],['divine orb','currency:divine-orb:regular'],['exalted orb','currency:exalted-orb:regular'],['regal orb','currency:regal-orb:regular'],['ultimate mana flask','flask:ultimate-mana-flask:regular'],['lifesprig','unique:lifesprig:regular']]);
      for(const k of ['collision','old','variant','alias','removed','join','armOldSource','armWrongCategory','armWrongKind','armCollision','armOld','armVariant','armAlias','armRemoved'])assert.equal(projection[k],true,k);
      assert.deepEqual(projection.names,Array(7).fill(null));
+     // Exact source-name pair: keep the old announcement and current hotfix
+     // as separate patch results; both names open the same regular Jewel.
+     await items.goto(base);
+     const sovereignId='unique:conqueror-s-demand:regular';
+     const sovereign=items.locator('[data-patch-current-item-shortcut='+JSON.stringify(sovereignId)+']');
+     const sovereignPanel=items.getByRole('region',{name:"Conqueror's Demand item details",exact:true});
+     const sovereignFacts=sovereignPanel.locator('[data-current-projected-tooltip="1.0.0b"]');
+     const verifySovereign=async(name)=>{
+      await sovereignFacts.waitFor();
+      assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+      assert.equal(await field.inputValue(),name);
+      assert.match(await sovereignFacts.innerText(),/1\.0\.0b · Diamond/);
+      assert.match(await sovereignFacts.innerText(),/listed as Pale Sovereign's Demand/);
+      for(const value of ['Limited to: 1','Grants a random Lesser Affinity','Grants a random Moderate Affinity'])assert.match(await sovereignFacts.innerText(),new RegExp(value));
+      assert.doesNotMatch(await sovereignFacts.innerText(),/Greater Affinity/);
+      for(const [marker,href] of [['[data-item-official-followup="24401"]','https://pathofexile2.com/community/post/24401'],['[data-item-official-followup="25208"]','https://pathofexile2.com/community/post/25208'],['[data-item-patch-announcement="1.0.0c"]','https://pathofexile2.com/community/post/12865'],['[data-pale-sovereign-greater-count="1.0.0c"]','https://vaal.tools/uniques/pale_sovereign_s_demand/#:~:text=Greater%20Affinity']]){
+       assert.equal(await sovereignPanel.locator(marker+' a').getAttribute('href'),href);
+      }
+     };
+     for(const [name,rows] of [
+      ['Pale Sovereign’s Demand',['p101-hf3-pale-sovereign-affinities']],
+      ['Conqueror’s Demand',['p101-hf3-pale-sovereign-affinities','p100-uni-2-conqueror-s-demand']]
+     ]){
+      const before=details.length,count='Showing 1–'+rows.length+' of '+rows.length+' matches';
+      await home.fill(name);await home.press('Enter');await sovereign.waitFor();
+      const verifySearch=async()=>{
+       assert.equal(await field.inputValue(),name);
+       assert.equal(await items.locator('#count-global').innerText(),count);
+       assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),rows);
+       assert.equal(await items.locator('[data-item-scope] button[value="patch"]').getAttribute('aria-pressed'),'true');
+       assert.equal(await sovereign.innerText(),'View current item: Pale Sovereign’s Demand (Conqueror’s Demand) →');
+      };
+      await verifySearch();assert.equal(details.length,before,'no item detail prefetch');
+      assert.equal(await sovereign.count(),1);assert.ok(await items.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await tabToClear(items,sovereign);assert.ok((await visible(sovereign)).focused);
+      await items.keyboard.press('Enter');await items.waitForURL('**/#item='+encodeURIComponent(sovereignId));
+      await verifySovereign(name);
+      const depth=await items.evaluate(()=>history.length);
+      let token=await items.evaluate(()=>history.state?.patchShortcutCloseToken);assert.ok(token);
+      const settledReturn=async()=>{
+       await items.waitForURL('**/#page=search-roadmap');await sovereign.waitFor();await verifySearch();
+       assert.equal(await items.evaluate(()=>history.length),depth);
+       const when=await items.evaluate(()=>performance.now()+200);
+       await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},when);
+       assert.ok((await visible(field)).focused);
+      };
+      await items.goBack();await settledReturn();
+      for(let i=0;i<2;i++){
+       await tabToClear(items,sovereign);assert.ok((await visible(sovereign)).focused);
+       await items.keyboard.press('Enter');await items.waitForURL('**/#item='+encodeURIComponent(sovereignId));await verifySovereign(name);
+       const next=await items.evaluate(()=>history.state?.patchShortcutCloseToken);assert.ok(next&&next!==token);token=next;
+       await sovereignPanel.getByRole('button',{name:'Close item details',exact:true}).press('Enter');await settledReturn();
+      }
+      await items.goForward();await verifySovereign(name);
+      await sovereignPanel.getByRole('button',{name:'Close item details',exact:true}).press('Enter');await items.waitForURL('**/#items');
+      assert.equal(await field.inputValue(),name);assert.equal(await items.evaluate(()=>history.length),depth+1);
+      await items.goBack();await verifySovereign(name);await items.goBack();await sovereign.waitFor();await verifySearch();
+      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),name);assert.ok(await home.evaluate(el=>el===document.activeElement));
+     }
+     await home.fill('Pale Sovereign’s Demand');await home.press('Enter');await sovereign.waitFor();
+     for(const [selector,value] of [['#source-global','NUMERIC'],['#cat-global','Weapons']]){
+      await items.locator(selector).selectOption(value);await sovereign.waitFor({state:'detached'});
+      assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
+      await items.locator(selector).selectOption('ALL');await sovereign.waitFor();
+     }
+     const aliasModel=await items.evaluate(async()=>{
+      const {items}=await loadCatalogueManifest(),id='unique:conqueror-s-demand:regular',r=items.find(x=>x.id===id),term='pale sovereigns demand';
+      const reject=override=>exactSovereignDemandItem(items.map(x=>x===r?{...r,...override}:x),term)===null;
+      const eReject=(id,override)=>exactSovereignDemandItem(items,term,DATA.entries.map(x=>x.id===id?{...x,...override}:x))===null;
+      const negatives=['Pale Sovereign’s Demand 1.0.0','Conqueror’s Demand 0.5.0','Runemastered Pale Sovereign’s Demand','Runeforged Conqueror’s Demand','Pale Sovereign’s Demmand','Pale Sovereign','Conqueror’s Demand Jewel'];
+      return {positive:['Pale Sovereign’s Demand',"Conqueror's Demand"].map(q=>[patchCurrentItemId(q),exactSovereignDemandItem(items,normalizeLedgerSearch(q))?.id]),
+       negative:negatives.map(q=>patchCurrentItemId(q)),rejects:[reject({name:'Other'}),reject({kind:'base'}),reject({slot:'Ring'}),reject({variant:'runemastered'}),reject({aliases:[]}),reject({aliases:["Pale Sovereign's Demand","Other"]}),reject({patch101:false}),reject({historical_identity:true}),reject({renamed_to:'Other'}),reject({withdrawn_filter_notice:true}),reject({ledger_ids:[]}),reject({filter_statuses:['removed']}),exactSovereignDemandItem([...items,{...r,id:'unique:other:regular'}],term)===null,eReject('p100-uni-2-conqueror-s-demand',{ver:'0.5.0'}),eReject('p101-hf3-pale-sovereign-affinities',{source_url:'https://example.invalid'}),exactSovereignDemandItem(items,term,DATA.entries,{'p101-hf3-pale-sovereign-affinities':true})===null]};
+     });
+     assert.deepEqual(aliasModel.positive,[[sovereignId,sovereignId],[sovereignId,sovereignId]]);
+     assert.deepEqual(aliasModel.negative,Array(7).fill(null));assert.deepEqual(aliasModel.rejects,Array(16).fill(true));
+     for(const [term,id] of [['Conqueror’s Demand 1.0.0','p100-uni-2-conqueror-s-demand'],['Pale Sovereign’s Demand 1.0.1','p101-hf3-pale-sovereign-affinities']]){
+      await field.fill(term);await items.locator('#container-global [data-eid='+JSON.stringify(id)+']').waitFor();
+      assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),[id]);
+      assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
+     }
+     for(const term of ['Pale Sovereign’s Demand 1.0.0','Conqueror’s Demand 1.0.0','Conqueror’s Demand 0.5.0','Runemastered Pale Sovereign’s Demand','Runeforged Conqueror’s Demand','Pale Sovereign’s Demmand','Pale Sovereign']){
+      await field.fill(term);assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
+     }
+
     }
     console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');
    }finally{await items.close();}

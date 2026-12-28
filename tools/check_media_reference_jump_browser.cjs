@@ -45,7 +45,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    });
   });
   const media=p.locator('#page-media.active');
-  const jump=media.getByRole('button',{name:'News & sources',exact:true});
+  const jump=media.getByRole('button',{name:'Recent event & sources',exact:true});
   const heading=media.getByRole('heading',{name:'Developer panels & reference links',exact:true});
   const counts=()=>media.locator('.media-strip').evaluateAll(rr=>rr.map(r=>r.querySelectorAll(':scope > .media-card').length));
   const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -59,7 +59,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   }
   await p.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
   await media.waitFor();
-  assert.deepEqual(await counts(),[18,14,4]);
+  assert.deepEqual(await counts(),[9,23,4]);
   const mac=media.locator('#media-mac-client');
   await exactExternal(mac,'Path of Exile 2: Mac Client ↗','https://www.youtube.com/watch?v=0fK8QAPmvBI');
   await exactExternal(mac,'Official Mac requirements ↗','https://www.pathofexile.com/forum/view-thread/4022317');
@@ -100,6 +100,28 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   });
   assert.ok(box[0]>box[2]&&box[1]<box[3],JSON.stringify(box));
   assert.deepEqual(await p.evaluate(()=>referenceJumps),[{block:'center',inline:'nearest',behavior:'instant'}]);
+  const event=media.locator('#media-castle-event-24689');
+  assert.equal(await event.count(),1);
+  await exactExternal(event,'GGG’s event announcement ↗','https://pathofexile2.com/en/news/24689');
+  assert.equal(await event.locator('time').getAttribute('datetime'),'2026-12-26T19:00:00Z');
+  assert.match(await event.innerText(),/Weapons of Mass Corruption.*Dec 26, 1 p\.m\. Central/s);
+  assert.equal(await event.locator('img,iframe,video').count(),0);
+  assert.equal(await media.locator('a[href="https://pathofexile2.com/en/news/24689"]').count(),1);
+  assert.ok((await event.innerText()).includes('In Conquerors of Wraeclast, GGG scheduled the weapon unlock for whoever controlled the featured Karui castle.'));
+  const result=event.locator('#media-castle-event-result-30150');
+  assert.ok((await result.innerText()).includes('GGG confirmed the Karui won control of the weapon. The Ezomyte-held Weylin Acropolis was destroyed, leaving a corruption zone with 100% monster effectiveness: tougher monsters, better rewards and more experience.'));
+  await exactExternal(result,'GGG’s event result ↗','https://pathofexile2.com/community/post/30150');
+  assert.equal(await media.locator('a[href="https://pathofexile2.com/community/post/30150"]').count(),1);
+  assert.equal(await event.locator('a[href*="reddit.com"]').count(),0);
+  await p.keyboard.press('Tab');
+  const eventLink=event.getByRole('link',{name:'GGG’s event announcement ↗',exact:true});
+  assert.equal(await eventLink.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+  if(mobile)assert.ok((await eventLink.boundingBox()).height>=44);
+  await p.keyboard.press('Tab');
+  const officialResult=result.getByRole('link',{name:'GGG’s event result ↗',exact:true});
+  assert.equal(await officialResult.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+  assert.equal(await officialResult.getAttribute('rel'),'noopener noreferrer');
+  if(mobile)assert.ok((await officialResult.boundingBox()).height>=44);
   const api=media.locator('#media-conquerors-api');
   for(const [label,url] of [
    ['GGG’s announcement ↗','https://pathofexile2.com/news/13210'],
@@ -128,28 +150,6 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.keyboard.press('Tab');
   assert.equal(await photoLink.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
   if(mobile)assert.ok((await photoLink.boundingBox()).height>=44);
-  const event=media.locator('#media-castle-event-24689');
-  assert.equal(await event.count(),1);
-  await exactExternal(event,'GGG’s event announcement ↗','https://pathofexile2.com/en/news/24689');
-  assert.equal(await event.locator('time').getAttribute('datetime'),'2026-12-26T19:00:00Z');
-  assert.match(await event.innerText(),/Weapons of Mass Corruption.*Dec 26, 1 p\.m\. Central/s);
-  assert.equal(await event.locator('img,iframe,video').count(),0);
-  assert.equal(await media.locator('a[href="https://pathofexile2.com/en/news/24689"]').count(),1);
-  assert.ok((await event.innerText()).includes('In Conquerors of Wraeclast, GGG scheduled the weapon unlock for whoever controlled the featured Karui castle.'));
-  const result=event.locator('#media-castle-event-result-30150');
-  assert.ok((await result.innerText()).includes('GGG confirmed the Karui won control of the weapon. The Ezomyte-held Weylin Acropolis was destroyed, leaving a corruption zone with 100% monster effectiveness: tougher monsters, better rewards and more experience.'));
-  await exactExternal(result,'GGG’s event result ↗','https://pathofexile2.com/community/post/30150');
-  assert.equal(await media.locator('a[href="https://pathofexile2.com/community/post/30150"]').count(),1);
-  assert.equal(await event.locator('a[href*="reddit.com"]').count(),0);
-  await p.keyboard.press('Tab');
-  const eventLink=event.getByRole('link',{name:'GGG’s event announcement ↗',exact:true});
-  assert.equal(await eventLink.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
-  if(mobile)assert.ok((await eventLink.boundingBox()).height>=44);
-  await p.keyboard.press('Tab');
-  const officialResult=result.getByRole('link',{name:'GGG’s event result ↗',exact:true});
-  assert.equal(await officialResult.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
-  assert.equal(await officialResult.getAttribute('rel'),'noopener noreferrer');
-  if(mobile)assert.ok((await officialResult.boundingBox()).height>=44);
   await p.keyboard.press('Tab');
   assert.equal(await media.locator('.media-strip').last().evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(await state().then(x=>[x.hash,x.length,x.documentId,x.rails]),[landing.hash,landing.length,landing.documentId,landing.rails]);
@@ -190,7 +190,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    back.rails.forEach((x,i)=>assert.ok(Math.abs(x-position.rails[i])<=8,
     `Back restores rail ${i} on ${hash} at ${width}px: expected ${position.rails[i]}, got ${x}`));
   }
-  assert.deepEqual(await counts(),[18,14,4]);
+  assert.deepEqual(await counts(),[9,23,4]);
   await p.reload({waitUntil:'domcontentloaded'});await media.waitFor();
   const cold=await state();assert.equal(cold.hash,'#page=media');assert.match(cold.documentId,/^[0-9a-f-]{36}$/i);
   assert.notEqual(cold.documentId,before.documentId,'a full reload creates a different document witness');
