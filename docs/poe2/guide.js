@@ -59,6 +59,7 @@ function initReleaseTimeline(){
 }
 
 let currentPage = 'overview';
+let currentTreeVisit=null;
 let classFilter = 'ALL';
 
 // Verdict chip state per ledger view
@@ -5953,7 +5954,7 @@ function restoreMediaVisit(event){
 }
 
 function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null) {
- if(updateHash)patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=null;
+ if(updateHash){patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=null;currentTreeVisit=null;}
  if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
@@ -6038,6 +6039,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    activeSearchSidebarAnalyticsArrival=null;
    activeEntryClassesArrival=null;
    let nextState=history.state;
+   if(nextState?.currentTreeVisit){const {currentTreeVisit:_treeVisit,...rest}=nextState;nextState=rest;}
    if(nextState?.searchSidebarAnalyticsArrival){
     const {searchSidebarAnalyticsArrival:_sidebarField,...rest}=nextState;
     nextState=rest;
@@ -6708,7 +6710,7 @@ function initPassiveExportViewer(current=false){
  });
  const pageSize=10;
  let started=false,hadError=false,data,searchIndex,structuralNames,offset=0,selected=null,pendingID=null;
- let scopedAsc=null,manualLookup=null;
+ let scopedAsc=null,manualLookup=null,manualRevision=0,manualSerial=0,verifiedReady=false;
  function paint(pict,id,compact){
   const index=mutedArtwork.checked?1:0;
   const [url,[atlasWidth,atlasHeight]]=PASSIVE_ICON_ATLASES[index];
@@ -6808,7 +6810,7 @@ function initPassiveExportViewer(current=false){
   prev.disabled=offset===0;next.disabled=offset+pageSize>=hits.length;
  }
  async function load(){
-  if(started)return;started=true;retry.hidden=true;status.textContent=current?'Loading the 1.0.1 passive tree…':'Loading passive-tree preview…';
+  if(started)return;started=true;verifiedReady=false;retry.hidden=true;status.textContent=current?'Loading the 1.0.1 passive tree…':'Loading passive-tree preview…';
   try{
    const res=await fetch('./data/'+file,{cache:hadError?'reload':'default'});
    if(!res.ok)throw Error('Tree unavailable');
@@ -6827,26 +6829,37 @@ function initPassiveExportViewer(current=false){
    }
    controls.hidden=false;status.textContent='';list();
    if(pendingID){const pending=pendingID;pendingID=null;if(currentPage==='classes'&&panel.open&&location.hash===pending.hash)show(pending.id);}
+   verifiedReady=true;
   }catch{
-   started=false;hadError=true;status.textContent=current?'Couldn’t load the 1.0.1 passive tree.':'The passive-tree preview couldn’t load.';retry.hidden=false;
+   verifiedReady=false;started=false;hadError=true;status.textContent=current?'Couldn’t load the 1.0.1 passive tree.':'The passive-tree preview couldn’t load.';retry.hidden=false;
   }
  }
  const refine=(nextOffset=0)=>{status.textContent='';offset=nextOffset;selected=null;detail.hidden=true;detail.replaceChildren();list();};
- const manualRefine=()=>{scopedAsc=null;manualLookup=null;refine();};
+ const manualRefine=event=>{if(current&&event?.isTrusted)manualRevision=++manualSerial;scopedAsc=null;manualLookup=null;refine();};
  query.addEventListener('input',manualRefine);category.addEventListener('change',manualRefine);
  const generalLookup=()=>{
   if(!scopedAsc)return;
   const previous=manualLookup;scopedAsc=null;manualLookup=null;
-  query.value=previous.query;category.value=previous.category;
+  query.value=previous.query;category.value=previous.category;manualRevision=previous.revision;
   refine(previous.offset);
   if(data&&previous.selected)show(previous.selected,false);
  };
  if(current){
   panel.openGeneralLookup=generalLookup;
+  // Keep actual viewer state, including released ownership, independent of the URL.
+  const copyManual=s=>s?{...s}:null;
+  panel.captureCurrentTreeVisit=()=>!verifiedReady||!data||!searchIndex||!structuralNames||controls.hidden||!panel.open||document.getElementById('passive-export-viewer')?.open!==false||pendingID?null:{scopedAsc,manualLookup:copyManual(manualLookup),query:query.value,category:category.value,offset,selected,revision:manualRevision};
+  panel.restoreCurrentTreeVisit=s=>{
+   if(!s)return false;
+   scopedAsc=s.scopedAsc;manualLookup=copyManual(s.manualLookup);manualRevision=s.revision;
+   query.value=s.query;category.value=s.category;pendingID=null;refine(s.offset);
+   if(data&&s.selected)show(s.selected,false);
+   return true;
+  };
   panel.openAscendancyLookup=name=>{
    if(!publishedAsc(name))return;
-   if(!scopedAsc)manualLookup={query:query.value,category:category.value,offset,selected};
-   scopedAsc=name;query.value=name;category.value='ascendancy';pendingID=null;refine();
+   if(!scopedAsc)manualLookup={query:query.value,category:category.value,offset,selected,revision:manualRevision};
+   manualRevision=0;scopedAsc=name;query.value=name;category.value='ascendancy';pendingID=null;refine();
   };
  }
  panel.openPreviewRecord=id=>{generalLookup();document.getElementById(current?'passive-export-viewer':'passive-export-viewer-101').open=false;panel.open=true;if(data)show(id);else{pendingID={id,hash:prefix+encodeURIComponent(id)};load();}};
@@ -9247,6 +9260,63 @@ document.addEventListener('focusin',event=>{
 });
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
+// Only trusted same-document links between current tree viewer routes mint a
+// visit. The state marker is not a snapshot and has no authority after reload.
+const currentTreeVisits=new Map();
+let currentTreeVisitSerial=0,pendingCurrentTreeVisit=null;
+window.addEventListener('pagehide',()=>{currentTreeVisit=pendingCurrentTreeVisit=null;currentTreeVisits.clear();});
+const currentTreeRoute=hash=>hash==='#passive-export-viewer-101'||!!classCurrentTreeRoute(hash);
+function currentTreePanel(){return document.getElementById('passive-export-viewer-101');}
+function currentTreeVisitMarker(visit){return {document:rolloutDocument,id:visit.id,hash:visit.hash};}
+function currentTreeVisitAt(marker,hash){
+ const visit=marker?.document===rolloutDocument&&marker.hash===hash&&currentTreeRoute(hash)?currentTreeVisits.get(marker.id):null;
+ return visit?.hash===hash?visit:null;
+}
+function beginCurrentTreeVisit(link){
+ if(currentPage!=='classes'||!classCurrentTreeRolloutLink(link)||!link.getClientRects().length||
+    !currentTreeRoute(location.hash)||link.hash===location.hash)return null;
+ const snapshot=currentTreePanel()?.captureCurrentTreeVisit?.();
+ if(!snapshot)return null;
+ let from=currentTreeVisitAt(history.state?.currentTreeVisit,location.hash);
+ if(!from||from!==currentTreeVisit){
+  from={id:++currentTreeVisitSerial,hash:location.hash,snapshot};
+  currentTreeVisits.set(from.id,from);
+ }else from.snapshot=snapshot;
+ const to={id:++currentTreeVisitSerial,hash:link.hash,previous:from.id,snapshot:null};
+ from.next=to.id;
+ currentTreeVisits.set(to.id,to);
+ history.replaceState({...history.state,currentTreeVisit:currentTreeVisitMarker(from)},'');
+ currentTreeVisit=from;pendingCurrentTreeVisit=to;
+ return {currentTreeVisit:currentTreeVisitMarker(to)};
+}
+function currentTreeTraversal(event){
+ const from=currentTreeVisit,pending=pendingCurrentTreeVisit;
+ pendingCurrentTreeVisit=null;currentTreeVisit=null;
+ const oldHash=event?.oldURL?new URL(event.oldURL).hash:null;
+ const to=currentTreeVisitAt(history.state?.currentTreeVisit,location.hash);
+ if(!from||from.hash!==oldHash||currentPage!=='classes'||!to||from===to)return null;
+ const forward=from.next===to.id&&to.previous===from.id;
+ const back=from.previous===to.id&&to.next===from.id;
+ if(!forward&&!back)return null;
+ if(pending!==to&&!event?.isTrusted)return null;
+ const departed=currentTreePanel()?.captureCurrentTreeVisit?.();
+ if(!departed)return null;
+ from.snapshot=departed;
+ // A deliberate named-route edit releases its filter. Retain that newer
+ // ordinary search on return to the generic predecessor (existing behavior).
+ // Never overwrite a more recently edited predecessor with an older child.
+ if(back&&to.snapshot&&to.hash==='#passive-export-viewer-101'&&classCurrentTreeRoute(from.hash)&&
+    !departed.scopedAsc&&departed.revision>to.snapshot.revision)to.snapshot=departed;
+ currentTreeVisit=to;
+ return to;
+}
+function restoreCurrentTreeVisit(visit){
+ if(!visit?.snapshot||visit!==currentTreeVisit||visit.hash!==location.hash)return false;
+ const current=currentTreePanel(),archive=document.getElementById('passive-export-viewer');
+ if(!current||!archive||!current.restoreCurrentTreeVisit?.(visit.snapshot))return false;
+ archive.open=false;current.open=true;
+ return true;
+}
 let homeEventNativeForward=null,homeEventPointerArrival=null;
 function clearHomeEventPointerArrival(owner=homeEventPointerArrival){
  if(!owner||homeEventPointerArrival!==owner)return;
@@ -9309,6 +9379,15 @@ document.addEventListener('click',event=>{
  const link=rolloutOpenerLink(event)||searchShortcutPointer;
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  const keyboard=!!link&&(event.detail===0||link===enter);
+ if(!keyboard&&event.detail>0&&currentPage==='classes'){
+  const pointer=event.target.closest?.('a[data-class-current-tree-link][href]');
+  const destination=pointer&&beginCurrentTreeVisit(pointer);
+  if(destination){
+   const oldURL=location.href;
+   event.preventDefault();history.pushState(destination,'',pointer.hash);
+   handleHashRoute({oldURL});return;
+  }
+ }
  if(!keyboard&&event.detail>0&&currentPage==='overview'){
   const pointer=event.target.closest?.('#page-overview.active #home-castle-event-media[href="#media-castle-event-24689"]');
   if(pointer&&pointer.hash!==location.hash){
@@ -9328,6 +9407,7 @@ document.addEventListener('click',event=>{
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
  }
+ const destination=keyboard?beginCurrentTreeVisit(link):null;
  const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,openerId:link.id,y:scrollY};
  if(classPatchChangeRolloutLink(link))origin.classPatchOpener=link.id;
  history.replaceState({...history.state,rolloutOrigin:origin},'');
@@ -9335,10 +9415,10 @@ document.addEventListener('click',event=>{
  // Commit this keyboard-owned fragment before Chromium can traverse Back ahead of hashchange.
  const oldURL=location.href;
  event.preventDefault();
- history.pushState(null,'',link.hash);
+ history.pushState(destination,'',link.hash);
  handleHashRoute({oldURL});
 });
-function restoreRolloutOrigin(event){
+function restoreRolloutOrigin(event,treeVisit){
  const from=event?.oldURL?new URL(event.oldURL).hash:null;
  const departed=rolloutArrival,pending=rolloutPending;
  rolloutPending=null;
@@ -9366,7 +9446,9 @@ function restoreRolloutOrigin(event){
   // A paired class link can depart from the generic current viewer on the
   // same Classes page. Restore its independent manual lookup before restoring
   // the originating link; this early Back path bypasses the generic hash branch.
-  if(origin.page==='classes'&&origin.from==='#passive-export-viewer-101'&&
+  if(origin.page==='classes'&&classCurrentTreeRolloutSelector(origin.openerId,origin.to)&&restoreCurrentTreeVisit(treeVisit)){
+   // State restored before the existing keyboard opener owns focus.
+  }else if(origin.page==='classes'&&origin.from==='#passive-export-viewer-101'&&
      classCurrentTreeRoute(origin.to)&&classCurrentTreeRolloutSelector(origin.openerId,origin.to)){
    const current=document.getElementById('passive-export-viewer-101'),archive=document.getElementById('passive-export-viewer');
    if(current&&archive){current.openGeneralLookup();archive.open=false;current.open=true;}
@@ -9388,6 +9470,7 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const treeVisit=currentTreeTraversal(event);
  const closing=patchShortcutClosePending;
  patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=null;
  const shortcutCloseReturn=!!(closing&&event?.isTrusted&&event.oldURL&&new URL(event.oldURL).hash===closing.to&&
@@ -9425,7 +9508,7 @@ function handleHashRoute(event) {
      !(h==='page=analytics'&&event?.oldURL&&new URL(event.oldURL).hash===analyticsReturn&&
        history.state?.analyticsPatchOrigin?.document===performance.timeOrigin&&history.state.analyticsPatchOrigin.to===analyticsReturn))
    delete document.documentElement.dataset.analyticsPatchReturn;
-  if(restoreRolloutOrigin(event))return;
+  if(restoreRolloutOrigin(event,treeVisit))return;
   if(restoreClassesPatchHistoryPair(event))return;
   if(restoreCurrentSupportBrowseOrigin(event))return;
   const browseArrival=history.state?.currentSupportBrowseArrival;
@@ -9484,8 +9567,10 @@ function handleHashRoute(event) {
     goPageReady('classes',false,true);
     const current=document.getElementById('passive-export-viewer-101'),archive=document.getElementById('passive-export-viewer');
     if(!current||!archive)return;
-    if(scopedTree)current.openAscendancyLookup(scopedTree.asc.name);
-    else current.openGeneralLookup();
+    if(!restoreCurrentTreeVisit(treeVisit)){
+     if(scopedTree)current.openAscendancyLookup(scopedTree.asc.name);
+     else current.openGeneralLookup();
+    }
     archive.open=false;current.open=true;
     const summary=current.querySelector(':scope > summary');
     summary.focus({preventScroll:true});
