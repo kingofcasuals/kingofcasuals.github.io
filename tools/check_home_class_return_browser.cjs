@@ -51,8 +51,20 @@ const witchHistories=['Infernalist','Blood Mage','Lich'], mercenaryHistories=['W
      histories:names.map(name=>['History for '+name,opened.includes(name),String(opened.includes(name)),
       true,opened.includes(name)?'block':'none'])},id+' practical first, exact history and optional mechanics state');
    };
+   const routeErrors=[];p.on('pageerror',error=>routeErrors.push(error.message));
    await p.goto(base+'__qa_origin__');await p.goto(base);
-   await p.locator('#page-overview.active [href="#home-playstyle-paths"]').press('Enter');await active('#home-playstyle-paths');
+   const playstyle=p.locator('#page-overview.active [href="#home-playstyle-paths"]');
+   // An ordinary Home anchor has a truthy rollout fallback selector but
+   // does not match it. Never treat the resulting false sentinel as an Element.
+   const ordinary=await playstyle.evaluate(el=>{
+    const selector=rolloutSelector('overview',el.hash,el.id);
+    return {fallback:typeof selector==='string'&&!!selector,matches:el.matches(selector),
+     oldCandidate:selector&&el.matches(selector)&&el,result:rolloutOpenerLink({target:el})};
+   });
+   assert.deepEqual(ordinary,{fallback:true,matches:false,oldCandidate:false,result:null});
+   await playstyle.press('Enter');await active('#home-playstyle-paths');
+   assert.equal(await p.evaluate(()=>!!history.state?.rolloutOrigin||!!history.state?.rolloutArrival),false);
+   assert.deepEqual(routeErrors,[],'ordinary trusted keyboard route does not throw');
    const before=await p.evaluate(()=>history.length);
    const filter=p.getByRole('button',{name:'Let minions help',exact:true});
    await filter.press('Space');
@@ -197,6 +209,7 @@ const witchHistories=['Infernalist','Blood Mage','Lich'], mercenaryHistories=['W
    assert.equal(p.url(),base+'#home-playstyle-paths');
    assert.equal(await ranged.getAttribute('aria-pressed'),'true');
    assert.equal(await clearOfSticky(mercenary),true);
+   assert.deepEqual(routeErrors,[],'ordinary Home keyboard and pointer routes do not throw');
    console.log('PASS '+engine+' '+width+'×'+height+': Home card keyboard, history/focus/filtered Home return, cold fragment, modified link and reduced motion; Witch and Mercenary practical-first Explore, optional separate histories');
   }finally{await c.close();}
  }

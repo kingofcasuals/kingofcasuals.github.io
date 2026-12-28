@@ -9215,7 +9215,7 @@ for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehid
 function rolloutOpenerLink(event){
  const opener=event.target.closest?.("a[href]");
  const selector=opener&&rolloutSelector(currentPage,opener.hash,opener.id);
- const link=selector&&opener.matches(selector)&&opener;
+ const link=selector&&opener.matches(selector)?opener:null;
  if(link?.id==='global-stormweaver-overview'&&!currentStormweaverShortcut(link))return null;
  if(link?.hasAttribute('data-global-search-tip')&&!currentSearchTip(link))return null;
  return link&&link.closest('.page-view.active')&&document.activeElement===link?link:null;
