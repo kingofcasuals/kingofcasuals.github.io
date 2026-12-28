@@ -345,7 +345,145 @@ const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cl
     assert.equal(await query.inputValue(),'Chronomancer');assert.equal(await category.inputValue(),'ascendancy');
     assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
     await p.waitForFunction(()=>document.activeElement?.id==='class-current-tree-cls-witch-blood-mage');
-    console.log('PASS',engine,width,'26 exact class bookmarks; Chronomancer17, Gemling15, Blood Mage18 not 22; native Back/Forward, independent generic and deliberate edits');
+    // Direct adjacent visits preserve their actual result page/selection, not
+    // a newly inferred owner from the URL. Pointer navigation is not a fake
+    // keyboard receipt. Use a separate named destination and then revisit.
+    const treeManual=async(hash,value,total)=>{
+     await p.waitForURL('**/'+hash);await waitCount('1–10 of '+total+' matching passives.');
+     assert.equal(await query.inputValue(),value);assert.equal(await category.inputValue(),'ascendancy');
+    };
+    await blood.click();await exactScope('Blood Mage');
+    assert.equal(await p.evaluate(()=>history.state?.rolloutArrival||null),null);
+    const firstBloodVisit=await p.evaluate(()=>history.state?.currentTreeVisit?.id);assert.ok(Number.isInteger(firstBloodVisit));
+    await current.locator('[data-export-next]').press('Enter');await exactScope('Blood Mage',true);
+    const bloodRows=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice));
+    const chosen=current.locator('[data-export-choice]').first();const bloodId=await chosen.getAttribute('data-export-choice');
+    await chosen.press('Enter');await current.locator('[data-export-detail] h3').waitFor();const bloodHeading=await current.locator('[data-export-detail] h3').innerText();
+    await chrono.press('Enter');await exactScope('Chronomancer');
+    const treeFocus=async(locator,id)=>{
+     await p.waitForFunction(id=>document.activeElement?.id===id,id);
+     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     const hit=await locator.evaluate(el=>{
+      const v=window.visualViewport,top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom)),bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+      const left=v?.offsetLeft||0,right=left+(v?.width||innerWidth);
+      return el===document.activeElement&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=bottom+.5&&r.left>=left-.5&&r.right<=right+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+     });
+     assert.equal(hit,true,id+' restored focused visible opener');
+    };
+    const bloodPageBack=async()=>{
+     await p.goBack({waitUntil:'commit'});await exactScope('Blood Mage',true);
+     assert.deepEqual(await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice)),bloodRows);
+     assert.equal(await current.locator('[data-export-choice="'+bloodId+'"]').getAttribute('aria-current'),'true');
+     assert.equal(await current.locator('[data-export-detail] h3').innerText(),bloodHeading);
+     await treeFocus(chrono,'class-current-tree-cls-sorceress-chronomancer');
+    };
+    await bloodPageBack();await p.goForward({waitUntil:'commit'});await exactScope('Chronomancer');await bloodPageBack();
+    // A named route can itself be manually released before a later named
+    // visit. Back must respect its actual broad state, not its stale name.
+    await query.fill('Chronomancer');await treeManual(currentGroupHash('Blood Mage'),'Chronomancer',17);
+    await gemling.press('Enter');await exactScope('Gemling Legionnaire');
+    await query.fill('Blood Mage');await treeManual(currentGroupHash('Gemling Legionnaire'),'Blood Mage',22);
+    await p.goBack({waitUntil:'commit'});await treeManual(currentGroupHash('Blood Mage'),'Chronomancer',17);
+    await treeFocus(gemling,'class-current-tree-cls-mercenary-gemling-legionnaire');
+    await p.goForward({waitUntil:'commit'});await treeManual(currentGroupHash('Gemling Legionnaire'),'Blood Mage',22);
+    await p.goBack({waitUntil:'commit'});await treeManual(currentGroupHash('Blood Mage'),'Chronomancer',17);
+    // Returning to the generic predecessor retains a deliberately newer edit.
+    await p.goBack({waitUntil:'commit'});await treeManual('#passive-export-viewer-101','Chronomancer',17);
+    await p.waitForFunction(()=>document.activeElement===document.querySelector('#passive-export-viewer-101[open] > summary'));
+    await blood.press('Enter');await exactScope('Blood Mage');
+    const nextBloodVisit=await p.evaluate(()=>history.state?.currentTreeVisit?.id);
+    assert.ok(Number.isInteger(nextBloodVisit)&&nextBloodVisit!==firstBloodVisit,'new branch gets new visit identity');
+    await query.fill('Gemling Legionnaire');await treeManual(currentGroupHash('Blood Mage'),'Gemling Legionnaire',15);
+    await p.goBack({waitUntil:'commit'});await treeManual('#passive-export-viewer-101','Gemling Legionnaire',15);
+    await query.fill('Blood Mage');await treeManual('#passive-export-viewer-101','Blood Mage',22);
+    await p.goForward({waitUntil:'commit'});await treeManual(currentGroupHash('Blood Mage'),'Gemling Legionnaire',15);
+    await p.goBack({waitUntil:'commit'});await treeManual('#passive-export-viewer-101','Blood Mage',22);
+    // Current named-to-generic pair preserves both entries independently.
+    await p.goForward({waitUntil:'commit'});await treeManual(currentGroupHash('Blood Mage'),'Gemling Legionnaire',15);
+    await active('#classes-search-passives-link').press('Enter');await treeManual('#passive-export-viewer-101','Gemling Legionnaire',15);
+    await query.fill('Chronomancer');await treeManual('#passive-export-viewer-101','Chronomancer',17);
+    await p.goBack({waitUntil:'commit'});await treeManual(currentGroupHash('Blood Mage'),'Gemling Legionnaire',15);
+    await treeFocus(active('#classes-search-passives-link'),'classes-search-passives-link');
+    await p.goForward({waitUntil:'commit'});await treeManual('#passive-export-viewer-101','Chronomancer',17);
+    // Reproduce the observed pointer case: actual ordinary page two selected
+    // under a stale named hash, followed by a new named pointer destination.
+    await blood.press('Enter');await exactScope('Blood Mage');
+    await query.fill('Chronomancer');await treeManual(currentGroupHash('Blood Mage'),'Chronomancer',17);
+    await current.locator('[data-export-next]').press('Enter');await waitCount('11–17 of 17 matching passives.');
+    await later.press('Enter');await current.locator('[data-export-detail] h3').waitFor();
+    const pointerRows=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice));
+    const pointerDepth=await p.evaluate(()=>history.length);
+    await gemling.click();await exactScope('Gemling Legionnaire');
+    assert.equal(await p.evaluate(()=>history.state?.rolloutArrival||null),null);
+    assert.equal(await p.evaluate(()=>history.length),pointerDepth+1);
+    const pointerBack=async()=>{
+     await p.goBack({waitUntil:'commit'});await p.waitForURL('**/'+currentGroupHash('Blood Mage'));
+     await waitCount('11–17 of 17 matching passives.');
+     assert.equal(await query.inputValue(),'Chronomancer');assert.equal(await category.inputValue(),'ascendancy');
+     assert.deepEqual(await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice)),pointerRows);
+     assert.equal(await later.getAttribute('aria-current'),'true');assert.equal(await current.locator('[data-export-detail] h3').innerText(),'Now and Again');
+     assert.match(await current.locator('[data-export-detail]').innerText(),/Repeatable Spells have 20% chance to Repeat an additional time/);
+     assert.equal(await current.locator('[data-export-prev]').isEnabled(),true);assert.equal(await current.locator('[data-export-next]').isDisabled(),true);
+     await p.waitForFunction(()=>document.activeElement===document.querySelector('#passive-export-viewer-101[open] > summary'));
+     assert.ok(await summary.evaluate(el=>{const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));return r.top>=edge-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+    };
+    await pointerBack();await p.goForward({waitUntil:'commit'});await exactScope('Gemling Legionnaire');await pointerBack();
+    await p.goBack({waitUntil:'commit'});await exactLaterPage();
+
+    // Modified native activation cannot own this tab's current-tree history.
+    const beforeModified=await p.evaluate(()=>({hash:location.hash,depth:history.length,marker:history.state?.currentTreeVisit||null}));
+    await p.evaluate(()=>document.addEventListener('click',e=>{window.__currentTreeModified={trusted:e.isTrusted,ctrl:e.ctrlKey,opener:e.target.closest('a')?.id};},{capture:true,once:true}));
+    const closePopup=popup=>{if(popup!==p)popup.close().catch(()=>{});};c.on('page',closePopup);
+    try{
+     await blood.click({modifiers:['Control']});
+     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     assert.deepEqual(await p.evaluate(()=>window.__currentTreeModified),{trusted:true,ctrl:true,opener:'class-current-tree-cls-witch-blood-mage'});
+     assert.deepEqual(await p.evaluate(()=>({hash:location.hash,depth:history.length,marker:history.state?.currentTreeVisit||null})),beforeModified);
+    }finally{c.off('page',closePopup);for(const extra of c.pages())if(extra!==p)await extra.close().catch(()=>{});}
+    // A reload has no authority to replay a stale document's manual snapshot.
+    await blood.press('Enter');await exactScope('Blood Mage');
+    await query.fill('Chronomancer');await treeManual(currentGroupHash('Blood Mage'),'Chronomancer',17);
+    const preReload=await p.evaluate(()=>history.state?.currentTreeVisit);assert.ok(Number.isInteger(preReload?.id));
+    await p.reload({waitUntil:'domcontentloaded'});await exactScope('Blood Mage');
+    assert.notEqual(await p.evaluate(()=>performance.timeOrigin),preReload.document);
+    assert.ok(await p.evaluate(()=>!history.state?.currentTreeVisit||history.state.currentTreeVisit.document!==performance.timeOrigin));
+    assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+    // Closing the current viewer (or switching to archived data) removes the
+    // positive snapshot boundary; ordinary class links still work.
+    await summary.press('Enter');await p.waitForFunction(()=>!document.querySelector('#passive-export-viewer-101').open);
+    const historyGemling=await openerFor('Gemling Legionnaire');await historyGemling.click();await exactScope('Gemling Legionnaire');
+    assert.ok(await p.evaluate(()=>!history.state?.currentTreeVisit||history.state.currentTreeVisit.document!==performance.timeOrigin));
+    // True owned scope can also depart to the generic viewer. The original
+    // generic blank/all browse is independent of the exact scoped owner.
+    const genericLink=active('#classes-search-passives-link');
+    // Establish the ordinary blank/all browse explicitly, rather than assume
+    // that browser form restoration after the earlier reload chose it.
+    await genericLink.press('Enter');await p.waitForURL('**/#passive-export-viewer-101');
+    await query.fill('');await category.selectOption('all');await waitCount('1–10 of 4909 matching passives.');
+    await historyGemling.press('Enter');await exactScope('Gemling Legionnaire');
+    const scopedGemlingRows=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice));
+    const scopedDepth=await p.evaluate(()=>history.length);
+    const scopedToGeneric=async()=>{
+     await p.waitForURL('**/#passive-export-viewer-101');await waitCount('1–10 of 4909 matching passives.');
+     assert.equal(await query.inputValue(),'');assert.equal(await category.inputValue(),'all');
+     assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+     await p.waitForFunction(()=>document.activeElement===document.querySelector('#passive-export-viewer-101[open] > summary'));
+    };
+    const scopedGemlingBack=async()=>{
+     await p.goBack({waitUntil:'commit'});await p.waitForURL('**/'+currentGroupHash('Gemling Legionnaire'));
+     await waitCount('1–10 of 15 passives for Gemling Legionnaire.');
+     assert.equal(await query.inputValue(),'Gemling Legionnaire');assert.equal(await category.inputValue(),'ascendancy');
+     assert.deepEqual(await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice)),scopedGemlingRows);
+     assert.deepEqual(await current.locator('[data-export-choice] small').allTextContents(),Array(10).fill('Mercenary · Gemling Legionnaire'));
+     assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+     await treeFocus(genericLink,'classes-search-passives-link');
+    };
+    await genericLink.press('Enter');await scopedToGeneric();
+    assert.equal(await p.evaluate(()=>history.length),scopedDepth+1);
+    await scopedGemlingBack();assert.equal(await p.evaluate(()=>history.length),scopedDepth+1);
+    await p.goForward({waitUntil:'commit'});await scopedToGeneric();await scopedGemlingBack();
+    assert.equal(await p.evaluate(()=>history.length),scopedDepth+1);
+    console.log('PASS',engine,width,'26 exact class bookmarks; Chronomancer17, Gemling15, Blood Mage18 not 22; native Back/Forward, independent generic and deliberate edits; adjacent current visits, newer edit wins, reload/closed/modified negatives');
    }
    console.log('PASS',engine,width,'4 Pathfinder grants + exact Umbral variant, official sources and current scope, unchanged Acidic/base-Lich/preview routes');
    await c.close();
