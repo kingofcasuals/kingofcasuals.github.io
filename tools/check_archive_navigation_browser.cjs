@@ -144,8 +144,8 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const history=p.locator('#page-p100.active');
    await history.locator('[data-eid="p101-sup-new-toxic-residue"]').waitFor();
    assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
-   // Explicit partial version resets filters; with 19 rows and ROW_LIMIT=25
-   // all current records fit on one page, not merely the first result subset.
+   // Explicit partial version resets filters; 65 current rows span three pages.
+   // Check every row and direct citation, including all original 19, in exact order.
    const hotfixId='https://pathofexile2.com/community/post/25208';
    const releaseId='https://pathofexile2.com/community/post/24252';
    const hotfixRows=[
@@ -159,27 +159,139 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     ['p101-hf5-secrets-of-the-ancients-restricted-room','https://pathofexile2.com/community/post/26966'],
     ['p101-hf4-commander-waystone-removal','https://pathofexile2.com/community/post/25389'],['p101-hf4-client-crashes','https://pathofexile2.com/community/post/25389'],
     ['p101-mech-runeforging-granted-skills',releaseId+'#:~:text=Fixed%20a%20bug%20where%20Runeforging%20an%20item'],
-    ['p101-sup-new-toxic-residue',releaseId],['p101-sup-new-scattered-fragments',releaseId]
+    ['p101-sup-new-toxic-residue',releaseId],['p101-sup-new-scattered-fragments',releaseId],
+    ['p101-index-sk-fragmentation-rounds',releaseId],
+    ['p101-index-sk-ice-shards',releaseId],
+    ['p101-index-sk-rapid-shot',releaseId],
+    ['p101-index-sk-galvanic-rounds',releaseId],
+    ['p101-index-sk-armour-piercing-rounds',releaseId],
+    ['p101-index-sk-shockburst-shards',releaseId],
+    ['p101-index-sk-fire-trap',releaseId],
+    ['p101-index-active-trap-limit',releaseId],
+    ['p101-index-sk-cyclone',releaseId],
+    ['p101-index-sk-herald-of-plague',releaseId],
+    ['p101-index-sk-contagion',releaseId],
+    ['p101-index-sk-concussive-trap',releaseId],
+    ['p101-index-sk-contingency-plan',releaseId],
+    ['p101-index-sk-cluster-trap',releaseId],
+    ['p101-index-sk-freezing-trap',releaseId],
+    ['p101-index-sk-poison-trap',releaseId],
+    ['p101-index-sk-detonate',releaseId],
+    ['p101-index-sk-cobra-lash',releaseId],
+    ['p101-index-sk-blade-vortex',releaseId],
+    ['p101-index-sk-shadow-extraction',releaseId],
+    ['p101-index-sk-intimidate',releaseId],
+    ['p101-index-sk-worldcutter',releaseId],
+    ['p101-index-sk-sword-slash',releaseId],
+    ['p101-index-sk-living-bomb',releaseId],
+    ['p101-index-sup-streamlined-rounds',releaseId],
+    ['p101-index-sup-multitrap',releaseId],
+    ['p101-index-crossbow-passive-reload',releaseId],
+    ['p101-index-molten-fissure-aftershocks',releaseId],
+    ['p101-index-ancestral-boost-placement',releaseId],
+    ['p101-index-trap-throw-cooldown',releaseId],
+    ['p101-index-trap-rearm-sequence',releaseId],
+    ['p101-index-buried-blades-limit',releaseId],
+    ['p101-index-fix-swarm-support',releaseId],
+    ['p101-index-fix-archon-stealth',releaseId],
+    ['p101-index-fix-echo-boost',releaseId],
+    ['p101-index-fix-incinerate',releaseId],
+    ['p101-index-fix-maligaro-extraction',releaseId],
+    ['p101-index-fix-viper-bite',releaseId],
+    ['p101-index-fix-molten-fissure-cadence',releaseId],
+    ['p101-index-fix-feral-shapeshift',releaseId],
+    ['p101-index-fix-spell-totem',releaseId],
+    ['p101-index-fix-accelerated-growth',releaseId],
+    ['p101-index-fix-ice-fragments',releaseId],
+    ['p101-index-fix-triggered-movement',releaseId],
+    ['p101-index-fix-wolf-pack',releaseId],
+    ['p101-index-fix-banner-descriptions',releaseId]
    ]);
    const ledger=history.locator('#container-p100'),query=history.locator('#search-p100'),category=history.locator('#cat-p100');
    const allRows=ledger.locator('.entry-row[data-eid]');
    const ids=()=>allRows.evaluateAll(es=>es.map(e=>e.dataset.eid));
+   const currentOrder=[
+    'p101-hf5-secrets-of-the-ancients-restricted-room','p101-hf4-commander-waystone-removal','p101-hf4-client-crashes',
+    ...hotfixRows,'p101-mech-runeforging-granted-skills','p101-sup-new-toxic-residue','p101-sup-new-scattered-fragments',
+    'p101-index-sk-fragmentation-rounds',
+    'p101-index-sk-ice-shards',
+    'p101-index-sk-rapid-shot',
+    'p101-index-sk-galvanic-rounds',
+    'p101-index-sk-armour-piercing-rounds',
+    'p101-index-sk-shockburst-shards',
+    'p101-index-sk-fire-trap',
+    'p101-index-active-trap-limit',
+    'p101-index-sk-cyclone',
+    'p101-index-sk-herald-of-plague',
+    'p101-index-sk-contagion',
+    'p101-index-sk-concussive-trap',
+    'p101-index-sk-contingency-plan',
+    'p101-index-sk-cluster-trap',
+    'p101-index-sk-freezing-trap',
+    'p101-index-sk-poison-trap',
+    'p101-index-sk-detonate',
+    'p101-index-sk-cobra-lash',
+    'p101-index-sk-blade-vortex',
+    'p101-index-sk-shadow-extraction',
+    'p101-index-sk-intimidate',
+    'p101-index-sk-worldcutter',
+    'p101-index-sk-sword-slash',
+    'p101-index-sk-living-bomb',
+    'p101-index-sup-streamlined-rounds',
+    'p101-index-sup-multitrap',
+    'p101-index-crossbow-passive-reload',
+    'p101-index-molten-fissure-aftershocks',
+    'p101-index-ancestral-boost-placement',
+    'p101-index-trap-throw-cooldown',
+    'p101-index-trap-rearm-sequence',
+    'p101-index-buried-blades-limit',
+    'p101-index-fix-swarm-support',
+    'p101-index-fix-archon-stealth',
+    'p101-index-fix-echo-boost',
+    'p101-index-fix-incinerate',
+    'p101-index-fix-maligaro-extraction',
+    'p101-index-fix-viper-bite',
+    'p101-index-fix-molten-fissure-cadence',
+    'p101-index-fix-feral-shapeshift',
+    'p101-index-fix-spell-totem',
+    'p101-index-fix-accelerated-growth',
+    'p101-index-fix-ice-fragments',
+    'p101-index-fix-triggered-movement',
+    'p101-index-fix-wolf-pack',
+    'p101-index-fix-banner-descriptions'
+   ];
    const exactMembership=async()=>{
-    assert.deepEqual((await ids()).sort(),Object.keys(currentSources).sort());
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–19 of 19 matches');
-    assert.equal(await ledger.locator('.result-pager').count(),0);
+    const readSources=()=>allRows.evaluateAll(rows=>rows.map(row=>[
+     row.dataset.eid,[...row.querySelectorAll('.entry-detail .source-line a')].filter(link=>link.textContent.trim()==='Source for this change ↗').map(link=>[link.getAttribute('href'),link.target,link.rel])
+    ]));
+    const pager=ledger.locator('.result-pager').first();
+    assert.deepEqual(await ids(),currentOrder.slice(0,25));
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 65 matches');
+    assert.equal(await ledger.locator('.result-pager').count(),2);
+    assert.equal(await pager.getByRole('button',{name:'← Previous',exact:true}).isDisabled(),true);
+    const firstSources=await readSources();
+    await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+    assert.deepEqual(await ids(),currentOrder.slice(25,50));
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 65 matches');
+    assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),false);
+    const secondSources=await readSources();
+    await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+    assert.deepEqual(await ids(),currentOrder.slice(50));
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–65 of 65 matches');
+    assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),true);
+    const thirdSources=await readSources();
+    assert.deepEqual(Object.fromEntries([...firstSources,...secondSources,...thirdSources]),Object.fromEntries(Object.entries(currentSources).map(([id,href])=>[id,[[href,'_blank','noopener']]])));
+    await pager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+    assert.deepEqual(await ids(),currentOrder.slice(25,50));
+    await pager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+    assert.deepEqual(await ids(),currentOrder.slice(0,25));
    };
    assert.equal(await query.inputValue(),'');
    assert.equal(await category.inputValue(),'ALL');
    assert.equal(await history.locator('[data-vgroup="p100"] [data-v="ALL"]').getAttribute('aria-pressed'),'true');
    assert.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
    await exactMembership();
-   // Even closed cards must contain their exact direct citation, not only a
-   // link in the separate special History section.
-   const renderedSources=await allRows.evaluateAll(rows=>rows.map(row=>[
-    row.dataset.eid,[...row.querySelectorAll('.entry-detail .source-line a')].filter(link=>link.textContent.trim()==='Source for this change ↗').map(link=>[link.getAttribute('href'),link.target,link.rel])
-   ]));
-   assert.deepEqual(Object.fromEntries(renderedSources),Object.fromEntries(Object.entries(currentSources).map(([id,href])=>[id,[[href,'_blank','noopener']]])));
+   // All closed cards' exact direct citations were checked across all three pages above.
    for(const [text,id,cat,copy] of [
     ['Mastered Domain Tablets','p101-hf3-mastered-domain-tablets','Endgame & League',/should no longer drop already identified/],
     ['Conqueror’s Demand','p101-hf3-pale-sovereign-affinities','Unique Items',/not counting weapon mod affinities/],
@@ -229,11 +341,27 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    await browse.locator('.patch-header .ver-pill').first().waitFor();
    assert.equal(await versions.inputValue(),'ALL');
    assert.equal(await source.inputValue(),'CHECKED');
-   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1','1.0.0']);
+   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
    const firstPage=await visibleIds();
    assert.equal(firstPage.length,25);
-   assert.ok(firstPage.slice(0,19).every(id=>id.startsWith('p101-')));
-   assert.ok(firstPage.slice(19).every(id=>id.startsWith('p100-')));
+   assert.ok(firstPage.every(id=>id.startsWith('p101-')));
+   const defaultPager=browse.locator('.result-pager').first();
+   await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+   const secondPage=await visibleIds();
+   assert.equal(secondPage.length,25);
+   assert.deepEqual(secondPage.slice(0,2),['p101-index-sk-fire-trap','p101-index-active-trap-limit']);
+   assert.ok(secondPage.every(id=>id.startsWith('p101-')));
+   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
+   await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+   const thirdPage=await visibleIds();
+   assert.equal(thirdPage.length,25);
+   assert.deepEqual(thirdPage.slice(0,15),["p101-index-buried-blades-limit","p101-index-fix-swarm-support","p101-index-fix-archon-stealth","p101-index-fix-echo-boost","p101-index-fix-incinerate","p101-index-fix-maligaro-extraction","p101-index-fix-viper-bite","p101-index-fix-molten-fissure-cadence","p101-index-fix-feral-shapeshift","p101-index-fix-spell-totem","p101-index-fix-accelerated-growth","p101-index-fix-ice-fragments","p101-index-fix-triggered-movement","p101-index-fix-wolf-pack","p101-index-fix-banner-descriptions"]);
+   assert.ok(thirdPage.slice(15).every(id=>id.startsWith('p100-')));
+   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1','1.0.0']);
+   await defaultPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+   assert.deepEqual(await visibleIds(),secondPage);
+   await defaultPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+   assert.deepEqual(await visibleIds(),firstPage);
    await query.fill('Restricted Room');
    await browse.locator('[data-eid="'+restricted+'"]').waitFor();
    assert.deepEqual(await visibleIds(),[restricted]);

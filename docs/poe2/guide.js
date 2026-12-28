@@ -7272,11 +7272,23 @@ const CURRENT_SUPPORT_SEARCH_ALIASES=Object.freeze({
  "p100-sup-11":["Projectile Acceleration I",["Projectile Acceleration"]],
  "p100-sup-remnant-potency-i":["Remnant Potency I",["Remnant Potency"]]
 });
+function isCurrentBannerDescriptionFix(e){
+ return e?.id==='p101-index-fix-banner-descriptions'&&e.ver==='1.0.1'&&e.cat==='Support Gems'&&
+   e.entity==='Refraction I/II and Subjugation'&&e.verdict==='REWORK'&&!e.steamOnly&&!e.currentSupportOnly&&
+   e.source_url==='https://pathofexile2.com/community/post/24252';
+}
 function currentSupportSearchAliases(e){
+ if(isCurrentBannerDescriptionFix(e))return ['refraction i','refraction ii','subjugation'];
  const pin=Object.hasOwn(CURRENT_SUPPORT_SEARCH_ALIASES,e.id)?CURRENT_SUPPORT_SEARCH_ALIASES[e.id]:null;
  return pin&&e.ver==='1.0.0'&&e.cat==='Support Gems'&&!e.steamOnly&&e.verdict!=='REMOVED'&&e.entity===pin[0]?pin[1].map(normalizeLedgerSearch):[];
 }
 function ledgerSearchScore(e,q,tokens,allowTypo=false){
+ // This grouped patch record names two exact Refraction ranks and unranked
+ // Subjugation. Never borrow a rank token from another name in the group.
+ if(isCurrentBannerDescriptionFix(e)){
+  const rank=q.match(/^(?:(refraction|subjugation) ([ivx]{1,8}|\d{1,2})|([ivx]{1,8}|\d{1,2}) (refraction|subjugation))$/);
+  if(rank&&((rank[1]||rank[4])!=='refraction'||!['i','ii','1','2'].includes(rank[2]||rank[3])))return -1;
+ }
  const index=searchLedgerRecord(e);
  if(currentSupportSearchAliases(e).includes(q))return index.canonical===q?1000:950;
  const missing=tokens.filter(t=>!searchTokenMatches(index.allWords,index.all,t));
