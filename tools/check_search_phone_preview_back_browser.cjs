@@ -138,6 +138,78 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
     await p.waitForFunction(()=>document.activeElement===document.querySelector('#passive-export-viewer-101 > summary'));
     assert.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
     assert.equal(await viewer.evaluate(el=>el.open),true);
+    // The exact Ascendancy name can open its existing overview without
+    // changing any of the original 22 search results or the prior node flow.
+    if(motion==='reduce'||!phone){
+    const home=p.locator('#page-overview.active #home-build-query');
+    const storm=search.locator('#global-stormweaver-overview');
+    const stormHash='#asc-history-cls-sorceress-Stormweaver';
+    const stormPanel=p.locator('#page-classes.active '+stormHash);
+    const stormHead=p.locator('#page-classes.active .asc-head[aria-controls="asc-history-cls-sorceress-Stormweaver"]');
+    const stormIds=['point-13673','point-29398','point-8867','point-39204','point-61985','point-7246','point-64789','point-38578','point-42522','point-12488','point-44484','point-39640','point-7998','point-49759','point-25618','point-65413','point-49189','point-2857','point-12882','p100-rev1210-elemental-storm','p040-asc-1-stormweaver','p010-base-1-stormweaver'];
+    const exactRows=async()=>{
+     assert.equal(await q.inputValue(),'Stormweaver');
+     assert.equal(await p.locator('#count-global').innerText(),'Showing 1–22 of 22 matches');
+     assert.deepEqual(await search.locator('#container-global .entry-row').evaluateAll(rows=>rows.map(r=>r.dataset.eid)),stormIds);
+    };
+    const visibleFocus=async locator=>p.waitForFunction(sel=>{
+     const el=document.querySelector(sel);if(!el||el!==document.activeElement)return false;
+     const r=el.getBoundingClientRect(),header=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     return r.height>0&&r.top>=header-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },locator);
+    for(const mode of ['keyboard','pointer']){
+     await p.goto(base);await home.waitFor();
+     await home.fill('Stormweaver');await home.press('Enter');await storm.waitFor();
+     await exactRows();
+     assert.equal(await storm.innerText(),'View Stormweaver · Ascendancy changes →');
+     assert.equal(await storm.getAttribute('href'),stormHash);
+     await storm.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));await settle(p);
+     const before=await position(storm),depth=await p.evaluate(()=>history.length);
+     assert.ok(isVisible(before)&&before.bottom-before.top>=44,JSON.stringify({width,motion,mode,before}));
+     if(mode==='keyboard')await storm.press('Enter');else if(touch)await storm.tap();else await storm.click();
+     await stormPanel.waitFor();await settle(p);
+     assert.equal(new URL(p.url()).hash,stormHash);
+     assert.equal(await stormHead.getAttribute('aria-expanded'),'true');
+     await visibleFocus('#page-classes.active .asc-head[aria-controls="asc-history-cls-sorceress-Stormweaver"]');
+     assert.match(await stormPanel.innerText(),/Shaper of Storms now lets all hit damage help both Chill strength and Shock chance in one passive\. Reallocate points if you had either old Shaper\./);
+     assert.match(await stormPanel.innerText(),/\[1\.0\.0\].*Elemental Storm deals 20% more damage/s);
+     assert.equal(await stormPanel.getByRole('link',{name:'Current 1.0.1 tree',exact:true}).getAttribute('href'),'#passive-export-viewer-101');
+     assert.equal(await stormPanel.getByRole('link',{name:'Open the original reveal and 0.5.5 node stats',exact:true}).getAttribute('href'),'#asc-historical-stormweaver');
+     const arrival=await p.evaluate(()=>[history.length,history.state?.rolloutArrival?.to]);
+     assert.deepEqual(arrival,[depth+1,stormHash]);
+     await p.goBack();await storm.waitFor();await settle(p);
+     assert.equal(new URL(p.url()).hash,'#page=search-roadmap');await exactRows();
+     await visibleFocus('#page-search-roadmap.active #global-stormweaver-overview');
+     const after=await position(storm);
+     assert.ok(isVisible(after)&&after.focus&&Math.abs(after.y-before.y)<=2,JSON.stringify({width,motion,mode,before,after}));
+     assert.equal(await p.evaluate(()=>history.length),depth+1);
+     await p.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Stormweaver');
+     await visibleFocus('#page-overview.active #home-build-query');
+     assert.equal(new URL(p.url()).hash,'');
+    }
+    // Explicit old/current version, point-specific, partial and filtered inputs
+    // continue to show their original results without the unversioned shortcut.
+    await home.fill('Stormweaver');await home.press('Enter');await storm.waitFor();
+    const category=search.locator('#cat-global');
+    await category.selectOption('Classes & Ascendancies');await p.waitForFunction(()=>!document.getElementById('global-stormweaver-overview'));
+    assert.ok(await search.locator('[href="#passive-node-101=39640"]').isVisible());
+    await category.selectOption('ALL');await storm.waitFor();
+    const source=search.locator('#source-global');await source.selectOption('NUMERIC');
+    await p.waitForFunction(()=>!document.getElementById('global-stormweaver-overview'));
+    await source.selectOption('ALL');await storm.waitFor();
+    await q.fill('Stormweaver 1.0.0');await search.locator('[href="#passive-node=18849"]').waitFor();
+    assert.equal(await p.locator('#count-global').innerText(),'Showing 1–21 of 21 matches');assert.equal(await storm.count(),0);
+    await q.fill('Stormweaver 1.0.1');await search.locator('[href="#passive-node-101=39640"]').waitFor();assert.equal(await storm.count(),0);
+    await q.fill('Stormweaver Shaper of Storms');
+    const shaper=search.locator('[href="#passive-node-101=39640"]');await shaper.waitFor();assert.equal(await storm.count(),0);
+    await shaper.press('Enter');const shaperHeading=viewer.locator('[data-export-detail]').getByRole('heading',{name:'Shaper of Storms',exact:true});await shaperHeading.waitFor();
+    assert.match(await viewer.locator('[data-export-detail]').innerText(),/All Damage from Hits Contributes to Chill Magnitude/);
+    assert.match(await viewer.locator('[data-export-detail]').innerText(),/All Damage from Hits Contributes to Shock Chance/);
+    await p.goBack();await shaper.waitFor();await settle(p);assert.equal(await q.inputValue(),'Stormweaver Shaper of Storms');
+    assert.ok((await position(shaper)).focus);assert.equal(await storm.count(),0);
+    await q.fill('Stormweav');assert.equal(await storm.count(),0);
+    await q.fill('Chronomancer');await search.locator('.asc-point').first().waitFor();assert.equal(await storm.count(),0);
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS',engine,width,motion,'2 official preview links, visible mobile stats, exact visible Back, unaltered motion outside the preview');
    }catch(error){

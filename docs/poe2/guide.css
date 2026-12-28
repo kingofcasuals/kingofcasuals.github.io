@@ -1043,7 +1043,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .starter-caster-source{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .starter-caster-source .btn{display:inline-flex;flex:0 0 auto;max-inline-size:100%;min-inline-size:48px;min-block-size:48px;min-width:48px;min-height:48px;white-space:normal;overflow-wrap:anywhere}
 .patch-current-item-shortcut[hidden]{display:none}
-:is(.patch-current-item-shortcut,.patch-current-arc-shortcut):not([hidden]){display:block;max-inline-size:100%;min-block-size:44px;margin-block:0 8px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+:is(.patch-current-item-shortcut,.patch-current-arc-shortcut,.patch-current-ascendancy-shortcut):not([hidden]){display:block;max-inline-size:100%;min-block-size:44px;margin-block:0 8px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.patch-current-ascendancy-shortcut:not([hidden]){display:flex;inline-size:fit-content;min-inline-size:48px;min-block-size:48px;min-width:48px;min-height:48px}
 
 
 /* Very narrow phones keep the headline and choices first, without deleting the introduction. */
