@@ -21,13 +21,38 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    await p.evaluate(value=>document.documentElement.style.fontSize=value+'%',percent);
    const button=card.getByRole('button',{name:'Copy link to Witch',exact:true});
    assert.equal(await button.innerText(),'Copy link');
-   const rects=await p.locator('#page-classes .class-copy-link').evaluateAll(buttons=>buttons.map(n=>{
-    const b=n.getBoundingClientRect(),h=n.closest('.class-top').getBoundingClientRect();
-    const t=document.createRange();t.selectNodeContents(n);
-    const r=t.getBoundingClientRect();return {fit:b.left>=h.left-1&&b.right<=h.right+1&&b.top>=h.top-1&&b.bottom<=h.bottom+1,one:t.getClientRects().length===1,
-      painted:r.width>1&&r.height>1,w:b.width,h:b.height};}));
-   assert.equal(rects.length,11);
-   assert.ok(rects.every(r=>r.fit&&r.one&&r.painted&&(width>=500||r.w>=44&&r.h>=44)),JSON.stringify(rects));
+   const allCopies=p.locator('#page-classes .class-copy-link');
+   const playableCopies=p.locator('#class-grid-container > .class-card .class-copy-link');
+   const roadmap=p.locator('#class-future-roadmap'),summary=roadmap.locator(':scope > summary');
+   const future=roadmap.locator('#cls-unreleased .class-copy-link');
+   const futureName='Copy link to Marauder & Templar (Roadmap)';
+   assert.equal(await allCopies.count(),11);
+   assert.equal(await playableCopies.count(),10);
+   assert.equal(await future.count(),1);
+   assert.equal(await future.getAttribute('aria-label'),futureName);
+   assert.equal(await roadmap.getAttribute('open'),null);
+   assert.equal(await roadmap.getByRole('button',{name:futureName,exact:true}).count(),0,'closed roadmap copy is not exposed as a button');
+   const checkCopyGeometry=async (copies,count)=>{
+    const rects=await copies.evaluateAll(buttons=>buttons.map(n=>{
+     const b=n.getBoundingClientRect(),h=n.closest('.class-top').getBoundingClientRect();
+     const t=document.createRange();t.selectNodeContents(n);
+     const r=t.getBoundingClientRect();return {fit:b.left>=h.left-1&&b.right<=h.right+1&&b.top>=h.top-1&&b.bottom<=h.bottom+1,one:t.getClientRects().length===1,
+       painted:r.width>1&&r.height>1,w:b.width,h:b.height};}));
+    assert.equal(rects.length,count);
+    assert.ok(rects.every(r=>r.fit&&r.one&&r.painted&&(width>=500||r.w>=44&&r.h>=44)),JSON.stringify(rects));
+   };
+   await checkCopyGeometry(playableCopies,10);
+   await summary.press('Enter');
+   await p.waitForFunction(()=>document.querySelector('#page-classes.active #class-future-roadmap')?.open===true);
+   await future.waitFor({state:'visible'});
+   assert.equal(await roadmap.getByRole('button',{name:futureName,exact:true}).count(),1);
+   assert.equal(await future.innerText(),'Copy link');
+   await checkCopyGeometry(allCopies,11);
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   await summary.press('Enter');
+   await p.waitForFunction(()=>{const disclosure=document.querySelector('#page-classes.active #class-future-roadmap');return disclosure?.isConnected&&disclosure.open===false&&!!disclosure.querySelector('#cls-unreleased .class-copy-link');});
+   assert.equal(await future.count(),1);
+   assert.equal(await roadmap.getByRole('button',{name:futureName,exact:true}).count(),0);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    const initialHistory=await p.evaluate(()=>history.length);
    if(width<500){await button.scrollIntoViewIfNeeded();await button.tap();}
@@ -57,6 +82,36 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
     });
     await Promise.all([fallback,button.press('Enter')]);
     assert.equal(await p.evaluate(()=>window.copies.length),2);
+    assert.equal(await visual.textContent(),'');
+    assert.equal(await status.textContent(),'');
+    assert.equal(await visual.evaluate(el=>el.classList.contains('show')),false);
+    // The optional future card uses exactly the same accessible copy and fallback.
+    const search=p.getByRole('textbox',{name:'Search classes and ascendancies'});
+    await search.fill('');
+    await roadmap.waitFor({state:'visible'});
+    assert.equal(await allCopies.count(),11);
+    assert.equal(await roadmap.getAttribute('open'),null);
+    await summary.press('Enter');
+    await p.waitForFunction(()=>document.querySelector('#page-classes.active #class-future-roadmap')?.open===true);
+    await future.waitFor({state:'visible'});
+    await checkCopyGeometry(future,1);
+    await p.evaluate(()=>{window.rejectClassCopy=false;});
+    await future.press('Enter');
+    await p.waitForFunction(()=>window.copies.length===3);
+    const futureFeedback='Direct link copied: #cls-unreleased';
+    const futureURL='https://kingofcasuals.github.io/#cls-unreleased';
+    assert.deepEqual(await p.evaluate(()=>[window.copies[2],location.hash,history.length]),[futureURL,'#cls-unreleased',initialHistory]);
+    await p.waitForFunction(msg=>document.querySelector('#guide-toast-announcement').textContent===msg&&document.querySelector('#toast.show')?.textContent===msg,futureFeedback);
+    assert.match(await status.ariaSnapshot(),/^- status: "?Direct link copied: #cls-unreleased"?$/);
+    assert.equal(await future.evaluate(el=>el===document.activeElement),true);
+    await p.waitForFunction(()=>!document.querySelector('#toast.show')&&document.querySelector('#toast').textContent===''&&document.querySelector('#guide-toast-announcement').textContent==='');
+    assert.doesNotMatch(await p.locator('body').ariaSnapshot(),/Link copied to clipboard!|Direct link copied:/);
+    await p.evaluate(()=>{window.rejectClassCopy=true;});
+    const futureFallback=p.waitForEvent('dialog',{timeout:12000}).then(async dialog=>{
+     try{assert.equal(dialog.type(),'prompt');assert.equal(dialog.message(),'Copy this direct link:');assert.equal(dialog.defaultValue(),futureURL);}finally{await dialog.dismiss();}
+    });
+    await Promise.all([futureFallback,future.press('Enter')]);
+    assert.equal(await p.evaluate(()=>window.copies.length),3);
     assert.equal(await visual.textContent(),'');
     assert.equal(await status.textContent(),'');
     assert.equal(await visual.evaluate(el=>el.classList.contains('show')),false);
