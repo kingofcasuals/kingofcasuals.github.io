@@ -108,7 +108,12 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
     await p.setViewportSize({width,height});
     await p.waitForFunction(()=>window.exactGroup.closest('#planner-map-attribute'));
     A.equal(await focus(),'i');A.ok(await group.evaluate(el=>el===window.exactGroup));
-    const details=q('planner-passive-details'),toggle=details.locator('summary'),isOpen=()=>details.evaluate(el=>el.open);
+    const details=q('planner-passive-details'),toggle=details.locator(':scope > summary'),isOpen=()=>details.evaluate(el=>el.open);
+    // The grouped route now has its own nested disclosure; these checks
+    // intentionally exercise the outer Selected passive and actions control.
+    A.equal(await toggle.count(),1);A.equal(await toggle.textContent(),'Selected passive and actions');
+    const routeToggle=details.locator('#planner-route-full > summary');
+    A.equal(await routeToggle.count(),1);A.equal(await routeToggle.textContent(),'Show all route steps');
     await toggle.press('Enter');A.equal(await isOpen(),false);
     await map.focus();
     for(const key of ['s','d','i']){await p.keyboard.press('Tab');A.equal(await focus(),key);}
