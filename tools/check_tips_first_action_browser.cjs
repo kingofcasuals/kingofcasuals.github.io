@@ -28,8 +28,21 @@ const base=new URL('/',process.argv[2]).href;
      if(width<400)a.ok(q.y+q.height<=568,JSON.stringify({width,size,q}));
     }
     a.ok(await section.getByRole('heading',{name:'Before you start over'}).evaluate(e=>!!(e.compareDocumentPosition(document.getElementById('tips-upcoming-title'))&4)));
+    const supply=section.locator('#tip-supply-caches');
+    a.equal(await supply.count(),1);
+    a.ok(!(await supply.isVisible()));
     const act=section.getByRole('heading',{name:'Act 1: when to talk to Renly and Una'});
     await summary.press('Enter'); a.ok(await act.isVisible());
+    // Existing Varric guidance remains, with the conditional current multi-chest fix.
+    a.ok(await supply.getByRole('heading',{name:'Pass a supply cache? Grab it for Varric',exact:true}).isVisible());
+    a.deepEqual(await supply.locator('p:not(.release-notes)').allTextContents(),[
+     'In Conquerors of Wraeclast, clear the monsters guarding a campaign supply cache, grab the supplies and take them back to Varric to plan the next battle. Start with the caches you pass on your campaign route.',
+     'If a Supplies objective lists several chests, collect the remaining required chests. Since 1.0.1, the first chest alone no longer completes it.'
+    ]);
+    a.deepEqual(await supply.locator('a').evaluateAll(es=>es.map(e=>[e.innerText,e.getAttribute('href'),e.target,e.rel])),[
+     ['GGG: campaign supply caches ↗','https://pathofexile2.com/community/post/683#:~:text=small%20caches%20of%20supplies','_blank','noopener noreferrer'],
+     ['GGG: 1.0.1 supplies fix ↗','https://pathofexile2.com/community/post/24252','_blank','noopener noreferrer']
+    ]);
     const quest=act.locator('..');
     a.match(await quest.locator('p').first().innerText(),/After you heal the Hooded One in Clearfell, talk to Renly to start Finding the Forge\. Later, when you free the Hooded One from the Tree of Souls, summon Una right there in the Grim Tangle\. For Una, you don’t need to go back to Clearfell\.$/);
     a.deepEqual(await quest.locator('a').evaluateAll(links=>links.map(link=>[link.href,link.target])),[
@@ -61,6 +74,7 @@ const base=new URL('/',process.argv[2]).href;
     }
     a.ok(await summary.evaluate(el=>el===document.activeElement));
     await p.keyboard.press('Space'); a.ok(!(await act.isVisible()));
+    a.ok(!(await supply.isVisible()));
     const original=p.locator('#original-launch-reference'), originalSummary=original.locator(':scope > summary');
     const calendar=original.getByRole('link',{name:'Original launch calendar event ↗',exact:true});
     a.ok(!(await calendar.isVisible()));

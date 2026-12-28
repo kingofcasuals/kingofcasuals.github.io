@@ -254,6 +254,13 @@ try{for(const width of [320,1920]){
   await roundtrip('main','p100-sk-new-cobra-lash','Cobra Lash');await roundtrip('detail','p100-sk-new-cobra-lash','Cobra Lash');
   // Current published changes are real searchable patch rows, not full gem profiles.
   const currentDeltas=[["p101-index-sk-fragmentation-rounds","Fragmentation Rounds","Mana cost reduced by approximately 10%.","Mana cost reduced by approximately 10%.","p100-sk-6-fragmentation-rounds"],["p101-index-sk-ice-shards","Ice Shards","Mana cost reduced by approximately 33%.","Mana cost reduced by approximately 33%.","p100-rev1211-ice-shards"],["p101-index-sk-rapid-shot","Rapid Shot","Mana cost reduced by approximately 50%.","Mana cost reduced by approximately 50%.","p100-sk-18-rapid-shot"],["p101-index-sk-galvanic-rounds","Galvanic Rounds","Mana cost reduced by approximately 62%.","Mana cost reduced by approximately 62%.","p100-sk-3"],["p101-index-sk-armour-piercing-rounds","Armour Piercing Rounds","Mana cost reduced by approximately 59%.","Mana cost reduced by approximately 59%.","p100-rev1211-armour-piercing-rounds"],["p101-index-sk-shockburst-shards","Shockburst Shards","Mana cost reduced by approximately 20%.","Mana cost reduced by approximately 20%.","p100-sk-4"],["p101-index-sk-fire-trap","Fire Trap","At gem levels 5–20, Attack Damage 158–398% → 160–449%.","Higher attack damage at the published gem levels 5 and 20.","p100-sk-new-fire-trap"],["p101-index-active-trap-limit","Active Trap limit","Default active trap limit 5 → 7.","You can have two more traps active by default. This is not extra stored cooldown uses.",null]];
+  const latestManaExamples={
+   'p101-index-sk-fragmentation-rounds':[42,47,'fragmentation_rounds'],
+   'p101-index-sk-ice-shards':[6,9,'ice_shards'],
+   'p101-index-sk-rapid-shot':[5,10,'rapid_shot'],
+   'p101-index-sk-galvanic-rounds':[7,18,'galvanic_rounds'],
+   'p101-index-sk-armour-piercing-rounds':[7,17,'armour_piercing_rounds'],
+  };
   for(const [id,name,delta,detail,oldId] of currentDeltas){
    await p.goto(base+'#page=search-roadmap');await search.fill(name+' 1.0.1');
    const matches=p.locator('#page-search-roadmap.active #container-global .entry-row[data-eid]');
@@ -272,6 +279,11 @@ try{for(const width of [320,1920]){
    a.match(await exact.locator('.e-ent').innerText(),/Patch record/);
    a.deepEqual(await p.locator('#page-search-roadmap.active #container-global .patch-header .ver-pill').allTextContents(),['1.0.1']);
    a.ok((await exact.locator('.e-delta').innerText()).includes(delta));
+   const mana=latestManaExamples[id];
+   const mainMana=exact.locator('[data-current-patch-mana-101="main"]');
+   const exactManaText=mana?'Level 20 projectile Mana cost: '+mana[0]+' (was '+mana[1]+').':'';
+   if(mana){a.equal(await mainMana.count(),1);a.equal(await mainMana.innerText(),'Community data · '+exactManaText);a.equal(await mainMana.isVisible(),true);}
+   else a.equal(await mainMana.count(),0);
    await exact.locator('.toggle-label').press('Enter');
    await p.waitForFunction(id=>document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"] .toggle-label')?.getAttribute('aria-expanded')==='true',id);
    const detailPane=exact.locator('.entry-detail');
@@ -279,12 +291,20 @@ try{for(const width of [320,1920]){
    const cite=detailPane.locator('.source-line a').filter({hasText:'Source for this change ↗'});
    await cite.waitFor();a.equal(await cite.count(),1);a.equal(await cite.getAttribute('href'),'https://pathofexile2.com/community/post/24252');
    a.equal(await cite.getAttribute('target'),'_blank');a.equal(await cite.getAttribute('rel'),'noopener');
+   const detailMana=detailPane.locator('[data-current-patch-mana-101="detail"]');
+   if(mana){
+    a.equal(await detailMana.count(),1);a.equal(await detailMana.isVisible(),true);a.equal(await detailMana.locator('strong').innerText(),exactManaText);
+    const source=detailMana.getByRole('link',{name:'1.0.1 community game data ↗',exact:true});
+    a.equal(await source.getAttribute('href'),'https://vaal.tools/skills/'+mana[2]+'/');
+    a.equal(await source.getAttribute('target'),'_blank');a.equal(await source.getAttribute('rel'),'noopener noreferrer');
+   }else a.equal(await detailMana.count(),0);
    a.equal(await exact.locator('[data-gem-id],[data-client-build],[data-reviewed-properties],[data-published-skill-patch],[data-current-gem-observation],[data-current-gem-typed-observation]').count(),0);
    await search.fill(name+' 1.0.0');
    if(oldId)await p.locator('#page-search-roadmap.active #container-global [data-eid="'+oldId+'"]').waitFor();
    else await p.waitForFunction(()=>document.querySelector('#count-global')?.textContent==='0 matches');
    a.equal(await exact.count(),0);
    a.equal(await matches.evaluateAll(nodes=>nodes.every(n=>!n.dataset.eid.startsWith('p101-'))),true);
+   a.equal(await matches.locator('[data-current-patch-mana-101]').count(),0,'older rows must not inherit current patch companion');
    if(!oldId)a.equal(await matches.count(),0);
   }
   // Every remaining canonical current row is searchable by the exact named entity.
@@ -302,7 +322,7 @@ try{for(const width of [320,1920]){
     a.equal(await p.locator('#count-global').innerText(),'Showing 1–5 of 5 matches');
     const roster=p.locator('#page-search-roadmap.active #container-global [data-current-support-roster-heading]');
     a.equal(await roster.count(),1);
-    a.equal(await roster.innerText(),'Current support gems · 1.0.1');
+    a.equal(await roster.innerText(),'Support examples · 1.0.1');
     const supportBlock=roster.locator('xpath=ancestor::section[1]');
     a.deepEqual(await supportBlock.locator('.entry-row').evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),['cs101-long-fuse-i','cs101-long-fuse-ii']);
    }else if(id==='p101-index-fix-archon-stealth'){
@@ -327,6 +347,7 @@ try{for(const width of [320,1920]){
    await cite.waitFor();a.equal(await cite.count(),1);a.equal(await cite.getAttribute('href'),'https://pathofexile2.com/community/post/24252');
    a.equal(await cite.getAttribute('target'),'_blank');a.equal(await cite.getAttribute('rel'),'noopener');
    a.equal(await exact.locator('[data-gem-id],[data-client-build],[data-reviewed-properties],[data-published-skill-patch],[data-current-gem-observation],[data-current-gem-typed-observation]').count(),0,id);
+   a.equal(await exact.locator('[data-current-patch-mana-101]').count(),0,id);
    // A selected Search rail with an actual parent visit closes via native
    // history.back(), not the synchronous inline disclosure path. Observe
    // its committed parent, exact original list and visible focused opener.

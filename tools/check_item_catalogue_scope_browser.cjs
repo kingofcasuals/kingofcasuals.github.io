@@ -9,7 +9,11 @@ function assertBlankCatalogueParity(index,source){
  const match=slice('  const literal=','  const exact=openId');
  const fast='   if(!tokens.length)return true; // An empty query matches every row in scope.\n';
  assert.equal(match.split(fast).length,2,'one empty-token optimization');
- const legacy=match.replace(fast,'');
+ const browseSlot="  const exactBrowseSlots={charm:'Charm','life flask':'Life Flask',ring:'Ring',rune:'Rune',dagger:'Dagger'},exactBrowseSlot=Object.hasOwn(exactBrowseSlots,normalized)?exactBrowseSlots[normalized]:'';\n";
+ const browseRank="   if(exactBrowseSlot&&r.slot===exactBrowseSlot)return 1;\n";
+ assert.equal(match.split(browseSlot).length,2,'one exact item-type lookup');
+ assert.equal(match.split(browseRank).length,2,'one exact item-type rank');
+ const legacy=match.replace(fast,'').replace(browseSlot,'').replace(browseRank,'');
  assert.equal(require('node:crypto').createHash('sha256').update(legacy).digest('hex'),'78bcbad7649d19d62b3b328711e81d730b4b6ae509619f58e94990584be6ef16','pre-optimization matching/rank source');
  const normalization=slice(' const trim =',' const create =').replace('const trim = x =>','const normalizeText = x =>')
   .replace(' // Only normalize slot spellings',' const trim=x=>{trimCalls++;return normalizeText(x);};\n // Only normalize slot spellings');
@@ -23,8 +27,16 @@ function assertBlankCatalogueParity(index,source){
   slice('  const exact=openId','  if(!results.length')+slice('  const pageCount=','  refreshItemCount=')+
   'return {exactIndex,unfiltered,pageCount,page,shown:shown.map(r=>r.id)};');
  assert.equal(index.length,TOTAL);
+ const typeCases=[['Charm','Charm',26,0,25,0],['Life Flask','Life Flask',10,0,9,0],['Ring','Ring',104,3,65,3],['Rune','Rune',557,1,195,1],['Dagger','Dagger',30,0,29,0]];
  for(const version of ['current','historic','all']){
-  for(const q of ['','  ','\u0027\u0027','Broad Spear','Unique Spears','uniques two handed swords','Berek’s Grip','Runemastered Goldrim','Sanguar Resin','Iron Ring','zzzz-no-match']){
+  for(const [q,slot,live,older,liveTyped,olderTyped] of typeCases){
+   const before=old(index,q,version).ordered,after=current(index,q,version).ordered;
+   const typed=before.filter(r=>r.slot===slot),related=before.filter(r=>r.slot!==slot);
+   assert.equal(before.length,version==='current'?live:version==='historic'?older:live+older,q+' '+version+' old total');
+   assert.equal(typed.length,version==='current'?liveTyped:version==='historic'?olderTyped:liveTyped+olderTyped,q+' '+version+' exact slot count');
+   assert.deepEqual(after.map(r=>r.id),typed.concat(related).map(r=>r.id),q+' '+version+' exact type first, all related retained in their old order');
+  }
+  for(const q of ['','  ','\u0027\u0027','Broad Spear','Unique Spears','uniques two handed swords','Berek’s Grip','Runemastered Goldrim','Sanguar Resin','Iron Ring','zzzz-no-match','Charmed Shoes','Runemastered Heavy Belt Life Flask Recovery to Runic Ward','Daggerfoot Shoes','Prism Rune','Ruby Charm','Ultimate Life Flask','Unique Rings','Rapid Attacks','constructor']){
    const a=old(index,q,version),b=current(index,q,version);
    assert.deepEqual(b.ordered.map(r=>r.id),a.ordered.map(r=>r.id),version+' '+JSON.stringify(q)+' full order');
    const blank=!q.trim().replace(/'/g,'');
@@ -105,6 +117,34 @@ for(const width of [320,390,1280,1920]){
   if(hasRows)assert.ok(await itemResults.isVisible());
   else assert.ok(await status.isVisible(),'zero-match query retains truthful visible feedback');
  };
+ if(width===390||width===1920){
+  const rendered=itemResults.locator('button[data-item-id]');
+  const rowSlots=new Map(index.map(r=>[r.id,r.slot]));
+  for(const [query,slot,total,typed] of [['Life Flask','Life Flask',10,9],['Rune','Rune',557,195],['Ring','Ring',104,65],['Dagger','Dagger',30,29],['Charm','Charm',26,25]]){
+   await search.fill(query);await counts(total);
+   const ids=await rendered.evaluateAll(es=>es.map(e=>e.dataset.itemId));
+   assert.equal(ids.length,Math.min(total,25),query);
+   assert.equal(ids.slice(0,Math.min(typed,25)).every(id=>rowSlots.get(id)===slot),true,query+' exact item type before related results');
+   if(query==='Life Flask')assert.equal(ids.at(-1),'base:heavy-belt-life-flask-recovery-to-runic-ward:runemastered');
+   await activeLookup();
+  }
+  await p.getByRole('button',{name:'Next results',exact:true}).press('Enter');
+  await p.waitForURL(/#items=2$/);
+  const related=details('Charmed Shoes');
+  await related.waitFor();assert.deepEqual(await rendered.evaluateAll(es=>es.map(e=>e.dataset.itemId)),['base:charmed-shoes:regular']);
+  await status.getByText('Showing 26–26 of 26 matching items.',{exact:true}).waitFor();
+  await related.press('Enter');await panel('Charmed Shoes').waitFor();
+  await p.goBack({waitUntil:'commit'});await p.waitForURL(/#items=2$/);await related.waitFor();
+  await p.waitForFunction(()=>document.activeElement?.dataset.itemId==='base:charmed-shoes:regular');
+  assert.equal(await search.inputValue(),'Charm');assert.equal(await scope.inputValue(),'current');
+  assert.equal(await related.getAttribute('aria-expanded'),'false');
+  assert.deepEqual(await rendered.evaluateAll(es=>es.map(e=>e.dataset.itemId)),['base:charmed-shoes:regular']);
+  await scope.selectOption('historic');await search.fill('Ring');await counts(3);
+  assert.equal((await rendered.evaluateAll(es=>es.map(e=>e.dataset.itemId))).every(id=>rowSlots.get(id)==='Ring'),true);
+  await scope.selectOption('all');await counts(107);
+  assert.equal((await rendered.evaluateAll(es=>es.map(e=>e.dataset.itemId))).every(id=>rowSlots.get(id)==='Ring'),true);
+  await scope.selectOption('current');
+ }
  const lesser=details("Lesser Jeweller's Orb");
  await search.fill("Lesser Jeweller's Orb");await lesser.waitFor();
  assert.equal(await lesser.getAttribute('data-item-id'),'currency:lesser-jeweller-s-orb:regular');

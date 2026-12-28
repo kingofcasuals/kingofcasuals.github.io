@@ -14,12 +14,27 @@ const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20Leagu
    const tips=p.locator('#page-tips.active');
    const card=tips.locator('.starter-card').filter({has:p.getByRole('heading',{name:'Budget three points, not six',exact:true,includeHidden:true})});
    const section=card.locator('xpath=ancestor::details[1]'),summary=section.locator('summary');
+   await summary.waitFor({state:'visible'});
+   const commander=tips.locator('#tip-commander-queue');
+   A.equal(await commander.count(),1);
+   A.ok(!(await commander.isVisible()));
+   const initial=await p.evaluate(()=>[location.hash,history.length]);
    await summary.press('Enter');
    await card.locator('p').first().waitFor();
    A.equal((await card.locator('p').first().innerText()).trim(),leagueCopy);
    const previous=card.locator('xpath=preceding-sibling::article[1]');
    A.equal((await previous.locator('p').first().innerText()).trim(),coreCopy);
    A.equal(await card.getByRole('link').getAttribute('href'),ggg);
+   A.ok(await commander.getByRole('heading',{name:'Commander stopped running maps?',exact:true}).isVisible());
+   A.equal(await commander.locator('p').first().innerText(),'If the queue stopped because your Commander lacked troops, it resumes automatically once the Commander can afford the next map. If your Commander can’t run a map, you can remove the assigned Waystone.');
+   A.deepEqual(await commander.locator('a').evaluateAll(es=>es.map(e=>[e.innerText,e.getAttribute('href'),e.target,e.rel])),[
+    ['GGG: 1.0.1 Commander changes ↗','https://pathofexile2.com/community/post/24252','_blank','noopener noreferrer'],
+    ['GGG: 1.0.1 Hotfix 4 ↗','https://pathofexile2.com/community/post/25389','_blank','noopener noreferrer']
+   ]);
+   const waystone=commander.locator('xpath=preceding-sibling::article[1]');
+   A.equal(await waystone.getAttribute('id'),'tip-atlas-waystone-level');
+   A.equal(await waystone.locator('p').first().innerText(),'Look at the Waystone tooltip. It now shows the monster level of the area the Waystone will open.');
+   A.equal(await waystone.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=Waystone%20item%20popups');
    const hideout=p.locator('#tip-101-hideout-restart');
    await hideout.waitFor();
    A.match(await hideout.innerText(),/Can’t load into your hideout after 1[.]0[.]1[?] Restart the game[.] GGG confirmed the fix on Dec[.] 23[.]/);
@@ -27,6 +42,27 @@ const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20Leagu
    A.equal(await support.getAttribute('href'),'https://www.reddit.com/r/PathOfExile2/comments/1ys4y16/comment/19uktttaeqc5g/?context=3');
    A.equal(await support.getAttribute('target'),'_blank');
    A.equal(await support.getAttribute('rel'),'noopener noreferrer');
+   A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   // Native Tab from the preceding card reaches both distinct current sources.
+   const sources=await commander.getByRole('link').all();
+   A.equal(sources.length,2);
+   await waystone.getByRole('link').press('Tab');
+   for(const [i,source] of sources.entries()){
+    if(i)await p.keyboard.press('Tab');
+    A.ok(await source.evaluate(e=>document.activeElement===e),'native Commander source focus');
+    // Independent geometry check after normal scrolling; focus must not move.
+    A.ok(await source.evaluate(async e=>{
+     e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     return document.activeElement===e&&[...e.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+    }),'focused Commander source has a reachable line');
+   }
+   A.deepEqual(await p.evaluate(()=>[location.hash,history.length]),initial);
+   await summary.press('Space');
+   A.ok(!(await commander.isVisible()));
+   A.ok(await summary.evaluate(e=>document.activeElement===e));
+   A.deepEqual(await p.evaluate(()=>[location.hash,history.length]),initial);
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS',engine,width,'Tips keyboard disclosure, distinct league points, unchanged Core Atlas and exact source');
   }finally{await p.close();}

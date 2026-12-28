@@ -291,6 +291,40 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(await history.locator('[data-vgroup="p100"] [data-v="ALL"]').getAttribute('aria-pressed'),'true');
    assert.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
    await exactMembership();
+   // Same exact current community endpoints appear in ordinary History, separate from GGG's approximate changes.
+   const currentMana={
+    'p101-index-sk-fragmentation-rounds':[42,47,'fragmentation_rounds'],
+    'p101-index-sk-ice-shards':[6,9,'ice_shards'],
+    'p101-index-sk-rapid-shot':[5,10,'rapid_shot'],
+    'p101-index-sk-galvanic-rounds':[7,18,'galvanic_rounds'],
+    'p101-index-sk-armour-piercing-rounds':[7,17,'armour_piercing_rounds']
+   };
+   const manaText=([value,previous])=>'Level 20 projectile Mana cost: '+value+' (was '+previous+').';
+   assert.deepEqual(await ledger.locator('[data-current-patch-mana-101="main"]').evaluateAll(es=>es.map(e=>[e.closest('[data-eid]').dataset.eid,e.textContent])),Object.entries(currentMana).map(([id,values])=>[id,'Community data · '+manaText(values)]));
+   assert.deepEqual(await ledger.locator('[data-current-patch-mana-101="detail"]').evaluateAll(es=>es.map(e=>[e.closest('[data-eid]').dataset.eid,e.querySelector('strong').textContent,e.querySelector('a').textContent,e.querySelector('a').getAttribute('href'),e.querySelector('a').target,e.querySelector('a').rel])),Object.entries(currentMana).map(([id,values])=>[id,manaText(values),'1.0.1 community game data ↗','https://vaal.tools/skills/'+values[2]+'/','_blank','noopener noreferrer']));
+   for(const [id,values] of Object.entries(currentMana)){
+    const manaRow=ledger.locator('[data-eid="'+id+'"]'),toggle=manaRow.locator('.toggle-label');
+    await manaRow.scrollIntoViewIfNeeded();await toggle.focus();
+    await p.waitForFunction(({id,copy})=>{
+     const row=document.querySelector('#page-p100.active #container-p100 [data-eid="'+id+'"]');
+     return row?.querySelector('.toggle-label')===document.activeElement&&row.querySelector('[data-current-patch-mana-101="main"]')?.innerText===copy;
+    },{id,copy:'Community data · '+manaText(values)});
+    assert.ok(await manaRow.locator('[data-current-patch-mana-101="main"]').isVisible());
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+   }
+   // One opened History detail witnesses the separate community and official source links.
+   const manaRow=ledger.locator('[data-eid="p101-index-sk-galvanic-rounds"]'),manaToggle=manaRow.locator('.toggle-label');
+   await manaToggle.press('Enter');
+   const manaDetail=manaRow.locator('[data-current-patch-mana-101="detail"]');
+   const community=manaDetail.getByRole('link',{name:'1.0.1 community game data ↗',exact:true});
+   await community.waitFor({state:'visible'});
+   assert.equal(await manaDetail.locator('strong').innerText(),manaText(currentMana['p101-index-sk-galvanic-rounds']));
+   assert.equal(await community.getAttribute('href'),'https://vaal.tools/skills/galvanic_rounds/');
+   const official=manaRow.locator('.entry-detail .source-line a').filter({hasText:'Source for this change ↗'});
+   await official.waitFor({state:'visible'});assert.equal(await official.getAttribute('href'),releaseId);
+   await manaToggle.press('Enter');assert.equal(await manaToggle.getAttribute('aria-expanded'),'false');
+   assert.deepEqual(await ids(),currentOrder.slice(0,25));
+   assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 65 matches');
    // All closed cards' exact direct citations were checked across all three pages above.
    for(const [text,id,cat,copy] of [
     ['Mastered Domain Tablets','p101-hf3-mastered-domain-tablets','Endgame & League',/should no longer drop already identified/],
