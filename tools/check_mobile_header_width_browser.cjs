@@ -100,7 +100,7 @@ const channel='https://www.twitch.tv/emp1241';
        visible:r.width>0&&r.height>0,hit:node.contains(document.elementFromPoint(x,y))};
      };
      return {width:innerWidth,height:innerHeight,doc:document.documentElement.scrollWidth,
-      hash:location.hash,y:scrollY,display:getComputedStyle(el).display,rect:[rect.left,rect.top,rect.right,rect.bottom],
+      hash:location.hash,x:scrollX,y:scrollY,display:getComputedStyle(el).display,rect:[rect.left,rect.top,rect.right,rect.bottom],
       scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,scrollLeft:el.scrollLeft,active:document.activeElement?.dataset.page,
       focus:document.activeElement?.id,tabs:nodes.map(witness)};
     });
@@ -142,8 +142,24 @@ const channel='https://www.twitch.tv/emp1241';
     await verify('Home from sidebar');
     // The existing tab strip remains keyboard reachable when horizontally
     // clipped. Native Tab scrolls its final route into the viewport.
+    const routes=['overview','analytics','classes','p100','tips','archive','search-roadmap','media'];
+    const beforeTabs=await state();
+    const verifyFocused=async page=>{
+     const s=await state(),tab=s.tabs.find(x=>x.page===page),msg='native tab '+page+' '+JSON.stringify(s);
+     assert.equal(s.active,page,msg);
+     assert.equal(await bar.locator('[data-page="'+page+'"]').evaluate(el=>el===document.activeElement),true,msg);
+     assert.ok(tab?.visible&&tab.hit,msg);
+     assert.ok(tab.rect[0]>=Math.max(0,s.rect[0])-1&&tab.rect[2]<=Math.min(s.width,s.rect[2])+1,msg);
+     assert.ok(tab.rect[1]>=Math.max(0,s.rect[1])-1&&tab.rect[3]<=Math.min(s.height,s.rect[3])+1,msg);
+     assert.equal(s.x,beforeTabs.x,msg);assert.ok(s.doc<=s.width+1,msg);
+    };
     await home.press('Tab');
-    for(let i=0;i<6;i++)await p.keyboard.press('Tab');
+    if(width===1152){
+     await verifyFocused(routes[1]);
+     for(const page of routes.slice(2)){await p.keyboard.press('Tab');await verifyFocused(page);}
+     for(const page of routes.slice(0,-1).reverse()){await p.keyboard.press('Shift+Tab');await verifyFocused(page);}
+     for(const page of routes.slice(1)){await p.keyboard.press('Tab');await verifyFocused(page);}
+    }else for(let i=0;i<6;i++)await p.keyboard.press('Tab');
     const media=bar.locator('[data-page="media"]');
     assert.equal(await media.evaluate(el=>el===document.activeElement),true);
     const last=await state();
@@ -152,6 +168,11 @@ const channel='https://www.twitch.tv/emp1241';
     assert.ok(mediaRect[0]>=last.rect[0]-1&&mediaRect[2]<=Math.min(last.rect[2],last.width)+1,JSON.stringify(last));
     await p.keyboard.press('Enter');
     await p.locator('#page-media.active').waitFor();
+    if(width===1152){
+     await p.goBack({waitUntil:'commit'});await field.waitFor();
+     assert.equal(new URL(p.url()).hash,'#page=overview');
+     const returned=await state();assert.equal(returned.x,beforeTabs.x);assert.ok(returned.doc<=returned.width+1);
+    }
     console.log('PASS',engine,width+'×'+height,'desktop Home tabs visible without focus, Back, sidebar and horizontal keyboard navigation');
    }finally{await p.close();}
   }

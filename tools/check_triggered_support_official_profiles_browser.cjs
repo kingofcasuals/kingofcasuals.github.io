@@ -104,7 +104,11 @@ const cases=[
    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
    const search=p.locator('#page-search-roadmap.active'),source=search.locator('#source-global'),query=search.locator('#search-global');
    await query.waitFor();
-   const totals=(await search.locator('#global-scope-summary').innerText()).match(/(\d+) gems with GGG patch-note values · (\d+) gem records with numbers from any version/);
+   const coverage=search.locator('#global-coverage-details'),coverageTitle=coverage.locator(':scope > summary'),scopeStats=coverage.locator('#global-scope-copy');
+   assert.equal(await coverage.evaluate(e=>e.open),false);assert.equal(await scopeStats.isVisible(),false);
+   await coverageTitle.press('Enter');assert.ok(await scopeStats.isVisible());
+   const totals=(await scopeStats.innerText()).match(/(\d+) gems with GGG patch-note values · (\d+) gem records with numbers from any version/);
+   await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
    assert.ok(totals);
    await source.selectOption('NUMERIC');
    for(const [id,name] of cases){

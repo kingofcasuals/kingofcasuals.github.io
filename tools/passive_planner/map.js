@@ -295,7 +295,7 @@ function restorePassiveTextReturn(){
  const row=data.nodes[saved.id],build=planner.shareBuild(planState);
  if(!build.ok||build.fragment!==saved.fragment||
     (saved.mode==='core'&&(row[5]||row[4]==='ascendancy')))return;
- if(mode!==saved.mode){mode=saved.mode;$('view').value=mode;fit();}
+ if(mode!==saved.mode){mode=saved.mode;clearSearchComparison();$('view').value=mode;fit();}
  const picked=$('planner-summary').querySelector('[data-key="picked"]');
  if(picked)picked.open=saved.pickedOpen===true;
  show(saved.id,{center:true,focus:true});
@@ -376,12 +376,69 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
  if(!effect){const textLink=el('a','See this passive in the 1.0.1 text viewer');textLink.href='../#passive-node-101='+encodeURIComponent(id);textLink.title='1.0.1 text export';textLink.onclick=rememberPassiveTextReturn;target.append(textLink);}
- if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
+ if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){if(mode!=='whole'){mode='whole';clearSearchComparison();}$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
  updatePlannerActions();
  if(focus)heading.focus({preventScroll:keyboardAction&&(matchMedia('(max-width:840px)').matches||$('planner-preview-route').hidden)});
  paint();
 }
 let resultPage=0,lastSearch='',lastSearchScope='all';
+let compareEpoch=0,comparisonState=null;
+function canCompareSearch(){
+ return !!(planVisible&&planState&&planner&&$('query').value.trim().toLowerCase()===lastSearch&&lastSearch);
+}
+function clearSearchComparison(){
+ compareEpoch++;
+ const root=$('results'),button=root.querySelector('#planner-compare-routes'),status=root.querySelector('#planner-compare-status');
+ if(button)button.hidden=!canCompareSearch();
+ if(status){status.textContent='';status.hidden=true;}
+ for(const cue of root.querySelectorAll('[data-route-comparison]')){cue.textContent='';cue.hidden=true;}
+}
+window.addEventListener('pagehide',clearSearchComparison);
+function refreshSearchEligibility(){
+ for(const row of $('results').querySelectorAll('[data-node-id]')){
+  const cue=row.querySelector('[data-route-eligibility]');
+  if(!cue)continue;
+  const foreign=!!(planVisible&&planState&&planner&&!planner.inSearchScope(planState,row.dataset.nodeId));
+  cue.textContent=foreign?'Different Ascendancy':'';
+  cue.hidden=!foreign;
+ }
+}
+function compareRouteLabel(state,id){
+ if(!planner.inSearchScope(state,id))return 'Different Ascendancy';
+ if(isMastery(id))return 'Reference only';
+ if(data.nodes[id][8]||planner.isStart(id))return 'Starting point · no route';
+ const x=planner.inspect(state,id);
+ if(x.allocated)return 'Already in your plan';
+ if(!x.allocate.ok&&x.allocate.code!=='disconnected')return explainReject(x.allocate);
+ const result=planner.previewRoute(state,id);
+ if(!result.ok)return explainReject(result);
+ return result.cost+' '+(result.pool==='ascendancy'?'Ascendancy':'passive')+' '+(result.cost===1?'point':'points')+
+  ([result.anchor,...result.steps].every(inView)?'':' · Full tree needed');
+}
+async function compareSearchRoutes(button,status){
+ if(!canCompareSearch()||!button.isConnected)return;
+ const root=$('results'),state=planState,view=mode,epoch=++compareEpoch;
+ const rows=[...root.querySelectorAll('[data-node-id]')];
+ if(!rows.length||rows.length>10)return;
+ const owns=()=>epoch===compareEpoch&&state===planState&&view===mode&&canCompareSearch()&&button.isConnected&&rows.every(r=>r.parentElement===root);
+ status.hidden=false;status.textContent='Comparing this page…';
+ const labels=[];
+ for(const row of rows){
+  // At most one result per task; no path search until the user asks.
+  await new Promise(resolve=>setTimeout(resolve,0));
+  if(!owns())return;
+  try{labels.push(compareRouteLabel(state,row.dataset.nodeId));}
+  catch{labels.push('Route preview unavailable');}
+ }
+ if(!owns())return;
+ rows.forEach((row,i)=>{
+  const cue=row.querySelector('[data-route-comparison]');
+  // The independent foreign-tree cue already gives the exact reason.
+  cue.textContent=row.querySelector('[data-route-eligibility]').hidden?labels[i]:'';
+  cue.hidden=!cue.textContent;
+ });
+ status.textContent='Compared this page. No points spent.';
+}
 function syncPlannerSearchScope(){
  const select=$('planner-search-scope'),active=!!(planVisible&&planState&&planner);
  $('planner-search-in').hidden=!active;select.disabled=!active;
@@ -393,6 +450,7 @@ function syncPlannerSearchScope(){
 }
 function search({page,focus=false,query=$('query').value}={}){
  const str=query.trim().toLowerCase(),root=$('results'),status=$('planner-search-status');
+ clearSearchComparison();
  status.textContent='';
  const scope=syncPlannerSearchScope(),scoped=scope!=='all';
  if(str!==lastSearch||scope!==lastSearchScope){resultPage=0;lastSearch=str;lastSearchScope=scope;}
@@ -418,6 +476,9 @@ function search({page,focus=false,query=$('query').value}={}){
   const n=data.nodes[id],b=el('button',nameOf(id));
   const region=n[5]||'Main tree',effect=statsOf(id).map(clean).join(' · ');
   b.className='item';b.dataset.nodeId=id;b.append(el('small',region+' · Node '+id),el('small',effect||'No stat text in this export'));
+  const eligibility=el('small',''),comparison=el('small','');
+  eligibility.dataset.routeEligibility='';comparison.dataset.routeComparison='';
+  eligibility.hidden=comparison.hidden=true;b.append(eligibility,comparison);
   b.onclick=event=>{show(id,{center:true,focus:true,keyboardAction:event.detail===0});revealKeyboardAction(event);};root.append(b);
  });
  if(pages>1){
@@ -426,6 +487,12 @@ function search({page,focus=false,query=$('query').value}={}){
    const btn=el('button',label);btn.type='button';btn.disabled=target<0||target>=pages;
    btn.onclick=()=>search({page:target,focus:true,query:str});nav.append(btn);
   }root.append(nav);
+ }
+ if(planVisible&&planState&&planner){
+  const compare=el('button','Compare route costs');compare.type='button';compare.id='planner-compare-routes';compare.setAttribute('aria-controls','planner-compare-status');
+  const note=el('small','');note.id='planner-compare-status';note.setAttribute('role','status');note.hidden=true;
+  compare.hidden=!canCompareSearch();compare.onclick=()=>void compareSearchRoutes(compare,note);
+  root.append(compare,note);refreshSearchEligibility();
  }
  if(focus)heading.focus();
 }
@@ -513,10 +580,11 @@ for(const id of ['results','node'])$(id).addEventListener('focusin',revealCovere
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
 $('planner-search-scope').onchange=()=>search({page:0});
 $('query').addEventListener('input',()=>{
+ clearSearchComparison();
  $('planner-search-status').textContent='';
  if(lastSearch&&!$('query').value.trim())search();
 });
-$('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('recenter').onclick=recenter;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
+$('view').onchange=e=>{mode=e.target.value;clearSearchComparison();clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('recenter').onclick=recenter;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
 let canvasResizeFrame=0;
 new ResizeObserver(()=>{
  if(!data||canvasResizeFrame)return;
@@ -951,6 +1019,8 @@ async function copyBuild(){
  }
 }
 function syncPlanner(){
+ const state=planVisible?planState:null;
+ if(comparisonState!==state){comparisonState=state;clearSearchComparison();refreshSearchEligibility();}
  hideMapHover();
  passiveModeText();
  $('planner-actions').hidden=!planVisible||!planState;

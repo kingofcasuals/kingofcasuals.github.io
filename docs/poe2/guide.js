@@ -261,7 +261,7 @@ function initLedgerControls(key) {
  source.id='source-'+key;source.className='filter-select';
  if(key==='global'){
   source.setAttribute('aria-label','Record scope');
-  source.setAttribute('aria-describedby','global-scope-copy');
+  source.setAttribute('aria-describedby','global-scope-hint');
   for(const [value,label] of [
    ['ALL','All results'],
    ['CHECKED','Documented records'],
@@ -281,10 +281,11 @@ function initLedgerControls(key) {
   };
   const summary=document.createElement('div');
   summary.id='global-scope-summary';summary.className='chart-note global-scope-summary';summary.setAttribute('data-global-patch-only','');
-  const scopeCopy=document.createElement('span');scopeCopy.id='global-scope-copy';summary.append(scopeCopy);
+  const hint=document.createElement('span');hint.id='global-scope-hint';hint.hidden=true;summary.append(hint);
+  const scopeCopy=document.createElement('span');scopeCopy.id='global-scope-copy';
   const coverage=document.createElement('details');coverage.id='global-coverage-details';coverage.hidden=true;
   const coverageTitle=document.createElement('summary');coverageTitle.textContent='About these results';
-  coverage.append(coverageTitle);summary.append(coverage);
+  coverage.append(coverageTitle,scopeCopy);summary.append(coverage);
   const broaden=document.createElement('button');
   broaden.type='button';broaden.className='btn';broaden.textContent='Show documented records';
   broaden.onclick=()=>{source.value='CHECKED';source.focus({preventScroll:true});renderPatchPage(key);};
@@ -5125,18 +5126,19 @@ function layoutHomeExactSearch(){
  const compactCopy=phone&&results.classList.contains('plain-typed-patch-query')&&normalizeLedgerSearch(rawQuery)&&!homeSearchReturnToken;
  const scopeCopy=document.getElementById('global-scope-copy');
  const coverage=document.getElementById('global-coverage-details');
- // Only default typed desktop results use optional coverage. Keep the
- // existing phone layout and every deliberate evidence filter explicit.
- const optionalCoverage=!phone&&currentPage==='search-roadmap'&&!results.hidden&&
-  results.classList.contains('plain-typed-patch-query')&&
-  !!results.querySelector('.patch-block > .patch-header > .patch-title-wrap');
+ const hint=document.getElementById('global-scope-hint');
+ // Keep technical totals in the same optional disclosure in every ordinary
+ // patch scope. Preserve the existing compact typed-phone results layout.
+ const optionalCoverage=currentPage==='search-roadmap'&&!results.hidden&&!compactCopy;
  if(optionalCoverage&&coverage.hidden){
-  coverage.open=false;coverage.append(scopeCopy);coverage.hidden=false;
+  coverage.open=false;coverage.hidden=false;
  }else if(!optionalCoverage&&!coverage.hidden){
   if(coverage.contains(document.activeElement))document.getElementById('source-global').focus({preventScroll:true});
-  coverage.before(scopeCopy);coverage.hidden=true;
+  coverage.open=false;coverage.hidden=true;
  }
- scopeCopy.textContent=compactCopy?'Patch notes and 1.0 game-file records are labeled separately.':summary.dataset.fullCopy||'';
+ scopeCopy.textContent=summary.dataset.fullCopy||'';
+ const hintText=compactCopy?'Patch notes and 1.0 game-file records are labeled separately.':summary.dataset.scopeHint||'';
+ hint.textContent=hintText;hint.hidden=!hintText;
  if(phone&&count.parentElement===chips)reset.before(count);
  if(!phone&&count.parentElement!==chips)chips.append(count);
  if(phone&&results.querySelector('.filtered-search-miss')){
@@ -8420,8 +8422,9 @@ function renderPatchPage(viewKey,opts={}) {
    summary.dataset.fullCopy=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' documented · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
     (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' gems from the 1.0 game files, separate from the patch notes.':'')+
     (' '+currentSupportSearchRows.size+' additional current 1.0.1 support references are separate from patch records. Choose Support Gems to browse.')+
-    (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Show documented records to include other categories.'):'')+
-    (anyNumbers?' Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'');
+    (onlyCheckedGems?' Patch-note number profiles: '+(numbers.length-complete)+' partial, '+complete+' complete.':'');
+   summary.dataset.scopeHint=onlyCheckedGems?'Patch notes include earlier versions. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Show documented records to include other categories.'):
+    anyNumbers?'Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'';
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
    layoutHomeExactSearch();
   }
@@ -8842,9 +8845,8 @@ function refreshDerivedData(){
  const fullPatches=getFullReleasePatches();const n100=cnt(fullPatches.map(p=>p.ver)),nArchive=DATA.entries.length-n100;
  const totals={p100:n100,archive:nArchive,'search-roadmap':DATA.entries.length};
  for(const [page,n] of Object.entries(totals)){const el=document.querySelector(`.nav-link[data-page="${page}"] .nav-pill`);if(el)el.textContent=n;}
- const scope100=document.getElementById('scope-p100'),scopeGlobal=document.getElementById('scope-global');
+ const scope100=document.getElementById('scope-p100');
  if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} entries in the archive`;
- if(scopeGlobal)scopeGlobal.textContent=`Search ${DATA.entries.length} indexed records`;
 
  const rosterPatch=fullPatches.find(p=>!p.partial_index);
  renderHomePatchStatus();renderCurrentHighlights(rosterPatch);

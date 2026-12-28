@@ -102,7 +102,15 @@ const base=new URL('/',process.argv[2]).href;
     },{id,query,hash,source:pattern.source,flags:pattern.flags});
     try{return (await ready.jsonValue()).text;}finally{await ready.dispose();}
    }
-   const patchCounts=(await roster.locator('#global-scope-summary').innerText()).match(/(\d+) patch records total · (\d+) documented/);
+   const coverage=roster.locator('#global-coverage-details'),coverageTitle=coverage.locator(':scope > summary'),scopeStats=coverage.locator('#global-scope-copy');
+   const readCoverage=async()=>{
+    assert.equal(await coverage.evaluate(e=>e.open),false);assert.equal(await scopeStats.isVisible(),false);
+    await coverageTitle.press('Enter');assert.ok(await scopeStats.isVisible());
+    const text=await scopeStats.innerText();
+    await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
+    return text;
+   };
+   const patchCounts=(await readCoverage()).match(/(\d+) patch records total · (\d+) documented/);
    assert.ok(patchCounts);
    const samples=[
     ['chaotic-freeze','Chaotic Freeze',3,null,'Chaotic_Freeze',/Chaos hits from any source build Freeze.*Cannot support Minion skills/s],
@@ -182,7 +190,7 @@ const base=new URL('/',process.argv[2]).href;
    await scope.selectOption('ALL_NUMBERS');await roster.locator('[data-eid="cs101-defy-ii"]').waitFor();
    await scope.selectOption('CHECKED');await roster.locator('[data-eid="cs101-defy-ii"]').waitFor();
    await cat.selectOption('Skills');assert.equal(await roster.locator('[data-current-support-roster-heading]').count(),0);
-   assert.match(await roster.locator('#global-scope-summary').innerText(),new RegExp(patchCounts[0]));
+   assert.match(await readCoverage(),new RegExp(patchCounts[0]));
    operation='direct Elemental Confluence, reload, edit, native Back and Forward';
    await roster.goto(base+'#cs101-elemental-confluence');const exact=roster.locator('[data-eid="cs101-elemental-confluence"]');
    await exact.locator('[data-current-support-roster-detail="1.0.1"]').waitFor();

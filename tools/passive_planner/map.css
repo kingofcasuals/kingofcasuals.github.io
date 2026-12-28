@@ -205,6 +205,7 @@ canvas{height:clamp(555px,81dvh,1120px)}
 /* Leave room for the focus outline when restoring a result across the breakpoint.
    Without a margin, rounded scroll offsets can clip an edge of the focused target. */
 #results :is(button,h3){scroll-margin-block:8px}
+#planner-compare-routes{min-block-size:48px;max-inline-size:100%;margin-block:6px}#planner-compare-status{display:block;color:#b6c1d3}
 /* Keep long search pages next to the canvas without pushing its viewport away. */
 @media(width > 840px){
  #results:not(:empty){max-block-size:min(38dvh,22rem);overflow:auto;overscroll-behavior:contain;padding:4px;margin-block-end:.6rem}

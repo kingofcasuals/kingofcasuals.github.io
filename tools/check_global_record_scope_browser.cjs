@@ -14,20 +14,71 @@ const base=new URL('/',process.argv[2]).href;
   const broaden=p.getByRole('button',{name:'Show documented records',exact:true});
   const result=p.locator('#container-global');
   await scope.waitFor();
-  const totals=(await summary.innerText()).match(/^(\d+) patch records total · (\d+) documented · (\d+) gems with GGG patch-note values/);
+  const coverage=p.locator('#global-coverage-details'),coverageTitle=coverage.locator(':scope > summary'),stats=coverage.locator('#global-scope-copy');
+  const hint=p.locator('#global-scope-hint');
+  assert.equal(await scope.count(),1);
+  assert.equal(await scope.getAttribute('aria-describedby'),'global-scope-hint');
+  assert.equal(await p.locator('#scope-global').count(),0,'no duplicated indexed-total heading');
+  const closedCoverage=async()=>{
+   assert.ok(await coverageTitle.isVisible());assert.equal(await coverage.evaluate(e=>e.open),false);
+   assert.equal(await stats.isVisible(),false);
+   assert.doesNotMatch(await summary.innerText(),/patch records total|gem records with numbers from any version|\d+ partial, \d+ complete/);
+  };
+  const readCoverage=async()=>{
+   await closedCoverage();
+   const before=await p.evaluate(()=>({hash:location.hash,depth:history.length,count:document.getElementById('count-global').innerText}));
+   await coverageTitle.press('Enter');
+   assert.ok(await coverage.evaluate(e=>e.open&&e.firstElementChild===document.activeElement));
+   assert.ok(await stats.isVisible());const text=await stats.innerText();
+   assert.equal(text,await coverage.evaluate(e=>e.parentElement.dataset.fullCopy));
+   await coverageTitle.press('Space');await closedCoverage();
+   assert.ok(await coverageTitle.evaluate(e=>e===document.activeElement));
+   assert.deepEqual(await p.evaluate(()=>({hash:location.hash,depth:history.length,count:document.getElementById('count-global').innerText})),before);
+   return text;
+  };
+  const totals=(await readCoverage()).match(/^(\d+) patch records total · (\d+) documented · (\d+) gems with GGG patch-note values/);
   assert.ok(totals,'scope summary should distinguish all three populations');
   const [,all,checked,gem]=totals;
   assert.ok(+all>=+checked&&+checked>+gem&&+gem>0);
   if(process.env.EXPECT_SCOPE_COUNTS)assert.equal([all,checked,gem].join(','),process.env.EXPECT_SCOPE_COUNTS);
   assert.ok((await count.innerText()).endsWith('of '+all+' matches'));
-  await scope.selectOption({label:'Documented records'});assert.ok((await count.innerText()).endsWith('of '+checked+' matches'));
+  await scope.selectOption({label:'Documented records'});assert.ok((await count.innerText()).endsWith('of '+checked+' matches'));await closedCoverage();
   await scope.selectOption({label:'Gems with GGG patch-note values'});assert.ok((await count.innerText()).endsWith('of '+gem+' matches'));
-  assert.match(await summary.innerText(),/Patch notes include earlier versions: \d+ partial, \d+ complete\. For numbers from the game files, choose “Gems with numbers \(any version\)\.”/);
-  const broadTotal=(await summary.innerText()).match(/(\d+) gem records with numbers from any version/);
+  await closedCoverage();
+  assert.match(await hint.innerText(),/Patch notes include earlier versions\. For numbers from the game files, choose “Gems with numbers \(any version\)\.”/);
+  const numericTotals=await readCoverage();
+  assert.match(numericTotals,/Patch-note number profiles: \d+ partial, \d+ complete\./);
+  const broadTotal=numericTotals.match(/(\d+) gem records with numbers from any version/);
   assert.ok(broadTotal&&+broadTotal[1]>+gem);
   await scope.selectOption({label:'Gems with numbers (any version)'});
   assert.ok((await count.innerText()).endsWith('of '+broadTotal[1]+' matches'));
-  assert.match(await summary.innerText(),/Includes numbers from patch notes and game files\. Open Details to check the version\./);
+  await closedCoverage();
+  assert.match(await hint.innerText(),/Includes numbers from patch notes and game files\. Open Details to check the version\./);
+  // Exact real ordinary query from the public audit; deliberate evidence
+  // selectors must not change routing, version labels or exact row identity.
+  await scope.selectOption('ALL');await search.fill('Rapid Attacks');
+  const rapidIds=['p100-sup-rem-rapid-attacks-iii','p100-support-review-rapid-attacks-ii','sg-b8f5b742bd8b615a','p100-gemling-quality-rapid-shot'];
+  const rapidStates=[['ALL',rapidIds],['CHECKED',[rapidIds[1],rapidIds[3]]],['NUMERIC',[rapidIds[1]]],['ALL',rapidIds]];
+  const rapidVisit=await p.evaluate(()=>({hash:location.hash,depth:history.length}));
+  for(const [value,ids] of rapidStates){
+   await scope.focus();await scope.selectOption(value);
+   assert.equal(await scope.evaluate(e=>e===document.activeElement),true);
+   assert.equal(await scope.inputValue(),value);assert.equal(await search.inputValue(),'Rapid Attacks');
+   assert.deepEqual(await result.locator('.entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),ids);
+   assert.equal(await count.innerText(),'Showing 1–'+ids.length+' of '+ids.length+' matches');
+   assert.deepEqual(await result.locator('.patch-header .ver-pill').allTextContents(),['1.0.0']);
+   assert.equal(await stats.isVisible(),false);
+   if(value==='ALL'&&width<=680){
+    assert.equal(await coverage.isVisible(),false);
+    assert.equal(await hint.innerText(),'Patch notes and 1.0 game-file records are labeled separately.');
+   }else await closedCoverage();
+   if(value==='NUMERIC'){
+    assert.match(await hint.innerText(),/Open Details, then the patch-note numbers\./);
+    assert.ok(await broaden.isVisible());
+   }
+   assert.deepEqual(await p.evaluate(()=>({hash:location.hash,depth:history.length})),rapidVisit);
+  }
+  await scope.selectOption('ALL_NUMBERS');
   await search.fill('1.0.0 Escalating Totems');
   const observation=result.locator('[data-eid="p100-sup-new-escalating-totems"]');
   await observation.waitFor();
@@ -69,6 +120,7 @@ const base=new URL('/',process.argv[2]).href;
    await p.goBack();await scope.waitFor();
    assert.equal(await scope.inputValue(),'NUMERIC');
    assert.equal(await search.inputValue(),'1.0.0 Feeding Frenzy II');assert.equal(await category.inputValue(),'Support Gems');
+   await closedCoverage();assert.match(await hint.innerText(),/Patch notes include earlier versions/);
    assert.equal(await numerical.evaluate(n=>n.open),true);
    await numerical.getByRole('table',{name:/Gem stat comparison for Feeding Frenzy II in patch 1\.0\.0/}).waitFor();
   }
