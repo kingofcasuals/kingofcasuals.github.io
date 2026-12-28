@@ -724,11 +724,31 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#history-select').inputValue(),'2026-01-01T10:00:00Z');
     A.equal(await p.locator('#owner-query').inputValue(),'');
     A.equal(await p.locator('#filters [data-faction="all"]').getAttribute('aria-pressed'),'true');
-    A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+    A.equal(await attack.isEnabled(),true);A.equal(await attack.isChecked(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+    A.equal(await p.locator('#attack-status').innerText(),'2 castles reported under attack; 2 of 98 castles in play have an explicit attack flag. Saved observation only. Missing flags do not mean castles were safe. Search matches and weapon flags remain visible when filtering.');
     A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play)');
     await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
     await noOverflow(p);
     await enlarged.evaluate(e=>e.remove());
+    // Two active attacks in this earlier frame; ruins remain outside the filter.
+    const historicalRows=()=>p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle)));
+    await attack.press('Space');A.equal(await attack.isChecked(),true);
+    A.deepEqual(await historicalRows(),[70,92]);
+    A.deepEqual(await p.locator('#castle-select option').evaluateAll(es=>es.map(e=>e.value)),['','70','92']);
+    A.equal(await p.locator('#castle-select').inputValue(),'');
+    A.equal(await p.locator('#show-owners').isEnabled(),false);
+    await destroyedChoice.selectOption('43');await findDestroyed.press('Enter');
+    await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
+    A.equal(await attack.isChecked(),true);A.deepEqual(await historicalRows(),[43,70,92]);
+    A.equal(await p.locator('#castle-select').inputValue(),'43');
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play) · Shown outside filters');
+    A.equal(await p.locator('#history-select').inputValue(),'2026-01-01T10:00:00Z');
+    await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    // Returning to the unfiltered view preserves that selected ruin and the old test state.
+    await attack.press('Space');A.equal(await attack.isChecked(),false);
+    A.equal(await p.locator('#castle-records tr').count(),100);
+    A.equal(await p.locator('#castle-select').inputValue(),'43');
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play)');
     A.equal(h.rawCalls(),0);
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
     A.ok(await p.locator('#destroyed-actions').isHidden());A.ok(await findDestroyed.isDisabled());A.equal(await destroyedChoice.inputValue(),'');
