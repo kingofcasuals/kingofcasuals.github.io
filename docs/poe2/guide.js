@@ -260,7 +260,7 @@ function initLedgerControls(key) {
  source.id='source-'+key;source.className='filter-select';
  if(key==='global'){
   source.setAttribute('aria-label','Record scope');
-  source.setAttribute('aria-describedby','global-scope-summary');
+  source.setAttribute('aria-describedby','global-scope-copy');
   for(const [value,label] of [
    ['ALL','All results'],
    ['CHECKED','Documented records'],
@@ -278,9 +278,12 @@ function initLedgerControls(key) {
    target.focus({preventScroll:true});
    revealGuideFocus(target);
   };
-  const summary=document.createElement('p');
+  const summary=document.createElement('div');
   summary.id='global-scope-summary';summary.className='chart-note global-scope-summary';summary.setAttribute('data-global-patch-only','');
-  const scopeCopy=document.createElement('span');summary.append(scopeCopy);
+  const scopeCopy=document.createElement('span');scopeCopy.id='global-scope-copy';summary.append(scopeCopy);
+  const coverage=document.createElement('details');coverage.id='global-coverage-details';coverage.hidden=true;
+  const coverageTitle=document.createElement('summary');coverageTitle.textContent='About these results';
+  coverage.append(coverageTitle);summary.append(coverage);
   const broaden=document.createElement('button');
   broaden.type='button';broaden.className='btn';broaden.textContent='Show documented records';
   broaden.onclick=()=>{source.value='CHECKED';source.focus({preventScroll:true});renderPatchPage(key);};
@@ -4989,7 +4992,20 @@ function layoutHomeExactSearch(){
  const phone=homeExactSearchMedia.matches;
  const rawQuery=document.getElementById('search-global').value;
  const compactCopy=phone&&results.classList.contains('plain-typed-patch-query')&&normalizeLedgerSearch(rawQuery)&&!homeSearchReturnToken;
- summary.firstElementChild.textContent=compactCopy?'Patch notes and 1.0 game-file records are labeled separately.':summary.dataset.fullCopy||'';
+ const scopeCopy=document.getElementById('global-scope-copy');
+ const coverage=document.getElementById('global-coverage-details');
+ // Only default typed desktop results use optional coverage. Keep the
+ // existing phone layout and every deliberate evidence filter explicit.
+ const optionalCoverage=!phone&&currentPage==='search-roadmap'&&!results.hidden&&
+  results.classList.contains('plain-typed-patch-query')&&
+  !!results.querySelector('.patch-block > .patch-header > .patch-title-wrap');
+ if(optionalCoverage&&coverage.hidden){
+  coverage.open=false;coverage.append(scopeCopy);coverage.hidden=false;
+ }else if(!optionalCoverage&&!coverage.hidden){
+  if(coverage.contains(document.activeElement))document.getElementById('source-global').focus({preventScroll:true});
+  coverage.before(scopeCopy);coverage.hidden=true;
+ }
+ scopeCopy.textContent=compactCopy?'Patch notes and 1.0 game-file records are labeled separately.':summary.dataset.fullCopy||'';
  if(phone&&count.parentElement===chips)reset.before(count);
  if(!phone&&count.parentElement!==chips)chips.append(count);
  if(phone&&results.querySelector('.filtered-search-miss')){
@@ -6275,19 +6291,26 @@ function renderOfficialAscendancyPreview(section){
 function classCurrentTreeOpenerId(cls,asc){
  return 'class-current-tree-'+cls.id+'-'+asc.name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 }
-function classCurrentTreeMarkup(cls,asc){
- return '<a id="'+esc(classCurrentTreeOpenerId(cls,asc))+'" class="asc-evidence-link" data-class-current-tree-link href="#passive-export-viewer-101">Current 1.0.1 tree</a>';
-}
-function classCurrentTreeRolloutSelector(openerId){
- if(openerId==='classes-search-passives-link')return '#page-classes #classes-101-tree-notice #classes-search-passives-link[data-class-current-tree-link][href="#passive-export-viewer-101"]';
+// The class-specific current tree links own their exact published group.
+// The old generic current-tree bookmark remains an unscoped lookup.
+const classCurrentTreeHash=name=>'#passive-ascendancy-101='+ascendancySlug(name);
+function classCurrentTreeRoute(hash){
+ if(!hash?.startsWith('#passive-ascendancy-101='))return null;
  for(const cls of DATA.classes){
   if(cls.id==='cls-unreleased'||cls.status==='ROADMAP')continue;
-  for(const asc of cls.ascendancies){
-   if(asc.name.includes('TBD')||openerId!==classCurrentTreeOpenerId(cls,asc))continue;
-   return '#page-classes #'+cls.id+' .asc-box.open .asc-body[id="'+ascendancyHistoryPanelId(cls.id,asc.name)+'"] #'+openerId+'[data-class-current-tree-link][href="#passive-export-viewer-101"]';
-  }
+  for(const asc of cls.ascendancies)
+   if(!asc.name.includes('TBD')&&classCurrentTreeHash(asc.name)===hash)return {cls,asc};
  }
  return null;
+}
+function classCurrentTreeMarkup(cls,asc){
+ return '<a id="'+esc(classCurrentTreeOpenerId(cls,asc))+'" class="asc-evidence-link" data-class-current-tree-link href="'+esc(classCurrentTreeHash(asc.name))+'">Current 1.0.1 tree</a>';
+}
+function classCurrentTreeRolloutSelector(openerId,to){
+ if(openerId==='classes-search-passives-link'&&to==='#passive-export-viewer-101')return '#page-classes #classes-101-tree-notice #classes-search-passives-link[data-class-current-tree-link][href="#passive-export-viewer-101"]';
+ const group=classCurrentTreeRoute(to);
+ if(!group||openerId!==classCurrentTreeOpenerId(group.cls,group.asc))return null;
+ return '#page-classes #'+group.cls.id+' .asc-box.open .asc-body[id="'+ascendancyHistoryPanelId(group.cls.id,group.asc.name)+'"] #'+openerId+'[data-class-current-tree-link][href="'+to+'"]';
 }
 function classPatchChangeOpenerId(cls,asc,row){
  return 'class-patch-change-'+cls.id+'-'+ascendancySlug(asc.name)+'-'+row.id;
@@ -6659,6 +6682,7 @@ function initPassiveExportViewer(current=false){
  });
  const pageSize=10;
  let started=false,hadError=false,data,searchIndex,structuralNames,offset=0,selected=null,pendingID=null;
+ let scopedAsc=null,manualLookup=null;
  function paint(pict,id,compact){
   const index=mutedArtwork.checked?1:0;
   const [url,[atlasWidth,atlasHeight]]=PASSIVE_ICON_ATLASES[index];
@@ -6676,7 +6700,7 @@ function initPassiveExportViewer(current=false){
  function button(label,handler){
   const b=add('button',label);b.className='btn';b.type='button';b.addEventListener('click',handler);return b;
  }
- function show(id){
+ function show(id,focusHeading=true){
   if(!Object.hasOwn(data.rows,id)){
    selected=null;detail.hidden=true;detail.replaceChildren();out.querySelectorAll('[aria-current]').forEach(el=>el.removeAttribute('aria-current'));
    status.textContent=current?'This record is not in the 1.0.1 tree.':'This record is not in the archived 1.0 preview.';
@@ -6708,6 +6732,7 @@ function initPassiveExportViewer(current=false){
   const link=add('a',current?'Link to this 1.0.1 passive':'Link to this preview record');link.href=prefix+encodeURIComponent(id);technical.append(link);
   for(const key of connected.filter(key=>!named.includes(key)))technical.append(button('Export connection '+key,()=>show(key)));
   detail.append(technical);
+  if(!focusHeading)return;
   title.focus({preventScroll:true});
   if(currentPage==='classes'&&homeExactSearchMedia.matches&&location.hash===prefix+encodeURIComponent(id)){
    // On a phone, leave room to read the stats, not just the linked point's title.
@@ -6728,6 +6753,9 @@ function initPassiveExportViewer(current=false){
    const hiddenExact=structuralNames.get(term)||[];
    hits=[...hits,...hiddenExact.filter(n=>category.value==='all'||category.value===n.cat)];
   }
+  // Exact linked group membership is not a word search through other
+  // Ascendancies' stat descriptions (e.g. Blood Mage references).
+  if(scopedAsc)hits=hits.filter(n=>data.rows[n.id][2]==='ascendancy'&&data.rows[n.id][3]===scopedAsc);
   if(!term){
    // On the first browse page, avoid repeating identical names while keeping
    // every distinct graph record in the following results and exact search.
@@ -6740,7 +6768,7 @@ function initPassiveExportViewer(current=false){
   }
   if(term&&!exactRow)hits=hits.sort((a,b)=>Number(b.normal===term)-Number(a.normal===term)||Number(b.normal.startsWith(term))-Number(a.normal.startsWith(term)));
   offset=Math.min(offset,Math.max(0,Math.floor((hits.length-1)/pageSize)*pageSize));
-  count.textContent=hits.length?(offset+1)+'–'+Math.min(offset+pageSize,hits.length)+' of '+hits.length+' '+(exactRow?'matching export record.':'matching passives.'):'No matching passives. Try another name, effect or category.';
+  count.textContent=hits.length?(offset+1)+'–'+Math.min(offset+pageSize,hits.length)+' of '+hits.length+' '+(exactRow?'matching export record.':scopedAsc?'passives for '+scopedAsc+'.':'matching passives.'):'No matching passives. Try another name, effect or category.';
   layout.append(detail);
   out.replaceChildren(...hits.slice(offset,offset+pageSize).map(({id,name})=>{
    const li=add('li'),card=button('',()=>show(id));card.dataset.exportChoice=id;
@@ -6777,12 +6805,31 @@ function initPassiveExportViewer(current=false){
    started=false;hadError=true;status.textContent=current?'Couldn’t load the 1.0.1 passive tree.':'The passive-tree preview couldn’t load.';retry.hidden=false;
   }
  }
- const refine=()=>{status.textContent='';offset=0;selected=null;detail.hidden=true;detail.replaceChildren();list();};
- query.addEventListener('input',refine);category.addEventListener('change',refine);
- panel.openPreviewRecord=id=>{document.getElementById(current?'passive-export-viewer':'passive-export-viewer-101').open=false;panel.open=true;if(data)show(id);else{pendingID={id,hash:prefix+encodeURIComponent(id)};load();}};
+ const refine=(nextOffset=0)=>{status.textContent='';offset=nextOffset;selected=null;detail.hidden=true;detail.replaceChildren();list();};
+ const manualRefine=()=>{scopedAsc=null;manualLookup=null;refine();};
+ query.addEventListener('input',manualRefine);category.addEventListener('change',manualRefine);
+ const generalLookup=()=>{
+  if(!scopedAsc)return;
+  const previous=manualLookup;scopedAsc=null;manualLookup=null;
+  query.value=previous.query;category.value=previous.category;
+  refine(previous.offset);
+  if(data&&previous.selected)show(previous.selected,false);
+ };
+ if(current){
+  panel.openGeneralLookup=generalLookup;
+  panel.openAscendancyLookup=name=>{
+   if(!publishedAsc(name))return;
+   if(!scopedAsc)manualLookup={query:query.value,category:category.value,offset,selected};
+   scopedAsc=name;query.value=name;category.value='ascendancy';pendingID=null;refine();
+  };
+ }
+ panel.openPreviewRecord=id=>{generalLookup();document.getElementById(current?'passive-export-viewer':'passive-export-viewer-101').open=false;panel.open=true;if(data)show(id);else{pendingID={id,hash:prefix+encodeURIComponent(id)};load();}};
  // A manual version switch owns the view even while the other export is loading.
  panel.querySelector(':scope > summary').addEventListener('click',event=>{
-  if(event.isTrusted&&!event.defaultPrevented&&!panel.open)document.getElementById(current?'passive-export-viewer':'passive-export-viewer-101').open=false;
+  if(event.isTrusted&&!event.defaultPrevented&&!panel.open){
+   if(current&&scopedAsc&&location.hash!==classCurrentTreeHash(scopedAsc))generalLookup();
+   document.getElementById(current?'passive-export-viewer':'passive-export-viewer-101').open=false;
+  }
  });
  function changeResultPage(delta,event){
   offset+=delta;list();
@@ -9028,7 +9075,7 @@ function tipsCraftingRolloutSelector(openerId,to){
 }
 function rolloutSelector(page,to,openerId){
  if(page==='tips'&&openerId?.startsWith('tip-crafting-'))return tipsCraftingRolloutSelector(openerId,to);
- if(page==='classes'&&to==='#passive-export-viewer-101')return classCurrentTreeRolloutSelector(openerId);
+ if(page==='classes'&&(to==='#passive-export-viewer-101'||classCurrentTreeRoute(to)))return classCurrentTreeRolloutSelector(openerId,to);
  if(page==='classes'&&openerId?.startsWith('class-patch-change-'))return classPatchChangeRolloutSelector(openerId,to);
  if(page==='overview'&&to==='#media-castle-event-24689'&&openerId==='home-castle-event-media')
   return '#page-overview #home-castle-event-media[href="#media-castle-event-24689"]';
@@ -9116,7 +9163,7 @@ function revealAtlasHotfixRolloutLink(link){
  }
 }
 function classCurrentTreeRolloutLink(link){
- const selector=link?.matches?.('a[data-class-current-tree-link][href="#passive-export-viewer-101"]')&&classCurrentTreeRolloutSelector(link.id);
+ const selector=link?.matches?.('a[data-class-current-tree-link][href]')&&classCurrentTreeRolloutSelector(link.id,link.hash);
  return !!selector&&link.matches(selector)&&!!link.closest('#page-classes.active');
 }
 function classPatchChangeRolloutLink(link){
@@ -9397,11 +9444,14 @@ function handleHashRoute(event) {
     focusItemBlock:cold&&matchMedia('(max-width: 600px)').matches?'start':hotfixItem?'center':undefined,
     arrival,renameReturn,namedUpgradeReturn,pagesReturn,preserveScroll:!!(renameReturn||namedUpgradeReturn||pagesReturn)});return;
   }
-  if(h==='passive-export-viewer-101'){
+  const scopedTree=classCurrentTreeRoute(location.hash);
+  if(h==='passive-export-viewer-101'||scopedTree){
    routeToGuideView('classes',()=>{
     goPageReady('classes',false,true);
     const current=document.getElementById('passive-export-viewer-101'),archive=document.getElementById('passive-export-viewer');
     if(!current||!archive)return;
+    if(scopedTree)current.openAscendancyLookup(scopedTree.asc.name);
+    else current.openGeneralLookup();
     archive.open=false;current.open=true;
     const summary=current.querySelector(':scope > summary');
     summary.focus({preventScroll:true});

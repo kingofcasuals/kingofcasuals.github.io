@@ -173,7 +173,7 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
      await visibleFocus('#page-classes.active .asc-head[aria-controls="asc-history-cls-sorceress-Stormweaver"]');
      assert.match(await stormPanel.innerText(),/Shaper of Storms now lets all hit damage help both Chill strength and Shock chance in one passive\. Reallocate points if you had either old Shaper\./);
      assert.match(await stormPanel.innerText(),/\[1\.0\.0\].*Elemental Storm deals 20% more damage/s);
-     assert.equal(await stormPanel.getByRole('link',{name:'Current 1.0.1 tree',exact:true}).getAttribute('href'),'#passive-export-viewer-101');
+     assert.equal(await stormPanel.getByRole('link',{name:'Current 1.0.1 tree',exact:true}).getAttribute('href'),'#passive-ascendancy-101=stormweaver');
      assert.equal(await stormPanel.getByRole('link',{name:'Open the original reveal and 0.5.5 node stats',exact:true}).getAttribute('href'),'#asc-historical-stormweaver');
      const arrival=await p.evaluate(()=>[history.length,history.state?.rolloutArrival?.to]);
      assert.deepEqual(arrival,[depth+1,stormHash]);

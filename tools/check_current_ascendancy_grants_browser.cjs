@@ -27,6 +27,9 @@ const souls = [
  ['Reaver','6% increased Skill Speed → 20% increased Impale Magnitude']
 ];
 const includes = (text, s) => assert.ok(text.includes(s), 'Expected: '+s);
+const currentGroupHash=name=>'#passive-ascendancy-101='+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Pinned 1.0.1 export: stat-bearing group entries plus the named start record.
+const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cls-duelist","Duelist",36],"Assassin":["cls-shadow","Shadow",18],"Infiltrator":["cls-shadow","Shadow",18],"Infernalist":["cls-witch","Witch",22],"Blood Mage":["cls-witch","Witch",18],"Lich":["cls-witch","Witch",18],"Invoker":["cls-monk","Monk",19],"Acolyte of Chayula":["cls-monk","Monk",20],"Martial Artist":["cls-monk","Monk",17],"Witchhunter":["cls-mercenary","Mercenary",17],"Gemling Legionnaire":["cls-mercenary","Mercenary",15],"Tactician":["cls-mercenary","Mercenary",21],"Stormweaver":["cls-sorceress","Sorceress",20],"Chronomancer":["cls-sorceress","Sorceress",17],"Disciple of Varashta":["cls-sorceress","Sorceress",23],"Titan":["cls-warrior","Warrior",17],"Warbringer":["cls-warrior","Warrior",16],"Smith of Kitava":["cls-warrior","Warrior",24],"Deadeye":["cls-ranger","Ranger",16],"Pathfinder":["cls-ranger","Ranger",17],"Amazon":["cls-huntress","Huntress",19],"Ritualist":["cls-huntress","Huntress",19],"Spirit Walker":["cls-huntress","Huntress",18],"Oracle":["cls-druid","Druid",17],"Shaman":["cls-druid","Druid",17]};
 (async()=>{
  const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try { for (const width of [320,390,1440,1920]) {
@@ -147,7 +150,7 @@ const includes = (text, s) => assert.ok(text.includes(s), 'Expected: '+s);
       if(await head.getAttribute('aria-expanded')==='false')await head.press('Enter');
       await panel.locator('.asc-timeline').waitFor({state:'visible'});
       const tree=panel.getByRole('link',{name:'Current 1.0.1 tree',exact:true});
-      assert.equal(await tree.getAttribute('href'),'#passive-export-viewer-101');
+      assert.equal(await tree.getAttribute('href'),currentGroupHash(name));
       const current=panel.locator('.asc-step').filter({has:p.locator('.p-tag').filter({hasText:/^\[1\.0\./})});
       assert.equal(await current.count(),expected.length,name);
       for(let i=0;i<expected.length;i++){
@@ -173,8 +176,9 @@ const includes = (text, s) => assert.ok(text.includes(s), 'Expected: '+s);
     await treeLink.press('Enter');
     await active('#passive-export-viewer-101[open] > summary').waitFor();
     const arrival=await p.evaluate(()=>history.state?.rolloutArrival);
-    assert.equal(arrival?.to,'#passive-export-viewer-101');assert.ok(Number.isInteger(arrival?.key));
-    assert.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
+    assert.equal(arrival?.to,currentGroupHash('Titan'));assert.ok(Number.isInteger(arrival?.key));
+    assert.equal(new URL(p.url()).hash,currentGroupHash('Titan'));
+    await p.waitForFunction(()=>document.querySelector('#passive-export-viewer-101 [data-export-count]')?.textContent==='1–10 of 17 passives for Titan.');
     await p.goBack({waitUntil:'commit'});
     await treeLink.waitFor();
     await p.waitForFunction(()=>document.activeElement?.matches('#asc-history-cls-warrior-Titan [data-class-current-tree-link]'));
@@ -200,8 +204,112 @@ const includes = (text, s) => assert.ok(text.includes(s), 'Expected: '+s);
      await cold.locator('#page-classes.active #passive-export-viewer-101[open] > summary').waitFor();
      assert.equal(await cold.evaluate(()=>history.state?.rolloutArrival||null),null);
      assert.equal(await cold.evaluate(()=>history.state?.rolloutOrigin||null),null);
+     await cold.waitForFunction(()=>document.querySelector('#passive-export-viewer-101 [data-export-count]')?.textContent==='1–10 of 4909 matching passives.');
+     assert.equal(await cold.locator('#passive-export-viewer-101 [data-export-query]').inputValue(),'');
+     assert.equal(await cold.locator('#passive-export-viewer-101 [data-export-category]').inputValue(),'all');
+     await cold.goto('about:blank');await cold.goto(base+currentGroupHash('Blood Mage'),{waitUntil:'domcontentloaded'});
+     await cold.waitForFunction(()=>document.querySelector('#passive-export-viewer-101 [data-export-count]')?.textContent==='1–10 of 18 passives for Blood Mage.');
+     assert.equal(await cold.locator('#passive-export-viewer-101 [data-export-query]').inputValue(),'Blood Mage');
+     assert.equal(await cold.locator('#passive-export-viewer-101 [data-export-category]').inputValue(),'ascendancy');
+     assert.deepEqual(await cold.locator('#passive-export-viewer-101 [data-export-choice] small').allTextContents(),Array(10).fill('Witch · Blood Mage'));
+     assert.equal(await cold.evaluate(()=>history.state?.rolloutArrival||null),null);
+     assert.equal(await cold.evaluate(()=>history.state?.rolloutOrigin||null),null);
     }finally{await cold.close();}
     console.log('PASS',engine,width,'23 other Ascendancy current histories, labels, sources, native disclosures and current tree Back focus');
+   }
+   if(width===390||width===1440){
+    // Preserve the generic viewer's own manual filter; switching an exact
+    // class link must not reuse that stale subclass or a different class.
+    await go('page=classes');
+    const current=active('#passive-export-viewer-101'),query=current.locator('[data-export-query]'),category=current.locator('[data-export-category]');
+    const count=current.locator('[data-export-count]');
+    const openerFor=async name=>{
+     const [cid]=currentGroups[name];
+     const head=active('#'+cid).getByRole('button',{name:'History for '+name,exact:true});
+     if(await head.getAttribute('aria-expanded')==='false')await head.press('Enter');
+     const id='asc-history-'+cid+'-'+encodeURIComponent(name);
+     const link=active('[id='+JSON.stringify(id)+']').getByRole('link',{name:'Current 1.0.1 tree',exact:true});
+     await link.waitFor();return link;
+    };
+    const waitCount=text=>p.waitForFunction(s=>document.querySelector('#passive-export-viewer-101[open] [data-export-count]')?.textContent===s,text);
+    const exactScope=async(name,second=false)=>{
+     const [,cls,total]=currentGroups[name],start=second?11:1,end=second?total:10;
+     await waitCount(start+'–'+end+' of '+total+' passives for '+name+'.');
+     assert.equal(new URL(p.url()).hash,currentGroupHash(name));
+     assert.equal(await query.inputValue(),name);assert.equal(await category.inputValue(),'ascendancy');
+     assert.deepEqual(await current.locator('[data-export-choice] small').allTextContents(),Array(end-start+1).fill(cls+' · '+name));
+     assert.equal(await active('#passive-export-viewer').evaluate(el=>el.open),false);
+     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     if(!second)await p.waitForFunction(()=>document.activeElement===document.querySelector('#passive-export-viewer-101[open] > summary'));
+    };
+    const backTo=async(link,focusId=null)=>{
+     await p.goBack({waitUntil:'commit'});await p.waitForURL('**/#page=classes');await link.waitFor();
+     if(focusId)await p.waitForFunction(id=>document.activeElement?.id===id,focusId);
+     else await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    };
+    // All 26 published current links, none for future/unreleased placeholders.
+    const links=await active('#class-grid-container [data-class-current-tree-link]').evaluateAll(as=>as.map(a=>[a.id,a.hash]));
+    assert.deepEqual(links.sort(),Object.entries(currentGroups).map(([name,[cid]])=>['class-current-tree-'+cid+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),currentGroupHash(name)]).sort());
+    await go('passive-export-viewer-101');await query.waitFor();
+    await category.selectOption('ascendancy');await query.fill('Chronomancer');
+    await waitCount('1–10 of 17 matching passives.');
+    const apex=current.getByRole('button',{name:/^Apex of the Moment/});
+    await apex.press('Enter');await current.locator('[data-export-detail] h3').waitFor();
+    assert.equal(await current.locator('[data-export-detail] h3').innerText(),'Apex of the Moment');
+    await go('page=classes');
+    const chrono=await openerFor('Chronomancer');await chrono.press('Enter');await exactScope('Chronomancer');
+    assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+    const summary=current.locator(':scope > summary');
+    assert.ok(await summary.evaluate(el=>el===document.activeElement));
+    await backTo(chrono,'class-current-tree-cls-sorceress-chronomancer');
+    assert.equal(new URL(p.url()).hash,'#page=classes');
+    assert.ok(await chrono.evaluate(el=>{const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));return r.top>=edge-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+    await p.goForward({waitUntil:'commit'});await exactScope('Chronomancer');
+    await backTo(chrono,'class-current-tree-cls-sorceress-chronomancer');
+    const gemling=await openerFor('Gemling Legionnaire');await gemling.click();await exactScope('Gemling Legionnaire');
+    assert.equal(await p.evaluate(()=>history.state?.rolloutArrival||null),null);
+    await current.locator('[data-export-next]').press('Enter');await exactScope('Gemling Legionnaire',true);
+    await backTo(gemling);
+    const blood=await openerFor('Blood Mage');await blood.press('Enter');await exactScope('Blood Mage');
+    await current.locator('[data-export-next]').press('Enter');await exactScope('Blood Mage',true);
+    await backTo(blood,'class-current-tree-cls-witch-blood-mage');
+    // The unchanged, explicitly generic link restores independent manual search.
+    await active('#classes-search-passives-link').press('Enter');
+    await waitCount('1–10 of 17 matching passives.');
+    assert.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
+    assert.equal(await query.inputValue(),'Chronomancer');assert.equal(await category.inputValue(),'ascendancy');
+    assert.equal(await current.locator('[data-export-detail] h3').innerText(),'Apex of the Moment');
+    // Retain an actual nonzero ordinary result page and its selected record
+    // across another named-class visit, not merely the first-page filter.
+    await current.locator('[data-export-next]').press('Enter');await waitCount('11–17 of 17 matching passives.');
+    const later=current.locator('[data-export-choice="10987"]');
+    await later.press('Enter');await current.locator('[data-export-detail] h3').waitFor();
+    const exactLaterPage=async()=>{
+     await waitCount('11–17 of 17 matching passives.');
+     assert.equal(new URL(p.url()).hash,'#passive-export-viewer-101');
+     assert.equal(await query.inputValue(),'Chronomancer');assert.equal(await category.inputValue(),'ascendancy');
+     assert.equal(await current.locator('[data-export-choice]').count(),7);
+     assert.equal(await later.getAttribute('aria-current'),'true');
+     assert.equal(await current.locator('[data-export-detail] h3').innerText(),'Now and Again');
+     assert.match(await current.locator('[data-export-detail]').innerText(),/Repeatable Spells have 20% chance to Repeat an additional time/);
+     assert.equal(await current.locator('[data-export-prev]').isEnabled(),true);
+     assert.equal(await current.locator('[data-export-next]').isDisabled(),true);
+    };
+    await exactLaterPage();
+    await backTo(active('#classes-search-passives-link'),'classes-search-passives-link');await blood.press('Enter');await exactScope('Blood Mage');
+    await backTo(blood,'class-current-tree-cls-witch-blood-mage');
+    await active('#classes-search-passives-link').press('Enter');await exactLaterPage();
+    await backTo(active('#classes-search-passives-link'),'classes-search-passives-link');await blood.press('Enter');await exactScope('Blood Mage');
+    // Editing the existing query releases the route's exact owner filter.
+    await query.fill('Chronomancer');await waitCount('1–10 of 17 matching passives.');
+    await query.fill('Blood Mage');await waitCount('1–10 of 22 matching passives.');
+    await backTo(blood,'class-current-tree-cls-witch-blood-mage');await blood.press('Enter');await exactScope('Blood Mage');
+    // Changing the category likewise releases only the named route's scope.
+    await category.selectOption('all');await category.selectOption('ascendancy');
+    await waitCount('1–10 of 22 matching passives.');
+    await go('passive-export-viewer-101');await waitCount('1–10 of 22 matching passives.');await p.waitForFunction(()=>location.hash==='#passive-export-viewer-101'&&document.activeElement===document.querySelector('#passive-export-viewer-101[open] > summary'));
+    assert.equal(await query.inputValue(),'Blood Mage');
+    console.log('PASS',engine,width,'26 exact class bookmarks; Chronomancer17, Gemling15, Blood Mage18 not 22; native Back/Forward, independent generic and deliberate edits');
    }
    console.log('PASS',engine,width,'4 Pathfinder grants + exact Umbral variant, official sources and current scope, unchanged Acidic/base-Lich/preview routes');
    await c.close();

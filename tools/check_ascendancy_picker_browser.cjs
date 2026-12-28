@@ -114,7 +114,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    await roster.getByRole('link',{name:'Titan: patch changes',exact:true}).press('Enter');
    const current=view.locator('#asc-history-cls-warrior-Titan .asc-current-note');
    await current.getByText('Ascendancy changes',{exact:true}).waitFor();
-   assert.equal(await current.getByRole('link',{name:'Current 1.0.1 tree',exact:true}).getAttribute('href'),'#passive-export-viewer-101');
+   assert.equal(await current.getByRole('link',{name:'Current 1.0.1 tree',exact:true}).getAttribute('href'),'#passive-ascendancy-101=titan');
    assert.equal(await roster.getByRole('link',{name:/: patch changes$/,includeHidden:true}).count(),26);
    assert.equal(await roster.getByRole('link',{name:'Master at Arms: patch changes',exact:true,includeHidden:true}).getAttribute('href'),'#asc-history-cls-duelist-Master%20at%20Arms');
    assert.match(await current.innerText(),/Earthbreaker/);
