@@ -6136,7 +6136,9 @@ function jumpToClassReady(clsId,fromStarter=false,mediaActivation=null) {
     const el = document.getElementById(clsId);
     if (el) {
       el.classList.add('highlight');
-      el.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,true));
+      // Explore from a starter card is a practical profile, not a request for every patch history.
+      // renderClasses starts these histories closed; keep direct/history links as before.
+      if(!focusClass)el.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,true));
       const heading=(focusClass||mediaActivation)&&el.querySelector('.class-name');
       if(heading&&(focusClass||mediaActivation==='keyboard')){
         heading.tabIndex=-1;
