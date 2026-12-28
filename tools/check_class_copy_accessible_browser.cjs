@@ -8,9 +8,16 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,args});
   try{for(const [width,height] of [[320,568],[390,844],[1280,650],[1920,1080]]){
    const p=await b.newPage({viewport:{width,height},hasTouch:width<500,isMobile:width<500&&e!=='firefox',reducedMotion:'reduce'});
-   await p.addInitScript(()=>{window.copies=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copies.push(text);}}});});
+   await p.addInitScript(()=>{window.copies=[];window.rejectClassCopy=false;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{if(window.rejectClassCopy)throw Error('test clipboard denied');window.copies.push(text);}}});});
    await p.route('**/*',r=>r.request().url().startsWith(home)?r.continue():r.abort());
    await p.goto(home+'#page=classes');const card=p.locator('#cls-witch');await card.waitFor();
+   const visual=p.locator('#toast'),status=p.locator('#guide-toast-announcement');
+   assert.equal(await visual.getAttribute('aria-hidden'),'true');
+   assert.equal(await visual.textContent(),'');
+   assert.equal(await status.getAttribute('role'),'status');
+   assert.equal(await status.getAttribute('aria-atomic'),'true');
+   assert.equal(await status.textContent(),'');
+   if(width===1920&&percent===100)assert.doesNotMatch(await p.locator('body').ariaSnapshot(),/Link copied to clipboard!|Direct link copied:/);
    await p.evaluate(value=>document.documentElement.style.fontSize=value+'%',percent);
    const button=card.getByRole('button',{name:'Copy link to Witch',exact:true});
    assert.equal(await button.innerText(),'Copy link');
@@ -33,6 +40,27 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    }
    await p.waitForFunction(()=>window.copies.length===1);
    assert.deepEqual(await p.evaluate(()=>[window.copies[0],location.hash,history.length]),['https://kingofcasuals.github.io/#cls-witch','#cls-witch',initialHistory]);
+   const feedback='Direct link copied: #cls-witch';
+   await p.waitForFunction(msg=>document.querySelector('#guide-toast-announcement').textContent===msg&&document.querySelector('#toast.show')?.textContent===msg,feedback);
+   assert.match(await status.ariaSnapshot(),/^- status: "?Direct link copied: #cls-witch"?$/);
+   if(width>=500)assert.equal(await button.evaluate(x=>x===document.activeElement),true);
+   // Exercise a second successful copy and a denied copy in the ordinary desktop case.
+   if(width===1920&&percent===100){
+    await button.press('Enter');
+    await p.waitForFunction(()=>window.copies.length===2);
+    assert.equal(await status.textContent(),feedback);
+    await p.waitForFunction(()=>!document.querySelector('#toast.show')&&document.querySelector('#toast').textContent===''&&document.querySelector('#guide-toast-announcement').textContent==='');
+    assert.doesNotMatch(await p.locator('body').ariaSnapshot(),/Link copied to clipboard!|Direct link copied:/);
+    await p.evaluate(()=>{window.rejectClassCopy=true;});
+    const fallback=p.waitForEvent('dialog',{timeout:12000}).then(async dialog=>{
+     try{assert.equal(dialog.type(),'prompt');assert.equal(dialog.message(),'Copy this direct link:');assert.equal(dialog.defaultValue(),'https://kingofcasuals.github.io/#cls-witch');}finally{await dialog.dismiss();}
+    });
+    await Promise.all([fallback,button.press('Enter')]);
+    assert.equal(await p.evaluate(()=>window.copies.length),2);
+    assert.equal(await visual.textContent(),'');
+    assert.equal(await status.textContent(),'');
+    assert.equal(await visual.evaluate(el=>el.classList.contains('show')),false);
+   }
    await p.close();console.log('PASS',e,width,percent,args.length?'native minimum':'normal browser','exact class name, one-line accessible label, copy, history and 44px phone hit');
   }}finally{await b.close();}
  }
