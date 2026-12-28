@@ -9303,17 +9303,21 @@ const currentTreeRoute=hash=>hash==='#passive-export-viewer-101'||!!classCurrent
 function currentTreePanel(){return document.getElementById('passive-export-viewer-101');}
 function currentTreeVisitMarker(visit){return {document:rolloutDocument,id:visit.id,hash:visit.hash};}
 function currentTreeVisitAt(marker,hash){
- const visit=marker?.document===rolloutDocument&&marker.hash===hash&&currentTreeRoute(hash)?currentTreeVisits.get(marker.id):null;
- return visit?.hash===hash?visit:null;
+ const visit=marker?.document===rolloutDocument&&marker.hash===hash?currentTreeVisits.get(marker.id):null;
+ return visit?.hash===hash&&(currentTreeRoute(hash)||(hash==='#page=classes'&&visit.ordinaryClassesSource===true))?visit:null;
 }
-function beginCurrentTreeVisit(link){
- if(currentPage!=='classes'||!classCurrentTreeRolloutLink(link)||!link.getClientRects().length||
-    !currentTreeRoute(location.hash)||link.hash===location.hash)return null;
+function beginCurrentTreeVisit(link,keyboard=false){
+ if(currentPage!=='classes'||!classCurrentTreeRolloutLink(link)||!link.getClientRects().length||link.hash===location.hash)return null;
+ // The ordinary Classes page owns a history snapshot only for a genuinely
+ // edited, visible manual lookup departing by keyboard to an exact named tree.
+ const ordinaryClassesSource=keyboard&&location.hash==='#page=classes'&&!!classCurrentTreeRoute(link.hash);
+ if(!currentTreeRoute(location.hash)&&!ordinaryClassesSource)return null;
  const snapshot=currentTreePanel()?.captureCurrentTreeVisit?.();
- if(!snapshot)return null;
+ if(!snapshot||(ordinaryClassesSource&&(snapshot.scopedAsc!==null||!(snapshot.revision>0))))return null;
  let from=currentTreeVisitAt(history.state?.currentTreeVisit,location.hash);
  if(!from||from!==currentTreeVisit){
   from={id:++currentTreeVisitSerial,hash:location.hash,snapshot};
+  if(ordinaryClassesSource)from.ordinaryClassesSource=true;
   currentTreeVisits.set(from.id,from);
  }else from.snapshot=snapshot;
  const to={id:++currentTreeVisitSerial,hash:link.hash,previous:from.id,snapshot:null};
@@ -9334,13 +9338,18 @@ function currentTreeTraversal(event){
  if(!forward&&!back)return null;
  if(pending!==to&&!event?.isTrusted)return null;
  const departed=currentTreePanel()?.captureCurrentTreeVisit?.();
- if(!departed)return null;
+ if(!departed||(from.ordinaryClassesSource&&(departed.scopedAsc!==null||!(departed.revision>0))))return null;
  from.snapshot=departed;
  // A deliberate named-route edit releases its filter. Retain that newer
- // ordinary search on return to the generic predecessor (existing behavior).
+ // ordinary search on return to the generic or paired manual Classes source.
  // Never overwrite a more recently edited predecessor with an older child.
- if(back&&to.snapshot&&to.hash==='#passive-export-viewer-101'&&classCurrentTreeRoute(from.hash)&&
+ const manualPredecessor=to.hash==='#passive-export-viewer-101'||
+  (to.hash==='#page=classes'&&to.ordinaryClassesSource===true&&to.snapshot?.scopedAsc===null);
+ if(back&&to.snapshot&&manualPredecessor&&classCurrentTreeRoute(from.hash)&&
     !departed.scopedAsc&&departed.revision>to.snapshot.revision)to.snapshot=departed;
+ // This exact ordinary-to-named edge has always reopened the named default
+ // on Forward. Keep that behavior, while preserving its separate Back state.
+ if(forward&&from.ordinaryClassesSource&&classCurrentTreeRoute(to.hash))to.snapshot=null;
  currentTreeVisit=to;
  return to;
 }
@@ -9441,7 +9450,7 @@ document.addEventListener('click',event=>{
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
  }
- const destination=keyboard?beginCurrentTreeVisit(link):null;
+ const destination=keyboard?beginCurrentTreeVisit(link,true):null;
  const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,openerId:link.id,y:scrollY};
  if(classPatchChangeRolloutLink(link))origin.classPatchOpener=link.id;
  history.replaceState({...history.state,rolloutOrigin:origin},'');

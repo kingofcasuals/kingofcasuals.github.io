@@ -57,6 +57,8 @@ button:hover:not(:disabled){background:#1b2634}
 }
 .tools label:first-child{flex:1 1 240px}
 .tools #query{width:100%}
+#planner-search-in,#planner-search-scope{min-inline-size:0;max-inline-size:100%}
+#planner-search-scope{min-block-size:48px}
 .body{grid-template-columns:minmax(0,1fr) minmax(252px,298px);gap:14px}
 .screen,aside{
  border-radius:12px;border-color:var(--planner-frame);background:var(--planner-surface);
@@ -120,6 +122,7 @@ aside h2{line-height:1.2}
  .tools label:first-child{flex:1 1 6rem}
  .tools input,.tools select{width:100%;max-width:100%}
  .tools label{min-width:0}
+ #planner-search-in{flex:1 1 12rem}
  .toolbar{gap:6px}
  .toolbar button{min-width:44px;padding-inline:7px}
  .body{gap:10px}

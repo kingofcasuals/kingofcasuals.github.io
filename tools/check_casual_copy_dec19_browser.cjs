@@ -82,6 +82,74 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   assert.equal(await p.locator('#campaign-bonus-clip').count(),1);
   assert.equal(await p.locator('#tip-first-ascendancy').count(),1);
   assert.ok(await overflow());
+
+  // Act 2 stays separate and closed; open only this act with the next native Tab.
+  const act2=p.locator('#page-tips.active #act2-permanent-rewards'),act2Summary=act2.locator(':scope > summary');
+  const act2Rows=act2.locator('ol > li');
+  assert.equal(await act2Summary.locator('span').first().innerText(),'Act 2 permanent rewards');
+  assert.equal(await act2.evaluate(el=>el.open),false);assert.equal(await act2Rows.first().isVisible(),false);
+  assert.ok(await rewardSummary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Tab');assert.ok(await act2Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Enter');assert.equal(await act2.evaluate(el=>el.open),true);
+  assert.equal(await rewards.evaluate(el=>el.open),false);
+  assert.equal(await act2Rows.count(),4);
+  const act2Expected=[["Keth","https://poe2db.tw/us/Keth","Defeat Kabala, Constrictor Queen. Use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["Valley of the Titans","https://poe2db.tw/us/Valley_of_the_Titans","Find the Kabala Clan Relic in Keth and the Sun Clan Relic in the Bone Pits. Put both in the altar and choose one bonus.","+1 Charm Slot and either 30% increased Charm Charges gained (Kabala) or 30% increased Charm Effect Duration (Sun)"],["Deshar","https://poe2db.tw/us/Traditions_Toll","Find the Final Letter and take it to Shambrin at the Ardura Caravan. Speak to her for the Book of Specialisation, then use it.","2 Weapon Set Passive Skill Points"],["The Spires of Deshar","https://poe2db.tw/us/The_Spires_of_Deshar","Interact with the Sisters of Garukhan shrine.","+10% Lightning Resistance"]];
+  assert.deepEqual(await act2Rows.evaluateAll(rows=>rows.map(row=>{
+   const link=row.querySelector('a'),strong=row.querySelectorAll('strong');
+   return [link.textContent,link.getAttribute('href'),row.querySelector('p').childNodes[1].textContent.trim().replace(/^— /,''),strong[1].textContent];
+  })),act2Expected);
+  assert.deepEqual(await act2Rows.locator('a').evaluateAll(as=>as.map(a=>[a.target,a.rel])),Array(4).fill(['_blank','noopener noreferrer']));
+  const act2Data=act2.getByRole('link',{name:'1.0.1 campaign reward data ↗',exact:true});
+  assert.equal(await act2Data.getAttribute('href'),'https://poexile.com/campaign/rewards/');
+  assert.deepEqual(await act2Data.evaluate(a=>[a.target,a.rel]),['_blank','noopener noreferrer']);
+  assert.equal(await act2Rows.evaluateAll(rows=>rows.every(row=>row.getClientRects().length>0)),true);
+  assert.ok(await overflow());
+  await p.keyboard.press('Tab');const firstAct2Source=act2Rows.first().locator('a');
+  assert.ok(await firstAct2Source.evaluate(el=>{
+   const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return el===document.activeElement&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+  }));
+  await p.keyboard.press('Shift+Tab');assert.ok(await act2Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Space');assert.equal(await act2.evaluate(el=>el.open),false);
+  assert.equal(await act2Rows.first().isVisible(),false);
+  assert.equal(await rewards.evaluate(el=>el.open),false);
+  assert.ok(await act2Summary.evaluate(el=>el===document.activeElement));
+  assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
+  assert.ok(await overflow());
+
+  // Act 3 stays separate and closed; open only this act with the next native Tab.
+  const act3=p.locator('#page-tips.active #act3-permanent-rewards'),act3Summary=act3.locator(':scope > summary');
+  const act3Rows=act3.locator('ol > li');
+  assert.equal(await act3Summary.locator('span').first().innerText(),'Act 3 permanent rewards');
+  assert.equal(await act3.evaluate(el=>el.open),false);assert.equal(await act3Rows.first().isVisible(),false);
+  assert.ok(await act2Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Tab');assert.ok(await act3Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Enter');assert.equal(await act3.evaluate(el=>el.open),true);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);
+  assert.equal(await act3Rows.count(),5);
+  const act3Expected=[["Jungle Ruins","https://poe2db.tw/us/Jungle_Ruins","Defeat Mighty Silverfist. Use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["The Venom Crypts","https://poe2db.tw/us/The_Slithering_Dead","Find the Corpse-snake Venom and take it to Servi. Choose and drink one Venom Draught.","25% increased Stun Threshold (Stone), 30% increased Elemental Ailment Threshold (Veil), or 25% increased Mana Regeneration Rate (Clarity)"],["Jiquani’s Machinarium","https://poe2db.tw/us/Jiquanis_Machinarium","Defeat Blackjaw, the Remnant. Use The Flame Core.","+10% Fire Resistance"],["The Azak Bog","https://poe2db.tw/us/The_Azak_Bog","Defeat Ignagduk, the Bog Witch. Use the Gemrot Skull.","+30 to maximum Spirit"],["Aggorat","https://poe2db.tw/us/Aggorat","Defeat enemies until you find the Sacrificial Heart. Pick up the Sacrificial Dagger and use both at the Blood Sacrifice altar.","2 Weapon Set Passive Skill Points"]];
+  assert.deepEqual(await act3Rows.evaluateAll(rows=>rows.map(row=>{
+   const link=row.querySelector('a'),strong=row.querySelectorAll('strong');
+   return [link.textContent,link.getAttribute('href'),row.querySelector('p').childNodes[1].textContent.trim().replace(/^— /,''),strong[1].textContent];
+  })),act3Expected);
+  assert.deepEqual(await act3Rows.locator('a').evaluateAll(as=>as.map(a=>[a.target,a.rel])),Array(5).fill(['_blank','noopener noreferrer']));
+  const act3Data=act3.getByRole('link',{name:'1.0.1 campaign reward data ↗',exact:true});
+  assert.equal(await act3Data.getAttribute('href'),'https://poexile.com/campaign/rewards/');
+  assert.deepEqual(await act3Data.evaluate(a=>[a.target,a.rel]),['_blank','noopener noreferrer']);
+  assert.equal(await act3Rows.evaluateAll(rows=>rows.every(row=>row.getClientRects().length>0)),true);
+  assert.ok(await overflow());
+  await p.keyboard.press('Tab');const firstAct3Source=act3Rows.first().locator('a');
+  assert.ok(await firstAct3Source.evaluate(el=>{
+   const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return el===document.activeElement&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+  }));
+  await p.keyboard.press('Shift+Tab');assert.ok(await act3Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Space');assert.equal(await act3.evaluate(el=>el.open),false);
+  assert.equal(await act3Rows.first().isVisible(),false);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);
+  assert.ok(await act3Summary.evaluate(el=>el===document.activeElement));
+  assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
+  assert.ok(await overflow());
   for(const [id,selector,expect,parry] of [
    ['holy-longsword','[data-reviewed-properties]','Purifies corpses on a killing hit. Purified corpses can’t be consumed. Only purified Undead or Demons explode for 10% of their maximum Life as Lightning Damage.',false],
    ['commander-sword','[data-item-current-implicits]',rally,true],
@@ -103,7 +171,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const text=await ordinary.locator('[data-item-current-implicits]').innerText();
   assert.match(text,/8–12%/);
   assert.doesNotMatch(text,/Vampirically Boosted|30%/);
-  await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, five Act 1 rewards, four item lines plus two-handed control');
+  await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
