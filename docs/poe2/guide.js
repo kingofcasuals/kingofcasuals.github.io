@@ -3141,17 +3141,41 @@ function exactProjectedCurrentItem(items,term,expected,entries=DATA.entries,with
     items.some(x=>x!==row&&x.variant==='regular'&&[x.name,...(x.aliases||[])].some(n=>normalizeLedgerSearch(n)===term)))return null;
  if(!entries.some(e=>(row.ledger_ids||[]).includes(e.id)&&!Object.hasOwn(withdrawn||{},e.id)&&
      e.gear_kind===kind&&['1.0.0','1.0.1'].includes(e.ver)&&
-     ['Weapons','Unique Items','Other items & crafting'].includes(e.cat)&&e.verdict!=='REMOVED'&&
+     ['Weapons','Unique Items','Other items & crafting','Uniques & Items'].includes(e.cat)&&e.verdict!=='REMOVED'&&
      normalizeLedgerSearch(e.entity)===term))return null;
  return row;
 }
 // An explicit Close may traverse only the uninterrupted visit created by this
 // exact positive Search shortcut. A native traversal or competing navigation
 // deliberately disarms it; a later Forward uses the ordinary catalogue Close.
-let patchShortcutHomeOwner=null,patchShortcutCloseOwner=null,patchShortcutClosePending=null;
+// A completed paired return may authorize a NEW explicit shortcut activation,
+// never reactivate the former item's Close merely by native traversal.
+let patchShortcutHomeOwner=null,patchShortcutCloseOwner=null,patchShortcutClosePending=null,patchShortcutRearmPending=null;
 window.addEventListener('pagehide',()=>{
- patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=null;
+ patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;
 });
+function patchShortcutReturnSource(receipt){
+ if(!receipt||location.hash!=='#page=search-roadmap')return null;
+ const marker=history.state?.globalSearchVisit,source=marker&&globalSearchVisits.get(marker.key);
+ if(!source||!Array.isArray(source.values)||source.values.length!==3||marker.key!==receipt.sourceKey||marker.parent||source.id||source.opener||source.pager||
+    history.state?.patchShortcutHomeToken!==receipt.homeToken||
+    (receipt.sourceEntryKey&&window.navigation?.currentEntry?.key!==receipt.sourceEntryKey)||
+    !source.homeToken||source.homeToken!==receipt.homeSearchToken||
+    source.values[0]!==receipt.q||source.values[1]!=='ALL'||source.values[2]!=='ALL'||
+    (source.verdict||'ALL')!=='ALL'||source.page?.key!==receipt.filterKey||source.page.offset!==0||
+    explicitLedgerSearchVersion(receipt.q)||patchCurrentItemId(receipt.q)!==receipt.id)return null;
+ return source;
+}
+function rearmPatchShortcutHome(receipt,state){
+ if(!receipt||patchShortcutReturnSource(receipt)!==state||currentPage!=='search-roadmap'||
+    homeSearchReturnToken!==receipt.homeSearchToken||
+    document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="patch"]')?.getAttribute('aria-pressed')!=='true'||
+    document.getElementById('search-global')?.value!==receipt.q||
+    document.getElementById('cat-global')?.value!=='ALL'||document.getElementById('source-global')?.value!=='ALL'||
+    (document.getElementById('ver-global')?.value||'ALL')!=='ALL'||(pageVerdicts.global||'ALL')!=='ALL'||
+    rowPages.global?.key!==receipt.filterKey||rowPages.global.offset!==0)return;
+ patchShortcutHomeOwner={token:receipt.homeToken,q:receipt.q,filterKey:receipt.filterKey,entryKey:receipt.sourceEntryKey};
+}
 function showPatchCurrentItemShortcut(container,rawQuery,filterKey){
  const term=normalizeLedgerSearch(rawQuery);
  const expected=patchCurrentItemId(rawQuery);
@@ -3639,7 +3663,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
 }
 function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneReveal=false,replace=false,open,version,typing=false,namedUpgradeFrom,explicitRetry=false,patchShortcutIntent,railCloseId}){
  const owner=patchShortcutCloseOwner,closePending=patchShortcutClosePending,homeOwner=patchShortcutHomeOwner;
- patchShortcutHomeOwner=null;
+ patchShortcutHomeOwner=patchShortcutRearmPending=null;
  const closeMatches=receipt=>receipt&&scope==='items'&&!id&&!replace&&!typing&&railCloseId===receipt.id&&
   currentPage==='search-roadmap'&&location.hash===receipt.to&&q===receipt.q&&page===1&&version==='current'&&open===true&&
   history.state?.patchShortcutCloseToken===receipt.token&&
@@ -3672,7 +3696,8 @@ function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneRe
   patchCurrentItemId(q)===id&&source?.homeToken&&source.homeToken===homeSearchReturnToken&&
   !searchMarker.parent&&!source.id&&!source.opener&&!source.pager&&source.values[0]===q&&
   source.page?.key===patchShortcutIntent.filterKey&&source.page.offset===0
-  ?{token:crypto.randomUUID(),id,q,to:next,sourceKey:searchMarker.key,sourceEntryKey:window.navigation?.currentEntry?.key||null}:null;
+  ?{token:crypto.randomUUID(),id,q,to:next,sourceKey:searchMarker.key,sourceEntryKey:window.navigation?.currentEntry?.key||null,
+    homeToken:homeOwner.token,homeSearchToken:source.homeToken,filterKey:homeOwner.filterKey}:null;
  if(shortcut)state.patchShortcutCloseToken=shortcut.token;
  clearItemCatalogueHistoryError();
  const previousNamedUpgradeReceipt=activeNamedUpgradeReceipt;
@@ -3756,7 +3781,7 @@ function initItemCatalogueScope(){
   if(!button||isCurrentLookupScope(button))return;
   const q=document.getElementById('search-global').value;
   if(button.value==='filters'){
-   patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=null;
+   patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;
    if(!itemCatalogueHash())rememberGlobalSearchVisit();
    history.pushState({filterRecordQuery:q},'', '#filter-records');
    routeFilterRecords();return;
@@ -5441,6 +5466,13 @@ function toggleGuideResult(row,open=!row.classList.contains('open')){
 }
 // Two visits to this same URL don't produce a hashchange.
 window.addEventListener('popstate',event=>{
+ const returning=patchShortcutCloseOwner||patchShortcutClosePending;
+ // The departing item is still the active catalogue view. The destination
+ // state alone is not authority; require the uninterrupted in-memory receipt.
+ patchShortcutRearmPending=event.isTrusted&&currentPage==='search-roadmap'&&
+  itemCatalogueRouteHash===returning?.to&&
+  document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="items"]')?.getAttribute('aria-pressed')==='true'&&
+  patchShortcutReturnSource(returning)?returning:null;
  patchShortcutHomeOwner=patchShortcutCloseOwner=null;
  const closing=patchShortcutClosePending;
  if(closing&&(!event.isTrusted||location.hash!=='#page=search-roadmap'||
@@ -5472,6 +5504,7 @@ function rememberGlobalSearchVisit(opener,pager){
  const previous=history.state?.globalSearchVisit;
  const key=(opener&&previous?.parent)||previous?.key||performance.timeOrigin+':'+(++globalSearchVisitSequence);
  const row=opener?null:document.querySelector('#page-search-roadmap.active .entry-rail-selected.open');
+ if(opener||pager||row)patchShortcutHomeOwner=patchShortcutRearmPending=null;
  // Use stable snapshot indices even if the visible disclosure order changes.
  const drawers=searchNumberDrawers(row);
  const numberOrigin=visibleGlobalSearchNumber(document.activeElement)||globalSearchMenuNumber||
@@ -5605,7 +5638,7 @@ document.addEventListener('click',event=>{
   if(old)history.replaceState(state,'');
  }
 },true);
-function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,shortcutCloseReturn=false){
+function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,shortcutCloseReturn=false,shortcutRearm=null){
  const marker=history.state?.globalSearchVisit;
  const origin=history.state?.patchStatsOrigin;
  const exactReturn=!!event?.oldURL&&new URL(event.oldURL).hash===MOLTEN_TENET_STATS_HASH&&
@@ -5633,6 +5666,7 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
   const selected=state.opener&&document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
   if(selected&&selected.dataset.eid===state.opener)setEntryOpen(selected,false);
   else goPageReady('search-roadmap',false);
+  rearmPatchShortcutHome(shortcutRearm,state);
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
   let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null;
   if(row){
@@ -5954,7 +5988,7 @@ function restoreMediaVisit(event){
 }
 
 function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null) {
- if(updateHash){patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=null;currentTreeVisit=null;}
+ if(updateHash){patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;currentTreeVisit=null;}
  if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
@@ -9471,8 +9505,10 @@ function restoreRolloutOrigin(event,treeVisit){
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
  const treeVisit=currentTreeTraversal(event);
- const closing=patchShortcutClosePending;
- patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=null;
+ const closing=patchShortcutClosePending,rearming=patchShortcutRearmPending;
+ patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;
+ const shortcutRearm=rearming&&event?.isTrusted&&event.oldURL&&new URL(event.oldURL).hash===rearming.to&&
+  patchShortcutReturnSource(rearming)?rearming:null;
  const shortcutCloseReturn=!!(closing&&event?.isTrusted&&event.oldURL&&new URL(event.oldURL).hash===closing.to&&
   location.hash==='#page=search-roadmap'&&history.state?.globalSearchVisit?.key===closing.sourceKey&&
   (!closing.sourceEntryKey||window.navigation?.currentEntry?.key===closing.sourceEntryKey)&&
@@ -9817,7 +9853,7 @@ function handleHashRoute(event) {
     if(id==='analytics'&&restoreAnalyticsPatchOrigin(event))return;
     if(id==='search-roadmap'&&restoreSearchEntryAnalyticsOrigin(event,departedSearchEntryAnalyticsArrival))return;
     if(id==='search-roadmap'&&restoreSearchFilterNotesOrigin(event))return;
-    if(id==='search-roadmap'&&restoreGlobalSearchVisit(event,null,departedSidebarAnalyticsArrival,shortcutCloseReturn))return;
+    if(id==='search-roadmap'&&restoreGlobalSearchVisit(event,null,departedSidebarAnalyticsArrival,shortcutCloseReturn,shortcutRearm))return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);

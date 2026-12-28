@@ -179,7 +179,7 @@ def patch_item_projection(index, data):
         if not any(entry_id not in data.get("withdrawn_entries", {}) and
                 (entry := entries.get(entry_id)) and entry.get("gear_kind") == kind and
                 entry["ver"] in ("1.0.0", "1.0.1") and
-                entry["cat"] in ("Weapons", "Unique Items", "Other items & crafting") and
+                entry["cat"] in ("Weapons", "Unique Items", "Other items & crafting", "Uniques & Items") and
                 entry["verdict"] != "REMOVED" and patch_item_key(entry["entity"]) == term
                 for entry_id in row.get("ledger_ids", [])):
             continue

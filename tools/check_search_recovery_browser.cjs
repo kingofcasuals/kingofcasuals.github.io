@@ -577,6 +577,7 @@ async function tabToClear(p,clear){
      await home.fill('Lifesprig');await home.press('Enter');await life.waitFor();await life.press('Enter');
      await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
      const length=await items.evaluate(()=>history.length);
+     const noNavFirstToken=await items.evaluate(()=>history.state?.patchShortcutCloseToken);assert.ok(noNavFirstToken);
      await lifePane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
      await items.waitForURL('**/#page=search-roadmap');await life.waitFor();
      assert.equal(await items.evaluate(()=>history.length),length);
@@ -584,6 +585,16 @@ async function tabToClear(p,clear){
      assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
      await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},await items.evaluate(()=>performance.now()+200));
      assert.ok((await visible(field)).focused);
+     await life.press('Enter');await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+     const noNavSecondToken=await items.evaluate(()=>history.state?.patchShortcutCloseToken);
+     assert.ok(noNavSecondToken&&noNavSecondToken!==noNavFirstToken);
+     assert.equal(await items.evaluate(()=>history.length),length);
+     await lifePane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
+     await items.waitForURL('**/#page=search-roadmap');await life.waitFor();
+     assert.equal(await items.evaluate(()=>history.length),length);assert.equal(await field.inputValue(),'Lifesprig');
+     assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
+     await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},await items.evaluate(()=>performance.now()+200));
+     assert.ok((await visible(field)).focused);await visible(life);
      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
      assert.ok(await home.evaluate(el=>el===document.activeElement));
      await items.goForward();await life.waitFor();await items.goForward();
@@ -597,9 +608,11 @@ async function tabToClear(p,clear){
      await items.goto(base);
      // Independently reconstruct exact eligibility from actual loaded records.
      // The compiler's projection is metadata, not a second source of item stats.
-     for(const [name,id,entry,marker] of [
+     for(const [name,id,entry,marker,level,official] of [
       ['Aegis Aurora','unique:aegis-aurora:regular','p100-uni-2-aegis-aurora','[data-current-weapon-tooltip]'],
-      ['Aegis Quarterstaff','base:aegis-quarterstaff:regular','p100-gear-weapon-aegis-quarterstaff','[data-item-base-observation]']
+      ['Aegis Quarterstaff','base:aegis-quarterstaff:regular','p100-gear-weapon-aegis-quarterstaff','[data-item-base-observation]'],
+      ['Corvus Mantle','base:corvus-mantle:regular','p100-gear-base-corvus-mantle','[data-item-base-observation]',67,'https://pathofexile2.com/community/post/683#:~:text=The%20Conqueror%20Plate%2C%20Corvus%20Mantle'],
+      ['Death Mask','base:death-mask:regular','p100-gear-base-death-mask','[data-item-base-observation]',61,'https://pathofexile2.com/community/post/683#:~:text=The%20following%20base%20types%20now%20have%20a%20level%20requirement%20of%2061']
      ]){
       const before=details.length;
       await home.fill(name);await home.press('Enter');
@@ -616,8 +629,20 @@ async function tabToClear(p,clear){
       await panel.locator(marker).waitFor();
       assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
       assert.equal(await field.inputValue(),name);
+      if(level){
+       // These existing base cards have separate official launch requirements
+       // and 1.0.0.2 game-file base stats, not a complete 1.0.1 profile.
+       assert.equal(await panel.locator(marker+' h4').innerText(),'Base stats from the 1.0.0.2 game files');
+       const required=panel.getByText('Required level',{exact:true}).locator('+ dd');
+       assert.equal(await required.count(),1);
+       assert.equal(await required.innerText(),level+' Read official source ↗');
+       assert.equal(await required.locator('a').getAttribute('href'),official);
+       assert.equal(await panel.locator('[data-item-historical-ranges]').count(),1);
+       assert.equal(await panel.locator('[data-item-historical-ranges] > summary').innerText(),'Older base stats (0.5.5.10)');
+      }
       const length=await items.evaluate(()=>history.length);
-      if(name==='Aegis Aurora')await items.goBack();
+      let visitToken=await items.evaluate(()=>history.state?.patchShortcutCloseToken);assert.ok(visitToken);
+      if(name==='Aegis Aurora'||name==='Corvus Mantle')await items.goBack();
       else await panel.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
       await items.waitForURL('**/#page=search-roadmap');await button.waitFor();
       assert.equal(await items.evaluate(()=>history.length),length);
@@ -634,12 +659,71 @@ async function tabToClear(p,clear){
       },returnedAt);
       assert.ok((await visible(field)).focused,'exact restored Search input is visible, hit-testable and focused: '+name);
       await visible(button);
+      if(name==='Aegis Aurora'){
+       // A native Back restores a genuine Home-authored source, not an old
+       // item receipt. Each fresh trusted CTA activation gets a fresh token.
+       // Repeat after an owned Close as well as after the first native Back.
+       for(let i=0;i<2;i++){
+        await button.press('Enter');await items.waitForURL('**/#item='+encodeURIComponent(id));
+        await panel.locator(marker).waitFor();
+        const freshToken=await items.evaluate(()=>history.state?.patchShortcutCloseToken);
+        assert.ok(freshToken&&freshToken!==visitToken);visitToken=freshToken;
+        assert.equal(await items.evaluate(()=>history.length),length);
+        assert.equal(await field.inputValue(),name);
+        await panel.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
+        await items.waitForURL('**/#page=search-roadmap');await button.waitFor();
+        assert.equal(await items.evaluate(()=>history.length),length);
+        assert.equal(await field.inputValue(),name);assert.equal(await items.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
+        assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),[entry]);
+        assert.equal(await items.locator('[data-item-scope] button[value="patch"]').getAttribute('aria-pressed'),'true');
+        const afterClose=await items.evaluate(()=>performance.now()+200);
+        await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},afterClose);
+        assert.ok((await visible(field)).focused);await visible(button);
+       }
+       // Forward is not a new authorized CTA. Even after Back again from its
+       // deliberately unowned target, a new click cannot recover an old token.
+       await items.goForward();await panel.locator(marker).waitFor();
+       assert.equal(await items.evaluate(()=>history.state?.patchShortcutCloseToken),visitToken);
+       assert.equal(await items.evaluate(()=>history.length),length);
+       await items.goBack();await items.waitForURL('**/#page=search-roadmap');await button.waitFor();
+       assert.equal(await items.evaluate(()=>history.length),length);assert.equal(await field.inputValue(),name);
+       assert.equal(await items.locator('[data-item-scope] button[value="patch"]').getAttribute('aria-pressed'),'true');
+       assert.equal(await items.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
+       assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),[entry]);
+       const afterForwardBack=await items.evaluate(()=>performance.now()+200);
+       await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},afterForwardBack);
+       assert.ok((await visible(field)).focused);await visible(button);
+       await button.press('Enter');await items.waitForURL('**/#item='+encodeURIComponent(id));await panel.locator(marker).waitFor();
+       assert.equal(await items.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
+       assert.equal(await items.evaluate(()=>history.length),length);assert.equal(await field.inputValue(),name);
+       assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+       await panel.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
+       await items.waitForURL('**/#items');assert.equal(await field.inputValue(),name);
+       assert.equal(await items.evaluate(()=>history.length),length+1);
+       assert.equal(await items.locator('[data-item-scope] button[value="items"]').getAttribute('aria-pressed'),'true');
+       await items.goBack();await panel.locator(marker).waitFor();
+       assert.equal(await items.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
+       await items.goBack();await items.waitForURL('**/#page=search-roadmap');await button.waitFor();
+       assert.equal(await field.inputValue(),name);
+       assert.equal(await items.locator('[data-item-scope] button[value="patch"]').getAttribute('aria-pressed'),'true');
+       assert.equal(await items.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
+       assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),[entry]);
+      }
       await items.goBack();await home.waitFor();
       assert.equal(await home.inputValue(),name);assert.ok(await home.evaluate(el=>el===document.activeElement));
      }
      await home.fill('Aegis Aurora');await home.press('Enter');
      const generated=items.locator('[data-patch-current-item-shortcut="unique:aegis-aurora:regular"]');
      await generated.waitFor();
+     await generated.press('Enter');
+     const rearmPanel=items.getByRole('region',{name:'Aegis Aurora item details',exact:true});
+     await rearmPanel.locator('[data-current-weapon-tooltip]').waitFor();
+     await items.goBack();await generated.waitFor();
+     await field.fill('Aegis Aurora ');await field.fill('Aegis Aurora');await generated.waitFor();
+     await generated.press('Enter');await rearmPanel.locator('[data-current-weapon-tooltip]').waitFor();
+     assert.equal(await items.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
+     await rearmPanel.getByRole('button',{name:'Close item details',exact:true}).press('Enter');await items.waitForURL('**/#items');
+     await items.goBack();await rearmPanel.locator('[data-current-weapon-tooltip]').waitFor();await items.goBack();await generated.waitFor();
      for(const [selector,value] of [['#source-global','NUMERIC'],['#cat-global','Weapons']]){
       await items.locator(selector).selectOption(value);await generated.waitFor({state:'detached'});
       assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
@@ -648,7 +732,14 @@ async function tabToClear(p,clear){
      await items.locator('[data-vgroup="global"] [data-v="BUFF"]').click();await generated.waitFor({state:'detached'});
      assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
      await items.locator('[data-vgroup="global"] [data-v="ALL"]').click();await generated.waitFor();
-     for(const term of ['Aegis Aurora 0.5.0','Legacy of Aegis Aurora','Runemastered Aegis Aurora','Wyrm Quarterstaff','Two-Stone Ring','Aegis Aurorra']){
+     await field.fill('Corvus Mantle');
+     const armourShortcut=items.locator('[data-patch-current-item-shortcut="base:corvus-mantle:regular"]');await armourShortcut.waitFor();
+     for(const [selector,value] of [['#source-global','NUMERIC'],['#cat-global','Weapons']]){
+      await items.locator(selector).selectOption(value);await armourShortcut.waitFor({state:'detached'});
+      assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
+      await items.locator(selector).selectOption('ALL');await armourShortcut.waitFor();
+     }
+     for(const term of ['Aegis Aurora 0.5.0','Legacy of Aegis Aurora','Runemastered Aegis Aurora','Wyrm Quarterstaff','Two-Stone Ring','Aegis Aurorra','Corvus Mantle 0.5.0','Runeforged Corvus Mantle','Runemastered Corvus Mantle','Corvus Mantlle','Death Mask 0.5.0','Runemastered Death Mask','Death Maks']){
       await field.fill(term);assert.equal(await items.locator('#container-global .patch-current-item-shortcut').count(),0);
      }
      // All emitted names resolve to their exact identity against the verified
@@ -656,18 +747,35 @@ async function tabToClear(p,clear){
      const projection=await items.evaluate(async()=>{
       const {items}=await loadCatalogueManifest();
       const expected=Object.entries(GUIDE_PATCH_ITEM_PROJECTION);
+      const armourNames=['conqueror plate','corvus mantle','death mask','engraved bracers','enlightened robe','exquisite vest','havoc raiment','heroic armour','magus tiara','ornate gauntlets','revered vestments','utility wraps'];
+      const armour=expected.filter(([term])=>armourNames.includes(term));
+      const previous=Object.fromEntries(expected.filter(([term])=>!armourNames.includes(term)));
+      const previousDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(previous)))),b=>b.toString(16).padStart(2,'0')).join('');
       const invalid=expected.filter(([term,id])=>exactProjectedCurrentItem(items,term,id)?.id!==id);
+      const armourTerm='corvus mantle',armourId='base:corvus-mantle:regular',armourRow=items.find(r=>r.id===armourId);
+      const armReject=override=>exactProjectedCurrentItem(items.map(r=>r===armourRow?{...r,...override}:r),armourTerm,armourId)===null;
+      const armEntry=DATA.entries.find(e=>e.id==='p100-gear-base-corvus-mantle');
+      const armOldSource=exactProjectedCurrentItem(items,armourTerm,armourId,DATA.entries.map(e=>e===armEntry?{...e,ver:'0.5.0'}:e))===null;
+      const armWrongCategory=exactProjectedCurrentItem(items,armourTerm,armourId,DATA.entries.map(e=>e===armEntry?{...e,cat:'Skills'}:e))===null;
+      const armWrongKind=exactProjectedCurrentItem(items,armourTerm,armourId,DATA.entries.map(e=>e===armEntry?{...e,gear_kind:'unique'}:e))===null;
+      const armCollision=exactProjectedCurrentItem([...items,{...armourRow,id:'base:other-corvus:regular'}],armourTerm,armourId)===null;
       const term='aegis quarterstaff',id='base:aegis-quarterstaff:regular';
       const row=items.find(r=>r.id===id);
       const reject=override=>exactProjectedCurrentItem(items.map(r=>r===row?{...r,...override}:r),term,id)===null;
       const collision=exactProjectedCurrentItem([...items,{...row,id:'base:other:regular'}],term,id)===null;
-      return {n:expected.length,invalid,collision,old:reject({historical_identity:true}),
+      return {n:expected.length,invalid,collision,armour,previousDigest,curated:Object.entries(patchCurrentItemNames),armOldSource,armWrongCategory,armWrongKind,armCollision,
+       armOld:armReject({historical_identity:true}),armVariant:armReject({variant:'runemastered'}),armAlias:armReject({aliases:['Former Corvus Mantle']}),armRemoved:armReject({filter_statuses:['removed']}),
+       old:reject({historical_identity:true}),
        variant:reject({variant:'runemastered'}),alias:reject({aliases:['Old alias']}),
        removed:reject({filter_statuses:['removed']}),join:reject({ledger_ids:[]}),
        names:['Legacy of Aegis Aurora','Runemastered Aegis Aurora','Two-Stone Ring','Wyrm Quarterstaff','Molten Tenet','Aegis Aurorra','Aegis Aurora 0.5.0'].map(q=>patchCurrentItemId(q))};
      });
-     assert.equal(projection.n,147);assert.deepEqual(projection.invalid,[]);
-     for(const k of ['collision','old','variant','alias','removed','join'])assert.equal(projection[k],true,k);
+     assert.equal(projection.n,159);assert.deepEqual(projection.invalid,[]);
+     const expectedArmour=['conqueror plate','corvus mantle','death mask','engraved bracers','enlightened robe','exquisite vest','havoc raiment','heroic armour','magus tiara','ornate gauntlets','revered vestments','utility wraps'];
+     assert.deepEqual(projection.armour,expectedArmour.map(term=>[term,'base:'+term.replaceAll(' ','-')+':regular']));
+     assert.equal(projection.previousDigest,'bbf772325f26221a925a5ecc26b0713deb6614d5c56b444e69e0df19bf392d21');
+     assert.deepEqual(projection.curated,[['chaos orb','currency:chaos-orb:regular'],['divine orb','currency:divine-orb:regular'],['exalted orb','currency:exalted-orb:regular'],['regal orb','currency:regal-orb:regular'],['ultimate mana flask','flask:ultimate-mana-flask:regular'],['lifesprig','unique:lifesprig:regular']]);
+     for(const k of ['collision','old','variant','alias','removed','join','armOldSource','armWrongCategory','armWrongKind','armCollision','armOld','armVariant','armAlias','armRemoved'])assert.equal(projection[k],true,k);
      assert.deepEqual(projection.names,Array(7).fill(null));
     }
     console.log('PASS',engine,width,'exact named catalogue recovery, query and Home Back, broad and filtered controls');
