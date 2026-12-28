@@ -29,6 +29,66 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   assert.equal(await results.locator('h3').textContent(),'Type a name or effect to find a node.');
   assert(await q.evaluate(e=>e===document.activeElement));
   await submit('Attribute');assert.equal(await rows.first().getAttribute('data-node-id'),first);
-  console.log('PASS',width,total,'unique reachable results; numeric ID, partial search, focus, reset');await p.close();
+  // The default no-plan / All trees behaviour above remains exhaustive.
+  const scope=p.locator('#planner-search-scope'),heading=results.locator('h3');
+  assert.equal(await scope.isVisible(),false);assert.equal(await scope.inputValue(),'all');
+  await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption('7');
+  await p.locator('#planner-ascendancy').selectOption('Sorceress1');await p.locator('#planner-apply').press('Enter');
+  await scope.waitFor();assert.equal(await scope.inputValue(),'all');
+  assert.equal(await p.getByRole('combobox',{name:'Search in',exact:true}).count(),1);
+  assert.deepEqual(await scope.locator('option').allTextContents(),['All trees','Main tree + Stormweaver']);
+  assert.ok((await scope.boundingBox()).height>=44);
+  const currentRows=()=>rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.nodeId));
+  const planWitness=()=>p.evaluate(()=>({hash:location.hash,state:history.state,
+   draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'),
+   view:document.querySelector('#view').value,picks:document.querySelectorAll('#planner-summary .planner-pick').length}));
+  const before=await planWitness();
+  const lifeAll=['3165','7793','8854','13311','19482','33141','36696','38489','46016','50192'];
+  const lifeMine=['13311','38489','55613','16330','4295','6681','2226','11572','32923','12661'];
+  await submit('life');assert.equal(await heading.textContent(),'Matches: 479 · Showing 1–10');assert.deepEqual(await currentRows(),lifeAll);
+  await results.getByRole('button',{name:'Next results'}).press('Enter');assert.equal(await heading.textContent(),'Matches: 479 · Showing 11–20');
+  // Observe actual native select changes, not synthetic selectOption input.
+  await scope.evaluate(el=>{el.addEventListener('change',event=>{window.__searchScopeChange={value:el.value,trusted:event.isTrusted};});});
+  const change=async(key,value)=>{
+   await scope.press(key);assert.equal(await scope.inputValue(),value);
+   assert.ok(await scope.evaluate(el=>{
+    const r=el.getBoundingClientRect();return el===document.activeElement&&r.width>0&&r.height>=44&&
+     r.top>=-.5&&r.bottom<=innerHeight+.5&&r.left>=-.5&&r.right<=innerWidth+.5&&
+     el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }));
+   assert.deepEqual(await p.evaluate(()=>window.__searchScopeChange),{value,trusted:true});
+  };
+  await change('ArrowDown','mine');
+  assert.equal(await q.inputValue(),'life');assert.equal(await heading.textContent(),'Matches: 422 · Showing 1–10');
+  assert.deepEqual(await currentRows(),lifeMine);assert.deepEqual(await planWitness(),before);
+  await change('ArrowUp','all');assert.equal(await heading.textContent(),'Matches: 479 · Showing 1–10');
+  assert.deepEqual(await currentRows(),lifeAll);assert.deepEqual(await planWitness(),before);
+  await change('ArrowDown','mine');await submit('Energy Shield Recharge');
+  assert.equal(await heading.textContent(),'Matches: 95 · Showing 1–10');
+  assert.deepEqual(await currentRows(),['42045','10824','25648','26592','31290','43077','45736','60332','869','44213']);
+  await change('ArrowUp','all');assert.equal(await heading.textContent(),'Matches: 99 · Showing 1–10');
+  assert.deepEqual(await planWitness(),before);
+  await change('ArrowDown','mine');
+  await submit('Shaper of Storms');assert.deepEqual(await currentRows(),['39640']);
+  await p.keyboard.press('Tab');assert.ok(await rows.first().evaluate(el=>el===document.activeElement));await p.keyboard.press('Enter');
+  assert.equal(await p.locator('#node h2').innerText(),'Shaper of Storms');assert.ok(await p.locator('#node').evaluate(el=>el.contains(document.activeElement)));
+  assert.equal(await p.locator('#planner-summary .planner-pick').count(),0);
+  const selected=await planWitness();
+  await q.fill('3165');await q.press('Enter');assert.equal(await rows.count(),0);assert.equal(await heading.textContent(),'No matching passives');
+  assert.equal(await p.locator('#planner-search-status').textContent(),'No matching passives in this search scope. Choose All trees to look elsewhere.');
+  await change('ArrowUp','all');assert.deepEqual(await currentRows(),['3165']);assert.deepEqual(await planWitness(),selected);
+  await change('ArrowDown','mine');assert.equal(await rows.count(),0);
+  await q.fill('');assert.equal(await scope.inputValue(),'mine');assert.equal(await rows.count(),0);
+  await q.fill('3165');await q.press('Enter');assert.equal(await rows.count(),0);
+  // A deliberate scope follows the new plan; inspect-only resets to All trees.
+  await p.locator('#planner-choose').click();await p.locator('#planner-ascendancy').selectOption('');await p.locator('#planner-apply').press('Enter');
+  assert.equal(await scope.inputValue(),'mine');assert.deepEqual(await scope.locator('option').allTextContents(),['All trees','Main tree']);
+  assert.equal(await rows.count(),0);
+  await p.locator('#planner-inspect').press('Enter');assert.equal(await scope.isVisible(),false);assert.equal(await scope.inputValue(),'all');
+  assert.deepEqual(await currentRows(),['3165']);
+  await p.locator('#enable-planner').press('Enter');await scope.waitFor();assert.equal(await scope.inputValue(),'all');
+  assert.equal(await p.locator('#planner-summary .planner-pick').count(),0);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  console.log('PASS',width,total,'unique reachable results; numeric ID, partial search, focus, reset, exact optional scope');await p.close();
  }
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

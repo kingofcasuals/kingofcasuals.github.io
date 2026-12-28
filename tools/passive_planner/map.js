@@ -381,11 +381,21 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  if(focus)heading.focus({preventScroll:keyboardAction&&(matchMedia('(max-width:840px)').matches||$('planner-preview-route').hidden)});
  paint();
 }
-let resultPage=0,lastSearch='';
+let resultPage=0,lastSearch='',lastSearchScope='all';
+function syncPlannerSearchScope(){
+ const select=$('planner-search-scope'),active=!!(planVisible&&planState&&planner);
+ $('planner-search-in').hidden=!active;select.disabled=!active;
+ if(!active){select.value='all';return 'all';}
+ const asc=planner.searchAscendancyName(planState);
+ const label=asc?'Main tree + '+asc:'Main tree';
+ if(select.options[1].text!==label)select.options[1].text=label;
+ return select.value==='mine'?'mine:'+planState.classId+':'+(planState.ascendancyId||''):'all';
+}
 function search({page,focus=false,query=$('query').value}={}){
  const str=query.trim().toLowerCase(),root=$('results'),status=$('planner-search-status');
  status.textContent='';
- if(str!==lastSearch){resultPage=0;lastSearch=str;}
+ const scope=syncPlannerSearchScope(),scoped=scope!=='all';
+ if(str!==lastSearch||scope!==lastSearchScope){resultPage=0;lastSearch=str;lastSearchScope=scope;}
  if(page!==undefined)resultPage=page;
  root.replaceChildren();
  const heading=el('h3','');heading.tabIndex=-1;root.append(heading);
@@ -395,12 +405,12 @@ function search({page,focus=false,query=$('query').value}={}){
   return;
  }
  const terms=str.split(/\s+/);
- const items=ids.filter(id=>{const n=data.nodes[id];return id===str||(n[2]||namedAscendancyStart(id))&&terms.every(t=>[nameOf(id),n[5],namedAscendancyStart(id)?n[2]:'',...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
+ const items=ids.filter(id=>{if(scoped&&!planner.inSearchScope(planState,id))return false;const n=data.nodes[id];return id===str||(n[2]||namedAscendancyStart(id))&&terms.every(t=>[nameOf(id),n[5],namedAscendancyStart(id)?n[2]:'',...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
  const size=10,pages=Math.ceil(items.length/size);resultPage=Math.min(Math.max(resultPage,0),Math.max(0,pages-1));
  const start=resultPage*size,end=Math.min(start+size,items.length);
  if(!items.length){
   heading.textContent='No matching passives';
-  status.textContent='No matching passives. Try another name or effect.';
+  status.textContent=scoped?'No matching passives in this search scope. Choose All trees to look elsewhere.':'No matching passives. Try another name or effect.';
   return;
  }
  heading.textContent='Matches: '+items.length+' · Showing '+(start+1)+'–'+end;
@@ -501,6 +511,7 @@ placeSearchResults();
 for(const id of ['results','node'])$(id).addEventListener('focusin',revealCoveredPlannerFocus);
 
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
+$('planner-search-scope').onchange=()=>search({page:0});
 $('query').addEventListener('input',()=>{
  $('planner-search-status').textContent='';
  if(lastSearch&&!$('query').value.trim())search();
@@ -1314,6 +1325,10 @@ async function loadPlannerController(){
   rootIds:s=>({regular:graph.classes[s.classId].root,ascendancy:s.ascendancyId?graph.ascendancies[s.ascendancyId].root:null}),
   classes:Object.values(raw.classes).filter(x=>Object.hasOwn(graph.classes,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   ascendancies:Object.values(raw.ascendancies).filter(x=>Object.hasOwn(graph.ascendancies,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
+  // Search scope is exact exported tree membership, not a promise of allocation.
+  // Keep shared main-tree references even if the allocation adapter excludes them.
+  searchAscendancyName:s=>raw.ascendancies[s.ascendancyId]?.name||null,
+  inSearchScope(s,id){const record=raw.nodes[id];return !!record&&(!record.ascendancyId||record.ascendancyId===s.ascendancyId);},
   isStart:id=>startIds.has(String(id)),
   isMastery:id=>raw.nodes[id]?.kind==='mastery',
   previewUnlockRecords(id){

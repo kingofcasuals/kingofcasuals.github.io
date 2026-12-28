@@ -483,7 +483,54 @@ const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cl
     await scopedGemlingBack();assert.equal(await p.evaluate(()=>history.length),scopedDepth+1);
     await p.goForward({waitUntil:'commit'});await scopedToGeneric();await scopedGemlingBack();
     assert.equal(await p.evaluate(()=>history.length),scopedDepth+1);
-    console.log('PASS',engine,width,'26 exact class bookmarks; Chronomancer17, Gemling15, Blood Mage18 not 22; native Back/Forward, independent generic and deliberate edits; adjacent current visits, newer edit wins, reload/closed/modified negatives');
+    // The ordinary Classes page can contain a genuinely edited current
+    // viewer without a viewer hash. Back keeps that manual lookup; Forward
+    // still opens the exact named default, even on repeated traversal.
+    await go('page=classes');await p.waitForURL('**/#page=classes');
+    if(!(await current.evaluate(el=>el.open)))await summary.press('Enter');
+    await query.waitFor();await category.selectOption('ascendancy');
+    await query.fill('Blood Mage');await waitCount('1–10 of 22 matching passives.');
+    const ordinaryBlood=await openerFor('Blood Mage'),ordinaryDepth=await p.evaluate(()=>history.length);
+    await ordinaryBlood.press('Enter');await exactScope('Blood Mage');
+    assert.equal(await p.evaluate(()=>history.length),ordinaryDepth+1);
+    assert.ok(Number.isInteger(await p.evaluate(()=>history.state?.currentTreeVisit?.id)));
+    await query.fill('Gemling Legionnaire');await treeManual(currentGroupHash('Blood Mage'),'Gemling Legionnaire',15);
+    await current.locator('[data-export-next]').press('Enter');await waitCount('11–15 of 15 matching passives.');
+    const ordinaryRows=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice));
+    assert.equal(ordinaryRows.length,5);
+    const ordinarySelected=current.locator('[data-export-choice]').first(),ordinarySelectedId=await ordinarySelected.getAttribute('data-export-choice');
+    await ordinarySelected.press('Enter');await current.locator('[data-export-detail] h3').waitFor();
+    const ordinaryHeading=await current.locator('[data-export-detail] h3').innerText();
+    const ordinaryGemlingBack=async()=>{
+     await p.goBack({waitUntil:'commit'});await p.waitForURL('**/#page=classes');
+     await waitCount('11–15 of 15 matching passives.');
+     assert.equal(await query.inputValue(),'Gemling Legionnaire');assert.equal(await category.inputValue(),'ascendancy');
+     assert.deepEqual(await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice)),ordinaryRows);
+     assert.equal(await current.locator('[data-export-choice="'+ordinarySelectedId+'"]').getAttribute('aria-current'),'true');
+     assert.equal(await current.locator('[data-export-detail] h3').innerText(),ordinaryHeading);
+     assert.equal(await current.locator('[data-export-prev]').isEnabled(),true);assert.equal(await current.locator('[data-export-next]').isDisabled(),true);
+     await treeFocus(ordinaryBlood,'class-current-tree-cls-witch-blood-mage');
+     assert.equal(await p.evaluate(()=>history.length),ordinaryDepth+1);
+    };
+    await ordinaryGemlingBack();
+    await p.goForward({waitUntil:'commit'});await exactScope('Blood Mage');
+    assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+    await ordinaryGemlingBack();
+    // A genuine newer ordinary edit must win the next return from a named
+    // default. This does not resurrect the former named-route manual edit.
+    await query.fill('Chronomancer');await waitCount('1–10 of 17 matching passives.');
+    const newerRows=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice));
+    await p.goForward({waitUntil:'commit'});await exactScope('Blood Mage');
+    await p.goBack({waitUntil:'commit'});await treeManual('#page=classes','Chronomancer',17);
+    assert.deepEqual(await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice)),newerRows);
+    assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+    await treeFocus(ordinaryBlood,'class-current-tree-cls-witch-blood-mage');
+    assert.equal(await p.evaluate(()=>history.length),ordinaryDepth+1);
+    // A closed current viewer cannot mint an ordinary Classes snapshot.
+    await summary.press('Enter');await p.waitForFunction(()=>!document.querySelector('#passive-export-viewer-101').open);
+    await ordinaryBlood.press('Enter');await exactScope('Blood Mage');
+    assert.equal(await p.evaluate(()=>history.state?.currentTreeVisit||null),null);
+    console.log('PASS',engine,width,'26 exact class bookmarks; Chronomancer17, Gemling15, Blood Mage18 not 22; native Back/Forward, independent generic and deliberate edits; adjacent current visits, newer edit wins, reload/closed/modified negatives; ordinary Classes repeated manual Back');
    }
    console.log('PASS',engine,width,'4 Pathfinder grants + exact Umbral variant, official sources and current scope, unchanged Acidic/base-Lich/preview routes');
    await c.close();
