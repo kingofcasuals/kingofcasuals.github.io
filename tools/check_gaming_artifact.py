@@ -452,6 +452,19 @@ def check(artifact, authored):
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
         compiled_index=decode_item_catalogue((artifact/'data/item-catalogue/index.json').read_text(encoding='utf-8'))
+        effect_hints={row['id']:row['card_effect_hint'] for row in compiled_index['items'] if 'card_effect_hint' in row}
+        require(effect_hints=={
+            'unique:goldrim:regular': {'kind':'all_elemental_resistance','min':25,'max':35,'version':'1.0.0'},
+            'base:iron-ring:regular': {'kind':'physical_attack_damage','min':1,'max':4,'level':1,'version':'1.0.1'},
+        }, 'Exact reviewed closed-card effect hint scope changed')
+        for row in compiled_index['items']:
+            if row['id'] not in effect_hints:continue
+            pin={'unique:goldrim:regular':'4808625e7c68aaead75bf092476ad5b21d487e25e367575fc789aef9b2cd437b',
+                 'base:iron-ring:regular':'dd2a07f875ad9881e74f40e138efcdf627b91b2e1e2e5191e4bd36de2472fe1b'}[row['id']]
+            require(row['detail']['sha256']==pin and hashlib.sha256((artifact/row['detail']['url']).read_bytes()).hexdigest()==pin and
+                    row['variant']=='regular' and not row.get('historical_identity') and not row.get('named_upgrade_of') and
+                    not row.get('renamed_to') and not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),
+                    'Closed-card effect evidence changed: '+row['id'])
         hints={row['id']:row['equip_hint'] for row in compiled_index['items'] if 'equip_hint' in row}
         require(len(hints)==69, 'Reviewed named equip summary scope changed; check exact proof before expanding')
         for row in compiled_index['items']:

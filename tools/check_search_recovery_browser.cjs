@@ -704,6 +704,7 @@ async function tabToClear(p,clear){
     assert.equal(await coldVersion.inputValue(),'current');
     const wrapper=cold.locator('#item-catalogue-list'),disclosure=cold.locator('button[aria-controls="item-catalogue-list"]'),pager=cold.locator('.item-catalogue-pager'),oldStatus=cold.locator('[data-item-status]');
     for(const loc of [wrapper,disclosure,pager,oldStatus])assert.ok(await loc.evaluate(el=>el.hidden&&el.inert));
+    assert.equal(await disclosure.isVisible(),false);assert.equal(await wrapper.isVisible(),false);
     const received=cold.waitForResponse(r=>/\/data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(r.url()));
     releaseCold();const response=await received;assert.ok(response.ok());await response.finished();
     await cold.waitForFunction(()=>window.__coldIndexDigestResolved===1);
@@ -712,6 +713,7 @@ async function tabToClear(p,clear){
     assert.equal(detailRequests,0,'pending cold exact link must not load a stale detail');
     assert.equal(await historyRetry.isVisible(),true);
     for(const loc of [wrapper,disclosure,pager,oldStatus])assert.ok(await loc.evaluate(el=>el.hidden&&el.inert));
+    assert.equal(await disclosure.isVisible(),false);assert.equal(await wrapper.isVisible(),false);
     assert.equal(new URL(cold.url()).hash,sourceHash);
     assert.equal(await cold.evaluate(()=>history.length),depth);
     await cold.evaluate(()=>{window.__rejectCatalogueHistory=false;});
@@ -726,7 +728,8 @@ async function tabToClear(p,clear){
     assert.equal(await cold.evaluate(()=>history.length),depth);
     assert.equal(await historyRetry.count(),0);
     assert.equal(await wrapper.evaluate(el=>el.hidden||el.inert),false);
-    assert.equal(await disclosure.evaluate(el=>el.hidden||el.inert),false);
+    assert.deepEqual(await disclosure.evaluate(el=>[el.hidden,el.inert,el.getAttribute('aria-expanded'),getComputedStyle(el).display]),[true,false,'true','none']);
+    assert.ok(await wrapper.isVisible(),'exact recovered result is visible after native Retry');
     assert.equal(await cold.getByRole('button',{name:"Details for Jiquani's Thesis",exact:true}).count(),0);
     assert.equal(indexRequests,1,'reuse the one genuinely completed index');
     assert.equal(detailRequests,0,'no expanded detail before explicit activation');
@@ -804,6 +807,8 @@ async function tabToClear(p,clear){
      assert.equal(indexRequests,1,'exactly one catalogue index transport');
      assert.equal(detailRequests,0,'closed recovered result did not request details');
      assert.equal(await retry.count(),0);assert.deepEqual(moduleErrors,[]);
+     assert.deepEqual(await moduleHeld.locator('button[aria-controls="item-catalogue-list"]').evaluate(el=>[el.hidden,el.inert,el.getAttribute('aria-expanded'),getComputedStyle(el).display]),[true,false,'true','none']);
+     assert.ok(await moduleHeld.locator('#item-catalogue-list').isVisible());
      console.log('PASS',engine,width,'rejected cold module import does not mount before explicit exact Retry');
     }finally{releaseModule();await moduleHeld.close();}
    }

@@ -996,6 +996,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    const resultPager=p.locator('#page-search-roadmap.active .item-catalogue-pager');
    for(const control of [resultWrapper,resultToggle,resultPager])
     assert.deepEqual(await control.evaluate(el=>[el.hidden,el.inert]),[true,true]);
+   assert.equal(await resultToggle.isVisible(),false);assert.equal(await resultWrapper.isVisible(),false);
    assert.equal(await p.locator('#page-search-roadmap.active [data-item-list]').isVisible(),false);
    assert.equal(await initialStatus.isVisible(),false);
    assert.equal(await p.locator('[data-item-id="socketable:jiquani-s-thesis:regular"]').count(),1);
@@ -1018,7 +1019,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await versionFilter.inputValue(),'current');
    assert.equal(await notice.count(),0);
    assert.deepEqual(await resultWrapper.evaluate(el=>[el.hidden,el.inert]),[false,false]);
-   assert.deepEqual(await resultToggle.evaluate(el=>[el.hidden,el.inert]),[false,false]);
+   assert.deepEqual(await resultToggle.evaluate(el=>[el.hidden,el.inert,el.getAttribute('aria-expanded'),getComputedStyle(el).display]),[true,false,'true','none']);
    assert.equal(await resultPager.evaluate(el=>el.inert),false);
    assert.equal(await p.locator('#page-search-roadmap.active [data-item-list]').isVisible(),true);
    assert.equal(await initialStatus.isVisible(),true);

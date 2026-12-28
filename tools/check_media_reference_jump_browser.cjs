@@ -37,7 +37,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    window.addEventListener('hashchange',event=>{
     if(location.hash!=='#page=media'||!['#items','#page=p100'].includes(new URL(event.oldURL).hash))return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     const rail=document.querySelector('#page-media.active .media-strip[aria-labelledby="media-resources-title"]');
+     const rail=document.querySelector('#page-media.active .media-strip[aria-labelledby="media-resources-title media-scrollable-region-label"]');
      if(!rail||rail.scrollLeft<100)return;
      rail.scrollTo({left:rail.scrollLeft-90,behavior:'instant'});
      window.latePointerRailScrolls++;

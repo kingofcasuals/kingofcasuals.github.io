@@ -47,6 +47,47 @@ async function origin(page) {
   });
 }
 
+// Use actual computed colors and composite translucent ancestor backgrounds.
+async function assertProseContrast(page, selector, count) {
+  const records=await page.locator(selector).evaluateAll(links=>links.map(link=>{
+    const parse=color=>(color.match(/[0-9.]+/g)||[]).map(Number);
+    const composite=(fg,bg)=>fg.slice(0,3).map((v,i)=>v*(fg[3]??1)+bg[i]*(1-(fg[3]??1)));
+    const lum=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;})
+      .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    const stack=[];let node=link;
+    while(node){const bg=parse(getComputedStyle(node).backgroundColor);stack.push(bg);if((bg[3]??1)===1)break;node=node.parentElement;}
+    let bg=[255,255,255];for(const layer of stack.reverse())bg=composite(layer,bg);
+    const css=getComputedStyle(link),fg=composite(parse(css.color),bg);
+    return {href:link.getAttribute('href'),color:css.color,background:bg,ratio:(Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05),
+      underline:css.textDecorationLine.includes('underline'),focus:document.activeElement===link,hover:link.matches(':hover')};
+  }));
+  assert.equal(records.length,count,selector);
+  for(const record of records)assert.ok(record.href&&record.ratio>=4.5&&record.underline,JSON.stringify({selector,record}));
+  return records;
+}
+
+async function testHistoryProseColors(page, useTouch) {
+  // A real previous journey has already visited the internal Tips fragment and
+  // returned by native Back. The same CSS rule covers :link and :visited; browsers
+  // intentionally conceal their visited-color difference from getComputedStyle.
+  const returned=await assertProseContrast(page,opener,1);
+  assert.equal(returned[0].focus,true,'the visited internal opener retains focus');
+  if(!useTouch){
+    await page.locator(opener).hover();
+    const hovered=await assertProseContrast(page,opener,1);
+    assert.equal(hovered[0].hover,true);
+  }
+  // Open the same authored disclosures using their actual summary controls,
+  // after all existing History/Back assertions have finished.
+  for(const [id,count] of [['caster-modifiers-1-0',2],['item-filter-1-0',6],['build-guide-information-1-0',1],['advanced-gear-setups',57],['skill-synergy-picker',1]]){
+    const panel=page.locator('#page-p100.active #'+id);
+    if(!await panel.evaluate(n=>n.open))await panel.locator(':scope > summary').press('Enter');
+    assert.equal(await panel.evaluate(n=>n.open),true);
+    const selector=id==='skill-synergy-picker'?'#page-p100.active #synergy-poe-vault-planner':'#page-p100.active #'+id+' a[href]:not([class])';
+    await assertProseContrast(page,selector,count);
+  }
+}
+
 async function activate(page, route, useTouch) {
   const link = page.locator(opener);
   if (route === '#patch=1.0.0' && engine === 'chromium' && !useTouch) {
@@ -64,6 +105,7 @@ async function testRoute(page, route, useTouch, jitter = false) {
   await page.goto(base + route);
   const historyOpener = page.locator(opener);
   await historyOpener.waitFor();
+  await assertProseContrast(page,opener,1);
   const field = page.locator('#search-p100');
   if (nativeFont) assert.equal(await field.evaluate(input => parseFloat(getComputedStyle(input).fontSize)), 25);
   await page.locator('#ver-p100').selectOption('1.0.0');
@@ -234,6 +276,7 @@ async function run() {
           page.setDefaultTimeout(10000);
           page.on('pageerror', err => errors.push(err.message));
           await testRoute(page, input, phone);
+          if(input==="#page=p100")await testHistoryProseColors(page,phone);
           await page.close();
         }
         if (width === 430) {

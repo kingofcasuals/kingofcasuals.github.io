@@ -59,6 +59,31 @@ for(const width of [320,390,1280,1920]){
  await counts(CURRENT);
  await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
  assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
+ const itemResults=p.locator('#item-catalogue-list'),itemToggle=p.locator('button[aria-controls="item-catalogue-list"]');
+ const activeLookup=async(hasRows=true)=>{
+  assert.deepEqual(await itemToggle.evaluate(el=>[el.hidden,el.inert,el.getAttribute('aria-expanded'),getComputedStyle(el).display]),[true,false,'true','none']);
+  assert.equal(await itemToggle.isVisible(),false,'no Hide/Show control during a committed query');
+  assert.deepEqual(await itemResults.evaluate(el=>[el.hidden,el.inert]),[false,false]);
+  if(hasRows)assert.ok(await itemResults.isVisible());
+  else assert.ok(await status.isVisible(),'zero-match query retains truthful visible feedback');
+ };
+ const lesser=details("Lesser Jeweller's Orb");
+ await search.fill("Lesser Jeweller's Orb");await lesser.waitFor();
+ assert.equal(await lesser.getAttribute('data-item-id'),'currency:lesser-jeweller-s-orb:regular');
+ assert.equal(await status.innerText(),'Showing 1–1 of 1 matching item.');
+ assert.equal(await itemResults.locator('button[data-item-id]').count(),1);
+ await activeLookup();
+ await scope.selectOption('historic');
+ await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+ assert.equal(await lesser.count(),0);await activeLookup(false);
+ await scope.selectOption('all');await lesser.waitFor();
+ assert.equal(await status.innerText(),'Showing 1–1 of 1 matching item.');await activeLookup();
+ await scope.selectOption('current');await search.fill('');
+ await counts(CURRENT);
+ assert.equal(await itemToggle.isVisible(),true,'blank browse keeps its existing disclosure');
+ await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
+ assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
+ assert.equal(await itemResults.isVisible(),false);
  if(width===390||width===1920){
   for(const [grant,name,id,level,source] of [['Heart of Ice','Clasped Sceptre','base:clasped-sceptre:regular',9,'https://vaal.tools/items/sceptre_clasped_sceptre/'],['Transience','Chronal Sceptre','base:chronal-sceptre:regular',13,'https://vaal.tools/items/sceptre_chronal_sceptre/']]){
    await search.fill(grant);
@@ -109,7 +134,7 @@ for(const width of [320,390,1280,1920]){
  }
  await search.fill('Rending Staff');await details('Rending Staff').press('Enter');
  assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Patch notes');
- assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
+ await activeLookup();
  const staff=panel('Rending Staff');
  await staff.getByText('Granted skill',{exact:true}).waitFor();
  await exactCasterGrant(staff,'Soul Rend',9,'https://vaal.tools/items/staff_rending_staff/');
