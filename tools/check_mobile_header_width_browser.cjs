@@ -101,7 +101,7 @@ const channel='https://www.twitch.tv/emp1241';
      };
      return {width:innerWidth,height:innerHeight,doc:document.documentElement.scrollWidth,
       hash:location.hash,y:scrollY,display:getComputedStyle(el).display,rect:[rect.left,rect.top,rect.right,rect.bottom],
-      scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,active:document.activeElement?.dataset.page,
+      scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,scrollLeft:el.scrollLeft,active:document.activeElement?.dataset.page,
       focus:document.activeElement?.id,tabs:nodes.map(witness)};
     });
     const verify=async label=>{
@@ -148,6 +148,8 @@ const channel='https://www.twitch.tv/emp1241';
     assert.equal(await media.evaluate(el=>el===document.activeElement),true);
     const last=await state();
     assert.ok(last.tabs.at(-1).hit,JSON.stringify(last));
+    const mediaRect=last.tabs.at(-1).rect;
+    assert.ok(mediaRect[0]>=last.rect[0]-1&&mediaRect[2]<=Math.min(last.rect[2],last.width)+1,JSON.stringify(last));
     await p.keyboard.press('Enter');
     await p.locator('#page-media.active').waitFor();
     console.log('PASS',engine,width+'×'+height,'desktop Home tabs visible without focus, Back, sidebar and horizontal keyboard navigation');

@@ -5947,6 +5947,27 @@ function mediaVisitMarker(){
 function mediaVisitRails(){
  return [...document.querySelectorAll('#page-media.active .media-strip')];
 }
+// Native keyboard focus does not always scroll the horizontal page-tab rail.
+document.addEventListener('focusin',event=>{
+ const tab=event.target;
+ if(!event.isTrusted||!tab.matches?.('.page-tabs-bar > button.page-tab[data-page]:focus-visible'))return;
+ const rail=tab.parentElement;
+ const reveal=()=>{
+  if(document.activeElement!==tab||!tab.isConnected||!tab.matches(':focus-visible')||
+    !rail.clientWidth||rail.scrollWidth<=rail.clientWidth+1)return;
+  const r=rail.getBoundingClientRect(),box=tab.getBoundingClientRect();
+  const left=r.left+rail.clientLeft,right=left+rail.clientWidth;
+  const dx=box.left<left?box.left-left:box.right>right?box.right-right:0;
+  if(Math.abs(dx)>.5)rail.scrollBy({left:dx,top:0,behavior:'instant'});
+ };
+ reveal();
+ // The native focus scroll can finish after focusin. Correct only while the
+ // same tab still owns focus; stop if the player makes another input.
+ const guard=new AbortController();
+ for(const type of ['pointerdown','touchstart','wheel','keydown','pagehide'])
+  window.addEventListener(type,e=>{if(e.isTrusted)guard.abort();},{capture:true,passive:true,signal:guard.signal});
+ requestAnimationFrame(()=>{if(!guard.signal.aborted)reveal();guard.abort();});
+});
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
  const link=event.target.closest?.('#page-media.active .media-strip a');
