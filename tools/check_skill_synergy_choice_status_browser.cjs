@@ -23,7 +23,15 @@ const base=new URL('/',process.argv[2]).href;
   await swap.focus();if(e==='chromium')await swap.press('Home');else await swap.selectOption('');A.equal(await skill.inputValue(),'');
   await say('Ice Shot was cleared: it needs Bow. 4 reviewed skill choices. Set 1: Dagger.');
   A.ok(await swap.evaluate(e=>e===document.activeElement));
-  await main.focus();if(e==='chromium')await main.press('End');else await main.selectOption('other');A.ok(await skill.isDisabled());A.doesNotMatch(await live.innerText(),/reviewed skill choices|Set 1:/);A.equal(await skill.locator('option').first().textContent(),'No matching examples');
+  await main.focus();if(e==='chromium'){
+   const ordinary=['','bow','crossbow','dagger','mace','quarterstaff','spear','talisman','sword-1h','sword-2h','sword-dual','sword-armoured','sword-buckler','armoured-shield','other'];
+   const values=await main.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
+   A.deepEqual(values.slice(0,ordinary.length),ordinary);A.equal(values[ordinary.length],'adonias-ego');A.equal(values.at(-1),'screamcatcher');
+   await main.press('Home');
+   A.equal(await main.inputValue(),'');
+   for(const value of ordinary.slice(1))await main.press('ArrowDown');
+   A.equal(await main.inputValue(),'other');
+  }else await main.selectOption('other');A.ok(await skill.isDisabled());A.doesNotMatch(await live.innerText(),/reviewed skill choices|Set 1:/);A.equal(await skill.locator('option').first().textContent(),'No matching examples');
   A.ok(await main.evaluate(n=>n===document.activeElement));
   await say('This picker can’t check an unlisted weapon. If your other weapon is listed, choose it in Set 2.');
   await swap.selectOption('bow');A.equal((await options()).length,4);A.ok((await options()).every(n=>n.includes('Set 2 needed')));
