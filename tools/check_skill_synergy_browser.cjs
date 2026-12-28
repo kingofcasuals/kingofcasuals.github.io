@@ -190,6 +190,13 @@ async function checkFissureRule(card){
    A.equal(await r.getByText('Requires: '+combo.name+' · Switch to your second weapon set.',{exact:true}).count(),1);
    A.equal(await r.getByText('Requires: '+combo.name+' · Stay on your second weapon set.',{exact:true}).count(),1);
    if(combo.fissureRule)await checkFissureRule(r);
+   const compare=r.locator('#synergy-compare-long-fuse');
+   const grenade=combo.ids[0]==='p100-sk-2';
+   A.equal(await compare.count(),grenade?1:0);
+   if(grenade){
+    A.equal(await compare.getAttribute('href'),'#current-support-catalogue-long-fuse');
+    A.match(await r.locator('[data-synergy-grenade-compare]').innerText(),/50% increased time, 30% more damage.*70% increased time, 35% more damage.*Grenades detonated early still get the bonus/s);
+   }
    await weapon.selectOption(combo.type); await swap.selectOption(''); await skill.selectOption(combo.ids[1]==='p100-sk-6-fragmentation-rounds'?combo.ids[0]:combo.ids[1]);
    A.ok((await status.innerText()).includes('Listed weapon requirement met: '+combo.name+'.'));
    A.doesNotMatch(await r.innerText(),/Switch to your second weapon set/);
@@ -198,6 +205,13 @@ async function checkFissureRule(card){
    if(combo.ids[1]==='picker-lightning-arrow')expectedStepLinks.push(base+'#p100-sk-lightning-arrow');
    A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),expectedStepLinks);
    A.match(await r.innerText(),combo.trigger); A.match(await r.innerText(),combo.note);
+   A.equal(await compare.count(),grenade?1:0);
+   if(grenade){
+    A.equal(await compare.getAttribute('href'),'#current-support-catalogue-long-fuse');
+    A.equal(await compare.innerText(),'Compare Long Fuse →');
+    const bounds=await compare.boundingBox();A.ok(bounds&&bounds.width>=44&&bounds.height>=44);
+    A.match(await r.locator('[data-synergy-grenade-compare]').innerText(),/50% increased time, 30% more damage.*70% increased time, 35% more damage.*Grenades detonated early still get the bonus/s);
+   }
    if(combo.urls){
     A.equal(await r.getByRole('link',{name:'GGG: Shockburst Rounds renamed to Galvanic Rounds ↗',exact:true}).getAttribute('href'),combo.urls[1]);
     A.equal(await r.getByRole('link',{name:/Stormblast Bolts 1\.0 changes \(PoE2DB mirror\)/}).getAttribute('href'),combo.urls[0]);

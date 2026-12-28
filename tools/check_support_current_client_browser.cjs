@@ -286,6 +286,118 @@ const base=new URL('/',process.argv[2]).href;
     return document.activeElement===link&&r.top>=0&&r.bottom<=innerHeight&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    });
    assert.equal(await roster.locator('#page-p100.active [data-current-support-roster-heading]').count(),0);
+   operation='Grenade Long Fuse comparison, Back and Forward';
+   const compare=picker.locator('#synergy-compare-long-fuse');
+   const weapon=picker.locator('#synergy-weapon'),swap=picker.locator('#synergy-swap'),skill=picker.locator('#synergy-skill');
+   const pickerValues=async()=>[await weapon.inputValue(),await swap.inputValue(),await skill.inputValue()];
+   const expectedIds=['cs101-long-fuse-i','cs101-long-fuse-ii'];
+   async function comparisonReady(){
+    await roster.waitForFunction(expected=>location.hash==='#page=search-roadmap'&&
+     document.querySelector('#page-search-roadmap.active #search-global')?.value==='Long Fuse 1.0.1'&&
+     document.getElementById('cat-global')?.value==='Support Gems'&&document.getElementById('source-global')?.value==='ALL'&&
+     JSON.stringify([...document.querySelectorAll('#container-global .entry-row[data-eid]')].map(row=>row.dataset.eid))===JSON.stringify(expected),expectedIds);
+    assert.equal(await q.inputValue(),'Long Fuse 1.0.1');assert.equal(await cat.inputValue(),'Support Gems');assert.equal(await scope.inputValue(),'ALL');
+    assert.equal(await roster.locator('#count-global').innerText(),'Showing 1–2 of 2 matches');
+    assert.deepEqual(await roster.locator(activeRows+' .entry-row').evaluateAll(rows=>rows.map(row=>row.dataset.eid)),expectedIds);
+    assert.equal(await roster.locator('[data-current-support-roster-heading]').innerText(),'Current support gems · 1.0.1');
+   }
+   await weapon.selectOption('crossbow');await swap.selectOption('');await skill.selectOption('p100-sk-2');
+   assert.equal(await compare.getAttribute('href'),'#current-support-catalogue-long-fuse');
+   const chosen=await pickerValues();assert.deepEqual(chosen,['crossbow','','p100-sk-2']);
+   await compare.press('Enter');await comparisonReady();
+   const arrival=await roster.evaluate(()=>history.state?.currentSupportBrowseArrival);
+   assert.ok(arrival?.document&&Number.isInteger(arrival.key));
+   assert.deepEqual([arrival.route,arrival.opener,arrival.from,arrival.selection],['#current-support-catalogue-long-fuse','synergy-compare-long-fuse','#page=p100',chosen]);
+   await roster.waitForFunction(()=>document.activeElement?.id==='search-global');
+   for(const [id,rank,craft,text,slug] of [
+    ['cs101-long-fuse-i',1,4,/50% increased Detonation Time; their detonations deal 30% more damage/,'long_fuse_i'],
+    ['cs101-long-fuse-ii',2,5,/70% increased Detonation Time; their detonations deal 35% more damage/,'long_fuse_ii']
+   ]){
+    const row=roster.locator(activeRows+' [data-eid="'+id+'"]');
+    await row.locator('.toggle-label').press('Enter');
+    const detail=row.locator('[data-current-support-roster-detail="1.0.1"]');await detail.waitFor();
+    assert.match(await detail.innerText(),text);
+    assert.match(await detail.innerText(),/Grenades can still be detonated early for the bonus/);
+    assert.ok((await detail.innerText()).includes('Support family rank '+rank));
+    assert.ok((await detail.innerText()).includes('Uncut Support Gem (Level '+craft+')'));
+    assert.equal(await detail.getByRole('link',{name:'Vaal Tools 1.0.1 ↗',exact:true}).getAttribute('href'),'https://vaal.tools/gems/'+slug+'/');
+    assert.equal(await detail.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Long_Fuse_'+(rank===1?'I':'II'));
+    const desktopRail=await roster.evaluate(()=>matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches);
+    const closeClass=desktopRail?'.entry-rail-close':'.toggle-label';
+    const close=row.locator(closeClass);await close.waitFor({state:'visible'});
+    await close.scrollIntoViewIfNeeded();await close.focus();
+    await roster.waitForFunction(({id,closeClass})=>{
+     const el=document.querySelector('#container-global [data-eid="'+id+'"] '+closeClass),r=el?.getBoundingClientRect();
+     return document.activeElement===el&&r?.width>0&&r.height>0&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    },{id,closeClass});
+    await close.press('Enter');await comparisonReady();
+    await roster.waitForFunction(id=>{
+     const row=document.querySelector('#container-global [data-eid="'+id+'"]'),el=row?.querySelector('.toggle-label'),r=el?.getBoundingClientRect();
+     return !row?.classList.contains('open')&&el?.getAttribute('aria-expanded')==='false'&&document.activeElement===el&&r?.width>0&&r.height>0&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    },id);
+   }
+   await roster.goBack();await compare.waitFor();
+   assert.equal(new URL(roster.url()).hash,'#page=p100');assert.deepEqual(await pickerValues(),chosen);
+   await roster.waitForFunction(()=>{
+    const link=document.getElementById('synergy-compare-long-fuse'),r=link?.getBoundingClientRect();
+    return document.activeElement===link&&r?.width>=44&&r.height>=44&&r.top>=0&&r.bottom<=innerHeight&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+   await roster.goForward();await comparisonReady();
+   await roster.goBack();await compare.waitFor();assert.deepEqual(await pickerValues(),chosen);
+   await roster.waitForFunction(()=>document.activeElement?.id==='synergy-compare-long-fuse');
+   operation='Stale Long Fuse receipt cannot reclaim a changed or closed Picker';
+   // Explicit Picker route still does its ordinary open/selection-preserving navigation.
+   await roster.goto(base+'#skill-synergy');await picker.waitFor();
+   await weapon.selectOption('crossbow');await swap.selectOption('');await skill.selectOption('p100-sk-2');
+   await compare.press('Enter');await comparisonReady();await roster.goBack();await compare.waitFor();
+   await roster.waitForFunction(()=>document.activeElement?.id==='synergy-compare-long-fuse');
+   await skill.selectOption('picker-glacial-bolt');assert.equal(await compare.count(),0);
+   const changed=await pickerValues();assert.deepEqual(changed,['crossbow','','picker-glacial-bolt']);
+   await roster.goForward();await comparisonReady();await roster.goBack();
+   await roster.waitForFunction(()=>location.hash==='#skill-synergy'&&document.querySelector('#page-p100.active #skill-synergy-picker')?.open);
+   assert.deepEqual(await pickerValues(),changed);assert.equal(await compare.count(),0);
+   assert.notEqual(await roster.evaluate(()=>document.activeElement?.id),'synergy-compare-long-fuse');
+   // On ordinary History, closing the optional Picker must stay closed on Back.
+   await roster.goto(base+'#page=p100');await picker.waitFor();
+   if(!await picker.evaluate(el=>el.open))await picker.locator(':scope > summary').press('Enter');
+   await skill.selectOption('p100-sk-2');await compare.press('Enter');await comparisonReady();await roster.goBack();await compare.waitFor();
+   await roster.waitForFunction(()=>document.activeElement?.id==='synergy-compare-long-fuse');
+   const summary=picker.locator(':scope > summary');await summary.press('Enter');
+   assert.equal(await picker.evaluate(el=>el.open),false);
+   await roster.goForward();await comparisonReady();await roster.goBack();await roster.locator('#page-p100.active').waitFor();
+   assert.equal(new URL(roster.url()).hash,'#page=p100');assert.equal(await picker.evaluate(el=>el.open),false);
+   assert.notEqual(await roster.evaluate(()=>document.activeElement?.id),'synergy-compare-long-fuse');
+   await summary.press('Enter');await compare.waitFor();assert.deepEqual(await pickerValues(),chosen);
+   operation='Grenade comparison pointer and modified click do not mint keyboard ownership';
+   await weapon.selectOption('dagger');await swap.selectOption('crossbow');await skill.selectOption('p100-sk-18-explosive-grenade');
+   const secondaryChosen=await pickerValues();assert.deepEqual(secondaryChosen,['dagger','crossbow','p100-sk-18-explosive-grenade']);
+   await compare.click();await comparisonReady();
+   assert.equal(await roster.evaluate(()=>Boolean(history.state?.currentSupportBrowseArrival)),false);
+   await roster.goBack();await compare.waitFor();assert.deepEqual(await pickerValues(),secondaryChosen);
+   assert.equal(await roster.evaluate(()=>Boolean(history.state?.currentSupportBrowseOrigin)),false);
+   await roster.evaluate(()=>{
+    window.grenadeCompareModified=[];
+    document.addEventListener('click',event=>{
+     if(event.target.closest('#synergy-compare-long-fuse'))window.grenadeCompareModified.push({trusted:event.isTrusted,ctrl:event.ctrlKey,hash:location.hash});
+    },{capture:true,once:true});
+   });
+   const context=roster.context(),closePopup=child=>{if(child!==roster)child.close().catch(()=>{});};
+   const blockOutside=route=>route.request().url().startsWith(base)?route.continue():route.abort();
+   await context.route('**/*',blockOutside);context.on('page',closePopup);
+   try{
+    await compare.click({modifiers:['Control']});
+    assert.deepEqual(await roster.evaluate(()=>window.grenadeCompareModified),[{trusted:true,ctrl:true,hash:'#page=p100'}]);
+    assert.equal(new URL(roster.url()).hash,'#page=p100');
+    assert.equal(await roster.evaluate(()=>Boolean(history.state?.currentSupportBrowseOrigin)),false);
+    assert.deepEqual(await pickerValues(),secondaryChosen);
+    operation='Cold direct grenade comparison has no fabricated Picker origin';
+    await roster.goto('about:blank');await roster.goto(base+'#current-support-catalogue-long-fuse');await comparisonReady();
+    assert.equal(await roster.evaluate(()=>Boolean(history.state?.currentSupportBrowseArrival||history.state?.currentSupportBrowseOrigin)),false);
+   }finally{
+    context.off('page',closePopup);
+    await Promise.all(context.pages().filter(child=>child!==roster).map(child=>child.close().catch(()=>{})));
+    await context.unroute('**/*',blockOutside);
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS',engine,width,'18 exact current support-only records; Search/Back, direct reload and category; older and official scope separate');
   }catch(error){
