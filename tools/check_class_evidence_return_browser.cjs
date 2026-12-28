@@ -15,10 +15,10 @@ const failures=[];
     const r=n.getBoundingClientRect(),bar=document.querySelector('.mobile-bar').getBoundingClientRect();
     return n.matches(':focus-visible')&&r.top>=Math.floor(bar.bottom)&&r.bottom<=innerHeight;
    });
-   for(const [cls,filterName,target,label] of [
-    ['duelist','Explore something new','#asc-preview-knight','Knight · Official 1.0 preview'],
-    ['shadow','Explore something new','#asc-preview-infiltrator','Infiltrator · Official 1.0 preview'],
-    ['warrior','Heavy melee','#asc-historical-titan','Titan · 0.5.5 historical']
+   for(const [cls,filterName,target,label,historyName,historyNames] of [
+    ['duelist','Explore something new','#asc-preview-knight','Knight · Official 1.0 preview','Knight',['Knight','Master at Arms']],
+    ['shadow','Explore something new','#asc-preview-infiltrator','Infiltrator · Official 1.0 preview','Infiltrator',['Assassin','Infiltrator']],
+    ['warrior','Heavy melee','#asc-historical-titan','Titan · 0.5.5 historical','Titan',['Titan','Warbringer','Smith of Kitava']]
    ]){
     const origin='#starter-grid [href="#cls-'+cls+'"]';
     const classHeading='#cls-'+cls+' .class-name';
@@ -28,7 +28,28 @@ const failures=[];
     const filter=p.getByRole('button',{name:filterName,exact:true});
     await filter.press('Space');
     await p.locator(origin).press('Enter');await active(classHeading);
-    for(let i=0;i<24&&!await p.locator(opener).evaluate(a=>a===document.activeElement);i++)await p.keyboard.press('Tab');
+    // Starter Explore intentionally leaves all histories closed. Unlock only
+    // this exact one via native keyboard, then follow the same evidence link.
+    const card=p.locator('#cls-'+cls),history='#cls-'+cls+' .asc-head[aria-label="History for '+historyName+'"]';
+    const historyState=()=>card.locator('.asc-box').evaluateAll(boxes=>boxes.map(box=>{
+     const head=box.querySelector('.asc-head'),body=box.querySelector('.asc-body');
+     return [head.getAttribute('aria-label'),box.classList.contains('open'),head.getAttribute('aria-expanded'),
+      head.getAttribute('aria-controls')===body.id,getComputedStyle(body).display];
+    }));
+    const expectedHistories=open=>historyNames.map(name=>['History for '+name,name===open,String(name===open),true,name===open?'block':'none']);
+    assert.deepEqual(await historyState(),expectedHistories(null));
+    assert.equal(await p.locator(opener).count(),1);
+    assert.equal(await p.locator(opener).isVisible(),false);
+    // Keep the original combined 24-Tab budget across the newly required
+    // disclosure and evidence link, with no synthetic focus or direct click.
+    let tabs=0;
+    for(;tabs<24&&!await p.locator(history).evaluate(a=>a===document.activeElement);tabs++)await p.keyboard.press('Tab');
+    await active(history);
+    await p.keyboard.press('Enter');
+    assert.deepEqual(await historyState(),expectedHistories(historyName));
+    assert.equal(await p.locator(opener).isVisible(),true);
+    assert.equal(await p.locator(opener).evaluate(a=>a.closest('.asc-body').id),await p.locator(history).getAttribute('aria-controls'));
+    for(;tabs<24&&!await p.locator(opener).evaluate(a=>a===document.activeElement);tabs++)await p.keyboard.press('Tab');
     await active(opener);
     const [count,minContrast,allUnderlined]=await p.locator('#class-grid-container .asc-body a[href^="#asc-"]').evaluateAll(links=>{
      const lum=color=>color.match(/[0-9.]+/g).slice(0,3).map(x=>+x/255)
