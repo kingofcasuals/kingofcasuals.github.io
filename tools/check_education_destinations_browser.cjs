@@ -30,9 +30,18 @@ async function frameBackdrop(p,page){
  assert.ok(s.stage.every((v,j)=>near(v,s.image[j])),info);
  assert.ok(s.crop.every(Number.isFinite)&&s.crop.every(v=>v>=-.00001&&v<=1.00001)&&s.crop[2]>0&&s.crop[3]>0,info);
  if(s.width<=740){
-  assert.equal(page,'overview',info);assert.equal(s.positioning,'absolute',info);
+  assert.ok(page==='overview'||page==='media',info);assert.equal(s.positioning,'absolute',info);
   assert.equal(s.mask,'none',info);
-  assert.ok(near(s.stage[0],s.parent[0])&&near(s.stage[1],s.parent[1])&&near(s.stage[2],s.parent[2])&&near(s.stage[3],Math.min(s.height*.64,530)),info);
+  const phoneHeight=page==='overview'?Math.min(s.height*.64,530):Math.min(s.height*.42,300);
+  assert.ok(near(s.stage[0],s.parent[0])&&near(s.stage[1],s.parent[1])&&near(s.stage[2],s.parent[2])&&near(s.stage[3],phoneHeight),info);
+  if(page==='media'){
+   assert.deepEqual([s.width,s.height],[390,844],info);
+   // For the real 1920x1080 Harbour original at this phone width, cover
+   // preserves full image height and crops the sides at the pinned 57%.
+   const visibleWidth=s.parent[2]/(1920*phoneHeight/1080);
+   assert.ok(visibleWidth>0&&visibleWidth<1,info);
+   assert.ok(s.crop.every((v,j)=>Math.abs(v-[(1-visibleWidth)*.57,0,visibleWidth,1][j])<.002),info);
+  }
  }else{
   const desktopHome=page==='overview'&&s.width>=1081,top=desktopHome?24:0,bottom=desktopHome?20:0;
   assert.equal(s.positioning,'fixed',info);
@@ -41,6 +50,20 @@ async function frameBackdrop(p,page){
   assert.ok(s.stage[3]<=s.height&&s.stage[0]>=-1,info);
  }
  return s;
+}
+async function checkPhoneBackdropHidden(p,page){
+ await p.waitForFunction(page=>{
+  const stage=document.getElementById('guide-backdrop');
+  return document.querySelector('.page-view.active')?.id==='page-'+page&&stage?.hidden&&
+   !stage.querySelector('img[src]')&&!window.backdropGeometryWitness.active.length;
+ },page);
+ const s=await p.evaluate(()=>{
+  const stage=document.getElementById('guide-backdrop'),r=stage.getBoundingClientRect();
+  return {view:document.querySelector('.page-view.active').id,viewport:[innerWidth,innerHeight],
+   hidden:stage.hidden,display:getComputedStyle(stage).display,rect:[r.width,r.height],
+   images:stage.querySelectorAll('img[src]').length,observed:window.backdropGeometryWitness.active};
+ });
+ assert.deepEqual(s,{view:'page-'+page,viewport:[390,844],hidden:true,display:'none',rect:[0,0],images:0,observed:[]},JSON.stringify({page,s}));
 }
 async function checkBackdropGrowth(p,page){
  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
@@ -95,27 +118,32 @@ async function checkBackdropGrowth(p,page){
   await p.getByRole('link',{name:'Pick a playstyle →'}).click();
   await p.waitForURL('**/#home-playstyle-paths');
   const cards=p.locator('#page-classes.active #starter-grid');
+  if(width===390)await checkPhoneBackdropHidden(p,'classes');
   await cards.getByRole('button',{name:'Save as my starter'}).first().click();
   await p.waitForURL('**/#launch-plan');
   const plan=p.locator('#page-tips.active #launch-plan');
   await plan.waitFor();
   assert.notEqual(await plan.getAttribute('open'),null);
   assert.notEqual(await p.locator('#starter-choice').inputValue(),'');
+  if(width===390)await checkPhoneBackdropHidden(p,'tips');
   const choice=await p.locator('#starter-choice').inputValue();
   await p.reload({waitUntil:'domcontentloaded'});await plan.waitFor();assert.equal(await p.locator('#starter-choice').inputValue(),choice);
   await p.goto(new URL('#reviewed-amendments',base).href);
   await p.locator('#page-p100.active #reviewed-amendments').waitFor();
+  if(width===390)await checkPhoneBackdropHidden(p,'p100');
   await p.goto(new URL('#page=analytics',base).href);
   await p.locator('#page-analytics.active .coverage-drawer').waitFor();
-  if(width<741)await art.waitFor({state:'hidden'});else await p.waitForFunction(()=>document.querySelector('#guide-backdrop')?.dataset.view==='analytics');
+  if(width<741){await art.waitFor({state:'hidden'});await checkPhoneBackdropHidden(p,'analytics');}else await p.waitForFunction(()=>document.querySelector('#guide-backdrop')?.dataset.view==='analytics');
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.deepEqual(await p.evaluate(()=>window.backdropGeometryWitness.active),[],'hidden or reduced-motion Analytics has no active-page observer');
   await p.goto(base.href);
   await p.locator('#page-overview.active #home-build-query').fill('Feeding Frenzy II');
   await p.locator('#home-build-query').press('Enter');
   await p.locator('#page-search-roadmap.active [data-eid="p100-sup-12-feeding-frenzy-ii"]').first().waitFor();
+  if(width===390)await checkPhoneBackdropHidden(p,'search-roadmap');
   await p.goto(new URL('#page=archive',base).href);
   await p.locator('#page-archive.active').waitFor();
+  if(width===390)await checkPhoneBackdropHidden(p,'archive');
   await p.goBack();
   await p.waitForFunction(()=>document.activeElement?.id==='search-global');
   assert.equal(await p.locator('#search-global').inputValue(),'Feeding Frenzy II');
@@ -126,10 +154,22 @@ async function checkBackdropGrowth(p,page){
   assert.notEqual(await cold.evaluate(()=>document.activeElement.id),'search-global');
   await cold.close();
 
+  if(width===390){
+   // The ordinary motion-enabled phone still shows Media's static, unmasked
+   // first scene. Reuse this page and then restore the original motion setting.
+   await p.emulateMedia({reducedMotion:'no-preference'});
+   await p.goto(new URL('#page=media',base).href);
+   await p.locator('#page-media.active #official-media').waitFor();
+   await frameBackdrop(p,'media');
+   assert.deepEqual(await p.evaluate(()=>window.backdropGeometryWitness.active),[],'phone Media has one scene and no active-page observer');
+   await p.emulateMedia({reducedMotion:'reduce'});
+  }
+
   // Keep the existing routes and actual static artwork checks above. In the
   // same native page, exercise live matching width/motion/route transitions.
   await p.goto(new URL('#page=analytics',base).href);
   await p.locator('#page-analytics.active .coverage-drawer').waitFor();
+  if(width===390)await checkPhoneBackdropHidden(p,'analytics'); // Clear the visible Media original.
   await p.setViewportSize({width:1000,height});
   const original=await p.evaluate(()=>{const view=document.getElementById('page-analytics'),style=view.style;const old=['height','min-height'].map(key=>[key,style.getPropertyValue(key),style.getPropertyPriority(key)]);style.setProperty('min-height','0px');style.setProperty('height','120px');return old;});
   await p.emulateMedia({reducedMotion:'no-preference'});

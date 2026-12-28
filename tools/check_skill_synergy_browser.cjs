@@ -52,6 +52,21 @@ async function checkFissureRule(card){
   A.deepEqual(await options(),[]);
   A.equal(await weapon.locator('option[value=""]').innerText(),'Not sure yet');
   A.equal(await weapon.locator('option[value="other"]').innerText(),'My weapon isn’t listed');
+  // Ordinary fallback is before the exact named Unique group, not behind it.
+  const ordinaryWeapons=["","bow","crossbow","dagger","mace","quarterstaff","spear","talisman","sword-1h","sword-2h","sword-dual","sword-armoured","sword-buckler","armoured-shield"];
+  const namedWeapons=["adonias-ego","atziris-rule","the-last-lament","whispering-ice","twisted-empyrean","atziris-contempt","the-ordained","fury-of-the-king","nightfall","liminal-coil","runeseeker-s-call","agnar","belmund-s-bane","benevolence","elysium","oro-s-sacrifice","riptide","windripper","lifesprig","ashcaller","the-unborn-lich","the-watcher-in-the-dark","fairgraves-curse","makoto","penance","shattered-moon","shiversting","the-flame-of-hope","bow-the-thaumic-draw","viper-s-pledge","sable-edge","ervig-s-ruin","screamcatcher"];
+  const weaponOrder=control=>control.locator('option').evaluateAll(es=>es.map(e=>e.value));
+  A.deepEqual(await weaponOrder(weapon),[...ordinaryWeapons,'other',...namedWeapons]);
+  A.deepEqual(await weaponOrder(swap),[...ordinaryWeapons,...namedWeapons]);
+  A.equal(await weapon.locator('option[value="other"]').evaluate(e=>e.parentElement.id),'synergy-weapon');
+  for(const control of [weapon,swap]){
+   A.deepEqual(await control.locator('optgroup').evaluateAll(es=>es.map(e=>e.label)),['Swords and shields','Named unique weapons and offhands']);
+   A.deepEqual(await control.locator('optgroup[label="Swords and shields"] option').evaluateAll(es=>es.map(e=>e.value)),ordinaryWeapons.slice(8));
+   A.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').evaluateAll(es=>es.map(e=>e.value)),namedWeapons);
+   A.equal(await control.inputValue(),'');
+  }
+  const sharedLabels=control=>control.locator('option').evaluateAll(es=>es.filter(e=>e.value&&e.value!=='other').map(e=>[e.value,e.textContent]));
+  A.deepEqual(await sharedLabels(weapon),await sharedLabels(swap));
   const caster=tool.locator('#synergy-ordinary-caster');
   A.equal(await caster.isVisible(),true,'first-time caster example is available before declaring gear');
   await weapon.selectOption('other');

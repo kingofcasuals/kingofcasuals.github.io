@@ -2,8 +2,28 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {observation,validateHistory,validatePointer,compareCache,topologyKey,STALE_MS} from '../docs/poe2/war-atlas/cache.mjs';
 import {extractOwnerOverlay,ownerRawUrl} from '../docs/poe2/war-atlas/owner-source.mjs';
-import {findOwners,graph,summarize,changes,timeOf,rankOwners,inPlay,isWeapon,isAttacked,newlyDestroyed,noLongerMarkedDestroyed} from '../docs/poe2/war-atlas/model.mjs';
+import {findOwners,graph,summarize,changes,timeOf,formatTime,formatCentralTime,centralObservationOption,rankOwners,inPlay,isWeapon,isAttacked,newlyDestroyed,noLongerMarkedDestroyed} from '../docs/poe2/war-atlas/model.mjs';
 const {bundle,older,newest}=createRequire(import.meta.url)('./war_atlas_synthetic_fixture.cjs');
+// Exact UTC identities across local date/year rollover, spring-forward and
+// repeated fall-back minutes. Two distinct observations in one minute remain
+// distinct options; zone labels disambiguate the repeated local hour.
+const centralCases=[
+ ['2026-01-01T00:05:01Z','12-31 18:05 CST','Dec 31, 2025, 6:05:01 PM CST'],
+ ['2026-03-08T07:59:01Z','03-08 01:59 CST','Mar 8, 2026, 1:59:01 AM CST'],
+ ['2026-03-08T08:00:01Z','03-08 03:00 CDT','Mar 8, 2026, 3:00:01 AM CDT'],
+ ['2026-11-01T06:15:01Z','11-01 01:15 CDT','Nov 1, 2026, 1:15:01 AM CDT'],
+ ['2026-11-01T07:15:01Z','11-01 01:15 CST','Nov 1, 2026, 1:15:01 AM CST'],
+ ['2026-11-01T07:15:44Z','11-01 01:15 CST #2','Nov 1, 2026, 1:15:44 AM CST']
+];
+const minuteSeen=new Map();
+for(const [at,text,full] of centralCases){
+ assert.equal(formatCentralTime(at),full);
+ assert.deepEqual(centralObservationOption(at,minuteSeen),{text,value:at,title:at,aria:'Observation '+full+' ('+at+' UTC)'});
+}
+assert.equal(formatCentralTime(centralCases[0][0],true),'Dec 31, 6:05 PM CST');
+assert.equal(formatTime(centralCases[0][0]),'Jan 1, 2026, 12:05:01 AM UTC');
+assert.deepEqual(centralCases.map(c=>c[0]).sort((a,b)=>timeOf(a)-timeOf(b)),centralCases.map(c=>c[0]));
+
 const now=timeOf(newest)+1000,opts={demo:true,now},read=files=>Object.fromEntries(Object.entries(files).map(([k,v])=>[k,JSON.parse(v)]));
 const raw=read(bundle()),p=validatePointer(raw.index,now),l=observation(raw.latest,opts),h=validateHistory(raw.history,opts);
 assert.throws(()=>observation(raw.latest,{now}),/Unknown source/);

@@ -25,8 +25,25 @@ const base=new URL('/',process.argv[2]).href;
      assert.equal(await skill.isDisabled(),true);
     };
     await prompt(start);
+    const ordinary=['','bow','crossbow','dagger','mace','quarterstaff','spear','talisman','sword-1h','sword-2h','sword-dual','sword-armoured','sword-buckler','armoured-shield','other'];
+    const values=await weapon.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
+    assert.deepEqual(values.slice(0,ordinary.length),ordinary);
+    assert.equal(values[ordinary.length],'adonias-ego');
+    assert.equal(values.at(-1),'screamcatcher');
     await weapon.focus();
+    // End reaches the final real named Unique, not the moved ordinary fallback.
     await p.keyboard.press('End'); await p.keyboard.press('Enter');
+    assert.equal(await weapon.inputValue(),'screamcatcher');
+    assert.equal(await weapon.evaluate(e=>e===document.activeElement),true);
+    assert.deepEqual(await skill.locator('option:not([value=""])').evaluateAll(nodes=>nodes.map(n=>n.value)),['picker-staff-unleash']);
+    assert.equal(await skill.isDisabled(),false);
+    await p.keyboard.press('Home'); await p.keyboard.press('Enter');
+    assert.equal(await weapon.inputValue(),'');
+    await prompt(start);
+    // Traverse only the exact ordinary options after Home; optgroup labels
+    // are not choices. Commit with the same native Enter as the old test.
+    for(const value of ordinary.slice(1))await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('Enter');
     assert.equal(await weapon.inputValue(),'other');
     assert.equal(await weapon.evaluate(e=>e===document.activeElement),true);
     await prompt(empty);
