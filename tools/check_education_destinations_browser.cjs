@@ -3,6 +3,68 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const {[engine]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]);
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+// Permanent real-image framing contract: keep the right artwork independent
+// of document/page height and preserve the intended scene/crop at each width.
+const firstBackdropScene={"overview":["assets/backdrops/ggg-oriath-harbour.3a381f022e373fe5b9588f7d63b010d4a4211a73050fa535ab56370bf1b1e44a.webp","57% 50%"],"analytics":["assets/backdrops/ggg-pantheon-a.b0e9c523c356d5b8f2f1742b338acd51825866a5f417ebcb79e9e0b99bddcc28.webp","50% 50%"],"classes":["assets/backdrops/ggg-shadow.7d6fb99d955327e86602ab87d9de9f122016de50fd1e8e9accaf545cd0b05281.webp","50% 50%"],"p100":["assets/backdrops/ggg-plaza.bad8a6be428c553c84226c05bcba8f6819dc65e5dd89d56588a5022621a78c9b.webp","51% 50%"],"tips":["assets/backdrops/ggg-gardens.c4f09a6f39538ac2188506a16e37586ae44d0d370a9194e9434ac02620d53a4b.webp","44% 50%"],"archive":["assets/backdrops/ggg-slums.97417860f7237af3b1496730aa8cf9152c47e9d34514cbe5b115eede074a6658.webp","50% 50%"],"search-roadmap":["assets/backdrops/ggg-cradle.f844b1573ed70cbe9e0340bf7dac20d3ad7850b113914c22c48a3946d26a1d21.webp","50% 50%"],"media":["assets/backdrops/ggg-oriath-harbour.3a381f022e373fe5b9588f7d63b010d4a4211a73050fa535ab56370bf1b1e44a.webp","57% 50%"]};
+async function frameBackdrop(p,page){
+ const [src,position]=firstBackdropScene[page];
+ await p.waitForFunction(({page,src})=>{
+  const stage=document.getElementById('guide-backdrop'),image=stage?.querySelector('img[src]');
+  return stage?.dataset.view===page&&!stage.hidden&&image?.getAttribute('src')===src&&
+   image.complete&&image.naturalWidth===1920&&image.naturalHeight===1080;
+ },{page,src});
+ const s=await p.evaluate(()=>{
+  const stage=document.getElementById('guide-backdrop'),image=stage.querySelector('img[src]'),r=stage.getBoundingClientRect(),i=image.getBoundingClientRect(),parent=stage.parentElement.getBoundingClientRect(),css=getComputedStyle(stage),art=getComputedStyle(image);
+  const scale=Math.max(i.width/image.naturalWidth,i.height/image.naturalHeight),w=i.width/(image.naturalWidth*scale),h=i.height/(image.naturalHeight*scale);
+  const [x,y]=art.objectPosition.split(' ').map(Number.parseFloat);
+  return {view:stage.dataset.view,width:innerWidth,height:innerHeight,client:document.documentElement.clientWidth,clientHeight:document.documentElement.clientHeight,
+   scroll:scrollY,doc:document.documentElement.scrollHeight,viewHeight:document.querySelector('.page-view.active').getBoundingClientRect().height,
+   parent:[parent.left,parent.top,parent.width,parent.height],stage:[r.left,r.top,r.width,r.height],image:[i.left,i.top,i.width,i.height],
+   positioning:css.position,pointer:css.pointerEvents,mask:css.maskImage||css.webkitMaskImage,aria:stage.getAttribute('aria-hidden'),
+   count:stage.querySelectorAll('img[src]').length,src:image.getAttribute('src'),natural:[image.naturalWidth,image.naturalHeight],
+   fit:art.objectFit,position:art.objectPosition,opacity:art.opacity,crop:[(1-w)*x/100,(1-h)*y/100,w,h]};
+ });
+ const near=(a,b)=>Math.abs(a-b)<=1.5;
+ const info=JSON.stringify({page,s});
+ assert.deepEqual([s.view,s.src,s.natural,s.fit,s.position,s.count,s.aria,s.pointer,s.opacity],[page,src,[1920,1080],'cover',position,1,'true','none','1'],info);
+ assert.ok(s.stage.every((v,j)=>near(v,s.image[j])),info);
+ assert.ok(s.crop.every(Number.isFinite)&&s.crop.every(v=>v>=-.00001&&v<=1.00001)&&s.crop[2]>0&&s.crop[3]>0,info);
+ if(s.width<=740){
+  assert.equal(page,'overview',info);assert.equal(s.positioning,'absolute',info);
+  assert.equal(s.mask,'none',info);
+  assert.ok(near(s.stage[0],s.parent[0])&&near(s.stage[1],s.parent[1])&&near(s.stage[2],s.parent[2])&&near(s.stage[3],Math.min(s.height*.64,530)),info);
+ }else{
+  const desktopHome=page==='overview'&&s.width>=1081,top=desktopHome?24:0,bottom=desktopHome?20:0;
+  assert.equal(s.positioning,'fixed',info);
+  assert.notEqual(s.mask,'none',info);
+  assert.ok(near(s.stage[1],top)&&near(s.stage[0]+s.stage[2],s.client)&&near(s.stage[2],Math.min(s.width*.48,790))&&near(s.stage[3],s.clientHeight-top-bottom),info);
+  assert.ok(s.stage[3]<=s.height&&s.stage[0]>=-1,info);
+ }
+ return s;
+}
+async function checkBackdropGrowth(p,page){
+ await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ const before=await frameBackdrop(p,page);
+ const previous=await p.evaluate(()=>{
+  const v=document.querySelector('.page-view.active'),key='min-height',style=v.style;
+  const old=[style.getPropertyValue(key),style.getPropertyPriority(key)];
+  style.setProperty(key,Math.ceil(v.getBoundingClientRect().height+innerHeight*1.5)+'px');
+  return old;
+ });
+ try{
+  await p.evaluate(()=>window.scrollTo({top:Math.round(innerHeight*.75),behavior:'instant'}));
+  await p.waitForFunction(before=>document.querySelector('.page-view.active').getBoundingClientRect().height>=before.viewHeight+innerHeight&&scrollY>=innerHeight*.5,before);
+  const after=await frameBackdrop(p,page);
+  assert.ok(after.viewHeight>before.viewHeight&&after.scroll>before.scroll,JSON.stringify({page,before,after}));
+  assert.ok(before.stage.every((v,j)=>Math.abs(v-after.stage[j])<=1.5)&&before.crop.every((v,j)=>Math.abs(v-after.crop[j])<.002),JSON.stringify({page,before,after}));
+ }finally{
+  await p.evaluate(old=>{
+   const style=document.querySelector('.page-view.active').style;
+   if(old[0])style.setProperty('min-height',old[0],old[1]);else style.removeProperty('min-height');
+   window.scrollTo({top:0,behavior:'instant'});
+  },previous);
+ }
+}
 (async()=>{const b=await browser.launch({executablePath});try{
  for(const [width,height] of [[1920,1080],[390,844]]){
   const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});p.setDefaultTimeout(7000);
@@ -29,6 +91,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
   await p.waitForFunction(()=>document.querySelector('#guide-backdrop')?.dataset.view==='overview');
   assert.equal(await art.locator('img[src]').count(),1);
   assert.deepEqual(await p.evaluate(()=>window.backdropGeometryWitness.active),[],'single static Home scene has no active-page observer');
+  await frameBackdrop(p,'overview');
   await p.getByRole('link',{name:'Pick a playstyle →'}).click();
   await p.waitForURL('**/#home-playstyle-paths');
   const cards=p.locator('#page-classes.active #starter-grid');
@@ -93,6 +156,8 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
   }
   await choosePage('overview');await p.locator('#page-overview.active #home-build-query').waitFor();
   await p.waitForFunction(()=>document.querySelector('#guide-backdrop')?.dataset.view==='overview'&&!window.backdropGeometryWitness.active.length);
+  await frameBackdrop(p,'overview');
+  if(width===1920)await checkBackdropGrowth(p,'overview');
   await choosePage('classes');await p.locator('#page-classes.active').waitFor();
   await p.waitForFunction(()=>window.backdropGeometryWitness.active.join(',')==='page-classes');
   await p.setViewportSize({width:390,height});
@@ -104,6 +169,21 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
   assert.equal(await art.locator('img[src]').count(),1);
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.waitForFunction(()=>window.backdropGeometryWitness.active.join(',')==='page-classes');
+  if(width===1920){
+   // Reuse the same native page and existing launch. Reduced motion pins
+   // each published first scene while testing every route at all desk widths.
+   await p.emulateMedia({reducedMotion:'reduce'});
+   for(const id of Object.keys(firstBackdropScene)){
+    await p.setViewportSize({width:1920,height:1080});
+    await p.goto(new URL('#page='+id,base).href);
+    await p.locator('#page-'+id+'.active').waitFor();
+    await frameBackdrop(p,id);await checkBackdropGrowth(p,id);
+    for(const [w,h] of [[1363,936],[2560,1440]]){
+     await p.setViewportSize({width:w,height:h});
+     await frameBackdrop(p,id);
+    }
+   }
+  }
   assert.deepEqual(errors,[]);
 
   console.log('PASS',width,'Home, Classes, Tips persistence, amendments, Analytics, exact search, still-art routing');

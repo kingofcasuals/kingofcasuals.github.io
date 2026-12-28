@@ -150,6 +150,108 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   assert.ok(await act3Summary.evaluate(el=>el===document.activeElement));
   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
   assert.ok(await overflow());
+
+  // Act 4 stays separate and closed; open only this act with the next native Tab.
+  const act4=p.locator('#page-tips.active #act4-permanent-rewards'),act4Summary=act4.locator(':scope > summary');
+  const act4Rows=act4.locator('ol > li');
+  assert.equal(await act4Summary.locator('span').first().innerText(),'Act 4 permanent rewards');
+  assert.equal(await act4.evaluate(el=>el.open),false);assert.equal(await act4Rows.first().isVisible(),false);
+  assert.ok(await act3Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Tab');assert.ok(await act4Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Enter');assert.equal(await act4.evaluate(el=>el.open),true);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);assert.equal(await act3.evaluate(el=>el.open),false);
+  assert.equal(await act4Rows.count(),6);
+  const act4Expected=[["Whakapanu Island","https://poe2db.tw/us/Tribal_Medicine","Defeat the Great White One. Pick up the Shark Fin and take it to Kaimana in Ngakanu or later in Kingsmarch. Choose and use one Lesson.","Kaom: 30% increased global Armour, Evasion and Energy Shield. Or Rakiata: 15% of Armour also applies to Elemental Damage, gain Deflection Rating equal to 12% of Evasion Rating, and 12% faster start of Energy Shield Recharge"],["Abandoned Prison","https://poe2db.tw/us/Abandoned_Prison","Find the Chapel Key and enter the Chapel. Clear the enemies and choose one blessing from the Goddess of Justice.","30% increased Life Recovery from Flasks or 30% increased Mana Recovery from Flasks"],["Eye of Hinekora","https://poe2db.tw/us/Eye_of_Hinekora","Find Navali’s Rest in the Silent Hall and pay your respects.","5% increased maximum Mana"],["Halls of the Dead","https://poe2db.tw/us/Halls_of_the_Dead","Complete Tawhoa’s, Tasalio’s and Ngamahu’s tests. Turn each Blank Tattoo in to a Hinekora Totem or Navali at the Trial. Choose and use one tattoo per test.","Tawhoa: +5 Dexterity or +5% Lightning Resistance. Tasalio: +5 Intelligence or +5% Cold Resistance. Ngamahu: +5 Strength or +5% Fire Resistance"],["Trial of the Ancestors","https://poe2db.tw/us/Trial_of_the_Ancestors","Defeat Yama the White and pick up the Silver Coin. Finish the Trial, speak to Navali and use the Tattoo of Hinekora if you have not already earned this reward.","2 Weapon Set Passive Skill Points"],["Journey’s End","https://poe2db.tw/us/Dark_Mists","Complete Dark Mists: defeat Captain Hartlin, take the Verisium Ingots to Dannig for Spikes, use them to free Freya and defeat Omniphobia. Return to Tujen in Kingsmarch and use the Mist-shrouded Tome.","2 Weapon Set Passive Skill Points"]];
+  assert.deepEqual(await act4Rows.evaluateAll(rows=>rows.map(row=>{
+   const link=row.querySelector('a'),strong=row.querySelectorAll('strong');
+   return [link.textContent,link.getAttribute('href'),row.querySelector('p').childNodes[1].textContent.trim().replace(/^— /,''),strong[1].textContent];
+  })),act4Expected);
+  assert.deepEqual(await act4Rows.locator('a').evaluateAll(as=>as.map(a=>[a.target,a.rel])),Array(6).fill(['_blank','noopener noreferrer']));
+  const act4Data=act4.getByRole('link',{name:'1.0.1 campaign reward data ↗',exact:true});
+  assert.equal(await act4Data.getAttribute('href'),'https://poexile.com/campaign/rewards/');
+  assert.deepEqual(await act4Data.evaluate(a=>[a.target,a.rel]),['_blank','noopener noreferrer']);
+  assert.equal(await act4Rows.evaluateAll(rows=>rows.every(row=>row.getClientRects().length>0)),true);
+  assert.ok(await overflow());
+  await p.keyboard.press('Tab');const firstAct4Source=act4Rows.first().locator('a');
+  assert.ok(await firstAct4Source.evaluate(el=>{
+   const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return el===document.activeElement&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+  }));
+  await p.keyboard.press('Shift+Tab');assert.ok(await act4Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Space');assert.equal(await act4.evaluate(el=>el.open),false);
+  assert.equal(await act4Rows.first().isVisible(),false);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);assert.equal(await act3.evaluate(el=>el.open),false);
+  assert.ok(await act4Summary.evaluate(el=>el===document.activeElement));
+  assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
+  assert.ok(await overflow());
+
+  // Act 5 stays separate and closed; open only this act with the next native Tab.
+  const act5=p.locator('#page-tips.active #act5-permanent-rewards'),act5Summary=act5.locator(':scope > summary');
+  const act5Rows=act5.locator('ol > li');
+  assert.equal(await act5Summary.locator('span').first().innerText(),'Act 5 permanent rewards');
+  assert.equal(await act5.evaluate(el=>el.open),false);assert.equal(await act5Rows.first().isVisible(),false);
+  assert.ok(await act4Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Tab');assert.ok(await act5Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Enter');assert.equal(await act5.evaluate(el=>el.open),true);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);assert.equal(await act3.evaluate(el=>el.open),false);assert.equal(await act4.evaluate(el=>el.open),false);
+  assert.equal(await act5Rows.count(),4);
+  const act5Expected=[["The Cisterns","https://poe2db.tw/us/Restoring_the_Supply","Speak to Elwynian about the well in the Hideaway. Destroy the Roach Nests on the Waterwheel, return to Elwynian and drink the Mysterious Vial.","5% increased maximum Life"],["The Grand Arena","https://poe2db.tw/us/Dear_Veronica","Summon and speak to Cedrus at the Plaza of Patrons. Enter the arena, defeat Thrax, Cyclops of Trarthus, and pick up Veronica. Return to the Hideaway, take the Book of Specialisation from Cedrus or Elwynian and use it.","2 Weapon Set Passive Skill Points"],["Blighted Crypt","https://poe2db.tw/us/The_Blighted","Enter from the Hallowed Tombs. Summon and speak to Elwynian. Defeat the swarming monsters to destroy the Heart of the Blight, then defeat the Blighted Revulsion. Pick up and use the Gemcrust Skull.","+40 maximum Spirit"],["Den of Pleasure","https://poe2db.tw/us/Pleasure_and_Pain","Enter from the Fallen Estates or the Undercroft. Defeat Armando, the Showman, at the Theater of Flesh, then pick up and use the Book of Specialisation.","2 Weapon Set Passive Skill Points"]];
+  assert.deepEqual(await act5Rows.evaluateAll(rows=>rows.map(row=>{
+   const link=row.querySelector('a'),strong=row.querySelectorAll('strong');
+   return [link.textContent,link.getAttribute('href'),row.querySelector('p').childNodes[1].textContent.trim().replace(/^— /,''),strong[1].textContent];
+  })),act5Expected);
+  assert.deepEqual(await act5Rows.locator('a').evaluateAll(as=>as.map(a=>[a.target,a.rel])),Array(4).fill(['_blank','noopener noreferrer']));
+  const act5Data=act5.getByRole('link',{name:'1.0.1 campaign reward data ↗',exact:true});
+  assert.equal(await act5Data.getAttribute('href'),'https://poexile.com/campaign/rewards/');
+  assert.deepEqual(await act5Data.evaluate(a=>[a.target,a.rel]),['_blank','noopener noreferrer']);
+  assert.equal(await act5Rows.evaluateAll(rows=>rows.every(row=>row.getClientRects().length>0)),true);
+  assert.ok(await overflow());
+  await p.keyboard.press('Tab');const firstAct5Source=act5Rows.first().locator('a');
+  assert.ok(await firstAct5Source.evaluate(el=>{
+   const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return el===document.activeElement&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+  }));
+  await p.keyboard.press('Shift+Tab');assert.ok(await act5Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Space');assert.equal(await act5.evaluate(el=>el.open),false);
+  assert.equal(await act5Rows.first().isVisible(),false);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);assert.equal(await act3.evaluate(el=>el.open),false);assert.equal(await act4.evaluate(el=>el.open),false);
+  assert.ok(await act5Summary.evaluate(el=>el===document.activeElement));
+  assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
+  assert.ok(await overflow());
+
+  // Act 6 stays separate and closed; open only this act with the next native Tab.
+  const act6=p.locator('#page-tips.active #act6-permanent-rewards'),act6Summary=act6.locator(':scope > summary');
+  const act6Rows=act6.locator('ol > li');
+  assert.equal(await act6Summary.locator('span').first().innerText(),'Act 6 permanent rewards');
+  assert.equal(await act6.evaluate(el=>el.open),false);assert.equal(await act6Rows.first().isVisible(),false);
+  assert.ok(await act5Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Tab');assert.ok(await act6Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Enter');assert.equal(await act6.evaluate(el=>el.open),true);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);assert.equal(await act3.evaluate(el=>el.open),false);assert.equal(await act4.evaluate(el=>el.open),false);assert.equal(await act5.evaluate(el=>el.open),false);
+  assert.equal(await act6Rows.count(),2);
+  const act6Expected=[["Oriana’s Dream","https://poe2db.tw/us/Orianas_Dream","Finish Asala’s, Doryani’s and Tavakai’s dreams, then speak to the Hooded One in the Corrupted Expanse. Defeat Oriana, the Fractured, at the Church of the Fractured. Pick up and use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["The Ziggurat Refuge","https://poe2db.tw/us/Legacy_of_the_Precursors","Defeat the Beast in the Nexus of Nightmare and speak to Doryani. Travel to the Ziggurat Refuge using the Act 6 World Map. Speak to Doryani again, take the Book of Specialisation and use it.","2 Weapon Set Passive Skill Points"]];
+  assert.deepEqual(await act6Rows.evaluateAll(rows=>rows.map(row=>{
+   const link=row.querySelector('a'),strong=row.querySelectorAll('strong');
+   return [link.textContent,link.getAttribute('href'),row.querySelector('p').childNodes[1].textContent.trim().replace(/^— /,''),strong[1].textContent];
+  })),act6Expected);
+  assert.deepEqual(await act6Rows.locator('a').evaluateAll(as=>as.map(a=>[a.target,a.rel])),Array(2).fill(['_blank','noopener noreferrer']));
+  const act6Data=act6.getByRole('link',{name:'1.0.1 campaign route ↗',exact:true});
+  assert.equal(await act6Data.getAttribute('href'),'https://poexile.com/campaign/');
+  assert.deepEqual(await act6Data.evaluate(a=>[a.target,a.rel]),['_blank','noopener noreferrer']);
+  assert.equal(await act6Rows.evaluateAll(rows=>rows.every(row=>row.getClientRects().length>0)),true);
+  assert.ok(await overflow());
+  await p.keyboard.press('Tab');const firstAct6Source=act6Rows.first().locator('a');
+  assert.ok(await firstAct6Source.evaluate(el=>{
+   const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return el===document.activeElement&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+  }));
+  await p.keyboard.press('Shift+Tab');assert.ok(await act6Summary.evaluate(el=>el===document.activeElement));
+  await p.keyboard.press('Space');assert.equal(await act6.evaluate(el=>el.open),false);
+  assert.equal(await act6Rows.first().isVisible(),false);
+  assert.equal(await rewards.evaluate(el=>el.open),false);assert.equal(await act2.evaluate(el=>el.open),false);assert.equal(await act3.evaluate(el=>el.open),false);assert.equal(await act4.evaluate(el=>el.open),false);assert.equal(await act5.evaluate(el=>el.open),false);
+  assert.ok(await act6Summary.evaluate(el=>el===document.activeElement));
+  assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
+  assert.ok(await overflow());
   for(const [id,selector,expect,parry] of [
    ['holy-longsword','[data-reviewed-properties]','Purifies corpses on a killing hit. Purified corpses can’t be consumed. Only purified Undead or Demons explode for 10% of their maximum Life as Lightning Damage.',false],
    ['commander-sword','[data-item-current-implicits]',rally,true],
@@ -171,7 +273,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const text=await ordinary.locator('[data-item-current-implicits]').innerText();
   assert.match(text,/8–12%/);
   assert.doesNotMatch(text,/Vampirically Boosted|30%/);
-  await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, four item lines plus two-handed control');
+  await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
