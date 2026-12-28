@@ -3857,7 +3857,7 @@ function initGuideView(id){
    const visit=mediaVisits.get(activeMediaVisit);
    if(visit)visit.dropsOpener=event.currentTarget;
   });
-  const rolloutLink=document.querySelector('#media-couch-coop a[href="#history-upcoming-11223"]');
+  const rolloutLink=document.querySelector('#media-couch-coop a[href="#history-100c-ps5-coop"]');
   const rememberRolloutOpener=event=>{
    if(!event.isTrusted||event.defaultPrevented||document.activeElement!==rolloutLink||
      event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -5929,7 +5929,7 @@ function restoreMediaVisit(event){
      mediaVisitMarker()?.key!==marker.key)return;
    const departure=event.oldURL?new URL(event.oldURL).hash:'';
    if(departure==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
-   if(departure==='#history-upcoming-11223')state.coopOpener?.focus({preventScroll:true});
+   if(departure==='#history-100c-ps5-coop'&&state.coopOpener?.hash===departure)state.coopOpener.focus({preventScroll:true});
    const reference=state.referenceOpener?.hash===departure?state.referenceOpener:null;
    const pointerReference=state.referencePointerOpener?.hash===departure?state.referencePointerOpener:null;
    if(reference){
@@ -6925,6 +6925,14 @@ function initPassiveExportViewer(current=false){
  retry.addEventListener('click',()=>{panel.querySelector('summary').focus();load();});
  panel.addEventListener('toggle',()=>{if(panel.open)load();});
 }
+// The closed history badge refers to an actual matching patch step, not
+// a timeless class rating. Prefer the original launch classification.
+function ascendancyBadgePatch(cls,asc){
+ if(cls.id==='cls-unreleased')return '';
+ const match=asc.timeline.find(st=>st[0]==='1.0.0'&&st[1]===asc.verdict)||
+  [...asc.timeline].reverse().find(st=>/^1\.\d+\.\d+[a-z0-9]*$/.test(st[0])&&st[1]===asc.verdict);
+ return match?.[0]||'';
+}
 function renderClasses() {
   initPassiveExportViewer(true);
   initPassiveExportViewer();
@@ -6981,6 +6989,7 @@ function renderClasses() {
   container.innerHTML = filtered.map(cls => {
     const ascHtml = cls.ascendancies.map(asc => {
       const panelId=ascendancyHistoryPanelId(cls.id,asc.name);
+      const badgePatch=ascendancyBadgePatch(cls,asc);
       const abyssalMatch=cls.id==='cls-witch'&&asc.name==='Lich'&&
         tokens.some(t=>t.length>=3&&'abyssal'.startsWith(t))&&
         tokens.every(t=>t.length>=2&&('abyssal'.startsWith(t)||'lich'.startsWith(t)));
@@ -6999,8 +7008,8 @@ function renderClasses() {
               ${abyssalMatch?'<span id="class-abyssal-lich-match" class="source-tag">Matches Abyssal Lich, a Lich variant</span>':''}
               <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">Since ${esc(asc.introduced)}</span>
             </span>
-            <span style="display:flex; align-items:center; gap:6px;">
-              <span class="badge b-${esc(asc.verdict)}">${esc(asc.verdict)}</span>
+            <span class="asc-head-status">
+              ${badgePatch?`<span class="badge b-${esc(asc.verdict)}" data-asc-verdict-patch="${esc(badgePatch)}">${esc(badgePatch)} · ${esc(asc.verdict)}</span>`:cls.id==='cls-unreleased'?`<span class="badge b-${esc(asc.verdict)}">${esc(asc.verdict)}</span>`:''}
               <span class="asc-cue">Patch history ▾</span>
             </span>
           </button>
@@ -8627,7 +8636,7 @@ function renderStaticCharts() {
 function renderMomentumChanges() {
  const groups = [
   ['New in 1.0', 'NEW'], ['Buffed', 'BUFF'], ['Nerfed', 'NERF'],
-  ['Reworked', 'REWORK'], ['Mixed changes', 'MIXED'], ['No direct change noted', 'UNTOUCHED']
+  ['Reworked', 'REWORK'], ['Mixed changes', 'MIXED'], ['No direct change noted in 1.0.0', 'UNTOUCHED']
  ];
  const entries=DATA.classes.filter(c=>c.id!=='cls-unreleased').flatMap(c=>c.ascendancies.map(asc=>({
   name:asc.name, classId:c.id, change:asc.timeline.find(step=>step[0]==='1.0.0')
@@ -9202,6 +9211,8 @@ function rolloutSelector(page,to,openerId){
   return '#page-p100 #history-known-sevira-current[href="#history-patch-100c-12865"]';
  if(page==='p100'&&to==='#history-patch-100c-12865')
   return '#page-p100 #release-100b-details a[href="#history-patch-100c-12865"]';
+ if(page==='tips'&&to==='#history-100c-ps5-coop'&&openerId==='tip-starter-ps5-fix')
+  return '#page-tips #launch-plan[open] details[open] #tip-starter-ps5-fix[href="#history-100c-ps5-coop"]';
  if(page==='tips'&&to==='#item-filter-1-0')
   return '#page-tips #tip-custom-shield-filters a[href="#item-filter-1-0"]';
  if(to==='#history-hotfix-100c-15409'&&page==='overview')return '#page-overview [data-patch-100c-hotfix-link][href="#history-hotfix-100c-15409"]';

@@ -33,6 +33,22 @@ for(const [state,previous,current,expected] of [
 const pending=data.entries.filter(e=>call('isPendingProperties',e));
 assert.equal(pending.length,data.entries.filter(e=>call('awaitsFullProperties',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
 const entries=new Map(data.entries.map(e=>[e.id,e]));
+// Every playable Ascendancy badge has an exact supporting historical step.
+const badgeScopeCode=code.slice(code.indexOf('function ascendancyBadgePatch('),code.indexOf('function renderClasses()'));
+const badgeScopeCtx=vm.createContext({});vm.runInContext(badgeScopeCode,badgeScopeCtx);
+const badgeScopes=data.classes.filter(c=>c.id!=='cls-unreleased').flatMap(c=>c.ascendancies.map(a=>[c,a,badgeScopeCtx.ascendancyBadgePatch(c,a)]));
+assert.equal(badgeScopes.length,26);
+assert.equal(badgeScopes.filter(([c,a,patch])=>patch==='1.0.0').length,25);
+for(const [cls,a,patch] of badgeScopes){
+ assert.equal(patch,cls.id==='cls-witch'&&a.name==='Lich'?'1.0.0c':'1.0.0',a.name);
+ assert.ok(a.timeline.some(st=>st[0]===patch&&st[1]===a.verdict),a.name);
+}
+const lichBadge=badgeScopes.find(([c,a])=>c.id==='cls-witch'&&a.name==='Lich');
+assert.equal(lichBadge[1].verdict,'NERF');
+assert.deepEqual(lichBadge[1].timeline.filter(st=>st[0].startsWith('1.')).map(st=>st.slice(0,2)),[['1.0.0','UNTOUCHED'],['1.0.0c','NERF'],['1.0.1','UNTOUCHED']]);
+for(const c of data.classes.filter(c=>c.id==='cls-unreleased'))for(const a of c.ascendancies)assert.equal(badgeScopeCtx.ascendancyBadgePatch(c,a),'');
+assert.equal(badgeScopeCtx.ascendancyBadgePatch({id:'cls-witch'},{verdict:'BUFF',timeline:[['1.0.0','NERF','x']]}),'');
+
 // Casual wording belongs only to these exact 1.0 patch cards, not to other ranks
 // or historical/current-client number tables.
 for(const [id,name,category,delta,detail,source] of [

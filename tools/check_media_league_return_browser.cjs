@@ -10,7 +10,7 @@ if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25
 const media='#page-media.active';
 const league=media+' .media-foot-links a[href="#p100-lg-1"]';
 const campaign=media+' .media-foot-links a[href="#p100-camp-1"]';
-const coop=media+' #media-couch-coop a[href="#history-upcoming-11223"]';
+const coop=media+' #media-couch-coop a[href="#history-100c-ps5-coop"]';
 const active=(p,s)=>p.waitForFunction(selector=>document.activeElement.matches(selector),s);
 const snapshot=(p,selector)=>p.evaluate(async selector=>{
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -81,7 +81,11 @@ async function exactRow(p,id){
    await p.goBack({waitUntil:'commit'});
    await active(p,campaign);
    await p.locator(coop).press('Enter');
-   await active(p,'#page-p100.active #history-upcoming-11223');
+   await active(p,'#page-p100.active #history-100c-ps5-coop');
+   assert.equal(new URL(p.url()).hash,'#history-100c-ps5-coop');
+   const coOpFix=p.locator('#page-p100.active #history-100c-ps5-coop');
+   assert.match(await coOpFix.innerText(),/two separate accounts on one console again/);
+   assert.equal(await coOpFix.getByRole('link',{name:/GGG/}).getAttribute('href'),'https://pathofexile2.com/en/community/post/12865#:~:text=Reenabled%20the%20ability');
    await p.goBack({waitUntil:'commit'});
    await active(p,coop);
    console.log(engine,width,height,'League exact Back/Forward, focus, scroll, rail, Tab, pointer, campaign and Co-op passed');
