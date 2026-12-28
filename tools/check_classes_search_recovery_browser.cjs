@@ -11,6 +11,38 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   const count=classes.locator('#classResultCount'),grid=classes.locator('#class-grid-container');
   const clear=grid.getByRole('button',{name:'Clear class filter',exact:true});
   await search.waitFor();
+  const future=grid.locator('#class-future-roadmap'),futureSummary=future.locator(':scope > summary');
+  const playable=grid.locator(':scope > .class-card');
+  const placeholder=future.locator('#cls-unreleased');
+  assert.equal(await count.innerText(),'Showing 10 / 10 playable classes');
+  assert.deepEqual(await playable.evaluateAll(es=>es.map(e=>e.id)),['cls-duelist','cls-shadow','cls-witch','cls-monk','cls-mercenary','cls-sorceress','cls-warrior','cls-ranger','cls-huntress','cls-druid']);
+  assert.equal(await playable.locator('.asc-head').count(),26);
+  assert.equal(await future.count(),1);assert.equal(await future.getAttribute('open'),null);assert.equal(await placeholder.isVisible(),false);
+  assert.equal(await futureSummary.innerText(),'Future classes · Marauder & Templar');
+  await futureSummary.scrollIntoViewIfNeeded();
+  const futureHit=await futureSummary.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {x,y,width:r.width,height:r.height,hit:e.contains(document.elementFromPoint(x,y))}});
+  assert.ok(futureHit.hit&&futureHit.width>=44&&futureHit.height>=44,JSON.stringify(futureHit));
+  if(width===320)await page.touchscreen.tap(futureHit.x,futureHit.y);
+  else await futureSummary.press('Enter');
+  await placeholder.waitFor();
+  assert.equal(await future.getAttribute('open'),'');
+  assert.deepEqual(await placeholder.locator('.asc-head').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))),['History for Marauder (3 Ascendancies TBD)','History for Templar (3 Ascendancies TBD)']);
+  assert.match(await placeholder.innerText(),/not among the announced 1.0 starting classes/);
+  await futureSummary.press('Enter');assert.equal(await future.getAttribute('open'),null);assert.equal(await placeholder.isVisible(),false);
+  const ordinaryDepth=await page.evaluate(()=>history.length);
+  for(const name of ['Marauder','Templar']){
+   await search.fill(name);await placeholder.waitFor();
+   assert.equal(await future.getAttribute('open'),'');assert.match(await count.innerText(),/playable classes · Future roadmap match$/);
+   assert.equal(await page.evaluate(()=>history.length),ordinaryDepth);
+  }
+  await classes.getByRole('button',{name:'New in 1.0',exact:true}).press('Enter');
+  assert.equal(await future.count(),0,'future placeholders are not new playable classes');
+  await grid.getByRole('button',{name:'Clear class filter',exact:true}).press('Enter');
+  await placeholder.waitFor();assert.equal(await search.inputValue(),'Templar');assert.ok(await search.evaluate(e=>e===document.activeElement));
+  await search.fill('Abyssal Lich');await grid.locator('#cls-witch #class-abyssal-lich-match').waitFor();
+  assert.equal(await future.count(),0);assert.equal(await grid.locator('.asc-head[aria-label="History for Abyssal Lich"]').count(),0);
+  await search.clear();assert.equal(await future.getAttribute('open'),null);assert.equal(await playable.count(),10);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.evaluate(()=>document.documentElement.style.zoom='2');
   await search.fill('Infernalist');
   const witch=grid.locator('#cls-witch');
@@ -79,6 +111,50 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   assert.deepEqual(layout.controls.map(x=>x.label),['Expand All Ascendancies','Collapse all Ascendancies']);
   assert.ok(layout.controls.every(x=>x.height>=44&&x.width>0&&x.contained),JSON.stringify({width,...layout}));
   console.log('PASS',engine,width,'clear only masking filter, keyboard focus, query/history and no-results distinction at 200%');
+  await page.evaluate(()=>document.documentElement.style.zoom='1');await search.clear();
+  await page.goto(base+'#cls-unreleased');
+  await page.waitForFunction(()=>document.querySelector('#class-future-roadmap[open] #cls-unreleased.highlight'));
+  assert.equal(await placeholder.isVisible(),true);
+  assert.deepEqual(await placeholder.locator('.asc-head').evaluateAll(es=>es.map(e=>e.getAttribute('aria-expanded'))),['true','true']);
+  assert.equal(await placeholder.locator('.asc-timeline').count(),2);
+  assert.match(await placeholder.innerText(),/Not yet released in 1.0.0/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.goBack();await page.waitForURL(base+'#page=classes');
+  assert.equal(await search.inputValue(),'');
+  assert.equal(await playable.count(),10);
+  await page.goForward();await page.waitForURL(base+'#cls-unreleased');
+  await page.waitForFunction(()=>document.querySelector('#class-future-roadmap[open] #cls-unreleased.highlight'));
+  assert.equal(await placeholder.isVisible(),true);
+  // Previously generated direct future-history hashes must reveal the
+  // enclosing optional group before the original exact heading focus.
+  const futureHistoryNames=['Marauder (3 Ascendancies TBD)','Templar (3 Ascendancies TBD)'];
+  const checkFutureHistory=async(name)=>{
+   const id='asc-history-cls-unreleased-'+encodeURIComponent(name);
+   await page.waitForURL(base+'#'+id);
+   const panel=placeholder.locator('[id='+JSON.stringify(id)+']');
+   await panel.waitFor();assert.equal(await future.getAttribute('open'),'');
+   const opener=placeholder.getByRole('button',{name:'History for '+name,exact:true});
+   assert.equal(await opener.getAttribute('aria-expanded'),'true');
+   await page.waitForFunction(id=>{
+    const e=document.getElementById(id)?.closest('.asc-box')?.querySelector('.asc-head');if(!e)return false;
+    const r=e.getBoundingClientRect(),header=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+    return document.activeElement===e&&r.width>0&&r.height>0&&r.top>=header-.5&&r.bottom<=innerHeight+.5&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   },id);
+   assert.match(await panel.innerText(),/Not yet released in 1.0.0/);
+   assert.deepEqual(await placeholder.locator('.asc-head').evaluateAll(es=>es.map(e=>e.getAttribute('aria-expanded'))),futureHistoryNames.map(n=>n===name?'true':'false'));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  };
+  for(const name of futureHistoryNames){
+   await page.goBack();await page.waitForURL(base+'#page=classes');
+   await search.fill('Knight');await search.clear();assert.equal(await future.getAttribute('open'),null);
+   await page.goto(base+'#asc-history-cls-unreleased-'+encodeURIComponent(name));await checkFutureHistory(name);
+  }
+  if(width===1920){
+   // Same existing browser/page, separate cold direct visit with no stale
+   // disclosure state or prior class renderer.
+   await page.goto('about:blank');await page.goto(base+'#asc-history-cls-unreleased-'+encodeURIComponent(futureHistoryNames[0]));await checkFutureHistory(futureHistoryNames[0]);
+  }
+  console.log('PASS',engine,width,'ten playable groups, optional exact future roadmap, search and direct history');
   await page.close();
  }}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

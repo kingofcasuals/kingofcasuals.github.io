@@ -113,6 +113,7 @@ const channel='https://www.twitch.tv/emp1241';
      // At narrower desktop widths the existing horizontal strip scrolls; do
      // not require all eight tabs to fit at once.
      assert.ok(s.tabs[0].hit&&s.tabs[1].hit,msg);
+     if(s.width>=1363)assert.ok(s.tabs.every(x=>x.hit),msg);
      assert.ok(s.doc<=s.width+1,msg);
     };
     await p.goto(base);await field.waitFor();

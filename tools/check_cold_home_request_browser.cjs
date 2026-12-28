@@ -48,7 +48,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return
    try{
     await p.goto(base,{waitUntil:'domcontentloaded'});
     await requested.promise;
-    await p.locator('#guide-view-message').filter({hasText:/Loading Overview/}).waitFor();
+    await p.locator('#guide-view-message').filter({hasText:/^Loading Home…$/}).waitFor();
     assert.equal(await p.locator('#home-build-query').count(),0,'no partial/preview Home');
     assert.equal(requests.filter(x=>home.test(x)).length,1,'early response reused; current async state awaits it');
    }finally{release.resolve();}
@@ -85,7 +85,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return
    await p.route(url=>home.test(url.pathname),async r=>{request.resolve();await release.promise;try{await r.continue()}catch{};});
    try{
     await p.goto(base,{waitUntil:'domcontentloaded'});await request.promise;
-    await p.locator('#guide-view-message').filter({hasText:/Loading Overview/}).waitFor();
+    await p.locator('#guide-view-message').filter({hasText:/^Loading Home…$/}).waitFor();
     await p.locator('#btnNextPage').click();await p.locator('#page-analytics.active').waitFor();
    }finally{release.resolve();}
    await p.evaluate(()=>new Promise(requestAnimationFrame));

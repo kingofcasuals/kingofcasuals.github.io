@@ -390,8 +390,9 @@
   #ver-archive, #cat-archive, #source-archive { min-inline-size: 0; max-inline-size: 100%; }
   /* Keep enlarged History filter labels inside their toolbar. */
   #cat-p100, #source-p100 { min-inline-size: 0; max-inline-size: 100%; }
+  #cat-p100 { min-block-size:48px; min-width:44px; }
   @media (max-width:500px) {
-    :is(#cat-p100,#source-p100) { min-block-size:44px; }
+    #source-p100 { min-block-size:44px; }
     @supports (appearance:base-select) {
       :is(#cat-p100,#source-p100), :is(#cat-p100,#source-p100)::picker(select) { appearance:base-select; }
       :is(#cat-p100,#source-p100), :is(#cat-p100,#source-p100) option { white-space:normal; overflow-wrap:anywhere; }
@@ -427,6 +428,9 @@
 
   /* Class Cards — All Ascendancy Timelines Rolled Up By Default */
   .class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 15px; }
+  .class-future-roadmap { grid-column:1/-1; min-width:0; border:1px solid var(--border-dim); border-radius:12px; background:var(--bg-panel); }
+  .class-future-roadmap > summary { min-height:48px; padding:12px 16px; color:var(--text-primary); font-weight:700; line-height:1.5; cursor:pointer; overflow-wrap:anywhere; }
+  .class-future-roadmap > .class-card { margin:0 10px 10px; min-width:0; }
   .class-card {
     background: var(--bg-panel); border: 1px solid var(--border-dim); border-radius: 12px;
     padding: 15px 17px; transition: border-color 0.15s;
@@ -632,7 +636,6 @@
 .entry-list{content-visibility:auto;contain-intrinsic-size:auto 500px}.entry-row{content-visibility:auto;contain-intrinsic-size:auto 56px}
 /* Keep filtered single-result controls reachable without nested layout skipping. */
 .entry-list:has(> .entry-row:only-child) { content-visibility: visible; }
-.category-tabs{display:flex;flex:0 0 100%;min-inline-size:0;gap:6px;flex-wrap:wrap}.category-tabs button{font-size:11px}.category-tabs button.active{color:var(--gold);border-color:var(--gold)}
 
 /* Do not animate native Back past Search’s restored result and focus. */
 html[data-analytics-patch-return],
@@ -702,7 +705,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(max-width:600px){.release-panel{padding:10px}.release-current h3{font-size:14px}.patch-summary-roll .summary-date{margin-left:0;flex:1 1 100%;font-size:11px}.version-label{display:none}#ver-p100{max-width:100%;width:100%}}
 
 
-.gear-scope{margin:0 0 12px;padding:11px 13px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:9px;color:var(--text-secondary);font-size:13px;line-height:1.5}.gear-scope strong{color:var(--text-primary)}.gear-scope .gear-counts{font-size:12px;color:var(--gold);font-family:var(--mono);margin-bottom:5px}.category-tabs button[data-category="Weapons"],.category-tabs button[data-category="Unique Items"]{font-weight:800;border-color:rgba(212,166,70,.65)}.category-tabs button[data-category="Weapons"].active,.category-tabs button[data-category="Unique Items"].active{background:var(--gold-dim);color:var(--gold)}#weapon-family-p100[hidden],.gear-scope[hidden]{display:none!important}
+.gear-scope{margin:0 0 12px;padding:11px 13px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:9px;color:var(--text-secondary);font-size:13px;line-height:1.5}.gear-scope strong{color:var(--text-primary)}.gear-scope .gear-counts{font-size:12px;color:var(--gold);font-family:var(--mono);margin-bottom:5px}#weapon-family-p100[hidden],.gear-scope[hidden]{display:none!important}
 
 /* Compact current-patch strip; existing palette and responsive layout. */
 .home-update-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -903,7 +906,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   }
   @media (max-width:760px) {
     #source-global, .global-scope-summary .btn { min-height:44px; font-size:16px; }
-    [data-vgroup] button.chip, .category-tabs button { min-block-size:44px; min-inline-size:44px; }
+    [data-vgroup] button.chip { min-block-size:44px; min-inline-size:44px; }
   }
   .checked-gems-filter input { flex-shrink:0; accent-color:var(--gold); }
   [id^="checked-gems-status-"]:not([hidden]) { margin:0 0 10px; overflow-wrap:anywhere; }

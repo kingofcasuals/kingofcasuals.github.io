@@ -71,6 +71,22 @@ try{
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const originalInfo=await p.locator('#pagerInfo').textContent();
  assert.match(originalInfo,/Page 1 of 8/);
+ const navLabels=[["overview","Home"],["analytics","Patch Analysis"],["classes","Classes & Ascendancies"],["p100","1.x Patch History"],["tips","Tips"],["archive","Early Access Archive"],["search-roadmap","Global Search"],["media","Media"]];
+ const navState=()=>p.evaluate(()=>{
+  const read=(node,top)=>[node.dataset.page,top?[...node.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim():node.firstElementChild.textContent.trim(),node.classList.contains('active'),node.getAttribute('aria-current')];
+  return {side:[...document.querySelectorAll('#sidebar .nav-link[data-page]')].map(n=>read(n,false)),
+   top:[...document.querySelectorAll('.page-tab[data-page]')].map(n=>read(n,true)),
+   pills:[...document.querySelectorAll('#sidebar .nav-link .nav-pill')].map(e=>[e.parentElement.dataset.page,e.textContent.trim()]),
+   pager:document.getElementById('pagerInfo').textContent};
+ });
+ async function verifyNav(activeIndex){
+  const state=await navState(),row=(id,label,index,top)=>[id,top?label:(index+1)+'. '+label,index===activeIndex,index===activeIndex?'page':null];
+  assert.deepEqual(state.side,navLabels.map(([id,label],index)=>row(id,label,index,false)));
+  assert.deepEqual(state.top,navLabels.map(([id,label],index)=>row(id,label,index,true)));
+  assert.deepEqual(state.pills,[['overview','START'],['analytics','CHANGES']]);
+  assert.equal(state.pager,'Page '+(activeIndex+1)+' of 8 — '+navLabels[activeIndex][1]);
+ }
+ await verifyNav(0);
  const ids=['analytics','classes','p100','tips','archive','search-roadmap','media'];
  for(let i=0;i<ids.length;i++){
   await clickStableButton(p,'btnNextPage');
@@ -84,6 +100,7 @@ try{
   if(ids[i]==='p100'||ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
   if(ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch version',exact:true}).count(),1);
   assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 8'));
+  await verifyNav(i+1);
   const viewport=await p.evaluate(()=>({actual:document.documentElement.scrollWidth,expected:innerWidth}));
   assert.ok(viewport.actual<=viewport.expected,`page ${ids[i]} scrolls horizontally at ${width}px: ${viewport.actual} > ${viewport.expected}`);
   if(ids[i]==='classes'){

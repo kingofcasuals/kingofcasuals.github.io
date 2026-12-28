@@ -14,43 +14,46 @@ async function run(b, width) {
   const p = await c.newPage();
   await p.goto(base);
   await p.locator('#hero-patch-action').press('Enter');
-  const group = p.getByRole('group',{name:'Quick patch category',exact:true});
-  const buttons = group.getByRole('button');
+  const group=p.getByRole('combobox',{name:'Patch category',exact:true});
   await group.waitFor();
-  await group.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
-  const layout = () => group.evaluate(async el => {
-   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-   return [...el.querySelectorAll('button')].map(button => {
-    const box = button.getBoundingClientRect();
-    const x = box.left + box.width/2, y = box.top + box.height/2;
-    return {key:button.dataset.category, x, y, docY:y+scrollY, hit:button.contains(document.elementFromPoint(x,y))};
-   });
+  assert.equal(await group.count(),1);
+  assert.equal(await p.getByRole('group',{name:'Quick patch category',exact:true}).count(),0);
+  const options=await group.locator('option').evaluateAll(els=>els.map(e=>e.value));
+  assert.deepEqual(options,['ALL','Classes & Ascendancies','Skills','Support Gems','Weapons','Unique Items','Uniques & Items','Core Mechanics & Tree','Endgame & League','Monsters & QoL']);
+  const ledger=require('../docs/poe2/ledger.json').entries;
+  const layout=()=>group.evaluate(async el=>{
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   return {x,y,docY:y+scrollY,w:r.width,h:r.height,hit:el.contains(document.elementFromPoint(x,y)),focused:el===document.activeElement};
   });
-  const start = await layout();
-  assert.equal(start.length,10);
-  assert.ok(start.every(t=>t.hit),'all initial category centers reachable');
-  // Use the initial coordinates. Locator clicks could scroll a displaced button back into view.
-  for (const key of ['Skills','Support Gems','Weapons','Unique Items','ALL']) {
-   const target = start.find(t=>t.key===key);
-   if (phone) await p.touchscreen.tap(target.x,target.y);
-   else await p.mouse.click(target.x,target.y);
-   const current = await layout();
-   assert.equal(await p.locator('#cat-p100').inputValue(),key);
-   assert.equal(await group.locator('[aria-pressed=true]').getAttribute('data-category'),key);
-   for (const [i,t] of current.entries()) {
-    const dy=t.y-start[i].y, docDelta=t.docY-start[i].docY;
-    assert.ok(Math.abs(dy)<=1 && Math.abs(docDelta)<=1 && t.hit,
-     key+' moved '+t.key+' by '+dy+' screen px and '+docDelta+' document px');
+  const expectedRows=(ver,source,cat)=>ledger.filter(e=>e.ver===ver&&(source==='ALL'||/^(Checked|Confirmed)/.test(e.source_status))&&(cat==='ALL'||(cat==='Weapons'?(e.cat==='Weapons'||(e.cat==='Unique Items'&&Array.isArray(e.weapon_family)&&e.weapon_family.length>0)):(e.cat===cat||(e.related_cats||[]).includes(cat)))));
+  for(const ver of ['1.0.0','1.0.1']){
+   await p.locator('#ver-p100').selectOption(ver);
+   await group.selectOption('ALL');
+   await group.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await group.press('Tab');await p.keyboard.press('Shift+Tab');
+   const start=await layout();
+   assert.ok(start.hit&&start.focused&&start.w>=44&&start.h>=44);
+   const source=await p.locator('#source-p100').inputValue();
+   assert.ok(['ALL','CHECKED'].includes(source));
+   for(const cat of options){
+    // The platform select popup is browser-owned. Use exact select values,
+    // not simulated pointer selection of popup options, and retain native focus/hit proof.
+    await group.selectOption(cat);
+    const now=await layout(),rows=expectedRows(ver,source,cat);
+    assert.equal(await group.inputValue(),cat);
+    assert.ok(now.hit&&now.focused&&now.w>=44&&now.h>=44);
+    assert.ok(Math.abs(now.y-start.y)<=1&&Math.abs(now.docY-start.docY)<=1,JSON.stringify({ver,cat,start,now}));
+    assert.equal(await p.locator('#count-p100').innerText(),rows.length?'Showing 1–'+Math.min(25,rows.length)+' of '+rows.length+' matches':'0 matches');
+    const ids=await p.locator('#container-p100 .entry-row').evaluateAll(els=>els.map(el=>el.dataset.eid));
+    assert.equal(ids.length,Math.min(25,rows.length));
+    assert.ok(ids.every(id=>rows.some(e=>e.id===id)));
+    const family=p.locator('#weapon-family-p100');
+    assert.equal(await family.isVisible(),cat==='Weapons');
+    if(cat==='Weapons')assert.equal(await family.evaluate(el=>el.previousElementSibling.matches('.toolbar-row')),true);
    }
-  }
-  await buttons.first().focus();
-  for (const [i,t] of start.entries()) {
-   if (i) await p.keyboard.press('Tab');
-   await p.keyboard.press(i%2?'Space':'Enter');
-   const current=await layout();
-   assert.equal(await p.locator('#cat-p100').inputValue(),t.key);
-   assert.ok(await buttons.nth(i).evaluate(el=>el===document.activeElement && el.matches('[aria-pressed=true]')));
-   assert.ok(current[i].hit && Math.abs(current[i].y-t.y)<=1 && Math.abs(current[i].docY-t.docY)<=1);
+   assert.equal(await p.locator('#ver-p100').inputValue(),ver);
+   assert.equal(await p.locator('#source-p100').inputValue(),source);
   }
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  } finally { await c.close(); }

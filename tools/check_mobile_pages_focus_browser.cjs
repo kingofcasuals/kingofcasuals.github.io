@@ -16,6 +16,8 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    const open=async()=>{assert.equal(await menu.getAttribute('aria-expanded'),'true');assert.equal(await sidebar.evaluate(n=>n.classList.contains('open')),true);};
    await p.goto(base);await p.locator('#page-overview.active').waitFor();
    await menu.press('Enter');await open();await active(initial);
+   assert.deepEqual(await sidebar.locator('.nav-link[data-page] > span:first-child').allTextContents(),["1. Home","2. Patch Analysis","3. Classes & Ascendancies","4. 1.x Patch History","5. Tips","6. Early Access Archive","7. Global Search","8. Media"]);
+   assert.equal(await sidebar.locator('.nav-link[aria-current="page"]').getAttribute('data-page'),'overview');
    await p.keyboard.press('Shift+Tab');await open();await active('#sidebar .soc-discord');
    await p.keyboard.press('Tab');await open();await active(initial);
    const last=sidebar.getByRole('button',{name:'Close all sections',exact:true});
@@ -46,6 +48,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    const classes=sidebar.locator('[data-page="classes"]');
    await classes.press('Enter');await active('#page-classes.active h2');await closed();
    await menu.press('Enter');await open();await active('#sidebar .nav-link[data-page="classes"]');
+   assert.equal(await sidebar.locator('.nav-link[aria-current="page"]').getAttribute('data-page'),'classes');
    assert.ok(await classes.evaluate(n=>{const a=n.getBoundingClientRect(),b=n.closest('#sidebar').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1;}),'active route fits inside the scrollable sidebar');
    const outside=p.locator('#classSearch');
    await outside.focus();await closed();await active('#classSearch');
