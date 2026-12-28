@@ -253,13 +253,21 @@ export function createAllocationPlanner(graph,rules={}) {
   }
   return blocked('route-unavailable',{pool});
  }
+ function changeRouteAttribute(s,preview,choice){
+  if(!preview||routeStates.get(preview)!==s)return blocked('stale-route');
+  if(!attrOK(choice)||!preview.steps.some(id=>map.get(id)?.attribute))return blocked('invalid-attribute-choice');
+  if(choice===preview.attributeDefault)return preview;
+  const token=Object.freeze({...preview,attributeDefault:choice});
+  routeStates.delete(preview);routeStates.set(token,s);
+  return token;
+ }
  function commitRoute(s,preview){
   if(!preview||routeStates.get(preview)!==s)return blocked('stale-route',{state:s});
   routeStates.delete(preview);
   // Work on temporary immutable states. Return the original on any failure.
   let next=s,result;
   for(const id of preview.steps){
-   result=allocate(next,id);
+   result=map.get(id)?.attribute?chooseAttribute(next,id,preview.attributeDefault):allocate(next,id);
    if(!result.ok)return {...result,state:s};
    next=result.state;
   }
@@ -307,7 +315,7 @@ export function createAllocationPlanner(graph,rules={}) {
   if(!s||!own(classes,s.classId)||!own(nodes,id))return null;
   return classes[s.classId].projectedNodes?.[id]??null;
  }
- return Object.freeze({newState,changeAscendancy,inspect,allocate,chooseAttribute,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,hasPendingEffect,restoreBuild});
+ return Object.freeze({newState,changeAscendancy,inspect,allocate,chooseAttribute,cycleAttribute,previewRoute,changeRouteAttribute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,hasPendingEffect,restoreBuild});
 }
 
 // Adapter emits an inspectable export wider than our conservative allocation

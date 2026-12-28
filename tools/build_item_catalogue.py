@@ -3373,7 +3373,7 @@ def confirmed_named_equip_hint(envelope,historical,labels):
         return {}
     return {'equip_hint':dict(gates)}
 
-# A two-card pilot. Details remain the authority; the index carries one exact
+# Exact finite closed-card effects. Details remain the authority; the index carries one exact
 # effect only from digest-pinned, already reviewed ordinary/named regular data.
 def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
     if historical or labels.get('renamed_to') or labels.get('withdrawn_filter_notice') or 'removed' in labels.get('filter_statuses',[]):
@@ -3389,6 +3389,28 @@ def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
         gate=envelope.get('base_reference',{})
         if (current.get('base_id'),current.get('name'),current.get('slot'),current.get('metadata'),current.get('source_version'),current.get('source'),current.get('availability_record'))==(2624,'Iron Ring','Ring','Metadata/Items/Rings/FourRing1','1.0.1','https://vaal.tools/items/ring_iron_ring/','Iron Ring 1 Adds 1 to 4 Physical Damage to Attacks Act 1, The Riverbank (lvl 1)') and gate.get('level')==1 and gate.get('name')=='Iron Ring' and gate.get('slot')=='Ring' and envelope.get('reviewed',[]).count(['Implicit','Adds 1 to 4 Physical Damage to Attacks','steam-27351993'])==1:
             return {'card_effect_hint':{'kind':'physical_attack_damage','min':1,'max':4,'level':1,'version':'1.0.1'}}
+    if identity==('unique:lifesprig:regular','Lifesprig','unique','Wand','regular') and detail_sha=='b0dda2cd42da2ed1ce2e610f34a0dd9d2d2c4b4352a0aaca36c1dc794f928521':
+        current=envelope.get('current_weapon_tooltip',{})
+        if (current.get('name'),current.get('base'),current.get('slot'),current.get('kind'),current.get('variant'),current.get('build'),current.get('primary_source'),current.get('secondary_source'),current.get('preserved_change_source'))==('Lifesprig','Attuned Wand','Wand','unique','regular','1.0.0b','https://vaal.tools/uniques/lifesprig/','https://poe2db.tw/us/Lifesprig','ggg-100-unique-lifesprig') and rec.get('change_source')=='ggg-100-unique-lifesprig' and current.get('native',[]).count('+(1–3) to Level of all Spell Skills')==1:
+            return {'card_effect_hint':{'kind':'spell_skill_levels','min':1,'max':3,'version':'1.0.0b'}}
+    if identity==('unique:wanderlust:regular','Wanderlust','unique','Boots','regular') and detail_sha=='360049e7906f5f8f112bdf4b6bdd7085d60b4b1205f32c35847c4171e0b95bd5':
+        profile=envelope.get('current_unique_profile',{})
+        if (profile.get('unique_id'),profile.get('name'),profile.get('base'),profile.get('slot'),profile.get('evidence'),profile.get('pob_file'),profile.get('source_lines'))==(109,'Wanderlust','Wrapped Sandals','Boots','pob_repoe','boots.lua',[138,143]) and all(profile.get('stats',[]).count(x)==1 for x in [['fixed_numeric','20% increased Movement Speed',140],['fixed_effect','Your speed is unaffected by Slows',143]]):
+            return {'card_effect_hint':{'kind':'movement_speed_unaffected_by_slows','speed':20,'version':'1.0.0'}}
+    if identity==('unique:quill-rain:regular','Quill Rain','unique','Bow','regular') and detail_sha=='81920c4c27269e3bc2f553dbf38536c2dcde21a5766fc980be41808ebce9a7a5':
+        profile=envelope.get('current_unique_profile',{})
+        if (profile.get('unique_id'),profile.get('name'),profile.get('base'),profile.get('slot'),profile.get('evidence'),profile.get('pob_file'),profile.get('source_lines'))==(215,'Quill Rain','Shortbow','Bow','pob_repoe','bow.lua',[85,90]) and all(profile.get('stats',[]).count(x)==1 for x in [['fixed_numeric','100% increased Attack Speed',87],['fixed_numeric','40% less Attack Damage',90]]):
+            return {'card_effect_hint':{'kind':'attack_speed_damage_tradeoff','speed':100,'less_damage':40,'version':'1.0.0'}}
+    if identity==('unique:blackheart:regular','Blackheart','unique','Ring','regular') and detail_sha=='c0fe4359a9d2d28250ee5294d77f9b6cd90289f65aabce0539378d7943c3153e':
+        current=envelope.get('current_named_ring_native',{})
+        fact={'current_source':'https://poe2db.tw/us/Blackheart','kind':'fixed_numeric','reference_source':'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L75','text':'25% chance to Intimidate Enemies for 4 seconds on Hit'}
+        if (current.get('base'),current.get('build'),current.get('source'),current.get('corroboration'),current.get('corroborationScope'))==('Iron Ring','1.0.0b','https://vaal.tools/uniques/blackheart/','https://poe2k.com/db/uniques/blackheart','native effects') and current.get('explicit',[]).count(fact['text'])==1 and envelope.get('current_unique_facts',[]).count(fact)==1:
+            return {'card_effect_hint':{'kind':'intimidate_on_hit','chance':25,'seconds':4,'version':'1.0.0b'}}
+    if identity==('base:bloodstone-amulet:regular','Bloodstone Amulet','base','Amulet','regular') and detail_sha=='d785e90d2b43ae5d8629e420ace08225a33b2a7a66d45f8e8477d8e89d113951':
+        current=envelope.get('current_accessory_base_art_101',{})
+        observed=envelope.get('range_observations',{})
+        if (current.get('base_id'),current.get('name'),current.get('slot'),current.get('metadata'),current.get('source_version'),current.get('source'),current.get('availability_record'))==(2608,'Bloodstone Amulet','Amulet','Metadata/Items/Amulets/FourAmulet7','1.0.1','https://vaal.tools/items/amulet_bloodstone_amulet/','Bloodstone Amulet 18 +(30-40) to maximum Life Act 2, Mawdun Mine (lvl 18)') and (observed.get('name'),observed.get('variant'),observed.get('current_build'),observed.get('current_implicit'))==('Bloodstone Amulet','regular','1.0.0.2',['+30–40 Maximum Life.']):
+            return {'card_effect_hint':{'kind':'maximum_life','min':30,'max':40,'version':'1.0.1'}}
     return {}
 
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False,named_upgrades=None):

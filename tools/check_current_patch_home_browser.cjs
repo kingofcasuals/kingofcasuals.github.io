@@ -73,7 +73,7 @@ const visible=loc=>loc.evaluate(n=>{
     }),'a hidden amendments action stays hidden after being relocated');
     assert.match(await home.locator('.home-early-launch').innerText(),/Dec 11, 2026 · Original 1.0 launch/);
     assert(await home.evaluate(root=>{
-     const list=['#home-build-search','#home-play-title','#home-101-notice-title','#home-101-notice-link','.home-quick-tools','#home-build-watchlist','#home-skill-synergy','.home-guide-planner','#home-change-title','#hero-patch-action','#home-live-patch','#home-latest-amendments','#home-101-earlier-title','#home-upcoming-title','#home-castle-event-title','.home-clock-strip'].map(s=>root.querySelector(s));
+     const list=['#home-build-search','#home-play-title','#home-101-notice-title','#home-101-notice-link','.home-quick-tools','#home-build-watchlist','#home-skill-synergy','.home-guide-planner','#home-castle-event-title','#home-war-atlas-title','#home-101-earlier-title','#home-change-title','#hero-patch-action','#home-live-patch','#home-latest-amendments','#home-upcoming-title','.home-clock-strip'].map(s=>root.querySelector(s));
      return list.slice(1).every((node,i)=>list[i].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING)
       &&document.documentElement.scrollWidth===document.documentElement.clientWidth;
     }));

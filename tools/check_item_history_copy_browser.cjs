@@ -51,7 +51,7 @@ const cases=[
    assert.equal(new URL(p.url()).hash,hash,'disclosure keyboard interaction preserves direct link');
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
-  // The exact two reviewed summaries are visible before opening Details.
+  // The exact reviewed summaries are visible before opening Details.
   // Do not fetch their shards to paint the summaries, or copy to parent/older items.
   await p.goto('about:blank');
   const requested=[]; p.on('request',r=>requested.push(r.url()));
@@ -62,7 +62,13 @@ const cases=[
   const effect=id=>card(id).locator(':scope > [data-item-effect-hint]');
   const status=p.locator('[data-item-status]');
   const gold='unique:goldrim:regular',rm='unique:goldrim:runemastered',iron='base:iron-ring:regular';
-  const expected={ [gold]:'+25–35% to all Elemental Resistances',[iron]:'Adds 1–4 Physical Damage to Attacks · Level 1'};
+  const expected={ [gold]:'+25–35% to all Elemental Resistances',[iron]:'Adds 1–4 Physical Damage to Attacks · Level 1',
+   "unique:lifesprig:regular": "+1–3 to Level of all Spell Skills",
+   "unique:wanderlust:regular": "20% increased Movement Speed · Speed unaffected by Slows",
+   "unique:quill-rain:regular": "100% increased Attack Speed · 40% less Attack Damage",
+   "unique:blackheart:regular": "25% chance to Intimidate Enemies for 4 seconds on Hit",
+   "base:bloodstone-amulet:regular": "+30–40 to maximum Life"
+  };
   const checkClosed=async(id)=>{
    await detail(id).waitFor();
    assert.equal(await detail(id).getAttribute('aria-expanded'),'false');
@@ -111,7 +117,42 @@ const cases=[
   for(const [query,id] of [['Felt Cap','base:felt-cap:regular'],['Prized Pain','unique:prized-pain:regular'],['Two-Stone Ring','base:two-stone-ring-cold-and-lightning-resistance:regular']]){
    await q.fill(query);await detail(id).waitFor();assert.equal(await p.locator('[data-item-effect-hint]').count(),0);
   }
-  console.log('PASS',engine,width,'current/history scope, distinct old evidence, exact citation, keyboard and direct links; two exact closed-card effects and no eager detail request');
+  const extra=[
+   ['Lifesprig','unique:lifesprig:regular','[data-current-weapon-tooltip="1.0.0b"]',/1–3\) to Level of all Spell Skills/,[]],
+   ['Wanderlust','unique:wanderlust:regular','[data-current-unique-reference]',/20% increased Movement Speed[\s\S]*Your speed is unaffected by Slows/,['unique:wanderlust:runemastered']],
+   ['Quill Rain','unique:quill-rain:regular','[data-current-unique-reference]',/100% increased Attack Speed[\s\S]*40% less Attack Damage/,['unique:quill-rain:runeforged','socketable:legacy-of-quill-rain:regular']],
+   ['Blackheart','unique:blackheart:regular','[data-named-ring-native]',/25% chance to Intimidate Enemies for 4 seconds on Hit/,[]],
+   ['Bloodstone Amulet','base:bloodstone-amulet:regular','[data-item-current-implicits]',/\+30–40 Maximum Life/,['base:enriched-bloodstone-amulet:regular']]
+  ];
+  for(const [name,id,marker,pattern,siblings] of extra){
+   await version.selectOption('current');await q.fill(name);
+   await checkClosed(id);
+   const art=card(id).locator('[data-item-card-art]');
+   assert.equal(await art.count(),1);assert.ok(await art.isVisible());
+   assert.ok(await art.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;}));
+   assert.equal(await status.innerText(),'Showing 1–'+(siblings.length+1)+' of '+(siblings.length+1)+' matching '+(siblings.length?'items.':'item.'));
+   assert.equal(await p.locator('[data-item-effect-hint]').count(),1,name+' only the exact standard item has a closed effect');
+   for(const sibling of siblings){await detail(sibling).waitFor();assert.equal(await effect(sibling).count(),0);}
+   const detailPrefix='/'+id.replaceAll(':','--')+'.';
+   assert.equal(requested.filter(u=>u.includes(detailPrefix)).length,0,name+' no eager detail fetch');
+   await detail(id).press('Enter');
+   const pane=card(id).getByRole('region',{name:name+' item details',exact:true});
+   const source=pane.locator(marker);
+   await source.waitFor();await source.scrollIntoViewIfNeeded();
+   await p.waitForFunction(({id,marker,source,flags})=>{
+    const card=document.querySelector('[data-item-id="'+id+'"]')?.parentElement,section=card?.querySelector(marker);
+    return section?.getBoundingClientRect().height>0&&new RegExp(source,flags).test(section.innerText);
+   },{id,marker,source:pattern.source,flags:pattern.flags});
+   assert.match(await source.innerText(),pattern);
+   await p.goBack();await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id,id);
+   await checkClosed(id);assert.equal(await q.inputValue(),name);
+   assert.ok(await detail(id).evaluate(el=>el===document.activeElement));
+   await version.selectOption('all');await checkClosed(id);
+   for(const sibling of siblings)assert.equal(await effect(sibling).count(),0);
+   await version.selectOption('historic');await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+   assert.equal(await p.locator('[data-item-effect-hint]').count(),0);
+  }
+  console.log('PASS',engine,width,'current/history scope, distinct old evidence, exact citation, keyboard and direct links; seven exact closed-card effects and no eager detail request');
   await p.close();
  }}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

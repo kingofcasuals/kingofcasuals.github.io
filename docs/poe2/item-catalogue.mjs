@@ -7114,6 +7114,26 @@ function listedNamedUpgradeModifiers(g,o){
      row.detail?.sha256==='dd2a07f875ad9881e74f40e138efcdf627b91b2e1e2e5191e4bd36de2472fe1b'&&
      Object.keys(hint).length===5&&hint.kind==='physical_attack_damage'&&hint.min===1&&hint.max===4&&hint.level===1&&hint.version==='1.0.1')
    return 'Adds 1–4 Physical Damage to Attacks · Level 1';
+  if(row.id==="unique:lifesprig:regular"&&row.name==="Lifesprig"&&row.kind==="unique"&&row.slot==="Wand"&&
+     row.detail?.sha256==="b0dda2cd42da2ed1ce2e610f34a0dd9d2d2c4b4352a0aaca36c1dc794f928521"&&
+     Object.keys(hint).length===4&&hint.kind==="spell_skill_levels"&&hint.min===1&&hint.max===3&&hint.version==="1.0.0b")
+   return "+1–3 to Level of all Spell Skills";
+  if(row.id==="unique:wanderlust:regular"&&row.name==="Wanderlust"&&row.kind==="unique"&&row.slot==="Boots"&&
+     row.detail?.sha256==="360049e7906f5f8f112bdf4b6bdd7085d60b4b1205f32c35847c4171e0b95bd5"&&
+     Object.keys(hint).length===3&&hint.kind==="movement_speed_unaffected_by_slows"&&hint.speed===20&&hint.version==="1.0.0")
+   return "20% increased Movement Speed · Speed unaffected by Slows";
+  if(row.id==="unique:quill-rain:regular"&&row.name==="Quill Rain"&&row.kind==="unique"&&row.slot==="Bow"&&
+     row.detail?.sha256==="81920c4c27269e3bc2f553dbf38536c2dcde21a5766fc980be41808ebce9a7a5"&&
+     Object.keys(hint).length===4&&hint.kind==="attack_speed_damage_tradeoff"&&hint.speed===100&&hint.less_damage===40&&hint.version==="1.0.0")
+   return "100% increased Attack Speed · 40% less Attack Damage";
+  if(row.id==="unique:blackheart:regular"&&row.name==="Blackheart"&&row.kind==="unique"&&row.slot==="Ring"&&
+     row.detail?.sha256==="c0fe4359a9d2d28250ee5294d77f9b6cd90289f65aabce0539378d7943c3153e"&&
+     Object.keys(hint).length===4&&hint.kind==="intimidate_on_hit"&&hint.chance===25&&hint.seconds===4&&hint.version==="1.0.0b")
+   return "25% chance to Intimidate Enemies for 4 seconds on Hit";
+  if(row.id==="base:bloodstone-amulet:regular"&&row.name==="Bloodstone Amulet"&&row.kind==="base"&&row.slot==="Amulet"&&
+     row.detail?.sha256==="d785e90d2b43ae5d8629e420ace08225a33b2a7a66d45f8e8477d8e89d113951"&&
+     Object.keys(hint).length===4&&hint.kind==="maximum_life"&&hint.min===30&&hint.max===40&&hint.version==="1.0.1")
+   return "+30–40 to maximum Life";
   return null;
  }
 

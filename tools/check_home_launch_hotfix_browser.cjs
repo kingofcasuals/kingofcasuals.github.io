@@ -79,10 +79,10 @@ async function sources(section) {
     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
     const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};};
     const priority=root.querySelector('.home-entry-grid'),tools=root.querySelector('.home-quick-tools'),old=root.querySelector('.home-early-launch'),older=root.querySelector('[aria-labelledby="home-101-earlier-title"]'),upcoming=root.querySelector('[aria-labelledby="home-upcoming-title"]'),event=root.querySelector('.home-event-art-grid');
-    const groups=[priority,tools,old,older,upcoming,event,root.querySelector('.home-clock-strip')];
+    const groups=[priority,tools,event,older,old,upcoming,root.querySelector('.home-clock-strip')];
     const targets=['#home-101-notice-link','#home-build-watchlist','#home-skill-synergy','.home-guide-planner .btn'].map(s=>box(root.querySelector(s)));
-    const rects=groups.map(box);
-    return {ordered:groups.slice(1).every((n,i)=>groups[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING),rects,targets,viewport:[innerWidth,innerHeight],scroll:scrollY,overflow:document.documentElement.scrollWidth>innerWidth+1};
+    const rects=groups.map(box),currentEventHeadings=['#home-castle-event-title','#home-war-atlas-title'].map(s=>box(root.querySelector(s)));
+    return {currentEventHeadings,ordered:groups.slice(1).every((n,i)=>groups[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING),rects,targets,viewport:[innerWidth,innerHeight],scroll:scrollY,overflow:document.documentElement.scrollWidth>innerWidth+1};
    });
    await home.locator('#home-101-notice-link').waitFor();
    const checkLayout=async()=>{
@@ -104,6 +104,7 @@ async function sources(section) {
     const m=await checkLayout();
     assert.equal(m.scroll,0,JSON.stringify(m));
     assert.ok(m.targets.every(r=>r.top>=0&&r.bottom<=936&&r.hit),JSON.stringify(m));
+    assert.ok(m.currentEventHeadings.every(r=>r.top>=0&&r.bottom<=936&&r.hit)&&m.rects[2].top<m.rects[4].top,JSON.stringify(m));
     await p.setViewportSize({width,height:850});
    }
    const banner = p.locator('#page-overview.active #home-launch-stability');
