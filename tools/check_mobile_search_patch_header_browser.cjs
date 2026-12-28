@@ -25,6 +25,7 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
       const y=await p.evaluate(()=>scrollY);
       out.push(Math.round(b.y+y));
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      if(check&&width<=680)assert.equal(await p.locator('#global-coverage-details').isVisible(),false);
       if(check&&query==='Agnar'){
        const header=results.locator('.patch-block > .patch-header').first();
        assert.ok(await header.locator('.release-date').isVisible());
@@ -51,6 +52,74 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
        await roll.press('Enter');assert.ok(!(await roll.evaluate(e=>e.parentElement.open)));
       }
      }
+     if(width>680){
+      const coverage=p.locator('#global-coverage-details');
+      const coverageTitle=coverage.locator(':scope > summary');
+      const count=p.locator('#count-global');
+      const exactCases=[
+       ['Rapid Attacks III',['p100-sup-rem-rapid-attacks-iii']],
+       ['Client crash',['p101-hf4-client-crashes']],
+       ['Magma Barrier',['p100-sk-11','p050-sk-magma-barrier']]
+      ];
+      const patchMeta={
+       'p100-sup-rem-rapid-attacks-iii':['1.0.0','DEEPEST DIVE','Released: Dec 11, 2026',['https://pathofexile2.com/community/post/683','https://poe2db.tw/us/Version_1.0.0']],
+       'p101-hf4-client-crashes':['1.0.1','PATCH','Released: Dec 23, 2026',['https://pathofexile2.com/community/post/24252']],
+       'p100-sk-11':['1.0.0','DEEPEST DIVE','Released: Dec 11, 2026',['https://pathofexile2.com/community/post/683','https://poe2db.tw/us/Version_1.0.0']],
+       'p050-sk-magma-barrier':['0.5.0','DEEP DIVE','Released: May 29, 2026',['https://www.pathofexile.com/forum/view-thread/3932540']]
+      };
+      for(const [query,ids] of exactCases){
+       await find.fill(query);
+       await p.waitForFunction(({query,ids})=>document.querySelector('#search-global').value===query&&
+        JSON.stringify([...document.querySelectorAll('#container-global .entry-row')].map(r=>r.dataset.eid))===JSON.stringify(ids),{query,ids});
+       assert.equal(await count.innerText(),'Showing 1–'+ids.length+' of '+ids.length+' matches');
+       const first=results.locator('.entry-row').first();
+       const closed=await first.evaluate(el=>el.getBoundingClientRect().top+scrollY);
+       out.push(Math.round(closed));
+       if(!check)continue;
+       assert.ok(await coverageTitle.isVisible());
+       assert.equal(await coverage.evaluate(el=>el.open),false);
+       const visit=await p.evaluate(()=>({hash:location.hash,depth:history.length}));
+       await coverageTitle.press('Enter');
+       assert.ok(await coverage.evaluate(el=>el.open&&el.firstElementChild===document.activeElement));
+       const copy=coverage.locator('#global-scope-copy');
+       assert.ok(await copy.isVisible());
+       assert.match(await copy.innerText(),/^\d+ patch records total · \d+ documented · \d+ gems with GGG patch-note values · \d+ gem records with numbers from any version/);
+       assert.equal(await copy.innerText(),await coverage.evaluate(el=>el.parentElement.dataset.fullCopy));
+       const expanded=await first.evaluate(el=>el.getBoundingClientRect().top+scrollY);
+       assert.ok(expanded-closed>=10,JSON.stringify({query,closed,expanded}));
+       await coverageTitle.press('Space');assert.equal(await coverage.evaluate(el=>el.open),false);
+       assert.deepEqual(await p.evaluate(()=>({hash:location.hash,depth:history.length})),visit);
+       assert.equal(await count.innerText(),'Showing 1–'+ids.length+' of '+ids.length+' matches');
+       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+       for(const control of ['#search-global','#cat-global','#source-global','#global-reset','#count-global']){
+        assert.ok(await p.locator(control).isVisible(),control+' remains directly accessible');
+       }
+       for(const row of await results.locator('.entry-row').all()){
+        const block=row.locator('xpath=ancestor::section[contains(@class,"patch-block")]');
+        const header=block.locator(':scope > .patch-header');
+        const expected=patchMeta[await row.getAttribute('data-eid')];
+        assert.deepEqual([await header.locator('.ver-pill').innerText(),await header.locator('.tier-pill').innerText(),await header.locator('.release-date').innerText(),await header.locator('a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')))],expected);
+        for(const part of await header.locator('.ver-pill,.tier-pill,.release-date,a').all())assert.ok(await part.isVisible());
+        const roll=block.locator('.patch-summary-roll > summary');
+        await roll.press('Enter');assert.ok(await roll.evaluate(el=>el.parentElement.open));
+        await roll.press('Space');assert.equal(await roll.evaluate(el=>el.parentElement.open),false);
+       }
+      }
+      if(check){
+      const scope=p.locator('#source-global'),summary=p.locator('#global-scope-summary');
+      await scope.selectOption('ALL_NUMBERS');assert.equal(await coverage.isVisible(),false);
+      assert.match(await summary.innerText(),/Includes numbers from patch notes and game files/);
+      await scope.selectOption('DRAFT');assert.equal(await coverage.isVisible(),false);
+      assert.match(await summary.innerText(),/patch records total/);
+      await scope.selectOption('ALL');
+      await find.fill('1.0.0 Magma Barrier');
+      await p.waitForFunction(()=>document.querySelector('#search-global').value==='1.0.0 Magma Barrier'&&
+       !document.querySelector('#container-global').classList.contains('plain-typed-patch-query')&&
+       JSON.stringify([...document.querySelectorAll('#container-global .entry-row')].map(r=>r.dataset.eid))==='["p100-sk-11"]');
+      assert.equal(await coverage.isVisible(),false);
+      assert.match(await summary.innerText(),/patch records total/);
+      }
+     }
      return out;
     } finally {await p.close();}
    }
@@ -59,7 +128,9 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
     const previous=await measure(baseline,false);
     const gains=actual.map((pos,i)=>previous[i]-pos);
     for(const [i,gain] of gains.entries()){
+     if(i>=cases.length){assert.ok(width>680&&gain>=12,['Rapid Attacks III','Client crash','Magma Barrier'][i-cases.length]+': '+gain);continue;}
      if(width<=600&&cases[i][2])assert.ok(gain>=40,cases[i][0]+': '+gain);
+     else if(width>680&&cases[i][2])assert.ok(gain>=12,cases[i][0]+' desktop compact: '+gain);
      else assert.ok(Math.abs(gain)<=1,cases[i][0]+' unchanged: '+gain);
     }
     console.log('PASS',engine,width,JSON.stringify({previous,actual,gains}));

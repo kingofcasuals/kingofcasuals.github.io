@@ -1498,6 +1498,16 @@ html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
  #container-global.plain-typed-patch-query > .patch-block .patch-title-wrap :is(.ver-pill,.tier-pill) {display:inline-block;max-inline-size:100%}
 }
 
+/* Default typed desktop searches keep the patch context but use less space before the answer. */
+@media(min-width:681px) {
+ #container-global.plain-typed-patch-query > .patch-block > .patch-header:has(> .patch-title-wrap) {padding:8px 12px;gap:6px}
+ #container-global.plain-typed-patch-query > .patch-block > .patch-summary-roll {padding:6px 12px}
+}
+#global-coverage-details[hidden]{display:none}
+#global-coverage-details > summary{cursor:pointer;color:var(--gold);font-weight:700}
+#global-coverage-details > #global-scope-copy{display:block;margin-top:6px}
+@media(pointer:coarse){#global-coverage-details > summary{min-block-size:44px;align-content:center}}
+
 #page-p100 .history-heading-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-inline-size:0}
 #history-search-jump {min-block-size:44px;white-space:normal}
 #page-p100 .history-upcoming-actions {display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 12px}
