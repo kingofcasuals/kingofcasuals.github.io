@@ -112,19 +112,39 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   assert.ok(layout.controls.every(x=>x.height>=44&&x.width>0&&x.contained),JSON.stringify({width,...layout}));
   console.log('PASS',engine,width,'clear only masking filter, keyboard focus, query/history and no-results distinction at 200%');
   await page.evaluate(()=>document.documentElement.style.zoom='1');await search.clear();
+  // A hash commit is not completion of the delayed class jump. The generic
+  // Classes Back route can leave the prior highlighted/open card in the DOM;
+  // require the newly rendered card and its genuinely visible route state.
+  const awaitFreshRoadmap=async(previous)=>{
+   try{
+    await page.waitForFunction(old=>{
+     if(location.hash!=='#cls-unreleased')return false;
+     const el=document.querySelector('#page-classes.active #class-future-roadmap[open] #cls-unreleased.highlight');
+     if(!el||el===old||!el.isConnected)return false;
+     const r=el.getBoundingClientRect(),style=getComputedStyle(el);
+     return r.width>0&&r.height>0&&style.display!=='none'&&style.visibility==='visible'&&
+      [...el.querySelectorAll('.asc-head')].map(e=>e.getAttribute('aria-expanded')).join(',')==='true,true';
+    },previous);
+    assert.equal(await placeholder.isVisible(),true);
+   }finally{await previous.dispose();}
+  };
+  await futureSummary.waitFor();
+  const beforeDirect=await placeholder.elementHandle();
   await page.goto(base+'#cls-unreleased');
-  await page.waitForFunction(()=>document.querySelector('#class-future-roadmap[open] #cls-unreleased.highlight'));
-  assert.equal(await placeholder.isVisible(),true);
+  await awaitFreshRoadmap(beforeDirect);
   assert.deepEqual(await placeholder.locator('.asc-head').evaluateAll(es=>es.map(e=>e.getAttribute('aria-expanded'))),['true','true']);
   assert.equal(await placeholder.locator('.asc-timeline').count(),2);
   assert.match(await placeholder.innerText(),/Not yet released in 1.0.0/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.goBack();await page.waitForURL(base+'#page=classes');
+  await classes.waitFor();
   assert.equal(await search.inputValue(),'');
   assert.equal(await playable.count(),10);
+  const beforeForward=await placeholder.elementHandle();
   await page.goForward();await page.waitForURL(base+'#cls-unreleased');
-  await page.waitForFunction(()=>document.querySelector('#class-future-roadmap[open] #cls-unreleased.highlight'));
-  assert.equal(await placeholder.isVisible(),true);
+  await awaitFreshRoadmap(beforeForward);
+  assert.deepEqual(await placeholder.locator('.asc-head').evaluateAll(es=>es.map(e=>e.getAttribute('aria-expanded'))),['true','true']);
+  assert.equal(await placeholder.locator('.asc-timeline').count(),2);
   // Previously generated direct future-history hashes must reveal the
   // enclosing optional group before the original exact heading focus.
   const futureHistoryNames=['Marauder (3 Ascendancies TBD)','Templar (3 Ascendancies TBD)'];
