@@ -91,7 +91,7 @@ jobs:
           printf 'actual_playwright=%s\n' "$actual_pw" >> "$receipt/identity.txt"
           printf '%s  %s\n' 1402c9c8c9107ae70d79d0d57b7f7c6db763059a93f9d2500dbe3129c87726cf tools/check_classes_patch_history_focus_browser.cjs | sha256sum --check --strict
           printf '%s  %s\n' \
-            47eb7acdc7263911f56ad3b8d4e4452be14cda11704c84b638533e6f6c8ce491 tools/check_exact_patch_stats_handoff_browser.cjs \
+            605a2a2247008fae96b12e65cdfbe20e5eda7f59f1f82be7ccb8cdae40921da9 tools/check_exact_patch_stats_handoff_browser.cjs \
             85ca3a1069981bd12d49c0b25ba88bc7a83ad3188203e1738c3d34e8e1ceaea7 tools/native_popup_observer.cjs \
             746d9be145407e806d76bbd5fdae8101c9f161f4080a26512860748b4984c7ff tools/prepare_native_popup_preview.py | sha256sum --check --strict
           sha256sum tools/check_classes_patch_history_focus_browser.cjs tools/check_exact_patch_stats_handoff_browser.cjs tools/native_popup_observer.cjs tools/prepare_native_popup_preview.py > "$receipt/fixture-sha256.txt"

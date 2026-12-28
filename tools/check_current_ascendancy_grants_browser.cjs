@@ -146,7 +146,10 @@ const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cl
       const head=card.getByRole('button',{name:'History for '+name,exact:true});
       const id='asc-history-'+cid+'-'+encodeURIComponent(name),panel=card.locator('[id='+JSON.stringify(id)+']');
       assert.equal(await head.getAttribute('aria-controls'),id);
-      assert.equal(await head.locator('.badge').innerText(),badge);
+      const badgePatch=name==='Lich'?'1.0.0c':'1.0.0';
+      const scopedBadge=head.locator('.badge');
+      assert.equal(await scopedBadge.getAttribute('data-asc-verdict-patch'),badgePatch,name);
+      assert.equal(await scopedBadge.innerText(),badgePatch+' · '+badge,name);
       if(await head.getAttribute('aria-expanded')==='false')await head.press('Enter');
       await panel.locator('.asc-timeline').waitFor({state:'visible'});
       const tree=panel.getByRole('link',{name:'Current 1.0.1 tree',exact:true});
