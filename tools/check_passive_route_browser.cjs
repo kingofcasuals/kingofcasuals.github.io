@@ -77,9 +77,35 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
   a.ok(await group.isVisible());a.ok(await full.isVisible());a.equal(await full.evaluate(e=>e.open),false);
   a.ok(!await steps.isVisible());a.equal(await steps.locator('li').count(),19);
   const summary=full.locator(':scope > summary');a.equal(await summary.innerText(),'Show all 19 steps');
-  if(touch){a.ok((await summary.boundingBox()).height>=44);await summary.tap();}
-  else await summary.press('Enter');
-  a.equal(await full.evaluate(e=>e.open),true);a.ok(await steps.isVisible());
+  // An open attribute can precede delivery of the native toggle event. Observe
+  // the single trusted activation and its completed opening before testing Space.
+  await summary.evaluate(el=>{
+   const details=el.parentElement,controller=new AbortController(),trace={clicks:[],toggles:[]};
+   el.addEventListener('click',event=>trace.clicks.push({trusted:event.isTrusted,within:el.contains(event.target),open:details.open}),{capture:true,passive:true,signal:controller.signal});
+   details.addEventListener('toggle',event=>trace.toggles.push({oldState:event.oldState,newState:event.newState,open:details.open,trusted:event.isTrusted,afterClick:trace.clicks.length>0}),{passive:true,signal:controller.signal});
+   window.__plannerRouteOpening={trace,cleanup:()=>controller.abort()};
+  });
+  let openingFailure=null;
+  try{
+   if(touch){a.ok((await summary.boundingBox()).height>=44);await summary.tap();}
+   else await summary.press('Enter');
+   a.equal(await full.evaluate(e=>e.open),true);a.ok(await steps.isVisible());
+   await p.waitForFunction(()=>{
+    const w=window.__plannerRouteOpening,full=document.getElementById('planner-route-full'),steps=document.getElementById('planner-route-steps');
+    return full.open&&steps.getClientRects().length>0&&w?.trace.toggles.some(e=>e.trusted&&e.oldState==='closed'&&e.newState==='open'&&e.open&&e.afterClick);
+   });
+   const opening=await p.evaluate(()=>window.__plannerRouteOpening.trace);
+   a.deepEqual(opening.clicks,[{trusted:true,within:true,open:false}]);
+   a.deepEqual(opening.toggles.filter(e=>e.afterClick),[{oldState:'closed',newState:'open',open:true,trusted:true,afterClick:true}]);
+  }catch(error){
+   openingFailure=error;
+   try{console.error('Native planner route opening failure evidence',JSON.stringify(await p.evaluate(()=>window.__plannerRouteOpening?.trace)));}
+   catch(diagError){console.error('Native planner route opening diagnostic unavailable',String(diagError));}
+   throw error;
+  }finally{
+   try{await p.evaluate(()=>{window.__plannerRouteOpening?.cleanup();delete window.__plannerRouteOpening;});}
+   catch(cleanupError){if(!openingFailure)throw cleanupError;console.error('Native planner route opening cleanup unavailable',String(cleanupError));}
+  }
   if(!touch)a.equal(await summary.evaluate(e=>e===document.activeElement),true);
   a.deepEqual(await steps.locator('li').evaluateAll(items=>items.map(item=>item.dataset.routeNodeId)),exactRoute);
   a.deepEqual(await steps.locator('li').allTextContents(),['Spell Damage',...Array(17).fill('Attribute · +5 '+attribute),'Armour and Energy Shield']);
@@ -88,6 +114,18 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
   // the exact native key and open-attribute transition before asserting closed.
   await summary.focus();const focused=await summary.evaluate(e=>({exact:e===document.activeElement,tag:document.activeElement?.tagName,id:document.activeElement?.id,open:e.parentElement.open}));
   a.equal(focused.exact,true,JSON.stringify(focused));
+  // Wait for the real focused, open summary to occupy one settled hit target.
+  // No extra activation or forced scrolling; the original bounded wait applies.
+  await p.waitForFunction(async()=>{
+   const full=document.getElementById('planner-route-full'),summary=full.querySelector(':scope > summary');
+   const sample=()=>{
+    const r=summary.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {ok:full.open&&document.activeElement===summary&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=(visualViewport?.height||innerHeight)+1&&summary.contains(hit),rect:[r.x,r.y,r.width,r.height,scrollY]};
+   };
+   const first=sample();if(!first.ok)return false;
+   for(let i=0;i<2;i++){await new Promise(requestAnimationFrame);const next=sample();if(!next.ok||next.rect.some((v,j)=>Math.abs(v-first.rect[j])>1))return false;}
+   return true;
+  },undefined,{polling:'raf'});
   await summary.evaluate(el=>{
    const full=el.parentElement,controller=new AbortController(),trace={keys:[],clicks:[],mutations:[],toggles:[]};
    const snapshot=()=>({activeTag:document.activeElement?.tagName,activeId:document.activeElement?.id,activeSummary:document.activeElement===el,open:full.open,scrollY,rect:el.getBoundingClientRect().toJSON()});

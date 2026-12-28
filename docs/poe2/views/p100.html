@@ -619,7 +619,7 @@
         <div class="toolbar-row">
           <input type="text" id="search-p100" aria-label="Search patch changes" class="search-input" placeholder="Try a skill, item, or mechanic" oninput="renderPatchPage('p100')">
           <button class="btn" type="button" aria-controls="container-p100" onclick="jumpToPatchResults()">Jump to results</button>
-          <label class="version-label" for="ver-p100">Patch</label><select id="ver-p100" class="filter-select" aria-label="Choose full release patch" onchange="renderPatchPage('p100')"></select><select id="weapon-family-p100" class="filter-select" aria-label="Weapon family" onchange="renderPatchPage('p100')" hidden><option value="ALL">All weapon families</option></select>
+          <label class="version-label" for="ver-p100">Patch</label><select id="ver-p100" class="filter-select" aria-label="Choose full release patch" onchange="renderPatchPage('p100')"></select>
           <select id="cat-p100" class="filter-select" aria-label="Patch category" onchange="renderPatchPage('p100')">
             <option value="ALL">All categories</option>
             <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
@@ -632,6 +632,7 @@
           </select>
           <button class="btn" onclick="resetPageFilters('p100')">Reset</button>
         </div>
+        <select id="weapon-family-p100" class="filter-select" aria-label="Weapon family" onchange="renderPatchPage('p100')" hidden><option value="ALL">All weapon families</option></select>
         <fieldset class="release-facet-fields" id="release-facets-p100" hidden>
           <legend>Gear requirements and skill tags</legend>
           <label hidden>Skill tag <select id="facet-tag-p100" aria-label="Skill tag" class="filter-select" onchange="renderPatchPage('p100')"></select></label>

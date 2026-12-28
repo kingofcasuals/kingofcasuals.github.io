@@ -18,7 +18,24 @@ const base=new URL('/',process.argv[2]).href;
    const current=p.locator('#page-p100.active'),currentNumbers=current.locator('#checked-gems-p100'),currentQuery=current.locator('#search-p100');
    await currentNumbers.check();
    await currentQuery.fill('The Last Lament');
-   await current.locator('#p100-category-tabs button[data-category="Weapons"]').press('Enter');
+   const patchCategory=current.getByRole('combobox',{name:'Patch category',exact:true});
+   assert.equal(await patchCategory.count(),1);
+   assert.equal(await current.getByRole('group',{name:'Quick patch category',exact:true}).count(),0);
+   await patchCategory.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await patchCategory.press('Tab');
+   await p.keyboard.press('Shift+Tab');
+   const categoryHit=await patchCategory.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return {focus:el===document.activeElement,hit:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),w:r.width,h:r.height,visible:r.top>=edge-1&&r.bottom<=innerHeight+1};
+   });
+   assert.ok(categoryHit.focus&&categoryHit.hit&&categoryHit.visible&&categoryHit.w>=44&&categoryHit.h>=44,JSON.stringify(categoryHit));
+   await patchCategory.selectOption('Weapons');
+   assert.equal(await patchCategory.evaluate(el=>el===document.activeElement),true);
+   const family=current.locator('#weapon-family-p100');
+   assert.ok(await family.isVisible());
+   assert.equal(await family.evaluate(el=>el.previousElementSibling.matches('.toolbar-row')&&el.nextElementSibling.id==='checked-gems-status-p100'),true);
+   assert.equal(await family.inputValue(),'ALL');
    await current.locator('[data-eid="p100-gear-unique-the-last-lament"]').waitFor({state:'attached'});
    assert.equal(await currentNumbers.isChecked(),false);assert.ok(await currentNumbers.isDisabled());
    assert.equal(await current.locator('#checked-gems-status-p100').innerText(),'Choose Skills or Support Gems to use numbers-only.');
@@ -30,8 +47,44 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(new URL(p.url()).hash,'#patch=1.0.0');
    await current.locator('#cat-p100').selectOption('ALL');
    assert.ok(await currentNumbers.isEnabled());assert.equal(await currentNumbers.isChecked(),false);
+   assert.equal(await family.isVisible(),false);
    assert.equal(await current.locator('#checked-gems-status-p100').isVisible(),false);
    await currentQuery.fill('');
+   const ledgerForCategory=require('../docs/poe2/ledger.json').entries;
+   const categoryRows=(version,cat)=>ledgerForCategory.filter(e=>e.ver===version&&(cat==='ALL'||(cat==='Weapons'?(e.cat==='Weapons'||(e.cat==='Unique Items'&&Array.isArray(e.weapon_family)&&e.weapon_family.length>0)):(e.cat===cat||(e.related_cats||[]).includes(cat)))));
+   for(const ver of ['1.0.1','1.0.0']){
+    await current.locator('#ver-p100').selectOption(ver);
+    for(const cat of ['Skills','Weapons','Unique Items','ALL']){
+     await patchCategory.selectOption(cat);
+     const expected=categoryRows(ver,cat);
+     assert.equal(await current.locator('#count-p100').innerText(),expected.length?'Showing 1–'+Math.min(25,expected.length)+' of '+expected.length+' matches':'0 matches');
+     const actual=await current.locator('#container-p100 .entry-row').evaluateAll(els=>els.map(el=>el.dataset.eid));
+     assert.equal(actual.length,Math.min(25,expected.length));
+     assert.ok(actual.every(id=>expected.some(e=>e.id===id)));
+     assert.equal(await family.isVisible(),cat==='Weapons');
+     assert.equal(await current.locator('#gear-scope-p100').isVisible(),['Weapons','Unique Items'].includes(cat));
+     assert.equal(await current.locator('#ver-p100').inputValue(),ver);
+     assert.equal(await current.locator('#source-p100').inputValue(),'ALL');
+     assert.equal(await currentQuery.inputValue(),'');
+     assert.equal(new URL(p.url()).hash,'#patch=1.0.0');
+    }
+   }
+   if(engine==='chromium'&&!touch){
+    await patchCategory.evaluate(el=>{
+     window.patchCategoryNativeChanges=[];
+     el.addEventListener('change',event=>window.patchCategoryNativeChanges.push({value:el.value,trusted:event.isTrusted}));
+    });
+    await patchCategory.focus();await patchCategory.press('ArrowDown');
+    assert.equal(await patchCategory.inputValue(),'Classes & Ascendancies');
+    const classes=categoryRows('1.0.0','Classes & Ascendancies');
+    assert.equal(await current.locator('#count-p100').innerText(),'Showing 1–'+Math.min(25,classes.length)+' of '+classes.length+' matches');
+    await patchCategory.press('Home');
+    assert.equal(await patchCategory.inputValue(),'ALL');
+    const all=categoryRows('1.0.0','ALL');
+    assert.equal(await current.locator('#count-p100').innerText(),'Showing 1–'+Math.min(25,all.length)+' of '+all.length+' matches');
+    assert.deepEqual(await p.evaluate(()=>window.patchCategoryNativeChanges),[{value:'Classes & Ascendancies',trusted:true},{value:'ALL',trusted:true}]);
+    assert.equal(await patchCategory.evaluate(el=>el===document.activeElement),true);
+   }
    const nav=async id=>{
     const link=p.locator('#sidebar .nav-link[data-page="'+id+'"]');
     if(touch){await p.locator('#mobile-pages-toggle').tap();await p.locator('#sidebar.open').waitFor();await link.tap();}

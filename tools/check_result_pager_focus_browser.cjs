@@ -62,26 +62,43 @@ const base = new URL('/', process.argv[2]).href;
     assert.equal(await active(search),true,'typing must never move focus to the pager');
     await result.getByRole('button',{name:'Reset',exact:true}).press('Enter');
     assert.equal(await active(search),true,'empty-results Reset returns to the search input');
-    const quick=p.getByRole('group',{name:'Quick patch category',exact:true});
     const category=p.getByRole('combobox',{name:'Patch category',exact:true});
-    const selected=async(expected,value)=>{
-     const pressed=quick.locator('button[aria-pressed="true"]');
-     assert.equal(await pressed.count(),1);
-     assert.equal(await pressed.innerText(),expected);
-     assert.equal(await quick.locator('button.active[aria-pressed="true"]').count(),1);
+    assert.equal(await category.count(),1);
+    assert.equal(await p.getByRole('group',{name:'Quick patch category',exact:true}).count(),0);
+    const rows=require('../docs/poe2/ledger.json').entries;
+    const matches=(e,value)=>value==='ALL'||(value==='Weapons'?(e.cat==='Weapons'||(e.cat==='Unique Items'&&Array.isArray(e.weapon_family)&&e.weapon_family.length>0)):(e.cat===value||(e.related_cats||[]).includes(value)));
+    const selected=async value=>{
      assert.equal(await category.inputValue(),value);
+     const source=await p.locator('#source-p100').inputValue();
+     assert.ok(['ALL','CHECKED'].includes(source));
+     const version=await p.locator('#ver-p100').inputValue();
+     const expected=rows.filter(e=>(version==='ALL'?/^1\.\d+\.\d+(?:[a-z]+(?:\d+)?)?$/i.test(e.ver):e.ver===version)&&(source==='ALL'||/^(Checked|Confirmed)/.test(e.source_status))&&matches(e,value));
+     assert.equal(await p.locator('#count-p100').innerText(),expected.length?'Showing 1–'+Math.min(25,expected.length)+' of '+expected.length+' matches':'0 matches');
+     const actual=await result.locator('.entry-row').evaluateAll(els=>els.map(el=>el.dataset.eid));
+     assert.equal(actual.length,Math.min(25,expected.length));
+     assert.ok(actual.every(id=>expected.some(e=>e.id===id)));
     };
-    await selected('All','ALL');
-    const weapons=quick.getByRole('button',{name:'Weapons',exact:true});
-    await weapons.press('Space');await selected('Weapons','Weapons');assert.equal(await active(weapons),true);
-    await category.selectOption('Unique Items');await selected('Uniques','Unique Items');
+    assert.equal(await p.locator('#ver-p100').inputValue(),'ALL');
+    await selected('ALL');
+    await category.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await category.press('Tab');await p.keyboard.press('Shift+Tab');
+    assert.equal(await active(category),true);
+    assert.ok(await category.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return r.width>=44&&r.height>=44&&el.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));
+    }));
+    await category.selectOption('Weapons');await selected('Weapons');assert.equal(await active(category),true);
+    assert.ok(await p.locator('#weapon-family-p100').isVisible());
+    await category.selectOption('Unique Items');await selected('Unique Items');
+    assert.equal(await p.locator('#weapon-family-p100').isVisible(),false);
     await search.fill('qzk no matched result 933931 zqx');
     await result.getByRole('button',{name:'Reset',exact:true}).press('Enter');
-    await selected('All','ALL');
+    assert.equal(await p.locator('#ver-p100').inputValue(),'ALL');
+    await selected('ALL');
     assert.equal(await active(search),true);
     assert.equal(p.url(),base+'#patch=1.0.0','pagination does not create history');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    console.log('PASS '+engine+' '+width+'px: pager focus and hit-testing, keyboard/touch order, sticky offset, synchronized quick categories and Reset.');
+    console.log('PASS '+engine+' '+width+'px: pager focus and hit-testing, keyboard/touch order, sticky offset, single category control and Reset.');
    } finally {await context.close();}
   }
  } finally {await b.close();}

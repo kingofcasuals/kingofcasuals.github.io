@@ -17,13 +17,13 @@ const CLASS_BACKGROUNDS = Object.freeze({
 });
 
 const PAGES = [
-  { id: 'overview',       label: 'Overview & Current Patch' },
+  { id: 'overview',       label: 'Home' },
   { id: 'analytics',      label: 'Patch Analysis' },
-  { id: 'classes',        label: 'Classes & Ascendancies (0.1–1.0)' },
+  { id: 'classes',        label: 'Classes & Ascendancies' },
   { id: 'p100',           label: '1.x Patch History' },
-  { id: 'tips',           label: '1.0 Tips' },
+  { id: 'tips',           label: 'Tips' },
   { id: 'archive',        label: 'Early Access Archive' },
-  { id: 'search-roadmap', label: 'Global Search, Roadmap & Credits' },
+  { id: 'search-roadmap', label: 'Global Search' },
   { id: 'media',          label: 'Media' }
 ];
 
@@ -313,7 +313,7 @@ function initLedgerControls(key) {
  label.append(checked,' Only gems with numbers from patch notes');bar.append(label);
  const status=document.createElement('p');status.id='checked-gems-status-'+key;
  status.className='chart-note';status.setAttribute('role','status');status.hidden=true;
- bar.after(status);
+ (key==='p100'?document.getElementById('weapon-family-p100'):bar).after(status);
 }
 
 function computeAscendancyMomentum(asc) {
@@ -5947,6 +5947,27 @@ function mediaVisitMarker(){
 function mediaVisitRails(){
  return [...document.querySelectorAll('#page-media.active .media-strip')];
 }
+// Native keyboard focus does not always scroll the horizontal page-tab rail.
+document.addEventListener('focusin',event=>{
+ const tab=event.target;
+ if(!event.isTrusted||!tab.matches?.('.page-tabs-bar > button.page-tab[data-page]:focus-visible'))return;
+ const rail=tab.parentElement;
+ const reveal=()=>{
+  if(document.activeElement!==tab||!tab.isConnected||!tab.matches(':focus-visible')||
+    !rail.clientWidth||rail.scrollWidth<=rail.clientWidth+1)return;
+  const r=rail.getBoundingClientRect(),box=tab.getBoundingClientRect();
+  const left=r.left+rail.clientLeft,right=left+rail.clientWidth;
+  const dx=box.left<left?box.left-left:box.right>right?box.right-right:0;
+  if(Math.abs(dx)>.5)rail.scrollBy({left:dx,top:0,behavior:'instant'});
+ };
+ reveal();
+ // The native focus scroll can finish after focusin. Correct only while the
+ // same tab still owns focus; stop if the player makes another input.
+ const guard=new AbortController();
+ for(const type of ['pointerdown','touchstart','wheel','keydown','pagehide'])
+  window.addEventListener(type,e=>{if(e.isTrusted)guard.abort();},{capture:true,passive:true,signal:guard.signal});
+ requestAnimationFrame(()=>{if(!guard.signal.aborted)reveal();guard.abort();});
+});
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
  const link=event.target.closest?.('#page-media.active .media-strip a');
@@ -6304,6 +6325,7 @@ function jumpToClassReady(clsId,fromStarter=false,mediaActivation=null) {
     document.querySelectorAll('.class-card.highlight').forEach(c => c.classList.remove('highlight'));
     const el = document.getElementById(clsId);
     if (el) {
+      if(clsId==='cls-unreleased'&&el.parentElement?.id==='class-future-roadmap')el.parentElement.open=true;
       el.classList.add('highlight');
       // Explore from a starter card is a practical profile, not a request for every patch history.
       // renderClasses starts these histories closed; keep direct/history links as before.
@@ -6528,6 +6550,8 @@ function routeAscendancyEvidence(id){
    target=document.getElementById(id);
   }
   if(!target)return;
+  const roadmap=target.closest('#class-future-roadmap');
+  if(roadmap)roadmap.open=true;
   const parent=target.closest('.asc-body');
   if(parent)setAscendancyOpen(parent.closest('.asc-box'),true);
   if(target instanceof HTMLDetailsElement){
@@ -7012,6 +7036,16 @@ function ascendancyBadgePatch(cls,asc){
   [...asc.timeline].reverse().find(st=>/^1\.\d+\.\d+[a-z0-9]*$/.test(st[0])&&st[1]===asc.verdict);
  return match?.[0]||'';
 }
+function classRoadmapSearch(q){
+ return ['marauder','templar','roadmap','future classes','marauder templar','marauder and templar',
+  'marauder templar roadmap','marauder 3 ascendancies tbd','templar 3 ascendancies tbd'].includes(q);
+}
+function classRosterPresentation(filtered,all,q){
+ const playable=filtered.filter(c=>c.id!=='cls-unreleased').length;
+ const total=all.filter(c=>c.id!=='cls-unreleased').length;
+ const roadmap=filtered.some(c=>c.id==='cls-unreleased');
+ return {count:'Showing '+playable+' / '+total+' playable classes'+(q&&roadmap?' · Future roadmap match':''),roadmapOpen:roadmap&&classRoadmapSearch(q)};
+}
 function renderClasses() {
   initPassiveExportViewer(true);
   initPassiveExportViewer();
@@ -7036,7 +7070,8 @@ function renderClasses() {
 
   const filtered=classFilter==='ALL'?matching:matching.filter(cls=>cls.status===classFilter);
   const count=document.getElementById('classResultCount');
-  const shown=`Showing ${filtered.length} / ${DATA.classes.length} class groups`;
+  const presentation=classRosterPresentation(filtered,DATA.classes,q);
+  const shown=presentation.count;
   if(count.textContent!==shown)count.textContent=shown;
   if(!filtered.length){
     const canClearFilter=classFilter!=='ALL'&&matching.length>0;
@@ -7100,7 +7135,7 @@ function renderClasses() {
       `;
     }).join('');
 
-    return `
+    const card=`
       <article class="class-card" id="${esc(cls.id)}">
         <div class="class-top${CLASS_BACKGROUNDS[cls.id]?' class-top--illustrated':''}">
           ${CLASS_BACKGROUNDS[cls.id]?`<img class="class-background" src="${esc(CLASS_BACKGROUNDS[cls.id])}" alt="" loading="lazy" decoding="async" width="2400" height="1180" referrerpolicy="no-referrer">`:''}
@@ -7123,6 +7158,9 @@ function renderClasses() {
         </details>
       </article>
     `;
+    // Keep the exact historical card and its IDs/links, but do not present
+    // unreleased class placeholders as another playable class.
+    return cls.id==='cls-unreleased'?`<details id="class-future-roadmap" class="class-future-roadmap"${presentation.roadmapOpen?' open':''}><summary>Future classes · Marauder &amp; Templar</summary>${card}</details>`:card;
   }).join('') || `<div style="padding:30px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No classes match that search.</div>`;
   container.querySelectorAll('.class-background').forEach(image=>{
     const reveal=()=>{if(image.naturalWidth>0)image.classList.add('artwork-ready');};
@@ -7992,13 +8030,6 @@ function updatePatchExport(rows){
  }:null;
 }
 
-function updateQuickPatchCategories(selected){
- document.querySelectorAll('#p100-category-tabs button').forEach(button=>{
-  const active=button.dataset.category===selected;
-  button.classList.toggle('active',active);
-  button.setAttribute('aria-pressed',String(active));
- });
-}
 const ascendancyPointIndexes=new Map();
 function matchingAscendancyPoints(raw){
  const version=explicitLedgerSearchVersion(raw);
@@ -8105,7 +8136,6 @@ function renderPatchPage(viewKey,opts={}) {
    chip.classList.toggle('active',chip.dataset.v===vFilter);
    chip.setAttribute('aria-pressed',String(chip.dataset.v===vFilter));
   });
-  if(viewKey==='p100')updateQuickPatchCategories(catSel);
 
   let allowedPatches = [];
   if (viewKey === 'p100') allowedPatches = getFullReleasePatches().filter(p=>verSel==='ALL'||p.ver===verSel).map(p=>p.ver);
@@ -8818,27 +8848,7 @@ function refreshDerivedData(){
 
  const rosterPatch=fullPatches.find(p=>!p.partial_index);
  renderHomePatchStatus();renderCurrentHighlights(rosterPatch);
- const sel=document.getElementById('cat-p100');
- if(n100>0&&sel&&!document.getElementById('p100-category-tabs')){
-  const tabs=document.createElement('div');
-  tabs.className='category-tabs';
-  tabs.id='p100-category-tabs';
-  tabs.setAttribute('role','group');
-  tabs.setAttribute('aria-label','Quick patch category');
-  for(const opt of sel.options){
-   const button=document.createElement('button');
-   button.type='button';
-   button.className='btn';
-   button.textContent=opt.value==='ALL'?'All':opt.textContent;
-   button.dataset.category=opt.value;
-   button.onclick=()=>{sel.value=opt.value;renderPatchPage('p100');};
-   tabs.append(button);
-  }
-  // Keep category choices ahead of the filters whose labels can wrap.
-  sel.before(tabs);
-  sel.closest('.toolbar-row').after(document.getElementById('weapon-family-p100'));
-  updateQuickPatchCategories(sel.value);
- }
+
 }
 
 

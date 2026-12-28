@@ -91,9 +91,13 @@ async function verifyLanes(page){
  assert.ok(await evidence.getByText('Based on patch notes and game data, not in-game testing.',{exact:true}).isVisible());
  assert.equal(await evidence.getByText('How the class plays covers the class’s basic mechanics and skill combinations, not full builds.',{exact:true}).count(),1);
  const core=chapter.locator('#class-grid-container > .class-card > details[data-class-core-kit] > summary');
- assert.equal(await core.count(),await chapter.locator('#class-grid-container .class-card').count());
- assert.ok(await core.count()>=11,'each class group keeps its kit disclosure');
+ assert.equal(await core.count(),10,'each playable class keeps its kit disclosure');
+ assert.equal(await chapter.locator('#class-grid-container > .class-card').count(),10);
+ assert.equal(await chapter.locator('#class-grid-container .class-card').count(),11);
  assert.deepEqual([...new Set(await core.allTextContents())],['How the class plays']);
+ const futureCore=chapter.locator('#class-future-roadmap > #cls-unreleased > details[data-class-core-kit] > summary');
+ assert.equal(await futureCore.count(),1,'the original optional future card retains its kit disclosure');
+ assert.equal(await futureCore.textContent(),'How the class plays');
  await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
  const chooser=chapter.getByRole('button',{name:'Let minions help',exact:true});
  await chooser.press('Enter');

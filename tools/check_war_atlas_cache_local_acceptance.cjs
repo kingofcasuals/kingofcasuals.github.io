@@ -151,12 +151,46 @@ async function openChanges(p,previous,selected,count){
  const action=p.locator('#recent-changes');
  A.equal(await action.innerText(),count+' castle '+(count===1?'change':'changes')+' (faction / destroyed reports) →');
  A.ok(await action.isEnabled());
- await action.press('Enter');
- A.ok(await p.locator('#changes').isVisible());
- A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent,e.title])),[exactTime(previous),exactTime(selected)]);
- A.equal(await p.locator('#changes').evaluate(n=>n.nextElementSibling?.id),'history-metrics');
- await p.waitForFunction(()=>{const e=document.getElementById('changes-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));});
- A.equal(await p.locator('#history-select').inputValue(),selected);
+ // Failure-only evidence: do not alter the actual native activation or reveal.
+ await p.evaluate(()=>{
+  const controller=new AbortController(),trace=[],original=document.getElementById('changes-title');
+  const describe=e=>e?{tag:e.tagName,id:e.id||'',role:e.getAttribute?.('role')}:null;
+  const snapshot=()=>{
+   const e=document.getElementById('changes-title'),r=e?.getBoundingClientRect(),hit=r?document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2):null;
+   return {active:describe(document.activeElement),heading:describe(e),sameHeading:e===original,originalConnected:original?.isConnected,
+    focused:document.activeElement===e,top:r?r.top>=-1:false,bottom:r?r.bottom<=innerHeight+1:false,hit:!!e?.contains(hit),
+    rect:r?.toJSON(),hitElement:describe(hit),hitParent:describe(hit?.parentElement),scrollX,scrollY,width:innerWidth,height:innerHeight,
+    documentHeight:document.documentElement.scrollHeight,visualViewport:window.visualViewport?{top:visualViewport.offsetTop,height:visualViewport.height,pageTop:visualViewport.pageTop}:null,
+    open:document.getElementById('history-disclosure')?.open,selected:document.getElementById('history-select')?.value};
+  };
+  const record=event=>{
+   if(!event.isTrusted)return;
+   trace.push({type:event.type,target:describe(event.target),active:describe(document.activeElement),scrollY,sameHeading:document.getElementById('changes-title')===original});
+   if(trace.length>32)trace.shift();
+  };
+  for(const type of ['focusin','focusout','click','scroll'])window.addEventListener(type,record,{capture:true,passive:true,signal:controller.signal});
+  for(const type of ['scroll','resize'])window.visualViewport?.addEventListener(type,record,{passive:true,signal:controller.signal});
+  window.__atlasChangesFailure={initial:snapshot(),snapshot,trace,cleanup:()=>controller.abort()};
+ });
+ let changesFailure=null;
+ try{
+  await action.press('Enter');
+  A.ok(await p.locator('#changes').isVisible());
+  A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent,e.title])),[exactTime(previous),exactTime(selected)]);
+  A.equal(await p.locator('#changes').evaluate(n=>n.nextElementSibling?.id),'history-metrics');
+  await p.waitForFunction(()=>{const e=document.getElementById('changes-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));});
+  A.equal(await p.locator('#history-select').inputValue(),selected);
+ }catch(error){
+  changesFailure=error;
+  try{console.error('Atlas comparison focus failure evidence',JSON.stringify(await p.evaluate(()=>{
+   const w=window.__atlasChangesFailure;return w?{initial:w.initial,trace:w.trace,final:w.snapshot()}:null;
+  })));}
+  catch(diagError){console.error('Atlas comparison diagnostic unavailable',String(diagError));}
+  throw error;
+ }finally{
+  try{await p.evaluate(()=>{window.__atlasChangesFailure?.cleanup();delete window.__atlasChangesFailure;});}
+  catch(cleanupError){if(!changesFailure)throw cleanupError;console.error('Atlas comparison diagnostic cleanup unavailable',String(cleanupError));}
+ }
 }
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
