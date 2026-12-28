@@ -7134,7 +7134,47 @@ function listedNamedUpgradeModifiers(g,o){
      row.detail?.sha256==="d785e90d2b43ae5d8629e420ace08225a33b2a7a66d45f8e8477d8e89d113951"&&
      Object.keys(hint).length===4&&hint.kind==="maximum_life"&&hint.min===30&&hint.max===40&&hint.version==="1.0.1")
    return "+30–40 to maximum Life";
+  if(row.id==='base:prismatic-ring:regular'&&row.name==='Prismatic Ring'&&row.kind==='base'&&row.slot==='Ring'&&
+     row.detail?.sha256==='3ee3d6c2e3e2df184c7f8229c13b154676b85caf07fc380b7d258d98a3f8ae47'&&
+     Object.keys(hint).length===4&&hint.kind==='all_elemental_resistance'&&hint.min===7&&hint.max===10&&hint.version==='1.0.0.2')
+   return '+7–10% to all Elemental Resistances';
+  if(row.id==='base:ruby-ring:regular'&&row.name==='Ruby Ring'&&row.kind==='base'&&row.slot==='Ring'&&
+     row.detail?.sha256==='44a3984f0788b7e0e5485831586023018772dbfe199324fcaef0b4c7abb93770'&&
+     Object.keys(hint).length===4&&hint.kind==='fire_resistance'&&hint.min===20&&hint.max===30&&hint.version==='1.0.0.2')
+   return '+20–30% Fire Resistance';
+  if(row.id==='base:sapphire-ring:regular'&&row.name==='Sapphire Ring'&&row.kind==='base'&&row.slot==='Ring'&&
+     row.detail?.sha256==='39943228ed7d1387506f4e00e2c6fffac0b090a5ea5d3c1a9a030c75ff06e6f8'&&
+     Object.keys(hint).length===4&&hint.kind==='cold_resistance'&&hint.min===20&&hint.max===30&&hint.version==='1.0.0.2')
+   return '+20–30% Cold Resistance';
+  if(row.id==='base:topaz-ring:regular'&&row.name==='Topaz Ring'&&row.kind==='base'&&row.slot==='Ring'&&
+     row.detail?.sha256==='f35a9f3f5477070e7273bba2078dbd1b6faf267cd1600192ff690e390b0f3cf1'&&
+     Object.keys(hint).length===4&&hint.kind==='lightning_resistance'&&hint.min===20&&hint.max===30&&hint.version==='1.0.0.2')
+   return '+20–30% Lightning Resistance';
+  if(row.id==='base:amethyst-ring:regular'&&row.name==='Amethyst Ring'&&row.kind==='base'&&row.slot==='Ring'&&
+     row.detail?.sha256==='8807075224fdff528eab4d77ced708ccf5e8c63dec308ffa6570139ca361f94e'&&
+     Object.keys(hint).length===4&&hint.kind==='chaos_resistance'&&hint.min===7&&hint.max===13&&hint.version==='1.0.0.2')
+   return '+7–13% Chaos Resistance';
   return null;
+ }
+
+ // Deliberately finite: only the independently reviewed effect summaries.
+ // A modifier phrase is not an exhaustive search of every item's modifiers.
+ function matchesSelectedItemEffect(row,query){
+  if(!exactCardEffectHint(row))return false;
+  switch(row.card_effect_hint.kind){
+   case 'all_elemental_resistance':return ['elemental resistance','elemental resistances','all elemental resistance','all elemental resistances'].includes(query);
+   case 'fire_resistance':return ['fire resistance','fire resistances'].includes(query);
+   case 'cold_resistance':return ['cold resistance','cold resistances'].includes(query);
+   case 'lightning_resistance':return ['lightning resistance','lightning resistances'].includes(query);
+   case 'chaos_resistance':return ['chaos resistance','chaos resistances'].includes(query);
+   case 'maximum_life':return query==='maximum life';
+   case 'movement_speed_unaffected_by_slows':return query==='movement speed';
+   case 'attack_speed_damage_tradeoff':return query==='attack speed';
+   case 'spell_skill_levels':return ['spell skills','spell skill levels'].includes(query);
+   case 'intimidate_on_hit':return query==='intimidate';
+   case 'physical_attack_damage':return ['physical attack damage','physical damage to attacks'].includes(query);
+   default:return false;
+  }
  }
 
 function renderNamedUpgrade(envelope,row){
@@ -8478,7 +8518,7 @@ function renderNamedUpgrade(envelope,row){
    return tokens.every(t=>{
     if(uniqueMarker.test(t))return r.kind==='unique';
     return text.includes(t)||(t.endsWith('s')&&slotWords.includes(t.slice(0,-1)));
-   });
+   })||matchesSelectedItemEffect(r,normalized);
   };
   const matches=index.filter(r=>(committedVersion==='all'||!!r.historical_identity===(committedVersion==='historic'))&&matchesQuery(r));
   const rank=r=>{
@@ -9544,7 +9584,7 @@ function renderNamedUpgrade(envelope,row){
   for (const button of scope.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.value===target));
   if (typeof q === 'string') search.value=q;
   search.setAttribute('aria-label',mode?'Search item catalogue':'Search patch changes');
-  search.placeholder=mode?'Search items by name or slot…':'Search every indexed patch (names, aliases, or mechanics)…';
+  search.placeholder=mode?'Search items by name, slot or selected effects…':'Search every indexed patch (names, aliases, or mechanics)…';
   if(mode){
    evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
    // A committed item lookup owns its results. Even an older saved Hide state cannot hide an active query.

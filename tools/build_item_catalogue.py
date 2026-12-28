@@ -3411,6 +3411,31 @@ def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
         observed=envelope.get('range_observations',{})
         if (current.get('base_id'),current.get('name'),current.get('slot'),current.get('metadata'),current.get('source_version'),current.get('source'),current.get('availability_record'))==(2608,'Bloodstone Amulet','Amulet','Metadata/Items/Amulets/FourAmulet7','1.0.1','https://vaal.tools/items/amulet_bloodstone_amulet/','Bloodstone Amulet 18 +(30-40) to maximum Life Act 2, Mawdun Mine (lvl 18)') and (observed.get('name'),observed.get('variant'),observed.get('current_build'),observed.get('current_implicit'))==('Bloodstone Amulet','regular','1.0.0.2',['+30–40 Maximum Life.']):
             return {'card_effect_hint':{'kind':'maximum_life','min':30,'max':40,'version':'1.0.1'}}
+    if identity==('base:prismatic-ring:regular','Prismatic Ring','base','Ring','regular') and detail_sha=='3ee3d6c2e3e2df184c7f8229c13b154676b85caf07fc380b7d258d98a3f8ae47':
+        observed=envelope.get('range_observations',{})
+        reference=envelope.get('base_reference',{})
+        if (observed.get('name'),observed.get('variant'),observed.get('current_build'),observed.get('current_implicit'))==('Prismatic Ring','regular','1.0.0.2',['+7–10% to all Elemental Resistances.']) and (reference.get('name'),reference.get('slot'),reference.get('url'))==('Prismatic Ring','Ring','https://poe2db.tw/us/Rings#:~:text=Prismatic%20Ring'):
+            return {'card_effect_hint':{'kind':'all_elemental_resistance','min':7,'max':10,'version':'1.0.0.2'}}
+    if identity==('base:ruby-ring:regular','Ruby Ring','base','Ring','regular') and detail_sha=='44a3984f0788b7e0e5485831586023018772dbfe199324fcaef0b4c7abb93770':
+        observed=envelope.get('range_observations',{})
+        reference=envelope.get('base_reference',{})
+        if (observed.get('name'),observed.get('variant'),observed.get('current_build'),observed.get('current_implicit'))==('Ruby Ring','regular','1.0.0.2',['+20–30% Fire Resistance.']) and (reference.get('name'),reference.get('slot'),reference.get('url'))==('Ruby Ring','Ring','https://poe2db.tw/us/Rings#:~:text=Ruby%20Ring'):
+            return {'card_effect_hint':{'kind':'fire_resistance','min':20,'max':30,'version':'1.0.0.2'}}
+    if identity==('base:sapphire-ring:regular','Sapphire Ring','base','Ring','regular') and detail_sha=='39943228ed7d1387506f4e00e2c6fffac0b090a5ea5d3c1a9a030c75ff06e6f8':
+        observed=envelope.get('range_observations',{})
+        reference=envelope.get('base_reference',{})
+        if (observed.get('name'),observed.get('variant'),observed.get('current_build'),observed.get('current_implicit'))==('Sapphire Ring','regular','1.0.0.2',['+20–30% Cold Resistance.']) and (reference.get('name'),reference.get('slot'),reference.get('url'))==('Sapphire Ring','Ring','https://poe2db.tw/us/Rings#:~:text=Sapphire%20Ring'):
+            return {'card_effect_hint':{'kind':'cold_resistance','min':20,'max':30,'version':'1.0.0.2'}}
+    if identity==('base:topaz-ring:regular','Topaz Ring','base','Ring','regular') and detail_sha=='f35a9f3f5477070e7273bba2078dbd1b6faf267cd1600192ff690e390b0f3cf1':
+        observed=envelope.get('range_observations',{})
+        reference=envelope.get('base_reference',{})
+        if (observed.get('name'),observed.get('variant'),observed.get('current_build'),observed.get('current_implicit'))==('Topaz Ring','regular','1.0.0.2',['+20–30% Lightning Resistance.']) and (reference.get('name'),reference.get('slot'),reference.get('url'))==('Topaz Ring','Ring','https://poe2db.tw/us/Rings#:~:text=Topaz%20Ring'):
+            return {'card_effect_hint':{'kind':'lightning_resistance','min':20,'max':30,'version':'1.0.0.2'}}
+    if identity==('base:amethyst-ring:regular','Amethyst Ring','base','Ring','regular') and detail_sha=='8807075224fdff528eab4d77ced708ccf5e8c63dec308ffa6570139ca361f94e':
+        observed=envelope.get('range_observations',{})
+        reference=envelope.get('base_reference',{})
+        if (observed.get('name'),observed.get('variant'),observed.get('current_build'),observed.get('current_implicit'))==('Amethyst Ring','regular','1.0.0.2',['+7–13% Chaos Resistance.']) and (reference.get('name'),reference.get('slot'),reference.get('url'))==('Amethyst Ring','Ring','https://poe2db.tw/us/Rings#:~:text=Amethyst%20Ring'):
+            return {'card_effect_hint':{'kind':'chaos_resistance','min':7,'max':13,'version':'1.0.0.2'}}
     return {}
 
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False,named_upgrades=None):

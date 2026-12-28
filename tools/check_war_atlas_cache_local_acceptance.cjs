@@ -526,7 +526,7 @@ async function fitPoint(p,bx,by){
    }finally{h.releaseRaw();await p.close();}
   }
   for(const width of widths){
-   const h=await harness(browser,width,{variant:{attackFlags:true}}),p=h.p,attack=p.locator('#attacks-only');
+   const h=await harness(browser,width,{variant:{attackFlags:true,historicalAttacks:true}}),p=h.p,attack=p.locator('#attacks-only');
    const visible=()=>p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle)));
    try{
     await p.goto(target);await waitText(p,'status',newest);
@@ -551,9 +551,59 @@ async function fitPoint(p,bx,by){
     await p.locator('#replay').press('End');await waitText(p,'status',newest);A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
     await p.locator('#owner-clear').click();await p.locator('#filters button[data-faction="all"]').click();
     await attack.check();A.deepEqual(await visible(),[33,67,95]);
+    // Same snapshot is not a new selection; both distinct historical frames
+    // start unchecked. Earlier flags are saved evidence, never current safety.
+    const sameFrameRequests=h.requests.length;
+    await p.locator('#refresh').press('Enter');
+    await p.waitForFunction(()=>document.getElementById('refresh').getAttribute('aria-disabled')==='false');
+    A.equal(await p.locator('#history-select').inputValue(),newest);A.ok(await attack.isChecked());A.deepEqual(await visible(),[33,67,95]);
+    A.deepEqual(h.requests.slice(sameFrameRequests).sort(),[...cacheURLs.keys()].sort());
+    const firstOld='2026-01-01T10:00:00Z',secondOld='2026-01-01T09:00:00Z';
+    const historyChoice=p.locator('#history-select'),ownerInput=p.locator('#owner-query');
+    await historyChoice.selectOption(firstOld);await waitText(p,'status',firstOld);
+    A.equal(await p.locator('#status').getAttribute('data-state'),'historical');
+    A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
+    A.equal(await p.locator('#attack-status').innerText(),'1 castle reported under attack; 2 of 100 have an explicit attack flag. Saved observation only. Missing flags do not mean castles were safe. Search matches and weapon flags remain visible when filtering.');
+    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#leaderboard-owners').isEnabled(),false);
+    A.equal(await p.locator('#owner-exact').isEnabled(),false);
+    await attack.press('Space');A.ok(await attack.isChecked());A.deepEqual(await visible(),[33,94]);
+    A.deepEqual(await p.locator('#castle-select option').evaluateAll(es=>es.map(e=>e.value)),['','33','94']);
+    await p.locator('#castle-select').selectOption('33');await waitText(p,'details','Reported under attack in this saved observation');
+    await p.locator('#filters [data-faction="Karui"]').click();A.deepEqual(await visible(),[94]);
+    await ownerInput.fill('#67');A.deepEqual(await visible(),[67,94]);
+    await openKeyboardCastleResult(p,width,67,firstOld,'#67');A.doesNotMatch(await p.locator('#details').innerText(),/Reported under attack/);
+    A.ok(await attack.isChecked());A.equal(await ownerInput.inputValue(),'#67');
+    A.equal(await p.locator('#filters [data-faction="Karui"]').getAttribute('aria-pressed'),'true');
+    await p.locator('#owner-clear').click();await p.locator('#filters [data-faction="all"]').click();A.deepEqual(await visible(),[33,94]);
+    await historyChoice.selectOption(secondOld);await waitText(p,'status',secondOld);
+    A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
+    await attack.check();A.deepEqual(await visible(),[67,94]);
+    // Explicit false is known evidence, not a reported attack or a safety claim.
+    const falseOnly='2026-01-01T08:00:00Z';
+    await historyChoice.selectOption(falseOnly);await waitText(p,'status',falseOnly);
+    A.equal(await p.locator('#status').getAttribute('data-state'),'historical');
+    A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
+    A.equal(await p.locator('#attack-status').innerText(),'0 castles reported under attack; 1 of 100 has an explicit attack flag. Saved observation only. Missing flags do not mean castles were safe. Search matches and weapon flags remain visible when filtering.');
+    await attack.press('Space');A.ok(await attack.isChecked());
+    A.deepEqual(await visible(),[94],'only the independent weapon flag remains visible');
+    A.deepEqual(await p.locator('#castle-select option').evaluateAll(es=>es.map(e=>e.value)),['','94']);
+    await ownerInput.fill('#12');A.deepEqual(await visible(),[12,94],'explicit-false castle can be found, but is not an attack match');
+    await p.locator('#castle-select').selectOption('12');await waitText(p,'details','Castle #12');
+    A.doesNotMatch(await p.locator('#details').innerText(),/Reported under attack/);
+    await p.locator('#owner-clear').click();A.deepEqual(await visible(),[94]);
+    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(h.rawCalls(),0);
+    await noOverflow(p);
+    await p.locator('#replay').press('End');await waitText(p,'status',newest);
+    A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
+    await attack.check();A.deepEqual(await visible(),[33,67,95]);A.equal(h.rawCalls(),0);
     const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
     A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal((await visible()).length,100);A.equal(h.rawCalls(),0);A.equal(h.requests.length,noPoll);
     await waitText(p,'attack-status','3 castles reported under attack');await noOverflow(p);
+    await historyChoice.selectOption(firstOld);await waitText(p,'status',firstOld);
+    A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal((await visible()).length,100);
+    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(h.requests.length,noPoll);
+    await p.locator('#replay').press('End');await waitText(p,'status',newest);
+    A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);
     A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     if(width===390){
      // An explicit refresh can complete while a reader has moved keyboard

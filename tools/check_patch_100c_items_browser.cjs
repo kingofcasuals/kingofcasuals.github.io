@@ -51,7 +51,7 @@ try{for(const width of [320,1920]){
    const pane=await open('currency:crimson-'+slug+':regular',old);
    await pane.locator('[data-item-patch-announcement="1.0.0c"]').waitFor();
    a.match(await note.innerText(),new RegExp(newName));a.equal(await note.getByRole('link').getAttribute('href'),official);
-   const query=p.getByPlaceholder('Search items by name or slot…');
+   const query=p.getByPlaceholder('Search items by name, slot or selected effects…');
    await query.fill(newName);await p.getByRole('heading',{name:old,exact:true}).waitFor();
    a.equal(await p.getByRole('heading',{name:old,exact:true}).count(),1);
    a.equal(await p.getByRole('heading',{name:newName,exact:true}).count(),0);

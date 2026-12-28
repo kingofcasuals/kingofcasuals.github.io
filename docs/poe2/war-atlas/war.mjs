@@ -100,10 +100,12 @@ $('show-owners').onclick=toggleOwners;
 $('leaderboard-owners').onclick=toggleOwners;
 function syncAttackFilter(){
  const active=view?.data.filter(inPlay)||[],control=$('attacks-only'),n=active.filter(c=>Object.hasOwn(c.flags,'UnderAttack')).length,attacked=active.filter(isAttacked).length;
- const allowed=!!ownerFrame();
+ const historical=!!view&&cacheInfo.latestValid&&view!==cacheInfo.latest;
+ const historicalAllowed=historical&&n>0&&!cacheInfo.stale&&Date.now()-timeOf(cacheInfo.latest.meta.last_update)<=STALE_MS;
+ const allowed=!!ownerFrame()||historicalAllowed;
  if(!allowed)control.checked=false;
  control.disabled=!allowed;
- setText('attack-status',!view?'Attack flags unavailable.':!n?(allowed?(control.checked?'No attack reports available. Castle safety is unknown. Search matches and weapon flags remain visible.':'No attack reports available. Castle safety is unknown.'):'No attack flags supplied for this observation. This does not mean castles are safe.'):attacked+(attacked===1?' castle':' castles')+' reported under attack; '+n+' of '+active.length+(active.length===view.data.length?'':' castles in play')+(n===1?' has':' have')+' an explicit attack flag. '+(allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
+ setText('attack-status',!view?'Attack flags unavailable.':!n?(allowed?(control.checked?'No attack reports available. Castle safety is unknown. Search matches and weapon flags remain visible.':'No attack reports available. Castle safety is unknown.'):'No attack flags supplied for this observation. This does not mean castles are safe.'):attacked+(attacked===1?' castle':' castles')+' reported under attack; '+n+' of '+active.length+(active.length===view.data.length?'':' castles in play')+(n===1?' has':' have')+' an explicit attack flag. '+(historicalAllowed?'Saved observation only. Missing flags do not mean castles were safe. Search matches and weapon flags remain visible when filtering.':allowed?'Search matches and weapon flags remain visible when filtering.':'Attack filter unavailable for earlier or out-of-date observations.'));
 }
 function matchesCastleFilters(c){if(!c)return false;return ownerMatches.has(c.index)||isWeapon(c)||((!$('attacks-only').checked||isAttacked(c))&&(filter==='all'||(inPlay(c)&&c.faction===filter)));}
 function visibleCastle(c){return !!c&&(c.index===selectionException||matchesCastleFilters(c));}
@@ -189,6 +191,7 @@ function rebuildSelect(){
 }
 function showSnapshot(snapshot){
  if(snapshot!==view)clearOwnerOverlay();
+ if(snapshot.meta.last_update!==view?.meta.last_update||snapshot.source.raw_sha256!==view?.source.raw_sha256)$('attacks-only').checked=false;
  selectionException=null;
  view=snapshot;network=graph(view);syncOwnerButton();syncAttackFilter();updateOwnerMatches();
  if(selection!==null&&(!network.nodes.has(selection)||!visibleCastle(network.nodes.get(selection))))selection=null;

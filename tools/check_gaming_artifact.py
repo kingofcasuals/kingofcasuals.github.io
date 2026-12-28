@@ -461,6 +461,11 @@ def check(artifact, authored):
             'unique:quill-rain:regular': {'kind': 'attack_speed_damage_tradeoff', 'speed': 100, 'less_damage': 40, 'version': '1.0.0'},
             'unique:blackheart:regular': {'kind': 'intimidate_on_hit', 'chance': 25, 'seconds': 4, 'version': '1.0.0b'},
             'base:bloodstone-amulet:regular': {'kind': 'maximum_life', 'min': 30, 'max': 40, 'version': '1.0.1'},
+            'base:prismatic-ring:regular': {'kind': 'all_elemental_resistance', 'min': 7, 'max': 10, 'version': '1.0.0.2'},
+            'base:ruby-ring:regular': {'kind': 'fire_resistance', 'min': 20, 'max': 30, 'version': '1.0.0.2'},
+            'base:sapphire-ring:regular': {'kind': 'cold_resistance', 'min': 20, 'max': 30, 'version': '1.0.0.2'},
+            'base:topaz-ring:regular': {'kind': 'lightning_resistance', 'min': 20, 'max': 30, 'version': '1.0.0.2'},
+            'base:amethyst-ring:regular': {'kind': 'chaos_resistance', 'min': 7, 'max': 13, 'version': '1.0.0.2'},
         }, 'Exact reviewed closed-card effect hint scope changed')
         for row in compiled_index['items']:
             if row['id'] not in effect_hints:continue
@@ -470,7 +475,12 @@ def check(artifact, authored):
                  'unique:wanderlust:regular':'360049e7906f5f8f112bdf4b6bdd7085d60b4b1205f32c35847c4171e0b95bd5',
                  'unique:quill-rain:regular':'81920c4c27269e3bc2f553dbf38536c2dcde21a5766fc980be41808ebce9a7a5',
                  'unique:blackheart:regular':'c0fe4359a9d2d28250ee5294d77f9b6cd90289f65aabce0539378d7943c3153e',
-                 'base:bloodstone-amulet:regular':'d785e90d2b43ae5d8629e420ace08225a33b2a7a66d45f8e8477d8e89d113951'}[row['id']]
+                 'base:bloodstone-amulet:regular':'d785e90d2b43ae5d8629e420ace08225a33b2a7a66d45f8e8477d8e89d113951',
+                 'base:prismatic-ring:regular':'3ee3d6c2e3e2df184c7f8229c13b154676b85caf07fc380b7d258d98a3f8ae47',
+                 'base:ruby-ring:regular':'44a3984f0788b7e0e5485831586023018772dbfe199324fcaef0b4c7abb93770',
+                 'base:sapphire-ring:regular':'39943228ed7d1387506f4e00e2c6fffac0b090a5ea5d3c1a9a030c75ff06e6f8',
+                 'base:topaz-ring:regular':'f35a9f3f5477070e7273bba2078dbd1b6faf267cd1600192ff690e390b0f3cf1',
+                 'base:amethyst-ring:regular':'8807075224fdff528eab4d77ced708ccf5e8c63dec308ffa6570139ca361f94e'}[row['id']]
             require(row['detail']['sha256']==pin and hashlib.sha256((artifact/row['detail']['url']).read_bytes()).hexdigest()==pin and
                     row['variant']=='regular' and not row.get('historical_identity') and not row.get('named_upgrade_of') and
                     not row.get('renamed_to') and not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),
