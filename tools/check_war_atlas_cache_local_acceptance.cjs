@@ -123,6 +123,17 @@ async function openKeyboardCastleResult(p,width,id,at,query,trigger=null,key='En
  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
  A.ok(await next.evaluate(e=>{const r=e.getBoundingClientRect();return e===document.activeElement&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));}),'no delayed reveal pulls the newly focused neighbor offscreen');
 }
+async function openChanges(p,previous,selected,count){
+ const action=p.locator('#recent-changes');
+ A.equal(await action.innerText(),count+' castle '+(count===1?'change':'changes')+' (faction / destroyed reports) →');
+ A.ok(await action.isEnabled());
+ await action.press('Enter');
+ A.ok(await p.locator('#changes').isVisible());
+ A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent])),[[previous,previous],[selected,selected]]);
+ A.equal(await p.locator('#changes').evaluate(n=>n.nextElementSibling?.id),'history-metrics');
+ await p.waitForFunction(()=>{const e=document.getElementById('changes-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));});
+ A.equal(await p.locator('#history-select').inputValue(),selected);
+}
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
  const files=bundle(variant),requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
@@ -187,6 +198,9 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('.heading .sub').count(),0);
     for(const id of ['records-disclosure','history-disclosure','about-data','background-settings','map-key'])A.equal(await p.locator('#'+id).getAttribute('open'),null);
     A.ok(await p.locator('#show-owners').isVisible());A.equal(h.rawCalls(),0);
+    A.equal(await p.locator('#recent-changes').innerText(),'1 castle change (faction / destroyed reports) →');
+    A.ok(await p.locator('#recent-changes').isVisible());
+    A.equal(await p.locator('#recent-changes').evaluate(e=>e.previousElementSibling?.id),'stats');
     await noOverflow(p);await mapFirst(p,width);
     if(width===1920){
      await p.setViewportSize({width:1363,height:936});await noOverflow(p);await mapFirst(p,1363);
@@ -253,6 +267,21 @@ async function fitPoint(p,bx,by){
     await assertNeighbor();
     A.ok(await filterSelect.evaluate(e=>e===document.activeElement),'neighbor pointer activation retains selector focus');
     A.equal(await p.locator('#filters button[data-faction="Ezomyte"]').getAttribute('aria-pressed'),'true');
+    // Inspect a recorded faction change under the existing restrictive filters.
+    await openKeyboardCastleResult(p,width,0,newest,'#0');
+    await openChanges(p,older,newest,1);
+    const changed=p.locator('#changes button[data-change-castle="1"]');
+    A.deepEqual(await p.locator('#changes button').evaluateAll(es=>es.map(e=>[e.dataset.changeCastle,e.textContent])),[['1','#1: Karui → Maraketh']]);
+    await openKeyboardCastleResult(p,width,1,newest,'#0',changed);
+    await assertNeighbor();
+    A.equal(await p.locator('#filters button[data-faction="Ezomyte"]').getAttribute('aria-pressed'),'true');
+    if(width<400){
+     await openKeyboardCastleResult(p,width,0,newest,'#0');await changed.tap();await assertNeighbor();
+     await p.waitForFunction(()=>document.activeElement===document.getElementById('detail-title'));
+    }
+    const changedPoint=await fitPoint(p,-1,12);A.ok(changedPoint.hit&&changedPoint.selected>=4,JSON.stringify(changedPoint));
+    await p.locator('#history-disclosure summary').press('Enter');
+    A.equal(await p.locator('#history-disclosure').getAttribute('open'),null);
     await noOverflow(p);const neighborZoom=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);await neighborZoom.evaluate(e=>e.remove());
     // Changing the search, faction or observation never leaves a hidden
     // selected exception behind. The regular search and weapon exceptions remain.
@@ -264,6 +293,8 @@ async function fitPoint(p,bx,by){
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
     A.equal(await newestAttack.isChecked(),false);A.equal(await newestAttack.isEnabled(),false);
     A.equal(await filterSelect.inputValue(),'1');A.equal(await p.locator('#castle-selected-label').innerText(),'#1 · Karui');
+    A.equal(await p.locator('#recent-changes').innerText(),'No earlier saved observation to compare.');A.ok(await p.locator('#recent-changes').isDisabled());
+    A.equal(await p.locator('#changes button').count(),0);
     A.equal(await p.locator('#castle-records tr').count(),100);
     await p.locator('#replay').press('End');await waitText(p,'status',newest);
     A.equal(await filterSelect.inputValue(),'1');A.equal(await p.locator('#castle-selected-label').innerText(),'#1 · Maraketh');
@@ -380,7 +411,12 @@ async function fitPoint(p,bx,by){
     }else A.equal(await fs.isVisible(),false);
     A.equal(await p.locator('#attacks-only').isEnabled(),true);A.equal(await p.locator('#attacks-only').isChecked(),false);
     await lookup.click();await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),3);
+    await openChanges(p,older,newest,1);
+    const expiredHeading=await p.locator('#changes-title').elementHandle();
     const noPoll=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
+    A.equal(await expiredHeading.evaluate(e=>e.isConnected),false);
+    await p.waitForFunction(()=>{const e=document.getElementById('changes-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    A.ok(await p.locator('#changes').isVisible());A.equal(await p.locator('#history-select').inputValue(),newest);
     A.equal(await lookup.isEnabled(),false);A.equal(await newestAttack.isEnabled(),false);A.equal(await newestAttack.isChecked(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(await rankButton.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
     A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img/);
@@ -456,6 +492,33 @@ async function fitPoint(p,bx,by){
     A.equal(await attack.isEnabled(),false);A.equal(await attack.isChecked(),false);A.equal((await visible()).length,100);A.equal(h.rawCalls(),0);A.equal(h.requests.length,noPoll);
     await waitText(p,'attack-status','3 castles reported under attack');await noOverflow(p);
     A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
+    if(width===390){
+     // An explicit refresh can complete while a reader has moved keyboard
+     // focus to a change. A rejected archive leaves only the latest frame.
+     const nextFiles=bundle({attackFlags:true,badHistoryOwner:true});
+     let requested,release;const held=new Promise(resolve=>{requested=resolve;}),gate=new Promise(resolve=>{release=resolve;});
+     await p.route('**/cache-v4/*.json',async route=>{
+      const kind=cacheURLs.get(route.request().url());A.ok(kind);
+      if(kind==='index'){requested();await gate;}
+      return route.fulfill({contentType:'application/json',body:nextFiles[kind]});
+     });
+     const beforeRefresh=h.requests.length;
+     try{
+      await p.locator('#refresh').press('Enter');
+      let timer;try{await Promise.race([held,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('No explicit held cache refresh')),5000);})]);}finally{clearTimeout(timer);}
+      await openChanges(p,older,newest,1);await p.keyboard.press('Tab');
+      const changed=await p.locator('#changes button[data-change-castle="1"]').elementHandle();
+      A.ok(await changed.evaluate(e=>e===document.activeElement));
+      release();await waitText(p,'status','Some older snapshots unavailable');
+      A.equal(await changed.evaluate(e=>e.isConnected),false);
+      A.equal(await p.locator('#history-select').inputValue(),newest);A.equal(await p.locator('#history-select option').count(),1);
+      A.equal(await p.locator('#changes button').count(),0);A.equal(await p.locator('#changes-title').count(),0);
+      A.ok(await p.locator('#recent-changes').isDisabled());A.ok(await p.locator('#changes').isVisible());
+      await p.waitForFunction(()=>{const e=document.getElementById('history-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+      A.deepEqual(h.requests.slice(beforeRefresh).sort(),[...cacheURLs.keys()].sort());A.equal(h.rawCalls(),0);
+      await noOverflow(p);
+     }finally{release();}
+    }
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'reported attack flags, double ring, filters, saved history, stale and no owner requests');
    }finally{h.releaseRaw();await p.close();}
@@ -560,6 +623,21 @@ async function fitPoint(p,bx,by){
     await about.locator('summary').press('Enter');A.equal(await about.getAttribute('open'),null);
     A.ok(await p.locator('#find-weapon').isEnabled());
     await p.locator('#castle-select').selectOption('43');await waitText(p,'details','Castle #43 · Ezomyte');A.ok(await p.locator('#details dl').isVisible());
+    // Older saved observation: missing Destroyed is not an explicit false.
+    await p.locator('#filters [data-faction="Karui"]').click();await p.locator('#owner-query').fill('#0');
+    await openChanges(p,'2026-01-01T10:00:00Z',older,3);
+    A.deepEqual(await p.locator('[data-unmarked-destroyed-changes] button').evaluateAll(es=>es.map(e=>e.textContent)),[
+     '#43: Destroyed flag missing; status unconfirmed · recorded faction: Ezomyte',
+     '#44: Source reports not destroyed · recorded faction: Ezomyte'
+    ]);
+    await openKeyboardCastleResult(p,width,43,older,'#0',p.locator('#changes button[data-change-castle="43"]'));
+    A.equal(await p.locator('#filters [data-faction="Karui"]').getAttribute('aria-pressed'),'true');
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Ezomyte · Shown outside filters');
+    A.equal(await p.locator('#castle-records tr[data-selected="true"] [data-record-castle]').getAttribute('data-record-castle'),'43');
+    A.ok(await attack.isDisabled());A.equal(await attack.isChecked(),false);A.equal(h.rawCalls(),0);
+    await p.locator('#history-disclosure summary').press('Enter');
+    await p.locator('#owner-clear').click();await p.locator('#filters [data-faction="all"]').click();
+    await p.locator('#castle-select').selectOption('43');
     await p.locator('#replay').press('End');await waitText(p,'status',newest);
     A.equal(await p.locator('#find-weapon').isEnabled(),false);A.equal(await p.locator('#castle-select').inputValue(),'43');
     await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
@@ -568,6 +646,20 @@ async function fitPoint(p,bx,by){
     A.doesNotMatch(await p.locator('#changes').innerText(),/#43: Ezomyte → Maraketh/);
     A.equal(await p.locator('[data-destroyed-changes] li').innerText(),'#43: Destroyed · recorded faction: Maraketh');
     A.match(await p.locator('#history-metrics').innerText(),/1 destroyed/);
+    A.deepEqual(await p.locator('#changes button').evaluateAll(es=>es.map(e=>e.dataset.changeCastle)),['1','43']);
+    A.equal(await p.locator('#recent-changes').innerText(),'2 castle changes (faction / destroyed reports) →');
+    A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>e.dateTime)),[older,newest]);
+    await p.locator('#filters [data-faction="Karui"]').click();await attack.check();await p.locator('#owner-query').fill('#0');
+    await p.locator('#changes button[data-change-castle="43"]').press('Enter');
+    A.equal(await p.locator('#castle-select').inputValue(),'43');A.equal(await p.locator('#history-select').inputValue(),newest);
+    A.equal(await p.locator('#owner-query').inputValue(),'#0');A.ok(await attack.isChecked());
+    A.equal(await p.locator('#filters [data-faction="Karui"]').getAttribute('aria-pressed'),'true');
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play) · Shown outside filters');
+    A.equal(await p.locator('#castle-records tr[data-selected="true"] [data-record-castle]').getAttribute('data-record-castle'),'43');
+    await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    const changeRuins=await fitPoint(p,1,16);A.ok(changeRuins.hit&&changeRuins.selected>=4,JSON.stringify(changeRuins));A.equal(h.rawCalls(),0);
+    await p.locator('#owner-clear').click();await attack.uncheck();await p.locator('#filters [data-faction="all"]').click();
+    await p.locator('#castle-select').selectOption('43');
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play)');
     A.equal(await findDestroyed.innerText(),'View destroyed castle #43');A.ok(await findDestroyed.isEnabled());A.ok(await destroyedChoice.isHidden());
@@ -577,7 +669,7 @@ async function fitPoint(p,bx,by){
   }
   // Exact singular and zero wording, with one explicitly supplied Boolean.
   if(widths.includes(390))for(const [attackFlags,count,word] of [['single',1,'castle'],['zero',0,'castles']]){
-   const h=await harness(browser,390,{variant:{attackFlags}}),p=h.p;
+   const h=await harness(browser,390,{variant:{attackFlags,comparisonNoChange:attackFlags==='zero'}}),p=h.p;
    try{
     await p.goto(target);await waitText(p,'status',newest);
     A.equal(await p.locator('#attack-status').innerText(),count+' '+word+' reported under attack; 1 of 100 has an explicit attack flag. Search matches and weapon flags remain visible when filtering.');
@@ -588,6 +680,9 @@ async function fitPoint(p,bx,by){
      await explicitAttack.press('Space');A.equal(await explicitAttack.isChecked(),true);
      A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[95]);
      await explicitAttack.press('Space');A.equal(await explicitAttack.isChecked(),false);A.equal(await p.locator('#castle-records tr').count(),100);
+     await openChanges(p,older,newest,0);
+     A.match(await p.locator('#changes').innerText(),/No faction or destroyed report changes recorded/);
+     A.equal(await p.locator('#changes button').count(),0);A.equal(h.rawCalls(),0);
     }
     A.deepEqual(h.errors,[]);
     A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)),JSON.stringify(h.requests));
@@ -606,6 +701,7 @@ async function fitPoint(p,bx,by){
      A.equal(await p.locator('#status').getAttribute('data-state'),'incomplete');A.match(await p.locator('#status').innerText(),/Last saved .*Latest snapshot unavailable or incomplete/);A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#attacks-only').isEnabled(),false);A.equal(await p.locator('#castle-records tr').count(),100);
     }else if(name==='history-owner'){
      A.match(await p.locator('#status').innerText(),/Some older snapshots unavailable/);A.equal(await p.locator('#history-select option').count(),1);
+     A.ok(await p.locator('#recent-changes').isDisabled());A.equal(await p.locator('#recent-changes').innerText(),'No earlier saved observation to compare.');
     }else if(name==='stale'){
      A.equal(await p.locator('#status').getAttribute('data-state'),'stale');A.equal(await p.locator('#show-owners').isEnabled(),false);
     }else if(name==='raw-digest'){

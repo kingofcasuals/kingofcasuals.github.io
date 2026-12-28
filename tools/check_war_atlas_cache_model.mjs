@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {observation,validateHistory,validatePointer,compareCache,topologyKey,STALE_MS} from '../docs/poe2/war-atlas/cache.mjs';
 import {extractOwnerOverlay,ownerRawUrl} from '../docs/poe2/war-atlas/owner-source.mjs';
-import {findOwners,graph,summarize,changes,timeOf,rankOwners,inPlay,isWeapon,isAttacked,newlyDestroyed} from '../docs/poe2/war-atlas/model.mjs';
+import {findOwners,graph,summarize,changes,timeOf,rankOwners,inPlay,isWeapon,isAttacked,newlyDestroyed,noLongerMarkedDestroyed} from '../docs/poe2/war-atlas/model.mjs';
 const {bundle,older,newest}=createRequire(import.meta.url)('./war_atlas_synthetic_fixture.cjs');
 const now=timeOf(newest)+1000,opts={demo:true,now},read=files=>Object.fromEntries(Object.entries(files).map(([k,v])=>[k,JSON.parse(v)]));
 const raw=read(bundle()),p=validatePointer(raw.index,now),l=observation(raw.latest,opts),h=validateHistory(raw.history,opts);
@@ -68,6 +68,19 @@ assert.equal(summarize(ruin).total,99);assert.equal(summarize(ruin).destroyed,1)
 assert.deepEqual(summarize(ruin).counts,{Karui:32,Ezomyte:32,Maraketh:35});assert.equal(summarize(past[0]).total,100);
 assert.deepEqual(changes(past[0],ruin).map(c=>c.index),[1]);assert.deepEqual(newlyDestroyed(past[0],ruin),[{index:43,faction:'Maraketh'}]);
 assert.deepEqual(newlyDestroyed(ruin,ruin),[]);assert.equal(ruin.data[95].flags.HasWeapon,undefined);
+const multi=validateHistory(read(bundle({destroyedFlags:true,destroyedChoiceHistory:true})).history,opts);
+assert.deepEqual(noLongerMarkedDestroyed(multi[0],multi[1]),[
+ {index:43,faction:'Ezomyte',reported:null},{index:44,faction:'Ezomyte',reported:false}
+]);
+assert.equal(Object.hasOwn(multi[1].data[43].flags,'Destroyed'),false);
+assert.equal(multi[1].data[44].flags.Destroyed,false);
+assert.deepEqual(noLongerMarkedDestroyed(multi[1],multi[2]),[]);
+assert.deepEqual(noLongerMarkedDestroyed(multi[0],{data:multi[1].data.filter(c=>![43,44].includes(c.index))}),[]);
+assert.deepEqual(newlyDestroyed({data:multi[1].data.filter(c=>c.index!==43)},multi[2]),[]);
+const same=read(bundle({attackFlags:'zero',comparisonNoChange:true})),samePast=validateHistory(same.history,opts),sameNow=observation(same.latest,opts);
+assert.deepEqual(changes(samePast[0],sameNow),[]);assert.deepEqual(newlyDestroyed(samePast[0],sameNow),[]);
+assert.deepEqual(noLongerMarkedDestroyed(samePast[0],sameNow),[]);assert.equal(sameNow.data[0].flags.UnderAttack,false);
+assert.equal(Object.hasOwn(samePast[0].data[0].flags,'UnderAttack'),false);
 assert.deepEqual(compareCache(ruin,past,validatePointer(destroyed.index,now),now).frames.map(x=>x.meta.last_update),[older,newest]);
 const ruinNames=await extractOwnerOverlay(new TextEncoder().encode(bundle({destroyedFlags:true,destroyedExtras:true}).raw),ruin,opts);
 assert.deepEqual([...ruinNames.keys()],[0,1,2]);assert.equal(ruinNames.has(43),false);
