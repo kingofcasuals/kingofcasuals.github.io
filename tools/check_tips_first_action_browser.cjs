@@ -172,6 +172,30 @@ const base=new URL('/',process.argv[2]).href;
      return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
     });
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    // First Ascendancy: the readable quest sequence is a normal visible card, not a disclosure.
+    const firstAsc=p.locator('#page-tips.active .starter-grid > #tip-first-ascendancy');
+    await firstAsc.waitFor();
+    a.equal(await firstAsc.getByRole('heading',{name:'Unlock your first Ascendancy',exact:true}).count(),1);
+    a.equal(await firstAsc.locator('p').first().innerText(),'In Act 2, defeat Balbala, the Traitor in Traitor’s Passage and pick up Balbala’s Barya for Ascent to Power. Open the Halani Gates, return to the Ardura Caravan and speak to Zarka. Use the Desert Map to travel to the Trial of the Sekhemas.');
+    a.equal(await firstAsc.locator('p').nth(1).innerText(),'Talk to Balbala, place the Barya in the Relic Altar and start the trial. Keep your Honour bar from running out or the trial ends. Defeat Rattlecage on the first floor, then use the Altar of Ascendancy to choose your subclass and get your first two Ascendancy points.');
+    a.deepEqual(await firstAsc.locator('a').evaluateAll(es=>es.map(e=>[e.innerText,e.getAttribute('href'),e.target,e.rel])),[
+     ['Quest steps ↗','https://poe2db.tw/us/Ascent_to_Power','_blank','noopener noreferrer'],
+     ['1.0.1 walkthrough ↗','https://allthings.how/path-of-exile-2-trial-of-the-sekhemas/','_blank','noopener noreferrer'],
+     ['Ascendancy guide ↗','https://mobalytics.gg/poe-2/guides/how-to-ascend','_blank','noopener noreferrer']
+    ]);
+    for(const size of [100,200]){
+     await p.evaluate(z=>{document.documentElement.style.fontSize=z+'%'},size);
+     const geometry=await firstAsc.evaluate(async el=>{
+      await document.fonts.ready;
+      const heading=el.querySelector('h3');heading.scrollIntoView({block:'center',inline:'nearest'});
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const box=el.getBoundingClientRect(),r=heading.getBoundingClientRect();
+      const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      const overlaps=[...el.parentElement.children].filter(n=>n!==el).some(n=>{const s=n.getBoundingClientRect();return Math.min(box.right,s.right)-Math.max(box.left,s.left)>.5&&Math.min(box.bottom,s.bottom)-Math.max(box.top,s.top)>.5;});
+      return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,box:[box.left,box.right],heading:[r.top,r.bottom],top,height:innerHeight,overlaps,hit:heading.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+     });
+     a.ok(geometry.scrollWidth<=width+1&&geometry.box[0]>=-.5&&geometry.box[1]<=width+.5&&geometry.heading[0]>=geometry.top-.5&&geometry.heading[1]<=geometry.height+.5&&!geometry.overlaps&&geometry.hit,JSON.stringify({width,size,geometry}));
+    }
     // Direct cold item navigation must not fabricate a prior Tips owner.
     await p.goto('about:blank');
     await p.goto(base+'#item=currency%3Achaos-orb%3Aregular',{waitUntil:'domcontentloaded'});

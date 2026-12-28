@@ -8810,6 +8810,29 @@ function renderNamedUpgrade(envelope,row){
        collapseExactNamedWeaponPresentation(body,row,record,namedWeapon);
        collapseNamedWeaponTooltipDuplicates(body,row,record,namedWeapon);
        collapseNamedQuiverDuplicates(body,row,record,namedWeapon);
+       // These twelve exact current Charm profiles already have a separate
+       // checked Wildwood row. Keep its evidence and normal-use stats intact.
+       if(namedWeapon.matches('[data-current-projected-tooltip="1.0.0b"][data-current-named-charm-profile]')&&
+          ['unique:arakaali-s-gift:regular','unique:beira-s-anguish:regular','unique:breath-of-the-mountains:regular',
+           'unique:for-utopia:regular','unique:forsaken-bangle:regular','unique:nascent-hope:regular',
+           'unique:ngamahu-s-chosen:regular','unique:rite-of-passage:regular','unique:sanguis-heroum:regular',
+           'unique:the-black-cat:regular','unique:the-fall-of-the-axe:regular','unique:valako-s-roar:regular'].includes(row.id)&&
+          record.id===row.id&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&!row.filter_statuses?.includes('removed')&&
+          [row,record.record].every(x=>x.name===row.name&&x.kind==='unique'&&x.variant==='regular'&&x.slot==='Charm')&&
+          reviewed?.length===1&&reviewed[0][0]==='Wildwood Empowerment with Pragmatism'&&reviewed[0][2]==='steam-27351993'){
+        const choice=create('p','Wearing the reworked 1.0 Pragmatism? This Charm cannot activate. You get the Wildwood bonus below instead of its normal effects.'+
+         (row.id==='unique:arakaali-s-gift:regular'?' No poison immunity or Life/Mana recovery from this Charm. Its bonus applies only while Poisoned.':'')+' ');
+        choice.dataset.namedCharmWildwoodChoice='';
+        for(const [label,href] of [
+         ['GGG Charm rework ↗','https://pathofexile2.com/community/post/683#unique-items:~:text=No%20longer%20has%20Charms%20use%20no%20Charges.%20It%20now%20has%20Charms%20cannot%20be%20used%2C'],
+         ['Wildwood bonuses ↗','https://vaal.tools/mechanics/wildwood_empowerment/']
+        ]){
+         const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+         if(choice.children.length)choice.append(' · ');
+         choice.append(link);
+        }
+        namedWeapon.before(choice);
+       }
        // Sable Edge's exact effects heading already links to the same named card.
        // Keep that scoped link, and remove only the redundant tooltip comparison.
        if(row.id==='unique:sable-edge:regular'&&row.name==='Sable Edge'&&row.slot==='Two Hand Sword'&&
