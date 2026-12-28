@@ -165,13 +165,27 @@ const base=new URL('/',process.argv[2]).href;
     await p.goBack();await socketNote.waitFor();
     a.equal(await p.evaluate(()=>location.hash),gemOrigin);
     a.equal(await reshape.getAttribute('open'),'');
-    await p.waitForFunction(()=>{
+    const gemBackVisible=()=>{
      const el=document.querySelector('#page-tips.active #gem-reshaping-details[open] #tip-crafting-perfect-jeweller-s-orb');
      if(!el||document.activeElement!==el)return false;
      const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
      return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
-    });
+    };
+    await p.waitForFunction(gemBackVisible);
+    // Preserve the original exact Back witness and require it again after
+    // the existing two-frame guarded restoration has had a chance to finish.
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    a.ok(await p.evaluate(gemBackVisible),'exact Perfect Jeweller Back focus/hit after deferred restoration');
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    // The exact Back restoration above is already proven. A reader can
+    // continue naturally to the next source link, relinquishing the former
+    // link's guarded deferred restoration before a separate card-layout check.
+    const socketRule=socketNote.getByRole('link',{name:'GGG’s socket rule (0.2.0) ↗',exact:true});
+    const beforeNextLink=await p.evaluate(()=>[location.hash,history.length]);
+    await p.keyboard.press('Tab');
+    a.ok(await socketRule.evaluate(e=>e===document.activeElement),'native next source-link focus after returning from Perfect Jeweller');
+    a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),beforeNextLink);
+    a.equal(await reshape.getAttribute('open'),'');
     // First Ascendancy: the readable quest sequence is a normal visible card, not a disclosure.
     const firstAsc=p.locator('#page-tips.active .starter-grid > #tip-first-ascendancy');
     await firstAsc.waitFor();
@@ -187,12 +201,26 @@ const base=new URL('/',process.argv[2]).href;
      await p.evaluate(z=>{document.documentElement.style.fontSize=z+'%'},size);
      const geometry=await firstAsc.evaluate(async el=>{
       await document.fonts.ready;
-      const heading=el.querySelector('h3');heading.scrollIntoView({block:'center',inline:'nearest'});
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      const box=el.getBoundingClientRect(),r=heading.getBoundingClientRect();
-      const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
-      const overlaps=[...el.parentElement.children].filter(n=>n!==el).some(n=>{const s=n.getBoundingClientRect();return Math.min(box.right,s.right)-Math.max(box.left,s.left)>.5&&Math.min(box.bottom,s.bottom)-Math.max(box.top,s.top)>.5;});
-      return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,box:[box.left,box.right],heading:[r.top,r.bottom],top,height:innerHeight,overlaps,hit:heading.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+      const heading=el.querySelector('h3'),trace=[];
+      // Observe, rather than retry, any scroll/geometry displacement. This
+      // trace is reported by the existing assertion only if its oracle fails.
+      const note=phase=>{
+       const r=heading.getBoundingClientRect(),active=document.activeElement,v=window.visualViewport;
+       trace.push({phase,t:performance.now(),y:scrollY,scrollTop:document.scrollingElement?.scrollTop,
+        heading:[r.top,r.bottom],docHeading:scrollY+r.top,focus:active?.id||active?.getAttribute('href')||active?.tagName,
+        viewport:v?[v.offsetTop,v.height]:null});
+      };
+      const event=e=>note(e.type+':'+e.isTrusted);
+      for(const type of ['scroll','focusin','resize'])window.addEventListener(type,event,{capture:true,passive:true});
+      try{
+       const motion=getComputedStyle(document.documentElement).scrollBehavior,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+       note('before');heading.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});note('immediate');
+       await new Promise(resolve=>requestAnimationFrame(()=>{note('raf1');requestAnimationFrame(()=>{note('raf2');resolve();});}));
+       const box=el.getBoundingClientRect(),r=heading.getBoundingClientRect();
+       const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+       const overlaps=[...el.parentElement.children].filter(n=>n!==el).some(n=>{const s=n.getBoundingClientRect();return Math.min(box.right,s.right)-Math.max(box.left,s.left)>.5&&Math.min(box.bottom,s.bottom)-Math.max(box.top,s.top)>.5;});
+       return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,box:[box.left,box.right],heading:[r.top,r.bottom],top,height:innerHeight,overlaps,hit:heading.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),diagnostic:{motion,reduced,trace}};
+      }finally{for(const type of ['scroll','focusin','resize'])window.removeEventListener(type,event,true);}
      });
      a.ok(geometry.scrollWidth<=width+1&&geometry.box[0]>=-.5&&geometry.box[1]<=width+.5&&geometry.heading[0]>=geometry.top-.5&&geometry.heading[1]<=geometry.height+.5&&!geometry.overlaps&&geometry.hit,JSON.stringify({width,size,geometry}));
     }
