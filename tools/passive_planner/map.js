@@ -1090,6 +1090,37 @@ function focusPlannerTarget(target,reveal){
   if(rect.top<0||rect.bottom>innerHeight)target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  });
 }
+// Preserve exact route order. Collapse only a contiguous run of at least
+// three generic Attributes; the full list always retains every node identity.
+function groupedRouteSteps(steps,isAttribute){
+ const groups=[];
+ for(let start=0;start<steps.length;){
+  let end=start+1;
+  if(isAttribute(steps[start]))while(end<steps.length&&isAttribute(steps[end]))end++;
+  if(end-start>=3)groups.push({start,ids:steps.slice(start,end)});
+  else for(let i=start;i<end;i++)groups.push({start:i,ids:[steps[i]]});
+  start=end;
+ }
+ return groups;
+}
+function renderRouteSteps(result){
+ const items=$('planner-route-steps'),overview=$('planner-route-overview'),full=$('planner-route-full');
+ const attribute=planner.attributeNames[result.attributeDefault];
+ const label=id=>planner.attribute(id)?'Attribute · +5 '+attribute:nameOf(id);
+ const groups=groupedRouteSteps(result.steps,planner.attribute),grouped=groups.some(group=>group.ids.length>1);
+ items.replaceChildren();overview.replaceChildren();
+ for(const id of result.steps){const li=el('li',label(id));li.dataset.routeNodeId=id;items.append(li);}
+ if(grouped){
+  for(const group of groups){
+   const count=group.ids.length;
+   const li=el('li',count===1?label(group.ids[0]):count+' Attributes · +'+5*count+' '+attribute+' (+5 each)');
+   li.value=group.start+1;overview.append(li);
+  }
+  full.querySelector(':scope > summary').textContent='Show all '+result.steps.length+' steps';
+  if(items.parentElement!==full)full.append(items);
+ }else if(items.parentElement===full)full.after(items);
+ full.open=false;full.hidden=overview.hidden=!grouped;
+}
 function showRoute({focus=false,near=false,reveal=false}={}){
  if(!passiveModeText()||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner.previewRoute(planState,node);
@@ -1097,8 +1128,7 @@ function showRoute({focus=false,near=false,reveal=false}={}){
  if(![result.anchor,...result.steps].every(inView)){clearRoute();updatePlannerActions('Switch to Full tree to see the whole route.');return;}
  routePreview=result;
  const pool=result.pool==='ascendancy'?'Ascendancy':'passive', noun=result.cost===1?'point':'points';
- const items=$('planner-route-steps');items.replaceChildren();
- for(const id of result.steps)items.append(el('li',planner.attribute(id)?'Attribute · +5 '+planner.attributeNames[result.attributeDefault]:nameOf(id)));
+ renderRouteSteps(result);
  const cost=result.cost+' '+pool+' '+noun;
  $('planner-route-cost').textContent=result.steps.length+' '+(result.steps.length===1?'passive':'passives')+' · '+cost+
   (result.allowed===null?'':' · '+result.pointsAfter+' / '+result.allowed+' after adding');

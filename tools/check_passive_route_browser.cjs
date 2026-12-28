@@ -44,6 +44,9 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  await place(35234);await tap();a.equal(await count(),0);
  await p.getByText('2 passives · 2 passive points',{exact:true}).waitFor();
  a.equal(await p.locator('#planner-route-steps li').count(),2);
+ a.ok(await p.locator('#planner-route-steps').isVisible());
+ a.ok(!await p.locator('#planner-route-overview').isVisible());
+ a.ok(!await p.locator('#planner-route-full').isVisible());
  await p.locator('#planner-cancel-route').press('Enter');
  a.equal(await count(),0);a.ok(!await p.locator('#planner-route').isVisible());
  await p.locator('#planner-preview-route').press('Enter');
@@ -58,6 +61,90 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  await place(56651);await tap();a.equal(await count(),0);
  await place(35234);await p.locator('#planner-preview-route').press('Enter');
  await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption('1');await p.locator('#planner-apply').press('Enter');a.ok(!await p.locator('#planner-route').isVisible());
+ // Current exported Sorceress route, exactly the 19-step public witness.
+ await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption('7');
+ await p.locator('#planner-ascendancy').selectOption('Sorceress1');await p.locator('#planner-apply').press('Enter');
+ a.equal(await p.locator('#node h2').textContent(),'Sorceress starting point');a.equal(await count(),0);
+ const full=p.locator('#planner-route-full'),group=p.locator('#planner-route-overview'),steps=p.locator('#planner-route-steps');
+ const exactRoute=['4739','22419','18407','47555','53697','3041','59795','10156','6744','49357','32194','28002','49938','30494','39710','51821','20115','49734','10824'];
+ const preview=async attribute=>{
+  await place(10824);await p.locator('#planner-preview-route').press('Enter');
+  a.equal(await count(),0);a.equal(await p.locator('#planner-route-cost').textContent(),'19 passives · 19 passive points');
+  a.equal(await p.locator('#planner-confirm-route').textContent(),'Add route · 19 passive points');
+  a.equal(await p.evaluate(()=>document.activeElement.id),'planner-confirm-route');
+  a.deepEqual(await group.locator('li').allTextContents(),['Spell Damage','17 Attributes · +85 '+attribute+' (+5 each)','Armour and Energy Shield']);
+  a.deepEqual(await group.locator('li').evaluateAll(items=>items.map(item=>item.value)),[1,2,19]);
+  a.ok(await group.isVisible());a.ok(await full.isVisible());a.equal(await full.evaluate(e=>e.open),false);
+  a.ok(!await steps.isVisible());a.equal(await steps.locator('li').count(),19);
+  const summary=full.locator(':scope > summary');a.equal(await summary.innerText(),'Show all 19 steps');
+  if(touch){a.ok((await summary.boundingBox()).height>=44);await summary.tap();}
+  else await summary.press('Enter');
+  a.equal(await full.evaluate(e=>e.open),true);a.ok(await steps.isVisible());
+  if(!touch)a.equal(await summary.evaluate(e=>e===document.activeElement),true);
+  a.deepEqual(await steps.locator('li').evaluateAll(items=>items.map(item=>item.dataset.routeNodeId)),exactRoute);
+  a.deepEqual(await steps.locator('li').allTextContents(),['Spell Damage',...Array(17).fill('Attribute · +5 '+attribute),'Armour and Energy Shield']);
+  // The touch disclosure has no id; an empty activeElement.id alone says
+  // nothing about keyboard focus. Keep one real Space activation, and require
+  // the exact native key and open-attribute transition before asserting closed.
+  await summary.focus();const focused=await summary.evaluate(e=>({exact:e===document.activeElement,tag:document.activeElement?.tagName,id:document.activeElement?.id,open:e.parentElement.open}));
+  a.equal(focused.exact,true,JSON.stringify(focused));
+  await summary.evaluate(el=>{
+   const full=el.parentElement,controller=new AbortController(),trace={keys:[],clicks:[],mutations:[],toggles:[]};
+   const snapshot=()=>({activeTag:document.activeElement?.tagName,activeId:document.activeElement?.id,activeSummary:document.activeElement===el,open:full.open,scrollY,rect:el.getBoundingClientRect().toJSON()});
+   for(const type of ['keydown','keyup','click'])el.addEventListener(type,event=>{
+    const entry={type,key:event.key??null,code:event.code??null,trusted:event.isTrusted,exact:event.target===el,focused:document.activeElement===el,detail:event.detail??null,prevented:event.defaultPrevented,open:full.open};
+    (type==='click'?trace.clicks:trace.keys).push(entry);
+    queueMicrotask(()=>{entry.prevented=event.defaultPrevented;});
+   },{capture:true,passive:true,signal:controller.signal});
+   const observer=new MutationObserver(records=>{for(const record of records)trace.mutations.push({oldValue:record.oldValue,open:full.open,afterKey:trace.keys.length>0});});
+   observer.observe(full,{attributes:true,attributeFilter:['open'],attributeOldValue:true});
+   full.addEventListener('toggle',event=>trace.toggles.push({oldState:event.oldState,newState:event.newState,open:full.open,trusted:event.isTrusted}),{passive:true,signal:controller.signal});
+   window.__plannerSpaceClose={trace,before:snapshot(),snapshot,cleanup:()=>{controller.abort();observer.disconnect();}};
+  });
+  let spaceFailure=null;
+  try{
+   await summary.press('Space');
+   await p.waitForFunction(()=>{
+    const w=window.__plannerSpaceClose;
+    return w?.trace.keys.length>=2&&w.trace.mutations.length>0&&document.getElementById('planner-route-full').open===false;
+   });
+   const proof=await p.evaluate(()=>({before:window.__plannerSpaceClose.before,trace:window.__plannerSpaceClose.trace,after:window.__plannerSpaceClose.snapshot()}));
+   a.equal(proof.before.open,true);a.equal(proof.before.activeSummary,true);
+   a.deepEqual(proof.trace.keys.map(e=>[e.type,e.key,e.code,e.trusted,e.exact,e.focused,e.prevented]),[
+    ['keydown',' ','Space',true,true,true,false],['keyup',' ','Space',true,true,true,false]
+   ]);
+   a.deepEqual(proof.trace.mutations,[{oldValue:'',open:false,afterKey:true}]);
+   a.equal(proof.after.activeSummary,true);
+   a.equal(await full.evaluate(e=>e.open),false);
+  }catch(error){
+   spaceFailure=error;
+   try{console.error('Native planner route Space failure evidence',JSON.stringify(await p.evaluate(()=>({before:window.__plannerSpaceClose?.before,trace:window.__plannerSpaceClose?.trace,after:window.__plannerSpaceClose?.snapshot()}))));}
+   catch(diagError){console.error('Native planner route Space diagnostic unavailable',String(diagError));}
+   throw error;
+  }finally{
+   try{await p.evaluate(()=>{window.__plannerSpaceClose?.cleanup();delete window.__plannerSpaceClose;});}
+   catch(cleanupError){if(!spaceFailure)throw cleanupError;console.error('Native planner route Space cleanup unavailable',String(cleanupError));}
+  }
+  a.equal(await count(),0);a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ };
+ await preview('Strength');
+ await p.locator('#planner-cancel-route').press('Enter');a.equal(await count(),0);
+ a.ok(!await p.locator('#planner-route').isVisible());a.equal(await p.evaluate(()=>document.activeElement.id),'planner-preview-route');
+ await preview('Strength');await p.locator('#planner-confirm-route').press('Enter');a.equal(await count(),19);
+ a.ok(!await p.locator('#planner-route').isVisible());
+ await p.locator('#planner-undo-route').press('Enter');a.equal(await count(),0);
+ // Change the existing Attribute default through a real connected choice.
+ // Refunding the two actual picks retains the chosen last Attribute.
+ await place(4739);await p.locator('#planner-allocate').press('Enter');a.equal(await count(),1);
+ await place(22419);await p.locator('[data-attribute-pick="i"]').press('Enter');a.equal(await count(),2);
+ a.match(await p.locator('#node').innerText(),/\+5 to Intelligence/);
+ await p.locator('#planner-allocate').press('Enter');a.equal(await count(),1);
+ await place(4739);await p.locator('#planner-refund').press('Enter');a.equal(await count(),0);
+ await preview('Intelligence');await p.locator('#planner-cancel-route').press('Enter');a.equal(await count(),0);
+ // An unrelated published Ascendancy remains ineligible.
+ await place(3165);a.ok(await p.locator('#planner-allocate').isDisabled());
+ a.ok(!await p.locator('#planner-preview-route').isVisible());
+ a.match(await p.locator('#planner-action-status').textContent(),/Pick the matching Ascendancy/);
  a.deepEqual(errors,[]);console.log((touch?'touch':'desktop')+' PASS');await context.close();
  }catch(error){await reportPlannerNativeTap(p,measured);throw error;}
  }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

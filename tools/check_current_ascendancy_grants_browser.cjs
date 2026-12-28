@@ -296,6 +296,33 @@ const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cl
      assert.equal(await current.locator('[data-export-next]').isDisabled(),true);
     };
     await exactLaterPage();
+    // The class card and the generic viewer coexist on the same document:
+    // departing directly from the generic hash must restore both the manual
+    // page/detail and the exact keyboard opener on native Back.
+    const laterIds=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice));
+    const genericDepth=await p.evaluate(()=>history.length);
+    const genericBack=async()=>{
+     await p.goBack({waitUntil:'commit'});await p.waitForURL('**/#passive-export-viewer-101');
+     await exactLaterPage();
+     assert.deepEqual(await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice)),laterIds);
+     await p.waitForFunction(()=>document.activeElement?.id==='class-current-tree-cls-witch-blood-mage');
+     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     const witness=await blood.evaluate(el=>{
+      const v=window.visualViewport,top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      const bottom=(v?.offsetTop||0)+(v?.height||innerHeight),left=v?.offsetLeft||0,right=left+(v?.width||innerWidth);
+      const rects=[...el.getClientRects()].filter(r=>r.width&&r.height).map(r=>({top:r.top,bottom:r.bottom,left:r.left,right:r.right,visible:r.top>=top-.5&&r.bottom<=bottom+.5&&r.left>=left-.5&&r.right<=right+.5,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+      return {focused:el===document.activeElement,rects,depth:history.length};
+     });
+     assert.ok(witness.focused&&witness.rects.length&&witness.rects.every(r=>r.visible&&r.hit),JSON.stringify(witness));
+     assert.equal(witness.depth,genericDepth+1);
+    };
+    await blood.press('Enter');await exactScope('Blood Mage');
+    assert.equal(await p.evaluate(()=>history.state?.rolloutArrival?.to),currentGroupHash('Blood Mage'));
+    assert.equal(await p.evaluate(()=>history.length),genericDepth+1);
+    assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+    await genericBack();
+    await p.goForward({waitUntil:'commit'});await exactScope('Blood Mage');
+    await genericBack();
     await backTo(active('#classes-search-passives-link'),'classes-search-passives-link');await blood.press('Enter');await exactScope('Blood Mage');
     await backTo(blood,'class-current-tree-cls-witch-blood-mage');
     await active('#classes-search-passives-link').press('Enter');await exactLaterPage();
@@ -309,6 +336,15 @@ const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cl
     await waitCount('1–10 of 22 matching passives.');
     await go('passive-export-viewer-101');await waitCount('1–10 of 22 matching passives.');await p.waitForFunction(()=>location.hash==='#passive-export-viewer-101'&&document.activeElement===document.querySelector('#passive-export-viewer-101[open] > summary'));
     assert.equal(await query.inputValue(),'Blood Mage');
+    // A manual edit on a named route explicitly releases ownership. Its
+    // ordinary lookup must survive Back even when the source hash was generic.
+    await blood.press('Enter');await exactScope('Blood Mage');
+    await query.fill('Chronomancer');await waitCount('1–10 of 17 matching passives.');
+    await p.goBack({waitUntil:'commit'});await p.waitForURL('**/#passive-export-viewer-101');
+    await waitCount('1–10 of 17 matching passives.');
+    assert.equal(await query.inputValue(),'Chronomancer');assert.equal(await category.inputValue(),'ascendancy');
+    assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
+    await p.waitForFunction(()=>document.activeElement?.id==='class-current-tree-cls-witch-blood-mage');
     console.log('PASS',engine,width,'26 exact class bookmarks; Chronomancer17, Gemling15, Blood Mage18 not 22; native Back/Forward, independent generic and deliberate edits');
    }
    console.log('PASS',engine,width,'4 Pathfinder grants + exact Umbral variant, official sources and current scope, unchanged Acidic/base-Lich/preview routes');
