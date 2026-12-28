@@ -252,6 +252,117 @@ try{for(const width of [320,1920]){
   }
   await roundtrip('main');await roundtrip('detail');
   await roundtrip('main','p100-sk-new-cobra-lash','Cobra Lash');await roundtrip('detail','p100-sk-new-cobra-lash','Cobra Lash');
+  // Current published changes are real searchable patch rows, not full gem profiles.
+  const currentDeltas=[["p101-index-sk-fragmentation-rounds","Fragmentation Rounds","Mana cost reduced by approximately 10%.","Mana cost reduced by approximately 10%.","p100-sk-6-fragmentation-rounds"],["p101-index-sk-ice-shards","Ice Shards","Mana cost reduced by approximately 33%.","Mana cost reduced by approximately 33%.","p100-rev1211-ice-shards"],["p101-index-sk-rapid-shot","Rapid Shot","Mana cost reduced by approximately 50%.","Mana cost reduced by approximately 50%.","p100-sk-18-rapid-shot"],["p101-index-sk-galvanic-rounds","Galvanic Rounds","Mana cost reduced by approximately 62%.","Mana cost reduced by approximately 62%.","p100-sk-3"],["p101-index-sk-armour-piercing-rounds","Armour Piercing Rounds","Mana cost reduced by approximately 59%.","Mana cost reduced by approximately 59%.","p100-rev1211-armour-piercing-rounds"],["p101-index-sk-shockburst-shards","Shockburst Shards","Mana cost reduced by approximately 20%.","Mana cost reduced by approximately 20%.","p100-sk-4"],["p101-index-sk-fire-trap","Fire Trap","At gem levels 5–20, Attack Damage 158–398% → 160–449%.","Higher attack damage at the published gem levels 5 and 20.","p100-sk-new-fire-trap"],["p101-index-active-trap-limit","Active Trap limit","Default active trap limit 5 → 7.","You can have two more traps active by default. This is not extra stored cooldown uses.",null]];
+  for(const [id,name,delta,detail,oldId] of currentDeltas){
+   await p.goto(base+'#page=search-roadmap');await search.fill(name+' 1.0.1');
+   const matches=p.locator('#page-search-roadmap.active #container-global .entry-row[data-eid]');
+   const exact=p.locator('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
+   await exact.locator('.toggle-label').waitFor();
+   // The current exact row may be outside the painted viewport after a prior detail.
+   // Use the real row/opener and require its rendered text before the existing assertions.
+   await exact.scrollIntoViewIfNeeded();await exact.locator('.toggle-label').focus();
+   await p.waitForFunction(({id,name,delta})=>{
+    const row=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
+    const entity=row?.querySelector('.e-ent'),tag=entity?.querySelector('.source-tag'),opener=row?.querySelector('.toggle-label');
+    return opener&&document.activeElement===opener&&entity?.innerText.includes(name)&&tag?.innerText==='Patch record'&&row.querySelector('.e-delta')?.innerText.includes(delta);
+   },{id,name,delta});
+   a.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),[id]);
+   a.equal(await p.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
+   a.match(await exact.locator('.e-ent').innerText(),/Patch record/);
+   a.deepEqual(await p.locator('#page-search-roadmap.active #container-global .patch-header .ver-pill').allTextContents(),['1.0.1']);
+   a.ok((await exact.locator('.e-delta').innerText()).includes(delta));
+   await exact.locator('.toggle-label').press('Enter');
+   await p.waitForFunction(id=>document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"] .toggle-label')?.getAttribute('aria-expanded')==='true',id);
+   const detailPane=exact.locator('.entry-detail');
+   a.ok((await detailPane.innerText()).includes(detail));
+   const cite=detailPane.locator('.source-line a').filter({hasText:'Source for this change ↗'});
+   await cite.waitFor();a.equal(await cite.count(),1);a.equal(await cite.getAttribute('href'),'https://pathofexile2.com/community/post/24252');
+   a.equal(await cite.getAttribute('target'),'_blank');a.equal(await cite.getAttribute('rel'),'noopener');
+   a.equal(await exact.locator('[data-gem-id],[data-client-build],[data-reviewed-properties],[data-published-skill-patch],[data-current-gem-observation],[data-current-gem-typed-observation]').count(),0);
+   await search.fill(name+' 1.0.0');
+   if(oldId)await p.locator('#page-search-roadmap.active #container-global [data-eid="'+oldId+'"]').waitFor();
+   else await p.waitForFunction(()=>document.querySelector('#count-global')?.textContent==='0 matches');
+   a.equal(await exact.count(),0);
+   a.equal(await matches.evaluateAll(nodes=>nodes.every(n=>!n.dataset.eid.startsWith('p101-'))),true);
+   if(!oldId)a.equal(await matches.count(),0);
+  }
+  // Every remaining canonical current row is searchable by the exact named entity.
+  // Group members may legitimately match multiple changes; retain the explicit ID.
+  const remainingCurrentDeltas=[["p101-index-sk-cyclone","Cyclone","Skills","BUFF","Minimum channel and post-channel action delay significantly shorter; approximately 28% more base damage at all levels.","You can stop spinning and act sooner.","p100-sk-new-cyclone",[]],["p101-index-sk-herald-of-plague","Herald of Plague","Skills","BUFF","Poison on enemies you kill spreads to 3–5 enemies at gem levels 8–20 (was 1).","More nearby enemies can be poisoned when you kill a poisoned enemy.",null,[]],["p101-index-sk-contagion","Contagion","Skills","BUFF","Poison spreads to 3–5 enemies at gem levels 1–20 (was 1).","Poison spreads to more enemies.","p100-rev1208-contagion",[]],["p101-index-sk-concussive-trap","Concussive Trap","Skills","REWORK","Ignited-target cone replaced by explosive projectiles; same damage and Ignited Ground, with explosion at the target location.","Ignite the target first to get the explosive projectile payoff.","p100-sk-new-concussive-trap",[]],["p101-index-sk-contingency-plan","Contingency Plan","Skills","BUFF","Additional traps thrown +1 → +2.","Throw one more extra trap than before.","p100-sk-new-contingency-plan",[]],["p101-index-sk-cluster-trap","Cluster Trap","Skills","BUFF","Bomb projectiles can be detonated immediately.","No need to wait for the former detonation window.","p100-sk-new-cluster-trap",[]],["p101-index-sk-freezing-trap","Freezing Trap","Skills","BUFF","Creates an additional Ice Fragment per additional Impale extracted by the hit.","Extract additional Impales to create more Ice Fragments.","p100-sk-new-freezing-trap",[]],["p101-index-sk-poison-trap","Poison Trap","Skills","BUFF","Gas Explosion inflicts 100% more Flammability Magnitude.","The gas explosion adds more Flammability, which helps Ignite chance rather than Ignite damage.","p100-sk-new-poison-trap",[]],["p101-index-sk-detonate","Detonate","Skills","REWORK","Now Spell; triggers traps within a large radius of target location instead of every trap.","Aim near the traps you want to trigger; it no longer activates every trap everywhere.","p100-sk-new-detonate",[]],["p101-index-sk-cobra-lash","Cobra Lash","Skills","REWORK","Spreads regular Poison from first poisoned target, instead of removing it or inflicting necrotic Poison. Chains on hitting a poisoned target, not from Stealth. Prioritizes non-poisoned targets after the first poisoned hit.","Poison an enemy first, then use Cobra Lash to spread the poison to others.","p100-sk-new-cobra-lash",[]],["p101-index-sk-blade-vortex","Blade Vortex","Skills","BUFF","Channel movement penalty 70% → 35%; blades last one extra hit at all levels and disintegrate 85% slower vs Normal/Magic enemies (was 65% slower).","You can move more freely while channelling and blades last longer against weaker enemies.","p100-sk-new-blade-vortex",[]],["p101-index-sk-shadow-extraction","Shadow Extraction","Skills","BUFF","Backstab Attack Damage at gem levels 7–20: 147–281% → 197–374%.","Backstabs hit harder at the published gem levels 7 and 20.","p100-sk-new-shadow-extraction",[]],["p101-index-sk-intimidate","Intimidate","Skills","BUFF","Shockwaves 70% more → 100% more Stun Buildup; 7 shockwaves at level 20, previously 5 all levels.","More stun buildup and more shockwaves at gem level 20.","p100-sk-new-intimidate",[]],["p101-index-sk-worldcutter","Worldcutter","Skills","BUFF","15% more damage all levels; Blood Enhanced Blood Pools deal 40% more damage all levels.","Worldcutter and its Blood Enhanced pool payoff hit harder.","p100-sk-new-worldcutter",[]],["p101-index-sk-sword-slash","Sword Slash","Skills","BUFF","Sand Disk damage effectiveness unchanged at level 1; level 20 78% → 91%.","At level 20 the Sand Disk component is stronger, not every sword attack.",null,[]],["p101-index-sk-living-bomb","Living Bomb","Skills","MIXED","Quality grants 30% more Ignite Magnitude instead of 20% more Flammability Magnitude.","Quality now helps Ignite damage rather than Ignite application chance.","p100-checked-living-bomb",[]],["p101-index-sup-streamlined-rounds","Streamlined Rounds","Support Gems","BUFF","Mana cost multiplier removed (was 120%).","This support no longer increases Mana cost through its former multiplier.","p100-support-review-streamlined-rounds",[]],["p101-index-sup-multitrap","Multitrap","Support Gems","MIXED","Additional traps +1 → +2; damage penalty 30% less → 20% less; new −1 cooldown count.","More traps and less damage penalty, but one fewer stored cooldown; a supported skill can become unusable with no cooldowns left.","p100-sup-new-multitrap",[]],["p101-index-crossbow-passive-reload","Crossbow passive reload","Core Mechanics & Tree","REWORK","Ammo skill icons show passive reload progress.","Check the ammo icon to see when the inactive ammo has reloaded.",null,[]],["p101-index-molten-fissure-aftershocks","Molten Fissure Aftershocks","Core Mechanics & Tree","BUFF","Aftershocks for skills that create Molten Fissures deal 40% less damage, down from 70% less.","Fissure Aftershocks hit harder. This is not a blanket buff to all Aftershocks.",null,[]],["p101-index-ancestral-boost-placement","Ancestral Boost","Core Mechanics & Tree","REWORK","Spirits use Echoing Strikes placement behaviour.","Spirits should be less likely to appear where they cannot hit enemies.","p100-sk-sys4",[]],["p101-index-trap-throw-cooldown","Multiple Trap throws","Core Mechanics & Tree","REWORK","Throwing multiple traps at once consumes one cooldown rather than one per trap; arc spread with minimum landing separation. Weaver’s Trap excluded.","Extra traps in a single throw now cost one cooldown, but spread out. Weaver’s Trap still uses each trap skill’s cooldown and throws them clustered.",null,[]],["p101-index-trap-rearm-sequence","Rearmed Traps","Core Mechanics & Tree","REWORK","Rearmed traps explode immediately when triggered instead of entering a concurrent sequence. Izaro’s Prototype rearm is excluded.","Your rearmed traps can detonate immediately; the Izaro exception stays separate.",null,[]],["p101-index-buried-blades-limit","Buried Blades","Core Mechanics & Tree","BUFF","Default limit 10 → 12.","You can have two more buried blades by default.",null,[]],["p101-index-fix-swarm-support","Azmerian Swarm and Ravenous Swarm","Skills","REWORK","Support gems now count both as undamageable minions.","Support gems now count both as undamageable minions.",null,["Azmerian Swarm","Ravenous Swarm"]],["p101-index-fix-archon-stealth","Archon of Chayula","Skills","REWORK","Tornadoes from an Archon cast before entering Stealth no longer break it.","Tornadoes cast before Stealth no longer break Stealth.",null,[]],["p101-index-fix-echo-boost","Echoing Strikes and Ancestral Boost","Skills","REWORK","No longer waste the empowerment on a skill that cannot be echoed.","The empowerment is no longer wasted on a skill that cannot be echoed.",null,["Echoing Strikes","Ancestral Boost"]],["p101-index-fix-incinerate","Incinerate","Skills","REWORK","Movement penalty corrected; exact value not published.","The movement penalty was corrected.","p100-checked-incinerate",[]],["p101-index-fix-maligaro-extraction","Maligaro’s Extraction","Skills","REWORK","Display fix only: level 1 shown on passive screen was a display bug only.","The passive screen was showing the wrong information, not a change to skill levels.",null,[]],["p101-index-fix-viper-bite","Viper’s Bite","Skills","REWORK","Description fix only: quality bonus no longer appears in Strike tab where it had no effect.","Only the description changed; the quality bonus had no effect in the Strike tab.","p100-sk-new-viper-s-bite",[]],["p101-index-fix-molten-fissure-cadence","Cataclysm","Skills","REWORK","Molten Fissures no longer aftershock more often than once per 4 seconds due to this bug.","The bug allowing more frequent aftershocks has been fixed.",null,[]],["p101-index-fix-feral-shapeshift","Feral weapon damage","Skills","REWORK","Feral weapon damage now counts with a non-martial offhand.","Feral weapon damage now counts with a non-martial offhand.",null,[]],["p101-index-fix-spell-totem","Spell Totem","Skills","REWORK","Can use Flameblast and correctly consumes Power Charges.","Spell Totem can use Flameblast and consumes Power Charges correctly.","p100-sk-spell-totem",[]],["p101-index-fix-accelerated-growth","Accelerated Growth","Skills","REWORK","Skill granted by modifiers uses its own stats instead of Malignant Growth’s.","The skill granted by modifiers uses its own stats, not Malignant Growth’s.",null,[]],["p101-index-fix-ice-fragments","Ice Fragments","Skills","REWORK","Range bug fixed; some compensatory spread adjustments were made to preserve previous behaviour.","Ice Fragment range was fixed, with adjusted spread to preserve earlier behaviour.",null,[]],["p101-index-fix-triggered-movement","Triggered skills","Skills","REWORK","Triggering specific skills no longer removes the movement penalty of an ongoing skill.","Triggering those skills no longer cancels the ongoing skill’s movement penalty.",null,[]],["p101-index-fix-wolf-pack","Wolf Pack","Skills","REWORK","Toggle-off bug fixed when another Pack Companion skill is active.","Wolf Pack can now be toggled off when another Pack Companion skill is active.",null,[]],["p101-index-fix-banner-descriptions","Refraction I/II and Subjugation","Support Gems","REWORK","Description fix only: effects require a placed Supported Banner.","The description now makes clear that these effects require a placed Supported Banner.",null,["Refraction I","Refraction II","Subjugation"]]];
+  await p.goto(base+'#page=search-roadmap');
+  for(const [id,name,cat,verdict,delta,detail,oldId,otherNames] of remainingCurrentDeltas){
+   const matches=p.locator('#page-search-roadmap.active #container-global .entry-row[data-eid]');
+   const exact=p.locator('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
+   await search.fill(name+' 1.0.1');await exact.locator('.toggle-label').waitFor();
+   await exact.scrollIntoViewIfNeeded();await exact.locator('.toggle-label').focus();
+   if(id==='p101-index-sk-detonate'){
+    // Current Long Fuse supports really match Detonate; they are not patch rows.
+    a.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),['cs101-long-fuse-i','cs101-long-fuse-ii','p101-index-sk-detonate','p101-index-sk-cluster-trap','p101-index-trap-rearm-sequence']);
+    a.equal(await p.locator('#count-global').innerText(),'Showing 1–5 of 5 matches');
+    const roster=p.locator('#page-search-roadmap.active #container-global [data-current-support-roster-heading]');
+    a.equal(await roster.count(),1);
+    a.equal(await roster.innerText(),'Current support gems · 1.0.1');
+    const supportBlock=roster.locator('xpath=ancestor::section[1]');
+    a.deepEqual(await supportBlock.locator('.entry-row').evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),['cs101-long-fuse-i','cs101-long-fuse-ii']);
+   }else if(id==='p101-index-fix-archon-stealth'){
+    // A patch change and the exact current Ascendancy point are distinct records.
+    a.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),[id,'point-34567']);
+    a.equal(await p.locator('#count-global').innerText(),'Showing 1–2 of 2 matches');
+    const point=p.locator('#page-search-roadmap.active #container-global [data-eid="point-34567"]');
+    a.equal(await point.locator('.source-tag').innerText(),'Monk · Acolyte of Chayula · #34567');
+    a.equal(await point.getByRole('link',{name:'View Archon of Chayula · Acolyte of Chayula · #34567',exact:true}).getAttribute('href'),'#passive-node-101=34567');
+    a.equal(await point.locator('xpath=ancestor::section[1]').locator('.patch-header h3').innerText(),'Ascendancy points · GGG 1.0.1 tree export');
+   }else a.ok(await matches.evaluateAll(nodes=>nodes.every(n=>n.dataset.eid.startsWith('p101-'))),id);
+   a.match(await exact.locator('.e-ent').innerText(),/Patch record/);
+   a.deepEqual(await p.locator('#page-search-roadmap.active #container-global .patch-header .ver-pill').allTextContents(),['1.0.1']);
+   a.ok((await exact.locator('.e-delta').innerText()).includes(delta),id);
+   a.equal(await exact.locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   await exact.locator('.toggle-label').press('Enter');
+   a.equal(await exact.locator('.toggle-label').getAttribute('aria-expanded'),'true');
+   const detailPane=exact.locator('.entry-detail');
+   const copy=await detailPane.evaluate(el=>{const node=el.cloneNode(true);for(const arrow of node.querySelectorAll('.entity-inline > span[aria-hidden="true"]')){const prev=arrow.previousSibling;if(prev?.nodeType===3&&prev.textContent.endsWith(' '))prev.textContent=prev.textContent.slice(0,-1);arrow.remove();}return node.textContent.replace(/\s+/g,' ').trim();});
+   a.ok(copy.includes(detail),id);
+   const cite=detailPane.locator('.source-line a').filter({hasText:'Source for this change ↗'});
+   await cite.waitFor();a.equal(await cite.count(),1);a.equal(await cite.getAttribute('href'),'https://pathofexile2.com/community/post/24252');
+   a.equal(await cite.getAttribute('target'),'_blank');a.equal(await cite.getAttribute('rel'),'noopener');
+   a.equal(await exact.locator('[data-gem-id],[data-client-build],[data-reviewed-properties],[data-published-skill-patch],[data-current-gem-observation],[data-current-gem-typed-observation]').count(),0,id);
+   if(await exact.locator('.entry-rail-close').count())await exact.locator('.entry-rail-close').press('Enter');
+   else await exact.locator('.toggle-label').press('Enter');
+   a.equal(await exact.locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   for(const q of otherNames){
+    await search.fill(q+' 1.0.1');await exact.locator('.toggle-label').waitFor();
+    a.ok(await matches.evaluateAll(nodes=>nodes.every(n=>n.dataset.eid.startsWith('p101-'))),q);
+   }
+   if(id==='p101-index-fix-archon-stealth'){
+    await search.fill(name+' 1.0.0');
+    const point=p.locator('#page-search-roadmap.active #container-global [data-eid="point-34567"]');
+    const oldLink=point.getByRole('link',{name:'View Archon of Chayula · Acolyte of Chayula · #34567',exact:true});
+    await p.waitForFunction(()=>document.querySelector('#container-global [data-eid="point-34567"] a[href="#passive-node=34567"]'));
+    a.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),['point-34567']);
+    a.equal(await p.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
+    a.equal(await oldLink.getAttribute('href'),'#passive-node=34567');
+    a.equal(await point.locator('xpath=ancestor::section[1]').locator('.patch-header h3').innerText(),'Ascendancy points · GGG archived 1.0 preview');
+    a.equal(await exact.count(),0);
+    a.equal(await p.locator('#container-global .patch-header .ver-pill').count(),0);
+   }
+   if(oldId){
+    await search.fill(name+' 1.0.0');
+    await p.locator('#page-search-roadmap.active #container-global [data-eid="'+oldId+'"]').waitFor();
+    a.equal(await exact.count(),0);a.ok(await matches.evaluateAll(nodes=>nodes.every(n=>!n.dataset.eid.startsWith('p101-'))),id);
+    a.deepEqual(await p.locator('#page-search-roadmap.active #container-global .patch-header .ver-pill').allTextContents(),['1.0.0']);
+   }
+  }
+  // The single grouped patch-description row may accompany real old ranks,
+  // but must never fabricate a numbered Subjugation or rank III+ Refraction.
+  const bannerRankCases=[["Refraction I",["p101-index-fix-banner-descriptions","sg-f1256ae143e16c45","p050-sup-1-refraction-i"]],["Refraction II",["p101-index-fix-banner-descriptions","sg-1ecd5433d672e822","p050-sup-1-refraction-ii"]],["Refraction 1",["p101-index-fix-banner-descriptions","sg-f1256ae143e16c45","p050-sup-1-refraction-i"]],["Refraction 2",["p101-index-fix-banner-descriptions","sg-1ecd5433d672e822","p050-sup-1-refraction-ii"]],["1 Refraction",["p101-index-fix-banner-descriptions","sg-f1256ae143e16c45","p050-sup-1-refraction-i"]],["II Refraction",["p101-index-fix-banner-descriptions","sg-1ecd5433d672e822","p050-sup-1-refraction-ii"]],["Refraction 1 1.0.1",["p101-index-fix-banner-descriptions"]],["Refraction 2 1.0.1",["p101-index-fix-banner-descriptions"]],["Refraction I 1.0.0",["sg-f1256ae143e16c45"]],["Refraction II 1.0.0",["sg-1ecd5433d672e822"]],["Refraction I 0.5.0",["p050-sup-1-refraction-i"]],["Refraction II 0.5.0",["p050-sup-1-refraction-ii"]],["Refraction III",["p100-support-review-subjugation"]],["Refraction 3",["p100-support-review-subjugation"]],["Refraction III 1.0.0",["p100-support-review-subjugation"]],["Refraction III 1.0.1",[]],["Refraction 3 1.0.1",[]],["Subjugation",["p101-index-fix-banner-descriptions","p100-support-review-subjugation"]],["Subjugation 1.0.0",["p100-support-review-subjugation"]],["Subjugation I 1.0.1",[]],["Subjugation II 1.0.1",[]],["Subjugation 1 1.0.1",[]],["2 Subjugation 1.0.1",[]],["II Subjugation 1.0.1",[]],["Subjugation II",["p100-support-review-subjugation"]],["Refraction I/II and Subjugation 1.0.1",["p101-index-fix-banner-descriptions"]]];
+  const bannerMatches=p.locator('#page-search-roadmap.active #container-global .entry-row[data-eid]');
+  for(const [query,expected] of bannerRankCases){
+   await search.fill(query);
+   await p.waitForFunction(({query,expected})=>document.querySelector('#page-search-roadmap.active #search-global')?.value===query&&JSON.stringify([...document.querySelectorAll('#page-search-roadmap.active #container-global .entry-row[data-eid]')].map(r=>r.dataset.eid))===JSON.stringify(expected),{query,expected});
+   a.deepEqual(await bannerMatches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),expected,query);
+   a.equal(await p.locator('#count-global').innerText(),expected.length?'Showing 1–'+expected.length+' of '+expected.length+' matches':'0 matches',query);
+  }
   console.log('PASS',engine,width,'exact published changes, retained earlier summaries and older patch note, unrelated and history negatives');
  }finally{await p.close();}
 }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

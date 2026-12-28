@@ -65,9 +65,23 @@ const cases=[
     await search.fill(query);
     await historyHint.waitFor();
     A.equal(await historyHint.getAttribute('href'),'#'+id);
-    A.equal(await results.locator('.entry-row').count(),point?1:0);
-    if(point)A.equal(await results.locator('[data-eid="point-34567"]').count(),1);
-    else {
+    if(point){
+     A.deepEqual(await results.locator('.entry-row').evaluateAll(rows=>rows.map(r=>r.dataset.eid)),['point-34567','p101-index-fix-archon-stealth']);
+     A.equal(await results.locator('[data-eid="point-34567"]').count(),1);
+     A.equal(await results.locator('[data-eid="point-34567"] a').getAttribute('href'),'#passive-node-101=34567');
+     // The current patch card is below the tree point and uses content-visibility:auto.
+     // Read its rendered copy after actually bringing it into the viewport.
+     const archon=results.locator('[data-eid="p101-index-fix-archon-stealth"]');
+     const delta=archon.locator('.e-delta');
+     await archon.scrollIntoViewIfNeeded();
+     await p.waitForFunction(()=>{
+      const el=document.querySelector('#page-search-roadmap.active #container-global [data-eid="p101-index-fix-archon-stealth"] .e-delta');
+      return Boolean(el?.getBoundingClientRect().height&&el.innerText.includes('Tornadoes from an Archon cast before entering Stealth no longer break it'));
+     });
+     A.match(await delta.innerText(),/Tornadoes from an Archon cast before entering Stealth no longer break it/);
+     A.deepEqual(await results.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
+    }else {
+     A.equal(await results.locator('.entry-row').count(),0);
      A.match(await results.innerText(),/No other matching patch records/);
      A.doesNotMatch(await results.innerText(),/No matching patch changes/);
     }
@@ -80,6 +94,13 @@ const cases=[
     A.equal(await search.inputValue(),query);
     await p.waitForFunction(y=>Math.abs(scrollY-y)<=2,y);
     await p.waitForFunction(()=>document.activeElement?.id==='search-global');
+    if(point){
+     await search.fill(query+' 1.0.0');await historyHint.waitFor();
+     A.equal(await historyHint.getAttribute('href'),'#'+id);
+     A.deepEqual(await results.locator('.entry-row').evaluateAll(rows=>rows.map(r=>r.dataset.eid)),['point-34567']);
+     A.equal(await results.locator('[data-eid="point-34567"] a').getAttribute('href'),'#passive-node=34567');
+     A.equal(await results.locator('[data-eid="p101-index-fix-archon-stealth"]').count(),0);
+    }
    }
    for(const query of ['0.5.5 Wardbound Minions','Wardbound Minions support','Comet']){
     await search.fill(query);
@@ -145,9 +166,26 @@ const cases=[
    A.equal(await history.locator('#ver-p100').inputValue(),'ALL');
    const ledger=history.locator('#container-p100');
    await ledger.locator('.patch-header .ver-pill').first().waitFor();
+   const currentOrder=["p101-hf5-secrets-of-the-ancients-restricted-room","p101-hf4-commander-waystone-removal","p101-hf4-client-crashes","p101-hf3-copied-chaining-projectiles","p101-hf3-shadow-illusion-tooltip","p101-hf3-infusion-counter","p101-hf3-marksman-snipe","p101-hf3-enemy-impales","p101-hf3-mastered-domain-tablets","p101-hf3-squire-weapons","p101-hf3-commander-full-queue","p101-hf3-runeforging-duplicate-skill","p101-hf3-instance-crash","p101-hf3-castle-attacks","p101-hf3-pale-sovereign-affinities","p101-hf3-immortal-primates","p101-mech-runeforging-granted-skills","p101-sup-new-toxic-residue","p101-sup-new-scattered-fragments","p101-index-sk-fragmentation-rounds","p101-index-sk-ice-shards","p101-index-sk-rapid-shot","p101-index-sk-galvanic-rounds","p101-index-sk-armour-piercing-rounds","p101-index-sk-shockburst-shards","p101-index-sk-fire-trap","p101-index-active-trap-limit","p101-index-sk-cyclone","p101-index-sk-herald-of-plague","p101-index-sk-contagion","p101-index-sk-concussive-trap","p101-index-sk-contingency-plan","p101-index-sk-cluster-trap","p101-index-sk-freezing-trap","p101-index-sk-poison-trap","p101-index-sk-detonate","p101-index-sk-cobra-lash","p101-index-sk-blade-vortex","p101-index-sk-shadow-extraction","p101-index-sk-intimidate","p101-index-sk-worldcutter","p101-index-sk-sword-slash","p101-index-sk-living-bomb","p101-index-sup-streamlined-rounds","p101-index-sup-multitrap","p101-index-crossbow-passive-reload","p101-index-molten-fissure-aftershocks","p101-index-ancestral-boost-placement","p101-index-trap-throw-cooldown","p101-index-trap-rearm-sequence","p101-index-buried-blades-limit","p101-index-fix-swarm-support","p101-index-fix-archon-stealth","p101-index-fix-echo-boost","p101-index-fix-incinerate","p101-index-fix-maligaro-extraction","p101-index-fix-viper-bite","p101-index-fix-molten-fissure-cadence","p101-index-fix-feral-shapeshift","p101-index-fix-spell-totem","p101-index-fix-accelerated-growth","p101-index-fix-ice-fragments","p101-index-fix-triggered-movement","p101-index-fix-wolf-pack","p101-index-fix-banner-descriptions"];
+   const earlierOrder=["p100-gear-rune-bristleboar","p100-gear-rune-the-unleashed","p100-gear-rune-wanderlust","p100-gear-rune-hoghunt","p100-gear-rune-edyrns-tusks","p100-gear-rune-the-blood-thorn","p100-gear-rune-elevore","p100-gear-rune-spiteful-floret","p100-gear-rune-eyes-of-the-runefather","p100-gear-rune-kingsguard"];
+   const ledgerIds=()=>ledger.locator('.entry-row').evaluateAll(rows=>rows.map(r=>r.dataset.eid));
+   const cursor=ledger.locator('.result-pager').first();
+   A.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
+   A.deepEqual(await ledgerIds(),currentOrder.slice(0,25));
+   A.equal(await ledger.locator('.entry-row[data-eid^="p101-"]').count(),25);
+   A.equal(await ledger.locator('.entry-row[data-eid^="p100-"]').count(),0);
+   await cursor.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+   A.deepEqual(await ledgerIds(),currentOrder.slice(25,50));
+   A.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
+   await cursor.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+   A.deepEqual(await ledgerIds(),currentOrder.slice(50).concat(earlierOrder));
    A.deepEqual(await ledger.locator('.patch-header .ver-pill').allTextContents(),['1.0.1','1.0.0']);
-   A.equal(await ledger.locator('.entry-row[data-eid^="p101-"]').count(),19);
-   A.equal(await ledger.locator('.entry-row[data-eid^="p100-"]').count(),6);
+   A.equal(await ledger.locator('.entry-row[data-eid^="p101-"]').count(),15);
+   A.equal(await ledger.locator('.entry-row[data-eid^="p100-"]').count(),10);
+   await cursor.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+   A.deepEqual(await ledgerIds(),currentOrder.slice(25,50));
+   await cursor.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+   A.deepEqual(await ledgerIds(),currentOrder.slice(0,25));
    await latest.getByText('All 1.0.0b fixes',{exact:true}).press('Enter');
    A.equal(await latest.locator('details').evaluate(e=>e.open),true);
    A.match(await latest.innerText(),/Viper’s Bite now has a Mana cost/);

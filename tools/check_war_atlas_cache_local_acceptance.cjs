@@ -76,6 +76,18 @@ async function mapFirst(p,width){
  if(width>=1363)A.ok(layout.scroll===0&&layout.top<=layout.height*.62&&Math.min(layout.bottom,layout.height)-layout.top>=240,
   'desktop map gives a meaningful initial view without scrolling: '+JSON.stringify({width,layout}));
 }
+async function eventResultBeforeMap(p,width){
+ const result=p.locator('#event-official-result');
+ A.equal(await result.count(),1);A.ok(await result.isVisible());
+ A.equal(await p.locator('#about-data #event-official-result').count(),0);
+ const geometry=await result.evaluate(e=>{
+  const r=e.getBoundingClientRect(),map=document.getElementById('map').getBoundingClientRect();
+  return {top:r.top,bottom:r.bottom,left:r.left,right:r.right, mapTop:map.top,viewport:[innerWidth,innerHeight],
+   parent:e.parentElement?.id,prev:e.previousElementSibling?.id, next:e.nextElementSibling?.className};
+ });
+ A.ok(geometry.parent==='main'&&geometry.prev==='recent-changes'&&geometry.next==='map-layout'&&geometry.top>=0&&geometry.bottom>geometry.top&&geometry.bottom<=geometry.mapTop&&geometry.left>=-1&&geometry.right<=geometry.viewport[0]+1,JSON.stringify({width,geometry}));
+ if(width>=1363)A.ok(geometry.bottom<=geometry.viewport[1],JSON.stringify({width,geometry}));
+}
 async function detailLabels(p,width){
  const details=await p.evaluate(at=>{
   const dl=document.querySelector('#details dl');
@@ -202,8 +214,10 @@ async function fitPoint(p,bx,by){
     A.ok(await p.locator('#recent-changes').isVisible());
     A.equal(await p.locator('#recent-changes').evaluate(e=>e.previousElementSibling?.id),'stats');
     await noOverflow(p);await mapFirst(p,width);
+    await eventResultBeforeMap(p,width);
     if(width===1920){
      await p.setViewportSize({width:1363,height:936});await noOverflow(p);await mapFirst(p,1363);
+     await eventResultBeforeMap(p,1363);
      const disclosures=['map-key','background-settings','records-disclosure','history-disclosure','about-data'];
      // Verify real open geometry at the exact resized viewport, not stale
      // closed-child rectangles. Restore the initial closure before returning.
@@ -535,17 +549,22 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#event-status').innerText(),'No weapon-related flag supplied in this snapshot.');
     const findDestroyed=p.locator('#find-destroyed'),destroyedChoice=p.locator('#destroyed-choice');
     A.equal(await findDestroyed.innerText(),'View destroyed castle #43');A.ok(await findDestroyed.isVisible());A.ok(await destroyedChoice.isHidden());
-    const about=p.locator('#about-data'),result=about.locator('#event-official-result');
-    A.equal(await about.getAttribute('open'),null);await about.locator('summary').press('Enter');await result.scrollIntoViewIfNeeded();
+    const about=p.locator('#about-data'),result=p.locator('#event-official-result');
+    A.equal(await about.getAttribute('open'),null);await eventResultBeforeMap(p,width);
     A.ok(await result.isVisible());
-    const resultText='Dec 26 event result: GGG confirmed the Karui won control of the weapon. The Ezomyte-held Weylin Acropolis was destroyed, leaving a corruption zone with 100% monster effectiveness: tougher monsters, better rewards and more experience. Official result ↗';
+    const resultText='Dec 26 event result: GGG confirmed the Karui won control of the weapon. The Ezomyte-held Weylin Acropolis was destroyed, leaving a corruption zone with 100% monster effectiveness: tougher monsters, better rewards and more experience. The saved map does not establish Weylin’s castle number. Official result ↗';
     A.equal(await result.innerText(),resultText);
     const resultLink=result.getByRole('link',{name:'Official result ↗',exact:true});
     A.equal(await resultLink.getAttribute('href'),'https://pathofexile2.com/community/post/30150');
     A.equal(await resultLink.getAttribute('target'),'_blank');
     A.equal(await resultLink.getAttribute('rel'),'noopener noreferrer');
-    A.equal(await resultLink.count(),1);await noOverflow(p);
-    await about.locator('summary').press('Enter');A.equal(await about.getAttribute('open'),null);
+    A.equal(await resultLink.count(),1);A.equal(await p.locator('a[href="https://pathofexile2.com/community/post/30150"]').count(),1);await noOverflow(p);
+    const beforeResult=h.requests.length;
+    await p.locator('#recent-changes').focus();await p.keyboard.press('Tab');
+    await p.waitForFunction(()=>{const e=document.querySelector('#event-official-result a');return document.activeElement===e&&[...e.getClientRects()].some(r=>r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));});
+    A.equal(h.requests.length,beforeResult);A.equal(h.rawCalls(),0);
+    await about.locator('summary').press('Enter');A.ok(await p.locator('#source-line').isVisible());A.ok(await result.isVisible());A.equal(await result.innerText(),resultText);
+    await about.locator('summary').press('Enter');A.equal(await about.getAttribute('open'),null);A.ok(await result.isVisible());
     A.equal(await p.locator('#find-weapon').isEnabled(),false);
     await waitText(p,'attack-status','2 castles reported under attack; 2 of 99 castles in play have an explicit attack flag.');
     A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);await noOverflow(p);
@@ -618,6 +637,7 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-select option').count(),101);A.equal(await p.locator('#castle-records tr').count(),100);
     A.doesNotMatch(await p.locator('#stats').innerText(),/destroyed/);
     A.match(await p.locator('#event-status').innerText(),/Castle #95.*HasWeapon.*WeaponPreparing/);
+    A.equal(await about.getAttribute('open'),null);A.ok(await result.isVisible());
     await about.locator('summary').press('Enter');await result.scrollIntoViewIfNeeded();
     A.equal(await result.innerText(),resultText);
     await about.locator('summary').press('Enter');A.equal(await about.getAttribute('open'),null);
