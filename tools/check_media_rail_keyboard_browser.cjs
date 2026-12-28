@@ -10,6 +10,17 @@ const base=new URL('/',process.argv[2]).href;
   await p.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
   const media=p.locator('#page-media.active'),strips=media.locator('.media-strip');
   await strips.first().waitFor();assert.equal(await strips.count(),3);
+  // The outer section and its keyboard-scrolling inner landmark must have different names.
+  for(const [i,name] of ['1.0 official trailers & reveal gallery','Early Access trailers & artwork','Developer panels & reference links'].entries()){
+   const outer=media.getByRole('region',{name,exact:true});
+   const inner=media.getByRole('region',{name:name+' scrollable gallery',exact:true});
+   assert.equal(await outer.count(),1,name);
+   assert.equal(await inner.count(),1,name+' scrollable gallery');
+   assert.equal(await outer.evaluate((n,label)=>n.tagName==='SECTION'&&n.querySelector('.media-strip')?.getAttribute('aria-labelledby')===label,
+    ['media-gallery-title','media-early-access-title','media-resources-title'][i]+' media-scrollable-region-label'),true);
+   assert.equal(await inner.evaluate(n=>n.matches('.media-strip[tabindex="0"]')),true);
+   assert.equal(await inner.evaluate(n=>n===n.closest('.media-drawer')?.querySelector('.media-strip')),true);
+  }
   const trailer=media.locator('#media-full-release-trailer');
   assert.equal(await trailer.count(),1);
   assert.equal(await strips.first().locator('.media-card').first().getAttribute('id'),'media-full-release-trailer');

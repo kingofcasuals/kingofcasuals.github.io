@@ -4,6 +4,18 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await p.goto(base+'#items');const version=p.getByRole('combobox',{name:'Version'});await version.waitFor();
  const scope=p.getByRole('group',{name:'Search scope'}), search=p.getByRole('textbox',{name:'Search item catalogue'});
+ const extras=p.locator('#page-search-roadmap.active > #search-extras');
+ const roadmap=extras.locator('#untouched-grid'),community=extras.locator('#follow-emp1241'),extrasSummary=extras.locator(':scope > summary');
+ const credits=p.locator('#page-search-roadmap.active > details.roll-box').filter({hasText:'Image Credits & Primary Patch Note Sources'});
+ const closedExtras=async()=>{
+  assert.equal(await extras.count(),1);
+  assert.equal(await extras.evaluate(el=>el.open),false);
+  assert.equal(await extrasSummary.innerText(),'Roadmap & community');
+  assert.ok(await extrasSummary.isVisible());
+  assert.equal(await roadmap.isVisible(),false);assert.equal(await community.isVisible(),false);
+  assert.equal(await credits.count(),1);assert.equal(await credits.evaluate(el=>el.open),false);
+ };
+ await closedExtras();
  const catalogueScope=scope.getByRole('button',{name:'Item catalogue',exact:true});
  const filterScope=scope.getByRole('button',{name:'1.0 loot-filter changes',exact:true});
  const filterMiss='No matches in GGG’s loot-filter changes. To look up an item and its stats, choose Item catalogue.';
@@ -19,6 +31,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  }
  await scope.getByRole('button',{name:'1.0 loot-filter changes'}).press('Enter');
  const filterSearch=p.getByRole('textbox',{name:'Search item filter records'});await filterSearch.waitFor();
+ await closedExtras();
  await p.keyboard.press('Tab');assert.ok(await filterSearch.evaluate(n=>n===document.activeElement));assert.equal(await filterSearch.evaluate(n=>getComputedStyle(n).outlineStyle),'solid');
  if(width<=390){
   const filterStatus=p.getByRole('region',{name:'Official 1.0 item filter records'}).getByRole('status');
@@ -71,6 +84,11 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  // Use a trusted keyboard activation and real browser history, not the Close button.
  await version.selectOption('historic');await search.fill('Forbidden Gaze');
  const row=panel.getByRole('button',{name:'Details for Forbidden Gaze',exact:true});
+ await row.waitFor();
+ // Simulate an existing earlier-release entry that saved a nonempty query with Hide selected.
+ // Use the actual current-entry draft writer and verify its value; native Details/Back reads it.
+ await p.evaluate(()=>rememberLookupSearchInput({...lookupSearchState(),itemCatalogueOpen:false}));
+ assert.equal(await p.evaluate(()=>lookupSearchState().itemCatalogueOpen),false);
  await row.press('Enter');await p.getByRole('region',{name:'Forbidden Gaze item details',exact:true}).waitFor();
  await p.waitForURL(/#item=/);
  await p.goBack();await p.waitForURL(/#items$/);
@@ -79,9 +97,49 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  assert.equal(await row.getAttribute('aria-expanded'),'false');
  assert.equal(await search.inputValue(),'Forbidden Gaze');
  assert.equal(await version.inputValue(),'historic');
+ assert.equal(await p.evaluate(()=>lookupSearchState().itemCatalogueOpen),false,'native Back reused the saved older Hide state');
+ assert.ok(await p.locator('#item-catalogue-list').isVisible());
+ assert.deepEqual(await p.locator('button[aria-controls="item-catalogue-list"]').evaluate(el=>[el.hidden,el.inert,el.getAttribute('aria-expanded'),getComputedStyle(el).display]),[true,false,'true','none']);
+ assert.equal(await status.innerText(),'Showing 1–1 of 1 matching item.');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow after browser Back');
  const scrollTop=p.getByRole('button',{name:/Back to Top/i});await scrollTop.click();await p.waitForFunction(()=>scrollY<=1);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // Non-search material is optional. Native keyboard toggle changes no query, scope, rows, or history.
+ await closedExtras();
+ const lookupSnapshot=()=>p.evaluate(()=>({
+  hash:location.hash,depth:history.length,q:document.getElementById('search-global').value,
+  version:document.querySelector('[data-item-results] select').value,status:document.querySelector('[data-item-status]').textContent,
+  rows:[...document.querySelectorAll('[data-item-list] button[data-item-id]')].map(b=>[b.dataset.itemId,b.getAttribute('aria-expanded')])
+ }));
+ const beforeExtras=await lookupSnapshot();
+ await extrasSummary.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+ assert.ok(await extrasSummary.evaluate(el=>{
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  return r.height>=44&&r.width>=44&&x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(document.elementFromPoint(x,y));
+ }),'optional summary has a real hit target');
+ await extrasSummary.press('Enter');assert.equal(await extras.evaluate(el=>el.open),true);
+ assert.ok(await roadmap.isVisible());assert.ok(await community.isVisible());
+ assert.deepEqual(await roadmap.locator('h4').allTextContents(),['Marauder Class & Axe Weapon Suite','Templar Class & Flail Weapon Suite','3rd Ascendancies for Ranger, Druid, Duelist & Shadow','Abyssal Lich']);
+ assert.deepEqual(await community.locator('.follow-card').evaluateAll(as=>as.map(a=>[a.getAttribute('href'),a.target,a.rel])),[
+  ['https://www.twitch.tv/emp1241','_blank','noopener'],['https://www.youtube.com/@EMP1241onTTV','_blank','noopener'],
+  ['https://x.com/EMPTTV','_blank','noopener'],['https://discord.com/invite/ve6M6gVjzy','_blank','noopener']
+ ]);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'optional content fits when opened');
+ assert.equal(await credits.evaluate(el=>el.open),false);
+ assert.deepEqual(await lookupSnapshot(),beforeExtras);
+ await extrasSummary.press('Space');await closedExtras();
+ assert.deepEqual(await lookupSnapshot(),beforeExtras);
+ await scope.getByRole('button',{name:'Patch changes',exact:true}).press('Enter');
+ await p.waitForURL('**/#page=search-roadmap');
+ await p.getByRole('textbox',{name:'Search patch changes'}).fill('Restricted Room');
+ await p.locator('#container-global [data-eid="p101-hf5-secrets-of-the-ancients-restricted-room"]').waitFor();
+ assert.equal(await p.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
+ await closedExtras();
+ await p.goBack();await p.waitForURL('**/#items');await row.waitFor();
+ assert.equal(await search.inputValue(),'Forbidden Gaze');assert.equal(await version.inputValue(),'historic');
+ assert.deepEqual((await lookupSnapshot()).rows,beforeExtras.rows);
+ await closedExtras();
  const retry=await b.newPage({viewport:{width,height:850}});let attempts=0;
  await retry.route('**/*',r=>!r.request().url().startsWith(base)?r.abort():/item-catalogue\/index\.[a-f0-9]+\.json/.test(r.request().url())&&++attempts===1?r.fulfill({status:503,body:'offline'}):r.continue());
  await retry.goto(base+'#items');

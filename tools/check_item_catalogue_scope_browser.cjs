@@ -3,7 +3,45 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 const {CURRENT,HISTORICAL,TOTAL,assertFixedUpgradeIndex}=require('./named_upgrade_catalogue_scope.cjs');
 assert.equal(CURRENT+HISTORICAL,TOTAL);
-(async()=>{assertFixedUpgradeIndex((await (await fetch(base+'data/item-catalogue/index.json')).json()).items);const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
+// Compare the exact production matcher with its pre-optimization baseline.
+function assertBlankCatalogueParity(index,source){
+ const slice=(a,b)=>{const l=source.indexOf(a),r=source.indexOf(b,l+a.length);assert.ok(l>=0&&r>l,[a,b]);return source.slice(l,r);};
+ const match=slice('  const literal=','  const exact=openId');
+ const fast='   if(!tokens.length)return true; // An empty query matches every row in scope.\n';
+ assert.equal(match.split(fast).length,2,'one empty-token optimization');
+ const legacy=match.replace(fast,'');
+ assert.equal(require('node:crypto').createHash('sha256').update(legacy).digest('hex'),'78bcbad7649d19d62b3b328711e81d730b4b6ae509619f58e94990584be6ef16','pre-optimization matching/rank source');
+ const normalization=slice(' const trim =',' const create =').replace('const trim = x =>','const normalizeText = x =>')
+  .replace(' // Only normalize slot spellings',' const trim=x=>{trimCalls++;return normalizeText(x);};\n // Only normalize slot spellings');
+ const order=block=>new Function('index','committedQuery','committedVersion',
+  'let trimCalls=0;\n'+slice(' const kindLabels=',' const status =')+normalization+
+  slice(' const patch100cCurrencyNames=',' function exactCurrentAtsak')+block+
+  'return {ordered,trimCalls};');
+ const old=order(legacy),current=order(match);
+ const route=new Function('index','ordered','openId','requestedPage',
+  "const PAGE_SIZE=25,arrival=false;let focusId,focusItemBlock='nearest';\n"+
+  slice('  const exact=openId','  if(!results.length')+slice('  const pageCount=','  refreshItemCount=')+
+  'return {exactIndex,unfiltered,pageCount,page,shown:shown.map(r=>r.id)};');
+ assert.equal(index.length,TOTAL);
+ for(const version of ['current','historic','all']){
+  for(const q of ['','  ','\u0027\u0027','Broad Spear','Unique Spears','uniques two handed swords','Berek’s Grip','Runemastered Goldrim','Sanguar Resin','Iron Ring','zzzz-no-match']){
+   const a=old(index,q,version),b=current(index,q,version);
+   assert.deepEqual(b.ordered.map(r=>r.id),a.ordered.map(r=>r.id),version+' '+JSON.stringify(q)+' full order');
+   const blank=!q.trim().replace(/'/g,'');
+   assert.equal(a.trimCalls-b.trimCalls,blank?2*a.ordered.length:0,version+' '+JSON.stringify(q)+' normalization calls');
+   if(q===''){
+    // Every immutable identity must land on the same page, including
+    // explicit links outside the selected evidence scope.
+    for(const row of index){
+     const before=route(index,a.ordered,row.id,1),after=route(index,b.ordered,row.id,1);
+     assert.deepEqual(after,before,version+' '+row.id+' cold direct route');
+     assert.ok(after.shown.includes(row.id),version+' '+row.id+' direct item is shown');
+    }
+   }
+  }
+ }
+}
+(async()=>{const index=(await (await fetch(base+'data/item-catalogue/index.json')).json()).items;assertFixedUpgradeIndex(index);assertBlankCatalogueParity(index,require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/poe2/item-catalogue.mjs'),'utf8'));const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  p.setDefaultTimeout(7000);
@@ -59,6 +97,31 @@ for(const width of [320,390,1280,1920]){
  await counts(CURRENT);
  await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
  assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
+ const itemResults=p.locator('#item-catalogue-list'),itemToggle=p.locator('button[aria-controls="item-catalogue-list"]');
+ const activeLookup=async(hasRows=true)=>{
+  assert.deepEqual(await itemToggle.evaluate(el=>[el.hidden,el.inert,el.getAttribute('aria-expanded'),getComputedStyle(el).display]),[true,false,'true','none']);
+  assert.equal(await itemToggle.isVisible(),false,'no Hide/Show control during a committed query');
+  assert.deepEqual(await itemResults.evaluate(el=>[el.hidden,el.inert]),[false,false]);
+  if(hasRows)assert.ok(await itemResults.isVisible());
+  else assert.ok(await status.isVisible(),'zero-match query retains truthful visible feedback');
+ };
+ const lesser=details("Lesser Jeweller's Orb");
+ await search.fill("Lesser Jeweller's Orb");await lesser.waitFor();
+ assert.equal(await lesser.getAttribute('data-item-id'),'currency:lesser-jeweller-s-orb:regular');
+ assert.equal(await status.innerText(),'Showing 1–1 of 1 matching item.');
+ assert.equal(await itemResults.locator('button[data-item-id]').count(),1);
+ await activeLookup();
+ await scope.selectOption('historic');
+ await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+ assert.equal(await lesser.count(),0);await activeLookup(false);
+ await scope.selectOption('all');await lesser.waitFor();
+ assert.equal(await status.innerText(),'Showing 1–1 of 1 matching item.');await activeLookup();
+ await scope.selectOption('current');await search.fill('');
+ await counts(CURRENT);
+ assert.equal(await itemToggle.isVisible(),true,'blank browse keeps its existing disclosure');
+ await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
+ assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
+ assert.equal(await itemResults.isVisible(),false);
  if(width===390||width===1920){
   for(const [grant,name,id,level,source] of [['Heart of Ice','Clasped Sceptre','base:clasped-sceptre:regular',9,'https://vaal.tools/items/sceptre_clasped_sceptre/'],['Transience','Chronal Sceptre','base:chronal-sceptre:regular',13,'https://vaal.tools/items/sceptre_chronal_sceptre/']]){
    await search.fill(grant);
@@ -109,7 +172,7 @@ for(const width of [320,390,1280,1920]){
  }
  await search.fill('Rending Staff');await details('Rending Staff').press('Enter');
  assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Patch notes');
- assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
+ await activeLookup();
  const staff=panel('Rending Staff');
  await staff.getByText('Granted skill',{exact:true}).waitFor();
  await exactCasterGrant(staff,'Soul Rend',9,'https://vaal.tools/items/staff_rending_staff/');

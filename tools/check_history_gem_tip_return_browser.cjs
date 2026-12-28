@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const {createHash} = require('node:crypto');
 
 const engine = process.env.GUIDE_BROWSER || 'chromium';
 const { [engine]: browserType } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -47,6 +48,91 @@ async function origin(page) {
   });
 }
 
+// Use actual computed colors and composite translucent ancestor backgrounds.
+async function assertProseContrast(page, selector, count) {
+  const records=await page.locator(selector).evaluateAll(links=>links.map(link=>{
+    const parse=color=>(color.match(/[0-9.]+/g)||[]).map(Number);
+    const composite=(fg,bg)=>fg.slice(0,3).map((v,i)=>v*(fg[3]??1)+bg[i]*(1-(fg[3]??1)));
+    const lum=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;})
+      .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    const stack=[];let node=link;
+    while(node){const bg=parse(getComputedStyle(node).backgroundColor);stack.push(bg);if((bg[3]??1)===1)break;node=node.parentElement;}
+    let bg=[255,255,255];for(const layer of stack.reverse())bg=composite(layer,bg);
+    const css=getComputedStyle(link),fg=composite(parse(css.color),bg);
+    return {href:link.getAttribute('href'),color:css.color,background:bg,ratio:(Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05),
+      underline:css.textDecorationLine.includes('underline'),focus:document.activeElement===link,hover:link.matches(':hover'),
+      authoredGroup:link.closest('article,aside')?.id||null,artSlot:link.closest('[data-gear-art]')?.dataset.gearArt||null,
+      artKind:link.closest('[data-entry-art-fallback]')?'fallback':link.closest('[data-entry-art] figcaption')?'credit':null};
+  }));
+  if(count!==null)assert.equal(records.length,count,selector);
+  for(const record of records)assert.ok(record.href&&record.ratio>=4.5&&record.underline,JSON.stringify({selector,record}));
+  return records;
+}
+
+// Opening this existing disclosure also starts asynchronous entry-art modules.
+// Keep the exact authored inventory separate from optional credit/fallback
+// copies, and contrast-test every actual matching href from the same sample.
+const gearCreditHrefs=Object.freeze({
+ 'p100-gear-unique-twisted-empyrean':'https://poe2db.tw/us/Twisted_Empyrean',
+ 'p100-gear-unique-blue-flame-bracers':'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BlueflameBracers.png?key=QbbRWkFbLlrPCgDZh74Q7Q&scale=1',
+ 'p100-gear-unique-thunderstep':'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Thunderstep.png?key=SupqY7EyJpCQTTjkvMXuKg',
+ 'p100-gear-unique-tidebreaker':'https://poe2db.tw/us/Tidebreaker',
+ 'p100-gear-unique-corona-of-the-red-sun':'https://poe2db.tw/us/Corona_of_the_Red_Sun',
+ 'p100-rev1208-candlemaker':'https://poe2db.tw/us/Candlemaker',
+ 'p100-gear-unique-idle-hands':'https://poe2db.tw/us/Idle_Hands',
+ 'p100-gear-unique-everlasting-gaze':'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheEverlastingGaze.png?key=2yUJV6Zb4vu6HocWLW_liQ&scale=1',
+ 'p100-gear-unique-radiant-grief':'https://poe2db.tw/us/Radiant_Grief',
+ 'p100-uni-3-ashrend':'https://poe2db.tw/us/Ashrend',
+ 'p100-gear-unique-keelhaul':'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Keelhaul.png?key=eUBihtilP3SKDEOKrJBKbQ',
+ 'p100-gear-unique-byrnabas':'https://poe2db.tw/us/Byrnabas'
+});
+async function assertGearProseInventory(page,panel,selector){
+  const records=await assertProseContrast(page,selector,null);
+  const authored=records.filter(r=>!r.artSlot);
+  assert.equal(authored.length,57,'all authored classless gear prose links');
+  assert.ok(authored.every(r=>r.authoredGroup&&!r.artKind));
+  const identities=authored.map(r=>r.authoredGroup+'|'+r.href).sort();
+  assert.equal(createHash('sha256').update(identities.join('\n')).digest('hex'),
+    '02df8f49098c8924f2a5b87a2f267670531ff39c60c0f4490bdeb786903e0f7a','exact authored group and href inventory');
+  const slots=await panel.locator('[data-gear-art]').evaluateAll(es=>es.map(e=>e.dataset.gearArt).sort());
+  assert.deepEqual(slots,[...Object.keys(gearCreditHrefs),'p100-gear-unique-lifesprig'].sort());
+  const extras=records.filter(r=>r.artSlot),seen=new Set();
+  for(const r of extras){
+   const key=r.artSlot+'|'+r.artKind;
+   assert.ok(Object.hasOwn(gearCreditHrefs,r.artSlot)&&r.href===gearCreditHrefs[r.artSlot]&&
+    ['credit','fallback'].includes(r.artKind)&&!seen.has(key),JSON.stringify(r));
+   seen.add(key);
+  }
+  // The source credit remains in its hidden figure if the native image fails;
+  // the fallback may then contain one clone. Do not require a particular
+  // asynchronous completion count, but never omit any present href from contrast.
+  for(const r of extras.filter(r=>r.artKind==='fallback'))assert.ok(seen.has(r.artSlot+'|credit'),JSON.stringify(r));
+  console.log('Gear prose contrast:',authored.length,'authored,',extras.length,'credit/fallback copies');
+}
+
+async function testHistoryProseColors(page, useTouch) {
+  // A real previous journey has already visited the internal Tips fragment and
+  // returned by native Back. The same CSS rule covers :link and :visited; browsers
+  // intentionally conceal their visited-color difference from getComputedStyle.
+  const returned=await assertProseContrast(page,opener,1);
+  assert.equal(returned[0].focus,true,'the visited internal opener retains focus');
+  if(!useTouch){
+    await page.locator(opener).hover();
+    const hovered=await assertProseContrast(page,opener,1);
+    assert.equal(hovered[0].hover,true);
+  }
+  // Open the same authored disclosures using their actual summary controls,
+  // after all existing History/Back assertions have finished.
+  for(const [id,count] of [['caster-modifiers-1-0',2],['item-filter-1-0',6],['build-guide-information-1-0',1],['advanced-gear-setups',57],['skill-synergy-picker',1]]){
+    const panel=page.locator('#page-p100.active #'+id);
+    if(!await panel.evaluate(n=>n.open))await panel.locator(':scope > summary').press('Enter');
+    assert.equal(await panel.evaluate(n=>n.open),true);
+    const selector=id==='skill-synergy-picker'?'#page-p100.active #synergy-poe-vault-planner':'#page-p100.active #'+id+' a[href]:not([class])';
+    if(id==='advanced-gear-setups')await assertGearProseInventory(page,panel,selector);
+    else await assertProseContrast(page,selector,count);
+  }
+}
+
 async function activate(page, route, useTouch) {
   const link = page.locator(opener);
   if (route === '#patch=1.0.0' && engine === 'chromium' && !useTouch) {
@@ -64,6 +150,7 @@ async function testRoute(page, route, useTouch, jitter = false) {
   await page.goto(base + route);
   const historyOpener = page.locator(opener);
   await historyOpener.waitFor();
+  await assertProseContrast(page,opener,1);
   const field = page.locator('#search-p100');
   if (nativeFont) assert.equal(await field.evaluate(input => parseFloat(getComputedStyle(input).fontSize)), 25);
   await page.locator('#ver-p100').selectOption('1.0.0');
@@ -234,6 +321,7 @@ async function run() {
           page.setDefaultTimeout(10000);
           page.on('pageerror', err => errors.push(err.message));
           await testRoute(page, input, phone);
+          if(input==="#page=p100")await testHistoryProseColors(page,phone);
           await page.close();
         }
         if (width === 430) {

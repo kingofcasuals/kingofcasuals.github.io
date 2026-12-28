@@ -3373,6 +3373,24 @@ def confirmed_named_equip_hint(envelope,historical,labels):
         return {}
     return {'equip_hint':dict(gates)}
 
+# A two-card pilot. Details remain the authority; the index carries one exact
+# effect only from digest-pinned, already reviewed ordinary/named regular data.
+def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
+    if historical or labels.get('renamed_to') or labels.get('withdrawn_filter_notice') or 'removed' in labels.get('filter_statuses',[]):
+        return {}
+    rec=envelope['record']
+    identity=(envelope['id'],rec.get('name'),rec.get('kind'),rec.get('slot'),rec.get('variant'))
+    if identity==('unique:goldrim:regular','Goldrim','unique','Helmet','regular') and detail_sha=='4808625e7c68aaead75bf092476ad5b21d487e25e367575fc789aef9b2cd437b':
+        profile=envelope.get('current_unique_profile',{})
+        if (profile.get('unique_id'),profile.get('name'),profile.get('base'),profile.get('slot'),profile.get('evidence'),profile.get('pob_file'))==(50,'Goldrim','Felt Cap','Helmet','pob_repoe','helmet.lua') and profile.get('stats',[]).count(['range','+(25-35)% to all Elemental Resistances',125,['UniqueAllResistances1',639]])==1:
+            return {'card_effect_hint':{'kind':'all_elemental_resistance','min':25,'max':35,'version':'1.0.0'}}
+    if identity==('base:iron-ring:regular','Iron Ring','base','Ring','regular') and detail_sha=='dd2a07f875ad9881e74f40e138efcdf627b91b2e1e2e5191e4bd36de2472fe1b':
+        current=envelope.get('current_accessory_base_art_101',{})
+        gate=envelope.get('base_reference',{})
+        if (current.get('base_id'),current.get('name'),current.get('slot'),current.get('metadata'),current.get('source_version'),current.get('source'),current.get('availability_record'))==(2624,'Iron Ring','Ring','Metadata/Items/Rings/FourRing1','1.0.1','https://vaal.tools/items/ring_iron_ring/','Iron Ring 1 Adds 1 to 4 Physical Damage to Attacks Act 1, The Riverbank (lvl 1)') and gate.get('level')==1 and gate.get('name')=='Iron Ring' and gate.get('slot')=='Ring' and envelope.get('reviewed',[]).count(['Implicit','Adds 1 to 4 Physical Damage to Attacks','steam-27351993'])==1:
+            return {'card_effect_hint':{'kind':'physical_attack_damage','min':1,'max':4,'level':1,'version':'1.0.1'}}
+    return {}
+
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False,named_upgrades=None):
     validate(doc)
     if armour_profiles is not None:
@@ -4916,7 +4934,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and 'removed' not in labels.get('filter_statuses',[]), 'Noncurrent compiled item cannot receive a 1.0.1 note: '+id_)
             labels['patch101']=True
         equip_hint=confirmed_named_equip_hint(envelope,historical,labels)
-        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,**equip_hint,'detail':{'url':path.as_posix(),'sha256':digest}})
+        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,**equip_hint,**confirmed_card_effect_hint(envelope,historical,labels,digest),'detail':{'url':path.as_posix(),'sha256':digest}})
     materialize_named_upgrades(items,files,version,named_upgrades,DIR,json_bytes,SUMMARY)
     if exact_recovery_witnesses:
         materialize_older_named_lookup(items,files,version,DIR,json_bytes,SUMMARY)

@@ -30,6 +30,10 @@ const tested={
     await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded',timeout:30000});
     const pane=page.getByRole('region',{name:name+' item details',exact:true});
     await pane.locator(ready).first().waitFor();
+    if(id==='base:broad-spear:regular'){
+     assert.equal(await page.getByRole('textbox',{name:'Search item catalogue'}).inputValue(),'');
+     assert.equal(await page.locator('button[data-item-id="base:broad-spear:regular"][aria-expanded="true"]').count(),1,'blank cold Broad Spear route auto-opens its exact item');
+    }
     await check(pane);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflow');
     total++;

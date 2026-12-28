@@ -29,6 +29,28 @@ async function position(loc){
    const close=panel.getByRole('button',{name:'Close item details'});
    await query.fill('Original Sin');
    await opener.waitFor();
+   const extras=p.locator('#page-search-roadmap.active #search-extras');
+   assert.equal(await extras.evaluate(el=>el.open),false,'Search extras stay optional by default');
+   const scrollGeometry=()=>p.evaluate(()=>{
+    const root=document.scrollingElement;
+    return {scrollHeight:root.scrollHeight,clientHeight:root.clientHeight,scrollTop:root.scrollTop,y:scrollY,
+     max:root.scrollHeight-root.clientHeight,hash:location.hash,extras:document.querySelector('#search-extras').open};
+   });
+   if(width===1920){
+    // The optional roadmap used to be permanently visible below this one
+    // exact item. With it closed, a tall desktop need not have a scroll range.
+    // Deliberately open real existing content for this scroll/close proof.
+    const collapsed=await scrollGeometry();
+    await extras.locator(':scope > summary').press('Enter');
+    await p.waitForFunction(()=>document.querySelector('#page-search-roadmap.active #search-extras')?.open===true);
+    const expanded=await scrollGeometry();
+    assert.ok(!collapsed.extras&&expanded.extras&&expanded.hash==='#items'&&
+     expanded.scrollHeight>collapsed.scrollHeight&&expanded.max>0,JSON.stringify({width,collapsed,expanded}));
+    assert.equal(await query.inputValue(),'Original Sin');
+    console.log('Optional roadmap scroll capacity',width,{collapsed,expanded});
+    await query.focus();
+    await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+   }
    if(touch){
     await opener.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
    }else{
@@ -66,9 +88,12 @@ async function position(loc){
     // Opening the dock itself must not change that established position.
     assert.ok(Math.abs(opened.y-before.y)<=2&&Math.abs(opened.top-before.top)<=2,JSON.stringify({width,before,opened}));
     assert.ok(await panel.evaluate(el=>el.getBoundingClientRect().left>=document.querySelector('.item-catalogue-open').getBoundingClientRect().right));
+    const room=await scrollGeometry();
+    assert.ok(room.max>room.scrollTop,JSON.stringify({width,onClose,room}));
     await p.evaluate(()=>scrollBy({top:160,behavior:'instant'}));
-    const scrolled=await position(close);
-    assert.ok(scrolled.y>onClose.y&&scrolled.hit&&scrolled.focused,JSON.stringify({width,onClose,scrolled}));
+    const scrolled=await position(close),afterScroll=await scrollGeometry();
+    assert.ok(scrolled.y>onClose.y&&scrolled.hit&&scrolled.focused,JSON.stringify({width,onClose,scrolled,room,afterScroll}));
+    if(width===1920)console.log('Exact item scroll witness',width,{room,afterScroll});
    }
    await p.keyboard.press('Escape');
    await p.evaluate(()=>new Promise(requestAnimationFrame));

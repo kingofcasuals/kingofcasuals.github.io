@@ -37,7 +37,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const results=document.createElement('div');results.id='item-catalogue-list';results.hidden=true;
   toggle.setAttribute('aria-controls',results.id);
   const set=open=>{results.hidden=!open;toggle.textContent=open?'Hide items':'Show items';toggle.setAttribute('aria-expanded',String(open));};
-  toggle.onclick=()=>{const open=results.hidden;set(open);refreshItemCount();rememberDisplay({open,version:evidenceFilter.value});};
+  toggle.onclick=()=>{
+   if(toggle.hidden||toggle.inert)return;
+   const open=results.hidden;set(open);refreshItemCount();rememberDisplay({open,version:evidenceFilter.value});
+  };
   set(false);return {toggle,results,set};
  }
  const openState=()=>({open:!disclosure.results.hidden,version:evidenceFilter.value});
@@ -7097,6 +7100,23 @@ function listedNamedUpgradeModifiers(g,o){
   return {pin,parent};
  }
 
+ // Index-only, exact current standard card summaries. Never infer an effect
+ // from shared art, a base name, a Runemastered parent, or an older copy.
+ function exactCardEffectHint(row){
+  const hint=row.card_effect_hint;
+  if(!hint||typeof hint!=='object'||Array.isArray(hint)||row.variant!=='regular'||
+     row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||row.named_upgrade_of||row.filter_statuses?.includes('removed'))return null;
+  if(row.id==='unique:goldrim:regular'&&row.name==='Goldrim'&&row.kind==='unique'&&row.slot==='Helmet'&&
+     row.detail?.sha256==='4808625e7c68aaead75bf092476ad5b21d487e25e367575fc789aef9b2cd437b'&&
+     Object.keys(hint).length===4&&hint.kind==='all_elemental_resistance'&&hint.min===25&&hint.max===35&&hint.version==='1.0.0')
+   return '+25–35% to all Elemental Resistances';
+  if(row.id==='base:iron-ring:regular'&&row.name==='Iron Ring'&&row.kind==='base'&&row.slot==='Ring'&&
+     row.detail?.sha256==='dd2a07f875ad9881e74f40e138efcdf627b91b2e1e2e5191e4bd36de2472fe1b'&&
+     Object.keys(hint).length===5&&hint.kind==='physical_attack_damage'&&hint.min===1&&hint.max===4&&hint.level===1&&hint.version==='1.0.1')
+   return 'Adds 1–4 Physical Damage to Attacks · Level 1';
+  return null;
+ }
+
 function renderNamedUpgrade(envelope,row){
  const g=envelope?.current_named_upgrade_101,r=envelope?.record;
  if(!g||!r||envelope.id!==row.id||g.id!==row.id||g.regular_id!==row.named_upgrade_of||
@@ -8430,6 +8450,7 @@ function renderNamedUpgrade(envelope,row){
   // Keep exact item names above any matching category syntax.
   const exactName=slot&&index.some(r=>loose(displayName(r))===normalized);
   const matchesQuery=r=>{
+   if(!tokens.length)return true; // An empty query matches every row in scope.
    if(slot)return exactName?loose(displayName(r))===normalized:r.kind==='unique'&&slotKey(searchSlot(r))===slotKey(searchSlot(slot));
    const text=loose([displayName(r),searchSlot(r),kindLabels[r.kind],...(r.aliases||[]),announcedCurrencyName100c(r)].join(' '));
    const slotWords=loose(searchSlot(r)).split(/[^a-z0-9]+/);
@@ -8568,6 +8589,11 @@ function renderNamedUpgrade(envelope,row){
     fix.className='item-result-meta';fix.dataset.paleSovereignHotfixCue='';article.append(fix);
     const affinityFix=create('p','1.0.1 Hotfix 3: Matching weapon modifiers should now count towards this jewel’s Affinities.');
     affinityFix.className='item-result-meta';affinityFix.dataset.paleSovereignHotfix3Cue='';article.append(affinityFix);
+   }
+   const effect=exactCardEffectHint(row);
+   if(effect){
+    const summary=create('p',effect);summary.className='item-result-meta';summary.dataset.itemEffectHint='';
+    article.append(summary);
    }
    const hint=row.equip_hint;
    if(row.kind==='unique'&&row.variant==='regular'&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&
@@ -9499,7 +9525,10 @@ function renderNamedUpgrade(envelope,row){
   search.placeholder=mode?'Search items by name or slot…':'Search every indexed patch (names, aliases, or mechanics)…';
   if(mode){
    evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
-   disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
+   // A committed item lookup owns its results. Even an older saved Hide state cannot hide an active query.
+   const searching=search.value.trim().length>0;
+   disclosure.toggle.hidden=searching;
+   disclosure.set(searching||(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current')));
    render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison});
   }
   else { olderDisclosureObserver?.disconnect(); pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
