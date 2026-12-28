@@ -112,6 +112,19 @@ async function assertNamedCharmProfile(pane,id){
  assert.doesNotMatch(await named.innerText(),/Pragmatism|Wildwood|older copies|no equip requirement|Required level/i,id);
  const special=pane.locator('[data-reviewed-properties]');
  assert.deepEqual(await special.locator('dl > *').allTextContents(),['Wildwood Empowerment with Pragmatism',other],id);
+ const choice=pane.locator('[data-named-charm-wildwood-choice]');
+ await choice.waitFor();
+ assert.equal(await choice.count(),1,id);
+ const expectedChoice='Wearing the reworked 1.0 Pragmatism? This Charm cannot activate. You get the Wildwood bonus below instead of its normal effects.'+
+  (id==='unique:arakaali-s-gift:regular'?' No poison immunity or Life/Mana recovery from this Charm. Its bonus applies only while Poisoned.':'');
+ assert.equal(await choice.evaluate(e=>e.firstChild.textContent.trim()),expectedChoice,id);
+ assert.equal(await choice.evaluate(e=>e.nextElementSibling?.matches('[data-current-projected-tooltip="1.0.0b"][data-current-named-charm-profile]')),true,id);
+ assert.equal(await choice.evaluate(e=>Boolean(e.compareDocumentPosition(e.parentElement.querySelector('[data-reviewed-properties]'))&Node.DOCUMENT_POSITION_FOLLOWING)),true,id);
+ assert.deepEqual(await choice.locator('a').evaluateAll(as=>as.map(a=>[a.textContent,a.getAttribute('href')])),[
+  ['GGG Charm rework ↗','https://pathofexile2.com/community/post/683#unique-items:~:text=No%20longer%20has%20Charms%20use%20no%20Charges.%20It%20now%20has%20Charms%20cannot%20be%20used%2C'],
+  ['Wildwood bonuses ↗','https://vaal.tools/mechanics/wildwood_empowerment/']
+ ],id);
+ assert.equal(await pane.locator('[data-item-older-sources] [data-named-charm-wildwood-choice],[data-item-before-comparison] [data-named-charm-wildwood-choice]').count(),0,id);
  assert.equal(await pane.locator('[data-unique-use],[data-unique-roll-source]').count(),0,id);
  const older=pane.locator('[data-item-older-sources]');
  assert.equal(await older.locator('summary').innerText(),'Older sources (0.5.5)',id);

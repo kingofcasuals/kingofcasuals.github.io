@@ -18,9 +18,22 @@ const {fixtures,assertNamedCharmProfile}=require('./named_charm_profile_witness.
     const regular=page.getByRole('region',{name:base+' item details',exact:true});
     await regular.waitFor();
     await regular.getByText(trigger,{exact:false}).first().waitFor();
-    assert.equal(await regular.locator('[data-current-named-charm-profile],[data-accessory-earlier-patch]').count(),0);
+    assert.equal(await regular.locator('[data-current-named-charm-profile],[data-accessory-earlier-patch],[data-named-charm-wildwood-choice]').count(),0);
     assert.doesNotMatch(await regular.innerText(),/Wildwood Empowerment with Pragmatism|Defend with 200%|500% of your maximum Life|Frenzy Charge|Energy Shield Recharge starts|Spirit possession|maximum Rage on use|Life Flask’s recovery amount/);
     console.log('PASS',engine,width,id,'full exact item profile and ordinary Charm negative');
+   }
+   // Neither the armour nor its upgrade recipe is a named Charm mode.
+   for(const [id,name] of [['unique:pragmatism:regular','Pragmatism'],['unique:pragmatism:runemastered','Runemastered Pragmatism']]){
+    await page.goto(url+'#item='+encodeURIComponent(id),{waitUntil:'commit'});
+    const pane=page.getByRole('region',{name:name+' item details',exact:true});
+    if(id.endsWith(':regular')){
+     await pane.getByText('Charms cannot be Used',{exact:true}).waitFor();
+     assert.match(await pane.innerText(),/Equipped Charms grant Wildwood Empowerment bonuses instead of activating/);
+    }else {
+     await pane.getByRole('heading',{name:'Upgrade recipe · 1.0.1',exact:true}).waitFor();
+     assert.equal(await pane.getByRole('link',{name:'Standard Pragmatism →',exact:true}).getAttribute('href'),'#item='+encodeURIComponent('unique:pragmatism:regular'));
+    }
+    assert.equal(await pane.locator('[data-named-charm-wildwood-choice]').count(),0,id);
    }
    await page.close();
   }
