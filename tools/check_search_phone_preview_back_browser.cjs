@@ -210,6 +210,73 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
     await q.fill('Stormweav');assert.equal(await storm.count(),0);
     await q.fill('Chronomancer');await search.locator('.asc-point').first().waitFor();assert.equal(await storm.count(),0);
     }
+    if(!phone){
+     // Normal-motion desktop, exact plain-language help and deliberate scope
+     // negatives. No change to the existing patch, class or tree search rows.
+     await p.goto(base);
+     const home=p.locator('#page-overview.active #home-build-query'),question='How to get Ascendancy points';
+     await home.waitFor();await home.fill(question);await home.press('Enter');
+     const tip=search.locator('#global-first-ascendancy-tip');
+     await tip.waitFor();assert.equal(await q.inputValue(),question);
+     assert.equal(await p.locator('#count-global').innerText(),'0 matches');
+     assert.equal(await search.locator('#container-global .entry-row').count(),0);
+     await tip.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await settle(p);
+     const beforeTip=await position(tip),depth=await p.evaluate(()=>history.length);
+     assert.ok(isVisible(beforeTip)&&beforeTip.bottom-beforeTip.top>=44,JSON.stringify(beforeTip));
+     await tip.click();
+     const first=p.locator('#page-tips.active #tip-first-ascendancy'),heading=first.locator('h3');
+     const exactTip=async()=>{
+      await heading.waitFor();await settle(p);
+      assert.equal(new URL(p.url()).hash,'#first-ascendancy-tip');
+      assert.equal(await heading.innerText(),'Unlock your first Ascendancy');
+      const geometry=await position(heading);assert.ok(geometry.focus&&isVisible(geometry),JSON.stringify(geometry));
+      assert.deepEqual(await first.locator('a').evaluateAll(es=>es.map(a=>a.href)),[
+       'https://poe2db.tw/us/Ascent_to_Power','https://allthings.how/path-of-exile-2-trial-of-the-sekhemas/','https://mobalytics.gg/poe-2/guides/how-to-ascend'
+      ]);
+     };
+     const returnToTipSearch=async()=>{
+      await tip.waitFor();await settle(p,75);
+      assert.equal(new URL(p.url()).hash,'#page=search-roadmap');assert.equal(await q.inputValue(),question);
+      assert.equal(await p.locator('#count-global').innerText(),'0 matches');
+      assert.equal(await search.locator('#cat-global').inputValue(),'ALL');assert.equal(await search.locator('#source-global').inputValue(),'ALL');
+      const after=await position(tip);assert.ok(after.focus&&isVisible(after)&&Math.abs(after.y-beforeTip.y)<=2,JSON.stringify({beforeTip,after}));
+      assert.equal(await p.evaluate(()=>history.length),depth+1);
+     };
+     await exactTip();assert.equal(await p.evaluate(()=>history.length),depth+1);
+     await p.goBack();await returnToTipSearch();
+     await p.goForward();await exactTip();await p.goBack();await returnToTipSearch();
+     for(const value of ['HOW TO GET ASCENDANCY POINTS?',"How to get Ascendancy point's?",'How to get Ascendancy point’s?','Unlock your first Ascendancy']){
+      await q.fill(value);await tip.waitFor();assert.equal(await q.inputValue(),value);
+     }
+     for(const value of ['Ascendancy points','How to get all Ascendancy points','Trial of the Sekhemas','How to get Ascendancy points 0.5.0','How to get Ascendancy points 1.0.1','How to get Ascendancy’s points?','Stormweaver','Arc']){
+      await q.fill(value);assert.equal(await tip.count(),0,value+' is not a first-Ascendancy question');
+     }
+     await q.fill(question);await tip.waitFor();
+     const category=search.locator('#cat-global'),scope=search.locator('#source-global');
+     await category.selectOption('Classes & Ascendancies');assert.equal(await tip.count(),0);
+     await category.selectOption('ALL');await tip.waitFor();
+     for(const value of ['CHECKED','NUMERIC','ALL_NUMBERS']){
+      await scope.selectOption(value);assert.equal(await tip.count(),0);
+     }
+     await scope.selectOption('ALL');await tip.waitFor();
+     await search.locator('[data-vgroup="global"] button[data-v="BUFF"]').press('Enter');assert.equal(await tip.count(),0);
+     await search.locator('[data-vgroup="global"] button[data-v="ALL"]').press('Enter');await tip.waitFor();
+     await search.locator('[data-item-scope] button[value="items"]').press('Enter');
+     await p.waitForFunction(()=>document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="items"]')?.getAttribute('aria-pressed')==='true');
+     assert.equal(await tip.isVisible(),false);
+     await search.locator('[data-item-scope] button[value="patch"]').press('Enter');await tip.waitFor();
+     await search.locator('[data-item-scope] button[value="filters"]').press('Enter');
+     await p.waitForFunction(()=>document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="filters"]')?.getAttribute('aria-pressed')==='true');
+     assert.equal(await tip.isVisible(),false);
+     await search.locator('[data-item-scope] button[value="patch"]').press('Enter');await tip.waitFor();
+     await p.goto(base+'#patch=0.5.0');const archive=p.locator('#page-archive.active');await archive.waitFor();
+     await archive.locator('#search-archive').fill(question);assert.equal(await archive.locator('#global-first-ascendancy-tip').count(),0);
+     await p.goto(base+'#patch=1.0.0');const current=p.locator('#page-p100.active');await current.waitFor();
+     await current.locator('#search-p100').fill(question);assert.equal(await current.locator('#global-first-ascendancy-tip').count(),0);
+     // A direct cold bookmark is the same authored card without a fake search origin.
+     await p.goto('about:blank');await p.goto(base+'#first-ascendancy-tip',{waitUntil:'domcontentloaded'});
+     await exactTip();assert.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS',engine,width,motion,'2 official preview links, visible mobile stats, exact visible Back, unaltered motion outside the preview');
    }catch(error){

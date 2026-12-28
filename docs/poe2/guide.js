@@ -3215,6 +3215,33 @@ function showExactStormweaverShortcut(container,rawQuery,filterKey,points){
  container.prepend(link);
 }
 
+// One exact beginner question, linked to the existing first-trial card.
+const FIRST_ASCENDANCY_TIP_HASH='#first-ascendancy-tip';
+const firstAscendancyTipOwners=new WeakMap();
+function firstAscendancyQuestion(query){
+ return !explicitLedgerSearchVersion(query)&&['how to get ascendancy points','unlock your first ascendancy'].includes(normalizeLedgerSearch(query));
+}
+function currentFirstAscendancyTip(link){
+ const owner=link&&firstAscendancyTipOwners.get(link);
+ return !!owner&&link.id==='global-first-ascendancy-tip'&&link.hash===FIRST_ASCENDANCY_TIP_HASH&&link.isConnected&&
+  link.parentElement===owner.host&&owner.host.closest('#container-global')===owner.container&&!owner.container.hidden&&
+  currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&!!link.closest('#page-search-roadmap.active')&&
+  document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="patch"]')?.getAttribute('aria-pressed')==='true'&&
+  document.getElementById('search-global')?.value===owner.query&&firstAscendancyQuestion(owner.query)&&
+  document.getElementById('cat-global')?.value==='ALL'&&document.getElementById('source-global')?.value==='ALL'&&
+  (document.getElementById('ver-global')?.value||'ALL')==='ALL'&&(pageVerdicts.global||'ALL')==='ALL'&&
+  rowPages.global?.key===owner.filterKey&&rowPages.global.offset===0;
+}
+function showFirstAscendancyTip(container,rawQuery,filterKey){
+ const host=container.querySelector('.search-miss .guide-empty-links')||container;
+ const link=document.createElement('a');
+ link.id='global-first-ascendancy-tip';link.className='btn btn-gold patch-current-ascendancy-shortcut';
+ link.href=FIRST_ASCENDANCY_TIP_HASH;link.textContent='Unlock your first Ascendancy →';
+ firstAscendancyTipOwners.set(link,{container,host,query:rawQuery,filterKey});
+ link.addEventListener('click',event=>{if(!currentFirstAscendancyTip(link))event.preventDefault();});
+ host.prepend(link);
+}
+
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
 let namedUpgradeSerial=0,activeNamedUpgradeReceipt=null;
 // A browser may reject rapid History API writes. Keep the requested controls
@@ -5077,7 +5104,7 @@ function initHomeBuildSearch(){
        currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap')return;
      const top=globalSearchViewportTop()+6,bottom=(window.visualViewport?.height||innerHeight)-4;
      const field=search.getBoundingClientRect();
-     const action=miss.querySelector('[data-search-items]')?.getBoundingClientRect();
+     const action=miss.querySelector('#global-first-ascendancy-tip,[data-search-items]')?.getBoundingClientRect();
      const shift=Math.max(0,Math.ceil(top-field.top));
      if(shift&&action&&action.bottom+shift<=bottom&&field.bottom+shift<=bottom){
       window.scrollBy({top:-shift,behavior:'instant'});
@@ -5583,7 +5610,8 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
   if(skill101Origin){
    const selector=rolloutSelector('search-roadmap',skill101Origin.to,skill101Origin.openerId);
    const target=selector&&document.querySelector(selector);
-   if(target&&(target.id!=='global-stormweaver-overview'||currentStormweaverShortcut(target))){
+   if(target&&(target.id!=='global-stormweaver-overview'||currentStormweaverShortcut(target))&&
+      (target.id!=='global-first-ascendancy-tip'||currentFirstAscendancyTip(target))){
     const detail=target.closest('.entry-detail'),owner=target.closest('.entry-row');
     if(detail&&!owner.classList.contains('open'))setEntryOpen(owner,true,true);
     target.focus({preventScroll:true});
@@ -8045,6 +8073,8 @@ function renderPatchPage(viewKey,opts={}) {
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous${viewKey==='global'?' results':''}</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next${viewKey==='global'?' results':''} →</button></nav>`:'';
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
+  const firstAscendancyTip=viewKey==='global'&&offset===0&&catSel==='ALL'&&verSel==='ALL'&&
+   vFilter==='ALL'&&sourceFilter==='ALL'&&!onlyCheckedGems&&firstAscendancyQuestion(rawQuery);
   const defaultArchiveSearch=viewKey==='archive'&&location.hash==='#page=archive'&&Boolean(q)&&
     verSel==='ALL'&&catSel==='ALL'&&vFilter==='ALL';
   const clearArchiveSearchFilters=viewKey==='archive'&&location.hash==='#page=archive'&&Boolean(q)&&
@@ -8056,12 +8086,12 @@ function renderPatchPage(viewKey,opts={}) {
   if(blocksHtml)container.innerHTML=(uniqueDaggers?'<div class="guide-empty-links">'+daggerLink+'</div>':'')+pager()+blocksHtml+pager(true);
   else if(uniqueDaggers||noMatchQuery&&!clearSearchFilters){
     container.innerHTML=`<div class="guide-empty-results search-miss">
-      <strong>${atlasHotfix||historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':'No matching patch changes.'}</strong>
+      <strong>${firstAscendancyTip?'Getting your first two Ascendancy points?':atlasHotfix||historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':'No matching patch changes.'}</strong>
       <div class="guide-empty-links">
-        ${uniqueDaggers?daggerLink:'<button class="btn btn-gold" type="button" data-search-items>Search all items</button>'}
+        ${uniqueDaggers?daggerLink:'<button class="btn'+(firstAscendancyTip?'':' btn-gold')+'" type="button" data-search-items>Search all items</button>'}
         <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
       </div>
-      ${atlasHotfix||historySkillNote||historyHotfixNote||knownIssue?'':'<p class="release-notes" data-search-coverage-note>This guide may not cover every change.</p>'}
+      ${firstAscendancyTip?'<p class="release-notes">No matching patch changes.</p>':atlasHotfix||historySkillNote||historyHotfixNote||knownIssue?'':'<p class="release-notes" data-search-coverage-note>This guide may not cover every change.</p>'}
       ${!uniqueDaggers&&!atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue&&(!noteVersion||noteVersion==='1.0.1')?'<p>Looking for a passive? <a class="btn" id="global-current-tree-link" href="#passive-export-viewer-101">Browse the current tree</a></p>':''}
       <details><summary>Search other sites</summary>
         <div class="guide-empty-links">${searchOut('Search PoE2DB','poe2db.tw')}${searchOut('Search Icy Veins','icy-veins.com')}${searchOut('Search Google')}</div>
@@ -8098,8 +8128,9 @@ function renderPatchPage(viewKey,opts={}) {
     search.focus();
   };
   if(catalogueLink&&viewKey==='global'&&!blocksHtml&&!uniqueDaggers&&!clearSearchFilters&&
-     !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue&&!noteVersion)
+     !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue&&!noteVersion&&!firstAscendancyTip)
    showExactCatalogueHint(catalogueLink,rawQuery);
+  if(firstAscendancyTip)showFirstAscendancyTip(container,rawQuery,filterKey);
   if(viewKey==='global'&&blocksHtml&&offset===0&&catSel==='ALL'&&verSel==='ALL'&&
      vFilter==='ALL'&&sourceFilter==='ALL'&&!onlyCheckedGems&&!noteVersion&&!uniqueDaggers&&
      !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue){
@@ -8989,6 +9020,8 @@ function rolloutSelector(page,to,openerId){
   return '#page-overview #home-castle-event-media[href="#media-castle-event-24689"]';
  if(page==='search-roadmap'&&to===STORMWEAVER_OVERVIEW_HASH&&openerId==='global-stormweaver-overview')
   return '#page-search-roadmap #container-global > #global-stormweaver-overview[href="'+STORMWEAVER_OVERVIEW_HASH+'"]';
+ if(page==='search-roadmap'&&to===FIRST_ASCENDANCY_TIP_HASH&&openerId==='global-first-ascendancy-tip')
+  return '#page-search-roadmap #container-global #global-first-ascendancy-tip[href="'+FIRST_ASCENDANCY_TIP_HASH+'"]';
  if(page==='search-roadmap'&&to==='#passive-export-viewer-101'&&openerId==='global-current-tree-link')
   return '#page-search-roadmap #container-global .search-miss #global-current-tree-link[href="#passive-export-viewer-101"]';
  if(page==='search-roadmap'&&to==='#history-patch-101-24252'){
@@ -9169,6 +9202,7 @@ function rolloutOpenerLink(event){
  const selector=opener&&rolloutSelector(currentPage,opener.hash,opener.id);
  const link=selector&&opener.matches(selector)&&opener;
  if(link?.id==='global-stormweaver-overview'&&!currentStormweaverShortcut(link))return null;
+ if(link?.id==='global-first-ascendancy-tip'&&!currentFirstAscendancyTip(link))return null;
  return link&&link.closest('.page-view.active')&&document.activeElement===link?link:null;
 }
 document.addEventListener('keydown',event=>{
@@ -9182,9 +9216,9 @@ for(const type of ['pointerdown','keyup','focusout'])
 document.addEventListener('click',event=>{
  const enter=rolloutEnter;rolloutEnter=null;rolloutPending=null;
  if(!event.isTrusted||!plainGemCatalogueClick(event))return;
- const exactPointer=event.detail>0&&event.target.closest?.('#global-stormweaver-overview');
- const stormweaverPointer=currentStormweaverShortcut(exactPointer)?exactPointer:null;
- const link=rolloutOpenerLink(event)||stormweaverPointer;
+ const exactPointer=event.detail>0&&event.target.closest?.('#global-stormweaver-overview,#global-first-ascendancy-tip');
+ const searchShortcutPointer=currentStormweaverShortcut(exactPointer)||currentFirstAscendancyTip(exactPointer)?exactPointer:null;
+ const link=rolloutOpenerLink(event)||searchShortcutPointer;
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  const keyboard=!!link&&(event.detail===0||link===enter);
  if(!keyboard&&event.detail>0&&currentPage==='overview'){
@@ -9201,7 +9235,7 @@ document.addEventListener('click',event=>{
    return;
   }
  }
- if((!keyboard&&!stormweaverPointer)||link.hash===location.hash)return;
+ if((!keyboard&&!searchShortcutPointer)||link.hash===location.hash)return;
  if(currentPage==='search-roadmap'){
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
@@ -9449,6 +9483,25 @@ function handleHashRoute(event) {
     goPageReady('media',false);
     const heading=document.getElementById('official-media');
     heading.tabIndex=-1;heading.focus({preventScroll:true});
+   });
+  }
+  else if(location.hash===FIRST_ASCENDANCY_TIP_HASH){
+   // Like the existing reshaping bookmark, this virtual hash avoids a
+   // competing native fragment jump into the deferred Tips view.
+   routeToGuideView('tips',()=>{
+    if(location.hash!==FIRST_ASCENDANCY_TIP_HASH)return;
+    goPageReady('tips',false,true);
+    const heading=document.querySelector('#page-tips.active #tip-first-ascendancy > h3');
+    if(!heading)return;
+    heading.tabIndex=-1;heading.focus({preventScroll:true});
+    const align=()=>window.scrollBy({top:heading.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    align();
+    const seq=guideViewSequence,allowed=itemArrival(FIRST_ASCENDANCY_TIP_HASH);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(!allowed()||seq!==guideViewSequence||document.activeElement!==heading)return;
+     const rect=heading.getBoundingClientRect(),bottom=window.visualViewport?.height||innerHeight;
+     if(rect.top<globalSearchViewportTop()+4||rect.bottom>bottom-4)align();
+    }));
    });
   }
   else if(h==='tip-ps5-dual-couch'){

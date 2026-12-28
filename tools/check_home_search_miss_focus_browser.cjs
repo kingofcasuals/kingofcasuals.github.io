@@ -52,7 +52,60 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
    hit:n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
  });
  a.ok(tapField.hit&&tapField.top>=tapField.edge-.5&&tapField.bottom<=tapField.height+.5,JSON.stringify(tapField));
- await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls');
+ // This exact casual question has an existing Tips answer, not a patch row.
+ await p.goBack({waitUntil:'commit'});await home.waitFor();
+ const homeHash=new URL(p.url()).hash,question=width===390?'HOW TO GET ASCENDANCY POINTS?':'How to get Ascendancy points';
+ await home.fill(question);
+ if(width===390)await submit.tap();else await home.press('Enter');
+ const tip=p.locator('#page-search-roadmap.active #global-first-ascendancy-tip');
+ await tip.waitFor();a.equal(await tip.innerText(),'Unlock your first Ascendancy →');
+ a.equal(await tip.getAttribute('href'),'#first-ascendancy-tip');
+ const exactMiss=async()=>{
+  a.equal(new URL(p.url()).hash,'#page=search-roadmap');
+  a.equal(await search.inputValue(),question);
+  a.equal(await p.locator('#count-global').innerText(),'0 matches');
+  a.equal(await p.locator('#cat-global').inputValue(),'ALL');a.equal(await p.locator('#source-global').inputValue(),'ALL');
+  a.equal(await p.locator('#container-global .entry-row').count(),0);
+  a.match(await miss.innerText(),/No matching patch changes\./);
+ };
+ const visibleFocus=sel=>p.waitForFunction(s=>{
+  const el=document.querySelector(s);if(!el||el!==document.activeElement)return false;
+  const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+  return r.top>=edge-.5&&r.bottom<=(window.visualViewport?.height||innerHeight)+.5&&r.left>=-.5&&r.right<=innerWidth+.5&&r.width>0&&r.height>0&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ },sel);
+ await exactMiss();
+ if(width===390){
+  a.ok(await search.evaluate(el=>el===document.activeElement));
+  await tip.scrollIntoViewIfNeeded();
+ }else{
+  await visibleFocus('#page-search-roadmap.active .search-miss strong');
+  await p.keyboard.press('Tab');await visibleFocus('#page-search-roadmap.active #global-first-ascendancy-tip');
+ }
+ const hit=await tip.evaluate(el=>{
+  const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+  return {h:r.height,w:r.width,top:r.top,bottom:r.bottom,edge,viewport:innerHeight,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+ });
+ a.ok(hit.h>=44&&hit.w>=44&&hit.top>=hit.edge-.5&&hit.bottom<=hit.viewport+.5&&hit.hit,JSON.stringify(hit));
+ const depth=await p.evaluate(()=>history.length);
+ if(width===390)await tip.tap();else await p.keyboard.press('Enter');
+ const first=p.locator('#page-tips.active #tip-first-ascendancy');
+ const assertTip=async()=>{
+  await first.waitFor();await visibleFocus('#page-tips.active #tip-first-ascendancy > h3');
+  a.equal(new URL(p.url()).hash,'#first-ascendancy-tip');
+  a.equal(await first.locator('h3').innerText(),'Unlock your first Ascendancy');
+  a.match(await first.innerText(),/Balbala’s Barya for Ascent to Power/);a.match(await first.innerText(),/get your first two Ascendancy points/);
+  a.equal(await first.locator('a').count(),3);
+ };
+ await assertTip();a.equal(await p.evaluate(()=>history.length),depth+1);
+ await p.goBack({waitUntil:'commit'});await tip.waitFor();await exactMiss();
+ await visibleFocus('#page-search-roadmap.active #global-first-ascendancy-tip');
+ await p.goForward({waitUntil:'commit'});await assertTip();
+ await p.goBack({waitUntil:'commit'});await tip.waitFor();await exactMiss();
+ await visibleFocus('#page-search-roadmap.active #global-first-ascendancy-tip');
+ a.equal(await p.evaluate(()=>history.length),depth+1);
+ await p.goBack({waitUntil:'commit'});await home.waitFor();a.equal(await home.inputValue(),question);
+ a.equal(new URL(p.url()).hash,homeHash);a.ok(await home.evaluate(el=>el===document.activeElement));
+ await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls; exact first-Ascendancy question, native tip Back/Forward');
 }
 // The Home search box can deliberately mean a broad unique item category.
 // Each actual category journey still has one native Back/Forward entry.
