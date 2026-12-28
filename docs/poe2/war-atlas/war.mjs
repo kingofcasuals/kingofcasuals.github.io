@@ -1,5 +1,5 @@
 import {drawBackground} from './background.mjs';
-import {FACTIONS,isWeapon,isAttacked,graph,summarize,changes,formatTime,timeOf,findOwners,inPlay,rankOwners,newlyDestroyed,noLongerMarkedDestroyed} from './model.mjs';
+import {FACTIONS,isWeapon,isAttacked,graph,summarize,changes,formatCentralTime,centralObservationOption,timeOf,findOwners,inPlay,rankOwners,newlyDestroyed,noLongerMarkedDestroyed} from './model.mjs';
 import {loadCache,topologyKey,withoutOwners,STALE_MS} from './cache.mjs';
 import {fetchOwnerOverlay} from './owner-source.mjs';
 const demo=document.documentElement.dataset.cacheMode==='synthetic-test';
@@ -12,6 +12,7 @@ let backgroundMode='decorative',backgroundImage=null,backgroundGeneration=0;
 let frames=[],view=null,network=null,topology=null,selection=null,filter='all',ownerMatches=new Set(),selectionException=null;
 let bounds=null,zoom=1,pan={x:0,y:0},pointers=new Map(),gesture=null,canvas=$('map'),ctx=canvas.getContext('2d'),width=0,height=0;
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
+function centralTimeElement(at,short=false,label='Observation'){const t=make('time',formatCentralTime(at,short));t.dateTime=at;t.title=label+' '+at+' (UTC)';return t;}
 function setText(id,text){const el=$(id);if(el.textContent!==text)el.textContent=text;}
 function setOwnerFetchStatus(state,text){const el=$('owner-fetch-status');el.dataset.state=state;el.dataset.idle=String(state==='idle');setText('owner-fetch-status',text);}
 function updateStatus(){
@@ -19,8 +20,7 @@ function updateStatus(){
  const state=$('status');state.replaceChildren();
  if(demo)state.append(document.createTextNode('FICTIONAL TEST DATA · '));
  if(at){
-  const t=make('time',new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(timeOf(at)));
-  t.dateTime=at;t.title='Observation '+at+' (UTC)';
+  const t=centralTimeElement(at,true);
   state.append(document.createTextNode(!cacheInfo.latestValid?'Last saved ':latest?'Updated ':'Viewing '),t);
   if(!cacheInfo.latestValid)state.append(document.createTextNode(' · Latest snapshot unavailable or incomplete'));
   else if(latest&&(cacheInfo.stale||expired))state.append(document.createTextNode(' · more than two hours old; current control unknown.'));
@@ -214,7 +214,7 @@ function selectCastle(id,{center=false,keepOutsideFilters=false}={}){
 }
 function renderDetails(){
   const d=$('details');d.replaceChildren();
-  if(view)d.append(make('p','Observation '+view.meta.last_update+(demo?' · fictional test data':''),'small'));
+  if(view){const observed=make('p',undefined,'small');observed.append('Observation ',centralTimeElement(view.meta.last_update,true),demo?' · fictional test data':'');d.append(observed);}
   const c=network?.nodes.get(selection),selectedLabel=$('castle-selected-label');
   setText('castle-selected-label',c?castleChoiceLabel(c)+(c.index===selectionException?' · Shown outside filters':''):'');selectedLabel.hidden=!c;
   if(!c){d.append(make('p','Select a castle on the map or in the list.','small'));return;}
@@ -228,9 +228,9 @@ function renderDetails(){
   if(isWeapon(c))d.append(make('p','Source flag: '+Object.entries(c.flags).filter(([k,v])=>v&&['HasWeapon','WeaponPreparing'].includes(k)).map(([k])=>k).join(' · '),'clock'));
   if(isAttacked(c))d.append(make('p','Reported under attack in this saved observation','small'));
   const dl=make('dl');
-  const rows=[['Atlas block',c.block_x+', '+c.block_y],['Last capture',formatTime(c.captured)],['Relative strength',(c.relative_strength*100).toFixed(1)+'%'],['Commanders',c.commanders.toLocaleString()],['Active connections',String(network.degree.get(c.index))]];
+  const rows=[['Atlas block',c.block_x+', '+c.block_y],['Last capture',centralTimeElement(c.captured,false,'Capture')],['Relative strength',(c.relative_strength*100).toFixed(1)+'%'],['Commanders',c.commanders.toLocaleString()],['Active connections',String(network.degree.get(c.index))]];
   // Do not interpret provider weapon timestamps as readiness or official event timing.
-  for(const [k,v] of rows)dl.append(make('dt',k),make('dd',v));d.append(dl);
+  for(const [k,v] of rows){const dd=make('dd');dd.append(v);dl.append(make('dt',k),dd);}d.append(dl);
   d.append(make('h3','Neighbors'));
   const n=make('div',undefined,'neighbors');
   for(const index of c.adjacent_castle_indices){const target=network.nodes.get(index),b=make('button','#'+index+' · '+(inPlay(target)?target.faction:'Destroyed (not in play)'));b.type='button';b.dataset.castleNeighbor=String(index);b.addEventListener('click',()=>{selectCastle(index,{center:true,keepOutsideFilters:true});$('castle-select').focus();});n.append(b);}
@@ -360,7 +360,7 @@ $('fullscreen').hidden=!document.fullscreenEnabled;document.addEventListener('fu
 function scheduleResize(){if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize();});}
 new ResizeObserver(scheduleResize).observe(canvas);
 function refreshHistory(){
- const i=frames.indexOf(view),sel=$('history-select');sel.value=view?.meta.last_update||'';const replay=$('replay');replay.max=String(Math.max(0,frames.length-1));replay.value=String(Math.max(0,i));replay.disabled=frames.length<2;replay.setAttribute('aria-valuetext',view?formatTime(view.meta.last_update):'No observation');
+ const i=frames.indexOf(view),sel=$('history-select');sel.value=view?.meta.last_update||'';const replay=$('replay');replay.max=String(Math.max(0,frames.length-1));replay.value=String(Math.max(0,i));replay.disabled=frames.length<2;replay.setAttribute('aria-valuetext',view?formatCentralTime(view.meta.last_update):'No observation');
  $('prev').disabled=i<=0;$('next').disabled=i<0||i===frames.length-1;$('latest').disabled=i<0||i===frames.length-1;
  const section=$('history-metrics');section.replaceChildren();
  if(view){
@@ -369,7 +369,7 @@ function refreshHistory(){
  const rows=frames.map(x=>({at:x.meta.last_update,...historySummaries.get(x)}));
  const list=make('div',undefined,'history-observations');list.tabIndex=0;list.setAttribute('role','region');list.setAttribute('aria-label','Scrollable saved observations');
  for(const row of rows){
-  const r=make('div',undefined,'history-row'),d=make('span',formatTime(row.at)),bars=make('div',undefined,'bars');
+  const r=make('div',undefined,'history-row'),d=make('span'),bars=make('div',undefined,'bars');d.append(centralTimeElement(row.at));
   for(const f of FACTIONS){const b=make('i');b.style.width=(row.total?100*row.counts[f]/row.total:0)+'%';b.style.background=COLORS[f];bars.append(b);}
   bars.setAttribute('aria-hidden','true');r.append(d,bars,make('span',FACTIONS.map(f=>SYMBOLS[f]+' '+row.counts[f]).join(' · ')+(row.destroyed?' · '+row.destroyed+' destroyed':'')));list.append(r);
  }section.append(list);
@@ -386,9 +386,8 @@ function refreshChanges(i){
  const count=diff.length+destroyed.length+unmarked.length;
  setText('recent-changes',count+' castle '+(count===1?'change':'changes')+' (faction / destroyed reports) →');
  const heading=make('h3','Recorded faction changes');heading.id='changes-title';heading.tabIndex=-1;diffArea.append(heading);
- const caption=make('p',undefined,'small'),previousTime=make('time',before.meta.last_update),selectedTime=make('time',snapshot.meta.last_update);
- previousTime.dateTime=before.meta.last_update;selectedTime.dateTime=snapshot.meta.last_update;
- caption.append('Previous saved: ',previousTime,' · Selected: ',selectedTime,' (UTC). Captures between observations may be missed.');
+ const caption=make('p',undefined,'small'),previousTime=centralTimeElement(before.meta.last_update),selectedTime=centralTimeElement(snapshot.meta.last_update);
+ caption.append('Previous saved: ',previousTime,' · Selected: ',selectedTime,'. Captures between observations may be missed.');
  diffArea.append(caption);
  const addList=(rows,label,kind)=>{
   if(!rows.length)return;
@@ -442,14 +441,12 @@ function adopt(result){
   bounds={minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
  }
  cacheInfo=result;frames=loaded;historySummaries=new Map(frames.map(frame=>[frame,summarize(frame)]));
- // Compact UTC minute labels fit the native control at enlarged text.
- // Full exact timestamps remain the option value, accessible name and selected
- // source caption; distinguish multiple observations in the same minute.
- const minuteLabel=at=>at.slice(5,10)+' '+at.slice(11,16),seen=new Map();
+ // Compact Central minute labels retain exact UTC option identities and
+ // distinguish same-minute observations, including the repeated fall-back hour.
+ const seen=new Map();
  $('history-select').replaceChildren(...frames.map(s=>{
-  const at=s.meta.last_update,minute=minuteLabel(at),n=(seen.get(minute)||0)+1;seen.set(minute,n);
-  const option=new Option(minute+(n>1?' #'+n:''),at);
-  option.title=at;option.setAttribute('aria-label','Observation '+at+' (UTC)');
+  const label=centralObservationOption(s.meta.last_update,seen),option=new Option(label.text,label.value);
+  option.title=label.title;option.setAttribute('aria-label',label.aria);
   return option;
  }));
  $('history-select').disabled=false;

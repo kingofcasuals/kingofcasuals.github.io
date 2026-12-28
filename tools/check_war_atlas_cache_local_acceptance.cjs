@@ -88,10 +88,20 @@ async function eventResultBeforeMap(p,width){
  A.ok(geometry.parent==='main'&&geometry.prev==='recent-changes'&&geometry.next==='map-layout'&&geometry.top>=0&&geometry.bottom>geometry.top&&geometry.bottom<=geometry.mapTop&&geometry.left>=-1&&geometry.right<=geometry.viewport[0]+1,JSON.stringify({width,geometry}));
  if(width>=1363)A.ok(geometry.bottom<=geometry.viewport[1],JSON.stringify({width,geometry}));
 }
+const centralExpected=(at,short=false)=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',...(short?{}:{year:'numeric',second:'2-digit'}),hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(Date.parse(at));
+const exactTime=(at,short=false)=>[at,centralExpected(at,short),'Observation '+at+' (UTC)'];
+async function centralTimes(p,selected,ordered){
+ A.equal(await p.locator('label[for="history-select"]').evaluate(e=>e.firstChild.textContent.trim()),'Observation (Central time)');
+ const shown=e=>[e.dateTime,e.textContent,e.title];
+ A.deepEqual(await p.locator('#status time').evaluate(shown),exactTime(selected,true));
+ A.deepEqual(await p.locator('#details > p:first-child time').evaluate(shown),exactTime(selected,true));
+ A.equal(await p.locator('#replay').getAttribute('aria-valuetext'),centralExpected(selected));
+ A.deepEqual(await p.locator('#history-metrics .history-row time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent,e.title])),ordered.map(at=>exactTime(at)));
+}
 async function detailLabels(p,width){
  const details=await p.evaluate(at=>{
   const dl=document.querySelector('#details dl');
-  const expectedDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'UTC',timeZoneName:'short'}).format(Date.parse(at));
+  const expectedDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'America/Chicago',timeZoneName:'short'}).format(Date.parse(at));
   const labels=[...dl.querySelectorAll('dt')],values=[...dl.querySelectorAll('dd')].map(e=>e.textContent);
   const words=labels.flatMap(label=>{
    const node=label.firstChild,bounds=label.getBoundingClientRect();
@@ -105,6 +115,7 @@ async function detailLabels(p,width){
  },newest);
  A.deepEqual(details.labels,['Atlas block','Last capture','Relative strength','Commanders','Active connections']);
  A.deepEqual(details.values,['-2, 12',details.expectedDate,'3.0%','2','2']);
+ A.deepEqual(await p.locator('#details dl time').evaluate(e=>[e.dateTime,e.textContent,e.title]),[newest,centralExpected(newest),'Capture '+newest+' (UTC)']);
  A.ok(details.words.every(w=>w.rects.length===1&&w.rects[0][0]>=w.bounds[0]-1&&w.rects[0][1]<=w.bounds[1]+1),
   'each complete label word fits one line fragment: '+JSON.stringify({width,details}));
 }
@@ -120,9 +131,10 @@ async function openKeyboardCastleResult(p,width,id,at,query,trigger=null,key='En
   const heading=document.getElementById('detail-title'),facts=document.getElementById('details');
   const exact=facts.querySelector('h3'),source=facts.firstElementChild;
   const inspect=e=>{const r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;return {text:e.textContent,rect:[r.left,r.top,r.right,r.bottom],visible:r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&e.contains(document.elementFromPoint(x,y))};};
-  return {focused:document.activeElement===heading,heading:inspect(heading),source:inspect(source),name:inspect(exact),expectedName:'Castle #'+id+' · ',at};
+  const observed=source.querySelector('time');
+  return {focused:document.activeElement===heading,heading:inspect(heading),source:inspect(source),sourceTime:observed?[observed.dateTime,observed.textContent,observed.title]:null,name:inspect(exact),expectedName:'Castle #'+id+' · ',at};
  },{id,at});
- const valid=state=>state.focused&&state.heading.visible&&state.source.visible&&state.name.visible&&state.source.text.includes(at)&&state.name.text.startsWith(state.expectedName);
+ const valid=state=>state.focused&&state.heading.visible&&state.source.visible&&state.name.visible&&state.source.text.includes('Observation '+centralExpected(at,true))&&JSON.stringify(state.sourceTime)===JSON.stringify(exactTime(at,true))&&state.name.text.startsWith(state.expectedName);
  // A native focus/scroll update can finish after trusted activation. Require
  // every original visibility/ownership invariant after browser frame progress.
  // Keep the original immediate geometry as a diagnostic instead of hiding it.
@@ -141,7 +153,7 @@ async function openChanges(p,previous,selected,count){
  A.ok(await action.isEnabled());
  await action.press('Enter');
  A.ok(await p.locator('#changes').isVisible());
- A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent])),[[previous,previous],[selected,selected]]);
+ A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent,e.title])),[exactTime(previous),exactTime(selected)]);
  A.equal(await p.locator('#changes').evaluate(n=>n.nextElementSibling?.id),'history-metrics');
  await p.waitForFunction(()=>{const e=document.getElementById('changes-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));});
  A.equal(await p.locator('#history-select').inputValue(),selected);
@@ -207,6 +219,7 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#background-mode').inputValue(),'decorative');
     A.match(await p.locator('#view-label').innerText(),/Schematic map.*original terrain styling/);
     A.equal(await p.locator('#status time').getAttribute('datetime'),newest);A.match(await p.locator('#status').innerText(),/Updated .*hourly snapshot/);
+    await centralTimes(p,newest,[older,newest]);
     A.equal(await p.locator('.heading .sub').count(),0);
     for(const id of ['records-disclosure','history-disclosure','about-data','background-settings','map-key'])A.equal(await p.locator('#'+id).getAttribute('open'),null);
     A.ok(await p.locator('#show-owners').isVisible());A.equal(h.rawCalls(),0);
@@ -305,12 +318,14 @@ async function fitPoint(p,bx,by){
     await p.locator('#filters button[data-faction="all"]').click();A.deepEqual(await visibleIds(),[0,95]);A.equal(await filterSelect.inputValue(),'');
     await openKeyboardCastleResult(p,width,0,newest,'#0');await neighbor.press('Enter');await assertNeighbor();
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
+    await centralTimes(p,older,[older,newest]);
     A.equal(await newestAttack.isChecked(),false);A.equal(await newestAttack.isEnabled(),false);
     A.equal(await filterSelect.inputValue(),'1');A.equal(await p.locator('#castle-selected-label').innerText(),'#1 · Karui');
     A.equal(await p.locator('#recent-changes').innerText(),'No earlier saved observation to compare.');A.ok(await p.locator('#recent-changes').isDisabled());
     A.equal(await p.locator('#changes button').count(),0);
     A.equal(await p.locator('#castle-records tr').count(),100);
     await p.locator('#replay').press('End');await waitText(p,'status',newest);
+    await centralTimes(p,newest,[older,newest]);
     A.equal(await filterSelect.inputValue(),'1');A.equal(await p.locator('#castle-selected-label').innerText(),'#1 · Maraketh');
     await filterSelect.selectOption('');await p.locator('#owner-clear').click();
     await newestAttack.press('Space');A.equal(await newestAttack.isChecked(),true);
@@ -463,8 +478,8 @@ async function fitPoint(p,bx,by){
     // The exact source time survives a compact native presentation. Both
     // labels must constrain the real controls, not conceal document overflow.
     A.deepEqual(await p.locator('#history-select option').evaluateAll(es=>es.map(e=>[e.textContent,e.value,e.title,e.getAttribute('aria-label')])),
-     [[older.slice(5,10)+' '+older.slice(11,16),older,older,'Observation '+older+' (UTC)'],
-      [newest.slice(5,10)+' '+newest.slice(11,16),newest,newest,'Observation '+newest+' (UTC)']]);
+     [['01-01 05:00 CST',older,older,'Observation '+centralExpected(older)+' ('+older+' UTC)'],
+      ['01-01 06:00 CST',newest,newest,'Observation '+centralExpected(newest)+' ('+newest+' UTC)']]);
     A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
     for(const id of ['history-select','map-labels','background-mode']){
      const measured=await p.locator('#'+id).evaluate(e=>{const a=e.closest('label'),r=e.getBoundingClientRect(),l=a.getBoundingClientRect();
@@ -668,7 +683,7 @@ async function fitPoint(p,bx,by){
     A.match(await p.locator('#history-metrics').innerText(),/1 destroyed/);
     A.deepEqual(await p.locator('#changes button').evaluateAll(es=>es.map(e=>e.dataset.changeCastle)),['1','43']);
     A.equal(await p.locator('#recent-changes').innerText(),'2 castle changes (faction / destroyed reports) →');
-    A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>e.dateTime)),[older,newest]);
+    A.deepEqual(await p.locator('#changes time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent,e.title])),[exactTime(older),exactTime(newest)]);
     await p.locator('#filters [data-faction="Karui"]').click();await attack.check();await p.locator('#owner-query').fill('#0');
     await p.locator('#changes button[data-change-castle="43"]').press('Enter');
     A.equal(await p.locator('#castle-select').inputValue(),'43');A.equal(await p.locator('#history-select').inputValue(),newest);

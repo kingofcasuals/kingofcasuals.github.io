@@ -121,3 +121,19 @@ export function mergeHistory(history,snapshot,max=48) {
 export function formatTime(value, tz='UTC') {
   return new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz,timeZoneName:'short'}).format(timeOf(value));
 }
+
+// Display times in the guide's existing Central timezone. Keep raw ISO identity
+// and chronology separate; the zone distinguishes the repeated fall-back hour.
+const CENTRAL_ZONE='America/Chicago';
+const centralShort=new Intl.DateTimeFormat('en-US',{timeZone:CENTRAL_ZONE,month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const centralFull=new Intl.DateTimeFormat('en-US',{timeZone:CENTRAL_ZONE,month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
+const centralMinute=new Intl.DateTimeFormat('en-US',{timeZone:CENTRAL_ZONE,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'});
+export function formatCentralTime(at,short=false) {
+  return (short?centralShort:centralFull).format(timeOf(at));
+}
+export function centralObservationOption(at,seen) {
+  const parts=Object.fromEntries(centralMinute.formatToParts(timeOf(at)).map(p=>[p.type,p.value]));
+  const minute=parts.month+'-'+parts.day+' '+parts.hour+':'+parts.minute+' '+parts.timeZoneName;
+  const n=(seen.get(minute)||0)+1;seen.set(minute,n);
+  return {text:minute+(n>1?' #'+n:''),value:at,title:at,aria:'Observation '+formatCentralTime(at)+' ('+at+' UTC)'};
+}
