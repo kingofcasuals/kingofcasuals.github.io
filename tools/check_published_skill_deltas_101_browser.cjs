@@ -259,12 +259,21 @@ try{for(const width of [320,1920]){
    const matches=p.locator('#page-search-roadmap.active #container-global .entry-row[data-eid]');
    const exact=p.locator('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
    await exact.locator('.toggle-label').waitFor();
+   // The current exact row may be outside the painted viewport after a prior detail.
+   // Use the real row/opener and require its rendered text before the existing assertions.
+   await exact.scrollIntoViewIfNeeded();await exact.locator('.toggle-label').focus();
+   await p.waitForFunction(({id,name,delta})=>{
+    const row=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
+    const entity=row?.querySelector('.e-ent'),tag=entity?.querySelector('.source-tag'),opener=row?.querySelector('.toggle-label');
+    return opener&&document.activeElement===opener&&entity?.innerText.includes(name)&&tag?.innerText==='Patch record'&&row.querySelector('.e-delta')?.innerText.includes(delta);
+   },{id,name,delta});
    a.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),[id]);
    a.equal(await p.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
    a.match(await exact.locator('.e-ent').innerText(),/Patch record/);
    a.deepEqual(await p.locator('#page-search-roadmap.active #container-global .patch-header .ver-pill').allTextContents(),['1.0.1']);
    a.ok((await exact.locator('.e-delta').innerText()).includes(delta));
    await exact.locator('.toggle-label').press('Enter');
+   await p.waitForFunction(id=>document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"] .toggle-label')?.getAttribute('aria-expanded')==='true',id);
    const detailPane=exact.locator('.entry-detail');
    a.ok((await detailPane.innerText()).includes(detail));
    const cite=detailPane.locator('.source-line a').filter({hasText:'Source for this change ↗'});
@@ -296,6 +305,14 @@ try{for(const width of [320,1920]){
     a.equal(await roster.innerText(),'Current support gems · 1.0.1');
     const supportBlock=roster.locator('xpath=ancestor::section[1]');
     a.deepEqual(await supportBlock.locator('.entry-row').evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),['cs101-long-fuse-i','cs101-long-fuse-ii']);
+   }else if(id==='p101-index-fix-archon-stealth'){
+    // A patch change and the exact current Ascendancy point are distinct records.
+    a.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),[id,'point-34567']);
+    a.equal(await p.locator('#count-global').innerText(),'Showing 1–2 of 2 matches');
+    const point=p.locator('#page-search-roadmap.active #container-global [data-eid="point-34567"]');
+    a.equal(await point.locator('.source-tag').innerText(),'Monk · Acolyte of Chayula · #34567');
+    a.equal(await point.getByRole('link',{name:'View Archon of Chayula · Acolyte of Chayula · #34567',exact:true}).getAttribute('href'),'#passive-node-101=34567');
+    a.equal(await point.locator('xpath=ancestor::section[1]').locator('.patch-header h3').innerText(),'Ascendancy points · GGG 1.0.1 tree export');
    }else a.ok(await matches.evaluateAll(nodes=>nodes.every(n=>n.dataset.eid.startsWith('p101-'))),id);
    a.match(await exact.locator('.e-ent').innerText(),/Patch record/);
    a.deepEqual(await p.locator('#page-search-roadmap.active #container-global .patch-header .ver-pill').allTextContents(),['1.0.1']);
@@ -316,6 +333,18 @@ try{for(const width of [320,1920]){
    for(const q of otherNames){
     await search.fill(q+' 1.0.1');await exact.locator('.toggle-label').waitFor();
     a.ok(await matches.evaluateAll(nodes=>nodes.every(n=>n.dataset.eid.startsWith('p101-'))),q);
+   }
+   if(id==='p101-index-fix-archon-stealth'){
+    await search.fill(name+' 1.0.0');
+    const point=p.locator('#page-search-roadmap.active #container-global [data-eid="point-34567"]');
+    const oldLink=point.getByRole('link',{name:'View Archon of Chayula · Acolyte of Chayula · #34567',exact:true});
+    await p.waitForFunction(()=>document.querySelector('#container-global [data-eid="point-34567"] a[href="#passive-node=34567"]'));
+    a.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.dataset.eid)),['point-34567']);
+    a.equal(await p.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
+    a.equal(await oldLink.getAttribute('href'),'#passive-node=34567');
+    a.equal(await point.locator('xpath=ancestor::section[1]').locator('.patch-header h3').innerText(),'Ascendancy points · GGG archived 1.0 preview');
+    a.equal(await exact.count(),0);
+    a.equal(await p.locator('#container-global .patch-header .ver-pill').count(),0);
    }
    if(oldId){
     await search.fill(name+' 1.0.0');

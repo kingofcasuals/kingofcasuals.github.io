@@ -69,7 +69,16 @@ const cases=[
      A.deepEqual(await results.locator('.entry-row').evaluateAll(rows=>rows.map(r=>r.dataset.eid)),['point-34567','p101-index-fix-archon-stealth']);
      A.equal(await results.locator('[data-eid="point-34567"]').count(),1);
      A.equal(await results.locator('[data-eid="point-34567"] a').getAttribute('href'),'#passive-node-101=34567');
-     A.match(await results.locator('[data-eid="p101-index-fix-archon-stealth"] .e-delta').innerText(),/Tornadoes from an Archon cast before entering Stealth no longer break it/);
+     // The current patch card is below the tree point and uses content-visibility:auto.
+     // Read its rendered copy after actually bringing it into the viewport.
+     const archon=results.locator('[data-eid="p101-index-fix-archon-stealth"]');
+     const delta=archon.locator('.e-delta');
+     await archon.scrollIntoViewIfNeeded();
+     await p.waitForFunction(()=>{
+      const el=document.querySelector('#page-search-roadmap.active #container-global [data-eid="p101-index-fix-archon-stealth"] .e-delta');
+      return Boolean(el?.getBoundingClientRect().height&&el.innerText.includes('Tornadoes from an Archon cast before entering Stealth no longer break it'));
+     });
+     A.match(await delta.innerText(),/Tornadoes from an Archon cast before entering Stealth no longer break it/);
      A.deepEqual(await results.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
     }else {
      A.equal(await results.locator('.entry-row').count(),0);

@@ -16,21 +16,30 @@ async function position(p){
 (async()=>{
  const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
-  for(const [category,term] of [['Support Gems','Feeding Frenzy II'],['Skills','Arc']]){
+  for(const [category,term,id] of [['Support Gems','Feeding Frenzy II','p100-sup-12-feeding-frenzy-ii'],['Skills','Arc','p100-checked-arc']]){
    const p=await b.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'});
    p.setDefaultTimeout(10000);
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
-   const query=p.locator('#search-global'),opener=p.locator('#container-global .toggle-label').first();
+   const query=p.locator('#search-global'),row=p.locator('#container-global .entry-row[data-eid="'+id+'"][data-entry-rail]'),opener=row.locator('.toggle-label');
    await p.locator('#cat-global').selectOption(category);
    await query.fill(term);
-   await p.waitForFunction(term=>document.querySelector('#container-global .toggle-label')?.getAttribute('aria-label').startsWith('Details for '+term),term);
+   // Results are grouped by patch, so a newer prefix match (Archon of Chayula)
+   // can precede the exact Arc record. Exercise the real named rail, not that row.
+   await p.waitForFunction(({id,term})=>{
+    const rows=document.querySelectorAll('#container-global .entry-row[data-eid="'+id+'"][data-entry-rail]');
+    const label=rows[0]?.querySelector('.toggle-label')?.getAttribute('aria-label');
+    return rows.length===1&&(label==='Details for '+term||label==='Details for '+term+', Patch 1.0.0');
+   },{id,term});
+   assert.equal(await opener.count(),1);
    await query.click();
    for(let i=0;i<30&&!await opener.evaluate(el=>el===document.activeElement);i++)await p.keyboard.press('Tab');
    assert.ok(await opener.evaluate(el=>el===document.activeElement));
    const before=await position(p);
    await p.keyboard.press('Enter');
-   await p.locator('#container-global .entry-rail-selected.open .entry-rail-close').waitFor();
+   await row.locator('.entry-rail-close').waitFor();
+   assert.equal(await p.locator('#container-global .entry-rail-selected.open').count(),1);
+   assert.equal(await p.locator('#container-global .entry-rail-selected.open').getAttribute('data-eid'),id);
    assert.ok(await opener.evaluate(el=>el===document.activeElement));
    const opened=await position(p);
    if(!opened.visible)failures.push([term,opened]);
@@ -52,6 +61,7 @@ async function position(p){
    assert.equal(chips,8);
    await p.goBack();
    await p.waitForFunction(()=>document.activeElement.matches('#container-global .toggle-label[aria-expanded="false"]'));
+   assert.ok(await opener.evaluate(el=>el===document.activeElement));
    const back=await position(p);
    assert.ok(back.visible&&Math.abs(back.top-before.top)<3,JSON.stringify({term,before,back}));
    await p.close();
