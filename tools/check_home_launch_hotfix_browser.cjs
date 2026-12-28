@@ -256,6 +256,26 @@ async function sources(section) {
    ]);
    assert.equal(await referral.locator('form,input,picture,img,video,iframe').count(),0);
    assert.equal(await cold.locator('a[href*="/referral/"]').count(),0);
+   const refund=tips.locator('.starter-card').filter({has:cold.getByRole('heading',{name:'Check your free passive refund first',exact:true})});
+   assert.equal(await refund.count(),1);
+   assert.equal(await refund.isVisible(),true);
+   assert.equal(await refund.locator('p').first().innerText(),'On an existing character, use the free passive tree refund from the 1.0 overhaul before spending gold to rebuild. This isn’t a standing offer for every respec.');
+   assert.equal(await refund.getByRole('link',{name:'GGG: free passive refund ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=existing%20characters%20have%20been%20granted%20a%20free%20Passive%20Tree%20refund');
+   const multi=refund.locator('#tip-ascendancy-reselection');
+   assert.match(await multi.innerText(),/^If your returning character used a multi-choice Ascendancy node, reselect its choice in 1\.0\. The options now appear in a list instead of a circle\./);
+   assert.equal(await multi.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Existing%20multi%2Dchoice%20nodes%20on%20Ascendancy%20Classes');
+   const resetChecks=[
+    ['tip-100c-greatsword-reset','1.0.0c · Greatsword: If you had the affected Greatsword wheel connection, your passive tree was reset. GGG: Greatsword reset ↗','https://pathofexile2.com/community/post/12865/comment/16738#:~:text=Greatsword%20Notable%20Passive%20wheel'],
+    ['tip-100c-path-seeker','1.0.0c · Pathfinder: If you had Path Seeker allocated, choose your starting point again. GGG: Path Seeker fix ↗','https://pathofexile2.com/community/post/12865/comment/16738#:~:text=Path%20Seeker%20Passive%20Skill'],
+    ['tip-101-shaper-reallocation','1.0.1 · Stormweaver: If you had Shaper of Storms or Shaper of Winter allocated, spend one or more Ascendancy points again. Those two passives are now one node. GGG: Shaper change ↗','https://pathofexile2.com/community/post/24252#:~:text=The%20Shaper%20of%20Storms%20and%20Shaper%20of%20Winter']
+   ];
+   for(const [id,text,href] of resetChecks){
+    const row=refund.locator('#'+id);assert.equal(await row.count(),1,id);assert.equal(await row.isVisible(),true,id);
+    assert.equal((await row.innerText()).replace(/\s+/g,' '),text,id);
+    const source=row.getByRole('link');assert.equal(await source.getAttribute('href'),href,id);
+    assert.deepEqual(await source.evaluate(el=>[el.target,el.rel]),['_blank','noopener noreferrer'],id);
+   }
+   assert.ok(await cold.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'returning passive checks must not overflow');
    const plan=tips.locator('#launch-plan');
    const planSummary=plan.locator(':scope > summary');
    await planSummary.waitFor();

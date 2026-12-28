@@ -8646,7 +8646,7 @@ function renderNamedUpgrade(envelope,row){
     railCloseId:railClose&&!box.hidden&&event?.isTrusted&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey?row.id:null,
     phoneReveal:box.hidden&&event?.isTrusted&&event.currentTarget===btn&&phoneCatalogue.matches,...openState()});
    btn.onclick=choose;
-   if (row.ledger_ids?.length) { const patch=create('a','1.0 patch notes ↗');patch.setAttribute('aria-label','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberItemLink(row.id,patch.hash);});article.append(patch); }
+   if (row.ledger_ids?.length) { const patch=create('a','1.0 patch notes →');patch.setAttribute('aria-label','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberItemLink(row.id,patch.hash);});article.append(patch); }
    article.append(btn,box);
    if (!box.hidden) {
     article.classList.add('item-catalogue-open','entry-rail-selected','open');

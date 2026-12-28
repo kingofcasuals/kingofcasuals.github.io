@@ -252,6 +252,33 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   assert.ok(await act6Summary.evaluate(el=>el===document.activeElement));
   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
   assert.ok(await overflow());
+  // Practical first-night answers stay inside their existing, independently opened disclosures.
+  const beginnerCases=[["New or returning? Start here","tip-fresh-campaign-instance","Need a fresh campaign area?",["On mouse and keyboard, Ctrl-click the area on the waypoint map or Ctrl-click its entrance. In Instance Manager, choose NEW for a fresh area with new layout and monsters. ENTER returns to an existing copy if it’s still available. Pick up loot you want to keep before leaving."],[["Instance Manager walkthrough ↗","https://allthings.how/path-of-exile-2-how-to-reset-instance/"]]],["Combat and controller controls","tip-bind-new-skill","Got a new skill?",["Mouse and keyboard: click a skill slot on your skill bar and select the new skill. Controller: open Skills, highlight the skill and follow the Bind prompt. Choose the slot and confirm. Check that the skill is on your bar before fighting."],[["PC controls ↗","https://allthings.how/path-of-exile-2-pc-controls/"],["Controller binding walkthrough ↗","https://poexile.com/controller/bind-a-skill/"]]],["Gear and passive tree checks","tip-unwanted-gear","What do I do with unwanted gear?",["Keep upgrades and useful crafting bases first. Need gold? Sell spare gear to a town vendor. If an item has sockets or quality, the Salvage Bench can turn it into Artificer’s Shards or quality currency. Bring Renly his Smithing Tools from Ogham Village to unlock the bench.","Want crafting shards instead? Choose Disenchant Items at Una in Act 1. Blue (Magic) gear gives Transmutation Shards; yellow (Rare) gear gives Regal Shards. Salvaging and disenchanting destroy the selected item, so choose one. Check Uniques before getting rid of them."],[["Salvage and disenchant ↗","https://poe2explained.com/mechanics/salvage-and-gold/"],["Finding the Forge ↗","https://poe2db.tw/us/Finding_the_Forge"]]]];
+  for(const [label,id,title,paragraphs,sources] of beginnerCases){
+   const summary=p.locator('#page-tips.active #quick-1-0-tips > details > summary').filter({hasText:label});
+   const disclosure=summary.locator('xpath=..'),card=disclosure.locator('#'+id);
+   assert.equal(await summary.count(),1,id);
+   assert.equal(await card.count(),1,id);
+   assert.equal(await disclosure.evaluate(el=>el.open),false,id);
+   assert.equal(await card.getByRole('heading',{name:title,exact:true}).count(),0,id);
+   const origin=await p.evaluate(()=>[location.hash,history.length]);
+   await summary.press('Enter');
+   await settled(card);
+   assert.equal(await disclosure.evaluate(el=>el.open),true,id);
+   assert.ok(await summary.evaluate(el=>el===document.activeElement),id);
+   const heading=card.getByRole('heading',{name:title,exact:true});
+   assert.equal(await heading.count(),1,id);
+   await settled(heading);
+   assert.equal(await heading.innerText(),title,id);
+   assert.deepEqual(await card.locator(':scope > p:not(.release-notes)').allTextContents(),paragraphs,id);
+   assert.deepEqual(await card.getByRole('link').evaluateAll(as=>as.map(a=>[a.textContent,a.getAttribute('href'),a.target,a.rel])),sources.map(([name,url])=>[name,url,'_blank','noopener noreferrer']),id);
+   assert.ok(await overflow(),id);
+   await summary.press('Space');
+   assert.equal(await disclosure.evaluate(el=>el.open),false,id);
+   assert.equal(await card.getByRole('heading',{name:title,exact:true}).count(),0,id);
+   assert.ok(await summary.evaluate(el=>el===document.activeElement),id);
+   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),origin,id);
+  }
   for(const [id,selector,expect,parry] of [
    ['holy-longsword','[data-reviewed-properties]','Purifies corpses on a killing hit. Purified corpses can’t be consumed. Only purified Undead or Demons explode for 10% of their maximum Life as Lightning Damage.',false],
    ['commander-sword','[data-item-current-implicits]',rally,true],

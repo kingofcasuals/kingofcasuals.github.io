@@ -47,7 +47,7 @@ const witchHistories=['Infernalist','Blood Mage','Lich'], mercenaryHistories=['W
         head.getAttribute('aria-controls')===panel.id,getComputedStyle(panel).display];
       })};
     });
-    assert.deepEqual(state,{guideFirst:true,coreLast:true,coreOpen:false,coreLabel:'How the class plays',
+    assert.deepEqual(state,{guideFirst:true,coreLast:true,coreOpen:false,coreLabel:'Mechanics & patch changes',
      histories:names.map(name=>['History for '+name,opened.includes(name),String(opened.includes(name)),
       true,opened.includes(name)?'block':'none'])},id+' practical first, exact history and optional mechanics state');
    };

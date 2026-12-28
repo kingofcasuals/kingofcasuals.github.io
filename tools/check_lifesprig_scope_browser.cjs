@@ -42,6 +42,7 @@ async function verify(browser, width) {
   const link = page.getByRole('button', {name: 'Details for Lifesprig', exact: true}).locator('..')
     .getByRole('link', {name: 'Find this item in the 1.0 patch notes', exact: true});
   assert.equal(await link.getAttribute('href'), '#' + patch);
+  assert.equal(await link.innerText(),'1.0 patch notes →');
   await link.click();
   const row = id => page.locator('.page-view.active .entry-row.highlight[data-eid="' + id + '"]');
   await row(patch).getByText(/1% max life leech on spell cast.*5–10 life regen\/sec/).waitFor();

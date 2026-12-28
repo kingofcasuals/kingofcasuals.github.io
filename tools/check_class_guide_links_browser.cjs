@@ -89,15 +89,15 @@ async function verifyLanes(page){
  assert.equal(await evidence.getAttribute('open'),null);
  await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
  assert.ok(await evidence.getByText('Based on patch notes and game data, not in-game testing.',{exact:true}).isVisible());
- assert.equal(await evidence.getByText('How the class plays covers the class’s basic mechanics and skill combinations, not full builds.',{exact:true}).count(),1);
+ assert.equal(await evidence.getByText('“Mechanics & patch changes” covers basic class mechanics and earlier patch changes, not full builds.',{exact:true}).count(),1);
  const core=chapter.locator('#class-grid-container > .class-card > details[data-class-core-kit] > summary');
  assert.equal(await core.count(),10,'each playable class keeps its kit disclosure');
  assert.equal(await chapter.locator('#class-grid-container > .class-card').count(),10);
  assert.equal(await chapter.locator('#class-grid-container .class-card').count(),11);
- assert.deepEqual([...new Set(await core.allTextContents())],['How the class plays']);
+ assert.deepEqual([...new Set(await core.allTextContents())],['Mechanics & patch changes']);
  const futureCore=chapter.locator('#class-future-roadmap > #cls-unreleased > details[data-class-core-kit] > summary');
  assert.equal(await futureCore.count(),1,'the original optional future card retains its kit disclosure');
- assert.equal(await futureCore.textContent(),'How the class plays');
+ assert.equal(await futureCore.textContent(),'Mechanics & patch changes');
  await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
  const chooser=chapter.getByRole('button',{name:'Let minions help',exact:true});
  await chooser.press('Enter');

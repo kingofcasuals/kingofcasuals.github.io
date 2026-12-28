@@ -7191,7 +7191,7 @@ function renderClasses() {
         ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div>${sorceressStarterCombo(cls,true)}</div>`:''}
         ${ascHtml}
         <details class="core-roll" data-class-core-kit>
-          <summary>How the class plays</summary>
+          <summary>Mechanics &amp; patch changes</summary>
           <p>${linkedNames(cls.core_mechanics)}</p>
         </details>
       </article>
