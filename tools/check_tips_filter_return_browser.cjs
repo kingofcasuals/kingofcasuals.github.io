@@ -55,6 +55,18 @@ const state=(p,selector)=>p.evaluate(async selector=>{
    // Firefox can quantize a scroll position to a fractional CSS pixel.
    assert(Math.abs(afterY-beforeY)<=.5,'exact reading position within browser subpixel quantization');
    for(let i=0;i<beforeRect.length;i++)assert(Math.abs(afterRect[i]-beforeRect[i])<=.5,'same positioned source link');
+   // The two new gear sources sit between the returned opener and the original stance source.
+   const nextOrigin=await p.evaluate(()=>[location.hash,history.length]);
+   for(const [label,url] of [
+    ['Salvage and disenchant ↗','https://poe2explained.com/mechanics/salvage-and-gold/'],
+    ['Finding the Forge ↗','https://poe2db.tw/us/Finding_the_Forge']
+   ]){
+    const link=tips.locator('#tip-unwanted-gear').getByRole('link',{name:label,exact:true});
+    assert.equal(await link.count(),1);
+    await p.keyboard.press('Tab');
+    assert.deepEqual(await link.evaluate(e=>[e===document.activeElement,e.href,e.target,e.rel]),[true,url,'_blank','noopener noreferrer']);
+    assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),nextOrigin);
+   }
    await p.keyboard.press('Tab');
    assert.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/8442#bug-fixes');
    await p.goForward({waitUntil:'commit'});

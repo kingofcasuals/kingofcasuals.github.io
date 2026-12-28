@@ -67,9 +67,19 @@ const base=new URL('/',process.argv[2]).href;
      a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),current);
      a.ok(await act.isVisible());
      a.equal(await focused(),'GGG: Una ↗');
+     const instance=section.locator('#tip-fresh-campaign-instance').getByRole('link',{name:'Instance Manager walkthrough ↗',exact:true});
+     a.equal(await instance.count(),1);
+     await p.keyboard.press('Tab');
+     a.deepEqual(await instance.evaluate(e=>[e===document.activeElement,e.href,e.target,e.rel]),[true,'https://allthings.how/path-of-exile-2-how-to-reset-instance/','_blank','noopener noreferrer']);
+     a.ok(await instance.evaluate(e=>[...e.getClientRects()].some(r=>r.y>=document.querySelector('.mobile-bar').getBoundingClientRect().bottom&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))));
+     a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),current);
      await p.keyboard.press('Tab');
      a.equal(await focused(),'GGG: returning character FAQ ↗');
-     for(let i=0;i<3;i++)await p.keyboard.press('Shift+Tab');
+     for(const link of [instance,una,renly]){
+      await p.keyboard.press('Shift+Tab');
+      a.ok(await link.evaluate(e=>e===document.activeElement));
+     }
+     await p.keyboard.press('Shift+Tab');
      console.log('PASS '+name+' 320px, 200%: native source focus/new-tab/unchanged Tips history');
     }
     a.ok(await summary.evaluate(el=>el===document.activeElement));
