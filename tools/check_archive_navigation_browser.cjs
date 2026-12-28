@@ -10,10 +10,20 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
   try{
    await context.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const p=await context.newPage();p.setDefaultTimeout(10000);
-   await p.goto(base+'#page=p050',{waitUntil:'domcontentloaded'});await expectFilters(p,'LEGACY050','CHECKED');
-   await p.goto(base+'#page=archive');await expectFilters(p,'ALL','ALL');
-   await p.goBack();await expectFilters(p,'LEGACY050','CHECKED');
-   await p.goForward();await expectFilters(p,'ALL','ALL');
+   const version=p.locator('#page-archive.active #ver-archive');
+   const legacy=version.locator('option[value="LEGACY050"]');
+   const expectLegacyLabel=async()=>{
+    assert.equal(await version.locator('option:checked').textContent(),'0.5.5 + 0.5.0 only');
+    assert.equal(await legacy.evaluate(el=>el.hidden),true);
+   };
+   const expectDefaultLabel=async()=>{
+    assert.equal(await version.locator('option:checked').textContent(),'All archived patches');
+    assert.equal(await legacy.evaluate(el=>el.hidden&&!el.selected),true);
+   };
+   await p.goto(base+'#page=p050',{waitUntil:'domcontentloaded'});await expectFilters(p,'LEGACY050','CHECKED');await expectLegacyLabel();
+   await p.goto(base+'#page=archive');await expectFilters(p,'ALL','ALL');await expectDefaultLabel();
+   await p.goBack();await expectFilters(p,'LEGACY050','CHECKED');await expectLegacyLabel();
+   await p.goForward();await expectFilters(p,'ALL','ALL');await expectDefaultLabel();
    await p.goto(base+'#page=analytics');
    const view=p.locator('#page-analytics.active'), chart=view.locator('#chart-volatility');
    const tip=chart.locator('#patch-plot-tooltip');

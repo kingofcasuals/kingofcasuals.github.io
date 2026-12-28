@@ -55,6 +55,157 @@ jobs:
           actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
           printf 'GUIDE_EXPECTED_ARTIFACT=%s\n' "$actual" >> "$GITHUB_ENV"
           printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+      - name: Observe stock Noble APT layout (read-only, WebKit shard 2)
+        if: ${{ matrix.browser == 'webkit' && matrix.shard == 2 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! python3 -B - <<'PY'
+          def observe():
+              import hashlib,json,os,re,stat,subprocess
+              from pathlib import Path
+              from urllib.parse import urlsplit
+              def read_safe(p):
+                  fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)
+                  with os.fdopen(fd,'rb') as f:
+                      s=os.fstat(f.fileno())
+                      if not stat.S_ISREG(s.st_mode) or s.st_uid!=0 or s.st_mode&0o022 or s.st_size>1048576:
+                          raise ValueError('Unsafe stock file')
+                      data=f.read(1048577)
+                      if len(data)>1048576: raise ValueError('Stock file too large')
+                      return data
+              def digest(p):
+                  return hashlib.sha256(read_safe(p)).hexdigest()
+              def output(*cmd):
+                  r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False,text=True,timeout=5)
+                  if r.returncode: raise SystemExit('Read-only command failed: '+cmd[0])
+                  return r.stdout
+              def atom(x):
+                  return x if re.fullmatch(r'[A-Za-z0-9_.+:/ -]{1,160}',x) else '<redacted>'
+              def public_uri(x):
+                  if x=='mirror+file:/etc/apt/apt-mirrors.txt': return x
+                  try:
+                      u=urlsplit(x)
+                      good_host=u.hostname in {'archive.ubuntu.com','security.ubuntu.com','azure.archive.ubuntu.com','us-east-2.ec2.archive.ubuntu.com'}
+                      if good_host and u.scheme in {'http','https'} and not (u.username or u.password or u.port or u.query or u.fragment) and u.path in {'/ubuntu','/ubuntu/'}:
+                          return x
+                  except ValueError: pass
+                  return '<unrecognized URI>'
+              def safe_key(x):
+                  return x if x=='/usr/share/keyrings/ubuntu-archive-keyring.gpg' else '<unrecognized key reference>'
+              def dpkg_arch():
+                  return atom(output('dpkg','--print-architecture').strip())
+              def allowed(values, whitelist):
+                  return [x if x in whitelist else '<unrecognized value>' for x in values.split()]
+              fields={'Types','URIs','Suites','Components','Signed-By','Architectures','Architectures-Add','Architectures-Remove','Enabled','Trusted','Allow-Insecure','Allow-Weak','Allow-Downgrade-To-Insecure','Check-Valid-Until','Valid-Until-Min','Valid-Until-Max','Check-Date'}
+              pockets={'noble','noble-updates','noble-backports','noble-security'}
+              components={'main','restricted','universe','multiverse'}
+              def sanitize(f,v):
+                  if f=='URIs': return [public_uri(x) for x in v.split()]
+                  if f=='Signed-By': return safe_key(v.strip())
+                  if f=='Types': return allowed(v,{'deb','deb-src'})
+                  if f=='Suites': return allowed(v,pockets)
+                  if f=='Components': return allowed(v,components)
+                  if f.startswith('Architectures'): return allowed(v,{'amd64','i386','arm64','armhf','ppc64el','riscv64','s390x'})
+                  if f in {'Valid-Until-Min','Valid-Until-Max'}: return v if re.fullmatch(r'[0-9]{1,10}',v) else '<unrecognized value>'
+                  return v if v.lower() in {'yes','no','true','false','0','1'} else '<unrecognized value>'
+              def deb822(p):
+                  blocks=[]
+                  for block in re.split(r'\n[ \t]*\n',read_safe(p).decode('utf-8').strip()):
+                      values={}; key=None; unknown=False; malformed=False
+                      for line in block.splitlines():
+                          if not line.strip() or line.lstrip().startswith('#'): continue
+                          if line[0].isspace():
+                              if key is None: malformed=True
+                              elif key in fields: values[key]+=' '+line.strip()
+                              continue
+                          m=re.fullmatch(r'([A-Za-z0-9-]+):\s*(.*)',line)
+                          if not m: malformed=True; key=None; continue
+                          key,val=m.groups()
+                          if key in fields:
+                              if key in values: malformed=True
+                              values[key]=val
+                          else: unknown=True
+                      if values or unknown or malformed:
+                          blocks.append({'fields':{k:sanitize(k,v) for k,v in values.items()},'unknown_fields_present':unknown,'malformed':malformed})
+                  return blocks
+              def mirror(p):
+                  rows=[]
+                  for line in read_safe(p).decode('utf-8').splitlines():
+                      if not line.strip() or line.lstrip().startswith('#'): continue
+                      tokens=line.split()
+                      attrs=[x if re.fullmatch(r'(?:priority:[0-9]{1,4}|arch:amd64)',x) else '<unrecognized attribute>' for x in tokens[1:]]
+                      rows.append({'uri':public_uri(tokens[0]),'attrs':attrs})
+                  return rows
+              def file_meta(p):
+                  try: s=p.lstat()
+                  except FileNotFoundError: return {'present':False}
+                  return {'present':True,'regular':stat.S_ISREG(s.st_mode),'uid':s.st_uid,
+                          'gid':s.st_gid,'mode':format(stat.S_IMODE(s.st_mode),'04o'),'bytes':s.st_size}
+              def exists(p):
+                  m=file_meta(p)
+                  return (m.get('regular') is True and m['uid']==0
+                          and not (int(m['mode'],8)&0o022) and m['bytes']<=1048576)
+              apt=output('apt-config','dump') # captured, never emitted verbatim
+              whitelist={'APT::Architecture','Acquire::Retries','Acquire::http::Timeout','Acquire::https::Timeout','Acquire::AllowInsecureRepositories','Acquire::AllowWeakRepositories','Acquire::AllowDowngradeToInsecureRepositories','APT::Get::AllowUnauthenticated','Acquire::Check-Valid-Until','Acquire::Check-Date'}
+              recognized={}
+              for line in apt.splitlines():
+                  m=re.fullmatch(r'([^ ]+) "([^"]*)";',line)
+                  if not m: continue
+                  k,v=m.groups()
+                  if k in whitelist:
+                      recognized[k]=v if re.fullmatch(r'(?:amd64|i386|[0-9]{1,8}|true|false|yes|no)',v,re.I) else '<unrecognized value>'
+              paths=[Path('/etc/apt/apt-mirrors.txt'),Path('/etc/apt/sources.list.d/ubuntu.sources'),Path('/usr/share/keyrings/ubuntu-archive-keyring.gpg')]
+              mf,uf,keyring=paths
+              stock_other=[Path('/etc/apt/sources.list'),*Path('/etc/apt/sources.list.d').glob('*.list'),*Path('/etc/apt/sources.list.d').glob('*.sources')]
+              # Never print arbitrary contents, filenames or digests of third-party source stanzas.
+              other_count=sum(p.is_file() and p!=uf for p in stock_other)
+              release={}
+              for line in Path('/etc/os-release').read_text().splitlines():
+                  k,sep,v=line.partition('=')
+                  if sep and k in {'ID','VERSION_ID','VERSION_CODENAME'}: release[k]=atom(v.strip('"'))
+              receipt={
+                  'run':atom(os.environ.get('GITHUB_RUN_ID','')),'attempt':atom(os.environ.get('GITHUB_RUN_ATTEMPT','')),
+                  'arm':'webkit-2','head':atom(os.environ.get('GITHUB_SHA','')),
+                  'image_os':atom(os.environ.get('ImageOS','')),'image_version':atom(os.environ.get('ImageVersion','')),
+                  'runner_os':atom(os.environ.get('RUNNER_OS','')),'runner_arch':atom(os.environ.get('RUNNER_ARCH','')),
+                  'release':release,'dpkg_arch':dpkg_arch(),
+                  'apt_version':atom(output('dpkg-query','-W','-f=${Version}','apt').strip()),
+                  'dpkg_version':atom(output('dpkg-query','-W','-f=${Version}','dpkg').strip()),
+                  'apt_config_selected':recognized,'other_source_file_count':other_count,
+                  'ubuntu_keyring_sha256':digest(keyring) if exists(keyring) else None,
+                  'ubuntu_source_sha256':digest(uf) if exists(uf) else None,
+                  'ubuntu_deb822':deb822(uf) if exists(uf) else None,
+                  'mirror_list_sha256':digest(mf) if exists(mf) else None,
+                  'mirror_rows':mirror(mf) if exists(mf) else None,
+              }
+              receipt['files']={name:file_meta(p) for name,p in [('mirror',mf),('ubuntu_sources',uf),('ubuntu_keyring',keyring)]}
+              if exists(mf):
+                  raw=read_safe(mf)
+                  receipt['mirror_bytes']={'lf':raw.count(b'\n'),'cr':raw.count(b'\r'),'tabs':raw.count(b'\t'),
+                                           'terminal_lf':raw.endswith(b'\n')}
+              expected={'mirror_list_sha256':'e0d6b0af979e4662d16357a27ae456cc6f21e26da031540f4df8706ebed1d583',
+                        'ubuntu_source_sha256':'4508181e0dd5578c33d1247db48ab4847910b25da85e0789c8e7b3140d1fb289',
+                        'ubuntu_keyring_sha256':'80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31'}
+              expected_config={'APT::Architecture':'amd64','Acquire::AllowDowngradeToInsecureRepositories':'0',
+                               'Acquire::AllowInsecureRepositories':'0','Acquire::AllowWeakRepositories':'0',
+                               'Acquire::Retries':'1','Acquire::http::Timeout':'15','Acquire::https::Timeout':'15'}
+              receipt['matches_prior_azure']=(all(receipt[k]==v for k,v in expected.items())
+                  and receipt['apt_config_selected']==expected_config and receipt['other_source_file_count']==2
+                  and receipt['image_version']=='20261129.29.1' and receipt['dpkg_arch']=='amd64'
+                  and receipt['release']=={'ID':'ubuntu','VERSION_CODENAME':'noble','VERSION_ID':'24.04'}
+                  and receipt['apt_version']=='2.8.4ubuntu0.1' and receipt['dpkg_version']=='1.22.6ubuntu6.6')
+              receipt['status']='observed' if receipt['matches_prior_azure'] else 'unavailable'
+              print('NOBLE_STOCK_LAYOUT '+json.dumps(receipt,sort_keys=True,separators=(',',':')))
+          try:
+              observe()
+          except (Exception,SystemExit):
+              # Diagnostic only: no untrusted exception detail and no gate waiver.
+              print('NOBLE_STOCK_LAYOUT {"status":"unavailable"}')
+          PY
+          then
+            printf '%s\n' 'NOBLE_STOCK_LAYOUT {"status":"unavailable"}'
+          fi
       - name: Install engine-specific pinned Playwright and selected engine
         shell: bash
         run: |
