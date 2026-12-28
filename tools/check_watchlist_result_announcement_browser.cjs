@@ -8,7 +8,7 @@ const topic='Feeding Frenzy II',id='p100-sup-12-feeding-frenzy-ii',key='emp1241-
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.addInitScript(storage=>{if(!localStorage.getItem(storage))localStorage.setItem(storage,JSON.stringify(Array.from({length:20},(_,i)=>({label:'Spare topic '+(i+1),entryId:''}))));},key);
   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-  const announcement=p.locator('#watch-result-announcement'),toast=p.locator('#toast.show');
+  const announcement=p.locator('#watch-result-announcement'),toast=p.locator('#toast.show'),guideStatus=p.locator('#guide-toast-announcement');
   const openSearch=async()=>{
    await p.goto(base+'#page=search-roadmap');
    const input=p.locator('#page-search-roadmap.active #search-global');await input.waitFor();await input.fill(topic);
@@ -20,10 +20,12 @@ const topic='Feeding Frenzy II',id='p100-sup-12-feeding-frenzy-ii',key='emp1241-
   a.equal(await announcement.getAttribute('aria-atomic'),'true');
   a.equal(await announcement.getAttribute('aria-hidden'),null);
   a.equal(await announcement.textContent(),'');
+  a.equal(await guideStatus.textContent(),'');
   a.equal(await watch.getAttribute('aria-pressed'),'false');
   await watch.press('Enter');await toast.waitFor();
   const cap='Watchlist is full (20 topics). Remove one before adding another.';
   a.equal(await toast.innerText(),cap);a.equal(await announcement.textContent(),cap);
+  a.equal(await toast.getAttribute('aria-hidden'),'true');a.equal(await guideStatus.textContent(),'');
   a.equal(await watch.getAttribute('aria-pressed'),'false');
   a.equal(await watch.evaluate(n=>document.activeElement===n),true);
   a.equal((await read()).length,20);
@@ -36,11 +38,13 @@ const topic='Feeding Frenzy II',id='p100-sup-12-feeding-frenzy-ii',key='emp1241-
   await resumed.press('Enter');await toast.waitFor();
   a.equal(await announcement.textContent(),'Saved to your build watchlist.');
   a.equal(await toast.innerText(),'Saved to your build watchlist.');
+  a.equal(await guideStatus.textContent(),'');
   a.equal(await resumed.getAttribute('aria-pressed'),'true');
   a.equal(await resumed.evaluate(n=>document.activeElement===n),true);
   const saved=await read();a.equal(saved.length,20);a.equal(saved.filter(x=>x.entryId===id&&x.label===topic).length,1);
   await resumed.press('Enter');
   a.equal(await announcement.textContent(),'Removed from watchlist.');a.equal((await read()).length,19);
+  a.equal(await guideStatus.textContent(),'');
   await p.close();console.log('PASS',e,width,'single Global Search watchlist result status, cap, save and remove');
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

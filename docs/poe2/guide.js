@@ -2422,11 +2422,20 @@ function openCheckedGemPatch(wanted){
 function renderEntryTitle(r){return esc(r.entity)+(r.related_cats?.length?`<div class="source-tag">${esc(r.related_cats.join(" / "))} also indexed here</div>`:"");}
 function renderReferenceHint(r){return '';}
 
-function showToast(msg) {
+let guideToastTimer;
+function showToast(msg, announce = true) {
   const t = document.getElementById('toast');
+  const status = document.getElementById('guide-toast-announcement');
+  clearTimeout(guideToastTimer);
   t.textContent = msg;
+  status.replaceChildren();
+  if(announce)status.append(document.createTextNode(msg));
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
+  guideToastTimer=setTimeout(() => {
+    t.classList.remove('show');
+    t.textContent='';
+    status.replaceChildren();
+  }, 2200);
 }
 
 const GUIDE_ENTRY_ART_ASSET={};
@@ -7648,7 +7657,7 @@ function toggleWatchFilter(){
  watchOnly=!watchOnly;renderPatchPage("p100",{offset:0});
 }
 function watchResultFeedback(message){
- showToast(message);
+ showToast(message,false);
  const shell=document.getElementById('watch-result-announcement');
  if(!shell)return;
  // The open History watchlist already owns status updates. Elsewhere, preserve
