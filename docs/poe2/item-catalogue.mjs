@@ -8450,6 +8450,7 @@ function renderNamedUpgrade(envelope,row){
   // Keep exact item names above any matching category syntax.
   const exactName=slot&&index.some(r=>loose(displayName(r))===normalized);
   const matchesQuery=r=>{
+   if(!tokens.length)return true; // An empty query matches every row in scope.
    if(slot)return exactName?loose(displayName(r))===normalized:r.kind==='unique'&&slotKey(searchSlot(r))===slotKey(searchSlot(slot));
    const text=loose([displayName(r),searchSlot(r),kindLabels[r.kind],...(r.aliases||[]),announcedCurrencyName100c(r)].join(' '));
    const slotWords=loose(searchSlot(r)).split(/[^a-z0-9]+/);
