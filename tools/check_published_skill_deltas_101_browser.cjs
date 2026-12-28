@@ -327,9 +327,45 @@ try{for(const width of [320,1920]){
    await cite.waitFor();a.equal(await cite.count(),1);a.equal(await cite.getAttribute('href'),'https://pathofexile2.com/community/post/24252');
    a.equal(await cite.getAttribute('target'),'_blank');a.equal(await cite.getAttribute('rel'),'noopener');
    a.equal(await exact.locator('[data-gem-id],[data-client-build],[data-reviewed-properties],[data-published-skill-patch],[data-current-gem-observation],[data-current-gem-typed-observation]').count(),0,id);
-   if(await exact.locator('.entry-rail-close').count())await exact.locator('.entry-rail-close').press('Enter');
-   else await exact.locator('.toggle-label').press('Enter');
-   a.equal(await exact.locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   // A selected Search rail with an actual parent visit closes via native
+   // history.back(), not the synchronous inline disclosure path. Observe
+   // its committed parent, exact original list and visible focused opener.
+   const closeSnapshot=id=>{
+    const view=document.querySelector('#page-search-roadmap.active'),row=view?.querySelector('[data-eid="'+id+'"]'),opener=row?.querySelector('.toggle-label');
+    const marker=history.state?.globalSearchVisit,rect=opener?.getBoundingClientRect();
+    return {id,hash:location.hash,key:marker?.key??null,parent:marker?.parent??null,rail:!!row?.hasAttribute('data-entry-rail'),selected:!!row?.classList.contains('entry-rail-selected'),open:!!row?.classList.contains('open'),aria:opener?.getAttribute('aria-expanded')??null,
+     values:['search-global','cat-global','source-global'].map(k=>document.getElementById(k)?.value??null),
+     verdict:view?.querySelector('[data-vgroup="global"] button.chip.active')?.dataset.v??null,
+     rows:[...view?.querySelectorAll('#container-global .entry-row[data-eid]')||[]].map(el=>el.dataset.eid),
+     count:view?.querySelector('#count-global')?.textContent??null,
+     focus:document.activeElement===opener,active:document.activeElement?.closest('[data-eid]')?.dataset.eid??null,
+     visible:!!rect&&rect.width>0&&rect.height>0&&rect.top>=0&&rect.bottom<=(visualViewport?.height||innerHeight)+1&&opener.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)),
+     rect:rect?.toJSON()??null};
+   };
+   const beforeClose=await p.evaluate(closeSnapshot,id);
+   const pairedRail=beforeClose.hash==='#page=search-roadmap'&&beforeClose.rail&&beforeClose.selected&&beforeClose.open&&beforeClose.aria==='true'&&typeof beforeClose.parent==='string'&&beforeClose.parent.length>0;
+   try{
+    if(await exact.locator('.entry-rail-close').count())await exact.locator('.entry-rail-close').press('Enter');
+    else await exact.locator('.toggle-label').press('Enter');
+    if(pairedRail){
+     await p.waitForFunction(before=>{
+      const view=document.querySelector('#page-search-roadmap.active'),row=view?.querySelector('[data-eid="'+before.id+'"]'),opener=row?.querySelector('.toggle-label');
+      if(!opener||location.hash!==before.hash||history.state?.globalSearchVisit?.key!==before.parent||history.state?.globalSearchVisit?.parent||
+         opener.getAttribute('aria-expanded')!=='false'||row.classList.contains('open')||row.classList.contains('entry-rail-selected')||document.activeElement!==opener)return false;
+      const values=['search-global','cat-global','source-global'].map(k=>document.getElementById(k)?.value??null),verdict=view.querySelector('[data-vgroup="global"] button.chip.active')?.dataset.v??null;
+      const rows=[...view.querySelectorAll('#container-global .entry-row[data-eid]')].map(el=>el.dataset.eid);
+      const rect=opener.getBoundingClientRect();
+      return JSON.stringify(values)===JSON.stringify(before.values)&&verdict===before.verdict&&JSON.stringify(rows)===JSON.stringify(before.rows)&&
+       view.querySelector('#count-global')?.textContent===before.count&&rect.width>0&&rect.height>0&&rect.top>=0&&rect.bottom<=(visualViewport?.height||innerHeight)+1&&
+       opener.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+     },beforeClose);
+    }
+    a.equal(await exact.locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   }catch(error){
+    try{console.error('Native current patch Close failure evidence',JSON.stringify({id,pairedRail,before:beforeClose,after:await p.evaluate(closeSnapshot,id)}));}
+    catch(diagError){console.error('Native current patch Close diagnostic unavailable',String(diagError));}
+    throw error;
+   }
    for(const q of otherNames){
     await search.fill(q+' 1.0.1');await exact.locator('.toggle-label').waitFor();
     a.ok(await matches.evaluateAll(nodes=>nodes.every(n=>n.dataset.eid.startsWith('p101-'))),q);
