@@ -52,11 +52,26 @@ async function checkFissureRule(card){
   A.deepEqual(await options(),[]);
   A.equal(await weapon.locator('option[value=""]').innerText(),'Not sure yet');
   A.equal(await weapon.locator('option[value="other"]').innerText(),'My weapon isn’t listed');
+  const caster=tool.locator('#synergy-ordinary-caster');
+  A.equal(await caster.isVisible(),true,'first-time caster example is available before declaring gear');
   await weapon.selectOption('other');
   A.deepEqual(await options(),[],'known unlisted weapon does not imply a match');
   A.equal(await skill.isDisabled(),true);
   A.match(await status.innerText(),/weapon|match/i);
+  A.equal(await caster.isVisible(),true);
+  A.equal(await caster.locator('strong').innerText(),'Ordinary caster example (not a weapon match)');
+  A.equal(await caster.getByRole('link').count(),2);
+  A.match(await caster.innerText(),/both tier 1 gems and meet their requirements.*Put Flame Wall between you and the enemies, then cast Spark through it.*Sparks that cross the wall gain extra Fire damage.*No Unique or Infusion needed.*Both need 4 Intelligence at gem level 1/s);
+  A.deepEqual(await caster.locator('a').evaluateAll(nodes=>nodes.map(a=>[a.textContent.trim(),a.href,a.target,a.rel])),[
+   ['Spark · 1.0.1 ↗','https://vaal.tools/skills/spark/','_blank','noopener noreferrer'],
+   ['Flame Wall · 1.0.1 ↗','https://vaal.tools/skills/flame_wall/','_blank','noopener noreferrer']
+  ]);
+  await caster.locator('a').first().scrollIntoViewIfNeeded();
+  A.ok(await caster.locator('a').evaluateAll(nodes=>nodes.every(a=>{const b=a.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth;})),'current caster source targets');
+  A.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'caster example reflows');
+  A.deepEqual(await options(),[],'ordinary example cannot imply any weapon match');
   await weapon.selectOption('dagger');
+  A.equal(await caster.isVisible(),false,'do not repeat the independent caster example beside weapon results');
   for(const id of ['synergy-swap','synergy-skill']){await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),id);}
   A.deepEqual((await options()).sort(),['p100-sk-new-blade-vortex','p100-sk-new-ethereal-knives','p100-sk-new-pestilent-volley','p100-sk-new-viper-strike']);
   await skill.selectOption('p100-sk-new-ethereal-knives');
@@ -201,6 +216,23 @@ async function checkFissureRule(card){
   A.match(await r.innerText(),/If the lightning beam chains to a lodged bolt, the bolt detonates/);
   await skill.selectOption('p100-sk-18');
   A.equal(await currentPatch.count(),0,'Stormblast Bolts is not Galvanic Rounds');
+  await weapon.selectOption('');
+  await swap.selectOption('bow');
+  A.equal(await caster.isVisible(),false,'a declared second set keeps this independent example hidden even before Set 1');
+  A.deepEqual(await options(),[],'second set alone does not imply a match');
+  await swap.selectOption('');
+  A.equal(await caster.isVisible(),true);
+  A.deepEqual(await options(),[]);
+  await weapon.selectOption('other');
+  await swap.selectOption('bow');
+  A.equal(await caster.isVisible(),false,'known second set retains ordinary Picker results');
+  A.deepEqual((await options()).sort(),['picker-ice-shot','picker-lightning-arrow','picker-lightning-rod','picker-tornado-shot']);
+  await swap.selectOption('');
+  A.equal(await caster.isVisible(),true);
+  A.deepEqual(await options(),[]);
+  await weapon.selectOption('whispering-ice');
+  A.equal(await caster.isVisible(),false,'named Unique gear results remain separate');
+  A.deepEqual((await options()).sort(),['picker-heart-of-ice','picker-icestorm']);
   p.off('request',recordComboRequest);
   A.deepEqual(comboRequests,[],'changing picker selections must not fetch');
   A.equal(new URL(p.url()).hash,expectedHash); A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); A.deepEqual(err,[]);

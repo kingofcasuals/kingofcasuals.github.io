@@ -105,7 +105,57 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  a.equal(await p.evaluate(()=>history.length),depth+1);
  await p.goBack({waitUntil:'commit'});await home.waitFor();a.equal(await home.inputValue(),question);
  a.equal(new URL(p.url()).hash,homeHash);a.ok(await home.evaluate(el=>el===document.activeElement));
- await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls; exact first-Ascendancy question, native tip Back/Forward');
+ // The remaining two exact questions use the same native history pair.
+ for(const intent of [
+  {question:width===390?'I KEEP DYING?':'I keep dying',id:'global-death-recap-tip',hash:'#death-recap-tip',heading:'#tips-death-recap',title:'Same boss keeps killing you?',label:'Check your Death Recap →',summary:'Combat and controller controls',source:'https://www.pathofexile.com/forum/view-thread/4021629'},
+  {question:width===390?'ENGLISH ITEM NAMES?':'English item names',id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',label:'Use English item names →',summary:'New or returning? Start here',source:'https://www.youtube.com/watch?v=QMb8xzK6GP0'}
+ ]){
+  const from=new URL(p.url()).hash;
+  await home.fill(intent.question);
+  if(width===390)await submit.tap();else await home.press('Enter');
+  const selector='#page-search-roadmap.active #'+intent.id,action=p.locator(selector);
+  await action.waitFor();
+  const assertMiss=async()=>{
+   a.equal(new URL(p.url()).hash,'#page=search-roadmap');
+   a.equal(await search.inputValue(),intent.question);a.equal(await p.locator('#count-global').innerText(),'0 matches');
+   a.equal(await p.locator('#cat-global').inputValue(),'ALL');a.equal(await p.locator('#source-global').inputValue(),'ALL');
+   a.equal(await p.locator('#page-search-roadmap.active [data-item-scope] button[value="patch"]').getAttribute('aria-pressed'),'true');
+   a.equal(await p.locator('#container-global .entry-row').count(),0);
+   a.equal(await p.locator('#container-global [data-global-search-tip]').count(),1);
+   a.equal(await action.getAttribute('href'),intent.hash);a.equal(await action.innerText(),intent.label);
+   a.match(await miss.innerText(),/No matching patch changes\./);
+  };
+  await assertMiss();
+  if(width===390){
+   a.ok(await search.evaluate(el=>el===document.activeElement));
+   await action.scrollIntoViewIfNeeded();
+  }else{
+   await visibleFocus('#page-search-roadmap.active .search-miss strong');
+   await p.keyboard.press('Tab');await visibleFocus(selector);
+  }
+  const bounds=await action.evaluate(el=>{
+   const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return {w:r.width,h:r.height,top:r.top,bottom:r.bottom,edge,viewport:innerHeight,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+  });
+  a.ok(bounds.w>=44&&bounds.h>=44&&bounds.top>=bounds.edge-.5&&bounds.bottom<=bounds.viewport+.5&&bounds.hit,JSON.stringify(bounds));
+  const before=await p.evaluate(()=>history.length);
+  if(width===390)await action.tap();else await p.keyboard.press('Enter');
+  const target='#page-tips.active '+intent.heading,heading=p.locator(target);
+  const assertAnswer=async()=>{
+   await heading.waitFor();await visibleFocus(target);a.equal(new URL(p.url()).hash,intent.hash);
+   a.equal(await heading.innerText(),intent.title);
+   a.equal(await heading.evaluate(el=>el.closest('details[open]')?.querySelector(':scope > summary span').textContent),intent.summary);
+   a.ok(await heading.evaluate((el,source)=>[...el.closest('article').querySelectorAll('a')].some(a=>a.href===source),intent.source));
+  };
+  await assertAnswer();a.equal(await p.evaluate(()=>history.length),before+1);
+  await p.goBack({waitUntil:'commit'});await action.waitFor();await assertMiss();await visibleFocus(selector);
+  await p.goForward({waitUntil:'commit'});await assertAnswer();
+  await p.goBack({waitUntil:'commit'});await action.waitFor();await assertMiss();await visibleFocus(selector);
+  a.equal(await p.evaluate(()=>history.length),before+1);
+  await p.goBack({waitUntil:'commit'});await home.waitFor();a.equal(await home.inputValue(),intent.question);
+  a.equal(new URL(p.url()).hash,from);a.ok(await home.evaluate(el=>el===document.activeElement));
+ }
+ await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls; exact first-Ascendancy, Death Recap and English item-name questions, native tip Back/Forward');
 }
 // The Home search box can deliberately mean a broad unique item category.
 // Each actual category journey still has one native Back/Forward entry.

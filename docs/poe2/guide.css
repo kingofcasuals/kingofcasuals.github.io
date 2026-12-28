@@ -415,6 +415,8 @@
   @media (min-width: 641px) { .synergy-controls #synergy-status { order: 1; } }
   #synergy-scope { display: grid; gap: 6px; }
   #synergy-scope p { margin: 0; }
+  #synergy-ordinary-caster:not([hidden]) { display:grid; gap:4px; }
+  #synergy-ordinary-caster a { display:inline-flex; align-items:center; min-width:48px; min-height:48px; max-width:100%; }
   #synergy-result > section + section { border-top: 1px solid var(--border-dim); padding-top: 10px; margin-top: 10px; }
   #synergy-result .cheat-list > li { display: grid; gap: 4px; margin-bottom: 8px; }
   #synergy-result .cheat-list > li > div:first-of-type { color: var(--text-secondary); }
