@@ -23,10 +23,10 @@ const h='history-upcoming-11223';
    if(page==='overview'){
     await origin.locator('#hero-patch-action').waitFor();
     const order=await origin.evaluate(panel=>{
-     const priority=panel.querySelector('.home-entry-grid'),notice=priority.querySelector('[aria-labelledby="home-101-notice-title"]'),tools=panel.querySelector('.home-quick-tools'),launch=panel.querySelector('[aria-labelledby="home-change-title"]'),earlier=panel.querySelector('[aria-labelledby="home-101-earlier-title"]'),upcoming=panel.querySelector('[aria-labelledby="home-upcoming-title"]');
+     const priority=panel.querySelector('.home-entry-grid'),notice=priority.querySelector('[aria-labelledby="home-101-notice-title"]'),tools=panel.querySelector('.home-quick-tools'),event=panel.querySelector('.home-event-art-grid'),launch=panel.querySelector('[aria-labelledby="home-change-title"]'),earlier=panel.querySelector('[aria-labelledby="home-101-earlier-title"]'),upcoming=panel.querySelector('[aria-labelledby="home-upcoming-title"]');
      const patch=panel.querySelector('#home-101-notice-link'),play=panel.querySelector('a[href="#home-playstyle-paths"]');
      const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,font:s.fontFamily,size:s.fontSize,line:s.lineHeight};};
-     return {priorityFirst:notice&&priority.nextElementSibling===tools&&tools.nextElementSibling===launch&&launch.nextElementSibling===earlier&&earlier.nextElementSibling===upcoming, patch:box(patch),play:box(play),search:box(panel.querySelector('#home-build-search')),live:box(panel.querySelector('#home-live-patch')),view:innerHeight,realViewport:visualViewport?.height,dpr:devicePixelRatio,scrollY};
+     return {priorityFirst:notice&&priority.nextElementSibling===tools&&tools.nextElementSibling===event&&event.nextElementSibling===earlier&&earlier.nextElementSibling===launch&&launch.nextElementSibling===upcoming, patch:box(patch),play:box(play),search:box(panel.querySelector('#home-build-search')),live:box(panel.querySelector('#home-live-patch')),view:innerHeight,realViewport:visualViewport?.height,dpr:devicePixelRatio,scrollY};
     });
     assert.ok(order.priorityFirst,'Keep current Home choices and quick tools ahead of earlier launch information');
     if(width===320){

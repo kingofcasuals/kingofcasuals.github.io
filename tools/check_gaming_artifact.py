@@ -456,11 +456,21 @@ def check(artifact, authored):
         require(effect_hints=={
             'unique:goldrim:regular': {'kind':'all_elemental_resistance','min':25,'max':35,'version':'1.0.0'},
             'base:iron-ring:regular': {'kind':'physical_attack_damage','min':1,'max':4,'level':1,'version':'1.0.1'},
+            'unique:lifesprig:regular': {'kind': 'spell_skill_levels', 'min': 1, 'max': 3, 'version': '1.0.0b'},
+            'unique:wanderlust:regular': {'kind': 'movement_speed_unaffected_by_slows', 'speed': 20, 'version': '1.0.0'},
+            'unique:quill-rain:regular': {'kind': 'attack_speed_damage_tradeoff', 'speed': 100, 'less_damage': 40, 'version': '1.0.0'},
+            'unique:blackheart:regular': {'kind': 'intimidate_on_hit', 'chance': 25, 'seconds': 4, 'version': '1.0.0b'},
+            'base:bloodstone-amulet:regular': {'kind': 'maximum_life', 'min': 30, 'max': 40, 'version': '1.0.1'},
         }, 'Exact reviewed closed-card effect hint scope changed')
         for row in compiled_index['items']:
             if row['id'] not in effect_hints:continue
             pin={'unique:goldrim:regular':'4808625e7c68aaead75bf092476ad5b21d487e25e367575fc789aef9b2cd437b',
-                 'base:iron-ring:regular':'dd2a07f875ad9881e74f40e138efcdf627b91b2e1e2e5191e4bd36de2472fe1b'}[row['id']]
+                 'base:iron-ring:regular':'dd2a07f875ad9881e74f40e138efcdf627b91b2e1e2e5191e4bd36de2472fe1b',
+                 'unique:lifesprig:regular':'b0dda2cd42da2ed1ce2e610f34a0dd9d2d2c4b4352a0aaca36c1dc794f928521',
+                 'unique:wanderlust:regular':'360049e7906f5f8f112bdf4b6bdd7085d60b4b1205f32c35847c4171e0b95bd5',
+                 'unique:quill-rain:regular':'81920c4c27269e3bc2f553dbf38536c2dcde21a5766fc980be41808ebce9a7a5',
+                 'unique:blackheart:regular':'c0fe4359a9d2d28250ee5294d77f9b6cd90289f65aabce0539378d7943c3153e',
+                 'base:bloodstone-amulet:regular':'d785e90d2b43ae5d8629e420ace08225a33b2a7a66d45f8e8477d8e89d113951'}[row['id']]
             require(row['detail']['sha256']==pin and hashlib.sha256((artifact/row['detail']['url']).read_bytes()).hexdigest()==pin and
                     row['variant']=='regular' and not row.get('historical_identity') and not row.get('named_upgrade_of') and
                     not row.get('renamed_to') and not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),

@@ -47,6 +47,7 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  a.ok(await p.locator('#planner-route-steps').isVisible());
  a.ok(!await p.locator('#planner-route-overview').isVisible());
  a.ok(!await p.locator('#planner-route-full').isVisible());
+ a.ok(!await p.locator('#planner-route-attribute').isVisible());
  await p.locator('#planner-cancel-route').press('Enter');
  a.equal(await count(),0);a.ok(!await p.locator('#planner-route').isVisible());
  await p.locator('#planner-preview-route').press('Enter');
@@ -178,6 +179,42 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  a.match(await p.locator('#node').innerText(),/\+5 to Intelligence/);
  await p.locator('#planner-allocate').press('Enter');a.equal(await count(),1);
  await place(4739);await p.locator('#planner-refund').press('Enter');a.equal(await count(),0);
+ await preview('Intelligence');await p.locator('#planner-cancel-route').press('Enter');a.equal(await count(),0);
+ // Preference in a preview changes no picks, draft, history or previous default.
+ const attributeChoice=p.locator('#planner-route-attribute'),nearStatus=p.locator('#planner-map-route-status');
+ const draft=()=>p.evaluate(()=>({hash:location.hash,state:history.state,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')}));
+ const originalDraft=await draft();
+ await preview('Intelligence');
+ a.ok(await attributeChoice.isVisible());a.ok((await attributeChoice.boundingBox()).height>=44);
+ a.equal(await attributeChoice.inputValue(),'i');a.equal(await nearStatus.textContent(),'+85 Int');
+ a.deepEqual(await attributeChoice.locator('option').allTextContents(),['Strength (+85)','Dexterity (+85)','Intelligence (+85)']);
+ async function choose(control,key,choice,name){
+  await control.press(key);
+  await p.waitForFunction(expected=>document.getElementById('planner-route-attribute').value===expected,choice);
+  a.equal(await nearStatus.textContent(),'+85 '+({s:'Str',d:'Dex',i:'Int'}[choice]));
+  a.equal(await nearStatus.getAttribute('aria-label'),'Preview only · +85 '+name+' from 17 new Attributes');
+  a.equal(await p.locator('#planner-map-confirm').getAttribute('aria-describedby'),'planner-map-route-status');
+  a.equal(await count(),0);a.deepEqual(await draft(),originalDraft);
+  a.equal(await p.locator('#planner-route-cost').textContent(),'19 passives · 19 passive points');
+  a.deepEqual(await group.locator('li').allTextContents(),['Spell Damage','17 Attributes · +85 '+name+' (+5 each)','Armour and Energy Shield']);
+  a.deepEqual(await steps.locator('li').evaluateAll(items=>items.map(item=>item.dataset.routeNodeId)),exactRoute);
+  a.deepEqual(await steps.locator('li').allTextContents(),['Spell Damage',...Array(17).fill('Attribute · +5 '+name),'Armour and Energy Shield']);
+  a.ok(await control.evaluate(e=>e===document.activeElement));
+ }
+ await full.locator(':scope > summary').press('Enter');a.ok(await full.evaluate(e=>e.open));
+ await choose(attributeChoice,'Home','s','Strength');a.ok(await full.evaluate(e=>e.open));
+ await choose(attributeChoice,'ArrowDown','d','Dexterity');
+ await p.locator('#planner-cancel-route').press('Enter');a.equal(await count(),0);a.deepEqual(await draft(),originalDraft);
+ a.ok(!await attributeChoice.isVisible());a.equal(await nearStatus.getAttribute('aria-label'),null);
+ await preview('Intelligence');await choose(attributeChoice,'Home','s','Strength');await choose(attributeChoice,'ArrowDown','d','Dexterity');
+ await p.locator(touch?'#planner-map-confirm':'#planner-confirm-route').press('Enter');a.equal(await count(),19);
+ const planned=await p.evaluate(()=>{
+  const draft=localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a');
+  return JSON.parse(atob(draft.split('.').at(-1).replace(/-/g,'+').replace(/_/g,'/')));
+ });
+ a.deepEqual(planned[3].slice().sort(),exactRoute.slice().sort());a.equal(planned[4].length,17);
+ a.ok(planned[4].every(row=>row[1]==='d'));a.equal(planned[5],'d');
+ await p.locator('#planner-undo-route').press('Enter');a.equal(await count(),0);a.deepEqual(await draft(),originalDraft);
  await preview('Intelligence');await p.locator('#planner-cancel-route').press('Enter');a.equal(await count(),0);
  // An unrelated published Ascendancy remains ineligible.
  await place(3165);a.ok(await p.locator('#planner-allocate').isDisabled());

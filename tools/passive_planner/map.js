@@ -805,6 +805,7 @@ const blockedReasons={
  'insufficient-points':'You’ve spent all your points of this type.',
  'would-disconnect':'Remove the passives farther along this path first.',
  'already-allocated':'This passive is already in your plan.',
+ 'invalid-attribute-choice':'Choose Strength, Dexterity or Intelligence for the new route Attributes.',
  'not-allocated':'Allocate this passive before refunding it.'
 };
 function explainReject(result,fallback='This action is not supported by the verified preview rules.'){
@@ -1065,6 +1066,30 @@ document.addEventListener('pointerup',event=>{
 document.addEventListener('pointercancel',event=>{
  if(nearConfirmPress===event.pointerId)nearConfirmPress=null;
 },true);
+function syncRouteAttributes(){
+ const count=routePreview?.steps.filter(planner.attribute).length||0;
+ const select=$('planner-route-attribute'),status=$('planner-map-route-status');
+ $('planner-route-attribute-label').hidden=!count;select.disabled=!count;
+ if(!count){
+  status.removeAttribute('aria-label');nearConfirm.removeAttribute('aria-describedby');return;
+ }
+ for(const option of select.options)option.textContent=planner.attributeNames[option.value]+' (+'+5*count+')';
+ const choice=routePreview.attributeDefault,name=planner.attributeNames[choice],total=5*count;
+ select.value=choice;
+ // The existing compact map caption carries the choice without adding a row.
+ status.textContent='+'+total+' '+({s:'Str',d:'Dex',i:'Int'}[choice]);
+ status.setAttribute('aria-label','Preview only · +'+total+' '+name+' from '+count+' new '+(count===1?'Attribute':'Attributes'));
+ nearConfirm.setAttribute('aria-describedby','planner-map-route-status');
+}
+function changeRouteAttributes(event){
+ if(!routePreview||!planVisible||!planState||event.target!==$('planner-route-attribute')||
+    event.target.disabled||$('planner-route-attribute-label').hidden)return;
+ const result=planner.changeRouteAttribute(planState,routePreview,event.target.value);
+ if(!result.ok){clearRoute();updatePlannerActions(explainReject(result));return;}
+ routePreview=result;
+ renderRouteSteps(result,{preserveOpen:true});syncRouteAttributes();
+}
+$('planner-route-attribute').onchange=changeRouteAttributes;
 function syncNearRoute(eligible=false,message=''){
  const active=Boolean(routePreview);
  if(!active&&nearConfirmPress!=='map')nearConfirmPress=null;
@@ -1072,6 +1097,7 @@ function syncNearRoute(eligible=false,message=''){
  $('planner-map-preview').hidden=active;
  $('planner-map-confirm').hidden=$('planner-map-cancel').hidden=!active;
  $('planner-map-route-status').textContent=message;
+ syncRouteAttributes();
 }
 function updatePlannerActions(message){
  $('planner-map-feedback-status').textContent='';
@@ -1184,8 +1210,8 @@ function groupedRouteSteps(steps,isAttribute){
  }
  return groups;
 }
-function renderRouteSteps(result){
- const items=$('planner-route-steps'),overview=$('planner-route-overview'),full=$('planner-route-full');
+function renderRouteSteps(result,{preserveOpen=false}={}){
+ const items=$('planner-route-steps'),overview=$('planner-route-overview'),full=$('planner-route-full'),wasOpen=preserveOpen&&full.open;
  const attribute=planner.attributeNames[result.attributeDefault];
  const label=id=>planner.attribute(id)?'Attribute · +5 '+attribute:nameOf(id);
  const groups=groupedRouteSteps(result.steps,planner.attribute),grouped=groups.some(group=>group.ids.length>1);
@@ -1200,7 +1226,7 @@ function renderRouteSteps(result){
   full.querySelector(':scope > summary').textContent='Show all '+result.steps.length+' steps';
   if(items.parentElement!==full)full.append(items);
  }else if(items.parentElement===full)full.after(items);
- full.open=false;full.hidden=overview.hidden=!grouped;
+ full.open=grouped&&wasOpen;full.hidden=overview.hidden=!grouped;
 }
 function showRoute({focus=false,near=false,reveal=false}={}){
  if(!passiveModeText()||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
@@ -1439,7 +1465,7 @@ async function loadPlannerController(){
    const removal=allocated?engine.previewRemoval(s,id):null;
    return {allocated,pointCost:a.pointCost,allocate:{ok:a.canAllocate,code:a.reason||a.code},refund:{ok:removal?.ok&&!removal.affected.length,code:removal?.affected?.length?'would-disconnect':removal?.code||a.reason||a.code}};
   },
-  previewRoute:(s,id)=>engine.previewRoute(s,id),commitRoute:(s,preview)=>engine.commitRoute(s,preview),
+  previewRoute:(s,id)=>engine.previewRoute(s,id),changeRouteAttribute:engine.changeRouteAttribute,commitRoute:(s,preview)=>engine.commitRoute(s,preview),
   chooseAttribute:(s,id,choice)=>engine.chooseAttribute(s,id,choice),cycleAttribute:(s,id)=>engine.cycleAttribute(s,id),
   allocate:(s,id)=>engine.allocate(s,id),refund:(s,id)=>engine.unallocate(s,id),
   render(container,s,handlers){

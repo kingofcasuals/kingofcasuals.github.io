@@ -180,6 +180,8 @@ canvas{height:clamp(555px,81dvh,1120px)}
 }
 #planner-passive-details[open]>summary{margin-bottom:.55rem}
 #planner-route-full[hidden],#planner-route-overview[hidden]{display:none}
+#planner-route-attribute-label{min-inline-size:0;max-inline-size:100%;margin-block:.45rem}
+#planner-route-attribute{min-block-size:48px;min-inline-size:0;max-inline-size:100%}
 #planner-route-full>summary{cursor:pointer;color:#f0db9a;font-weight:650;padding-block:.4rem}
 @media (max-width:670px), (pointer:coarse) {
  #planner-route-full>summary{min-block-size:48px;padding-block:.65rem}

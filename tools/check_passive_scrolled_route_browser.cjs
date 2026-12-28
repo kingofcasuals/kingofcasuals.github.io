@@ -85,6 +85,40 @@ return (async()=>{const b=await browserType.launch({executablePath});try{
     A.equal(await focus(),'map');
     const cancel=await tapControl('planner-map-cancel');A.deepEqual(await picked(),[]);A.equal(await focus(),'planner-map-preview');
     const preview=await tapControl('planner-map-preview');A.equal(await focus(),'planner-map-confirm');A.deepEqual(await picked(),[]);
+    if(!archive){
+     // Choose the preference in the existing detailed preview, then deliberately return
+     // to exactly the same scrolled map; the sticky rail itself must retain its geometry.
+     const preference=q('planner-route-attribute'),nearStatus=q('planner-map-route-status');
+     const savedY=await y(),savedMap=await geom(q('map')),savedBar=await geom(q('planner-map-route'));
+     const draft=()=>p.evaluate(()=>localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a'));
+     const savedDraft=await draft();
+     A.equal(await nearStatus.textContent(),'+10 Str');A.equal(await preference.inputValue(),'s');
+     await preference.press('ArrowDown');await p.waitForFunction(()=>document.getElementById('planner-route-attribute').value==='d');
+     await preference.press('ArrowDown');await p.waitForFunction(()=>document.getElementById('planner-route-attribute').value==='i');
+     A.equal(await nearStatus.textContent(),'+10 Int');A.equal(await nearStatus.getAttribute('aria-label'),'Preview only · +10 Intelligence from 2 new Attributes');
+     A.equal(await q('planner-map-confirm').getAttribute('aria-describedby'),'planner-map-route-status');
+     A.match(await q('planner-map-confirm').innerText(),/^Add route · 3 passive points$/);A.deepEqual(await picked(),[]);A.equal(await draft(),savedDraft);
+     A.equal(await preference.evaluate(el=>el===document.activeElement),true);const pref=await geom(preference);
+     A.ok(pref.height>=44&&pref.width>=44&&pref.top>=0&&pref.bottom<=height&&pref.hit==='planner-route-attribute',JSON.stringify(pref));
+     await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),savedY);
+     await p.waitForFunction(y=>Math.abs(scrollY-y)<2,savedY);await settle();
+     const returned=await geom(q('map')),returnedBar=await geom(q('planner-map-route'));
+     A.ok(Math.abs(returned.top-savedMap.top)<=2&&returned.width===savedMap.width&&returned.height===savedMap.height);
+     A.equal(returnedBar.height,savedBar.height);A.equal(returnedBar.width,savedBar.width);
+     const caption=await nearStatus.evaluate(el=>{
+      const confirm=document.getElementById('planner-map-confirm'),rect=confirm.getBoundingClientRect();
+      const textBox=n=>{const r=document.createRange();r.selectNodeContents(n);return r.getBoundingClientRect()};
+      const c=textBox(el),words=Array.from(confirm.children,textBox);
+      return {fits:c.left>=rect.left&&c.right<=rect.right&&c.top>=rect.top&&c.bottom<=rect.bottom,
+       separate:words.every(r=>c.right<=r.left||r.right<=c.left||c.bottom<=r.top||r.bottom<=c.top),
+       hit:document.elementFromPoint(c.x+c.width/2,c.y+c.height/2)?.id};
+     });
+     A.deepEqual(caption,{fits:true,separate:true,hit:'planner-map-confirm'});
+     A.equal(await p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,[x,targetY]),'map');
+     await tapControl('planner-map-cancel');A.deepEqual(await picked(),[]);A.equal(await draft(),savedDraft);
+     await tapControl('planner-map-preview');A.equal(await nearStatus.textContent(),'+10 Str');A.equal(await preference.inputValue(),'s');
+     A.deepEqual(await picked(),[]);A.equal(await draft(),savedDraft);
+    }
     // Confirm/Cancel also stay reachable after revealing more of the map edge.
     const intendedY=(await y())+80;
     await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),intendedY);
