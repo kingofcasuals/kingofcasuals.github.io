@@ -585,7 +585,32 @@ async function tabToClear(p,clear){
      assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
      await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},await items.evaluate(()=>performance.now()+200));
      assert.ok((await visible(field)).focused);
-     await life.press('Enter');await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
+     // Close restores the search field, not an offscreen result. Reach the
+     // exact current-item shortcut through the real keyboard tab order.
+     const reachLifeByTab=async()=>{
+      const snapshot=()=>items.evaluate(()=>({
+       hash:location.hash,length:history.length,q:document.getElementById('search-global').value,
+       category:document.getElementById('cat-global').value,source:document.getElementById('source-global').value,
+       scope:document.querySelector('[data-item-scope] [aria-pressed=true]')?.value,
+       verdict:document.querySelector('[data-vgroup="global"] [aria-pressed=true]')?.dataset.v,
+       count:document.getElementById('count-global').textContent,
+       rows:[...document.querySelectorAll('#container-global .entry-row')].map(e=>e.dataset.eid),
+       token:history.state?.patchShortcutCloseToken||null
+      }));
+      const before=await snapshot();
+      assert.ok((await visible(field)).focused);
+      for(let i=0;i<18&&!await life.evaluate(el=>el===document.activeElement);i++)await items.keyboard.press('Tab');
+      assert.ok(await life.evaluate(el=>el===document.activeElement),'native Tab reaches the exact Lifesprig shortcut');
+      await items.waitForFunction(()=>{
+       const el=document.querySelector('[data-patch-current-item-shortcut="unique:lifesprig:regular"]');
+       if(!el||document.activeElement!==el)return false;
+       const r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+       return r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      });
+      assert.ok((await visible(life)).focused);
+      assert.deepEqual(await snapshot(),before);
+     };
+     await reachLifeByTab();await items.keyboard.press('Enter');await lifeNative.locator('[data-lifesprig-grant-scaling]').waitFor();
      const noNavSecondToken=await items.evaluate(()=>history.state?.patchShortcutCloseToken);
      assert.ok(noNavSecondToken&&noNavSecondToken!==noNavFirstToken);
      assert.equal(await items.evaluate(()=>history.length),length);
@@ -594,7 +619,7 @@ async function tabToClear(p,clear){
      assert.equal(await items.evaluate(()=>history.length),length);assert.equal(await field.inputValue(),'Lifesprig');
      assert.deepEqual(await items.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),lifeRows);
      await items.waitForFunction(when=>{const el=document.getElementById('search-global'),r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));return performance.now()>=when&&document.activeElement===el&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},await items.evaluate(()=>performance.now()+200));
-     assert.ok((await visible(field)).focused);await visible(life);
+     assert.ok((await visible(field)).focused);await reachLifeByTab();
      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Lifesprig');
      assert.ok(await home.evaluate(el=>el===document.activeElement));
      await items.goForward();await life.waitFor();await items.goForward();
