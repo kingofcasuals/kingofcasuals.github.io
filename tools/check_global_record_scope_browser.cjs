@@ -57,8 +57,8 @@ const base=new URL('/',process.argv[2]).href;
   // Exact real ordinary query from the public audit; deliberate evidence
   // selectors must not change routing, version labels or exact row identity.
   await scope.selectOption('ALL');await search.fill('Rapid Attacks');
-  const rapidIds=['p100-sup-rem-rapid-attacks-iii','p100-support-review-rapid-attacks-ii','sg-b8f5b742bd8b615a','p100-gemling-quality-rapid-shot'];
-  const rapidStates=[['ALL',rapidIds],['CHECKED',[rapidIds[1],rapidIds[3]]],['NUMERIC',[rapidIds[1]]],['ALL',rapidIds]];
+  const rapidIds=['p100-support-review-rapid-attacks-ii','sg-b8f5b742bd8b615a','p100-sup-rem-rapid-attacks-iii','p100-gemling-quality-rapid-shot'];
+  const rapidStates=[['ALL',rapidIds],['CHECKED',[rapidIds[0],rapidIds[3]]],['NUMERIC',[rapidIds[0]]],['ALL',rapidIds]];
   const rapidVisit=await p.evaluate(()=>({hash:location.hash,depth:history.length}));
   for(const [value,ids] of rapidStates){
    await scope.focus();await scope.selectOption(value);
@@ -78,6 +78,23 @@ const base=new URL('/',process.argv[2]).href;
    }
    assert.deepEqual(await p.evaluate(()=>({hash:location.hash,depth:history.length})),rapidVisit);
   }
+  for(const [query,ids] of [
+   ['Rapid Attacks 1.0.0',rapidIds],['Rapid Attacks I',[rapidIds[1]]],['Rapid Attacks II',[rapidIds[0]]],
+   ['Rapid Attacks III',[rapidIds[2]]],['Frantic Rapid Attacks',[rapidIds[2]]],['Rapid Attacks 1.0.1',[]],['Rapid Attacks IV',[]]
+  ]){
+   await search.fill(query);
+   await p.waitForFunction(({query,ids})=>document.querySelector('#search-global')?.value===query&&JSON.stringify([...document.querySelectorAll('#container-global .entry-row')].map(e=>e.dataset.eid))===JSON.stringify(ids),{query,ids});
+   assert.deepEqual(await result.locator('.entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid)),ids);
+   assert.equal(await count.innerText(),ids.length?'Showing 1–'+ids.length+' of '+ids.length+' matches':'0 matches');
+   assert.deepEqual(await p.evaluate(()=>({hash:location.hash,depth:history.length})),rapidVisit);
+  }
+  await search.fill('Rapid Attacks III');
+  const unresolved=result.locator('[data-eid="'+rapidIds[2]+'"]');
+  await unresolved.locator('.toggle-label').press('Enter');
+  const unresolvedCopy=unresolved.locator('.entry-detail .plain-take');
+  await unresolvedCopy.waitFor();assert.match(await unresolvedCopy.innerText(),/Availability unclear; notes also name Frantic Rapid Attacks/);
+  assert.equal(await unresolved.locator('.source-tag.draft').count(),1);
+  await unresolved.locator('.toggle-label').press('Enter');
   await scope.selectOption('ALL_NUMBERS');
   await search.fill('1.0.0 Escalating Totems');
   const observation=result.locator('[data-eid="p100-sup-new-escalating-totems"]');

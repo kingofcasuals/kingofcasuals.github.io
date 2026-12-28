@@ -1806,6 +1806,33 @@ function renderPickerSkillDelta101(id,anchor){
   ' <a class="entity-link" href="https://pathofexile2.com/community/post/24252" target="_blank" rel="noopener noreferrer">GGG 1.0.1 notes ↗</a></p>';
 }
 
+// Only the exact current patch rows with independently retained level-20
+// projectile Mana evidence; the renamed Shockburst Shards anchor stays separate.
+const CURRENT_PATCH_MANA_101=Object.freeze({
+ 'p101-index-sk-fragmentation-rounds':['p100-sk-6-fragmentation-rounds','Fragmentation Rounds','fragmentation_rounds'],
+ 'p101-index-sk-ice-shards':['p100-rev1211-ice-shards','Ice Shards','ice_shards'],
+ 'p101-index-sk-rapid-shot':['p100-sk-18-rapid-shot','Rapid Shot','rapid_shot'],
+ 'p101-index-sk-galvanic-rounds':['p100-sk-3','Galvanic Rounds','galvanic_rounds'],
+ 'p101-index-sk-armour-piercing-rounds':['p100-rev1211-armour-piercing-rounds','Armour Piercing Rounds','armour_piercing_rounds'],
+});
+function renderExactCurrentMana101(row,view,position='main'){
+ if(!['global','p100'].includes(view)||row.ver!=='1.0.1'||row.cat!=='Skills'||row.steamOnly||row.currentSupportOnly||
+    row.source_url!=='https://pathofexile2.com/community/post/24252'||!Object.hasOwn(CURRENT_PATCH_MANA_101,row.id))return '';
+ const [anchorId,name,slug]=CURRENT_PATCH_MANA_101[row.id];
+ const rec=Object.hasOwn(currentGemObservations101,anchorId)?currentGemObservations101[anchorId]:null;
+ const fact=rec?.fact,source=rec?.source;
+ const url='https://vaal.tools/skills/'+slug+'/';
+ if(row.entity!==name||!rec||rec.entity!==name||rec.category!=='Skills'||rec.anchor_version!=='1.0.0'||
+    rec.history_id!==row.id.replace('p101-index-','p101-')||rec.official_url!==row.source_url||
+    source?.raw_version!=='1.0.1'||source.url!==url||fact?.component!=='Projectile'||fact.field!=='Mana cost'||
+    fact.unit!=='Mana'||fact.level!==20||fact.source_kind!=='rendered-level-table'||fact.column!=='Projectile Mana'||
+    !Number.isInteger(fact.value)||!Number.isInteger(fact.previous)||fact.value<0||fact.previous<=fact.value)return '';
+ const text='Level 20 projectile Mana cost: '+fact.value+' (was '+fact.previous+').';
+ if(position==='main')return '<div data-current-patch-mana-101="main">'+esc('Community data · '+text)+'</div>';
+ if(position!=='detail')return '';
+ return '<p data-current-patch-mana-101="detail"><strong>'+esc(text)+'</strong> <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">1.0.1 community game data ↗</a></p>';
+}
+
 function renderPublishedSkillDelta101(row,viewKey,position="main"){
  if(viewKey!=='global'||row.ver!=='1.0.0'||!Object.hasOwn(publishedSkillDeltas101,row.id))return '';
  const [name,cat,steam,changes]=publishedSkillDeltas101[row.id];
@@ -8250,7 +8277,15 @@ function renderPatchPage(viewKey,opts={}) {
 
     const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id)));
     if(catSel==='Weapons'||catSel==='Unique Items')matched.sort((a,b)=>(Number(a.verdict==='NEW')-Number(b.verdict==='NEW'))||(catSel==='Weapons'?String(a.weapon_family?.[0]||'').localeCompare(String(b.weapon_family?.[0]||'')):0)||a.entity.localeCompare(b.entity));
-    if(q)matched.sort((a,b)=>scores.get(b.id)-scores.get(a.id));
+    // A broad Rapid Attacks family lookup should lead with its established
+    // records, not present the unresolved III removal/rename as the first answer.
+    const rapidRank=e=>{
+      if(viewKey!=='global'||noteQuery!=='rapid attacks'||e.ver!=='1.0.0'||e.cat!=='Support Gems')return 0;
+      if(e.id==='p100-support-review-rapid-attacks-ii'&&e.entity==='Rapid Attacks II'&&isChecked(e)&&!e.steamOnly)return 2;
+      if(e.id==='sg-b8f5b742bd8b615a'&&e.entity==='Rapid Attacks I'&&e.steamOnly)return 1;
+      return 0;
+    };
+    if(q)matched.sort((a,b)=>scores.get(b.id)-scores.get(a.id)||rapidRank(b)-rapidRank(a));
     if(viewKey==='p100')for(const row of matched)exportMatches.push(row);
     const rows=matched.slice(Math.max(0,offset-shown),Math.max(0,offset+ROW_LIMIT-shown));
     shown += matched.length;
@@ -8286,7 +8321,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent"${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?' data-has-card-thumb':''}>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'<span class="card-art-thumb" data-entry-card-art="'+esc(r.id)+'"></span><div class="card-title-text">':''}${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'</div>':''}</div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.currentSupportOnly?'Current data':r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
-          <div class="e-delta">${publishedMain||earlierSummary}</div>
+          <div class="e-delta">${publishedMain||earlierSummary}${renderExactCurrentMana101(r,viewKey)}</div>
           <div class="e-actions">
             ${r.steamOnly||r.currentSupportOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity+detailSource)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
@@ -8296,6 +8331,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>${r.currentSupportOnly?'Current support · 1.0.1':r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderPublishedSkillDelta101(r,viewKey,"detail")}
+            ${renderExactCurrentMana101(r,viewKey,"detail")}
             ${publishedMain?'<p data-skill-101-earlier-summary><strong>Earlier 1.0.0 summary:</strong> '+earlierSummary+'</p>':''}
             ${renderAnnouncedGemPatch100c(r)}
             ${r.currentSupportOnly?renderCurrentSupportRosterDetails(r):r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
@@ -8319,7 +8355,7 @@ function renderPatchPage(viewKey,opts={}) {
 
     return `
       <section class="patch-block">
-        ${pm.currentSupportRoster?'<div class="patch-header" data-current-support-roster-heading><h3>Current support gems · 1.0.1</h3></div>':rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
+        ${pm.currentSupportRoster?'<div class="patch-header" data-current-support-roster-heading><h3>Support examples · 1.0.1</h3></div>':rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
           <div class="patch-title-wrap">
             <h3>
               <span class="ver-pill">${esc(pm.ver)}</span>
