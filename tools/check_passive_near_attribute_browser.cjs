@@ -113,7 +113,8 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
     // intentionally exercise the outer Selected passive and actions control.
     A.equal(await toggle.count(),1);A.equal(await toggle.textContent(),'Selected passive and actions');
     const routeToggle=details.locator('#planner-route-full > summary');
-    A.equal(await routeToggle.count(),1);A.equal(await routeToggle.textContent(),'Show all route steps');
+    A.equal(await routeToggle.count(),archive?0:1);
+    if(!archive)A.equal(await routeToggle.textContent(),'Show all route steps');
     await toggle.press('Enter');A.equal(await isOpen(),false);
     await map.focus();
     for(const key of ['s','d','i']){await p.keyboard.press('Tab');A.equal(await focus(),key);}

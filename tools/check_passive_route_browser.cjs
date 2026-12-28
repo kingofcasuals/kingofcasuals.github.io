@@ -83,7 +83,48 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
   if(!touch)a.equal(await summary.evaluate(e=>e===document.activeElement),true);
   a.deepEqual(await steps.locator('li').evaluateAll(items=>items.map(item=>item.dataset.routeNodeId)),exactRoute);
   a.deepEqual(await steps.locator('li').allTextContents(),['Spell Damage',...Array(17).fill('Attribute · +5 '+attribute),'Armour and Energy Shield']);
-  await summary.press('Space');a.equal(await full.evaluate(e=>e.open),false);
+  // The touch disclosure has no id; an empty activeElement.id alone says
+  // nothing about keyboard focus. Keep one real Space activation, and require
+  // the exact native key and open-attribute transition before asserting closed.
+  await summary.focus();const focused=await summary.evaluate(e=>({exact:e===document.activeElement,tag:document.activeElement?.tagName,id:document.activeElement?.id,open:e.parentElement.open}));
+  a.equal(focused.exact,true,JSON.stringify(focused));
+  await summary.evaluate(el=>{
+   const full=el.parentElement,controller=new AbortController(),trace={keys:[],clicks:[],mutations:[],toggles:[]};
+   const snapshot=()=>({activeTag:document.activeElement?.tagName,activeId:document.activeElement?.id,activeSummary:document.activeElement===el,open:full.open,scrollY,rect:el.getBoundingClientRect().toJSON()});
+   for(const type of ['keydown','keyup','click'])el.addEventListener(type,event=>{
+    const entry={type,key:event.key??null,code:event.code??null,trusted:event.isTrusted,exact:event.target===el,focused:document.activeElement===el,detail:event.detail??null,prevented:event.defaultPrevented,open:full.open};
+    (type==='click'?trace.clicks:trace.keys).push(entry);
+    queueMicrotask(()=>{entry.prevented=event.defaultPrevented;});
+   },{capture:true,passive:true,signal:controller.signal});
+   const observer=new MutationObserver(records=>{for(const record of records)trace.mutations.push({oldValue:record.oldValue,open:full.open,afterKey:trace.keys.length>0});});
+   observer.observe(full,{attributes:true,attributeFilter:['open'],attributeOldValue:true});
+   full.addEventListener('toggle',event=>trace.toggles.push({oldState:event.oldState,newState:event.newState,open:full.open,trusted:event.isTrusted}),{passive:true,signal:controller.signal});
+   window.__plannerSpaceClose={trace,before:snapshot(),snapshot,cleanup:()=>{controller.abort();observer.disconnect();}};
+  });
+  let spaceFailure=null;
+  try{
+   await summary.press('Space');
+   await p.waitForFunction(()=>{
+    const w=window.__plannerSpaceClose;
+    return w?.trace.keys.length>=2&&w.trace.mutations.length>0&&document.getElementById('planner-route-full').open===false;
+   });
+   const proof=await p.evaluate(()=>({before:window.__plannerSpaceClose.before,trace:window.__plannerSpaceClose.trace,after:window.__plannerSpaceClose.snapshot()}));
+   a.equal(proof.before.open,true);a.equal(proof.before.activeSummary,true);
+   a.deepEqual(proof.trace.keys.map(e=>[e.type,e.key,e.code,e.trusted,e.exact,e.focused,e.prevented]),[
+    ['keydown',' ','Space',true,true,true,false],['keyup',' ','Space',true,true,true,false]
+   ]);
+   a.deepEqual(proof.trace.mutations,[{oldValue:'',open:false,afterKey:true}]);
+   a.equal(proof.after.activeSummary,true);
+   a.equal(await full.evaluate(e=>e.open),false);
+  }catch(error){
+   spaceFailure=error;
+   try{console.error('Native planner route Space failure evidence',JSON.stringify(await p.evaluate(()=>({before:window.__plannerSpaceClose?.before,trace:window.__plannerSpaceClose?.trace,after:window.__plannerSpaceClose?.snapshot()}))));}
+   catch(diagError){console.error('Native planner route Space diagnostic unavailable',String(diagError));}
+   throw error;
+  }finally{
+   try{await p.evaluate(()=>{window.__plannerSpaceClose?.cleanup();delete window.__plannerSpaceClose;});}
+   catch(cleanupError){if(!spaceFailure)throw cleanupError;console.error('Native planner route Space cleanup unavailable',String(cleanupError));}
+  }
   a.equal(await count(),0);a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  };
  await preview('Strength');
