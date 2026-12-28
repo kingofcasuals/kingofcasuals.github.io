@@ -34,6 +34,32 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    };
   });
   if(width===390)await p.addInitScript(()=>{
+   // Failure diagnostics only: retain a short passive event history for each
+   // real reference-pointer round trip. No layout reads in event callbacks.
+   const ring=[];let recording=false;
+   const identity=element=>element?.getAttribute?.('href')||element?.id||element?.tagName||null;
+   const record=event=>{
+    if(event.type==='pointerdown'){
+     const href=event.target.closest?.('#page-media.active .media-foot-links a')?.getAttribute('href');
+     if(location.hash==='#page=media'&&event.isTrusted&&['#items','#page=p100'].includes(href)){
+      ring.length=0;recording=true;
+     }
+    }
+    if(!recording||!['#page=media','#items','#page=p100'].includes(location.hash))return;
+    const target=event.target;
+    const nav=event.type==='popstate'||event.type==='hashchange'||event.type==='pointerdown'||event.type==='click';
+    ring.push({type:event.type,t:performance.now(),trusted:event.isTrusted,hash:location.hash,
+     y:scrollY,active:identity(document.activeElement),target:identity(target),
+     ...(target?.matches?.('.media-strip')?{railX:target.scrollLeft}:{}),
+     ...(nav?{entry:history.state?.mediaVisit||null}:{}),
+     ...(event.type==='hashchange'?{oldHash:new URL(event.oldURL).hash}:{}),
+     ...(target===visualViewport?{vvTop:visualViewport.offsetTop,vvY:visualViewport.pageTop,vvHeight:visualViewport.height}:{})});
+    if(ring.length>64)ring.shift();
+   };
+   for(const type of ['pointerdown','click','popstate','hashchange','focusin','focusout','scroll'])
+    window.addEventListener(type,record,{capture:true,passive:true});
+   for(const type of ['scroll','resize'])visualViewport?.addEventListener(type,record,{passive:true});
+   window.mediaBackScrollTrace=ring;
    window.addEventListener('hashchange',event=>{
     if(location.hash!=='#page=media'||!['#items','#page=p100'].includes(new URL(event.oldURL).hash))return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -180,7 +206,27 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    assert.equal(back.hash,'#page=media');
    assert.equal(back.documentId,before.documentId);
    if(width===390)assert.equal(await p.evaluate(()=>window.latePointerRailScrolls),hash==='#items'?1:2,'late rail motion is a tested condition');
+   try{
    assert.ok(Math.abs(back.y-position.y)<=8,`Back restores Media document on ${hash} at ${width}px: expected ${position.y}, got ${back.y}`);
+   }catch(error){
+    if(width===390)try{
+     const diagnostic=await p.evaluate(hash=>{
+      const rect=e=>e?.getBoundingClientRect().toJSON()||null;
+      const active=document.activeElement;
+      const opener=[...document.querySelectorAll('#page-media.active .media-foot-links a')].find(e=>e.getAttribute('href')===hash);
+      const bar=[...document.querySelectorAll('.mobile-bar,.top-chrome')].map(e=>({rect:rect(e),position:getComputedStyle(e).position}));
+      const vv=window.visualViewport;
+      return {trace:window.mediaBackScrollTrace,now:{hash:location.hash,y:scrollY,length:history.length,
+       entry:history.state?.mediaVisit||null,active:active?.getAttribute('href')||active?.id||active?.tagName,
+       activeRect:rect(active),opener:rect(opener),card:rect(opener?.closest('.media-card')),
+       rails:[...document.querySelectorAll('#page-media.active .media-strip')].map(e=>({x:e.scrollLeft,rect:rect(e)})),
+       viewport:{width:innerWidth,height:innerHeight,offsetTop:vv?.offsetTop,pageTop:vv?.pageTop,visualHeight:vv?.height},
+       bar,latePointerRailScrolls:window.latePointerRailScrolls}};
+     },hash);
+     console.error('Media Back vertical drift',JSON.stringify({engine,width,route:hash,position,back,diagnostic}));
+    }catch(diagnosticError){console.error('Media Back diagnostic unavailable',String(diagnosticError));}
+    throw error;
+   }
    const railDrift=back.rails.map((left,i)=>left-position.rails[i]);
    if(railDrift.some(delta=>Math.abs(delta)>8)){
     const focused=await p.evaluate(()=>document.activeElement?.getAttribute('href')||document.activeElement?.tagName);
