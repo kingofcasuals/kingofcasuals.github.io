@@ -276,6 +276,82 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
      // A direct cold bookmark is the same authored card without a fake search origin.
      await p.goto('about:blank');await p.goto(base+'#first-ascendancy-tip',{waitUntil:'domcontentloaded'});
      await exactTip();assert.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
+     // The two other exact audited questions are help, not ledger records.
+     for(const intent of [
+      {question:'I keep dying',aliases:['I KEEP DYING?','“I keep dying”'],negatives:['death','Death Recap','I keep dyin','I keep dying to Poison','I keep dying 0.5.0','I keep dying 1.0','I keep dying 1.0.1'],id:'global-death-recap-tip',hash:'#death-recap-tip',heading:'#tips-death-recap',title:'Same boss keeps killing you?',summary:'Combat and controller controls',text:/Look at the damage types you took/,urls:['https://pathofexile2.com/community/post/2941#:~:text=Fixed%20a%20bug%20where%20some%20skills%20in%20the%20Lumerius','https://www.pathofexile.com/forum/view-thread/4021629']},
+      {question:'English item names',aliases:['ENGLISH ITEM NAMES?',"English item name's?",'English item name’s?'],negatives:['English','English item name','English skill names','English item names 0.5.0','English item names 1.0','English item names 1.0.1'],id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',summary:'New or returning? Start here',text:/without switching the rest of the game to English/,urls:['https://www.youtube.com/watch?v=QMb8xzK6GP0']}
+     ]){
+      await p.goto(base);await home.waitFor();await home.fill(intent.question);await home.press('Enter');
+      const action=search.locator('#'+intent.id),target=p.locator('#page-tips.active '+intent.heading);
+      const assertMiss=async(value=intent.question)=>{
+       await action.waitFor();assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
+       assert.equal(await q.inputValue(),value);assert.equal(await p.locator('#count-global').innerText(),'0 matches');
+       assert.equal(await search.locator('#container-global .entry-row').count(),0);
+       assert.equal(await search.locator('#container-global [data-global-search-tip]').count(),1);
+       assert.equal(await category.inputValue(),'ALL');assert.equal(await scope.inputValue(),'ALL');
+       assert.equal(await search.locator('[data-item-scope] button[value="patch"]').getAttribute('aria-pressed'),'true');
+       assert.equal(await search.locator('[data-vgroup="global"] button[data-v="ALL"]').getAttribute('aria-pressed'),'true');
+       assert.equal(await action.getAttribute('href'),intent.hash);
+       assert.match(await search.locator('.search-miss').innerText(),/No matching patch changes\./);
+      };
+      await assertMiss();
+      await action.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await settle(p);
+      const before=await position(action),depth=await p.evaluate(()=>history.length);
+      assert.ok(isVisible(before)&&before.bottom-before.top>=44,JSON.stringify(before));
+      await action.click();
+      const assertAnswer=async(cold=false)=>{
+       await target.waitFor();await settle(p);
+       assert.equal(new URL(p.url()).hash,intent.hash);assert.equal(await target.innerText(),intent.title);
+       const geometry=await position(target);assert.ok(geometry.focus&&isVisible(geometry),JSON.stringify(geometry));
+       const disclosure=await target.evaluate(el=>{
+        const box=el.closest('details');return {open:box.open,summary:box.querySelector(':scope > summary span').textContent,
+         openCount:[...box.parentElement.querySelectorAll(':scope > details')].filter(x=>x.open).length};
+       });
+       assert.equal(disclosure.open,true);assert.equal(disclosure.summary,intent.summary);
+       if(cold)assert.equal(disclosure.openCount,1);
+       const article=target.locator('..');assert.match(await article.innerText(),intent.text);
+       assert.deepEqual(await article.locator('a').evaluateAll(es=>es.map(a=>a.href)),intent.urls);
+      };
+      const assertReturn=async()=>{
+       await assertMiss();await settle(p,75);const after=await position(action);
+       assert.ok(after.focus&&isVisible(after)&&Math.abs(after.y-before.y)<=2,JSON.stringify({before,after}));
+       assert.equal(await p.evaluate(()=>history.length),depth+1);
+      };
+      await assertAnswer();assert.equal(await p.evaluate(()=>history.length),depth+1);
+      await p.goBack();await assertReturn();await p.goForward();await assertAnswer();await p.goBack();await assertReturn();
+      await p.goBack();await home.waitFor();assert.equal(await home.inputValue(),intent.question);
+      assert.ok(await home.evaluate(el=>el===document.activeElement));
+      await home.press('Enter');await assertMiss();
+      for(const value of intent.aliases){await q.fill(value);await assertMiss(value);}
+      for(const value of intent.negatives){
+       await q.fill(value);assert.equal(await search.locator('#container-global [data-global-search-tip]').count(),0,value+' is not an exact current intent');
+       if(value==='Death Recap'){
+        const real=search.locator('#container-global .entry-row[data-eid="p100-qol-death-recap"]');await real.waitFor();assert.equal(await real.count(),1);
+       }
+      }
+      await q.fill(intent.question);await assertMiss();
+      await category.selectOption('Skills');assert.equal(await action.count(),0);
+      await category.selectOption('ALL');await assertMiss();
+      for(const value of ['CHECKED','NUMERIC','ALL_NUMBERS']){await scope.selectOption(value);assert.equal(await action.count(),0);}
+      await scope.selectOption('ALL');await assertMiss();
+      await search.locator('[data-vgroup="global"] button[data-v="BUFF"]').press('Enter');assert.equal(await action.count(),0);
+      await search.locator('[data-vgroup="global"] button[data-v="ALL"]').press('Enter');await assertMiss();
+      for(const value of ['items','filters']){
+       await search.locator('[data-item-scope] button[value="'+value+'"]').press('Enter');
+       await p.waitForFunction(v=>document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="'+v+'"]')?.getAttribute('aria-pressed')==='true',value);
+       assert.equal(await action.isVisible(),false);
+       await search.locator('[data-item-scope] button[value="patch"]').press('Enter');await assertMiss();
+      }
+      await p.goto(base+'#patch=0.5.0');await archive.waitFor();await archive.locator('#search-archive').fill(intent.question);
+      assert.equal(await archive.locator('[data-global-search-tip]').count(),0);
+      await p.goto(base+'#patch=1.0.0');await current.waitFor();await current.locator('#search-p100').fill(intent.question);
+      assert.equal(await current.locator('[data-global-search-tip]').count(),0);
+      await p.goto(base+'#watchlist');await current.locator('#build-watchlist[open]').waitFor();
+      assert.equal(await current.locator('#ver-p100').inputValue(),'1.0.0');
+      await current.locator('#search-p100').fill(intent.question);assert.equal(await current.locator('[data-global-search-tip]').count(),0);
+      await p.goto('about:blank');await p.goto(base+intent.hash,{waitUntil:'domcontentloaded'});
+      await assertAnswer(true);assert.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
+     }
     }
     assert.deepEqual(errors,[]);
     console.log('PASS',engine,width,motion,'2 official preview links, visible mobile stats, exact visible Back, unaltered motion outside the preview');
