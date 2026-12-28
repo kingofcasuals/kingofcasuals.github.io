@@ -50,17 +50,28 @@ const h='history-upcoming-11223';
    await p.waitForFunction(page=>document.activeElement?.matches('#page-'+page+' section[aria-labelledby="'+(page==='overview'?'home':'tips')+'-upcoming-title"] a[href="#history-upcoming-11223"]'),page);
  }
  await p.goto(base+'#page=media');
- const previous=p.locator('#media-couch-coop a[href="#history-upcoming-11223"]');
- await previous.press('Enter');await focus(h);
+ const card=p.locator('#page-media.active #media-couch-coop');
+ const previous=card.locator('a[href="#history-100c-ps5-coop"]');
+ await previous.waitFor();
+ assert.match(await card.locator('.media-desc').innerText(),/^PS5: Two-account couch co-op is back \(1\.0\.0c\)\. Read the PS5 fix → Original two-account co-op preview\.$/);
+ assert.equal(await card.locator('a[href="#history-upcoming-11223"]').count(),0);
+ assert.equal(await card.locator('a.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=izk8UgMAtaQ');
+ assert.equal(await card.locator('.media-foot-links a').getAttribute('href'),'#page=tips');
+ assert.match(await card.locator('.media-credit').innerText(),/Grinding Gear Games · Official YouTube/);
+ await previous.press('Enter');await focus('history-100c-ps5-coop');
+ const currentFix=history.locator('#history-100c-ps5-coop');
+ assert.equal(new URL(p.url()).hash,'#history-100c-ps5-coop');
+ assert.match(await currentFix.innerText(),/two separate accounts on one console again/);
  await p.keyboard.press('Tab');
- const official=section.getByRole('link',{name:'GGG’s announcement',exact:false});
+ const official=currentFix.getByRole('link',{name:/GGG’s patch note/});
  await official.waitFor();
- assert.ok(await official.evaluate(el=>document.activeElement===el),'Next Tab lands on the official announcement link');
- assert.ok(await official.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),
-  'Official announcement link is not obscured by sticky navigation');
+ assert.equal(await official.getAttribute('href'),'https://pathofexile2.com/en/community/post/12865#:~:text=Reenabled%20the%20ability');
+ assert.ok(await official.evaluate(el=>document.activeElement===el),'Next Tab lands on the official patch note link');
+ assert.ok(await official.evaluate(el=>{const rs=[...el.getClientRects()].filter(r=>r.width&&r.height);return rs.length>0&&rs.every(r=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));}),
+  'Official patch note link is not obscured by sticky navigation');
  await p.goBack();
  await previous.waitFor();
- await p.waitForFunction(()=>document.activeElement?.matches('#media-couch-coop a[href="#history-upcoming-11223"]'));
+ await p.waitForFunction(()=>document.activeElement?.matches('#media-couch-coop a[href="#history-100c-ps5-coop"]'));
  await p.goto(base+'#page=search-roadmap');
  const search=p.locator('#page-search-roadmap.active'),input=search.locator('#search-global');
  const note=search.locator('[data-history-known-issue] a');

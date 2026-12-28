@@ -82,6 +82,11 @@ for(const [width,height] of [[320,568],[390,844],[1920,1080]]){
  await hint.waitFor();assert.equal(await hint.innerText(),'Matches Abyssal Lich, a Lich variant');
  assert.equal(await lich.getAttribute('aria-describedby'),'class-abyssal-lich-match');
  assert.equal(await lich.getAttribute('aria-expanded'),'false');
+ const lichBadge=lich.locator('[data-asc-verdict-patch="1.0.0c"]');
+ assert.equal(await lichBadge.innerText(),'1.0.0c · NERF');
+ const badgeBounds=await lichBadge.evaluate(e=>{const r=e.getBoundingClientRect(),b=e.closest('button').getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,button:[b.left,b.right,b.top,b.bottom],viewport:innerWidth};});
+ assert.ok(badgeBounds.left>=badgeBounds.button[0]-1&&badgeBounds.right<=badgeBounds.button[1]+1&&badgeBounds.top>=badgeBounds.button[2]-1&&badgeBounds.bottom<=badgeBounds.button[3]+1&&badgeBounds.left>=-1&&badgeBounds.right<=badgeBounds.viewport+1,JSON.stringify(badgeBounds));
+
  for(const term of ['abyssal','abyssal li']){
   await cs.fill(term);await hint.waitFor();
   assert.equal(await lich.getAttribute('aria-describedby'),'class-abyssal-lich-match');
@@ -91,6 +96,13 @@ for(const [width,height] of [[320,568],[390,844],[1920,1080]]){
  for(const term of ['lich','Witch','abyssal life']){
   await cs.fill(term);assert.equal(await hint.count(),0,term);
  }
+ await cs.fill('');
+ const scopedBadges=p.locator('#page-classes.active .asc-head [data-asc-verdict-patch]');
+ assert.equal(await scopedBadges.count(),26);
+ assert.equal(await scopedBadges.filter({hasText:'1.0.0 ·'}).count(),25);
+ assert.equal(await scopedBadges.filter({hasText:'1.0.0c · NERF'}).count(),1);
+ const layout=await scopedBadges.evaluateAll(es=>({width:innerWidth,doc:document.documentElement.scrollWidth,outside:es.filter(e=>{const r=e.getBoundingClientRect(),b=e.closest('button').getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||r.left< -1||r.right>innerWidth+1;}).map(e=>e.textContent)}));
+ assert.equal(layout.outside.length,0,JSON.stringify(layout));assert.ok(layout.doc<=layout.width+1,JSON.stringify(layout));
  await p.close();console.log('PASS',e,width,'exact Molten Tenet link, Back, Forward, pointer/other item negatives, collapsed Abyssal Lich match');
 }
 }finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1});

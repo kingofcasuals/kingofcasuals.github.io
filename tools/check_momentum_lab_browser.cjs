@@ -12,7 +12,7 @@ const base=new URL('/',process.argv[2]).href;
    const p=await ctx.newPage();p.setDefaultTimeout(9000);
    await p.goto(base+'#page=analytics',{waitUntil:'domcontentloaded'});
    const upcoming=p.locator('.momentum-change-group').filter({hasText:'New in 1.0'});
-   const history=p.getByRole('heading',{name:'Who changed in 1.0?'});
+   const history=p.getByRole('heading',{name:'Who changed at the 1.0.0 launch?',exact:true});
    const chart=p.locator('#chart-ascendancy');
    const lab=p.locator('#momentum-lab');
    await history.waitFor();
@@ -89,6 +89,27 @@ const base=new URL('/',process.argv[2]).href;
    assert.doesNotMatch(await p.locator('#cls-shadow').innerText(),/\d+\/100/);
    await p.goBack();await history.waitFor();
    assert.equal(await upcoming.getAttribute('open'),'');
+   // Lich's launch wording-only record and the later Eternal Life nerf
+   // are different patches. Preserve the exact link and keyboard return.
+   const lichGroup=p.locator('.momentum-change-group').filter({has:p.locator('summary strong').getByText('No direct change noted in 1.0.0',{exact:true})});
+   await lichGroup.locator(':scope > summary').press('Enter');
+   const lichLink=lichGroup.getByRole('link',{name:'Lich patch history',exact:true});
+   assert.equal(await lichLink.count(),1);assert.equal(await lichLink.getAttribute('href'),'#asc-history-cls-witch-Lich');
+   assert.match(await lichLink.locator('xpath=ancestor::li[1]').innerText(),/Price of Power still gives 40% more damage.*Wording only.*Abyssal Lich’s Umbral Soul changes are separate/s);
+   await lichLink.press('Enter');await p.waitForURL(u=>u.hash==='#asc-history-cls-witch-Lich');
+   const lich=p.locator('#page-classes.active #cls-witch .asc-head[aria-controls="asc-history-cls-witch-Lich"][aria-expanded="true"]');
+   await lich.waitFor();const lichBadge=lich.locator('[data-asc-verdict-patch="1.0.0c"]');
+   assert.equal(await lichBadge.innerText(),'1.0.0c · NERF');
+   await p.waitForFunction(()=>{const e=document.querySelector('#page-classes.active #cls-witch .asc-head[aria-controls="asc-history-cls-witch-Lich"]');const r=e?.getBoundingClientRect();return r&&document.activeElement===e&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+   const steps=p.locator('#asc-history-cls-witch-Lich .asc-step');
+   assert.deepEqual(await steps.locator('.p-tag').allTextContents(),['[0.2.0]','[1.0.0]','[1.0.0c]','[1.0.1]']);
+   assert.deepEqual(await steps.locator('.badge').allTextContents(),['NEW','UNTOUCHED','NERF','UNTOUCHED']);
+   assert.match(await steps.nth(2).innerText(),/Eternal Life no longer lets you use skills whose Life cost cannot be paid/);
+   assert.equal(await steps.nth(2).getByRole('link',{name:'GGG 1.0.0c notes ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/12865');
+   assert.match(await steps.nth(3).innerText(),/No node changes/);
+   await p.goBack();await history.waitFor();assert.equal(await lichGroup.getAttribute('open'),'');
+   await p.waitForFunction(()=>{const e=document.querySelector('#momentum-changes-list a[data-momentum-change="Lich"]');const r=e?.getBoundingClientRect();return r&&document.activeElement===e&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    console.log('PASS '+engine+' '+width+'px: names first, no debut score, optional math, keyboard control and native history');
    await ctx.close();
   }

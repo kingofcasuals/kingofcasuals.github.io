@@ -444,6 +444,10 @@
   .asc-box:hover { border-color: var(--border-bright); }
   .asc-head { width:100%; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
   .asc-head strong { color: #eef2fa; font-size: 13.6px; }
+  .asc-head > span:first-child { min-inline-size:0; }
+  .asc-head-status { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; min-inline-size:0; max-inline-size:100%; }
+  .asc-head-status [data-asc-verdict-patch] { text-transform:none; white-space:normal; overflow-wrap:anywhere; }
+  @media(max-width:640px){.asc-head{flex-wrap:wrap}.asc-head-status{justify-content:flex-start}}
   .asc-cue { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); border: 1px solid var(--border-dim); padding: 1px 6px; border-radius: 4px; background: #0c0f16; }
   .asc-box.open .asc-cue { color: var(--gold); border-color: var(--gold); }
   .asc-body { display: none; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-dim); }
