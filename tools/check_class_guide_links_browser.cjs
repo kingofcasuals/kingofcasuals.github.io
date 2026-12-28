@@ -265,6 +265,57 @@ if(require.main===module)(async()=>{
      await next.close();
     }
     console.log('PASS',engine,width,'first class title at y='+Math.round(firstBox.y)+', Knight filter, accessible playstyle jump');
+    // These are overlapping starter suggestions, not class restrictions.
+    // Keep exact display labels separate from the stable history goal keys.
+    const starterFilters=chapter.locator('#starter-filters');
+    const starterCases=[
+     ['Start here','Start here',['cls-witch','cls-warrior','cls-ranger']],
+     ['All 10 classes','All',['cls-duelist','cls-shadow','cls-witch','cls-monk','cls-mercenary','cls-sorceress','cls-warrior','cls-ranger','cls-huntress','cls-druid']],
+     ['Fight from range','Fight from range',['cls-witch','cls-mercenary','cls-sorceress','cls-ranger','cls-huntress']],
+     ['Let minions help','Let minions help',['cls-witch','cls-huntress','cls-sorceress','cls-druid','cls-mercenary']],
+     ['Heavy melee','Heavy melee',['cls-warrior']],
+     ['Fight up close','Active melee',['cls-duelist','cls-shadow','cls-monk','cls-warrior','cls-huntress','cls-druid']],
+     ['Spear melee or throws','Active melee or companions',['cls-huntress']],
+     ['Explore different forms','Explore different forms',['cls-druid']],
+     ['Explore something new','Explore something new',['cls-duelist','cls-shadow']]
+    ];
+    assert.deepEqual(await starterFilters.locator('button').evaluateAll(bs=>bs.map(b=>[b.textContent,b.dataset.goal])),starterCases.map(([label,goal])=>[label,goal]));
+    const assertStarter=async([label,goal,ids])=>{
+     assert.deepEqual(await starterFilters.locator('button[aria-pressed=true]').evaluateAll(bs=>bs.map(b=>[b.textContent,b.dataset.goal])),[[label,goal]]);
+     const cards=await chapter.locator('#starter-grid .starter-card').evaluateAll(cs=>cs.map(c=>{
+      const a=c.querySelector('a[data-starter-class]');
+      return [a.dataset.starterClass,a.getAttribute('href')];
+     }));
+     assert.deepEqual(cards,ids.map(id=>[id,'#'+id]),label+' exact distinct playable classes');
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' fits viewport');
+    };
+    const selectStarter=async row=>{
+     const chip=starterFilters.getByRole('button',{name:row[0],exact:true});
+     if(width===320&&row[1]==='Active melee'){
+      await chip.scrollIntoViewIfNeeded();await chip.tap();
+     }else await chip.press('Enter');
+     await assertStarter(row);
+    };
+    const beforeStarterFilters=await page.evaluate(()=>history.length);
+    await assertStarter(starterCases[0]);
+    for(const row of starterCases)await selectStarter(row);
+    assert.equal(page.url(),base+'#home-playstyle-paths');
+    assert.equal(await page.evaluate(()=>history.length),beforeStarterFilters,'playstyle filters do not add History entries');
+    // Reuse the existing keyboard Explore and native return behavior on the
+    // two corrected filters. Do not assume history length grows after Back.
+    for(const [row,id,name] of [[starterCases[5],'cls-duelist','Duelist'],[starterCases[6],'cls-huntress','Huntress']]){
+     await selectStarter(row);
+     const opener=chapter.locator('#starter-grid').getByRole('link',{name:'Explore '+name+' →',exact:true});
+     await opener.scrollIntoViewIfNeeded();await opener.press('Enter');
+     await page.waitForURL(base+'#'+id);
+     await page.waitForFunction(id=>document.activeElement.matches('#'+id+' .class-name'),id);
+     assert.equal(await chapter.locator('#'+id+' .class-name').innerText(),name);
+     await page.goBack({waitUntil:'commit'});await page.waitForURL(base+'#home-playstyle-paths');
+     await page.waitForFunction(id=>document.activeElement.matches('#starter-grid a[data-starter-class="'+id+'"]'),id);
+     await assertStarter(row);
+     assert.ok(await opener.evaluate(e=>e===document.activeElement));
+    }
+    console.log('PASS',engine,width,'exact overlapping playstyle suggestions, stable keys, and native same-filter Explore Back');
     // The first-night ordinary caster example is visible without expanding an Ascendancy.
     await chapter.locator('#starter-filters').getByRole('button',{name:'Fight from range',exact:true}).press('Enter');
     const sorc=chapter.locator('#starter-grid .starter-card').filter({has:page.locator('a[data-starter-class="cls-sorceress"]')});

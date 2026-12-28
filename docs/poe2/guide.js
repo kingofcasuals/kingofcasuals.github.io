@@ -157,8 +157,14 @@ function sorceressStarterCombo(cls,detail=false){
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
- // Starter shortcuts can overlap; Witch spells and Huntress throws also work at range.
- const additionalStarterGoals={'cls-witch':'Fight from range','cls-huntress':'Fight from range'};
+ // Starter shortcuts can overlap where the existing class cards teach both
+ // routes. Keep goal keys stable for saved planner and class return paths.
+ const starterGoalLabels={'All':'All 10 classes','Active melee':'Fight up close','Active melee or companions':'Spear melee or throws'};
+ const additionalStarterGoals={
+  'cls-duelist':['Active melee'],'cls-shadow':['Active melee'],
+  'cls-witch':['Fight from range'],'cls-warrior':['Active melee'],
+  'cls-huntress':['Fight from range','Active melee'],'cls-druid':['Active melee']
+ };
  // Each route below maps to its credited guide in the Classes minion section.
  // Order these routes with the current campaign guides first.
  const minionRoutes={
@@ -176,7 +182,7 @@ function initCasualGuide(){
  const draw=(goal)=>{
   filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});
   const wantsMinions=goal==='Let minions help';
-  const cards=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal||(wantsMinions&&Object.hasOwn(minionRoutes,c.id))));
+  const cards=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]?.includes(goal)||(wantsMinions&&Object.hasOwn(minionRoutes,c.id))));
   if(wantsMinions)cards.sort((a,b)=>minionRoutePosition(a.id)-minionRoutePosition(b.id));
   grid.innerHTML=cards.map(c=>{
    const path=wantsMinions?minionRoutes[c.id]:null;
@@ -198,7 +204,7 @@ function initCasualGuide(){
   event.preventDefault();
   jumpToClass(link.dataset.starterClass,true);
  });
- choices.forEach(goal=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.goal=goal;b.textContent=goal==='All'?'All 10 classes':goal;b.onclick=()=>draw(goal);filters.append(b);});draw('Start here');
+ choices.forEach(goal=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.goal=goal;b.textContent=starterGoalLabels[goal]??goal;b.onclick=()=>draw(goal);filters.append(b);});draw('Start here');
 
  const planner=document.querySelector('#page-classes a[href="./passive-map/"]');
  let witchEnter=false;
@@ -3166,6 +3172,34 @@ function showExactArcShortcut(container,rawQuery,filterKey){
  container.prepend(button);
 }
 
+// Exact unversioned Stormweaver search can lead to its existing class panel
+// without adding, hiding or reordering any patch or tree-node result.
+const STORMWEAVER_OVERVIEW_HASH='#asc-history-cls-sorceress-Stormweaver';
+const stormweaverShortcutOwners=new WeakMap();
+function currentStormweaverShortcut(link){
+ const owner=link&&stormweaverShortcutOwners.get(link);
+ return !!owner&&link.id==='global-stormweaver-overview'&&link.hash===STORMWEAVER_OVERVIEW_HASH&&link.isConnected&&link.parentElement===owner.container&&!owner.container.hidden&&
+  currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
+  !!link.closest('#page-search-roadmap.active')&&
+  document.querySelector('#page-search-roadmap.active [data-item-scope] button[value="patch"]')?.getAttribute('aria-pressed')==='true'&&
+  document.getElementById('search-global')?.value===owner.query&&
+  normalizeLedgerSearch(owner.query)==='stormweaver'&&!explicitLedgerSearchVersion(owner.query)&&
+  document.getElementById('cat-global')?.value==='ALL'&&document.getElementById('source-global')?.value==='ALL'&&
+  (document.getElementById('ver-global')?.value||'ALL')==='ALL'&&(pageVerdicts.global||'ALL')==='ALL'&&
+  rowPages.global?.key===owner.filterKey&&rowPages.global.offset===0;
+}
+function showExactStormweaverShortcut(container,rawQuery,filterKey,points){
+ if(normalizeLedgerSearch(rawQuery)!=='stormweaver'||explicitLedgerSearchVersion(rawQuery)||
+    !points.some(p=>p.current&&p.asc==='Stormweaver'&&p.base==='Sorceress')||
+    !DATA.classes.some(c=>c.id==='cls-sorceress'&&c.ascendancies.some(a=>a.name==='Stormweaver')))return;
+ const link=document.createElement('a');
+ link.id='global-stormweaver-overview';link.className='btn btn-gold patch-current-ascendancy-shortcut';
+ link.href=STORMWEAVER_OVERVIEW_HASH;link.textContent='View Stormweaver · Ascendancy changes →';
+ stormweaverShortcutOwners.set(link,{container,query:rawQuery,filterKey});
+ link.addEventListener('click',event=>{if(!currentStormweaverShortcut(link))event.preventDefault();});
+ container.prepend(link);
+}
+
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
 let namedUpgradeSerial=0,activeNamedUpgradeReceipt=null;
 // A browser may reject rapid History API writes. Keep the requested controls
@@ -5534,7 +5568,7 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
   if(skill101Origin){
    const selector=rolloutSelector('search-roadmap',skill101Origin.to,skill101Origin.openerId);
    const target=selector&&document.querySelector(selector);
-   if(target){
+   if(target&&(target.id!=='global-stormweaver-overview'||currentStormweaverShortcut(target))){
     const detail=target.closest('.entry-detail'),owner=target.closest('.entry-row');
     if(detail&&!owner.classList.contains('open'))setEntryOpen(owner,true,true);
     target.focus({preventScroll:true});
@@ -8054,6 +8088,7 @@ function renderPatchPage(viewKey,opts={}) {
      vFilter==='ALL'&&sourceFilter==='ALL'&&!onlyCheckedGems&&!noteVersion&&!uniqueDaggers&&
      !atlasHotfix&&!historySkillNote&&!historyHotfixNote&&!knownIssue){
    if(!points.length)showPatchCurrentItemShortcut(container,rawQuery,filterKey);
+   showExactStormweaverShortcut(container,rawQuery,filterKey,points);
    if(scores.get('p100-checked-arc')===1000)showExactArcShortcut(container,rawQuery,filterKey);
   }
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
@@ -8935,6 +8970,8 @@ function rolloutSelector(page,to,openerId){
  if(page==='classes'&&openerId?.startsWith('class-patch-change-'))return classPatchChangeRolloutSelector(openerId,to);
  if(page==='overview'&&to==='#media-castle-event-24689'&&openerId==='home-castle-event-media')
   return '#page-overview #home-castle-event-media[href="#media-castle-event-24689"]';
+ if(page==='search-roadmap'&&to===STORMWEAVER_OVERVIEW_HASH&&openerId==='global-stormweaver-overview')
+  return '#page-search-roadmap #container-global > #global-stormweaver-overview[href="'+STORMWEAVER_OVERVIEW_HASH+'"]';
  if(page==='search-roadmap'&&to==='#passive-export-viewer-101'&&openerId==='global-current-tree-link')
   return '#page-search-roadmap #container-global .search-miss #global-current-tree-link[href="#passive-export-viewer-101"]';
  if(page==='search-roadmap'&&to==='#history-patch-101-24252'){
@@ -9114,6 +9151,7 @@ function rolloutOpenerLink(event){
  const opener=event.target.closest?.("a[href]");
  const selector=opener&&rolloutSelector(currentPage,opener.hash,opener.id);
  const link=selector&&opener.matches(selector)&&opener;
+ if(link?.id==='global-stormweaver-overview'&&!currentStormweaverShortcut(link))return null;
  return link&&link.closest('.page-view.active')&&document.activeElement===link?link:null;
 }
 document.addEventListener('keydown',event=>{
@@ -9127,7 +9165,9 @@ for(const type of ['pointerdown','keyup','focusout'])
 document.addEventListener('click',event=>{
  const enter=rolloutEnter;rolloutEnter=null;rolloutPending=null;
  if(!event.isTrusted||!plainGemCatalogueClick(event))return;
- const link=rolloutOpenerLink(event);
+ const exactPointer=event.detail>0&&event.target.closest?.('#global-stormweaver-overview');
+ const stormweaverPointer=currentStormweaverShortcut(exactPointer)?exactPointer:null;
+ const link=rolloutOpenerLink(event)||stormweaverPointer;
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  const keyboard=!!link&&(event.detail===0||link===enter);
  if(!keyboard&&event.detail>0&&currentPage==='overview'){
@@ -9144,7 +9184,7 @@ document.addEventListener('click',event=>{
    return;
   }
  }
- if(!keyboard||link.hash===location.hash)return;
+ if((!keyboard&&!stormweaverPointer)||link.hash===location.hash)return;
  if(currentPage==='search-roadmap'){
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
