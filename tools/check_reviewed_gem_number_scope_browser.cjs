@@ -36,7 +36,11 @@ const alsoOfficial=new Set(['p100-sup-1','p100-support-review-arcane-surge-suppo
     return card;
    };
    await scope.selectOption('ALL_NUMBERS');
-   const summary=await page.locator('#global-scope-summary').innerText();
+   const coverage=page.locator('#global-coverage-details'),coverageTitle=coverage.locator(':scope > summary'),scopeStats=coverage.locator('#global-scope-copy');
+   assert.equal(await coverage.evaluate(e=>e.open),false);assert.equal(await scopeStats.isVisible(),false);
+   await coverageTitle.press('Enter');assert.ok(await scopeStats.isVisible());
+   const summary=await scopeStats.innerText();
+   await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
    const total=summary.match(/(\d+) gem records with numbers from any version/);
    assert.ok(total);
    assert.match(await page.locator('#count-global').innerText(),new RegExp('of '+total[1]+' matches$'));

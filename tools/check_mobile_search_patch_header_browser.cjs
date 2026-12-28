@@ -25,7 +25,12 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
       const y=await p.evaluate(()=>scrollY);
       out.push(Math.round(b.y+y));
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      if(check&&width<=680)assert.equal(await p.locator('#global-coverage-details').isVisible(),false);
+      if(check&&width<=680){
+       const coverage=p.locator('#global-coverage-details');
+       assert.equal(await coverage.isVisible(),query==='1.0.0 Arc');
+       assert.equal(await coverage.locator('#global-scope-copy').isVisible(),false);
+       if(compact)assert.equal(await p.locator('#global-scope-hint').innerText(),'Patch notes and 1.0 game-file records are labeled separately.');
+      }
       if(check&&query==='Agnar'){
        const header=results.locator('.patch-block > .patch-header').first();
        assert.ok(await header.locator('.release-date').isVisible());
@@ -107,17 +112,26 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
       }
       if(check){
       const scope=p.locator('#source-global'),summary=p.locator('#global-scope-summary');
-      await scope.selectOption('ALL_NUMBERS');assert.equal(await coverage.isVisible(),false);
+      const hiddenTotals=async()=>{
+       assert.ok(await coverage.isVisible());assert.equal(await coverage.evaluate(e=>e.open),false);
+       const copy=coverage.locator('#global-scope-copy');
+       assert.equal(await copy.isVisible(),false);
+       assert.doesNotMatch(await summary.innerText(),/patch records total/);
+       await coverageTitle.press('Enter');
+       assert.ok(await coverage.evaluate(e=>e.open&&e.firstElementChild===document.activeElement));
+       assert.ok(await copy.isVisible());assert.match(await copy.innerText(),/patch records total/);
+       assert.equal(await copy.innerText(),await coverage.evaluate(e=>e.parentElement.dataset.fullCopy));
+       await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
+      };
+      await scope.selectOption('ALL_NUMBERS');await hiddenTotals();
       assert.match(await summary.innerText(),/Includes numbers from patch notes and game files/);
-      await scope.selectOption('DRAFT');assert.equal(await coverage.isVisible(),false);
-      assert.match(await summary.innerText(),/patch records total/);
+      await scope.selectOption('DRAFT');await hiddenTotals();
       await scope.selectOption('ALL');
       await find.fill('1.0.0 Magma Barrier');
       await p.waitForFunction(()=>document.querySelector('#search-global').value==='1.0.0 Magma Barrier'&&
        !document.querySelector('#container-global').classList.contains('plain-typed-patch-query')&&
        JSON.stringify([...document.querySelectorAll('#container-global .entry-row')].map(r=>r.dataset.eid))==='["p100-sk-11"]');
-      assert.equal(await coverage.isVisible(),false);
-      assert.match(await summary.innerText(),/patch records total/);
+      await hiddenTotals();
       }
      }
      return out;
@@ -131,6 +145,7 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
      if(i>=cases.length){assert.ok(width>680&&gain>=12,['Rapid Attacks III','Client crash','Magma Barrier'][i-cases.length]+': '+gain);continue;}
      if(width<=600&&cases[i][2])assert.ok(gain>=40,cases[i][0]+': '+gain);
      else if(width>680&&cases[i][2])assert.ok(gain>=12,cases[i][0]+' desktop compact: '+gain);
+     else if(cases[i][0]==='1.0.0 Arc')assert.ok(gain>=12,cases[i][0]+' optional coverage: '+gain);
      else assert.ok(Math.abs(gain)<=1,cases[i][0]+' unchanged: '+gain);
     }
     console.log('PASS',engine,width,JSON.stringify({previous,actual,gains}));

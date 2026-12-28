@@ -75,7 +75,11 @@ const living='p100-checked-living-bomb';
    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
    const g=p.locator('#page-search-roadmap.active'),q=g.locator('#search-global'),filter=g.locator('#source-global');
    await q.waitFor();
-   const totals=(await g.locator('#global-scope-summary').innerText()).match(/(\d+) gems with GGG patch-note values · (\d+) gem records with numbers from any version/);
+   const coverage=g.locator('#global-coverage-details'),coverageTitle=coverage.locator(':scope > summary'),scopeStats=coverage.locator('#global-scope-copy');
+   assert.equal(await coverage.evaluate(e=>e.open),false);assert.equal(await scopeStats.isVisible(),false);
+   await coverageTitle.press('Enter');assert.ok(await scopeStats.isVisible());
+   const totals=(await scopeStats.innerText()).match(/(\d+) gems with GGG patch-note values · (\d+) gem records with numbers from any version/);
+   await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
    assert.ok(totals);
    await filter.selectOption('NUMERIC');
    for(const [id,name] of [...cases,['p100-sk-firestorm','Firestorm'],['p100-sup-sys1','Accelerated Growth I']]){
