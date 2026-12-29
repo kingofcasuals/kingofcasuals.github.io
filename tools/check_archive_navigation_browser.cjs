@@ -154,7 +154,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const history=p.locator('#page-p100.active');
    await history.locator('[data-eid="p101-sup-new-toxic-residue"]').waitFor();
    assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
-   // Explicit partial version resets filters; 66 current rows span three pages.
+   // Explicit partial version resets filters; 67 current rows span three pages.
    // Check every row and direct citation, including all original 19, in exact order.
    const hotfixId='https://pathofexile2.com/community/post/25208';
    const releaseId='https://pathofexile2.com/community/post/24252';
@@ -166,6 +166,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    ];
    const currentSources=Object.fromEntries([
     ...hotfixRows.map(id=>[id,hotfixId]),
+    ['p101-hf7-zalatl-s-ire-login-crash','https://pathofexile2.com/community/post/33665'],
     ['p101-hf6-ritual-couch-coop-reroll','https://pathofexile2.com/community/post/33477'],
     ['p101-hf5-secrets-of-the-ancients-restricted-room','https://pathofexile2.com/community/post/26966'],
     ['p101-hf4-commander-waystone-removal','https://pathofexile2.com/community/post/25389'],['p101-hf4-client-crashes','https://pathofexile2.com/community/post/25389'],
@@ -222,6 +223,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const allRows=ledger.locator('.entry-row[data-eid]');
    const ids=()=>allRows.evaluateAll(es=>es.map(e=>e.dataset.eid));
    const currentOrder=[
+    'p101-hf7-zalatl-s-ire-login-crash',
     'p101-hf6-ritual-couch-coop-reroll',
     'p101-hf5-secrets-of-the-ancients-restricted-room','p101-hf4-commander-waystone-removal','p101-hf4-client-crashes',
     ...hotfixRows,'p101-mech-runeforging-granted-skills','p101-sup-new-toxic-residue','p101-sup-new-scattered-fragments',
@@ -278,18 +280,18 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     ]));
     const pager=ledger.locator('.result-pager').first();
     assert.deepEqual(await ids(),currentOrder.slice(0,25));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 66 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 67 matches');
     assert.equal(await ledger.locator('.result-pager').count(),2);
     assert.equal(await pager.getByRole('button',{name:'← Previous',exact:true}).isDisabled(),true);
     const firstSources=await readSources();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(25,50));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 66 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 67 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),false);
     const secondSources=await readSources();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(50));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–66 of 66 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–67 of 67 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),true);
     const thirdSources=await readSources();
     assert.deepEqual(Object.fromEntries([...firstSources,...secondSources,...thirdSources]),Object.fromEntries(Object.entries(currentSources).map(([id,href])=>[id,[[href,'_blank','noopener']]])));
@@ -312,18 +314,32 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     'p101-index-sk-armour-piercing-rounds':[7,17,'armour_piercing_rounds']
    };
    const manaText=([value,previous])=>'Level 20 projectile Mana cost: '+value+' (was '+previous+').';
-   assert.deepEqual(await ledger.locator('[data-current-patch-mana-101="main"]').evaluateAll(es=>es.map(e=>[e.closest('[data-eid]').dataset.eid,e.textContent])),Object.entries(currentMana).map(([id,values])=>[id,'Community data · '+manaText(values)]));
-   assert.deepEqual(await ledger.locator('[data-current-patch-mana-101="detail"]').evaluateAll(es=>es.map(e=>[e.closest('[data-eid]').dataset.eid,e.querySelector('strong').textContent,e.querySelector('a').textContent,e.querySelector('a').getAttribute('href'),e.querySelector('a').target,e.querySelector('a').rel])),Object.entries(currentMana).map(([id,values])=>[id,manaText(values),'1.0.1 community game data ↗','https://vaal.tools/skills/'+values[2]+'/','_blank','noopener noreferrer']));
-   for(const [id,values] of Object.entries(currentMana)){
-    const manaRow=ledger.locator('[data-eid="'+id+'"]'),toggle=manaRow.locator('.toggle-label');
-    await manaRow.scrollIntoViewIfNeeded();await toggle.focus();
-    await p.waitForFunction(({id,copy})=>{
-     const row=document.querySelector('#page-p100.active #container-p100 [data-eid="'+id+'"]');
-     return row?.querySelector('.toggle-label')===document.activeElement&&row.querySelector('[data-current-patch-mana-101="main"]')?.innerText===copy;
-    },{id,copy:'Community data · '+manaText(values)});
-    assert.ok(await manaRow.locator('[data-current-patch-mana-101="main"]').isVisible());
-    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
-   }
+   const checkManaPage=async pageMana=>{
+    assert.deepEqual(await ledger.locator('[data-current-patch-mana-101="main"]').evaluateAll(es=>es.map(e=>[e.closest('[data-eid]').dataset.eid,e.textContent])),pageMana.map(([id,values])=>[id,'Community data · '+manaText(values)]));
+    assert.deepEqual(await ledger.locator('[data-current-patch-mana-101="detail"]').evaluateAll(es=>es.map(e=>[e.closest('[data-eid]').dataset.eid,e.querySelector('strong').textContent,e.querySelector('a').textContent,e.querySelector('a').getAttribute('href'),e.querySelector('a').target,e.querySelector('a').rel])),pageMana.map(([id,values])=>[id,manaText(values),'1.0.1 community game data ↗','https://vaal.tools/skills/'+values[2]+'/','_blank','noopener noreferrer']));
+    for(const [id,values] of pageMana){
+     const manaRow=ledger.locator('[data-eid="'+id+'"]'),toggle=manaRow.locator('.toggle-label');
+     await manaRow.scrollIntoViewIfNeeded();await toggle.focus();
+     await p.waitForFunction(({id,copy})=>{
+      const row=document.querySelector('#page-p100.active #container-p100 [data-eid="'+id+'"]');
+      return row?.querySelector('.toggle-label')===document.activeElement&&row.querySelector('[data-current-patch-mana-101="main"]')?.innerText===copy;
+     },{id,copy:'Community data · '+manaText(values)});
+     assert.ok(await manaRow.locator('[data-current-patch-mana-101="main"]').isVisible());
+     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    }
+   };
+   const manaPage1=Object.entries(currentMana).filter(([id])=>currentOrder.slice(0,25).includes(id));
+   const manaPage2=Object.entries(currentMana).filter(([id])=>currentOrder.slice(25,50).includes(id));
+   assert.deepEqual(manaPage1.map(([id])=>id),['p101-index-sk-fragmentation-rounds','p101-index-sk-ice-shards','p101-index-sk-rapid-shot','p101-index-sk-galvanic-rounds']);
+   assert.deepEqual(manaPage2.map(([id])=>id),['p101-index-sk-armour-piercing-rounds']);
+   await checkManaPage(manaPage1);
+   const manaPager=ledger.locator('.result-pager').first();
+   await manaPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+   assert.deepEqual(await ids(),currentOrder.slice(25,50));
+   assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 67 matches');
+   await checkManaPage(manaPage2);
+   await manaPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+   assert.deepEqual(await ids(),currentOrder.slice(0,25));
    // One opened History detail witnesses the separate community and official source links.
    const manaRow=ledger.locator('[data-eid="p101-index-sk-galvanic-rounds"]'),manaToggle=manaRow.locator('.toggle-label');
    await manaToggle.press('Enter');
@@ -336,9 +352,10 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    await official.waitFor({state:'visible'});assert.equal(await official.getAttribute('href'),releaseId);
    await manaToggle.press('Enter');assert.equal(await manaToggle.getAttribute('aria-expanded'),'false');
    assert.deepEqual(await ids(),currentOrder.slice(0,25));
-   assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 66 matches');
+   assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 67 matches');
    // All closed cards' exact direct citations were checked across all three pages above.
    for(const [text,id,cat,copy] of [
+    ['Zalatl’s Ire','p101-hf7-zalatl-s-ire-login-crash','Monsters & QoL',/could crash the game on login for characters with a corrupted Zalatl’s Ire/],
     ['Ritual reward rerolls in couch co-op','p101-hf6-ritual-couch-coop-reroll','Endgame & League',/doesn’t own the instance reroll Ritual rewards in couch co-op/],
     ['Mastered Domain Tablets','p101-hf3-mastered-domain-tablets','Endgame & League',/should no longer drop already identified/],
     ['Conqueror’s Demand','p101-hf3-pale-sovereign-affinities','Unique Items',/not counting weapon mod affinities/],
