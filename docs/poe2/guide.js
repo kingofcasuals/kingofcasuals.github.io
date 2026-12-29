@@ -4871,9 +4871,10 @@ function initTipsStandaloneBack(){
     for(const type of ['pointerdown','touchstart','wheel','keydown','input','focusin'])
      window.addEventListener(type,e=>{if(e.isTrusted)clear();},{capture:true,passive:true,signal:gate.signal});
     nav.addEventListener('navigate',n=>{
-     // WebKit can report userInitiated:false for a trusted keyboard's native
-     // anchor navigation. Require that exact source and original uncanceled click.
-     const nativeActivation=pointer?n.userInitiated===true&&n.sourceElement===link&&!e.defaultPrevented:
+     // WebKit can report userInitiated:false for a trusted native keyboard or
+     // pointer anchor navigation. Require that exact source and uncanceled click.
+     const nativeActivation=pointer?(n.userInitiated===true||n.userInitiated===false)&&
+      n.sourceElement===link&&e.isTrusted&&e.detail>0&&!e.defaultPrevented:
       n.userInitiated===true||keyboard&&n.userInitiated===false&&n.sourceElement===link&&e.isTrusted&&e.detail===0&&!e.defaultPrevented;
      if(!n.isTrusted||n.defaultPrevented||!nativeActivation||n.destination.sameDocument!==false||
         n.destination.url!==armed.to||n.navigationType!=='push'||
