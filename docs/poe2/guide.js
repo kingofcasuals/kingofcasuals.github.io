@@ -4819,6 +4819,17 @@ const TIPS_STANDALONE_LINKS={
  'campaign-rewards-page':'./campaign-rewards/',
  'crafting-basics-page':'./crafting-basics/'
 };
+// Exact Tips links may own a plain native pointer return only when the
+// clicked fragment is actually reachable below the sticky chrome.
+function tipsVisiblePointer(event,link){
+ if(!event.isTrusted||event.detail<=0||!plainGemCatalogueClick(event)||!link?.isConnected||
+    !link.closest('#page-tips.active')||!link.contains(event.target)||
+    !Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return false;
+ const x=event.clientX,y=event.clientY;
+ return [...link.getClientRects()].some(r=>r.width&&r.height&&r.top>=globalSearchViewportTop()-.5&&
+  r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom&&
+  link.contains(document.elementFromPoint(x,y)));
+}
 function initTipsStandaloneBack(){
  for(const [id,href] of Object.entries(TIPS_STANDALONE_LINKS)){
   const link=document.getElementById(id);
@@ -4837,13 +4848,14 @@ function initTipsStandaloneBack(){
    if(!entry?.key||entry.url!==location.href)return;
    try{
     const {tipsStandaloneOrigin:_,...state}=entry.getState()||{};
-    // A pointer activation explicitly owns no keyboard receipt.
     nav.updateCurrentEntry({state});
-    if(!keyboard||document.activeElement!==link)return;
+    const pointer=!keyboard&&tipsVisiblePointer(e,link);
+    if(!pointer&&(!keyboard||document.activeElement!==link))return;
     const r=link.getBoundingClientRect();
     if(!r.width||!r.height||r.top<globalSearchViewportTop()-.5||r.bottom>innerHeight+.5||
        !link.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))return;
     const armed={key:entry.key,from:location.href,to:link.href,id,y:scrollY,docTop:r.top+scrollY,token:crypto.randomUUID()};
+    if(pointer)armed.pointer=true;
     const gate=new AbortController();
     const clear=()=>{
      gate.abort();
@@ -4861,8 +4873,9 @@ function initTipsStandaloneBack(){
     nav.addEventListener('navigate',n=>{
      // WebKit can report userInitiated:false for a trusted keyboard's native
      // anchor navigation. Require that exact source and original uncanceled click.
-     const nativeKeyboard=n.userInitiated===true||n.userInitiated===false&&n.sourceElement===link&&e.isTrusted&&e.detail===0&&!e.defaultPrevented;
-     if(!n.isTrusted||n.defaultPrevented||!nativeKeyboard||n.destination.sameDocument!==false||
+     const nativeActivation=pointer?n.userInitiated===true&&n.sourceElement===link&&!e.defaultPrevented:
+      n.userInitiated===true||keyboard&&n.userInitiated===false&&n.sourceElement===link&&e.isTrusted&&e.detail===0&&!e.defaultPrevented;
+     if(!n.isTrusted||n.defaultPrevented||!nativeActivation||n.destination.sameDocument!==false||
         n.destination.url!==armed.to||n.navigationType!=='push'||
         n.sourceElement&&n.sourceElement!==link||location.href!==armed.from||nav.currentEntry?.key!==armed.key){
       clear();return;
@@ -10090,7 +10103,12 @@ document.addEventListener('click',event=>{
  const searchShortcutPointer=currentStormweaverShortcut(exactPointer)||currentSearchTip(exactPointer)?exactPointer:null;
  const homeReturningPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-returning-player[href="#returning-player-tips"]');
  const homeShortSessionPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-short-session[href="#short-session-tip"]');
- const link=rolloutOpenerLink(event)||searchShortcutPointer||homeReturningPointer||homeShortSessionPointer;
+ const craftingCandidate=event.detail>0&&currentPage==='tips'&&location.hash==='#page=tips'&&
+  event.target.closest?.('#page-tips.active #tip-first-weapon-crafting a[href]');
+ const craftingSelector=craftingCandidate&&tipsCraftingRolloutSelector(craftingCandidate.id,craftingCandidate.hash);
+ const tipsCraftingPointer=craftingSelector&&craftingCandidate.matches(craftingSelector)&&
+  tipsVisiblePointer(event,craftingCandidate)?craftingCandidate:null;
+ const link=rolloutOpenerLink(event)||searchShortcutPointer||homeReturningPointer||homeShortSessionPointer||tipsCraftingPointer;
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  const keyboard=!!link&&(event.detail===0||link===enter);
  if(!keyboard&&event.detail>0&&currentPage==='classes'){
@@ -10116,7 +10134,7 @@ document.addEventListener('click',event=>{
    return;
   }
  }
- if((!keyboard&&!searchShortcutPointer&&!homeReturningPointer&&!homeShortSessionPointer)||link.hash===location.hash)return;
+ if((!keyboard&&!searchShortcutPointer&&!homeReturningPointer&&!homeShortSessionPointer&&!tipsCraftingPointer)||link.hash===location.hash)return;
  if(currentPage==='search-roadmap'){
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
@@ -10124,6 +10142,7 @@ document.addEventListener('click',event=>{
  const destination=keyboard?beginCurrentTreeVisit(link,true):null;
  const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,openerId:link.id,y:scrollY};
  if(classPatchChangeRolloutLink(link))origin.classPatchOpener=link.id;
+ if(!keyboard&&tipsCraftingPointer)origin.pointerCrafting=true;
  history.replaceState({...history.state,rolloutOrigin:origin},'');
  rolloutPending=origin;
  // Commit this keyboard-owned fragment before Chromium can traverse Back ahead of hashchange.
@@ -10140,6 +10159,7 @@ function restoreRolloutOrigin(event,treeVisit){
  if(pending?.from===from&&pending.to===location.hash){
   rolloutArrival={document:rolloutDocument,key:pending.key,to:pending.to};
   if(pending.classPatchOpener)rolloutArrival.classPatchOpener=pending.classPatchOpener;
+  if(pending.pointerCrafting)rolloutArrival.pointerCrafting=true;
   history.replaceState({...history.state,rolloutArrival},'');
  }
  const origin=history.state?.rolloutOrigin;
@@ -10148,6 +10168,10 @@ function restoreRolloutOrigin(event,treeVisit){
   location.hash!==origin.from||!Number.isFinite(origin.y)||(!Object.hasOwn(rolloutOriginSelectors,origin.page)&&origin.page!=='search-roadmap'))return false;
  if(origin.page==='tips'&&origin.openerId?.startsWith('tip-crafting-')&&
     !tipsCraftingRolloutSelector(origin.openerId,origin.to))return false;
+ if(origin.pointerCrafting||departed.pointerCrafting){
+  if(origin.pointerCrafting!==true||departed.pointerCrafting!==true||origin.page!=='tips'||origin.from!=='#page=tips'||
+     !tipsCraftingItemSlugs.some(slug=>origin.openerId==='tip-crafting-'+slug&&origin.to==='#item='+encodeURIComponent('currency:'+slug+':regular')))return false;
+ }
  if(origin.classPatchOpener&&
     (origin.page!=='classes'||origin.classPatchOpener!==origin.openerId||departed.classPatchOpener!==origin.classPatchOpener||
      !classPatchChangeRolloutSelector(origin.classPatchOpener,origin.to)))return false;

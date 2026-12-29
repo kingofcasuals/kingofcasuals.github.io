@@ -191,12 +191,35 @@ const base=new URL('/',process.argv[2]).href;
     await p.goBack();await crafting.waitFor();
     a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
     await focusCraftingLink(chaos);
-    // The same exact destination by pointer does not get a keyboard receipt.
-    await chaos.click();await chaosDetail.waitFor();
-    a.equal(await p.evaluate(()=>location.hash),'#item=currency%3Achaos-orb%3Aregular');
-    a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null));
-    await p.goBack();await crafting.waitFor();
-    a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+    // The exact crafting card now owns a distinct native pointer receipt.
+    for(const [link,slug,detail] of [
+     [chaos,'chaos-orb',chaosDetail],
+     [steps.nth(2).getByRole('link',{name:'Regal Orb',exact:true}),'regal-orb',p.getByRole('region',{name:'Regal Orb item details',exact:true}).locator('[data-current-basic-currency101]')],
+     [risks.nth(0).getByRole('link',{name:'Orb of Alchemy',exact:true}),'orb-of-alchemy',p.getByRole('region',{name:'Orb of Alchemy item details',exact:true}).locator('[data-current-basic-currency101]')]
+    ]){
+     const id=await link.getAttribute('id'),hash='#item=currency%3A'+slug+'%3Aregular';
+     await link.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+     const source=await link.evaluate(el=>{
+      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      const r=[...el.getClientRects()].find(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+      return r&&{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,scroll:scrollY,index:navigation.currentEntry.index,key:navigation.currentEntry.key};
+     });
+     a.ok(source,id);await p.mouse.click(source.x,source.y);
+     await detail.waitFor();a.equal(await p.evaluate(()=>location.hash),hash);
+     a.equal(await detail.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+     const arrival=await p.evaluate(()=>({marker:history.state?.rolloutArrival,index:navigation.currentEntry.index,previous:navigation.entries()[navigation.currentEntry.index-1]?.key}));
+     a.equal(arrival.marker?.pointerCrafting,true);a.equal(arrival.marker?.to,hash);a.equal(arrival.index,source.index+1);a.equal(arrival.previous,source.key);
+     for(let visit=0;visit<2;visit++){
+      await p.goBack();await crafting.waitFor();a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+      await focusCraftingLink(link);
+      await p.waitForFunction(({id,source})=>{
+       const el=document.getElementById(id),m=history.state?.rolloutOrigin;
+       return navigation.currentEntry.key===source.key&&m?.pointerCrafting===true&&m.openerId===id&&Math.abs(scrollY-source.scroll)<=8&&
+        [...el.getClientRects()].some(r=>Math.abs(r.top-source.top)<=8);
+      },{id,source});
+      if(!visit){await p.goForward();await detail.waitFor();a.deepEqual(await p.evaluate(()=>history.state?.rolloutArrival),arrival.marker);}
+     }
+    }
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     const reshape=p.locator('#page-tips.active #gem-reshaping-details'),reshapeSummary=reshape.locator(':scope > summary');
     a.match(await reshapeSummary.innerText(),/Added support sockets reset to two\./);

@@ -538,12 +538,62 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.waitForFunction(({y,id})=>{const el=document.getElementById(id);return Math.abs(scrollY-y)<=8&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));},{y:start.y,id:'tip-crafting-artificer-s-orb'});
   assert.ok(await overflow());
   assert.equal(await p.getByRole('link',{name:'Back to all Tips',exact:true}).getAttribute('href'),'../#page=tips');
-  // A normal pointer visit still uses the browser's navigation without a keyboard receipt.
-  await p.goto(base+'#page=tips');await checklist.waitFor({state:'visible'});
-  await checklist.click();await p.waitForURL(landing);
-  await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
-  await checklist.waitFor({state:'visible'});
-  assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+  // Both exact standalone CTAs also own a genuine native pointer Back.
+  for(const [link,destination,nextText] of [[checklist,landing,'Combat and controller controls'],[craftingPage,craftingLanding,'New to PoE? A few terms that will help']]){
+   await p.goto(base+'#page=tips');await link.waitFor({state:'visible'});
+   const id=await link.getAttribute('id');
+   await link.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+   const origin=await link.evaluate(el=>{
+    const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?
+     {x:r.x+r.width/2,cy:r.y+r.height/2,y:scrollY,top:r.top,key:navigation.currentEntry.key,index:navigation.currentEntry.index}:null;
+   });
+   assert.ok(origin,id);await p.mouse.click(origin.x,origin.cy);await p.waitForURL(destination);
+   const arrived=await p.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,previous:navigation.entries()[navigation.currentEntry.index-1]?.key}));
+   assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);
+   for(let visit=0;visit<2;visit++){
+    await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
+    await link.waitFor({state:'visible'});
+    await p.waitForFunction(({id,origin,arrived})=>{
+     const el=document.getElementById(id),r=el?.getBoundingClientRect(),entry=navigation.currentEntry,m=entry.getState()?.tipsStandaloneOrigin;
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     return m?.pointer===true&&m.id===id&&m.key===origin.key&&m.destinationKey===arrived.key&&entry.key===origin.key&&
+      r&&document.activeElement===el&&Math.abs(scrollY-origin.y)<=8&&Math.abs(r.top-origin.top)<=8&&r.top>=edge-.5&&r.bottom<=innerHeight&&
+      el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },{id,origin,arrived});
+    if(!visit){await p.goForward({waitUntil:'domcontentloaded'});await p.waitForURL(destination);}
+   }
+   await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
+   assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+  }
+  // A canceled trusted click must not mint a marker even when another
+  // handler starts a source-less script navigation to the same destination.
+  for(const compete of [false,true]){
+   await p.goto(base+'#page=tips');await craftingPage.waitFor({state:'visible'});
+   await craftingPage.evaluate(el=>{
+    el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   });
+   const point=await craftingPage.evaluate(el=>{
+    const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?{x:r.x+r.width/2,y:r.y+r.height/2}:null;
+   });
+   assert.ok(point);
+   await craftingPage.evaluate((el,compete)=>{
+    const cancel=e=>{
+     if(!el.contains(e.target))return;
+     document.removeEventListener('click',cancel);
+     e.preventDefault();
+     if(compete)location.assign(el.href);
+    };
+    document.addEventListener('click',cancel);
+   },compete);
+   await p.mouse.click(point.x,point.y);
+   if(compete){
+    await p.waitForURL(craftingLanding);await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
+    await craftingPage.waitFor({state:'visible'});
+   }else assert.equal(await p.evaluate(()=>location.hash),'#page=tips');
+   assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+  }
   await p.close(); console.log('PASS',engine,width,'standalone crafting basics, exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}
