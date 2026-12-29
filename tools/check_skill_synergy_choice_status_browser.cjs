@@ -26,7 +26,7 @@ const base=new URL('/',process.argv[2]).href;
   await main.focus();if(e==='chromium'){
    const ordinary=['','bow','crossbow','dagger','mace','quarterstaff','spear','talisman','sword-1h','sword-2h','sword-dual','sword-armoured','sword-buckler','armoured-shield','other'];
    const values=await main.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
-   A.deepEqual(values.slice(0,ordinary.length),ordinary);A.equal(values[ordinary.length],'adonias-ego');A.equal(values.at(-1),'screamcatcher');
+   A.deepEqual(values.slice(0,ordinary.length),ordinary);A.equal(values[ordinary.length],'adonias-ego');A.equal(values.at(-1),'windripper');
    await main.press('Home');
    A.equal(await main.inputValue(),'');
    for(const value of ordinary.slice(1))await main.press('ArrowDown');

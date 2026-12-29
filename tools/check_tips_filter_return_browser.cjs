@@ -67,6 +67,17 @@ const state=(p,selector)=>p.evaluate(async selector=>{
     assert.deepEqual(await link.evaluate(e=>[e===document.activeElement,e.href,e.target,e.rel]),[true,url,'_blank','noopener noreferrer']);
     assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),nextOrigin);
    }
+   for(const [label,href] of [
+    ['Artificer’s Orb','#item=currency%3Aartificer-s-orb%3Aregular'],
+    ['Gemcutter’s Prism','#item=currency%3Agemcutter-s-prism%3Aregular'],
+    ['Blacksmith’s Whetstone','#item=currency%3Ablacksmith-s-whetstone%3Aregular']
+   ]){
+    const link=tips.locator('#tip-sockets-quality-currency').getByRole('link',{name:label,exact:true});
+    assert.equal(await link.count(),1);
+    await p.keyboard.press('Tab');
+    assert.deepEqual(await link.evaluate(e=>[e===document.activeElement,e.getAttribute('href'),e.target,e.rel]),[true,href,'','']);
+    assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),nextOrigin);
+   }
    const currency=tips.locator('#tip-sockets-quality-currency').getByRole('link',{name:'1.0.1 currency data ↗',exact:true});
    assert.equal(await currency.count(),1);
    await p.keyboard.press('Tab');

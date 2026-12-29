@@ -29,10 +29,18 @@ const base=new URL('/',process.argv[2]).href;
     const values=await weapon.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
     assert.deepEqual(values.slice(0,ordinary.length),ordinary);
     assert.equal(values[ordinary.length],'adonias-ego');
-    assert.equal(values.at(-1),'screamcatcher');
+    const namedTail=['screamcatcher','shattered-moon','shiversting','the-flame-of-hope','the-last-lament','the-ordained','the-unborn-lich','the-watcher-in-the-dark','whispering-ice','twisted-empyrean','viper-s-pledge','windripper'];
+    assert.deepEqual(values.slice(-namedTail.length),namedTail);
     await weapon.focus();
-    // End reaches the final real named Unique, not the moved ordinary fallback.
+    // End reaches the alphabetically final named Unique, not the moved ordinary fallback.
     await p.keyboard.press('End'); await p.keyboard.press('Enter');
+    assert.equal(await weapon.inputValue(),'windripper');
+    assert.equal(await weapon.evaluate(e=>e===document.activeElement),true);
+    assert.deepEqual(await skill.locator('option:not([value=""])').evaluateAll(nodes=>nodes.map(n=>n.value)),['picker-perfect-squall']);
+    assert.equal(await skill.isDisabled(),false);
+    // Preserve the original named staff check using native traversal of the verified tail.
+    for(const value of namedTail.slice(1))await p.keyboard.press('ArrowUp');
+    await p.keyboard.press('Enter');
     assert.equal(await weapon.inputValue(),'screamcatcher');
     assert.equal(await weapon.evaluate(e=>e===document.activeElement),true);
     assert.deepEqual(await skill.locator('option:not([value=""])').evaluateAll(nodes=>nodes.map(n=>n.value)),['picker-staff-unleash']);

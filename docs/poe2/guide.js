@@ -3101,7 +3101,7 @@ function exactCurrentCatalogueHint(items,query){
       [item.name,...(item.aliases||[])].some(n=>normalizeLedgerSearch(n)===term))return item;
   }
   // Exact shared-table currency names only; no alias/variant transfer or patch-result override.
-  const tableCurrencies={"currency:artificer-s-orb:regular":["Artificer's Orb","Orb"],"currency:gemcutter-s-prism:regular":["Gemcutter's Prism","Stackable Currency"],"currency:blacksmith-s-whetstone:regular":["Blacksmith's Whetstone","Stackable Currency"]};
+  const tableCurrencies={"currency:artificer-s-orb:regular":["Artificer's Orb","Orb"],"currency:gemcutter-s-prism:regular":["Gemcutter's Prism","Stackable Currency"],"currency:blacksmith-s-whetstone:regular":["Blacksmith's Whetstone","Stackable Currency"],"currency:arcanist-s-etcher:regular":["Arcanist's Etcher","Stackable Currency"],"currency:armourer-s-scrap:regular":["Armourer's Scrap","Stackable Currency"],"currency:glassblower-s-bauble:regular":["Glassblower's Bauble","Stackable Currency"]};
   const tablePin=Object.hasOwn(tableCurrencies,item.id)?tableCurrencies[item.id]:null;
   if(tablePin&&item.kind==='currency'&&item.slot===tablePin[1]&&item.name===tablePin[0]&&
      item.variant==='regular'&&item.current_basic_currency_101===true&&!item.named_upgrade_of&&
@@ -9317,6 +9317,8 @@ const tipsCraftingItemSlugs=Object.freeze(['orb-of-transmutation','orb-of-augmen
 function tipsCraftingRolloutSelector(openerId,to){
  const slug=tipsCraftingItemSlugs.find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
  if(slug)return '#page-tips #tip-first-weapon-crafting #'+openerId+'[href="'+to+'"]';
+ const quality=['artificer-s-orb','gemcutter-s-prism','blacksmith-s-whetstone'].find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
+ if(quality)return '#page-tips #quick-1-0-tips > details[open] #tip-sockets-quality-currency #'+openerId+'[href="'+to+'"]';
  const sockets=['lesser-jeweller-s-orb','greater-jeweller-s-orb','perfect-jeweller-s-orb'].find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
  return sockets?'#page-tips #gem-reshaping-details[open] #tip-gem-sockets #'+openerId+'[href="'+to+'"]':null;
 }

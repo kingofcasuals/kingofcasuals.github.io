@@ -220,6 +220,35 @@ const base=new URL('/',process.argv[2]).href;
     a.ok(await socketRule.evaluate(e=>e===document.activeElement),'native next source-link focus after returning from Perfect Jeweller');
     a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),beforeNextLink);
     a.equal(await reshape.getAttribute('open'),'');
+    // Current source-checked sockets/quality links stay inside their own optional Gear disclosure.
+    const qualitySummary=section.locator(':scope > details > summary').filter({hasText:'Gear and passive tree checks'});
+    const qualityGroup=qualitySummary.locator('xpath=..'),qualityNote=qualityGroup.locator('#tip-sockets-quality-currency');
+    a.equal(await qualityGroup.getAttribute('open'),null);
+    await qualitySummary.press('Enter');await qualityNote.waitFor();
+    a.deepEqual(await qualityNote.locator('a').evaluateAll(es=>es.map(e=>[e.innerText,e.getAttribute('href'),e.target,e.rel])),[["Artificer’s Orb","#item=currency%3Aartificer-s-orb%3Aregular","",""],["Gemcutter’s Prism","#item=currency%3Agemcutter-s-prism%3Aregular","",""],["Blacksmith’s Whetstone","#item=currency%3Ablacksmith-s-whetstone%3Aregular","",""],["1.0.1 currency data ↗","https://vaal.tools/crafting/?tab=soulcores","_blank","noopener noreferrer"]]);
+    const qualityLink=qualityNote.getByRole('link',{name:'Artificer’s Orb',exact:true}),qualityHash='#item=currency%3Aartificer-s-orb%3Aregular';
+    const qualityOrigin=await p.evaluate(()=>location.hash);
+    await qualityLink.press('Enter');
+    const qualityPane=p.getByRole('region',{name:"Artificer's Orb item details",exact:true}).locator('[data-current-basic-currency101]');
+    await qualityPane.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),qualityHash);
+    a.equal(await qualityPane.locator('p').first().innerText(),'Add an Augment Socket to a martial weapon, wand, staff or armour.');
+    const qualityBackVisible=()=>{
+     const el=document.querySelector('#page-tips.active #quick-1-0-tips > details[open] #tip-sockets-quality-currency #tip-crafting-artificer-s-orb');
+     if(!el||document.activeElement!==el)return false;
+     const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+    };
+    await p.goBack();await qualityNote.waitFor();
+    a.equal(await p.evaluate(()=>location.hash),qualityOrigin);
+    a.equal(await qualityGroup.getAttribute('open'),'');
+    await p.waitForFunction(qualityBackVisible);
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    a.ok(await p.evaluate(qualityBackVisible),'Artificer exact Back focus/hit after deferred restoration');
+    const qualityPair=await craftingOriginReceipt();a.equal(qualityPair?.openerId,'tip-crafting-artificer-s-orb');a.equal(qualityPair?.page,'tips');a.equal(qualityPair?.from,qualityOrigin);
+    // Move actual keyboard focus to the next link, then close only this disclosure.
+    await p.keyboard.press('Tab');a.ok(await qualityNote.getByRole('link',{name:'Gemcutter’s Prism',exact:true}).evaluate(e=>e===document.activeElement));
+    await qualitySummary.press('Space');a.equal(await qualityGroup.getAttribute('open'),null);
     // First Ascendancy: the readable quest sequence is a normal visible card, not a disclosure.
     const firstAsc=p.locator('#page-tips.active .starter-grid > #tip-first-ascendancy');
     await firstAsc.waitFor();

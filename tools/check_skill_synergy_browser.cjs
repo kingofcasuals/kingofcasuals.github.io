@@ -54,7 +54,7 @@ async function checkFissureRule(card){
   A.equal(await weapon.locator('option[value="other"]').innerText(),'My weapon isn’t listed');
   // Ordinary fallback is before the exact named Unique group, not behind it.
   const ordinaryWeapons=["","bow","crossbow","dagger","mace","quarterstaff","spear","talisman","sword-1h","sword-2h","sword-dual","sword-armoured","sword-buckler","armoured-shield"];
-  const namedWeapons=["adonias-ego","atziris-rule","the-last-lament","whispering-ice","twisted-empyrean","atziris-contempt","the-ordained","fury-of-the-king","nightfall","liminal-coil","runeseeker-s-call","agnar","belmund-s-bane","benevolence","elysium","oro-s-sacrifice","riptide","windripper","lifesprig","ashcaller","the-unborn-lich","the-watcher-in-the-dark","fairgraves-curse","makoto","penance","shattered-moon","shiversting","the-flame-of-hope","bow-the-thaumic-draw","viper-s-pledge","sable-edge","ervig-s-ruin","screamcatcher"];
+  const namedWeapons=["adonias-ego","agnar","ashcaller","atziris-contempt","atziris-rule","belmund-s-bane","benevolence","bow-the-thaumic-draw","elysium","ervig-s-ruin","fairgraves-curse","fury-of-the-king","lifesprig","liminal-coil","makoto","nightfall","oro-s-sacrifice","penance","riptide","runeseeker-s-call","sable-edge","screamcatcher","shattered-moon","shiversting","the-flame-of-hope","the-last-lament","the-ordained","the-unborn-lich","the-watcher-in-the-dark","whispering-ice","twisted-empyrean","viper-s-pledge","windripper"];
   const weaponOrder=control=>control.locator('option').evaluateAll(es=>es.map(e=>e.value));
   A.deepEqual(await weaponOrder(weapon),[...ordinaryWeapons,'other',...namedWeapons]);
   A.deepEqual(await weaponOrder(swap),[...ordinaryWeapons,...namedWeapons]);
