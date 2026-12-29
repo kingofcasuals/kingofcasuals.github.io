@@ -72,29 +72,44 @@ const watchActive=locator=>locator.evaluate(el=>{
    await cta.focus();
    await cta.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollTo({top:Math.max(110,scrollY+(r.top+r.bottom-innerHeight)/2),behavior:'instant'});});
    assert.ok(await watchActive(cta));
-   // Focus may finish its native scroll after the initial instant centering.
-   // Establish an independent, visible and stable origin before activating it.
-   const settled=await p.waitForFunction(async()=>{
-    const sample=()=>{
+   // Playwright's RAF polling tests synchronous truthiness before resolving
+   // the result. Return false until four consecutive actual samples agree.
+   let settled;
+   try{
+    settled=await p.waitForFunction(()=>{
      const link=document.querySelector('#page-overview.active #hero-patch-action');
-     if(!link||link!==document.activeElement||document.readyState!=='complete'||document.fonts.status!=='loaded')return null;
+     const prior=window.__homePatchStableOrigin;
+     const reset=()=>{window.__homePatchStableOrigin=null;return false;};
+     if(!link||link!==document.activeElement||document.readyState!=='complete'||document.fonts.status!=='loaded'||scrollY<100)return reset();
      const r=link.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
       .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
-     if(r.top<top||r.bottom>innerHeight||!link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))return null;
-     return {y:scrollY,hash:location.hash,historySize:history.length,rect:[r.top,r.bottom,r.left,r.right],top};
-    };
-    const first=sample();if(!first)return false;
-    let current=first;
-    for(let i=0;i<3;i++){
-     await new Promise(requestAnimationFrame);
-     current=sample();
-     if(!current||current.hash!==first.hash||current.historySize!==first.historySize||
-        Math.abs(current.y-first.y)>.5||Math.abs(current.top-first.top)>.5||
-        current.rect.some((v,i)=>Math.abs(v-first.rect[i])>.5))return false;
-    }
-    return current;
-   });
-   const {y:previousY,hash:previousHash,historySize}=await settled.jsonValue();
+     if(!r.width||!r.height||r.top<top||r.bottom>innerHeight||!link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))return reset();
+     const current={y:scrollY,hash:location.hash,historySize:history.length,rect:[r.top,r.bottom,r.left,r.right],top,frames:1};
+     if(prior&&current.hash===prior.hash&&current.historySize===prior.historySize&&
+        Math.abs(current.y-prior.y)<=.5&&Math.abs(current.top-prior.top)<=.5&&
+        current.rect.every((v,i)=>Math.abs(v-prior.rect[i])<=.5)){
+      // Compare every sample to the same first frame, not a slowly drifting chain.
+      prior.frames++;
+      return prior.frames>=4?current:false;
+     }
+     window.__homePatchStableOrigin=current;
+     return false;
+    });
+   }catch(error){
+    try{
+     console.error('Home patch origin readiness failed',JSON.stringify({engine,width,position:await p.evaluate(()=>{
+      const link=document.getElementById('hero-patch-action'),r=link?.getBoundingClientRect();
+      return {hash:location.hash,y:scrollY,rect:r?.toJSON(),active:document.activeElement?.id,
+       hit:!!(r&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))),
+       readyState:document.readyState,fonts:document.fonts.status,viewport:[innerWidth,innerHeight],
+       scrollHeight:document.documentElement.scrollHeight,lastSample:window.__homePatchStableOrigin};
+     })}));
+    }catch(diagnosticError){console.error('Home patch readiness diagnostic unavailable',String(diagnosticError));}
+    throw error;
+   }
+   const priorPosition=await settled.jsonValue();
+   assert.ok(priorPosition&&typeof priorPosition==='object'&&Number.isFinite(priorPosition.y),JSON.stringify({priorPosition}));
+   const {y:previousY,hash:previousHash,historySize}=priorPosition;
    assert.ok(previousY>=100,'exercise restoration to a nonzero prior position');
    // The CTA already owns focus. Send one genuine native Enter without a
    // locator's additional focus preparation or scroll before key dispatch.
