@@ -6453,8 +6453,15 @@ function watchMediaReferenceStickyGrowth(link,stillFocused,drops=false){
   const box=link.getBoundingClientRect();
   if(drops){
    // The full Drops span may be taller than the viewport; keep its start visible.
-   if(box.height>0&&box.top<edge-.5)
-    window.scrollBy({top:box.top-edge-8,behavior:'instant'});
+   // A transient visual viewport offset can shift the sticky mobile bar up.
+   // Keep the Drops title clear of its measured height as that offset settles.
+   let alignmentEdge=edge;
+   if(mobileSticky&&bar.isConnected&&bar.offsetHeight&&getComputedStyle(bar).position==='sticky'&&window.visualViewport?.offsetTop>0){
+    const barBox=bar.getBoundingClientRect();
+    if(barBox.top<-.5&&barBox.bottom>0)alignmentEdge=Math.max(edge,barBox.height);
+   }
+   if(box.height>0&&box.top<alignmentEdge-.5)
+    window.scrollBy({top:box.top-alignmentEdge-8,behavior:'instant'});
    return;
   }
   const top=edge+4,bottom=(window.visualViewport?.height||innerHeight)-4;
