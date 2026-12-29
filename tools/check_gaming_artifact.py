@@ -327,6 +327,78 @@ def extract(html, name):
     require(m is not None, f"Missing {name}")
     return json.loads(m.group(1))
 
+def check_standard_upgrade_art_pins(artifact, authored, compiled_index):
+    """Reject stale approved art references before installing or launching browsers."""
+    tooling = authored.parents[1] / "tools"
+    legacy = decode_item_catalogue((tooling / "standard_upgrade_art_reference_101.json").read_text(encoding="utf-8"))
+    proof = decode_item_catalogue((tooling / "standard_upgrade_art_reference_101_current.json").read_text(encoding="utf-8"))
+    module = (authored / "item-catalogue.mjs").read_text(encoding="utf-8")
+
+    def literal(name):
+        prefix = " const " + name + "=Object.freeze("
+        require(module.count(prefix) == 1, "Missing or duplicate standard art table: " + name)
+        tail = module.split(prefix, 1)[1]
+        # Decode only the authored JSON literal, not JavaScript; strict decode rejects duplicate keys.
+        _, end = json.JSONDecoder().raw_decode(tail)
+        require(tail[end:].startswith(");"), "Malformed standard art table: " + name)
+        value = decode_item_catalogue(tail[:end])
+        require(isinstance(value, dict), "Invalid standard art table: " + name)
+        return value
+
+    parents, refs = {}, {}
+    parent_fields = ("height", "image", "ledger_entry", "mode", "name", "parent_sha",
+                     "slot", "source", "unique_id", "vaal_source", "version", "width")
+    for parent in proof:
+        parent_id = parent["parent"]
+        require(parent_id not in parents, "Duplicate standard art proof parent: " + parent_id)
+        parents[parent_id] = {key: parent[key] for key in parent_fields}
+        for ref in parent["references"]:
+            id_ = ref["id"]
+            require(id_ not in refs and id_ not in legacy, "Duplicate standard art proof reference: " + id_)
+            refs[id_] = {**{key: value for key, value in ref.items() if key != "id"}, "parent": parent_id}
+    require((len(legacy), len(parents), len(refs)) == (29, 249, 259),
+            "Reviewed standard art reference scope changed")
+    for name, expected in (("standardUpgradeArtPins", legacy),
+                           ("currentStandardUpgradeArtParents", parents),
+                           ("currentStandardUpgradeArtRefs", refs)):
+        actual = literal(name)
+        changed = sorted(key for key in actual.keys() | expected.keys()
+                         if key not in actual or key not in expected or actual[key] != expected[key])
+        require(not changed, "Standard art runtime/witness mismatch: " + name + " " + ", ".join(changed))
+
+    items = compiled_index["items"]
+    by_id = {row["id"]: row for row in items}
+    named = {row["id"] for row in items if row.get("named_upgrade_of")}
+    pins = {**legacy, **{id_: {**parents[ref["parent"]], **ref} for id_, ref in refs.items()}}
+    require(len(by_id) == len(items) and len(named) == 305 and set(pins) <= named and len(named - pins.keys()) == 17,
+            "Reviewed standard art upgrade/hold scope changed")
+    require(all(not by_id[id_].get("thumbnail") for id_ in named),
+            "Unexpected exact named-upgrade thumbnail")
+    ledger_art = decode_item_catalogue((authored / "entry-art.json").read_text(encoding="utf-8"))
+    def detail_matches(row, sha):
+        detail = row["detail"]
+        path = artifact / detail["url"]
+        return (detail["sha256"] == sha and not path.is_symlink() and path.is_file()
+                and hashlib.sha256(path.read_bytes()).hexdigest() == sha)
+
+    for id_, pin in pins.items():
+        row, parent = by_id[id_], by_id[pin["parent"]]
+        require(row["named_upgrade_of"] == parent["id"] and parent["variant"] == "regular" and
+                row["variant"] == pin["variant"] and
+                all(r["kind"] == "unique" and r["name"] == pin["name"] and r["slot"] == pin["slot"] for r in (row, parent)),
+                "Standard art identity changed: " + id_)
+        require(detail_matches(row, pin["upgrade_sha"]), "Stale standard art upgrade detail pin: " + id_)
+        require(detail_matches(parent, pin["parent_sha"]), "Stale standard art parent detail pin: " + id_)
+        art = parent["thumbnail"]
+        if pin.get("mode") in ("approved_ledger_standalone", "approved_ggg_ledger_standalone"):
+            require(art == {"entry_id": pin["ledger_entry"]} and pin["ledger_entry"] in parent.get("ledger_ids", []) and
+                    ledger_art[pin["ledger_entry"]][:3] == [pin["image"], pin["width"], pin["height"]],
+                    "Standard art ledger reference changed: " + id_)
+        else:
+            require(art == {"image": pin["image"], "width": pin["width"], "height": pin["height"],
+                            "badge": "0.5.5 art" if id_ in refs else ""},
+                    "Standard art thumbnail changed: " + id_)
+
 def check(artifact, authored):
     artifact = Path(artifact).resolve(strict=True)
     authored = Path(authored).resolve(strict=True)
@@ -485,6 +557,7 @@ def check(artifact, authored):
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
         compiled_index=decode_item_catalogue((artifact/'data/item-catalogue/index.json').read_text(encoding='utf-8'))
+        check_standard_upgrade_art_pins(artifact, authored, compiled_index)
         crossbow_reload_pins={
             'base:alloy-crossbow:regular': (0.7, '7baabd68445c638522284db791232f52d850e5bab87e6357926e6413be3d6f99'),
             'base:blackfire-crossbow:regular': (0.85, '65373e1759231e019d8fa9336b389c6fb1da13f4688fda15ee7ae8af578b0797'),

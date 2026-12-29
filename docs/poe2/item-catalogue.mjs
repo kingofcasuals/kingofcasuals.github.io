@@ -50,7 +50,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const artCredit=createArtCredit();
  const crossbowCompare=document.createElement('details');
  crossbowCompare.className='roll-box';crossbowCompare.hidden=true;crossbowCompare.dataset.crossbowReloadComparison='';
- disclosure.results.append(pager,crossbowCompare,artCredit,list);
+ const removedCrossbowNote=document.createElement('p');
+ removedCrossbowNote.className='starter-note';removedCrossbowNote.dataset.crossbowRemovedHidden='';
+ removedCrossbowNote.textContent='Removed items hidden. Choose All items to see them.';removedCrossbowNote.hidden=true;
+ disclosure.results.append(pager,removedCrossbowNote,crossbowCompare,artCredit,list);
  function createArtCredit(){const note=document.createElement('p');note.className='card-art-credit';note.textContent='Artwork: Grinding Gear Games · Sources and versions in Details.';note.hidden=true;return note;}
  function createDisclosure(){
   const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';
@@ -8566,6 +8569,7 @@ function renderNamedUpgrade(envelope,row){
   const committedQuery=search.value, committedVersion=evidenceFilter.value;
   olderDisclosureObserver?.disconnect();
   crossbowCompare.hidden=true;crossbowCompare.open=false;crossbowCompare.replaceChildren();
+  removedCrossbowNote.hidden=true;
   otherVersion.hidden=true;
   if(!index) status.textContent = 'Loading catalogue…';
   try { index ||= await (indexPromise ||= loadIndex().catch(error=>{indexPromise=null;throw error;})); }
@@ -8627,11 +8631,15 @@ function renderNamedUpgrade(envelope,row){
   };
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
+  // Keep the source/filter records and full reload-comparison input intact.
+  // Only the broad current crossbow browse omits explicitly removed entries.
+  const crossbowBrowse=committedVersion==='current'&&['crossbow','crossbows'].includes(literal);
+  const browseOrdered=crossbowBrowse?ordered.filter(r=>!r.filter_statuses?.includes('removed')):ordered;
   if(arrival&&exact){focusId=exact.id;if(focusItemBlock==='nearest')focusItemBlock='center';}
-  const exactIndex=exact?ordered.findIndex(r=>r.id===exact.id):-1;
+  const exactIndex=exact?browseOrdered.findIndex(r=>r.id===exact.id):-1;
   // An explicit item link wins over an incompatible saved query without adding a 26th row.
   const unfiltered=!!exact&&exactIndex<0;
-  const results=unfiltered?[exact]:ordered;
+  const results=unfiltered?[exact]:browseOrdered;
   if(!results.length&&tokens.length&&!openId&&committedVersion!=='all'){
    const showHistorical=committedVersion==='current';
    if(index.some(r=>!!r.historical_identity===showHistorical&&matchesQuery(r))){
@@ -8664,8 +8672,9 @@ function renderNamedUpgrade(envelope,row){
    'Showing '+(start+1)+'–'+(start+shown.length)+' of '+results.length+(results.length===1?' matching item.':' matching items.');
   if(openId&&!exact)status.textContent+=' Item link not found.';};
   refreshItemCount();
+  removedCrossbowNote.hidden=unfiltered||browseOrdered.length===ordered.length;
   pager.hidden=pageCount===1;
-  if(!openId&&committedVersion==='current'&&['crossbow','crossbows'].includes(trim(committedQuery))){
+  if(!openId&&crossbowBrowse){
    const bases=ordered.filter(r=>r.kind==='base'&&r.slot==='Crossbow'&&r.variant==='regular'&&!r.historical_identity);
    const known=bases.filter(r=>!r.renamed_to&&!r.withdrawn_filter_notice&&!r.filter_statuses?.includes('removed')&&
     r.crossbow_base_reload?.build==='1.0.0.2'&&Number.isFinite(r.crossbow_base_reload.seconds)&&r.crossbow_base_reload.seconds>0&&r.crossbow_base_reload.seconds<10);
