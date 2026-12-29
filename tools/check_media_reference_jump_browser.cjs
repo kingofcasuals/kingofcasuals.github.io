@@ -36,13 +36,13 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   if(width===390)await p.addInitScript(()=>{
    // Failure diagnostics only: retain a short passive event history for each
    // real reference-pointer round trip. No layout reads in event callbacks.
-   const ring=[];let recording=false;
+   const ring=[],calls=[];let recording=false,callSerial=0;
    const identity=element=>element?.getAttribute?.('href')||element?.id||element?.tagName||null;
    const record=event=>{
     if(event.type==='pointerdown'){
      const href=event.target.closest?.('#page-media.active .media-foot-links a')?.getAttribute('href');
      if(location.hash==='#page=media'&&event.isTrusted&&['#items','#page=p100'].includes(href)){
-      ring.length=0;recording=true;
+      ring.length=0;calls.length=0;recording=true;
      }
     }
     if(!recording||!['#page=media','#items','#page=p100'].includes(location.hash))return;
@@ -60,6 +60,37 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
     window.addEventListener(type,record,{capture:true,passive:true});
    for(const type of ['scroll','resize'])visualViewport?.addEventListener(type,record,{passive:true});
    window.mediaBackScrollTrace=ring;
+   window.mediaBackScrollCalls=calls;
+   const sequence=()=>{try{return guideViewSequence;}catch{return null;}};
+   const snapshot=target=>({t:performance.now(),hash:location.hash,y:scrollY,
+    x:target?.matches?.('.media-strip')?target.scrollLeft:null,active:identity(document.activeElement),
+    entry:history.state?.mediaVisit||null,sequence:sequence()});
+   const wrap=(owner,name,scope,accept)=>{
+    const original=owner[name];
+    owner[name]=function(...args){
+     let sample=null;
+     // Only record the exact active pointer round-trip; native dispatch and
+     // native return/throw semantics are untouched, even if diagnostics fail.
+     try{
+      if(recording&&['#page=media','#items','#page=p100'].includes(location.hash)&&accept(this)){
+       const arg=args.map(value=>value&&typeof value==='object'?
+        {top:value.top,left:value.left,behavior:value.behavior,preventScroll:value.preventScroll}:value);
+       sample={id:++callSerial,scope,method:name,arg,target:scope==='window'?null:
+        this.getAttribute('aria-labelledby')||identity(this),before:snapshot(this)};
+      }
+     }catch{}
+     try{return Reflect.apply(original,this,args);}
+     finally{if(sample)try{
+      sample.after=snapshot(this);calls.push(sample);if(calls.length>48)calls.shift();
+     }catch{}}
+    };
+   };
+   for(const name of ['scrollTo','scrollBy']){
+    wrap(window,name,'window',()=>true);
+    wrap(Element.prototype,name,'rail',el=>el?.matches?.('#page-media.active .media-strip'));
+   }
+   for(const name of ['focus','blur'])wrap(HTMLElement.prototype,name,'reference',
+    el=>el?.matches?.('#page-media.active .media-foot-links a:is([href="#items"],[href="#page=p100"])'));
    window.addEventListener('hashchange',event=>{
     if(location.hash!=='#page=media'||!['#items','#page=p100'].includes(new URL(event.oldURL).hash))return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -75,7 +106,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const heading=media.getByRole('heading',{name:'Developer panels & reference links',exact:true});
   const counts=()=>media.locator('.media-strip').evaluateAll(rr=>rr.map(r=>r.querySelectorAll(':scope > .media-card').length));
   const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-  const state=()=>p.evaluate(()=>({hash:location.hash,length:history.length,documentId:window.mediaTestDocumentId,y:scrollY,
+  const state=()=>p.evaluate(()=>({hash:location.hash,length:history.length,documentId:window.mediaTestDocumentId,y:scrollY,t:performance.now(),
    rails:[...document.querySelectorAll('#page-media .media-strip')].map(r=>r.scrollLeft),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
   async function exactExternal(container,name,url){
    const link=container.getByRole('link',{name,exact:true});
@@ -210,18 +241,30 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    assert.ok(Math.abs(back.y-position.y)<=8,`Back restores Media document on ${hash} at ${width}px: expected ${position.y}, got ${back.y}`);
    }catch(error){
     if(width===390)try{
-     const diagnostic=await p.evaluate(hash=>{
+     const diagnostic=await p.evaluate(async hash=>{
       const rect=e=>e?.getBoundingClientRect().toJSON()||null;
       const active=document.activeElement;
       const opener=[...document.querySelectorAll('#page-media.active .media-foot-links a')].find(e=>e.getAttribute('href')===hash);
       const bar=[...document.querySelectorAll('.mobile-bar,.top-chrome')].map(e=>({rect:rect(e),position:getComputedStyle(e).position}));
       const vv=window.visualViewport;
-      return {trace:window.mediaBackScrollTrace,now:{hash:location.hash,y:scrollY,length:history.length,
+      const now={hash:location.hash,y:scrollY,t:performance.now(),length:history.length,
        entry:history.state?.mediaVisit||null,active:active?.getAttribute('href')||active?.id||active?.tagName,
        activeRect:rect(active),opener:rect(opener),card:rect(opener?.closest('.media-card')),
        rails:[...document.querySelectorAll('#page-media.active .media-strip')].map(e=>({x:e.scrollLeft,rect:rect(e)})),
        viewport:{width:innerWidth,height:innerHeight,offsetTop:vv?.offsetTop,pageTop:vv?.pageTop,visualHeight:vv?.height},
-       bar,latePointerRailScrolls:window.latePointerRailScrolls}};
+       bar,latePointerRailScrolls:window.latePointerRailScrolls};
+      const atFailure={trace:window.mediaBackScrollTrace.slice(),calls:window.mediaBackScrollCalls.slice(),now};
+      const frames=[];
+      // Failure-only extra observations cannot change the immediate assertion.
+      for(let i=0;i<4;i++){
+       await new Promise(done=>requestAnimationFrame(done));
+       frames.push({t:performance.now(),hash:location.hash,y:scrollY,
+        active:document.activeElement?.getAttribute('href')||document.activeElement?.id||document.activeElement?.tagName,
+        entry:history.state?.mediaVisit||null,sequence:typeof guideViewSequence==='number'?guideViewSequence:null,
+        x:[...document.querySelectorAll('#page-media.active .media-strip')].map(e=>e.scrollLeft),
+        vvY:window.visualViewport?.pageTop,vvTop:window.visualViewport?.offsetTop});
+      }
+      return {...atFailure,frames,afterFrames:{trace:window.mediaBackScrollTrace.slice(),calls:window.mediaBackScrollCalls.slice()}};
      },hash);
      console.error('Media Back vertical drift',JSON.stringify({engine,width,route:hash,position,back,diagnostic}));
     }catch(diagnosticError){console.error('Media Back diagnostic unavailable',String(diagnosticError));}
