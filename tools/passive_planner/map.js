@@ -867,10 +867,17 @@ function buildMessage(message){
 let rejectedBuildHash=null,openedBuildHash=null,lastObservedDraft=null;
 const localDraftKey='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
 let triedLocalDraft=false;
-let draftRecoveryKey=null;
-function draftMessage(text,recoveryKey=null){
- draftRecoveryKey=recoveryKey;
+let draftRecoveryKey=null,draftNoticeSuccess=false;
+function draftMessage(text,recoveryKey=null,success=false){
+ draftRecoveryKey=recoveryKey;draftNoticeSuccess=success;
  const status=$('planner-draft-status');status.hidden=!text;status.textContent=text;
+}
+// Inspect has its own current mode notice. Retire only old success notices,
+// while keeping the saved-draft receipt and any actionable storage warning.
+function dismissDraftSuccess(){
+ if(!draftNoticeSuccess)return;
+ draftNoticeSuccess=false;
+ const status=$('planner-draft-status');status.hidden=true;status.textContent='';
 }
 // One browser draft is shared between tabs. Never change this tab's plan or
 // URL in response to another tab, but don't keep promising draft recovery.
@@ -888,7 +895,7 @@ function storeLocalDraft(){
   if(openedBuildHash&&location.hash===openedBuildHash)stripBuildHash(encoded.fragment);
   else rememberBareDraft(encoded.fragment);
   openedBuildHash=null;
-  draftMessage('Draft saved in this browser.',encoded.fragment);
+  draftMessage('Draft saved in this browser.',encoded.fragment,true);
  }catch{draftMessage('Draft could not be saved in this browser. Copy the build link to keep it.');}
 }
 function rememberBareDraft(fragment){
@@ -934,7 +941,7 @@ function restoreLocalDraft({fromHistory=false,snapshot=null}={}){
  $('planner-apply').textContent='Apply class settings';
  const reopened=planner.shareBuild(planState);
  if(!fromHistory&&reopened.ok&&!snapshot){try{rememberBareDraft(reopened.fragment);}catch{}}
- draftMessage('Restored your draft from this browser.',reopened.ok?reopened.fragment:null);
+ draftMessage('Restored your draft from this browser.',reopened.ok?reopened.fragment:null,true);
  return true;
 }
 function resetCopiedLink(){
@@ -1343,7 +1350,7 @@ async function enablePlanner({focus=false,autoChoice}={}){
  }finally{button.disabled=false;openingPlanner=false;}
 }
 $('enable-planner').onclick=()=>void enablePlanner({focus:true});
-$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan stays open in this tab when you return to the planner.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
+$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;dismissDraftSuccess();if(node)show(node);search();if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan stays open in this tab when you return to the planner.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
 $('planner-class').onchange=()=>{updateAscendancyOptions();updateChoiceStatus();};
 $('planner-ascendancy').onchange=updateChoiceStatus;
 $('planner-choose').onclick=openClassChooser;

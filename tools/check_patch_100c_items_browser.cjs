@@ -5,7 +5,8 @@ const official='https://pathofexile2.com/community/post/12865';
 try{for(const width of [320,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  try{
-  await p.route('**/*',r=>r.request().url().startsWith(base)&&r.request().resourceType()!=='image'?r.continue():r.abort());
+  const sanguarArtPaths=new Set(["assets/currency-guide/sanguar-oil.26c1bf363da5ee85eaa176d00241122971445a815bcbf70e1192caad386bb038.svg","assets/currency-guide/sanguar-resin.64bde5c2be77cb7c0652cafbf56e3bca5e3c17687e78e33b77a8fa3cc28edf24.svg","assets/currency-guide/sanguar-thread.a2db4621acb0a5a6ab21f60b565408ca200e5c3f98ab190ee50dd53685f7a034.svg"].map(rel=>new URL(rel,base).href));
+  await p.route('**/*',r=>r.request().url().startsWith(base)&&(r.request().resourceType()!=='image'||sanguarArtPaths.has(r.request().url()))?r.continue():r.abort());
   const note=p.locator('[data-item-patch-announcement="1.0.0c"]');
   async function open(id,name){await p.goto(base+'#item='+encodeURIComponent(id));const pane=p.getByRole('region',{name:name+' item details',exact:true});await pane.waitFor();return pane;}
   for(const [slug,name,text] of [
@@ -65,6 +66,26 @@ try{for(const width of [320,1920]){
    await scope.selectOption('current');await exactRows(newName,[currentId]);
    await p.getByRole('heading',{name:newName,exact:true}).waitFor();a.equal(await p.getByRole('heading',{name:old,exact:true}).count(),0);
    await exactRows(old,[currentId]);await exactRows(newName,[currentId]);
+   const currentCard=rows.first().locator('..');
+   const symbol=currentCard.locator('[data-currency-guide-illustration="'+currentId+'"]'),image=symbol.locator('img');
+   await symbol.scrollIntoViewIfNeeded();
+   const expectedArt=[...sanguarArtPaths].find(url=>url.includes('/'+currentId.split(':')[1]+'.'));
+   a.ok(expectedArt);a.equal(await image.getAttribute('src'),'./'+new URL(expectedArt).pathname.replace(/^\//,''));
+   await p.waitForFunction(({id,path})=>{
+    const wrap=[...document.querySelectorAll('[data-currency-guide-illustration]')].find(e=>e.dataset.currencyGuideIllustration===id);
+    const im=wrap?.querySelector('img');
+    return im?.complete&&im.naturalWidth===64&&im.naturalHeight===64&&im.src===path&&im.currentSrc===path;
+   },{id:currentId,path:expectedArt});
+   await image.evaluate(im=>im.decode());
+   a.equal(await symbol.count(),1);a.equal(await symbol.getAttribute('role'),'img');
+   a.equal(await symbol.getAttribute('aria-label'),'Guide illustration, not game art');
+   a.equal(await symbol.locator('.card-art-badge').innerText(),'Guide art');
+   a.equal(await image.getAttribute('alt'),'');
+   a.equal(await symbol.locator('..').getAttribute('aria-describedby'),'guide-illustration-'+currentId);
+   a.equal(await rows.first().getAttribute('aria-expanded'),'false');
+   a.equal(await currentCard.locator('[data-item-card-art]').count(),0);
+   const artGeometry=await symbol.evaluate(e=>{const im=e.querySelector('img'),r=im.getBoundingClientRect(),c=e.closest('article').getBoundingClientRect();return im.complete&&im.naturalWidth===64&&im.naturalHeight===64&&getComputedStyle(im).objectFit==='contain'&&r.width>=44&&r.height>=44&&r.left>=Math.max(0,c.left)-.5&&r.right<=Math.min(innerWidth,c.right)+.5;});
+   a.ok(artGeometry,'closed original guide symbol remains contained');
    await rows.first().press('Enter');
    const currentPane=p.getByRole('region',{name:newName+' item details',exact:true}),rename=currentPane.locator('[data-current-currency-rename100c]');
    await rename.waitFor();a.match(await rename.innerText(),new RegExp('Renamed from '+old+' in 1.0.0c'));
@@ -97,7 +118,9 @@ try{for(const width of [320,1920]){
    await reciprocalBack(currentPane,pane,currentId,olderId,newName,'current');
    await p.goBack();await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id&&document.activeElement.getAttribute('aria-expanded')==='false',currentId);
    a.equal(await query.inputValue(),newName);a.equal(await scope.inputValue(),'current');
-   await scope.selectOption('historic');await exactRows(old,[olderId]);await rows.first().press('Enter');
+   await scope.selectOption('historic');await exactRows(old,[olderId]);
+   a.equal(await rows.first().locator('..').locator('[data-currency-guide-illustration],[data-item-card-art]').count(),0);
+   await rows.first().press('Enter');
    await note.waitFor();
    await reciprocalBack(pane,currentPane,olderId,currentId,old,'historic');
    await p.goBack();await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id&&document.activeElement.getAttribute('aria-expanded')==='false',olderId);

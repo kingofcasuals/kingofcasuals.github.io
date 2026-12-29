@@ -49,6 +49,13 @@ const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||
  await find(s,'35234');await q('planner-refund',s).press('Enter');
  a.equal(new URL(s.url()).hash,ranger,'keep usable link when the modified draft could not save');
  a.match(await q('planner-draft-status',s).textContent(),/could not be saved/);
+ await q('planner-inspect',s).press('Enter');
+ a.match(await q('planner-draft-status',s).innerText(),/could not be saved/);
+ a.equal(await q('planner-summary',s).isVisible(),false);
+ await q('enable-planner',s).press('Enter');
+ await q('planner-summary',s).getByText('Chosen nodes (1)',{exact:true}).waitFor();
+ a.match(await q('planner-draft-status',s).innerText(),/could not be saved/);
+ a.equal(new URL(s.url()).hash,ranger);
  console.log('PASS',width,'resume allocated build, explicit link wins without replacing draft, invalid link preserves draft, blocked storage nonblocking');
  await d.close();await c.close();
  }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

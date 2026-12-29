@@ -108,6 +108,70 @@ const cases=[
     await p.goBack();await p.waitForFunction(k=>document.activeElement.dataset.patchOrigin===k,key);
     assert.equal(await search.inputValue(),entity);
    }
+   // One published launch note applies to just these three named Runemastered bases.
+   const shared='p100-gear-runemastered-ab-aeterno-solus-ipse-sine-aequo';
+   const source='https://pathofexile2.com/community/post/683#:~:text=The%20Runemastered%20base%20types%20for%20Ab%20Aeterno%2C%20Solus%20Ipse%2C%20and%20Sine%20Aequo';
+   const scope=p.getByRole('combobox',{name:'Version',exact:true});
+   const ordinaryChange='p100-gear-unique-ab-aeterno';
+   for(const [slug,name,slot,basis,recipe] of [
+    ['ab-aeterno','Ab Aeterno','Boots','Runemastered Grand Cuisses','5500'],
+    ['solus-ipse','Solus Ipse','Helmet','Runemastered Grand Visage','4840'],
+    ['sine-aequo','Sine Aequo','Gloves','Runemastered Grand Manchettes','4420']
+   ]){
+    const key='unique:'+slug+':runemastered',standard='unique:'+slug+':regular',query='Runemastered '+name;
+    await search.fill(query);
+    const button=p.locator('button[data-item-id="'+key+'"]'),link=p.locator('a[data-patch-origin="'+key+'"]');
+    await button.waitFor();
+    assert.deepEqual(await p.locator('[data-item-results] button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[key]);
+    assert.equal(await button.getAttribute('aria-label'),'Details for '+query);
+    assert.equal(await button.locator('..').locator('.item-result-meta').first().innerText(),slot+' · 1.0.1 · Patch notes');
+    assert.equal(await link.getAttribute('href'),'#'+shared);
+    await button.press('Enter');
+    const panel=p.getByRole('region',{name:query+' item details',exact:true});
+    const upgrade=panel.locator('[data-current-named-upgrade]'),patch=panel.locator('[data-item-official-changes]');
+    await patch.getByRole('heading',{name:'Patch changes · 1.0',exact:true}).waitFor();
+    assert.equal(await patch.count(),1);assert.equal(await upgrade.count(),1);
+    const change=patch.getByText('Documented change',{exact:true}).locator('+dd');
+    assert.equal(await change.count(),1);
+    assert.equal(await change.evaluate(dd=>dd.firstChild.textContent.trim()),'The Runemastered base was improved in 1.0.');
+    assert.deepEqual(await patch.locator('dt').allTextContents(),['Documented change']);
+    const citation=change.getByRole('link',{name:'Read official source ↗',exact:true});assert.equal(await citation.getAttribute('href'),source);
+    assert.equal(await upgrade.getByRole('heading',{name:'Upgrade recipe · 1.0.1',exact:true}).count(),1);
+    assert.equal(await upgrade.getByRole('heading',{name:basis,exact:true}).count(),1);
+    assert.equal(await upgrade.getByText(recipe+' × Verisium',{exact:true}).count(),1);
+    assert.equal(await upgrade.getByRole('link',{name:'Standard '+name+' →',exact:true}).getAttribute('href'),'#item='+encodeURIComponent(standard));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await p.goBack();
+    await p.waitForFunction(k=>location.hash==='#items'&&document.activeElement?.dataset.itemId===k&&document.activeElement.getAttribute('aria-expanded')==='false',key);
+    await link.press('Enter');
+    const patchRow=p.locator('#page-p100.active [data-eid="'+shared+'"].open');
+    await patchRow.waitFor();
+    assert.match(await patchRow.innerText(),/Runemastered base types improved for Ab Aeterno, Solus Ipse and Sine Aequo/);
+    assert.equal(await patchRow.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),source);
+    await p.goBack();
+    await p.waitForFunction(k=>location.hash==='#items'&&document.activeElement?.dataset.patchOrigin===k,key);
+    assert.equal(await search.inputValue(),query);assert.equal(await scope.inputValue(),'current');
+    await scope.selectOption('historic');
+    await p.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+    await scope.selectOption('all');await button.waitFor();
+    assert.deepEqual(await p.locator('[data-item-results] button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[key]);
+    await scope.selectOption('current');
+    await search.fill(name);
+    const normal=p.locator('button[data-item-id="'+standard+'"]');await normal.waitFor();
+    assert.equal(await p.locator('a[data-patch-origin="'+standard+'"][href="#'+shared+'"]').count(),0);
+    if(slug==='ab-aeterno'){
+     assert.equal(await p.locator('a[data-patch-origin="'+standard+'"]').getAttribute('href'),'#'+ordinaryChange);
+     await normal.press('Enter');
+     const oldPanel=p.getByRole('region',{name:name+' item details',exact:true});
+     const oldPatch=oldPanel.locator('[data-item-official-changes]');
+     await oldPatch.getByText('Documented change',{exact:true}).waitFor();
+     assert.match(await oldPatch.innerText(),/30% Movement Speed/);
+     assert.doesNotMatch(await oldPatch.innerText(),/The Runemastered base was improved in 1[.]0[.]/);
+     assert.equal(await oldPanel.locator('[data-current-named-upgrade]').count(),0);
+     await p.goBack();
+     await p.waitForFunction(k=>location.hash==='#items'&&document.activeElement?.dataset.itemId===k&&document.activeElement.getAttribute('aria-expanded')==='false',standard);
+    }
+   }
    assert.deepEqual(errors,[]);await p.close();
    console.log('PASS',engine,width,'eight exact current rows, scoped policy and official links, historical evidence, patch and Back');
   }

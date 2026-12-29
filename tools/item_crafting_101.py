@@ -34,6 +34,28 @@ BASIC_CURRENCY_101.update({'currency:artificer-s-orb:regular': {'version': '1.0.
 # Complementary exact quality-currency shared-table rows. No quality amount or cap inferred.
 BASIC_CURRENCY_101.update({'currency:arcanist-s-etcher:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_currency_table_rows', 'source_version_label': 'PoE2 v1.0.1', 'name': "Arcanist's Etcher", 'kind': 'currency', 'slot': 'Stackable Currency', 'variant': 'regular', 'source': 'https://vaal.tools/crafting/?tab=soulcores', 'stack_max': 20, 'operation': 'improve_caster_weapon_quality', 'target_types': ['wand', 'staff', 'sceptre']}, 'currency:armourer-s-scrap:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_currency_table_rows', 'source_version_label': 'PoE2 v1.0.1', 'name': "Armourer's Scrap", 'kind': 'currency', 'slot': 'Stackable Currency', 'variant': 'regular', 'source': 'https://vaal.tools/crafting/?tab=soulcores', 'stack_max': 20, 'operation': 'improve_armour_quality', 'target_types': ['armour']}, 'currency:glassblower-s-bauble:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_currency_table_rows', 'source_version_label': 'PoE2 v1.0.1', 'name': "Glassblower's Bauble", 'kind': 'currency', 'slot': 'Stackable Currency', 'variant': 'regular', 'source': 'https://vaal.tools/crafting/?tab=soulcores', 'stack_max': 20, 'operation': 'improve_flask_quality', 'target_types': ['flask']}})
 
+# Finite closed-card practical uses; each exact current detail envelope stays immutable.
+CURRENT_CURRENCY_USE_HINTS_101 = {
+    'currency:artificer-s-orb:regular': ("Artificer's Orb", 'Orb', 'c023ec440c5ff6cb36b2bed625e9f4fc0add30d12f1e7d3de948352f9f7472a0', 'add_augment_socket'),
+    'currency:gemcutter-s-prism:regular': ("Gemcutter's Prism", 'Stackable Currency', '69779ea5f15411d077e0b599574f70abf24a57a8db2634b27a8f55e052e87091', 'improve_skill_gem_quality'),
+    'currency:blacksmith-s-whetstone:regular': ("Blacksmith's Whetstone", 'Stackable Currency', 'a1fd43128a804b4723a1bb30ab3568eca4974b4d9ed45ade8272e5bd2e90600d', 'improve_martial_weapon_quality'),
+    'currency:arcanist-s-etcher:regular': ("Arcanist's Etcher", 'Stackable Currency', '05985603c94bad9e4843b771ce71e4a373fafd2799abaa6315325b3132492e76', 'improve_caster_weapon_quality'),
+    'currency:armourer-s-scrap:regular': ("Armourer's Scrap", 'Stackable Currency', '960051b9e1fea11708146778abd7b3bb9891e2532ee7c5b7bc36b86ec569621e', 'improve_armour_quality'),
+    'currency:glassblower-s-bauble:regular': ("Glassblower's Bauble", 'Stackable Currency', 'e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99', 'improve_flask_quality'),
+}
+
+def confirmed_current_currency_use_hint_101(row, proof, digest):
+    pin = CURRENT_CURRENCY_USE_HINTS_101.get(row.get('id'))
+    if not pin or (row.get('name'), row.get('slot'), digest, proof.get('operation')) != pin:
+        return {}
+    if (row.get('kind') != 'currency' or row.get('variant') != 'regular' or
+            row.get('current_basic_currency_101') is not True or row.get('detail', {}).get('sha256') != digest or
+            any(row.get(k) for k in ('historical_identity', 'renamed_to', 'withdrawn_filter_notice', 'named_upgrade_of')) or
+            'removed' in row.get('filter_statuses', []) or proof.get('version') != '1.0.1' or
+            proof.get('evidence_scope') != 'rendered_exact_currency_table_rows'):
+        return {}
+    return {'card_effect_hint': {'kind': 'currency_use', 'operation': pin[3], 'version': '1.0.1'}}
+
 def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUMMARY):
     if version != '1.0.0':
         raise ValueError('Unexpected catalogue envelope version')
@@ -65,6 +87,7 @@ def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUM
                'detail': {'url': path.as_posix(), 'sha256': digest}}
         if spellings:
             row['aliases'] = deepcopy(spellings)
+        row.update(confirmed_current_currency_use_hint_101(row, proof, digest))
         items.append(row)
         existing.add(id_)
         existing_names.update(normalized(n) for n in [record['name'], *spellings])

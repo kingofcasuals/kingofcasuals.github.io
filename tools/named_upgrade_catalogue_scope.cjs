@@ -56,7 +56,16 @@ function assertFixedUpgradeIndex(rows){
   A.ok(r&&p,g.id);
   A.deepEqual([r.name,r.slot,r.kind,r.variant,r.named_upgrade_of],[p.name,p.slot,'unique',g.variant,p.id]);
   A.equal(p.variant,'regular');A.equal(r.historical_identity,undefined);A.equal(r.thumbnail,undefined);
-  A.equal(r.equip_hint,undefined);A.equal(r.ledger_ids,undefined);
+  A.equal(r.equip_hint,undefined);
+  const launchPins={
+   'unique:ab-aeterno:runemastered':'2b3baba4483651bcb0e83fc314f4e85fe18147b6131c9309eee213715b84b07b',
+   'unique:solus-ipse:runemastered':'890b8d0f1fc22741aceea608c1e0893bb1f86505273e99656ddbc797f2ea009d',
+   'unique:sine-aequo:runemastered':'10a5b21d052cb6c19606b084c7014e13ca50bca74da7a58ee871ebf888c5570c'
+  };
+  if(Object.hasOwn(launchPins,g.id)){
+   A.equal(r.detail.sha256,launchPins[g.id]);
+   A.deepEqual([r.change_evidence,r.item_coverage,r.ledger_ids],['documented_change','partial',['p100-gear-runemastered-ab-aeterno-solus-ipse-sine-aequo']]);
+  }else A.equal(r.ledger_ids,undefined);
   A.ok(!p.historical_identity&&!p.renamed_to&&!p.withdrawn_filter_notice,g.id);
  }
  for(const id of ['unique:aerisvane-s-wings:runemastered','unique:aerisvane-s-wings:regular','unique:horror-s-flight:runeforged','unique:geofri-s-sanctuary:runemastered','unique:the-wailing-wall:runemastered'])A.equal(byId.has(id),false,id);

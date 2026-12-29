@@ -1,6 +1,15 @@
 // Standalone prototype. No fixture is added to the patch ledger.
 // Original guide symbols, not game icons. A verified item thumbnail always wins.
 const CURRENCY_GUIDE_ILLUSTRATIONS={"currency:chaos-orb:regular":["Chaos Orb","ccd7202de7dc17ca24c5cc1ee87a95ceb8e3134d511361668555ea612ba24d78","assets/currency-guide/chaos-orb.d4a923f97e97cc9a3a9bdc54d91816a1475985051abde10cffdc4ded4205bd28.svg"],"currency:divine-orb:regular":["Divine Orb","87b8e8913165036b7779e85df8fb64b95c3abf49f3c8d45cb6960d8f02e18081","assets/currency-guide/divine-orb.920788f3dd342bdf1e198027e172ac4e9ae893f61b3b1051d528a1e25d33fe3e.svg"],"currency:exalted-orb:regular":["Exalted Orb","58eecb4c45acc128dacf0990d7fa66d069634f29e85150f4e78dd9c7698c3dcd","assets/currency-guide/exalted-orb.b01cf2ed1ff78bf092d957250d2b0fda8b3bbbb5f1c1276c05d682faad92c8e3.svg"],"currency:greater-jeweller-s-orb:regular":["Greater Jeweller's Orb","c83e2d390e545611e0226578c78f73e749415bc7516314ca1c956ca6fa33252d","assets/currency-guide/greater-jeweller-s-orb.f4f7e49dc31112f87cd3c9deca4e4423daf780929509d29e03c04717c40d9d1e.svg"],"currency:lesser-jeweller-s-orb:regular":["Lesser Jeweller's Orb","b6fd9e21e2a3e72af9b3eb54905e20b77221bc8eb8256058ee45fffa63d69f45","assets/currency-guide/lesser-jeweller-s-orb.a9fc15a30b1636c0247f6eead4aaf3b6f994f77aca65a2b74051191c9164e24d.svg"],"currency:orb-of-alchemy:regular":["Orb of Alchemy","ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd","assets/currency-guide/orb-of-alchemy.d217db6c76cdb8d50c8647f6c172fc28c9be6e011485b7f64cef75ee68da8739.svg"],"currency:orb-of-augmentation:regular":["Orb of Augmentation","449aacf9a81c99d41ee8536b959828b6cac0b4958bac7094b71a8244ba4cfc96","assets/currency-guide/orb-of-augmentation.4b2f945ea0fd0e0fe527fba2a244d7466ed9501e92e92fbe7bd164deec66fcd4.svg"],"currency:orb-of-transmutation:regular":["Orb of Transmutation","8ff7db6983b2590d22c99c9a27f96444f1fe35d2dd08f7d984e93765f7596154","assets/currency-guide/orb-of-transmutation.15cab1157a91153f0fda88411e91ca7fe96de0bf7ada94c67c843ba8ac1195f9.svg"],"currency:perfect-jeweller-s-orb:regular":["Perfect Jeweller's Orb","a6d489567d42d34c8533a489f7e738e317dea7d04975bafaf6b95ff46afd2041","assets/currency-guide/perfect-jeweller-s-orb.13077552da2ba1acb9f9da91753e616c9f943ca69815283bc2fc987f49e4a4f5.svg"],"currency:regal-orb:regular":["Regal Orb","31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63","assets/currency-guide/regal-orb.6adc1e2ff03283a0e6ff9bf5feaee15c0bad548665ea5ff2d454f87b47aa8530.svg"],"currency:vaal-orb:regular":["Vaal Orb","cd45ec2dc9ada0192932c2edde8d72c2cf8c24c05ee8847f74e44ec12ce8028a","assets/currency-guide/vaal-orb.652f08e85b1e60693f20bde9365a9c4fe305688bc6c3dde5eb3321350c1cde84.svg"],"currency:artificer-s-orb:regular":["Artificer's Orb","c023ec440c5ff6cb36b2bed625e9f4fc0add30d12f1e7d3de948352f9f7472a0","assets/currency-guide/artificer-s-orb.8418bac48efb09125d621d0c102b1f1688aa296b411972102f0f00a7f6077d67.svg","Orb"],"currency:gemcutter-s-prism:regular":["Gemcutter's Prism","69779ea5f15411d077e0b599574f70abf24a57a8db2634b27a8f55e052e87091","assets/currency-guide/gemcutter-s-prism.2cbb4a5ad9e37db0d0b337fad374c80feffb77bfdb1c13a920a501d7fd3f1019.svg","Stackable Currency"],"currency:blacksmith-s-whetstone:regular":["Blacksmith's Whetstone","a1fd43128a804b4723a1bb30ab3568eca4974b4d9ed45ade8272e5bd2e90600d","assets/currency-guide/blacksmith-s-whetstone.c86687751a8e3bc866648e2b4a6d4c1be9fb9a73daf47bfbbb5943bb08879acc.svg","Stackable Currency"],"currency:arcanist-s-etcher:regular":["Arcanist's Etcher","05985603c94bad9e4843b771ce71e4a373fafd2799abaa6315325b3132492e76","assets/currency-guide/arcanist-s-etcher.b0a2e3269f7bf89c389ea337c912a08689f58bb729894c7d025a87d6947e3ef1.svg","Stackable Currency"],"currency:armourer-s-scrap:regular":["Armourer's Scrap","960051b9e1fea11708146778abd7b3bb9891e2532ee7c5b7bc36b86ec569621e","assets/currency-guide/armourer-s-scrap.151ac81c5ecb7e2bd5ee53409e18bb9368e5d9530b3389bdfee9ab599101ef0a.svg","Stackable Currency"],"currency:glassblower-s-bauble:regular":["Glassblower's Bauble","e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99","assets/currency-guide/glassblower-s-bauble.0571001b52d0cbbb1cccd13bb679711fcb7368aa5fe2b5b43b1ba88b4f7da7ea.svg","Stackable Currency"]};
+// Current renamed materials: identity-only symbols, never an older Crimson or game icon.
+const SANGUAR_GUIDE_ILLUSTRATIONS={"currency:sanguar-oil:regular":["Sanguar Oil","d549e0541d82178cb420e18f2b05651b069d78f9894304a63f15426d9ffee562","assets/currency-guide/sanguar-oil.26c1bf363da5ee85eaa176d00241122971445a815bcbf70e1192caad386bb038.svg"],"currency:sanguar-resin:regular":["Sanguar Resin","dd2404da325ae06b006be82ef4f5e33ea0e1e33bc1236270a2098d7959530a1a","assets/currency-guide/sanguar-resin.64bde5c2be77cb7c0652cafbf56e3bca5e3c17687e78e33b77a8fa3cc28edf24.svg"],"currency:sanguar-thread:regular":["Sanguar Thread","bff011dd105a32c7c87fe3a9c84217ae6592a2286457d094d254b488763d0126","assets/currency-guide/sanguar-thread.a2db4621acb0a5a6ab21f60b565408ca200e5c3f98ab190ee50dd53685f7a034.svg"]};
+function currentSanguarGuideIllustration(row){
+ const pin=Object.hasOwn(SANGUAR_GUIDE_ILLUSTRATIONS,row.id)?SANGUAR_GUIDE_ILLUSTRATIONS[row.id]:null;
+ if(!pin||row.thumbnail||row.current_currency_rename_100c!==true||row.kind!=='currency'||row.slot!=='Stackable Currency'||
+    row.variant!=='regular'||row.name!==pin[0]||row.detail?.sha256!==pin[1]||row.historical_identity||row.former_currency_100c||
+    row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed'))return null;
+ return pin[2];
+}
 function currentCurrencyGuideIllustration(row){
  const pin=Object.hasOwn(CURRENCY_GUIDE_ILLUSTRATIONS,row.id)?CURRENCY_GUIDE_ILLUSTRATIONS[row.id]:null;
  if(!pin||row.thumbnail||row.current_basic_currency_101!==true||row.kind!=='currency'||row.slot!==(pin[3]||'Orb')||
@@ -8,7 +17,7 @@ function currentCurrencyGuideIllustration(row){
     row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed'))return null;
  return pin[2];
 }
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, attachThumbnail = () => {}, pruneCardArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, attachThumbnail = () => {}, pruneCardArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}, itemShareLink = () => ''}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -39,7 +48,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  home.prepend(status,evidenceLabel,otherVersion);
  list.before(disclosure.toggle,disclosure.results);
  const artCredit=createArtCredit();
- disclosure.results.append(pager,artCredit,list);
+ const crossbowCompare=document.createElement('details');
+ crossbowCompare.className='roll-box';crossbowCompare.hidden=true;crossbowCompare.dataset.crossbowReloadComparison='';
+ disclosure.results.append(pager,crossbowCompare,artCredit,list);
  function createArtCredit(){const note=document.createElement('p');note.className='card-art-credit';note.textContent='Artwork: Grinding Gear Games · Sources and versions in Details.';note.hidden=true;return note;}
  function createDisclosure(){
   const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';
@@ -7129,6 +7140,21 @@ function listedNamedUpgradeModifiers(g,o){
   const hint=row.card_effect_hint;
   if(!hint||typeof hint!=='object'||Array.isArray(hint)||row.variant!=='regular'||
      row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||row.named_upgrade_of||row.filter_statuses?.includes('removed'))return null;
+  // Exact current currency use is display-only; no modifier-search expansion.
+  if(hint.kind==='currency_use'&&Object.keys(hint).length===3&&hint.version==='1.0.1'&&
+     row.kind==='currency'&&row.current_basic_currency_101===true){
+   const pins={
+    "currency:artificer-s-orb:regular":["Artificer's Orb","Orb","c023ec440c5ff6cb36b2bed625e9f4fc0add30d12f1e7d3de948352f9f7472a0","add_augment_socket","Adds an Augment Socket to martial weapons, wands, staves or armour."],
+    "currency:gemcutter-s-prism:regular":["Gemcutter's Prism","Stackable Currency","69779ea5f15411d077e0b599574f70abf24a57a8db2634b27a8f55e052e87091","improve_skill_gem_quality","Improves Skill Gem quality, not support sockets."],
+    "currency:blacksmith-s-whetstone:regular":["Blacksmith's Whetstone","Stackable Currency","a1fd43128a804b4723a1bb30ab3568eca4974b4d9ed45ade8272e5bd2e90600d","improve_martial_weapon_quality","Improves martial weapon quality."],
+    "currency:arcanist-s-etcher:regular":["Arcanist's Etcher","Stackable Currency","05985603c94bad9e4843b771ce71e4a373fafd2799abaa6315325b3132492e76","improve_caster_weapon_quality","Improves quality of wands, staves or sceptres."],
+    "currency:armourer-s-scrap:regular":["Armourer's Scrap","Stackable Currency","960051b9e1fea11708146778abd7b3bb9891e2532ee7c5b7bc36b86ec569621e","improve_armour_quality","Improves armour quality."],
+    "currency:glassblower-s-bauble:regular":["Glassblower's Bauble","Stackable Currency","e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99","improve_flask_quality","Improves flask quality."],
+   };
+   const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
+   if(pin&&row.name===pin[0]&&row.slot===pin[1]&&row.detail?.sha256===pin[2]&&hint.operation===pin[3])return pin[4];
+   return null;
+  }
   if(row.id==='unique:goldrim:regular'&&row.name==='Goldrim'&&row.kind==='unique'&&row.slot==='Helmet'&&
      row.detail?.sha256==='4808625e7c68aaead75bf092476ad5b21d487e25e367575fc789aef9b2cd437b'&&
      Object.keys(hint).length===4&&hint.kind==='all_elemental_resistance'&&hint.min===25&&hint.max===35&&hint.version==='1.0.0')
@@ -7181,6 +7207,10 @@ function listedNamedUpgradeModifiers(g,o){
      row.detail?.sha256==='23f79d0bfdad574194ea8143c07864dd97fece52310ccf6492cc1555a9d30982'&&
      Object.keys(hint).length===3&&hint.kind==='additional_poison_limit'&&hint.additional===1&&hint.version==='1.0.0b')
    return 'Targets can have +1 of your Poisons at once';
+  if(row.id==='unique:saffell-s-frame:regular'&&row.name==="Saffell's Frame"&&row.kind==='unique'&&row.slot==='Shield'&&
+     row.detail?.sha256==='52f545dc1e667b344632892d1a478f65ca2daac4b5538b2b5c9fc722840a8cdb'&&
+     Object.keys(hint).length===4&&hint.kind==='block_cap_to_resistances'&&hint.cannot_block===true&&hint.maximum_block_to_maximum_resistances===true&&hint.version==='1.0.0b')
+   return 'Cannot Block. Modifiers to Maximum Block Chance instead apply to Maximum Resistances.';
   return null;
  }
 
@@ -8535,6 +8565,7 @@ function renderNamedUpgrade(envelope,row){
   // A pending index response may only publish the controls committed at render start.
   const committedQuery=search.value, committedVersion=evidenceFilter.value;
   olderDisclosureObserver?.disconnect();
+  crossbowCompare.hidden=true;crossbowCompare.open=false;crossbowCompare.replaceChildren();
   otherVersion.hidden=true;
   if(!index) status.textContent = 'Loading catalogue…';
   try { index ||= await (indexPromise ||= loadIndex().catch(error=>{indexPromise=null;throw error;})); }
@@ -8634,6 +8665,25 @@ function renderNamedUpgrade(envelope,row){
   if(openId&&!exact)status.textContent+=' Item link not found.';};
   refreshItemCount();
   pager.hidden=pageCount===1;
+  if(!openId&&committedVersion==='current'&&['crossbow','crossbows'].includes(trim(committedQuery))){
+   const bases=ordered.filter(r=>r.kind==='base'&&r.slot==='Crossbow'&&r.variant==='regular'&&!r.historical_identity);
+   const known=bases.filter(r=>!r.renamed_to&&!r.withdrawn_filter_notice&&!r.filter_statuses?.includes('removed')&&
+    r.crossbow_base_reload?.build==='1.0.0.2'&&Number.isFinite(r.crossbow_base_reload.seconds)&&r.crossbow_base_reload.seconds>0&&r.crossbow_base_reload.seconds<10);
+   if(bases.length===28&&known.length===18){
+    const summary=create('summary','Compare base reload times · 1.0.0.2');
+    summary.style.minBlockSize='48px';const cue=create('span','');cue.className='roll-cue';summary.append(cue);
+    const body=create('div','');body.className='roll-body';
+    const note=create('p','Recorded game-file reload times before modifiers or quality. 18 of 28 standard crossbow entries have a value in this set. Not a 1.0.1 stat table.');
+    const values=create('ul','');
+    for(const row of [...known].sort((a,b)=>a.crossbow_base_reload.seconds-b.crossbow_base_reload.seconds||a.name.localeCompare(b.name))){
+     const li=create('li',row.name+' · '+row.crossbow_base_reload.seconds.toFixed(2)+' s');
+     li.dataset.crossbowReloadId=row.id;values.append(li);
+    }
+    const missing=create('p','Not compared: '+bases.filter(r=>!known.includes(r)).map(r=>r.name).sort((a,b)=>a.localeCompare(b)).join(', ')+'. No reload value in this set; some entries are no longer obtainable.');
+    missing.dataset.crossbowReloadMissing='';
+    body.append(note,values,missing);crossbowCompare.append(summary,body);crossbowCompare.hidden=false;
+   }
+  }
   pager.setAttribute('aria-label','Item catalogue pages: Page '+page+' of '+pageCount);
   const button=(label,dest,disabled)=>{
    const node=create('button',label);node.type='button';node.className='btn';node.disabled=disabled;
@@ -8660,7 +8710,7 @@ function renderNamedUpgrade(envelope,row){
     heading.replaceChildren(thumb,create('span',name));
     thumbnailSlots.push([thumb,row]);
    }else{
-    const illustration=currentCurrencyGuideIllustration(row);
+    const illustration=currentCurrencyGuideIllustration(row)||currentSanguarGuideIllustration(row);
     if(illustration){
      const thumb=create('span');
      thumb.className='card-art-thumb';thumb.dataset.currencyGuideIllustration=row.id;
@@ -8772,7 +8822,35 @@ function renderNamedUpgrade(envelope,row){
     const art=document.createElement('div');art.className='item-catalogue-art';
     const artStatus=create('p','');
     artStatus.className='starter-note';art.append(artStatus);
-    inner.append(heading,art,body);box.append(inner);
+    const share=document.createElement('div');share.className='item-copy-action';
+    const copy=create('button','Copy link');copy.type='button';copy.className='btn';
+    copy.setAttribute('aria-label','Copy link to '+name);
+    const copyStatus=create('span','');copyStatus.className='item-copy-status';copyStatus.setAttribute('role','status');
+    const manual=document.createElement('input');manual.type='text';manual.readOnly=true;manual.hidden=true;
+    manual.className='search-input';manual.setAttribute('aria-label','Direct link to '+name);
+    share.append(copy,copyStatus,manual);
+    let copyAttempt=0;
+    const ownsCopy=attempt=>{
+     if(attempt!==copyAttempt||generation!==ticket||!box.isConnected||box.hidden||!root.classList.contains('active')||
+        !location.hash.startsWith('#item='))return false;
+     try{return decodeURIComponent(location.hash.slice(6))===row.id;}catch{return false;}
+    };
+    copy.onclick=async()=>{
+     const url=itemShareLink(row.id),attempt=++copyAttempt;
+     if(!url||!ownsCopy(attempt))return;
+     copyStatus.textContent='';manual.hidden=true;manual.value='';
+     try{
+      if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(url);
+      if(ownsCopy(attempt))copyStatus.textContent='Link copied.';
+     }catch{
+      if(!ownsCopy(attempt))return;
+      manual.value=url;manual.hidden=false;
+      copyStatus.textContent='Select and copy this link.';
+      if(document.activeElement===copy){manual.focus({preventScroll:true});manual.select();}
+     }
+    };
+    inner.append(heading,share,art,body);box.append(inner);
     const docked=()=>getComputedStyle(box).position==='fixed';
     box.addEventListener('keydown',e=>{
      if(e.key!=='Escape'||e.defaultPrevented||!docked())return;

@@ -115,12 +115,45 @@ async function historical(page,focusTouch){
  await activateSameScope(page,'keyboard',chip);
  await page.getByRole('button',{name:'Patch changes',exact:true}).press('Enter');
  await page.getByRole('combobox',{name:'Search patch changes'}).waitFor();
+ assert.equal(await page.locator('#item-query-clear').isVisible(),false,'nonempty patch query has its existing Reset only');
  assert.equal(new URL(page.url()).hash,'#page=search-roadmap');
  assert.equal(await query.inputValue(),oldQuery);
  await page.getByRole('button',{name:'Item catalogue',exact:true}).press('Enter');
  await page.getByRole('button',{name:'Show older matches',exact:true}).waitFor();
  assert.equal(new URL(page.url()).hash,'#items');
  assert.equal(await query.inputValue(),oldQuery);
+ // Clearing a literal item search is not Reset: keep the chosen older version,
+ // replace the existing search entry, preserve native input focus and reopen all.
+ await page.getByRole('button',{name:'Show older matches',exact:true}).press('Enter');
+ await page.locator(itemButton(oldItem)).waitFor();
+ const beforeClear=await sample(page),clear=page.getByRole('button',{name:'Clear item search',exact:true});
+ assert.equal(beforeClear.version,'historic');
+ assert.deepEqual(await query.evaluate(el=>[el.spellcheck,el.getAttribute('autocorrect'),el.getAttribute('autocapitalize')]),[false,'off','none']);
+ await clear.scrollIntoViewIfNeeded();
+ if(!focusTouch){
+  await query.focus();await page.keyboard.press('Tab');
+  assert.equal(await clear.evaluate(el=>el===document.activeElement),true);
+ }
+ await settle(page);
+ const target=await clear.evaluate(el=>{
+  const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+  return {w:r.width,h:r.height,hit:el.contains(document.elementFromPoint(x,y)),bounded:r.left>=0&&r.right<=innerWidth};
+ });
+ assert.ok(target.w>=44&&target.h>=44&&target.hit&&target.bounded,JSON.stringify(target));
+ if(focusTouch)await clear.tap();else await page.keyboard.press('Enter');
+ await page.waitForFunction(()=>{const s=window.catalogueScopeSample();return s.url==='#items'&&s.query===''&&s.version==='historic'&&s.rows.length>1&&s.status.startsWith('Showing 1–');});
+ await settle(page);
+ const cleared=await sample(page);
+ assert.equal(cleared.url,'#items');assert.equal(cleared.depth,beforeClear.depth);
+ assert.equal(cleared.query,'');assert.equal(cleared.version,'historic');
+ assert.equal(cleared.focus,'search-global');
+ const count=cleared.status.match(/^Showing 1–([0-9]+) of ([0-9]+) matching items\.$/);
+ assert.ok(count,cleared.status);const shown=Number(count[1]),total=Number(count[2]);
+ assert.equal(shown,Math.min(25,total));assert.equal(cleared.rows.length,shown);assert.ok(total>1);
+ const pageOne=page.getByRole('navigation',{name:/^Item catalogue pages: Page 1 of [0-9]+$/});
+ assert.equal(await pageOne.isVisible(),total>25);
+ assert.equal(await clear.isVisible(),false);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 }
 
 async function filterRecords(page,mobile){
@@ -134,6 +167,7 @@ async function filterRecords(page,mobile){
  assert.equal(await query.inputValue(),'a');
  const open=await sample(page);
  assert.equal(open.url,'#filter-records');
+ assert.equal(await page.locator('#item-query-clear').isVisible(),false,'nonempty filter records query does not use item Clear');
  assert.equal(open.rows.length,35);
  await records.getByRole('button',{name:'Show 35 more records'}).press('Enter');
  await records.getByText(/^Showing 70 of [0-9]+ filter records[.]$/).waitFor();

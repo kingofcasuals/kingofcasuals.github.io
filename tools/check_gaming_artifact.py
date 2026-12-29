@@ -38,6 +38,9 @@ def home_event_art_files(source):
 
 # Original King of Casuals explanatory symbols, separate from remote game art.
 CURRENCY_GUIDE_ART = {
+    "assets/currency-guide/sanguar-oil.26c1bf363da5ee85eaa176d00241122971445a815bcbf70e1192caad386bb038.svg",
+    "assets/currency-guide/sanguar-resin.64bde5c2be77cb7c0652cafbf56e3bca5e3c17687e78e33b77a8fa3cc28edf24.svg",
+    "assets/currency-guide/sanguar-thread.a2db4621acb0a5a6ab21f60b565408ca200e5c3f98ab190ee50dd53685f7a034.svg",
     "assets/currency-guide/arcanist-s-etcher.b0a2e3269f7bf89c389ea337c912a08689f58bb729894c7d025a87d6947e3ef1.svg",
     "assets/currency-guide/armourer-s-scrap.151ac81c5ecb7e2bd5ee53409e18bb9368e5d9530b3389bdfee9ab599101ef0a.svg",
     "assets/currency-guide/glassblower-s-bauble.0571001b52d0cbbb1cccd13bb679711fcb7368aa5fe2b5b43b1ba88b4f7da7ea.svg",
@@ -56,7 +59,7 @@ CURRENCY_GUIDE_ART = {
     "assets/currency-guide/regal-orb.6adc1e2ff03283a0e6ff9bf5feaee15c0bad548665ea5ff2d454f87b47aa8530.svg",
     "assets/currency-guide/vaal-orb.652f08e85b1e60693f20bde9365a9c4fe305688bc6c3dde5eb3321350c1cde84.svg",
 }
-CURRENCY_GUIDE_ART_PATH = re.compile(r"assets/currency-guide/(?:arcanist-s-etcher|armourer-s-scrap|glassblower-s-bauble|artificer-s-orb|gemcutter-s-prism|blacksmith-s-whetstone|chaos-orb|divine-orb|exalted-orb|greater-jeweller-s-orb|lesser-jeweller-s-orb|orb-of-alchemy|orb-of-augmentation|orb-of-transmutation|perfect-jeweller-s-orb|regal-orb|vaal-orb)\.([0-9a-f]{64})\.svg")
+CURRENCY_GUIDE_ART_PATH = re.compile(r"assets/currency-guide/(?:sanguar-oil|sanguar-resin|sanguar-thread|arcanist-s-etcher|armourer-s-scrap|glassblower-s-bauble|artificer-s-orb|gemcutter-s-prism|blacksmith-s-whetstone|chaos-orb|divine-orb|exalted-orb|greater-jeweller-s-orb|lesser-jeweller-s-orb|orb-of-alchemy|orb-of-augmentation|orb-of-transmutation|perfect-jeweller-s-orb|regal-orb|vaal-orb)\.([0-9a-f]{64})\.svg")
 
 def currency_guide_art_files(source):
     for rel in CURRENCY_GUIDE_ART:
@@ -482,6 +485,36 @@ def check(artifact, authored):
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
         compiled_index=decode_item_catalogue((artifact/'data/item-catalogue/index.json').read_text(encoding='utf-8'))
+        crossbow_reload_pins={
+            'base:alloy-crossbow:regular': (0.7, '7baabd68445c638522284db791232f52d850e5bab87e6357926e6413be3d6f99'),
+            'base:blackfire-crossbow:regular': (0.85, '65373e1759231e019d8fa9336b389c6fb1da13f4688fda15ee7ae8af578b0797'),
+            'base:bombard-crossbow:regular': (0.75, '98b93400937f62265a06a18051fc6d7b45fb590a85829f8e94822d1e48ae0dd3'),
+            'base:conscripted-instrument:regular': (0.7, '805c5c9501bb72f8eef12161ebb9220ce9e5995c034f52d99535310bb803e2b6'),
+            'base:construct-crossbow:regular': (1.0, '4a72391db5b35927b1678fe99f84246b4e1c66e6067aed2cd1df4932e2d827bc'),
+            'base:cumbrous-crossbow:regular': (0.9, '8321a69861d4b292ad0400b59cbfbc53ec075f91de97ee139afa85396a3a1117'),
+            'base:dedalian-crossbow:regular': (0.85, '2c92d294e36ddc2e79fc021ba86b6726765197faac045f7a1b173f233463650c'),
+            'base:elegant-crossbow:regular': (0.85, '18bd56b8c0a0690dc593b913c49f0143ce43cfd23b326c6bf58403e32be92d92'),
+            'base:esoteric-crossbow:regular': (0.95, 'fe975e67ef00301f137ac0135450fe7aa69339d7590b6bae6eef7f7cfcdbc660'),
+            'base:extravagant-crossbow:regular': (0.95, '36e17644ed11bb5d62d654766e16cd71ec062d787707d8c160373e956b1b5576'),
+            'base:flexed-crossbow:regular': (0.85, 'b9ad5ff6f863f5530552abaff10353063dd79e0f94c297d2d1f3de8142a9b2aa'),
+            'base:infernal-crossbow:regular': (0.85, '84c6e5b0ece20bd6b5fe42ed23efa6b843b45934f01cae20664529204b6db316'),
+            'base:intricate-crossbow:regular': (0.7, 'ef6986cd42634c7b413ec68d2fd868d03f59422259c55f632d78644e17b0bb24'),
+            'base:piercing-crossbow:regular': (0.85, '27047125971110e2fe883ca0da6d840e23ce0c24304599f2b8a92701809af371'),
+            'base:robust-crossbow:regular': (0.75, '5174f7cc350595b1696984a23797a09e173cc3bedecc1bc9623abee406127078'),
+            'base:siege-crossbow:regular': (0.75, 'eda4aa4104009ba6c965e7c0ffea5c1e2e0d819a13d15a48fe76ed15e88c936f'),
+            'base:sturdy-crossbow:regular': (0.75, 'cdce6048f6a8c0e53df0d0e2259c7e8afee5997db28a105a67cc543f7760f2f4'),
+            'base:tense-crossbow:regular': (0.85, '343035430c39bf459e18a7d53cc82388abbac64ef705cf017a20800598c7405d'),
+        }
+        typed_crossbows=[row for row in compiled_index['items'] if row['kind']=='base' and row['slot']=='Crossbow' and row['variant']=='regular' and not row.get('historical_identity')]
+        require(len(typed_crossbows)==28,'Reviewed crossbow base scope changed')
+        reload_rows={row['id']:row for row in compiled_index['items'] if 'crossbow_base_reload' in row}
+        require(set(reload_rows)==set(crossbow_reload_pins),'Reviewed base reload evidence scope changed')
+        for id_, (seconds, pin) in crossbow_reload_pins.items():
+            row=reload_rows[id_]
+            payload=(artifact/row['detail']['url']).read_bytes()
+            require(row in typed_crossbows and row['detail']['sha256']==pin and hashlib.sha256(payload).hexdigest()==pin and not row.get('renamed_to') and not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),'Crossbow reload detail pin changed: '+id_)
+            sample=decode_item_catalogue(payload.decode('utf-8'))['base_observations']
+            require((sample['build'],sample['name'],sample['variant'],sample['fields']['reload_time_seconds'])==('1.0.0.2',row['name'],'regular',seconds) and row['crossbow_base_reload']=={'build':'1.0.0.2','seconds':seconds},'Crossbow reload evidence changed: '+id_)
         effect_hints={row['id']:row['card_effect_hint'] for row in compiled_index['items'] if 'card_effect_hint' in row}
         require(effect_hints=={
             'unique:goldrim:regular': {'kind':'all_elemental_resistance','min':25,'max':35,'version':'1.0.0'},
@@ -497,6 +530,13 @@ def check(artifact, authored):
             'base:topaz-ring:regular': {'kind': 'lightning_resistance', 'min': 20, 'max': 30, 'version': '1.0.0.2'},
             'base:amethyst-ring:regular': {'kind': 'chaos_resistance', 'min': 7, 'max': 13, 'version': '1.0.0.2'},
             'unique:snakebite:regular': {'kind': 'additional_poison_limit', 'additional': 1, 'version': '1.0.0b'},
+            'unique:saffell-s-frame:regular': {'kind': 'block_cap_to_resistances', 'cannot_block': True, 'maximum_block_to_maximum_resistances': True, 'version': '1.0.0b'},
+            'currency:artificer-s-orb:regular': {'kind': 'currency_use', 'operation': 'add_augment_socket', 'version': '1.0.1'},
+            'currency:gemcutter-s-prism:regular': {'kind': 'currency_use', 'operation': 'improve_skill_gem_quality', 'version': '1.0.1'},
+            'currency:blacksmith-s-whetstone:regular': {'kind': 'currency_use', 'operation': 'improve_martial_weapon_quality', 'version': '1.0.1'},
+            'currency:arcanist-s-etcher:regular': {'kind': 'currency_use', 'operation': 'improve_caster_weapon_quality', 'version': '1.0.1'},
+            'currency:armourer-s-scrap:regular': {'kind': 'currency_use', 'operation': 'improve_armour_quality', 'version': '1.0.1'},
+            'currency:glassblower-s-bauble:regular': {'kind': 'currency_use', 'operation': 'improve_flask_quality', 'version': '1.0.1'},
         }, 'Exact reviewed closed-card effect hint scope changed')
         for row in compiled_index['items']:
             if row['id'] not in effect_hints:continue
@@ -512,7 +552,14 @@ def check(artifact, authored):
                  'base:sapphire-ring:regular':'39943228ed7d1387506f4e00e2c6fffac0b090a5ea5d3c1a9a030c75ff06e6f8',
                  'base:topaz-ring:regular':'f35a9f3f5477070e7273bba2078dbd1b6faf267cd1600192ff690e390b0f3cf1',
                  'base:amethyst-ring:regular':'8807075224fdff528eab4d77ced708ccf5e8c63dec308ffa6570139ca361f94e',
-                 'unique:snakebite:regular':'23f79d0bfdad574194ea8143c07864dd97fece52310ccf6492cc1555a9d30982'}[row['id']]
+                 'unique:snakebite:regular':'23f79d0bfdad574194ea8143c07864dd97fece52310ccf6492cc1555a9d30982',
+                 'unique:saffell-s-frame:regular':'52f545dc1e667b344632892d1a478f65ca2daac4b5538b2b5c9fc722840a8cdb',
+                 'currency:artificer-s-orb:regular':'c023ec440c5ff6cb36b2bed625e9f4fc0add30d12f1e7d3de948352f9f7472a0',
+                 'currency:gemcutter-s-prism:regular':'69779ea5f15411d077e0b599574f70abf24a57a8db2634b27a8f55e052e87091',
+                 'currency:blacksmith-s-whetstone:regular':'a1fd43128a804b4723a1bb30ab3568eca4974b4d9ed45ade8272e5bd2e90600d',
+                 'currency:arcanist-s-etcher:regular':'05985603c94bad9e4843b771ce71e4a373fafd2799abaa6315325b3132492e76',
+                 'currency:armourer-s-scrap:regular':'960051b9e1fea11708146778abd7b3bb9891e2532ee7c5b7bc36b86ec569621e',
+                 'currency:glassblower-s-bauble:regular':'e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99'}[row['id']]
             require(row['detail']['sha256']==pin and hashlib.sha256((artifact/row['detail']['url']).read_bytes()).hexdigest()==pin and
                     row['variant']=='regular' and not row.get('historical_identity') and not row.get('named_upgrade_of') and
                     not row.get('renamed_to') and not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),

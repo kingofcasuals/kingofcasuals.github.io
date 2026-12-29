@@ -639,7 +639,7 @@
 
       <div class="toolbar">
         <div class="toolbar-row">
-          <input type="text" id="search-p100" aria-label="Search patch changes" class="search-input" placeholder="Try a skill, item, or mechanic" oninput="renderPatchPage('p100')">
+          <input type="text" id="search-p100" aria-label="Search patch changes" class="search-input" placeholder="Try a skill, item, or mechanic" spellcheck="false" autocorrect="off" autocapitalize="none" oninput="renderPatchPage('p100')">
           <button class="btn" type="button" aria-controls="container-p100" onclick="jumpToPatchResults()">Jump to results</button>
           <label class="version-label" for="ver-p100">Patch</label><select id="ver-p100" class="filter-select" aria-label="Choose full release patch" onchange="renderPatchPage('p100')"></select>
           <select id="cat-p100" class="filter-select" aria-label="Patch category" onchange="renderPatchPage('p100')">
