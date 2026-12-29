@@ -6429,10 +6429,12 @@ document.addEventListener('focusin',event=>{
  requestAnimationFrame(()=>{if(!guard.signal.aborted)reveal();guard.abort();});
 });
 // The existing mobile-bar observer can settle after the first Media focus frame.
-// Only an uninterrupted keyboard reference link owns a later growth correction.
+// Only an uninterrupted keyboard reference link or the exact focused Drops
+// fragment owns a later growth correction.
 let mediaReferenceStickyGrowth=null;
-function watchMediaReferenceStickyGrowth(link,stillFocused){
- if(!link.matches('#page-media.active .media-foot-links a'))return;
+function watchMediaReferenceStickyGrowth(link,stillFocused,drops=false){
+ const selector=drops?'#page-tips.active #original-launch-reference[open] #twitch-drops':'#page-media.active .media-foot-links a';
+ if(!link.matches(selector)||drops&&location.hash!=='#twitch-drops')return;
  const bar=document.querySelector('.mobile-bar');
  if(!bar?.offsetHeight||getComputedStyle(bar).position!=='sticky')return;
  const hash=location.hash,seq=guideViewSequence,guard=new AbortController();
@@ -6441,13 +6443,20 @@ function watchMediaReferenceStickyGrowth(link,stillFocused){
   guard.abort();
   if(mediaReferenceStickyGrowth===correct)mediaReferenceStickyGrowth=null;
  };
- const correct=()=>{
-  if(guard.signal.aborted||!link.isConnected||!stillFocused()||location.hash!==hash||guideViewSequence!==seq){stop();return;}
+ const correct=(afterFragment=false)=>{
+  if(guard.signal.aborted||!link.isConnected||!link.matches(selector)||!stillFocused()||location.hash!==hash||guideViewSequence!==seq){stop();return;}
   const edge=globalSearchViewportTop(),grew=edge>previous+.5;
   previous=edge;
-  if(!grew)return;
-  const box=link.getBoundingClientRect(),top=edge+4,bottom=(window.visualViewport?.height||innerHeight)-4;
-  // Do not chase a target that cannot fit in the remaining viewport.
+  if(!grew&&!afterFragment)return;
+  const box=link.getBoundingClientRect();
+  if(drops){
+   // The full Drops span may be taller than the viewport; keep its start visible.
+   if(box.height>0&&box.top<edge-.5)
+    window.scrollBy({top:box.top-edge-8,behavior:'instant'});
+   return;
+  }
+  const top=edge+4,bottom=(window.visualViewport?.height||innerHeight)-4;
+  // Do not chase a reference link that cannot fit in the remaining viewport.
   if(box.height>0&&box.height<=bottom-top&&box.top<top-1)
    window.scrollBy({top:box.top-top,behavior:'instant'});
  };
@@ -6455,6 +6464,9 @@ function watchMediaReferenceStickyGrowth(link,stillFocused){
  link.addEventListener('focusout',stop,{once:true,signal:guard.signal});
  for(const type of ['pointerdown','touchstart','wheel','keydown','input','popstate','hashchange','pagehide'])
   window.addEventListener(type,e=>{if(e.isTrusted)stop();},{capture:true,passive:true,signal:guard.signal});
+ // Native fragment restoration can land after the initial Drops alignment.
+ // Recheck once after that frame pair, under the same exact owner.
+ if(drops)requestAnimationFrame(()=>requestAnimationFrame(()=>correct(true)));
 }
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
@@ -10435,6 +10447,7 @@ function handleHashRoute(event) {
     }
     const top=window.scrollY+tip.getBoundingClientRect().top-globalSearchViewportTop()-8;
     window.scrollTo({top,behavior:'instant'});
+    if(h==='twitch-drops')watchMediaReferenceStickyGrowth(tip,()=>document.activeElement===tip&&currentPage==='tips',true);
    });
   }else if(/^gear-recipe-[a-z0-9-]{1,64}$/.test(h)){
    routeToGuideView('p100',()=>{
