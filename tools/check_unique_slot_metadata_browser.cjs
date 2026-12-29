@@ -71,6 +71,15 @@ const holds=['hand-of-the-lords','reach-of-night','the-river'].map(name=>'unique
      const version=await state.inputValue();
      await field.fill(q);
      await aliases.waitForFunction(({q,version})=>{const s=lookupSearchState();return s.itemCatalogueQuery===q&&s.itemCataloguePage===1&&s.itemCatalogueVersion===version&&document.querySelector('[data-item-status]')?.textContent.startsWith('Showing 1–');},{q,version});
+     const broadCurrent=version==='current'&&/^cross(?:[- ]?)bows?$/.test(q);
+     const removal=aliases.locator('[data-crossbow-removed-hidden]'),comparison=aliases.locator('[data-crossbow-reload-comparison]');
+     assert.equal(await removal.isVisible(),broadCurrent,q+' exact broad removal note visibility');
+     assert.equal(await comparison.isVisible(),broadCurrent,q+' exact broad comparison visibility');
+     if(broadCurrent){
+      assert.equal(await removal.innerText(),'Removed items hidden. Choose All items to see them.');
+      assert.equal(await comparison.locator(':scope > summary').innerText(),'Compare base reload times · 1.0.0.2');
+      assert.equal(await comparison.getAttribute('open'),null);
+     }
      const ids=[];let page=1;
      for(;;){
       ids.push(...await results.evaluateAll(es=>es.map(e=>e.dataset.itemId)));

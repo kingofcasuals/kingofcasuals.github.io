@@ -27,11 +27,38 @@ function assertBlankCatalogueParity(index,source){
   slice(' function exactCardEffectHint(row){','function renderNamedUpgrade(')+block+
   'return {ordered,trimCalls};');
  const old=order(legacy),current=order(match);
- const route=new Function('index','ordered','openId','requestedPage',
-  "const PAGE_SIZE=25,arrival=false;let focusId,focusItemBlock='nearest';\n"+
-  slice('  const exact=openId','  if(!results.length')+slice('  const pageCount=','  refreshItemCount=')+
+ const routeBlock=slice('  const exact=openId','  if(!results.length');
+ const hiddenRule="  const crossbowBrowse=committedVersion==='current'&&['crossbow','crossbows'].includes(literal);\n"+
+  "  const browseOrdered=crossbowBrowse?ordered.filter(r=>!r.filter_statuses?.includes('removed')):ordered;\n";
+ assert.equal(routeBlock.split(hiddenRule).length,2,'one exact crossbow browse projection');
+ const originalRouteBlock=routeBlock.replace(hiddenRule,'').replaceAll('browseOrdered','ordered');
+ const literalDeclaration=match.split(', loose=')[0]+';\n';
+ const routeFor=block=>new Function('index','ordered','openId','requestedPage','committedQuery','committedVersion',
+  "const PAGE_SIZE=25,arrival=false;let trimCalls=0,focusId,focusItemBlock='nearest';\n"+normalization+
+  literalDeclaration+block+slice('  const pageCount=','  refreshItemCount=')+
   'return {exactIndex,unfiltered,pageCount,page,shown:shown.map(r=>r.id)};');
+ const route=routeFor(routeBlock),oldRoute=routeFor(originalRouteBlock);
  assert.equal(index.length,TOTAL);
+ const hiddenIds=['base:bleak-crossbow:regular','unclassified:cannonade-crossbow:regular','unclassified:twin-crossbow:regular'];
+ const returned=(ordered,q,version,test=route)=>Array.from({length:test(index,ordered,null,1,q,version).pageCount},(_,i)=>test(index,ordered,null,i+1,q,version).shown).flat();
+ for(const [q,total,excluded] of [['Crossbow',52,hiddenIds],['cross-bow',52,hiddenIds],['cross bow',52,hiddenIds],['Crossbows',50,hiddenIds.slice(0,1)],['cross-bows',50,hiddenIds.slice(0,1)],['cross bows',50,hiddenIds.slice(0,1)]]){
+  const a=current(index,q,'current').ordered,all=current(index,q,'all').ordered;
+  assert.equal(a.length,total);assert.deepEqual(a.filter(r=>r.filter_statuses?.includes('removed')).map(r=>r.id).sort(),excluded.slice().sort());
+  assert.deepEqual(returned(a,q,'current',oldRoute),a.map(r=>r.id));
+  const visible=returned(a,q,'current');
+  assert.equal(visible.length,49);assert.deepEqual(visible,a.filter(r=>!excluded.includes(r.id)).map(r=>r.id));
+  assert.ok(visible.includes('base:stout-crossbow:regular'),'do not infer removal or availability');
+  assert.deepEqual(returned(all,q,'all'),all.map(r=>r.id));assert.equal(all.length,total);
+  assert.deepEqual(returned(current(index,q,'historic').ordered,q,'historic'),[]);
+  for(const id of hiddenIds){
+   const direct=route(index,a,id,1,q,'current');
+   assert.equal(direct.unfiltered,true);assert.deepEqual(direct.shown,[id],'direct link still opens exact removed item');
+  }
+ }
+ for(const id of hiddenIds){
+  const r=index.find(r=>r.id===id),a=current(index,r.name,'current').ordered;
+  assert.deepEqual(returned(a,r.name,'current'),[id],'exact removed item search is retained');
+ }
  const typeCases=[['Charm','Charm',26,0,25,0],['Life Flask','Life Flask',10,0,9,0],['Ring','Ring',104,3,65,3],['Rune','Rune',557,1,195,1],['Dagger','Dagger',30,0,29,0]];
  for(const version of ['current','historic','all']){
   for(const [q,slot,live,older,liveTyped,olderTyped] of typeCases){
@@ -50,7 +77,7 @@ function assertBlankCatalogueParity(index,source){
     // Every immutable identity must land on the same page, including
     // explicit links outside the selected evidence scope.
     for(const row of index){
-     const before=route(index,a.ordered,row.id,1),after=route(index,b.ordered,row.id,1);
+     const before=oldRoute(index,a.ordered,row.id,1,q,version),after=route(index,b.ordered,row.id,1,q,version);
      assert.deepEqual(after,before,version+' '+row.id+' cold direct route');
      assert.ok(after.shown.includes(row.id),version+' '+row.id+' direct item is shown');
     }
@@ -127,8 +154,15 @@ for(const width of [320,390,1280,1920]){
   const compare=itemResults.locator('[data-crossbow-reload-comparison]'),toggle=compare.locator(':scope > summary');
   const expected=[["base:alloy-crossbow:regular","Alloy Crossbow · 0.70 s"],["base:conscripted-instrument:regular","Conscripted Instrument · 0.70 s"],["base:intricate-crossbow:regular","Intricate Crossbow · 0.70 s"],["base:bombard-crossbow:regular","Bombard Crossbow · 0.75 s"],["base:robust-crossbow:regular","Robust Crossbow · 0.75 s"],["base:siege-crossbow:regular","Siege Crossbow · 0.75 s"],["base:sturdy-crossbow:regular","Sturdy Crossbow · 0.75 s"],["base:blackfire-crossbow:regular","Blackfire Crossbow · 0.85 s"],["base:dedalian-crossbow:regular","Dedalian Crossbow · 0.85 s"],["base:elegant-crossbow:regular","Elegant Crossbow · 0.85 s"],["base:flexed-crossbow:regular","Flexed Crossbow · 0.85 s"],["base:infernal-crossbow:regular","Infernal Crossbow · 0.85 s"],["base:piercing-crossbow:regular","Piercing Crossbow · 0.85 s"],["base:tense-crossbow:regular","Tense Crossbow · 0.85 s"],["base:cumbrous-crossbow:regular","Cumbrous Crossbow · 0.90 s"],["base:esoteric-crossbow:regular","Esoteric Crossbow · 0.95 s"],["base:extravagant-crossbow:regular","Extravagant Crossbow · 0.95 s"],["base:construct-crossbow:regular","Construct Crossbow · 1.00 s"]];
   const detailsBefore=comparisonDetailRequests;
-  for(const [query,total] of [['Crossbow',52],['Crossbows',50]]){
-   await search.fill(query);await counts(total);await toggle.waitFor();
+  const hidden=itemResults.locator('[data-crossbow-removed-hidden]');
+  for(const query of ['Crossbow','Crossbows']){
+   const priorToggle=await toggle.count()?await toggle.elementHandle():null;
+   await search.fill(query);
+   // Both current broad queries now have the same count; require the actual new render.
+   if(priorToggle){await p.waitForFunction(el=>!el.isConnected,priorToggle);await priorToggle.dispose();}
+   await counts(49);await toggle.waitFor();
+   assert.equal(await hidden.innerText(),'Removed items hidden. Choose All items to see them.');
+   assert.ok(await hidden.isVisible());
    assert.equal(await compare.getAttribute('open'),null);
    const rowsBefore=await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId));
    const routeBefore=await p.evaluate(()=>[location.hash,history.length]);
@@ -146,14 +180,21 @@ for(const width of [320,390,1280,1920]){
    await toggle.press('Space');assert.equal(await compare.getAttribute('open'),null);
   }
   await scope.selectOption('historic');await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
-  assert.equal(await compare.isVisible(),false);assert.equal(await toggle.count(),0);
-  await scope.selectOption('all');await counts(50);assert.equal(await compare.isVisible(),false);
-  await scope.selectOption('current');await counts(50);await toggle.waitFor();
+  assert.equal(await compare.isVisible(),false);assert.equal(await toggle.count(),0);assert.equal(await hidden.isVisible(),false);
+  await scope.selectOption('all');await counts(50);assert.equal(await compare.isVisible(),false);assert.equal(await hidden.isVisible(),false);
+  await search.fill('Crossbow');await counts(52);assert.equal(await hidden.isVisible(),false);
+  await search.fill('Crossbows');await counts(50);
+  await scope.selectOption('current');await counts(49);await toggle.waitFor();assert.ok(await hidden.isVisible());
+  for(const [name,id] of [['Bleak Crossbow','base:bleak-crossbow:regular'],['Cannonade Crossbow','unclassified:cannonade-crossbow:regular'],['Twin Crossbow','unclassified:twin-crossbow:regular']]){
+   await search.fill(name);await counts(1);await details(name).waitFor();
+   assert.deepEqual(await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[id]);
+   assert.equal(await hidden.isVisible(),false);assert.equal(await compare.isVisible(),false);
+  }
   await search.fill('Blackfire Crossbow');await counts(1);await details('Blackfire Crossbow').waitFor();
   assert.deepEqual(await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),['base:blackfire-crossbow:regular']);
-  assert.equal(await compare.isVisible(),false);
+  assert.equal(await compare.isVisible(),false);assert.equal(await hidden.isVisible(),false);
   await search.fill('');await p.waitForFunction(total=>document.querySelector('[data-item-status]').textContent===total+' matching items.'||document.querySelector('[data-item-status]').textContent==='Showing 1–25 of '+total+' matching items.',CURRENT);
-  assert.equal(await compare.isVisible(),false);assert.equal(comparisonDetailRequests,detailsBefore,'comparison never requests item details');
+  assert.equal(await compare.isVisible(),false);assert.equal(await hidden.isVisible(),false);assert.equal(comparisonDetailRequests,detailsBefore,'comparison never requests item details');
  }
  if(width===390||width===1920){
   const rendered=itemResults.locator('button[data-item-id]');
