@@ -10,6 +10,14 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.goto(home+'#page=media');
   const media=p.locator('#page-media.active');await media.waitFor();
   a.equal(await media.getByRole('link',{name:'Read patch notes ↗',exact:true}).count(),0);
+  a.equal(await media.getByRole('link',{name:'1.0 Tips →',exact:true}).count(),0);
+  a.equal(await media.getByRole('link',{name:'Tips →',exact:true}).count(),2);
+  for(const id of ['media-input-hotswap','media-couch-coop']){
+   const tips=media.locator('#'+id+' .media-foot-links').getByRole('link',{name:'Tips →',exact:true});
+   a.equal(await tips.count(),1,id);
+   a.equal(await tips.getAttribute('href'),'#page=tips',id);
+   a.equal(await tips.getAttribute('target'),null,id);
+  }
   const music=media.getByRole('region',{name:'Listen to Path of Exile 2 music',exact:true});
   a.equal(await music.locator('h3[id="media-soundtrack-title"]').count(),1);
   a.match(await music.innerText(),/Tales of Oriath.*four-track/);
@@ -48,6 +56,14 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   a.equal(await opener.evaluate(x=>x===document.activeElement),false);
   await p.goto(home+'#page=tips');
+  const title=p.locator('#page-tips.active > .sec-head > h2');
+  await title.waitFor();
+  a.equal(await title.evaluate(el=>[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).filter(Boolean).join(' ')),'Tips');
+  a.equal(await title.locator(':scope > .emp-mini-stamp').innerText(),'EMP1241 · PAGE 5 OF 8');
+  const current=p.locator('#page-tips.active #tip-101-hideout-restart');
+  a.ok(await current.isVisible());
+  a.match(await current.innerText(),/Can’t load into your hideout after 1\.0\.1\?/);
+  a.equal(await current.getByRole('link',{name:'GGG support update ↗',exact:true}).getAttribute('href'),'https://www.reddit.com/r/PathOfExile2/comments/1ys4y16/comment/19uktttaeqc5g/?context=3');
   const start=p.locator('#quick-1-0-tips > details > summary').filter({hasText:'New player? First session'});
   await start.press('Enter');
   a.equal(await start.locator('xpath=..').getAttribute('open'),'');

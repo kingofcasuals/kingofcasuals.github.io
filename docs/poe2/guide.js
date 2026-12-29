@@ -3100,6 +3100,13 @@ function exactCurrentCatalogueHint(items,query){
    if(!['currency:lesser-jeweller-s-orb:regular','currency:greater-jeweller-s-orb:regular','currency:perfect-jeweller-s-orb:regular'].includes(item.id)||
       [item.name,...(item.aliases||[])].some(n=>normalizeLedgerSearch(n)===term))return item;
   }
+  // Exact shared-table currency names only; no alias/variant transfer or patch-result override.
+  const tableCurrencies={"currency:artificer-s-orb:regular":["Artificer's Orb","Orb"],"currency:gemcutter-s-prism:regular":["Gemcutter's Prism","Stackable Currency"],"currency:blacksmith-s-whetstone:regular":["Blacksmith's Whetstone","Stackable Currency"]};
+  const tablePin=Object.hasOwn(tableCurrencies,item.id)?tableCurrencies[item.id]:null;
+  if(tablePin&&item.kind==='currency'&&item.slot===tablePin[1]&&item.name===tablePin[0]&&
+     item.variant==='regular'&&item.current_basic_currency_101===true&&!item.named_upgrade_of&&
+     !item.historical_identity&&!item.renamed_to&&!item.withdrawn_filter_notice&&!item.filter_statuses?.includes('removed')&&
+     term===normalizeLedgerSearch(item.name)&&!items.some(r=>r!==item&&[r.name,...(r.aliases||[])].some(n=>normalizeLedgerSearch(n)===term)))return item;
   // Exact ordinary current charge records only; broad flask/charm searches stay generic.
   const charm=/^(?:Amethyst|Antidote|Cleansing|Dousing|Golden|Grounding|Ruby|Sapphire|Silver|Staunching|Stone|Thawing|Topaz) Charm$/.test(item.name);
   const flask=item.name==='Anemic Flask'?['Anemic Flask','Mana Flask']:String(item.name||'').match(/^(?:Lesser|Medium|Greater|Grand|Giant|Colossal|Gargantuan|Transcendent|Ultimate) (Life Flask|Mana Flask)$/);

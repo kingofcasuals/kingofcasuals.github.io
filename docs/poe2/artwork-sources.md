@@ -26,4 +26,4 @@ The Weapons of Mass Corruption and War Atlas banners are original site-authored 
 
 ## King of Casuals currency guide illustrations
 
-The eleven small SVG symbols under `assets/currency-guide/` are original guide-authored action diagrams, not Path of Exile 2 inventory icons. They illustrate crafting transitions, modifier changes, socket counts and corruption. They do not replace the exact named item sources in Details. No outside image assets are used.
+The fourteen small SVG symbols under `assets/currency-guide/` are original guide-authored action diagrams, not Path of Exile 2 inventory icons. They illustrate crafting transitions, modifier changes, socket counts, equipment Augment Sockets, Skill Gem and martial weapon quality, and corruption. They do not replace the exact named item sources in Details. No outside image assets are used.

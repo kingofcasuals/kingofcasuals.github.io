@@ -28,6 +28,9 @@ BASIC_CURRENCY_SEARCH_ALIASES_101 = {'currency:lesser-jeweller-s-orb:regular': [
 
 BASIC_CURRENCY_101.update({'currency:vaal-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_item_tooltips', 'source_version_label': 'PoE2 v1.0.1', 'name': 'Vaal Orb', 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/currency/vaal_orb/', 'corroboration': 'https://poe2db.tw/us/Vaal_Orb', 'corroboration_listing': 'https://poe2db.tw/us/Currency_Tab', 'stack_max': 20, 'operation': 'corrupt_unpredictably', 'corrupts': True}})
 
+# Exact shared Currency & Crafting table rows; no independent tooltip, art or availability evidence.
+BASIC_CURRENCY_101.update({'currency:artificer-s-orb:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_currency_table_rows', 'source_version_label': 'PoE2 v1.0.1', 'name': "Artificer's Orb", 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular', 'source': 'https://vaal.tools/crafting/?tab=soulcores', 'stack_max': 20, 'operation': 'add_augment_socket', 'target_types': ['martial weapon', 'wand', 'staff', 'armour']}, 'currency:gemcutter-s-prism:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_currency_table_rows', 'source_version_label': 'PoE2 v1.0.1', 'name': "Gemcutter's Prism", 'kind': 'currency', 'slot': 'Stackable Currency', 'variant': 'regular', 'source': 'https://vaal.tools/crafting/?tab=soulcores', 'stack_max': 20, 'operation': 'improve_skill_gem_quality', 'target_types': ['Skill Gem']}, 'currency:blacksmith-s-whetstone:regular': {'version': '1.0.1', 'evidence_scope': 'rendered_exact_currency_table_rows', 'source_version_label': 'PoE2 v1.0.1', 'name': "Blacksmith's Whetstone", 'kind': 'currency', 'slot': 'Stackable Currency', 'variant': 'regular', 'source': 'https://vaal.tools/crafting/?tab=soulcores', 'stack_max': 20, 'operation': 'improve_martial_weapon_quality', 'target_types': ['martial weapon']}})
+
 def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUMMARY):
     if version != '1.0.0':
         raise ValueError('Unexpected catalogue envelope version')
@@ -38,7 +41,7 @@ def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUM
     for id_, proof in BASIC_CURRENCY_101.items():
         if id_ in existing or normalized(proof['name']) in existing_names:
             raise ValueError('Duplicate exact current currency '+id_)
-        record = {'name': proof['name'], 'kind': 'currency', 'slot': 'Orb', 'variant': 'regular',
+        record = {'name': proof['name'], 'kind': 'currency', 'slot': proof['slot'], 'variant': 'regular',
                   'item_coverage': 'unpublished', 'change_evidence': 'no_documented_change',
                   'change_source': None, 'fields': {}}
         spellings = BASIC_CURRENCY_SEARCH_ALIASES_101.get(id_, [])

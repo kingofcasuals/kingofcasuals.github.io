@@ -219,6 +219,14 @@ const visible=loc=>loc.evaluate(n=>{
      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+' page width');
     }
     assert.match(await release.locator('#history-101-skill-changes #p101-sk-rapid-shot').innerText(),/approximately 50%/);
+    for(const [id,copy] of [
+     ['p101-sk-contingency-plan','Contingency Plan: Additional traps thrown +1 → +2.'],
+     ['p101-sk-freezing-trap','Freezing Trap: Creates an additional Ice Fragment per additional Impale extracted by the hit.']
+    ]){
+     const row=release.locator('#history-101-skill-changes #'+id);
+     assert.equal(await row.innerText(),copy,id);
+     assert.equal(await row.locator(':scope > span').count(),0,id+' no redundant paraphrase');
+    }
     assert.match(await release.locator('#history-101-supports').innerText(),/Toxic Residue and Scattered Fragments/);
     assert.match(await release.locator('#history-101-combat').innerText(),/Default active limit 5 → 7/);
     const feral=release.locator('#p101-fix-feral-shapeshift');

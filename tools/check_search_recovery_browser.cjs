@@ -250,6 +250,7 @@ async function tabToClear(p,clear){
     await items.goto(base+'#page=overview');await home.waitFor();
     for(const [name,id,slot,stack,charges] of [
      ['Orb of Alchemy','currency:orb-of-alchemy:regular','Orb',20,null],
+     ["Artificer's Orb",'currency:artificer-s-orb:regular','Orb',20,null],
      ['Orb of Transmutation','currency:orb-of-transmutation:regular','Orb',40,null],
      ['Ruby Charm','charm:ruby-charm:regular','Charm',null,['40','20']],
      ['Lesser Life Flask','flask:lesser-life-flask:regular','Life Flask',null,['60','10']]
