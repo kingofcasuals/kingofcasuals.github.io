@@ -23,7 +23,14 @@ const cases=[
     assert.equal(await reworked.locator('h5').innerText(),'Thunderous Impact');
     assert.match(await reworked.innerText(),/2\.2 m impact radius and leaves Shocked Ground for 8 seconds/);
     assert.deepEqual(await reworked.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
-      'https://vaal.tools/skills/thunderous_impact/#:~:text=Impact%20radius','https://poe2db.tw/us/Thunderous_Impact#:~:text=Impact%20radius']);
+      'https://vaal.tools/skills/thunderous_impact/#:~:text=Impact%20radius','https://poe2db.tw/us/Thunderous_Impact#:~:text=Impact%20radius',
+      new URL('#gear-recipe-thunderstep',base).href]);
+    const setup=reworked.locator('a[data-thunderstep-setup-link]');
+    assert.equal(await setup.count(),1);
+    assert.equal(await setup.getAttribute('href'),'#gear-recipe-thunderstep');
+    assert.equal(await setup.innerText(),'Try the Leap Slam setup →');
+    assert.equal(await setup.getAttribute('target'),null);
+    assert.equal(await setup.getAttribute('rel'),null);
 
     assert.match(await upcoming.locator('..').innerText(),/^The 1[.]0[.]0c patch fixed the bug that prevented Thunderstep from dropping[.]/);
     assert.doesNotMatch(await panel.innerText(),/return pending|return hasn’t been confirmed yet/);
