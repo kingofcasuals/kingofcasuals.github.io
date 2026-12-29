@@ -132,10 +132,64 @@ async function arrival(p,width,phase){
     const grow=probe=>p.evaluate(probe=>{
      const target=document.getElementById('twitch-drops'),bar=document.querySelector('.mobile-bar');
      const before={edge:bar.getBoundingClientRect().bottom,top:target.getBoundingClientRect().top};
+     if(!probe){
+      // Passive, bounded trace for this exact late-growth witness only.
+      // Keep the original positioning and arrival assertion unchanged.
+      const trace={ring:[],stage:'fixture-growth',oldBy:window.scrollBy,oldTo:window.scrollTo,stop:new AbortController()};
+      const record=(kind,extra={})=>{
+       try{
+        trace.ring.push({kind,t:Math.round(performance.now()*100)/100,y:scrollY,hash:location.hash,
+         active:document.activeElement?.id||document.activeElement?.tagName||null,
+         barVar:document.documentElement.style.getPropertyValue('--mobile-bar-height'),...extra});
+        if(trace.ring.length>32)trace.ring.shift();
+       }catch{/* Diagnostic only. */}
+      };
+      const geometry=()=>{
+       const r=target.getBoundingClientRect(),b=bar.getBoundingClientRect(),v=window.visualViewport;
+       return {top:r.top,bottom:r.bottom,docTop:r.top+scrollY,bar:{top:b.top,bottom:b.bottom,height:b.height,client:bar.clientHeight},
+        viewport:{height:innerHeight,visual:v&&{height:v.height,offsetTop:v.offsetTop,scale:v.scale}},
+        edge:Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+         .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom)),
+        focused:document.activeElement===target};
+      };
+      trace.geometry=geometry;trace.record=record;
+      const formatArgs=args=>args.map(a=>typeof a==='object'&&a?{top:a.top??null,left:a.left??null,behavior:a.behavior??null}:typeof a==='number'?a:typeof a);
+      const wrap=(kind,original)=>function(...args){
+       try{record(kind+'-before',{stage:trace.stage,args:formatArgs(args)});}catch{}
+       try{return Reflect.apply(original,this,args);}
+       finally{try{record(kind+'-after',{stage:trace.stage});}catch{}}
+      };
+      window.__dropsLateGrowthTrace=trace;
+      window.scrollBy=wrap('scrollBy',trace.oldBy);window.scrollTo=wrap('scrollTo',trace.oldTo);
+      for(const type of ['scroll','resize','focusin','focusout','keydown','pointerdown','wheel','touchstart','hashchange','popstate'])
+       window.addEventListener(type,event=>record(type,{trusted:event.isTrusted,
+        target:event.target?.id||event.target?.tagName||null,key:type==='keydown'&&event.key==='Shift'?'Shift':null}),
+        {capture:true,passive:true,signal:trace.stop.signal});
+      if(typeof ResizeObserver==='function'){
+       trace.observer=new ResizeObserver(entries=>{for(const e of entries){
+        const b=e.borderBoxSize?.[0]||e.borderBoxSize;
+        record('bar-resize',{borderHeight:b?.blockSize??null,contentHeight:e.contentRect.height});
+       }});
+       trace.observer.observe(bar,{box:'border-box'});
+      }
+      trace.before=geometry();record('before-growth',trace.before);
+     }
      bar.style.minHeight=(bar.getBoundingClientRect().height+40)+'px';
      window.scrollBy({top:target.getBoundingClientRect().top-before.top,behavior:'instant'});
      const after={edge:bar.getBoundingClientRect().bottom,top:target.getBoundingClientRect().top,
       focused:document.activeElement===target,hash:location.hash};
+     if(!probe&&window.__dropsLateGrowthTrace){
+      const trace=window.__dropsLateGrowthTrace;
+      trace.stage='after-fixture';
+      trace.after=trace.geometry();trace.record('after-growth',trace.after);
+      let frames=0;
+      const frame=()=>{
+       if(trace.stop.signal.aborted)return;
+       trace.record('native-frame',{frame:++frames,...trace.geometry()});
+       if(frames<5)requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+     }
      if(probe){
       // Observe only app calls after the explicit fixture positioning.
       const original=window.scrollBy,state={calls:0,settled:false,original};
@@ -150,9 +204,26 @@ async function arrival(p,width,phase){
      }
      return {before,after};
     },probe);
-    const growth=await grow(false);
-    assert.ok(growth.after.edge>growth.before.edge+30&&growth.after.top<growth.after.edge-4&&growth.after.focused&&growth.after.hash==='#twitch-drops',JSON.stringify(growth));
-    await arrival(p,width,'forward-late-growth');
+    let growth;
+    try{
+     growth=await grow(false);
+     assert.ok(growth.after.edge>growth.before.edge+30&&growth.after.top<growth.after.edge-4&&growth.after.focused&&growth.after.hash==='#twitch-drops',JSON.stringify(growth));
+     await arrival(p,width,'forward-late-growth');
+    }catch(error){
+     try{
+      const witness=await Promise.race([p.evaluate(()=>{
+       const trace=window.__dropsLateGrowthTrace;
+       return trace?{before:trace.before,after:trace.after,final:trace.geometry(),events:trace.ring.slice(-32)}:{diagnosticError:'no growth trace'};
+      }),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'DOM sample unavailable after 1000ms'}),1000))]);
+      console.error('Drops late growth diagnostic',JSON.stringify({engine,width,growth,witness}));
+     }catch(diagnosticError){console.error('Drops late growth diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+     throw error;
+    }finally{
+     await p.evaluate(()=>{
+      const trace=window.__dropsLateGrowthTrace;
+      if(trace){trace.stop.abort();trace.observer?.disconnect();window.scrollBy=trace.oldBy;window.scrollTo=trace.oldTo;delete window.__dropsLateGrowthTrace;}
+     }).catch(()=>{/* Preserve the original assertion if the page is gone. */});
+    }
     // Genuine next keyboard input relinquishes this exact fragment owner.
     await p.keyboard.press('Shift');
     const cancelled=await grow(true);
