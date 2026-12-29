@@ -125,6 +125,17 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   ['https://www.twitch.tv/emp1241','_blank','noopener'],['https://www.youtube.com/@EMP1241onTTV','_blank','noopener'],
   ['https://x.com/EMPTTV','_blank','noopener'],['https://discord.com/invite/ve6M6gVjzy','_blank','noopener']
  ]);
+ const official=community.locator('#community-official-support');
+ const support=official.getByRole('link',{name:'GGG’s official support ↗',exact:true});
+ assert.equal(await official.count(),1);
+ assert.equal(await official.innerText(),'Can’t sign in or missing a purchase? Open a ticket with GGG’s official support ↗.');
+ assert.deepEqual(await support.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),['https://pathofexile2.com/en/support','_blank','noopener noreferrer']);
+ assert.ok(await support.isVisible());
+ assert.ok(await extrasSummary.evaluate(e=>e===document.activeElement));
+ await p.keyboard.press('Tab');
+ assert.ok(await support.evaluate(e=>e===document.activeElement),'official support comes before community social links');
+ await p.keyboard.press('Tab');
+ assert.ok(await community.locator('.follow-card.fc-twitch').evaluate(e=>e===document.activeElement),'community gameplay link remains next');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'optional content fits when opened');
  assert.equal(await credits.evaluate(el=>el.open),false);
  assert.deepEqual(await lookupSnapshot(),beforeExtras);

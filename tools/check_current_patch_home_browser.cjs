@@ -67,6 +67,7 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await rollout.locator('p').innerText(),'See GGG’s earlier rollout plans and what was later addressed in 1.0.0c.');
     assert.equal(await home.locator('#home-build-watchlist').getAttribute('href'),'#watchlist');
     assert.equal(await home.locator('#home-skill-synergy').getAttribute('href'),'#skill-synergy');
+    assert.equal(await home.locator('#home-returning-player').getAttribute('href'),'#returning-player-tips');
     assert.equal(await home.locator('.home-guide-planner a').getAttribute('href'),'https://www.poe-vault.com/poe2/tools/build-planner');
     assert.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
     assert.ok(await home.locator('#home-latest-amendments').evaluate(el=>{
@@ -76,7 +77,7 @@ const visible=loc=>loc.evaluate(n=>{
     }),'a hidden amendments action stays hidden after being relocated');
     assert.match(await home.locator('.home-early-launch').innerText(),/Dec 11, 2026 · Original 1.0 launch/);
     assert(await home.evaluate(root=>{
-     const list=['#home-build-search','#home-play-title','#home-101-notice-title','#home-101-notice-link','.home-quick-tools','#home-build-watchlist','#home-skill-synergy','.home-guide-planner','#home-castle-event-title','#home-war-atlas-title','#home-101-earlier-title','#home-change-title','#hero-patch-action','#home-live-patch','#home-latest-amendments','#home-upcoming-title','.home-clock-strip'].map(s=>root.querySelector(s));
+     const list=['#home-build-search','#home-play-title','#home-101-notice-title','#home-101-notice-link','.home-quick-tools','#home-build-watchlist','#home-skill-synergy','#home-returning-player','.home-guide-planner','#home-castle-event-title','#home-war-atlas-title','#home-101-earlier-title','#home-change-title','#hero-patch-action','#home-live-patch','#home-latest-amendments','#home-upcoming-title','.home-clock-strip'].map(s=>root.querySelector(s));
      return list.slice(1).every((node,i)=>list[i].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING)
       &&document.documentElement.scrollWidth===document.documentElement.clientWidth;
     }));

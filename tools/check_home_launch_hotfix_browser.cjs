@@ -80,7 +80,7 @@ async function sources(section) {
     const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};};
     const priority=root.querySelector('.home-entry-grid'),tools=root.querySelector('.home-quick-tools'),old=root.querySelector('.home-early-launch'),older=root.querySelector('[aria-labelledby="home-101-earlier-title"]'),upcoming=root.querySelector('[aria-labelledby="home-upcoming-title"]'),event=root.querySelector('.home-event-art-grid');
     const groups=[priority,tools,event,older,old,upcoming,root.querySelector('.home-clock-strip')];
-    const targets=['#home-101-notice-link','#home-build-watchlist','#home-skill-synergy','.home-guide-planner .btn'].map(s=>box(root.querySelector(s)));
+    const targets=['#home-101-notice-link','#home-build-watchlist','#home-skill-synergy','#home-returning-player','.home-guide-planner .btn'].map(s=>box(root.querySelector(s)));
     const rects=groups.map(box),currentEventHeadings=['#home-castle-event-title','#home-war-atlas-title'].map(s=>box(root.querySelector(s)));
     return {currentEventHeadings,ordered:groups.slice(1).every((n,i)=>groups[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING),rects,targets,viewport:[innerWidth,innerHeight],scroll:scrollY,overflow:document.documentElement.scrollWidth>innerWidth+1};
    });
@@ -242,7 +242,7 @@ async function sources(section) {
    assert.equal(await p.locator('#tip-refer-a-friend').count(),0,'referral information is not in patch history');
    await cold.goto(base+'#page=tips',{waitUntil:'domcontentloaded'});
    const tips=cold.locator('#page-tips.active');
-   const start=tips.locator('summary').filter({hasText:'New or returning? Start here'});
+   const start=tips.locator('summary').filter({hasText:'New player? First session'});
    await start.press('Enter');
    const referral=tips.locator('#tip-refer-a-friend');
    await referral.waitFor();
@@ -256,6 +256,10 @@ async function sources(section) {
    ]);
    assert.equal(await referral.locator('form,input,picture,img,video,iframe').count(),0);
    assert.equal(await cold.locator('a[href*="/referral/"]').count(),0);
+   await start.press('Space');assert.equal(await start.locator('xpath=..').getAttribute('open'),null);
+   const returning=tips.locator('#tips-returning-player > summary');
+   assert.equal(await returning.locator('xpath=..').getAttribute('open'),null);
+   await returning.press('Enter');
    const refund=tips.locator('.starter-card').filter({has:cold.getByRole('heading',{name:'Check your free passive refund first',exact:true})});
    assert.equal(await refund.count(),1);
    assert.equal(await refund.isVisible(),true);
