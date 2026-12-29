@@ -47,10 +47,20 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   // A mounted lazy <img> may be visible before the engine selects its
   // resource (WebKit can reject an immediate decode as the source changes).
   // Require the exact loaded image on the current row, then real decoding.
-  const loadedArt=async(selector,url)=>{
+  const loadedArt=async(selector,url,reservedSlot=null)=>{
    const loc=p.locator(selector),{width:w,height:h}=allowed.get(url);
    const expected={selector,url,w,h};
-   await loc.waitFor();await loc.scrollIntoViewIfNeeded();
+   if(reservedSlot){
+    // Card artwork is mounted only after its reserved slot intersects the viewport.
+    // Share the original image-visible wait budget with this native scroll setup.
+    const deadline=Date.now()+15000;
+    const remaining=()=>{const ms=deadline-Date.now();assert.ok(ms>0,'Main-card image visibility deadline exhausted: '+selector);return ms;};
+    const slot=p.locator(reservedSlot);
+    await slot.waitFor({state:'visible',timeout:remaining()});
+    await slot.scrollIntoViewIfNeeded({timeout:remaining()});
+    await loc.waitFor({timeout:remaining()});
+    await loc.scrollIntoViewIfNeeded({timeout:remaining()});
+   }else {await loc.waitFor();await loc.scrollIntoViewIfNeeded();}
    try{
     await p.waitForFunction(async ({selector,url,w,h})=>{
      const image=document.querySelector(selector);
@@ -111,7 +121,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   ]){
    await p.locator('#search-global').fill(name);
    const row='#page-search-roadmap.active [data-eid="'+id+'"]';
-   await loadedArt(row+' .entry-main [data-entry-card-art] img',ledgerArt[id][0]);
+   const reservedSlot=row+' .entry-main [data-entry-card-art="'+id+'"]';
+   await loadedArt(reservedSlot+' img',ledgerArt[id][0],reservedSlot);
    assert.equal(await p.locator(row).getByRole('button',{name:'Details for '+name,exact:true}).getAttribute('aria-expanded'),'false',id);
    assert.equal(await p.locator(row+' .entry-main [data-entry-card-art] img').getAttribute('referrerpolicy'),'no-referrer',id);
   }

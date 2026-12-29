@@ -867,6 +867,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  #page-overview.active .home-entry-actions .btn{min-height:44px;padding-inline:8px}
 }
 @media(max-width:360px){
+ /* Size the brand's flex line before wrapping the 44px navigation controls. */
+ .mobile-bar > .mobile-brand{flex-basis:7rem}
+ .mobile-bar .mobile-brand strong{flex:1 1 0;min-inline-size:0;overflow-wrap:anywhere}
  #page-overview.active .home-clock-strip{margin-bottom:4px}
  #page-overview.active .home-launch-clock{padding-block:3px;gap:1px}
  #page-overview.active .home-launch-clock .clock-digits{gap:1px 2px;margin-top:0}
