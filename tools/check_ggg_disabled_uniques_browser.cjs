@@ -129,6 +129,15 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
     await p.waitForFunction(ids=>JSON.stringify([...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(x=>x.dataset.itemId))===JSON.stringify(ids),expected);
     assert.deepEqual(await buttons.evaluateAll(es=>es.map(x=>x.dataset.itemId)),expected,query);
    }
+   // The exact standard item's defining effect is visible before Details; not inherited by its upgrade.
+   const snakeCard=id=>p.locator('button[data-item-id='+JSON.stringify(id)+']').locator('..');
+   const snakeHint=snakeCard(reg).locator(':scope > [data-item-effect-hint]');
+   await snakeHint.waitFor();
+   assert.equal(await snakeCard(reg).locator('button[data-item-id]').getAttribute('aria-expanded'),'false');
+   assert.equal(await snakeHint.innerText(),'Targets can have +1 of your Poisons at once');
+   assert.equal(await snakeHint.count(),1);
+   assert.ok(await snakeHint.evaluate(el=>{const a=el.closest('article').getBoundingClientRect(),r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=a.left-1&&r.right<=a.right+1;}));
+   assert.equal(await snakeCard(up).locator('[data-item-effect-hint]').count(),0);
    const link=p.locator('[data-named-upgrade-options] a[href="#item='+encodeURIComponent(up)+'"]');
    assert.equal(await link.count(),1);await link.click();
    const panel=p.getByRole('region',{name:'Runemastered Snakebite item details',exact:true}),section=panel.locator('[data-current-named-upgrade]');
@@ -221,10 +230,13 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
    await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},ordinary);
    assert.equal(await normal.locator('[data-current-named-upgrade]').count(),0);assert.equal(await normal.locator('[data-named-upgrade-options]').count(),0);
    assert.equal(await normal.locator('[data-named-upgrade-hotfix]').count(),0);
+   assert.equal(await snakeCard(ordinary).locator('[data-item-effect-hint]').count(),0);
    await p.goto(base+'#item='+encodeURIComponent(reg));
    const standard=p.getByRole('region',{name:'Snakebite item details',exact:true});
    await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},reg);
    assert.equal(await standard.locator('[data-named-upgrade-hotfix]').count(),0);
+   assert.equal(await snakeHint.innerText(),'Targets can have +1 of your Poisons at once');
+   assert.match(await standard.innerText(),/Targets can be affected by \+1 of your Poisons at the same time/);
    // Former name resolves only to the canonical standard owner; upgrade remains distinct.
    await p.goto(base+'#items');await search.fill("Aerisvane's Wings");
    const pledge='unique:pledge-of-absolution:regular',pledgeUp='unique:pledge-of-absolution:runemastered';

@@ -7154,6 +7154,10 @@ function listedNamedUpgradeModifiers(g,o){
      row.detail?.sha256==='8807075224fdff528eab4d77ced708ccf5e8c63dec308ffa6570139ca361f94e'&&
      Object.keys(hint).length===4&&hint.kind==='chaos_resistance'&&hint.min===7&&hint.max===13&&hint.version==='1.0.0.2')
    return '+7–13% Chaos Resistance';
+  if(row.id==='unique:snakebite:regular'&&row.name==='Snakebite'&&row.kind==='unique'&&row.slot==='Gloves'&&
+     row.detail?.sha256==='23f79d0bfdad574194ea8143c07864dd97fece52310ccf6492cc1555a9d30982'&&
+     Object.keys(hint).length===3&&hint.kind==='additional_poison_limit'&&hint.additional===1&&hint.version==='1.0.0b')
+   return 'Targets can have +1 of your Poisons at once';
   return null;
  }
 
