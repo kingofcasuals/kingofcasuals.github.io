@@ -6105,7 +6105,17 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    a.href='https://vaal.tools/skills/thunderous_impact/#:~:text=Impact%20radius';
    b.href='https://poe2db.tw/us/Thunderous_Impact#:~:text=Impact%20radius';
    for(const link of [a,b]){link.target='_blank';link.rel='noopener noreferrer';}
-   note.append(a,' · ',b);skill.append(create('h5',renderAnnouncedItemPatch100c(envelope,row)?'Thunderous Impact':'Reworked skill · return pending'),note);
+   const available=renderAnnouncedItemPatch100c(envelope,row);
+   note.append(a,' · ',b);skill.append(create('h5',available?'Thunderous Impact':'Reworked skill · return pending'),note);
+   if(available&&row.kind==='unique'&&row.variant==='regular'&&envelope.record.kind==='unique'&&
+      envelope.record.variant==='regular'&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&!row.filter_statuses?.includes('removed')&&
+      profile.variant_key==='regular-current-observation'){
+    const setup=create('a','Try the Leap Slam setup →');
+    setup.href='#gear-recipe-thunderstep';setup.dataset.thunderstepSetupLink='';
+    setup.addEventListener('click',event=>{if(event.isTrusted&&!event.defaultPrevented&&event.button===0&&
+       !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)rememberItemLink(row.id,setup.hash,scrollY);});
+    const action=create('p');action.append(setup);skill.append(action);
+   }
    section.append(skill);
   }
   if(native?.grant?.name)list('Granted skill',[native.grant.name]);
@@ -8966,9 +8976,8 @@ function renderNamedUpgrade(envelope,row){
       }
       const formerAnnouncement=formerCurrency100c(row)?renderAnnouncedItemPatch100c(record,row):null;
       if(formerAnnouncement)body.prepend(formerAnnouncement);
-      if(renameReturn){
-       const link=Array.from(body.querySelectorAll('[data-item-rename-link],[data-socket-ring-archive-link]')).find(a=>a.hash===renameReturn.hash);
-       if(link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
+      const restoreItemReference=link=>{
+       if(renameReturn&&link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
         if(generation!==ticket||!root.classList.contains('active')||!renameReturn.allowed())return;
         if(link.hasAttribute('data-socket-ring-archive-link')){
          const drawer=link.closest('[data-socket-ring-history]');
@@ -8983,7 +8992,8 @@ function renderNamedUpgrade(envelope,row){
         const r=link.getBoundingClientRect();
         if(r.top<top||r.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
        });
-      }
+      };
+      if(renameReturn)restoreItemReference(Array.from(body.querySelectorAll('[data-item-rename-link],[data-socket-ring-archive-link]')).find(a=>a.hash===renameReturn.hash));
       const hornsArmour=renderHornsArmour101(record,row);
       if(hornsArmour)body.prepend(hornsArmour);
       const mountedDamageSplit=body.querySelector('[data-item-calculated-spear-damage],[data-item-calculated-trap-damage]');
@@ -9127,6 +9137,9 @@ function renderNamedUpgrade(envelope,row){
       const namedArmourVariant=renderNamedArmourVariant(record,row);
       if(namedArmourVariant){
        body.prepend(namedArmourVariant);
+       // This exact setup anchor mounts later than the rename/history anchors.
+       if(row.id==='unique:thunderstep:regular'&&renameReturn?.hash==='#gear-recipe-thunderstep')
+        restoreItemReference(namedArmourVariant.querySelector('[data-thunderstep-setup-link]'));
        if(namedArmourVariant.querySelector('[data-fallen-formation-alternatives]')){
         const selected=body.querySelector(':scope > [data-unique-roll-source="https://poe2db.tw/us/The_Fallen_Formation"]');
         const legacyList=selected?.querySelector(':scope > ol'),heading=legacyList?.previousElementSibling;
