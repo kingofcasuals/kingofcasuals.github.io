@@ -331,6 +331,48 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const text=await ordinary.locator('[data-item-current-implicits]').innerText();
   assert.match(text,/8–12%/);
   assert.doesNotMatch(text,/Vampirically Boosted|30%/);
+  const standaloneOrigin=async (link,nextText)=>{
+   const id=await link.getAttribute('id');
+   await p.waitForFunction(id=>{const el=document.getElementById(id),r=el?.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky').map(node=>node.getBoundingClientRect().bottom));return r&&document.activeElement===el&&r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));},id);
+   const origin=await link.evaluate(el=>{const r=el.getBoundingClientRect();return {y:scrollY,top:r.top,id:el.id};});
+   assert.ok(Number.isFinite(origin.y));
+   if(id==='crafting-basics-page')assert.ok(origin.y>100,'exercise a scrolled Tips reading position');
+   const witnessKey='koc-test-tips-standalone-enter-v1';
+   await link.evaluate((el,key)=>{
+    sessionStorage.removeItem(key);
+    el.addEventListener('keydown',e=>{
+     if(e.key!=='Enter')return;
+     const r=el.getBoundingClientRect();
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky').map(node=>node.getBoundingClientRect().bottom));
+     const count=(JSON.parse(sessionStorage.getItem(key)||'null')?.count||0)+1;
+     sessionStorage.setItem(key,JSON.stringify({count,trusted:e.isTrusted,exact:e.target===el&&document.activeElement===el,id:el.id,
+      y:scrollY,top:r.top,visible:r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+    },{capture:true});
+   },witnessKey);
+   await p.keyboard.press('Enter');
+   return async ()=>{
+    const entered=await p.evaluate(key=>{const value=JSON.parse(sessionStorage.getItem(key)||'null');sessionStorage.removeItem(key);return value;},witnessKey);
+    assert.deepEqual([entered?.count,entered?.trusted,entered?.exact,entered?.id,entered?.visible],[1,true,true,origin.id,true],'actual trusted keyboard origin');
+    assert.ok(Math.abs(entered.y-origin.y)<=8&&Math.abs(entered.top-origin.top)<=8,JSON.stringify({origin,entered}));
+    for(let visit=0;visit<2;visit++){
+    await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
+    await link.waitFor({state:'visible'});
+    await p.waitForFunction(({id,y,top})=>{
+     const el=document.getElementById(id),r=el?.getBoundingClientRect();
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky').map(node=>node.getBoundingClientRect().bottom));
+     return r&&document.activeElement===el&&Math.abs(scrollY-y)<=8&&Math.abs(r.top-top)<=8&&
+      r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },origin);
+    assert.ok(await p.evaluate(id=>{const e=navigation.currentEntry,m=e.getState()?.tipsStandaloneOrigin;return m?.id===id&&m.key===e.key&&m.destinationKey===navigation.entries()[e.index+1]?.key;},origin.id),'actual adjacent native navigation receipt');
+    if(visit===1){
+     await p.keyboard.press('Tab');
+     assert.equal(await p.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
+     assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined,'trusted next Tab relinquishes the pair');
+    }
+    await p.goForward({waitUntil:'domcontentloaded'});
+    }
+   };
+  };
   // The shareable answer has complete initial HTML and the same authored list bodies as Tips.
   await p.goto(base+'#page=tips');
   const checklist=p.locator('#page-tips.active #campaign-rewards-page');
@@ -344,7 +386,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   assert.ok(await checklist.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44;}));
   assert.ok(await checklist.evaluate(el=>el===document.activeElement));
   const landing=base+'campaign-rewards/';
-  await p.keyboard.press('Enter');
+  const checkCampaignReturn=await standaloneOrigin(checklist,'Combat and controller controls');
   await p.waitForURL(landing);
   await settled(p.getByRole('heading',{level:1,name:'PoE 2 permanent campaign rewards',exact:true}));
   assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://kingofcasuals.github.io/campaign-rewards/');
@@ -355,6 +397,8 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   assert.deepEqual(await actSections.evaluateAll(xs=>xs.map(x=>x.querySelectorAll('ol > li').length)),[5,4,5,6,4,2]);
   assert.ok(await actSections.locator('ol > li').evaluateAll(xs=>xs.length===26&&xs.every(x=>x.getClientRects().length>0)));
   assert.ok(await overflow());
+  await checkCampaignReturn();await p.waitForURL(landing);
+  await settled(p.getByRole('heading',{level:1,name:'PoE 2 permanent campaign rewards',exact:true}));
   const act4Jump=p.getByRole('navigation',{name:'Jump to act'}).getByRole('link',{name:'Act 4',exact:true});
   await act4Jump.focus();
   await p.keyboard.press('Enter');
@@ -389,7 +433,8 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await craftingPage.scrollIntoViewIfNeeded();await craftingPage.focus();
   assert.ok(await craftingPage.evaluate(el=>{const r=el.getBoundingClientRect();return el===document.activeElement&&r.width>=44&&r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
   const craftingLanding=base+'crafting-basics/';
-  await p.keyboard.press('Enter');await p.waitForURL(craftingLanding);
+  const checkCraftingReturn=await standaloneOrigin(craftingPage,'New to PoE? A few terms that will help');
+  await p.waitForURL(craftingLanding);
   await settled(p.getByRole('heading',{level:1,name:'PoE 2 crafting basics',exact:true}));
   assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://kingofcasuals.github.io/crafting-basics/');
   assert.equal(await p.locator('script').count(),0);
@@ -404,6 +449,8 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   assert.ok(await overflow(),'standalone crafting page at 200%');
   await p.evaluate(()=>document.documentElement.style.fontSize='');
+  await checkCraftingReturn();await p.waitForURL(craftingLanding);
+  await settled(p.getByRole('heading',{level:1,name:'PoE 2 crafting basics',exact:true}));
   const artificer=p.locator('#tip-crafting-artificer-s-orb');
   assert.equal(await artificer.getAttribute('href'),'../#item=currency%3Aartificer-s-orb%3Aregular');
   await artificer.scrollIntoViewIfNeeded();await artificer.focus();
@@ -416,6 +463,12 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.waitForFunction(({y,id})=>{const el=document.getElementById(id);return Math.abs(scrollY-y)<=8&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));},{y:start.y,id:'tip-crafting-artificer-s-orb'});
   assert.ok(await overflow());
   assert.equal(await p.getByRole('link',{name:'Back to all Tips',exact:true}).getAttribute('href'),'../#page=tips');
+  // A normal pointer visit still uses the browser's navigation without a keyboard receipt.
+  await p.goto(base+'#page=tips');await checklist.waitFor({state:'visible'});
+  await checklist.click();await p.waitForURL(landing);
+  await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
+  await checklist.waitFor({state:'visible'});
+  assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
   await p.close(); console.log('PASS',engine,width,'standalone crafting basics, exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}
