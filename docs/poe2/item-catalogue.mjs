@@ -1,4 +1,13 @@
 // Standalone prototype. No fixture is added to the patch ledger.
+// Original guide symbols, not game icons. A verified item thumbnail always wins.
+const CURRENCY_GUIDE_ILLUSTRATIONS={"currency:chaos-orb:regular":["Chaos Orb","ccd7202de7dc17ca24c5cc1ee87a95ceb8e3134d511361668555ea612ba24d78","assets/currency-guide/chaos-orb.d4a923f97e97cc9a3a9bdc54d91816a1475985051abde10cffdc4ded4205bd28.svg"],"currency:divine-orb:regular":["Divine Orb","87b8e8913165036b7779e85df8fb64b95c3abf49f3c8d45cb6960d8f02e18081","assets/currency-guide/divine-orb.920788f3dd342bdf1e198027e172ac4e9ae893f61b3b1051d528a1e25d33fe3e.svg"],"currency:exalted-orb:regular":["Exalted Orb","58eecb4c45acc128dacf0990d7fa66d069634f29e85150f4e78dd9c7698c3dcd","assets/currency-guide/exalted-orb.b01cf2ed1ff78bf092d957250d2b0fda8b3bbbb5f1c1276c05d682faad92c8e3.svg"],"currency:greater-jeweller-s-orb:regular":["Greater Jeweller's Orb","c83e2d390e545611e0226578c78f73e749415bc7516314ca1c956ca6fa33252d","assets/currency-guide/greater-jeweller-s-orb.f4f7e49dc31112f87cd3c9deca4e4423daf780929509d29e03c04717c40d9d1e.svg"],"currency:lesser-jeweller-s-orb:regular":["Lesser Jeweller's Orb","b6fd9e21e2a3e72af9b3eb54905e20b77221bc8eb8256058ee45fffa63d69f45","assets/currency-guide/lesser-jeweller-s-orb.a9fc15a30b1636c0247f6eead4aaf3b6f994f77aca65a2b74051191c9164e24d.svg"],"currency:orb-of-alchemy:regular":["Orb of Alchemy","ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd","assets/currency-guide/orb-of-alchemy.d217db6c76cdb8d50c8647f6c172fc28c9be6e011485b7f64cef75ee68da8739.svg"],"currency:orb-of-augmentation:regular":["Orb of Augmentation","449aacf9a81c99d41ee8536b959828b6cac0b4958bac7094b71a8244ba4cfc96","assets/currency-guide/orb-of-augmentation.4b2f945ea0fd0e0fe527fba2a244d7466ed9501e92e92fbe7bd164deec66fcd4.svg"],"currency:orb-of-transmutation:regular":["Orb of Transmutation","8ff7db6983b2590d22c99c9a27f96444f1fe35d2dd08f7d984e93765f7596154","assets/currency-guide/orb-of-transmutation.15cab1157a91153f0fda88411e91ca7fe96de0bf7ada94c67c843ba8ac1195f9.svg"],"currency:perfect-jeweller-s-orb:regular":["Perfect Jeweller's Orb","a6d489567d42d34c8533a489f7e738e317dea7d04975bafaf6b95ff46afd2041","assets/currency-guide/perfect-jeweller-s-orb.13077552da2ba1acb9f9da91753e616c9f943ca69815283bc2fc987f49e4a4f5.svg"],"currency:regal-orb:regular":["Regal Orb","31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63","assets/currency-guide/regal-orb.6adc1e2ff03283a0e6ff9bf5feaee15c0bad548665ea5ff2d454f87b47aa8530.svg"],"currency:vaal-orb:regular":["Vaal Orb","cd45ec2dc9ada0192932c2edde8d72c2cf8c24c05ee8847f74e44ec12ce8028a","assets/currency-guide/vaal-orb.652f08e85b1e60693f20bde9365a9c4fe305688bc6c3dde5eb3321350c1cde84.svg"]};
+function currentCurrencyGuideIllustration(row){
+ const pin=Object.hasOwn(CURRENCY_GUIDE_ILLUSTRATIONS,row.id)?CURRENCY_GUIDE_ILLUSTRATIONS[row.id]:null;
+ if(!pin||row.thumbnail||row.current_basic_currency_101!==true||row.kind!=='currency'||row.slot!=='Orb'||
+    row.variant!=='regular'||row.name!==pin[0]||row.detail?.sha256!==pin[1]||row.historical_identity||
+    row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed'))return null;
+ return pin[2];
+}
 export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, attachThumbnail = () => {}, pruneCardArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
@@ -8610,6 +8619,21 @@ function renderNamedUpgrade(envelope,row){
     heading.classList.add('card-heading-with-image');
     heading.replaceChildren(thumb,create('span',name));
     thumbnailSlots.push([thumb,row]);
+   }else{
+    const illustration=currentCurrencyGuideIllustration(row);
+    if(illustration){
+     const thumb=create('span');
+     thumb.className='card-art-thumb';thumb.dataset.currencyGuideIllustration=row.id;
+     const img=create('img');img.alt='';img.width=64;img.height=64;img.loading='lazy';img.decoding='async';
+     img.referrerPolicy='no-referrer';img.src='./'+illustration;
+     const label=create('span','Guide art');label.className='card-art-badge';
+     thumb.id='guide-illustration-'+row.id;
+     thumb.setAttribute('role','img');thumb.setAttribute('aria-label','Guide illustration, not game art');
+     thumb.append(img,label);
+     heading.classList.add('card-heading-with-image');heading.setAttribute('aria-label',name);
+     heading.setAttribute('aria-describedby',thumb.id);
+     heading.replaceChildren(thumb,create('span',name));
+    }
    }
    const standardArt=standardUpgradeArtReference(row);
    if(standardArt){
