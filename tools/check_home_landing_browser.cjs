@@ -108,8 +108,13 @@ async function verifyLegacy(p){
            assert.ok(witness.layout,id+' '+width);
          }
          await overflow(p,'Home event illustrations '+width);
-         assert.equal(await eventPanel.locator('#home-war-atlas').getAttribute('href'),'./war-atlas/');
-         assert.equal(await eventPanel.locator('#home-war-atlas-link').getAttribute('href'),'https://exilenexus.com/poe2/conquerors');
+         const atlas=eventPanel.getByRole('link',{name:'Open War Atlas →',exact:true});
+         assert.equal(await atlas.count(),1);
+         assert.equal(await atlas.getAttribute('id'),'home-war-atlas');
+         assert.equal(await atlas.getAttribute('href'),'./war-atlas/');
+         assert.equal(await atlas.getAttribute('target'),null);
+         assert.equal(await eventPanel.locator('[aria-labelledby="home-war-atlas-title"] a').count(),1);
+         assert.equal(await m.locator('#home-war-atlas-link,a[href="https://exilenexus.com/poe2/conquerors"]').count(),0);
          await p.evaluate(()=>scrollTo(0,0));
        }
        if(width===320){

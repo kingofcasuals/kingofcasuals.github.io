@@ -251,11 +251,13 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   assert.ok((await eventPanel.innerText()).includes('GGG’s scheduled weapon unlock. GGG confirmed the Karui won control of the weapon. Weylin Acropolis was destroyed, leaving a corruption zone with 100% monster effectiveness: tougher monsters, better rewards and more experience.'));
   assert.equal(await eventPanel.locator('#home-weapon-event-art + figcaption').innerText(),'Original illustration · not an in-game screenshot');
   assert.equal(await eventPanel.locator('a[href*="reddit.com"]').count(),0);
-  const atlas=eventPanel.getByRole('link',{name:'Open live War Atlas (Exile Nexus)',exact:true});
-  await exactExternal(eventPanel,'Open live War Atlas (Exile Nexus)','https://exilenexus.com/poe2/conquerors');
-  assert.equal(await atlas.getAttribute('id'),'home-war-atlas-link');
-  assert.match(await atlas.getAttribute('rel'),/\bnoreferrer\b/);
-  assert.equal(await home.locator('a[href="https://exilenexus.com/poe2/conquerors"]').count(),1);
+  const atlas=eventPanel.getByRole('link',{name:'Open War Atlas →',exact:true});
+  assert.equal(await atlas.count(),1);
+  assert.equal(await atlas.getAttribute('id'),'home-war-atlas');
+  assert.equal(await atlas.getAttribute('href'),'./war-atlas/');
+  assert.equal(await atlas.getAttribute('target'),null);
+  assert.equal(await eventPanel.locator('[aria-labelledby="home-war-atlas-title"] a').count(),1);
+  assert.equal(await home.locator('#home-war-atlas-link,a[href="https://exilenexus.com/poe2/conquerors"]').count(),0);
   // These exact original same-origin banners are deliberately visible; no third-party embed or copied screenshot.
   assert.equal(await eventPanel.locator('iframe,video,script,object,embed').count(),0);
   assert.equal(await eventPanel.locator('img').count(),2);
