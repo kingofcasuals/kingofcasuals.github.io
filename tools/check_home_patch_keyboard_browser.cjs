@@ -23,6 +23,7 @@ const watchActive=locator=>locator.evaluate(el=>{
    });
    await ctx.addInitScript(()=>{
     window.__homePatchFocusCalls=[];
+    window.__homePatchFirstEnter=null;window.__homePatchEnterCount=0;
     // Passive, bounded trace for the first real keyboard round trip.
     // No layout queries or extra native input in these callbacks.
     const trace=[];let recording=false;
@@ -35,6 +36,10 @@ const watchActive=locator=>locator.evaluate(el=>{
     };
     const record=event=>{
      if(event.type==='keydown'&&event.isTrusted&&event.key==='Enter'&&event.target?.id==='hero-patch-action'){
+      window.__homePatchEnterCount++;
+      if(!window.__homePatchFirstEnter)window.__homePatchFirstEnter={
+       y:scrollY,hash:location.hash,trusted:event.isTrusted,active:document.activeElement?.id,target:event.target.id
+      };
       trace.length=0;recording=true;
      }
      if(!recording)return;
@@ -67,9 +72,39 @@ const watchActive=locator=>locator.evaluate(el=>{
    await cta.focus();
    await cta.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollTo({top:Math.max(110,scrollY+(r.top+r.bottom-innerHeight)/2),behavior:'instant'});});
    assert.ok(await watchActive(cta));
-   const previousY=await p.evaluate(()=>scrollY),historySize=await p.evaluate(()=>history.length);
+   // Focus may finish its native scroll after the initial instant centering.
+   // Establish an independent, visible and stable origin before activating it.
+   const settled=await p.waitForFunction(async()=>{
+    const sample=()=>{
+     const link=document.querySelector('#page-overview.active #hero-patch-action');
+     if(!link||link!==document.activeElement||document.readyState!=='complete'||document.fonts.status!=='loaded')return null;
+     const r=link.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     if(r.top<top||r.bottom>innerHeight||!link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))return null;
+     return {y:scrollY,hash:location.hash,historySize:history.length,rect:[r.top,r.bottom,r.left,r.right],top};
+    };
+    const first=sample();if(!first)return false;
+    let current=first;
+    for(let i=0;i<3;i++){
+     await new Promise(requestAnimationFrame);
+     current=sample();
+     if(!current||current.hash!==first.hash||current.historySize!==first.historySize||
+        Math.abs(current.y-first.y)>.5||Math.abs(current.top-first.top)>.5||
+        current.rect.some((v,i)=>Math.abs(v-first.rect[i])>.5))return false;
+    }
+    return current;
+   });
+   const {y:previousY,hash:previousHash,historySize}=await settled.jsonValue();
    assert.ok(previousY>=100,'exercise restoration to a nonzero prior position');
-   await cta.press('Enter');
+   // The CTA already owns focus. Send one genuine native Enter without a
+   // locator's additional focus preparation or scroll before key dispatch.
+   await p.keyboard.press('Enter');
+   await settled.dispose();
+   const {activation,activationCount}=await p.evaluate(()=>({activation:window.__homePatchFirstEnter,activationCount:window.__homePatchEnterCount}));
+   assert.equal(activationCount,1,'one trusted CTA Enter before any later action');
+   assert.deepEqual([activation?.trusted,activation?.hash,activation?.active,activation?.target],
+    [true,previousHash,'hero-patch-action','hero-patch-action'],'exact trusted native activation at the settled origin');
+   assert.ok(Math.abs(activation.y-previousY)<=2,JSON.stringify({previousY,activation}));
    await p.waitForURL(base+destination);await active(p,patchHeading);
    assert.ok(await watchActive(heading),'keyboard destination is in view and not under the sticky bar');
    assert.equal(await p.locator('#ver-p100').inputValue(),destination.slice('#patch='.length));
