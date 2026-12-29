@@ -38,6 +38,14 @@ const failures=[];
     }));
     const expectedHistories=open=>historyNames.map(name=>['History for '+name,name===open,String(name===open),true,name===open?'block':'none']);
     assert.deepEqual(await historyState(),expectedHistories(null));
+    const choices=card.locator('.class-guide > div').filter({hasText:'Which Ascendancy?'});
+    assert.equal(await choices.count(),1);
+    assert.equal(await choices.isVisible(),true);
+    if(cls==='warrior'){
+     assert.equal(await choices.innerText(),"Which Ascendancy? Titan: heavy slams and aftershocks. Warbringer: warcries, block and totems. Smith of Kitava: armour and forging. Smith’s Masterwork limits you to Normal (white) body armour; skip that node if you want to use a Rare or Unique chest.");
+    }else{
+     assert.equal((await choices.innerText()).includes('Smith’s Masterwork'),false);
+    }
     assert.equal(await p.locator(opener).count(),1);
     assert.equal(await p.locator(opener).isVisible(),false);
     // Keep the original combined 24-Tab budget across the newly required

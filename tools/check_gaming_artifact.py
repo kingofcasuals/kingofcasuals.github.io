@@ -466,6 +466,7 @@ def check(artifact, authored):
             'base:sapphire-ring:regular': {'kind': 'cold_resistance', 'min': 20, 'max': 30, 'version': '1.0.0.2'},
             'base:topaz-ring:regular': {'kind': 'lightning_resistance', 'min': 20, 'max': 30, 'version': '1.0.0.2'},
             'base:amethyst-ring:regular': {'kind': 'chaos_resistance', 'min': 7, 'max': 13, 'version': '1.0.0.2'},
+            'unique:snakebite:regular': {'kind': 'additional_poison_limit', 'additional': 1, 'version': '1.0.0b'},
         }, 'Exact reviewed closed-card effect hint scope changed')
         for row in compiled_index['items']:
             if row['id'] not in effect_hints:continue
@@ -480,7 +481,8 @@ def check(artifact, authored):
                  'base:ruby-ring:regular':'44a3984f0788b7e0e5485831586023018772dbfe199324fcaef0b4c7abb93770',
                  'base:sapphire-ring:regular':'39943228ed7d1387506f4e00e2c6fffac0b090a5ea5d3c1a9a030c75ff06e6f8',
                  'base:topaz-ring:regular':'f35a9f3f5477070e7273bba2078dbd1b6faf267cd1600192ff690e390b0f3cf1',
-                 'base:amethyst-ring:regular':'8807075224fdff528eab4d77ced708ccf5e8c63dec308ffa6570139ca361f94e'}[row['id']]
+                 'base:amethyst-ring:regular':'8807075224fdff528eab4d77ced708ccf5e8c63dec308ffa6570139ca361f94e',
+                 'unique:snakebite:regular':'23f79d0bfdad574194ea8143c07864dd97fece52310ccf6492cc1555a9d30982'}[row['id']]
             require(row['detail']['sha256']==pin and hashlib.sha256((artifact/row['detail']['url']).read_bytes()).hexdigest()==pin and
                     row['variant']=='regular' and not row.get('historical_identity') and not row.get('named_upgrade_of') and
                     not row.get('renamed_to') and not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),
