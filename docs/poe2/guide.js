@@ -10256,11 +10256,13 @@ function handleHashRoute(event) {
    const origin=history.state?.itemPatchOrigin;
    // The exact setup is a guide page, not an item hash. Only the trusted
    // native return paired with its recorded item-link origin owns the opener.
-   const thunderstepSetupReturn=event?.isTrusted===true&&event.type==='hashchange'&&!!event.newURL&&
-    new URL(event.newURL).hash===location.hash&&currentPage==='p100'&&here==='unique:thunderstep:regular'&&
-    location.hash==='#item='+encodeURIComponent(here)&&was==='#gear-recipe-thunderstep'&&
+   const exactSetupPair=(here==='unique:thunderstep:regular'&&was==='#gear-recipe-thunderstep')||
+    (here==='unique:lifesprig:regular'&&was==='#gear-recipe-lifesprig');
+   const exactSetupReturn=event?.isTrusted===true&&event.type==='hashchange'&&!!event.newURL&&
+    new URL(event.newURL).hash===location.hash&&currentPage==='p100'&&exactSetupPair&&
+    location.hash==='#item='+encodeURIComponent(here)&&
     origin?.id===here&&origin.hash===was&&Number.isFinite(origin.y);
-   const renameReturn=(returning||thunderstepSetupReturn)&&here===origin?.id&&was===origin.hash&&Number.isFinite(origin.y)
+   const renameReturn=(returning||exactSetupReturn)&&here===origin?.id&&was===origin.hash&&Number.isFinite(origin.y)
      ? {hash:was,y:origin.y,allowed:itemArrival(location.hash)} : null;
    const upgradeOrigin=history.state?.namedUpgradeOrigin,upgradeTarget=history.state?.namedUpgradeTarget;
    const lookup=lookupSearchState();
@@ -10272,7 +10274,7 @@ function handleHashRoute(event) {
    if(returning&&upgradeTarget?.visit===ITEM_CATALOGUE_HISTORY_VISIT&&
       upgradeTarget.from===was&&upgradeTarget.to===location.hash)activeNamedUpgradeReceipt=upgradeTarget;
    const focusId=returning?(here||catalogueItemFromHash(was)):hotfixItem?here:null;
-   const focusPatch=!returning&&!thunderstepSetupReturn&&!!event?.oldURL&&was===origin?.hash;
+   const focusPatch=!returning&&!exactSetupReturn&&!!event?.oldURL&&was===origin?.hash;
    const {cataloguePagesReturn:pagesOrigin,...withoutPagesReturn}=history.state||{};
    const returnFromPages=!here&&!returning&&pagesOrigin?.documentTime===performance.timeOrigin&&
     pagesOrigin.from===location.hash&&pagesOrigin.to===was&&Number.isFinite(pagesOrigin.y);

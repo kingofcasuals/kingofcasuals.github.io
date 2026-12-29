@@ -39,6 +39,58 @@ async function verify(browser, width) {
   assert.equal(await pane.locator('[data-lifesprig-grant-scaling]').count(),1);
   assert.doesNotMatch(await native.locator('ul[data-item-weapon-granted]').innerText(),/20|equip/i);
   await layout();
+  const setup=pane.locator('a[data-lifesprig-setup-link]');
+  const target='#gear-recipe-lifesprig',itemHash='#item='+encodeURIComponent(wand);
+  await setup.waitFor();assert.equal(await setup.count(),1);
+  assert.equal(await setup.innerText(),'Try the Entangle setup →');
+  assert.equal(await setup.getAttribute('href'),target);
+  assert.equal(await setup.getAttribute('target'),null);assert.equal(await setup.getAttribute('rel'),null);
+  assert.equal(await pane.locator('[data-item-before-comparison] [data-lifesprig-setup-link], [data-item-historical-source-block] [data-lifesprig-setup-link]').count(),0);
+  assert.equal(await setup.evaluate(el=>document.activeElement===el),false);
+  assert.equal(await page.evaluate(()=>history.state?.itemPatchOrigin??null),null);
+  await page.goto(new URL(target,base).href);await page.locator(target+' h3').waitFor();
+  await page.goBack();await setup.waitFor();
+  for(let i=0;i<6;i++)await page.evaluate(()=>new Promise(requestAnimationFrame));
+  assert.equal(await setup.evaluate(el=>document.activeElement===el),false);
+  assert.equal(await page.evaluate(()=>history.state?.itemPatchOrigin??null),null);
+  await page.goto(new URL('#items',base).href);
+  const query=page.getByRole('combobox',{name:'Search item catalogue'}),version=page.getByRole('combobox',{name:'Version'});
+  await version.selectOption('current');await query.fill('Lifesprig');
+  await page.locator('[data-item-id='+JSON.stringify(wand)+']').press('Enter');
+  await setup.waitFor();
+  const measure=el=>el.evaluate(async node=>{
+    for(let i=0;i<6;i++)await new Promise(requestAnimationFrame);
+    const r=node.getBoundingClientRect(),limit=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+      .filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+    return {hash:location.hash,hops:history.length,top:r.top,bottom:r.bottom,limit,height:innerHeight,
+      focus:node===document.activeElement,hit:node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+  });
+  const visible=x=>x.focus&&x.hit&&x.top>=x.limit&&x.bottom<=x.height;
+  await setup.focus();await setup.scrollIntoViewIfNeeded();
+  const before=await measure(setup);
+  assert.equal(before.hash,itemHash);assert.ok(visible(before),JSON.stringify(before));
+  assert.equal(await query.inputValue(),'Lifesprig');assert.equal(await version.inputValue(),'current');
+  await page.keyboard.press('Enter');
+  const heading=page.locator(target+' h3');
+  await page.waitForFunction(hash=>location.hash===hash&&document.activeElement?.matches('#gear-recipe-lifesprig h3'),target);
+  assert.equal(await heading.innerText(),'Spend Mana to Overgrow Entangle');
+  assert.notEqual(await page.locator('#advanced-gear-setups').getAttribute('open'),null);
+  const reached=await measure(heading);
+  assert.ok(visible(reached),JSON.stringify(reached));assert.equal(reached.hops,before.hops+1);
+  await page.goBack();
+  await page.waitForFunction(hash=>location.hash===hash&&document.activeElement?.matches('[data-lifesprig-setup-link]'),itemHash);
+  const after=await measure(setup);
+  assert.equal(after.hash,itemHash);assert.equal(after.hops,reached.hops);assert.ok(visible(after),JSON.stringify(after));
+  const receipt=await page.evaluate(()=>history.state?.itemPatchOrigin);
+  assert.equal(receipt?.id,wand);assert.equal(receipt?.hash,target);assert.ok(Number.isFinite(receipt?.y));
+  assert.equal(await query.inputValue(),'Lifesprig');assert.equal(await version.inputValue(),'current');
+  assert.equal(await setup.count(),1);
+  // A real departure to the other exact recipe does not own this saved opener.
+  await page.goto(new URL('#gear-recipe-thunderstep',base).href);
+  await page.locator('#gear-recipe-thunderstep h3').waitFor();
+  await page.goBack();await setup.waitFor();
+  for(let i=0;i<6;i++)await page.evaluate(()=>new Promise(requestAnimationFrame));
+  assert.equal(await setup.evaluate(el=>document.activeElement===el),false);
   const link = page.getByRole('button', {name: 'Details for Lifesprig', exact: true}).locator('..')
     .getByRole('link', {name: 'Find this item in the 1.0 patch notes', exact: true});
   assert.equal(await link.getAttribute('href'), '#' + patch);
@@ -54,11 +106,13 @@ async function verify(browser, width) {
   assert.match(await row(rune).textContent(), /socketable Rune, not the separate Lifesprig unique wand/);
   assert.doesNotMatch(await row(rune).textContent(), wandEffect);
   assert.equal(await row(rune).locator('[data-lifesprig-grant-scaling]').count(),0);
+  assert.equal(await row(rune).locator('[data-lifesprig-setup-link]').count(),0);
   for(const [id,name] of [['base:attuned-wand:regular','Attuned Wand'],['unique:the-dark-defiler:regular','The Dark Defiler']]){
     await page.goto(new URL('#item='+encodeURIComponent(id),base).href);
     const other=page.getByRole('region',{name:name+' item details',exact:true});
     await other.locator('h4').first().waitFor();
     assert.equal(await other.locator('[data-lifesprig-grant-scaling]').count(),0,id);
+    assert.equal(await other.locator('[data-lifesprig-setup-link]').count(),0,id);
   }
   await layout();
   await page.close();

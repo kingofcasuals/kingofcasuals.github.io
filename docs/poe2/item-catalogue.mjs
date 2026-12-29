@@ -3056,7 +3056,20 @@ function collapseExactNamedWeaponPresentation(body,row,envelope,tooltip){
    a.parentElement.firstChild?.textContent.trim()===mechanic+'.');
   const duplicated=[...tooltip.querySelectorAll(':scope > ul[data-item-weapon-native] > li')].filter(li=>li.textContent===mechanic);
   if(field?.status==='official'&&field.source===record.change_source&&field.value===mechanic+'.'&&
-     official.length===1&&duplicated.length===1)duplicated[0].remove();
+     official.length===1&&duplicated.length===1){
+   duplicated[0].remove();
+   if(row.detail?.sha256==='b0dda2cd42da2ed1ce2e610f34a0dd9d2d2c4b4352a0aaca36c1dc794f928521'&&
+      ![row,record].some(x=>x.historical_identity||x.renamed_to||x.withdrawn_filter_notice||
+        x.filter_statuses?.includes('removed')||x.filter_notices?.some(n=>n.type==='removed'))&&
+      native.kind==='unique'&&native.variant==='regular'&&native.preserved_change_source===record.change_source&&
+      native.secondary_source==='https://poe2db.tw/us/Lifesprig'){
+    const setup=create('a','Try the Entangle setup →');
+    setup.href='#gear-recipe-lifesprig';setup.dataset.lifesprigSetupLink='';
+    setup.addEventListener('click',event=>{if(event.isTrusted&&!event.defaultPrevented&&event.button===0&&
+       !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)rememberItemLink(row.id,setup.hash,scrollY);});
+    const action=create('p');action.append(setup);tooltip.after(action);
+   }
+  }
  }
 }
 function collapseNamedWeaponTooltipDuplicates(body,row,envelope,tooltip){
@@ -9067,6 +9080,8 @@ function renderNamedUpgrade(envelope,row){
       if(namedWeapon){
        body.prepend(namedWeapon);
        collapseExactNamedWeaponPresentation(body,row,record,namedWeapon);
+       if(row.id==='unique:lifesprig:regular'&&renameReturn?.hash==='#gear-recipe-lifesprig')
+        restoreItemReference(body.querySelector('[data-lifesprig-setup-link]'));
        collapseNamedWeaponTooltipDuplicates(body,row,record,namedWeapon);
        collapseNamedQuiverDuplicates(body,row,record,namedWeapon);
        // These twelve exact current Charm profiles already have a separate
