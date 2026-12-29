@@ -10,7 +10,8 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/^Latest notes:\s*1\.0\.1 Hotfix 5$/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-33477','https://pathofexile2.com/community/post/33477',/^Latest notes:\s*1\.0\.1 Hotfix 6$/i],
+ ['#home-101-hotfix5-link','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/Read Hotfix 5/],
  ['#home-101-hotfix4-link','#history-hotfix-101-25389','https://pathofexile2.com/community/post/25389',/Read Hotfix 4/],
  ['#home-101-hotfix3-link','#history-hotfix-101-25208','https://pathofexile2.com/community/post/25208',/Read Hotfix 3/],
  ['#home-101-hotfix2-link','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/Read Hotfix 2/],
@@ -45,8 +46,9 @@ const visible=loc=>loc.evaluate(n=>{
     const primary=home.locator(routes[0][0]);
     assert.equal(await p.evaluate(()=>scrollY),0);
     assert(await visible(primary),'current patch direct link on first screen, not only visible in DOM');
-    assert.equal(await home.locator('a[href="#history-hotfix-101-26966"]').count(),1,'one prominent current Hotfix 5 route');
-    assert.equal(await home.locator('#home-101-hotfix5-link').count(),0,'no duplicate Hotfix 5 action');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-33477"]').count(),1,'one prominent current Hotfix 6 route');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-26966"]').count(),1,'one earlier Hotfix 5 route');
+    assert.equal(await home.locator('#home-101-hotfix5-link').count(),1,'Hotfix 5 remains separately available');
     assert.equal(await home.locator('[data-patch-100c-link]').count(),1);
     assert.equal(await home.locator('[data-patch-100c-hotfix-link]').count(),1);
     assert.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0','indexed browse route stays separate');
@@ -55,8 +57,9 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
     const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
     assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
-    assert.match(await currentPanel.innerText(),/Dec 24 Hotfix 5:.*Secrets of the Ancients’ extra Restricted Room placement is temporarily disabled/);
+    assert.match(await currentPanel.innerText(),/Dec 28 Hotfix 6:.*Only the instance owner can reroll Ritual rewards in couch co-op/);
     const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
+    assert.match(await earlierPanel.innerText(),/Dec 24 Hotfix 5:.*Secrets of the Ancients’ extra Restricted Room placement is temporarily disabled/);
     assert.match(await earlierPanel.innerText(),/Pale Sovereign’s Demand \(Conqueror’s Demand\) stats now work in every weapon set/);
     const rollout=home.locator('section[aria-labelledby="home-upcoming-title"]');
     assert.equal(await rollout.locator('a[href="#history-upcoming-11223"]').count(),1);
@@ -92,7 +95,8 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
      if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
-     if(hash==='#history-hotfix-101-26966')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-33477')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33477"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-26966')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-25389')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25389"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-25208')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25208"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-24659')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-24659"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
@@ -140,6 +144,15 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);assert(await visible(old),'Back reveals the same clear Home Hotfix opener');
      assert.ok(Math.abs((await p.evaluate(()=>scrollY))-clearY)<=1,'already-clear saved Home scroll is preserved');
     }
+    await p.goto(base.href+'#history-hotfix-101-33477',{waitUntil:'commit'});
+    const hf6=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33477"]');await hf6.waitFor();
+    assert.equal(await hf6.locator('a').count(),1);
+    assert.equal(await hf6.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/33477');
+    assert.deepEqual(await hf6.locator('[data-hotfix6-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix6Entry)),['p101-hf6-ritual-couch-coop-reroll']);
+    assert.equal(await hf6.locator('.release-date').innerText(),'Posted Dec 28');
+    assert.equal(await hf6.locator('time').count(),0,'no inferred exact post or deployment time');
+    assert.match(await hf6.innerText(),/Fixed a bug that let the player who doesn’t own the instance reroll Ritual rewards in couch co-op/);
+    assert.equal(await hf6.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-26966');
     await p.goto(base.href+'#history-hotfix-101-26966',{waitUntil:'commit'});
     const hf5=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"]');await hf5.waitFor();
     assert.equal(await hf5.locator('a').count(),1);
