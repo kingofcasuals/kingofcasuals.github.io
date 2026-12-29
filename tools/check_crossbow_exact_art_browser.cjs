@@ -54,7 +54,38 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
     A.equal(await thumb.count(),1,name+' exact main-card thumbnail');
     await thumb.scrollIntoViewIfNeeded();
     A.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
-    await thumbImage.evaluate(i=>i.decode());
+    // Keep the single native decode; on rejection distinguish this actual image
+    // from a replacement subsequently found by the existing locator diagnostic.
+    const decodeDiagnosticPrefix='FAILED crossbow exact decoding element ';
+    const decodeDiagnostic=message=>{
+     if(message.text().startsWith(decodeDiagnosticPrefix))console.error(message.text());
+    };
+    p.on('console',decodeDiagnostic);
+    try{
+     await thumbImage.evaluate(async(i,{selector,prefix})=>{
+      const originalSlot=i.closest(selector),events=[];
+      const state=n=>n?{connected:n.isConnected,src:n.getAttribute('src'),currentSrc:n.currentSrc,complete:n.complete,natural:[n.naturalWidth,n.naturalHeight],loading:n.loading,decoding:n.decoding}:null;
+      const before={hash:location.hash,image:state(i),sameSlot:originalSlot===document.querySelector(selector),at:performance.now()};
+      const observed=event=>{if(events.length<8)events.push({type:event.type,trusted:event.isTrusted,exact:event.target===i,at:performance.now(),image:state(i)});};
+      i.addEventListener('load',observed);i.addEventListener('error',observed);
+      try{await i.decode();}
+      catch(error){
+       try{
+        const currentSlot=document.querySelector(selector),currentImage=currentSlot?.querySelector('img');
+        const geometry=n=>{
+         if(!n)return null;
+         const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+         return {rect:r.toJSON(),centerHit:!!hit&&n.contains(hit),hit:hit?{tag:hit.tagName,id:hit.id,classes:[...hit.classList].slice(0,8),role:hit.getAttribute('role'),itemSlot:hit.closest('[data-item-card-art]')?.dataset.itemCardArt}:null};
+        };
+        console.error(prefix+JSON.stringify({error:{name:error.name,message:error.message},before,events,
+         after:{hash:location.hash,at:performance.now(),scrollX,scrollY,sameImage:i===currentImage,sameSlot:originalSlot===currentSlot,
+          originalImage:state(i),currentImage:state(currentImage),originalSlotConnected:originalSlot?.isConnected,
+          originalImageGeometry:geometry(i),originalSlotGeometry:geometry(originalSlot),currentImageGeometry:geometry(currentImage),currentSlotGeometry:geometry(currentSlot)}}));
+       }catch{}
+       throw error;
+      }finally{i.removeEventListener('load',observed);i.removeEventListener('error',observed);}
+     },{selector:thumbSelector,prefix:decodeDiagnosticPrefix});
+    }finally{p.off('console',decodeDiagnostic);}
     A.equal(await thumbImage.getAttribute('referrerpolicy'),'no-referrer',name);
     const witness=await thumbImage.evaluate(i=>{
      const r=i.getBoundingClientRect(),v=visualViewport,top=v?.offsetTop||0,left=v?.offsetLeft||0;

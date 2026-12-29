@@ -2,6 +2,57 @@
 const a=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',process.argv[2]).href;
 const query='1.0.0 Feeding Frenzy II';
+// Failure-only, passive gesture witness. No synthetic action, focus or scroll.
+async function armSuggestionTap(p,fieldId){
+ await p.evaluate(fieldId=>{
+  const field=document.getElementById(fieldId),list=document.getElementById(fieldId+'-suggestions');
+  const events=[],controllers=[];
+  const state=()=>({t:performance.now(),q:field.value,expanded:field.getAttribute('aria-expanded'),hidden:list.hidden,
+   active:document.activeElement?.id||document.activeElement?.tagName,hash:location.hash,y:scrollY,
+   vv:visualViewport?{x:visualViewport.offsetLeft,y:visualViewport.offsetTop,w:visualViewport.width,h:visualViewport.height}:null});
+  const record=(event,phase)=>{
+   const target=event.target,option=target?.closest?.('[role="option"]');
+   const point=event.changedTouches?.[0]||event;
+   events.push({...state(),event:event.type,phase,target:target?.id||target?.tagName,option:option?.id,
+    trusted:event.isTrusted,defaultPrevented:event.defaultPrevented,cancelable:event.cancelable,
+    pointerType:event.pointerType,pointerId:event.pointerId,isPrimary:event.isPrimary,button:event.button,
+    detail:event.detail,x:point.clientX,yClient:point.clientY});
+   if(events.length>120)events.shift();
+  };
+  const controller=new AbortController();controllers.push(controller);
+  const opt={passive:true,signal:controller.signal};
+  for(const type of ['touchstart','touchend','touchcancel','pointerdown','pointerup','pointercancel','mousedown','mouseup','click','focus','blur','focusin','focusout','scroll','input']){
+   window.addEventListener(type,event=>record(event,'capture'),{...opt,capture:true});
+   document.addEventListener(type,event=>record(event,'bubble'),opt);
+  }
+  for(const type of ['scroll','resize'])visualViewport?.addEventListener(type,event=>record(event,'viewport'),opt);
+  const snapshot=()=>{
+   const rect=node=>node?.getBoundingClientRect().toJSON()??null;
+   const options=[...list.children].map(node=>{
+    const r=node.getBoundingClientRect();
+    return {id:node.id,text:node.textContent,rect:r.toJSON(),connected:node.isConnected,
+     hit:node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+   });
+   return {...state(),field:rect(field),list:rect(list),options};
+  };
+  window.suggestionTapWitness={initial:state(),events,snapshot,stop:()=>controllers.forEach(c=>c.abort())};
+ },fieldId);
+}
+async function reportSuggestionTap(p,engine,width,priorTarget){
+ try{
+  const diagnostic=await p.evaluate(async()=>{
+   const w=window.suggestionTapWitness,immediate=w.snapshot(),frames=[];
+   await Promise.race([new Promise(resolve=>{
+    let left=3;const next=()=>requestAnimationFrame(()=>{frames.push(w.snapshot());if(--left)next();else resolve();});next();
+   }),new Promise(resolve=>setTimeout(resolve,250))]);
+   return {initial:w.initial,immediate,frames,events:w.events};
+  });
+  console.error('FAILED native suggestion tap',JSON.stringify({engine,width,priorTarget,diagnostic}));
+ }catch(error){console.error('Suggestion tap diagnostic unavailable:',String(error));}
+}
+async function stopSuggestionTap(p){
+ try{await p.evaluate(()=>{window.suggestionTapWitness?.stop();delete window.suggestionTapWitness;});}catch{}
+}
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[1920,1080]]){
   const touch=width<1000;
@@ -79,15 +130,21 @@ const query='1.0.0 Feeding Frenzy II';
    const target=await gem.evaluate(el=>{const r=el.getBoundingClientRect(),v=visualViewport;return {h:r.height,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),bound:r.left>=(v?.offsetLeft||0)&&r.right<=(v?.offsetLeft||0)+(v?.width||innerWidth)+.5&&r.top>=(v?.offsetTop||0)&&r.bottom<=(v?.offsetTop||0)+(v?.height||innerHeight)+.5};});
    a.ok(target.h>=44&&target.hit&&target.bound,JSON.stringify(target));
    a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),homeOrigin);
-   if(touch)await gem.tap();else{
-    await input.press('ArrowDown');a.equal(await input.getAttribute('aria-activedescendant'),await gem.getAttribute('id'));
-    a.equal(await gem.getAttribute('aria-selected'),'true');
-    await input.press('Enter');
-   }
-   a.equal(await input.inputValue(),'Sanguar Resin');
-   a.equal(await input.getAttribute('aria-expanded'),'false');a.equal(await list.count(),0);
-   a.ok(await input.evaluate(x=>x===document.activeElement));
-   a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),homeOrigin);
+   if(touch)await armSuggestionTap(p,'home-build-query');
+   try{
+    if(touch)await gem.tap();else{
+     await input.press('ArrowDown');a.equal(await input.getAttribute('aria-activedescendant'),await gem.getAttribute('id'));
+     a.equal(await gem.getAttribute('aria-selected'),'true');
+     await input.press('Enter');
+    }
+    a.equal(await input.inputValue(),'Sanguar Resin');
+    a.equal(await input.getAttribute('aria-expanded'),'false');a.equal(await list.count(),0);
+    a.ok(await input.evaluate(x=>x===document.activeElement));
+    a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),homeOrigin);
+   }catch(error){
+    if(touch)await reportSuggestionTap(p,engine,width,target);
+    throw error;
+   }finally{if(touch)await stopSuggestionTap(p);}
    // Explicit native submit uses the old Home route, never synthetic history.
    if(touch)await submit.tap();else await input.press('Enter');
    await p.waitForURL(base+'#items');
