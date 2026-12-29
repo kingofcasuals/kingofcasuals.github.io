@@ -37,7 +37,18 @@ assert.equal(art?.version,'0.5.5','Exact archive artwork fixture');
   await p.goto(base+'#items');
   const evidence=p.getByRole('combobox',{name:'Version'});
   await evidence.selectOption('historic');
-  await p.getByText('Showing 1–23 of 23 matching items.').waitFor();
+  await p.getByText('Showing 1–25 of 26 matching items.',{exact:true}).waitFor();
+  const historicalRows=p.locator('#item-catalogue-list button[data-item-id]');
+  assert.equal(await historicalRows.count(),25);
+  assert.deepEqual(await historicalRows.evaluateAll(rows=>rows.slice(3,6).map(e=>e.dataset.itemId)),
+   ['currency:crimson-copper:regular','currency:crimson-leather:regular','currency:crimson-silver:regular']);
+  for(const former of await historicalRows.evaluateAll(rows=>rows.slice(3,6).map(e=>({
+   meta:e.closest('article').querySelector('.item-result-meta').innerText,
+   art:e.closest('article').querySelectorAll('[data-item-card-art],[data-currency-guide-illustration]').length
+  })))){
+   assert.equal(former.meta,'Currency · Stackable Currency · Older version');
+   assert.equal(former.art,0);
+  }
   assert.equal(outbound,0,'Listing must not request Unique artwork');
   await p.goto(base+'#item='+encodeURIComponent(id));
   const panel=p.getByRole('region',{name:'Silks of Veneration item details',exact:true});
