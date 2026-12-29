@@ -6435,8 +6435,10 @@ let mediaReferenceStickyGrowth=null;
 function watchMediaReferenceStickyGrowth(link,stillFocused,drops=false){
  const selector=drops?'#page-tips.active #original-launch-reference[open] #twitch-drops':'#page-media.active .media-foot-links a';
  if(!link.matches(selector)||drops&&location.hash!=='#twitch-drops')return;
- const bar=document.querySelector('.mobile-bar');
- if(!bar?.offsetHeight||getComputedStyle(bar).position!=='sticky')return;
+ const bar=document.querySelector('.mobile-bar'),chrome=document.querySelector('.top-chrome');
+ const mobileSticky=bar?.offsetHeight&&getComputedStyle(bar).position==='sticky';
+ const desktopDrops=drops&&!mobileSticky&&chrome?.offsetHeight&&getComputedStyle(chrome).position==='sticky';
+ if(!mobileSticky&&!desktopDrops)return;
  const hash=location.hash,seq=guideViewSequence,guard=new AbortController();
  let previous=globalSearchViewportTop();
  const stop=()=>{
@@ -6467,6 +6469,24 @@ function watchMediaReferenceStickyGrowth(link,stillFocused,drops=false){
  // Native fragment restoration can land after the initial Drops alignment.
  // Recheck once after that frame pair, under the same exact owner.
  if(drops)requestAnimationFrame(()=>requestAnimationFrame(()=>correct(true)));
+ if(desktopDrops){
+  // A later native desktop fragment scroll may land after that frame pair.
+  // Consume only the first actually clipped document scroll, never a visible
+  // position or a new player's input. The exact focused owner still guards it.
+  const lateFragment=event=>{
+   if(!event.isTrusted||event.target!==document)return;
+   const box=link.getBoundingClientRect();
+   if(!box.height||box.top>=globalSearchViewportTop()-.5)return;
+   document.removeEventListener('scroll',lateFragment,true);
+   correct(true);stop();
+  };
+  document.addEventListener('scroll',lateFragment,{capture:true,passive:true,signal:guard.signal});
+  // This desktop exception belongs only to native arrival settlement. A
+  // later scrollbar/AT scroll must not be pulled back into the fragment.
+  let arrivalFrames=4;
+  const expire=()=>{if(guard.signal.aborted)return;if(--arrivalFrames>0)requestAnimationFrame(expire);else stop();};
+  requestAnimationFrame(expire);
+ }
 }
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
