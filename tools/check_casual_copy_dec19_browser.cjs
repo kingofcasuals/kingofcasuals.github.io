@@ -498,10 +498,12 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    return ids.map(id=>{
     const n=document.getElementById(id),isGem=n.tagName==='P',title=n.querySelector(isGem?':scope > strong':':scope > h3');
     const paragraphs=isGem?[clean(n.textContent.slice(title.textContent.length))]:[...n.querySelectorAll(':scope > p')].map(x=>clean(x.textContent));
-    return {id,heading:title.textContent,paragraphs,links:[...n.querySelectorAll('a')].map(a=>[a.id,a.textContent,a.getAttribute('href').replace(/^#item=/,'../#item='),a.target,a.rel])};
+    const choices=[...n.querySelectorAll(':scope > ol,:scope > ul')].map(list=>[list.tagName,[...list.children].map(x=>clean(x.textContent))]);
+    return {id,heading:title.textContent,paragraphs,choices,links:[...n.querySelectorAll('a')].map(a=>[a.id,a.textContent,a.getAttribute('href').replace(/^#item=/,'../#item='),a.target,a.rel])};
    });
   },craftingIds);
   assert.deepEqual(authoredCrafting.map(x=>x.links.length),[7,4,4,2]);
+  assert.deepEqual(authoredCrafting.map(x=>x.choices.map(([type,items])=>[type,items.length])),[[['OL',4],['UL',3]],[],[],[]]);
   assert.equal(await craftingPage.getAttribute('href'),'./crafting-basics/');
   await craftingPage.scrollIntoViewIfNeeded();await craftingPage.focus();
   assert.ok(await craftingPage.evaluate(el=>{const r=el.getBoundingClientRect();return el===document.activeElement&&r.width>=44&&r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
@@ -514,7 +516,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const craftSections=p.locator('main > section');
   assert.deepEqual(await craftSections.evaluateAll(xs=>xs.map(n=>{
    const clean=s=>s.replace(/\s+/g,' ').trim();
-   return {id:n.id,heading:n.querySelector(':scope > h2').textContent,paragraphs:[...n.querySelectorAll(':scope > .crafting-body > p')].map(x=>clean(x.textContent)),links:[...n.querySelectorAll('a')].map(a=>[a.id,a.textContent,a.getAttribute('href'),a.target,a.rel])};
+   return {id:n.id,heading:n.querySelector(':scope > h2').textContent,paragraphs:[...n.querySelectorAll(':scope > .crafting-body > p')].map(x=>clean(x.textContent)),choices:[...n.querySelectorAll(':scope > .crafting-body > ol,:scope > .crafting-body > ul')].map(list=>[list.tagName,[...list.children].map(x=>clean(x.textContent))]),links:[...n.querySelectorAll('a')].map(a=>[a.id,a.textContent,a.getAttribute('href'),a.target,a.rel])};
   })),authoredCrafting);
   assert.equal(await craftSections.locator('a[href^="../#item="]').count(),13);
   assert.equal(await craftSections.locator('a[target="_blank"]').count(),4);

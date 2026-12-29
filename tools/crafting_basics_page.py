@@ -22,19 +22,34 @@ SECTIONS = (
 
 class BodyLinks(HTMLParser):
     """Exact link identity and safe, text-only source body shape."""
-    def __init__(self, body):
+    def __init__(self, body, decision_lists=False):
         super().__init__()
         self.stack = []
         self.links = []
+        self.decision_lists = decision_lists
+        self.list_shape = []
         self.feed(body)
         self.close()
         if self.stack:
             raise ValueError("Unclosed authored crafting content")
+        if decision_lists and self.list_shape != [["ol", 4], ["ul", 3]]:
+            raise ValueError("Unexpected authored crafting decision sequence")
 
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
-        if len(attrs) != len(d) or tag not in ("p", "strong", "a"):
+        permitted = ("p", "strong", "a", "ol", "ul", "li") if self.decision_lists else ("p", "strong", "a")
+        if len(attrs) != len(d) or tag not in permitted:
             raise ValueError("Unexpected authored crafting element: " + tag)
+        if tag in ("ol", "ul"):
+            if d or self.stack:
+                raise ValueError("Unexpected authored crafting list")
+            self.list_shape.append([tag, 0])
+        elif tag == "li":
+            if d or len(self.stack) != 1 or self.stack[-1] not in ("ol", "ul"):
+                raise ValueError("Unexpected authored crafting choice")
+            self.list_shape[-1][1] += 1
+        elif self.stack and self.stack[-1] in ("ol", "ul"):
+            raise ValueError("Expected authored crafting choice")
         if tag == "p" and d not in ({}, {"class": "release-notes"}):
             raise ValueError("Unexpected authored crafting paragraph")
         if tag == "strong" and d:
@@ -73,7 +88,7 @@ def render_crafting_basics(source):
         expected = [{"id": "tip-crafting-" + slug,
                      "href": "#item=currency%3A" + slug + "%3Aregular"} for slug in slugs]
         expected += [{"href": url, "target": "_blank", "rel": "noopener noreferrer"} for url in sources]
-        if BodyLinks(body).links != expected:
+        if BodyLinks(body, decision_lists=id_ == "tip-first-weapon-crafting").links != expected:
             raise ValueError("Authored crafting link identity changed: " + id_)
         # These exact item hash links belong to the public root guide, not this standalone page.
         body = body.replace('href="#item=', 'href="../#item=')
@@ -98,6 +113,8 @@ a:focus-visible{{outline:2px solid #eccb86;outline-offset:3px}}
 header a,footer a{{display:inline-flex;align-items:center;min-height:48px}}
 section{{border-top:1px solid #62533c;padding:1rem 0}}
 section p{{margin:.25rem 0 .75rem}}
+#tip-first-weapon-crafting .crafting-body > :is(ol,ul){{padding-inline-start:1.35em;margin:.25rem 0 .75rem}}
+#tip-first-weapon-crafting .crafting-body li + li{{margin-top:.3rem}}
 .release-notes{{font-size:.9rem;color:#d2c9b9}}
 @media print{{:root{{color-scheme:light;background:#fff;color:#111}}a,h2,.release-notes{{color:#111}}header,footer{{display:none}}main{{max-width:none;padding:0}}section{{border-color:#aaa}}}}
 </style>

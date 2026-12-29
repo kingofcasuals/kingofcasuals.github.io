@@ -131,8 +131,14 @@ const base=new URL('/',process.argv[2]).href;
     await crafting.waitFor();
     a.equal(await crafting.getByRole('heading',{name:'A better weapon without wasting an orb',exact:true}).count(),1);
     a.equal(await crafting.evaluate(e=>e.previousElementSibling?.querySelector('h3')?.innerText),'Stay alive');
-    a.match(await crafting.locator('p').first().innerText(),/white \(Normal\) weapon.*blue \(Magic\) with one modifier.*adds one random modifier if there’s room.*yellow \(Rare\) and keeps them, adding one more.*adds one random modifier to a Rare item if there’s room\./s);
-    a.match(await crafting.locator('p').nth(1).innerText(),/four random modifiers, replacing the existing rolls.*replaces one random Rare modifier, so you could lose a good roll.*rerolls the numbers on existing modifiers, which can make them worse\./s);
+    const steps=crafting.locator(':scope > ol > li'),risks=crafting.locator(':scope > ul > li');
+    a.equal(await steps.count(),4);a.equal(await risks.count(),3);
+    a.deepEqual(await steps.locator(':scope > strong').allInnerTexts(),['White (Normal):','Blue (Magic), want another roll?','Blue (Magic), like the rolls?','Yellow (Rare), want another roll?']);
+    a.deepEqual(await risks.locator(':scope > strong').allInnerTexts(),['White or blue, willing to replace the rolls?','Yellow, willing to lose a modifier?','Want different numbers?']);
+    a.match((await steps.allInnerTexts()).join(' '),/white \(Normal\) weapon.*blue \(Magic\) with one modifier.*adds one random modifier if there’s room.*yellow \(Rare\) and keeps them, adding one more.*adds one random modifier to a Rare item if there’s room\./s);
+    a.match((await risks.allInnerTexts()).join(' '),/four random modifiers, replacing the existing rolls.*replaces one random Rare modifier, so you could lose a good roll.*rerolls the numbers on existing modifiers, which can make them worse\./s);
+    a.equal(await crafting.locator(':scope > p').innerText(),'Think before you reroll: You could lose a good roll.');
+    a.deepEqual(await crafting.evaluate(n=>[...n.children].map(x=>x.tagName)),['H3','OL','P','UL']);
     a.deepEqual(await crafting.locator('a').evaluateAll(anchors=>anchors.map(e=>[e.innerText,e.getAttribute('href'),e.target])),[["Orb of Transmutation","#item=currency%3Aorb-of-transmutation%3Aregular",""],["Orb of Augmentation","#item=currency%3Aorb-of-augmentation%3Aregular",""],["Regal Orb","#item=currency%3Aregal-orb%3Aregular",""],["Exalted Orb","#item=currency%3Aexalted-orb%3Aregular",""],["Orb of Alchemy","#item=currency%3Aorb-of-alchemy%3Aregular",""],["Chaos Orb","#item=currency%3Achaos-orb%3Aregular",""],["Divine Orb","#item=currency%3Adivine-orb%3Aregular",""]]);
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     const transmute=crafting.getByRole('link',{name:'Orb of Transmutation',exact:true});
@@ -164,6 +170,19 @@ const base=new URL('/',process.argv[2]).href;
     await p.goBack();await crafting.waitFor();
     a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
     await focusCraftingLink(transmute);
+    for(const [choice,name,slug,effect] of [
+     [steps.nth(2),'Regal Orb','regal-orb',/keep|retain/i],
+     [risks.nth(0),'Orb of Alchemy','orb-of-alchemy',/replac/i]
+    ]){
+     const exact=choice.getByRole('link',{name,exact:true});
+     await exact.press('Enter');
+     const selected=p.getByRole('region',{name:name+' item details',exact:true}).locator('[data-current-basic-currency101]');
+     await selected.waitFor();a.equal(await p.evaluate(()=>location.hash),'#item=currency%3A'+slug+'%3Aregular');
+     a.match(await selected.locator('p').first().innerText(),effect);
+     a.equal(await selected.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+     await p.goBack();await crafting.waitFor();a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+     await focusCraftingLink(exact);
+    }
     const chaos=crafting.getByRole('link',{name:'Chaos Orb',exact:true});
     const chaosDetail=p.getByRole('region',{name:'Chaos Orb item details',exact:true}).locator('[data-current-basic-currency101]');
     await chaos.press('Enter');await chaosDetail.waitFor();
