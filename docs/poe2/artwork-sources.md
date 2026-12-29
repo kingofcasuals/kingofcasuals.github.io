@@ -23,3 +23,7 @@ The Weapons of Mass Corruption and War Atlas banners are original site-authored 
 
 - `assets/home-illustrations/weapons-of-mass-corruption.162ccfbf10f318d277237daece230fb20589f88234be1f11928de8ca246eb088.svg` — imagined dark fantasy fortress and corruption glow.
 - `assets/home-illustrations/war-atlas.4be6f5d7c25dcf30e57ed5b83eb7e9dc368d0a6cc7fa095df541ab865c8d53b6.svg` — schematic topography and fortress pins.
+
+## King of Casuals currency guide illustrations
+
+The eleven small SVG symbols under `assets/currency-guide/` are original guide-authored action diagrams, not Path of Exile 2 inventory icons. They illustrate crafting transitions, modifier changes, socket counts and corruption. They do not replace the exact named item sources in Details. No outside image assets are used.

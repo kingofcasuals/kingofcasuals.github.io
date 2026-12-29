@@ -36,6 +36,30 @@ def home_event_art_files(source):
                 "Unexpected authored Home illustration: "+rel)
     return set(HOME_EVENT_ART)
 
+# Original King of Casuals explanatory symbols, separate from remote game art.
+CURRENCY_GUIDE_ART = {
+    "assets/currency-guide/chaos-orb.d4a923f97e97cc9a3a9bdc54d91816a1475985051abde10cffdc4ded4205bd28.svg",
+    "assets/currency-guide/divine-orb.920788f3dd342bdf1e198027e172ac4e9ae893f61b3b1051d528a1e25d33fe3e.svg",
+    "assets/currency-guide/exalted-orb.b01cf2ed1ff78bf092d957250d2b0fda8b3bbbb5f1c1276c05d682faad92c8e3.svg",
+    "assets/currency-guide/greater-jeweller-s-orb.f4f7e49dc31112f87cd3c9deca4e4423daf780929509d29e03c04717c40d9d1e.svg",
+    "assets/currency-guide/lesser-jeweller-s-orb.a9fc15a30b1636c0247f6eead4aaf3b6f994f77aca65a2b74051191c9164e24d.svg",
+    "assets/currency-guide/orb-of-alchemy.d217db6c76cdb8d50c8647f6c172fc28c9be6e011485b7f64cef75ee68da8739.svg",
+    "assets/currency-guide/orb-of-augmentation.4b2f945ea0fd0e0fe527fba2a244d7466ed9501e92e92fbe7bd164deec66fcd4.svg",
+    "assets/currency-guide/orb-of-transmutation.15cab1157a91153f0fda88411e91ca7fe96de0bf7ada94c67c843ba8ac1195f9.svg",
+    "assets/currency-guide/perfect-jeweller-s-orb.13077552da2ba1acb9f9da91753e616c9f943ca69815283bc2fc987f49e4a4f5.svg",
+    "assets/currency-guide/regal-orb.6adc1e2ff03283a0e6ff9bf5feaee15c0bad548665ea5ff2d454f87b47aa8530.svg",
+    "assets/currency-guide/vaal-orb.652f08e85b1e60693f20bde9365a9c4fe305688bc6c3dde5eb3321350c1cde84.svg",
+}
+CURRENCY_GUIDE_ART_PATH = re.compile(r"assets/currency-guide/(?:chaos-orb|divine-orb|exalted-orb|greater-jeweller-s-orb|lesser-jeweller-s-orb|orb-of-alchemy|orb-of-augmentation|orb-of-transmutation|perfect-jeweller-s-orb|regal-orb|vaal-orb)\.([0-9a-f]{64})\.svg")
+
+def currency_guide_art_files(source):
+    for rel in CURRENCY_GUIDE_ART:
+        path=source/rel
+        require(path.is_file() and not path.is_symlink() and
+                hashlib.sha256(path.read_bytes()).hexdigest()==CURRENCY_GUIDE_ART_PATH.fullmatch(rel)[1],
+                "Unexpected authored currency illustration: "+rel)
+    return set(CURRENCY_GUIDE_ART)
+
 IDENTITY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+[a-z0-9]*")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -371,7 +395,7 @@ def check(artifact, authored):
                 "Published engraving metadata differs from reviewed source")
     else:
         require(not engraving, "Engraving metadata lacks reviewed source")
-    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored) | campaign_clip_files(authored) | release_promo_files(authored) | home_event_art_files(authored)
+    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored) | campaign_clip_files(authored) | release_promo_files(authored) | home_event_art_files(authored) | currency_guide_art_files(authored)
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published artwork differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
