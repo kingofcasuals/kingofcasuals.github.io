@@ -105,10 +105,11 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  a.equal(await p.evaluate(()=>history.length),depth+1);
  await p.goBack({waitUntil:'commit'});await home.waitFor();a.equal(await home.inputValue(),question);
  a.equal(new URL(p.url()).hash,homeHash);a.ok(await home.evaluate(el=>el===document.activeElement));
- // The remaining two exact questions use the same native history pair.
+ // The remaining exact practical questions use the same native history pair.
  for(const intent of [
   {question:width===390?'I KEEP DYING?':'I keep dying',id:'global-death-recap-tip',hash:'#death-recap-tip',heading:'#tips-death-recap',title:'Same boss keeps killing you?',label:'Check your Death Recap →',summary:'Combat and controller controls',source:'https://www.pathofexile.com/forum/view-thread/4021629'},
-  {question:width===390?'ENGLISH ITEM NAMES?':'English item names',id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',label:'Use English item names →',summary:'New player? First session',source:'https://www.youtube.com/watch?v=QMb8xzK6GP0'}
+  {question:width===390?'ENGLISH ITEM NAMES?':'English item names',id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',label:'Use English item names →',summary:'New player? First session',source:'https://www.youtube.com/watch?v=QMb8xzK6GP0'},
+  {question:width===390?'RESET INSTANCE?':'How to reset an instance',id:'global-reset-instance-tip',hash:'#fresh-instance-tip',heading:'#tip-fresh-campaign-instance > h3',title:'Need a fresh campaign area?',label:'Reset a campaign instance →',summary:'New player? First session',source:'https://allthings.how/path-of-exile-2-how-to-reset-instance/'}
  ]){
   const from=new URL(p.url()).hash;
   await home.fill(intent.question);
@@ -155,7 +156,7 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
   await p.goBack({waitUntil:'commit'});await home.waitFor();a.equal(await home.inputValue(),intent.question);
   a.equal(new URL(p.url()).hash,from);a.ok(await home.evaluate(el=>el===document.activeElement));
  }
- await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls; exact first-Ascendancy, Death Recap and English item-name questions, native tip Back/Forward');
+ await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls; exact first-Ascendancy, Death Recap, English item-name and reset-instance questions, native tip Back/Forward');
 }
 // The Home search box can deliberately mean a broad unique item category.
 // Each actual category journey still has one native Back/Forward entry.

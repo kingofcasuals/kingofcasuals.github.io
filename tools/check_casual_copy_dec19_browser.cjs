@@ -371,7 +371,52 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.waitForURL(landing+'#'+actIds[3]);
   await settled(p.getByRole('heading',{level:1,name:'PoE 2 permanent campaign rewards',exact:true}));
   assert.ok(await overflow());
-  await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
+  // One useful standalone crafting answer rendered from the actual Tips source.
+  await p.goto(base+'#page=tips');
+  const craftingPage=p.locator('#page-tips.active #crafting-basics-page');
+  await craftingPage.waitFor({state:'visible'});
+  const craftingIds=['tip-first-weapon-crafting','tip-sockets-quality-currency','tip-gem-sockets','tip-unwanted-gear'];
+  const authoredCrafting=await p.evaluate(ids=>{
+   const clean=s=>s.replace(/\s+/g,' ').trim();
+   return ids.map(id=>{
+    const n=document.getElementById(id),isGem=n.tagName==='P',title=n.querySelector(isGem?':scope > strong':':scope > h3');
+    const paragraphs=isGem?[clean(n.textContent.slice(title.textContent.length))]:[...n.querySelectorAll(':scope > p')].map(x=>clean(x.textContent));
+    return {id,heading:title.textContent,paragraphs,links:[...n.querySelectorAll('a')].map(a=>[a.id,a.textContent,a.getAttribute('href').replace(/^#item=/,'../#item='),a.target,a.rel])};
+   });
+  },craftingIds);
+  assert.deepEqual(authoredCrafting.map(x=>x.links.length),[7,4,4,2]);
+  assert.equal(await craftingPage.getAttribute('href'),'./crafting-basics/');
+  await craftingPage.scrollIntoViewIfNeeded();await craftingPage.focus();
+  assert.ok(await craftingPage.evaluate(el=>{const r=el.getBoundingClientRect();return el===document.activeElement&&r.width>=44&&r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+  const craftingLanding=base+'crafting-basics/';
+  await p.keyboard.press('Enter');await p.waitForURL(craftingLanding);
+  await settled(p.getByRole('heading',{level:1,name:'PoE 2 crafting basics',exact:true}));
+  assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://kingofcasuals.github.io/crafting-basics/');
+  assert.equal(await p.locator('script').count(),0);
+  const craftSections=p.locator('main > section');
+  assert.deepEqual(await craftSections.evaluateAll(xs=>xs.map(n=>{
+   const clean=s=>s.replace(/\s+/g,' ').trim();
+   return {id:n.id,heading:n.querySelector(':scope > h2').textContent,paragraphs:[...n.querySelectorAll(':scope > .crafting-body > p')].map(x=>clean(x.textContent)),links:[...n.querySelectorAll('a')].map(a=>[a.id,a.textContent,a.getAttribute('href'),a.target,a.rel])};
+  })),authoredCrafting);
+  assert.equal(await craftSections.locator('a[href^="../#item="]').count(),13);
+  assert.equal(await craftSections.locator('a[target="_blank"]').count(),4);
+  assert.ok(await overflow());
+  await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+  assert.ok(await overflow(),'standalone crafting page at 200%');
+  await p.evaluate(()=>document.documentElement.style.fontSize='');
+  const artificer=p.locator('#tip-crafting-artificer-s-orb');
+  assert.equal(await artificer.getAttribute('href'),'../#item=currency%3Aartificer-s-orb%3Aregular');
+  await artificer.scrollIntoViewIfNeeded();await artificer.focus();
+  const start=await artificer.evaluate(el=>({y:scrollY,visible:[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))),focus:el===document.activeElement}));
+  assert.ok(start.visible&&start.focus);
+  await p.keyboard.press('Enter');await p.waitForURL(base+'#item=currency%3Aartificer-s-orb%3Aregular');
+  await settled(p.getByRole('region',{name:"Artificer's Orb item details",exact:true}));
+  await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(craftingLanding);
+  await settled(artificer);
+  await p.waitForFunction(({y,id})=>{const el=document.getElementById(id);return Math.abs(scrollY-y)<=8&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));},{y:start.y,id:'tip-crafting-artificer-s-orb'});
+  assert.ok(await overflow());
+  assert.equal(await p.getByRole('link',{name:'Back to all Tips',exact:true}).getAttribute('href'),'../#page=tips');
+  await p.close(); console.log('PASS',engine,width,'standalone crafting basics, exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
