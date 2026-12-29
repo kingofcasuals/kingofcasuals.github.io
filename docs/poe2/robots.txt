@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kingofcasuals.github.io/sitemap.xml

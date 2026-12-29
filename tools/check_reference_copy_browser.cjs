@@ -11,9 +11,24 @@ const caveats=text=>text.split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length
   const ctx=await browser.newContext({viewport:{width,height:width>680?1080:844},reducedMotion:'reduce'});
   await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base);assert.match(await page.title(),/Path of Exile 2 Archive/);
+  await page.goto(base);
+  const title='King of Casuals | PoE 2 Companion',brand='PoE 2 Companion';
+  assert.equal(await page.title(),title);
+  for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])
+   assert.equal(await page.locator(selector).getAttribute('content'),title);
+  assert.equal(await page.locator('meta[property="og:site_name"]').getAttribute('content'),'King of Casuals — PoE 2 Companion');
+  assert.equal(await page.locator('meta[name="author"]').getAttribute('content'),'EMP1241');
+  for(const selector of ['#sidebar .brand h1','.mobile-guide-title','.ribbon-title'])
+   assert.equal((await page.locator(selector).textContent()).trim(),brand);
+  assert.equal(await page.locator('#sidebar .brand p').nth(1).textContent(),'Skills, items, tips & patch notes');
+  assert.ok((await page.locator('footer').innerText()).includes('EMP1241 · '+brand+' ·'));
+  const visibleBrand=page.locator(width<=680?'.mobile-guide-title':'.ribbon-title');
+  assert.ok(await visibleBrand.isVisible());
+  assert.ok(await visibleBrand.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth+1;}),'visible Companion title fits '+width);
+  if(width>1080)assert.ok(await page.getByRole('heading',{name:brand,exact:true}).isVisible());
   for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){
    const d=await page.locator(selector).getAttribute('content');
+   assert.equal(d,'PoE 2 skills, items, patch notes, and practical tips from EMP1241. Find what you need and compare changes with older versions.');
    assert.match(d,/skills, items, patch notes/);assert.doesNotMatch(d,/launch guide|guide hub/i);
   }
   for(const id of ['overview','classes','p100','analytics','tips','archive','search-roadmap','media']){
@@ -49,6 +64,6 @@ const caveats=text=>text.split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+' must fit');
   }
   await page.goto(base);await page.getByRole('combobox',{name:'Search skills, items, and patch notes.',exact:true}).waitFor();
-  assert.deepEqual(errors,[]);console.log('PASS exact archive metadata and all eight page note counts at',width);await ctx.close();
+  assert.deepEqual(errors,[]);console.log('PASS exact Companion metadata and all eight page note counts at',width);await ctx.close();
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
