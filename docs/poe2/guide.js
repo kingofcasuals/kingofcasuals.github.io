@@ -6090,7 +6090,8 @@ function restoreMediaVisit(event){
    for(const type of ['wheel','pointerdown','touchstart','keydown'])
     window.addEventListener(type,newerIntent,{capture:true,passive:true,signal:cancel.signal});
    // Native focus/scroll settling can run after the first history frame.
-   // Correct only this rail, and only while this exact return still owns focus.
+   // Correct only the activating rail and the pointer visit's saved reading
+   // position while this exact return still owns the entry.
    let frames=2;
    const settleReference=()=>{
     if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||mediaVisitMarker()?.key!==marker.key){
@@ -6105,6 +6106,12 @@ function restoreMediaVisit(event){
     // Use the saved position only on the activating rail for this short return.
     if(rail?.isConnected&&Number.isFinite(savedLeft)&&Math.abs(rail.scrollLeft-savedLeft)>1)
      rail.scrollTo({left:savedLeft,behavior:'instant'});
+    // Native pointer history can move the viewport again after the first
+    // instant restore, even once the activating link has lost focus. Retain
+    // this return's original saved position, not a transient scroll-event
+    // update to mediaVisits. Keyboard reference reveal remains unchanged.
+    if(pointerReference?.isConnected&&rail?.isConnected&&Number.isFinite(state.y)&&Math.abs(scrollY-state.y)>1)
+     window.scrollTo({top:state.y,behavior:'instant'});
     if(--frames>0)requestAnimationFrame(settleReference);
     else{
      // A Stats link on the next card can be reachable at an unsnapped
