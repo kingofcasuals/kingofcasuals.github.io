@@ -4858,17 +4858,20 @@ function initTipsStandaloneBack(){
     gate.signal.addEventListener('abort',()=>clearTimeout(armDeadline),{once:true});
     for(const type of ['pointerdown','touchstart','wheel','keydown','input','focusin'])
      window.addEventListener(type,e=>{if(e.isTrusted)clear();},{capture:true,passive:true,signal:gate.signal});
-    nav.addEventListener('navigate',e=>{
-     if(!e.isTrusted||e.defaultPrevented||e.userInitiated!==true||e.destination.sameDocument!==false||
-        e.destination.url!==armed.to||e.navigationType!=='push'||
-        e.sourceElement&&e.sourceElement!==link||location.href!==armed.from||nav.currentEntry?.key!==armed.key){
+    nav.addEventListener('navigate',n=>{
+     // WebKit can report userInitiated:false for a trusted keyboard's native
+     // anchor navigation. Require that exact source and original uncanceled click.
+     const nativeKeyboard=n.userInitiated===true||n.userInitiated===false&&n.sourceElement===link&&e.isTrusted&&e.detail===0&&!e.defaultPrevented;
+     if(!n.isTrusted||n.defaultPrevented||!nativeKeyboard||n.destination.sameDocument!==false||
+        n.destination.url!==armed.to||n.navigationType!=='push'||
+        n.sourceElement&&n.sourceElement!==link||location.href!==armed.from||nav.currentEntry?.key!==armed.key){
       clear();return;
      }
      // Commit only when the browser actually starts this exact native link navigation.
      try{
       nav.updateCurrentEntry({state:{...(entry.getState()||{}),tipsStandaloneOrigin:armed}});
       clearTimeout(armDeadline);
-      e.signal?.addEventListener('abort',clear,{once:true,signal:gate.signal});
+      n.signal?.addEventListener('abort',clear,{once:true,signal:gate.signal});
      }catch{clear();}
     },{once:true,signal:gate.signal});
     window.addEventListener('pagehide',()=>gate.abort(),{once:true,signal:gate.signal});
