@@ -1565,7 +1565,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const [,,version,icons]=proof, archive=version==='0.5.5';
   // A current fixed effect doesn't change the date of an archived icon.
   const olderIcon=archive&&row.fixed_unique_effects&&hasUniqueStats(row,reviewed);
-  if(!olderIcon&&!!row.historical_identity!==archive)return null;
+  if(!olderIcon&&!!row.historical_identity!==archive&&!formerCurrency100c(row))return null;
   if(archive&&((row.reviewed_properties&&!olderIcon)||record.identity_evidence?.version!==version||
    record.identity_evidence.archive_name!==row.name||!['historical','discontinued_historical'].includes(record.identity_evidence.status)))return null;
   if(proof[4]&&(record.current_item_reference?.item_id!==proof[4]||
@@ -4954,14 +4954,24 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   section.append(create('h4',k.label),line,links);
   return section;
  }
- const patch100cCurrencyNames={
-  'currency:crimson-copper:regular':['Crimson Copper','Sanguar Resin'],
-  'currency:crimson-leather:regular':['Crimson Leather','Sanguar Thread'],
-  'currency:crimson-silver:regular':['Crimson Silver','Sanguar Oil'],
- };
+ const patch100cCurrencyNames={"currency:crimson-copper:regular":["Crimson Copper","d17389ae6faf147d246530e7434b811f64de6d2cd52136d8492462f9bf0b05be","currency:sanguar-resin:regular","Sanguar Resin","dd2404da325ae06b006be82ef4f5e33ea0e1e33bc1236270a2098d7959530a1a"],"currency:crimson-leather:regular":["Crimson Leather","4999b3b615a6c2ac7ee4090741502a26a63423fdd4035a086f07e2fb6b1f19f5","currency:sanguar-thread:regular","Sanguar Thread","bff011dd105a32c7c87fe3a9c84217ae6592a2286457d094d254b488763d0126"],"currency:crimson-silver:regular":["Crimson Silver","c8af23f4e35937c603a6b2d4d7a7b41c23d3532d1eb7bee8b192d136d807d3eb","currency:sanguar-oil:regular","Sanguar Oil","d549e0541d82178cb420e18f2b05651b069d78f9894304a63f15426d9ffee562"]};
+ function formerCurrency100c(row){
+  const pin=Object.hasOwn(patch100cCurrencyNames,row.id)&&patch100cCurrencyNames[row.id];
+  return pin&&row.name===pin[0]&&row.kind==='currency'&&row.slot==='Stackable Currency'&&row.variant==='regular'&&
+   row.historical_identity===true&&row.former_currency_100c===true&&row.detail?.sha256===pin[1]&&!row.renamed_to&&!row.thumbnail?pin:null;
+ }
  function announcedCurrencyName100c(row){
-  const pair=Object.hasOwn(patch100cCurrencyNames,row.id)&&patch100cCurrencyNames[row.id];
-  return pair&&row.name===pair[0]&&row.kind==='currency'&&row.slot==='Stackable Currency'&&row.variant==='regular'&&!row.historical_identity&&!row.renamed_to?pair[1]:'';
+  // The canonical current card carries its old-name search alias. The archive
+  // retains the old spelling, and can also be found by its confirmed newer name.
+  return formerCurrency100c(row)?.[3]||'';
+ }
+ function currentCurrencyRename100c(row){
+  const pair=Object.entries(patch100cCurrencyNames).find(([,pin])=>pin[2]===row.id);
+  if(!pair)return null;
+  const [formerId,pin]=pair;
+  return row.current_currency_rename_100c===true&&!row.historical_identity&&!row.thumbnail&&!row.renamed_to&&
+   row.name===pin[3]&&row.kind==='currency'&&row.slot==='Stackable Currency'&&row.variant==='regular'&&
+   row.detail?.sha256===pin[4]&&row.aliases?.length===1&&row.aliases[0]===pin[0]?{formerId,pin}:null;
  }
  function exactCurrentAtsak(envelope,row){
   const r=envelope?.record,p=envelope?.current_unique_profile,w=envelope?.current_atsak_poison,e=envelope?.named_armour_equip;
@@ -4976,7 +4986,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
  }
  function renderAnnouncedItemPatch100c(envelope,row){
   const item=envelope.record;
-  if(envelope.id!==row.id||!item||row.variant!=='regular'||row.historical_identity||
+  const former=formerCurrency100c(row);
+  if(envelope.id!==row.id||!item||row.variant!=='regular'||(row.historical_identity&&!former)||
    !['name','slot','kind','variant'].every(k=>item[k]===row[k]))return null;
   // A current indexed card can retain a separate, same-name Older source.
   const older=item.identity_evidence;
@@ -5004,7 +5015,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const p=create('p'),label=create('strong','1.0.0c patch notes: ');
   const a=create('a','GGG’s patch notes ↗');a.href='https://pathofexile2.com/community/post/12865';a.target='_blank';a.rel='noopener noreferrer';
   p.dataset.itemPatchAnnouncement='1.0.0c';
-  p.append(label,currency?'GGG renamed this currency to '+currency+'. ':exactCurrentAtsak(envelope,row)?'The Poison trigger changed in this patch (see Current stats). ':' '+exact[2]+' ',a);
+  p.append(label,currency?'GGG renamed this currency to '+currency+' and updated its artwork. The details below are from the old name. ':exactCurrentAtsak(envelope,row)?'The Poison trigger changed in this patch (see Current stats). ':' '+exact[2]+' ',a);
+  if(former){const link=create('a',former[3]+' item details');link.href='#item='+encodeURIComponent(former[2]);link.dataset.itemRenameLink='';
+   link.addEventListener('click',event=>{if(event.isTrusted&&!event.defaultPrevented&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)rememberItemLink(row.id,link.hash,scrollY);});
+   p.append(' · ',link);}
   return p;
  }
  function exactPaleSovereignHotfix(row){
@@ -7300,6 +7314,19 @@ function renderNamedUpgrade(envelope,row){
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null, mountedSocketStats=false, named101Stats=false) {
   const ordinaryCurrency=currentBasicCurrency101(envelope,row);
   if(ordinaryCurrency){parent.replaceChildren(ordinaryCurrency);return false;}
+  const renamed=currentCurrencyRename100c(row),renameProof=envelope?.official_currency_rename_100c;
+  if(renamed&&renameProof&&envelope.id===row.id&&record.name===row.name&&record.kind===row.kind&&record.slot===row.slot&&
+     record.variant===row.variant&&record.change_evidence==='documented_change'&&Object.keys(record.fields).length===0&&
+     renameProof.version==='1.0.0c'&&renameProof.source==='https://pathofexile2.com/community/post/12865'&&renameProof.art_updated===true&&
+     renameProof.former_id===renamed.formerId&&renameProof.former_name===renamed.pin[0]&&renameProof.name===row.name){
+   const section=create('section');section.dataset.currentCurrencyRename100c='';
+   const official=create('a','GGG’s patch notes ↗');official.href=renameProof.source;official.target='_blank';official.rel='noopener noreferrer';
+   const older=create('a',renameProof.former_name+' (older item)');older.href='#item='+encodeURIComponent(renameProof.former_id);older.dataset.itemRenameLink='';
+   older.addEventListener('click',event=>{if(event.isTrusted&&!event.defaultPrevented&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)rememberItemLink(row.id,older.hash,scrollY);});
+   const note=create('p','Renamed from '+renameProof.former_name+' in 1.0.0c, with updated artwork. ');
+   note.append(official);section.append(note,create('p','Current gameplay stats aren’t listed here.'),older);
+   parent.replaceChildren(section);return false;
+  }
   const special=envelope?.historical_special_lookup;
   const specialExact={
     'unique:demigod-s-virtue:regular':["Demigod's Virtue",'Helmet','Golden Visage','race_prize','https://www.pathofexile.com/forum/view-thread/3782632','https://poe2db.tw/us/Demigods_Virtue','https://poe2db.tw/us/Unrevealed'],
@@ -8607,7 +8634,7 @@ function renderNamedUpgrade(envelope,row){
    const article = document.createElement('article');
    const name=displayName(row);
    const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
-   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':(row.named_upgrade_of||row.current_basic_currency_101===true)?'1.0.1':'1.0';
+   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':currentCurrencyRename100c(row)?'Renamed in 1.0.0c':(row.named_upgrade_of||row.current_basic_currency_101===true)?'1.0.1':'1.0';
    const removed=row.filter_statuses?.includes('removed');
    const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.acquisition_only?'How to get it':row.reviewed_properties&&row.kind!=='unique'?'Some stats':!row.reviewed_properties&&row.current_item_reference?'Item reference':'';
    const meta=create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · '));
@@ -8835,6 +8862,8 @@ function renderNamedUpgrade(envelope,row){
        }
        if(serpentHatch)section.after(serpentHatch);
       }
+      const formerAnnouncement=formerCurrency100c(row)?renderAnnouncedItemPatch100c(record,row):null;
+      if(formerAnnouncement)body.prepend(formerAnnouncement);
       if(renameReturn){
        const link=Array.from(body.querySelectorAll('[data-item-rename-link],[data-socket-ring-archive-link]')).find(a=>a.hash===renameReturn.hash);
        if(link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
@@ -9420,7 +9449,7 @@ function renderNamedUpgrade(envelope,row){
          btn.scrollIntoView({block:'start',behavior:'instant'});
        });
       }
-      const announced=renderAnnouncedItemPatch100c(record,row);
+      const announced=formerAnnouncement||renderAnnouncedItemPatch100c(record,row);
       if(announced)body.prepend(announced);
       const followup=renderOfficialItemFollowup(record,row);
       if(followup)body.prepend(followup);

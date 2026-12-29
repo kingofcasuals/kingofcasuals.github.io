@@ -63,3 +63,49 @@ def materialize_current_currency_101(items, files, version, DIR, json_bytes, SUM
         existing.add(id_)
         existing_names.update(normalized(n) for n in [record['name'], *spellings])
     items.sort(key=lambda r:r['id'])
+
+
+# GGG 1.0.0c explicitly renamed these three Act 3 currencies and changed their art.
+# Keep the launch detail bytes and old links, but never inherit their properties or art.
+CURRENCY_RENAMES_100C = {'currency:crimson-copper:regular': ('Crimson Copper', 'd17389ae6faf147d246530e7434b811f64de6d2cd52136d8492462f9bf0b05be', 'currency:sanguar-resin:regular', 'Sanguar Resin', 'dd2404da325ae06b006be82ef4f5e33ea0e1e33bc1236270a2098d7959530a1a'), 'currency:crimson-leather:regular': ('Crimson Leather', '4999b3b615a6c2ac7ee4090741502a26a63423fdd4035a086f07e2fb6b1f19f5', 'currency:sanguar-thread:regular', 'Sanguar Thread', 'bff011dd105a32c7c87fe3a9c84217ae6592a2286457d094d254b488763d0126'), 'currency:crimson-silver:regular': ('Crimson Silver', 'c8af23f4e35937c603a6b2d4d7a7b41c23d3532d1eb7bee8b192d136d807d3eb', 'currency:sanguar-oil:regular', 'Sanguar Oil', 'd549e0541d82178cb420e18f2b05651b069d78f9894304a63f15426d9ffee562')}
+
+def materialize_currency_renames_100c(items, files, version, DIR, json_bytes, SUMMARY):
+    from hashlib import sha256
+    if version != '1.0.0':
+        raise ValueError('Unexpected catalogue envelope version')
+    by_id = {row['id']: row for row in items}
+    for former_id, (former_name, old_sha, new_id, new_name, new_sha) in CURRENCY_RENAMES_100C.items():
+        row = by_id.get(former_id)
+        if (not row or (row['name'], row['kind'], row['slot'], row['variant']) !=
+                (former_name, 'currency', 'Stackable Currency', 'regular')
+                or row['detail']['sha256'] != old_sha or row.get('historical_identity')
+                or row.get('thumbnail') or row.get('filter_statuses') != ['new']
+                or row.get('renamed_to') or new_id in by_id
+                or any(r['name'].casefold() == new_name.casefold() for r in items)):
+            raise ValueError('Wrong exact currency rename predecessor: '+former_id)
+        old_path = DIR / (former_id.replace(':', '--') + '.' + old_sha + '.json')
+        if row['detail']['url'] != old_path.as_posix() or sha256(files[old_path]).hexdigest() != old_sha:
+            raise ValueError('Wrong exact historical currency detail: '+former_id)
+        source = 'https://pathofexile2.com/community/post/12865'
+        sid = 'ggg-100c-currency-rename:'+new_id
+        record = {'name':new_name,'kind':'currency','slot':'Stackable Currency','variant':'regular',
+                  'item_coverage':'unpublished','change_evidence':'documented_change','change_source':sid,
+                  'fields':{},'aliases':[former_name]}
+        entry = {'schema_version':1,'version':version,'id':new_id,'record':record,
+                 'sources':{sid:{'kind':'official','version':'1.0.0c','section':'Conquerors of Wraeclast Changes',
+                                 'url':source,'passage':former_name+' renamed to '+new_name+'; artwork updated.',
+                                 'change_assertion':'documented_change','item_keys':[new_id]}},
+                 'official_currency_rename_100c':{'version':'1.0.0c','source':source,'former_id':former_id,
+                                                  'former_name':former_name,'name':new_name,'art_updated':True}}
+        raw = json_bytes(entry)
+        path = DIR / (new_id.replace(':','--')+'.'+new_sha+'.json')
+        if sha256(raw).hexdigest() != new_sha or path in files:
+            raise ValueError('Wrong exact renamed currency detail: '+new_id)
+        files[path] = raw
+        row['historical_identity'] = True
+        row['former_currency_100c'] = True
+        current = {'id':new_id, **{k:record[k] for k in SUMMARY}, 'aliases':[former_name],
+                   'current_currency_rename_100c':True, 'detail':{'url':path.as_posix(),'sha256':new_sha}}
+        items.append(current)
+        by_id[new_id] = current
+    items.sort(key=lambda r:r['id'])

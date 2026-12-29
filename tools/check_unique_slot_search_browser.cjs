@@ -111,7 +111,9 @@ const aliases=Object.entries({'staves':'Staff','warstaves':'Warstaff','quarterst
     ["Splinter of Loratta","current",["unique:the-splinter-of-lorrata:regular"]],
     ["Vow of Naoma","current",["unique:vow-of-noama:runemastered","unique:vow-of-noama:regular"]],
     ["Runemastered Vow of Naoma","current",["unique:vow-of-noama:runemastered"]],
-    ["Sanguar Resin","current",["currency:crimson-copper:regular"]],
+    ["Sanguar Resin","current",["currency:sanguar-resin:regular"]],
+    ["Sanguar Thread","current",["currency:sanguar-thread:regular"]],
+    ["Sanguar Oil","current",["currency:sanguar-oil:regular"]],
    ])await ordered(query,expected);
    if(width===1920){
     // Freeze all other affected full-name omissions against the actual index.
