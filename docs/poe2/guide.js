@@ -9808,6 +9808,8 @@ function tipsCraftingRolloutSelector(openerId,to){
 function rolloutSelector(page,to,openerId){
  if(page==='overview'&&to==='#returning-player-tips'&&openerId==='home-returning-player')
   return '#page-overview #home-returning-player[href="#returning-player-tips"]';
+ if(page==='overview'&&to==='#short-session-tip'&&openerId==='home-short-session')
+  return '#page-overview #home-short-session[href="#short-session-tip"]';
  if(page==='tips'&&openerId?.startsWith('tip-crafting-'))return tipsCraftingRolloutSelector(openerId,to);
  if(page==='classes'&&(to==='#passive-export-viewer-101'||classCurrentTreeRoute(to)))return classCurrentTreeRolloutSelector(openerId,to);
  if(page==='classes'&&openerId?.startsWith('class-patch-change-'))return classPatchChangeRolloutSelector(openerId,to);
@@ -10087,7 +10089,8 @@ document.addEventListener('click',event=>{
  const exactPointer=event.detail>0&&event.target.closest?.('#global-stormweaver-overview,[data-global-search-tip]');
  const searchShortcutPointer=currentStormweaverShortcut(exactPointer)||currentSearchTip(exactPointer)?exactPointer:null;
  const homeReturningPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-returning-player[href="#returning-player-tips"]');
- const link=rolloutOpenerLink(event)||searchShortcutPointer||homeReturningPointer;
+ const homeShortSessionPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-short-session[href="#short-session-tip"]');
+ const link=rolloutOpenerLink(event)||searchShortcutPointer||homeReturningPointer||homeShortSessionPointer;
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  const keyboard=!!link&&(event.detail===0||link===enter);
  if(!keyboard&&event.detail>0&&currentPage==='classes'){
@@ -10113,7 +10116,7 @@ document.addEventListener('click',event=>{
    return;
   }
  }
- if((!keyboard&&!searchShortcutPointer&&!homeReturningPointer)||link.hash===location.hash)return;
+ if((!keyboard&&!searchShortcutPointer&&!homeReturningPointer&&!homeShortSessionPointer)||link.hash===location.hash)return;
  if(currentPage==='search-roadmap'){
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
@@ -10399,6 +10402,27 @@ function handleHashRoute(event) {
     const align=()=>window.scrollBy({top:summary.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
     align();
     const seq=guideViewSequence,allowed=itemArrival('#returning-player-tips');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(!allowed()||seq!==guideViewSequence||document.activeElement!==summary)return;
+     const r=summary.getBoundingClientRect(),bottom=(visualViewport?.height||innerHeight);
+     if(r.top<globalSearchViewportTop()+4||r.bottom>bottom-4)align();
+    }));
+   });
+  }
+  else if(h==='short-session-tip'){
+   // The exact Home link opens just the existing session advice in its plan.
+   // A cold virtual bookmark does not create a fictitious Home receipt.
+   routeToGuideView('tips',()=>{
+    if(location.hash!=='#short-session-tip')return;
+    goPageReady('tips',false,true);
+    const plan=document.querySelector('#page-tips.active #launch-plan');
+    const box=plan?.querySelector('#tips-short-session'),summary=box?.querySelector(':scope > summary');
+    if(!summary)return;
+    plan.open=true;box.open=true;
+    summary.focus({preventScroll:true});
+    const align=()=>window.scrollBy({top:summary.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    align();
+    const seq=guideViewSequence,allowed=itemArrival('#short-session-tip');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
      if(!allowed()||seq!==guideViewSequence||document.activeElement!==summary)return;
      const r=summary.getBoundingClientRect(),bottom=(visualViewport?.height||innerHeight);

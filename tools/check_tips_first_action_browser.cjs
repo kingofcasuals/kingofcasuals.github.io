@@ -316,6 +316,66 @@ const base=new URL('/',process.argv[2]).href;
     a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),[returnTripOrigin[0],returnTripOrigin[1]+1]);
     await p.goto('about:blank');await p.goto(base+'#returning-player-tips',{waitUntil:'domcontentloaded'});
     await exactReturningAnswer();a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
+    // The original Home tagline now opens the existing short-session advice.
+    await p.goto(base);
+    const sessionHome=p.locator('#page-overview.active #home-short-session');
+    await sessionHome.waitFor();
+    a.equal(await sessionHome.innerText(),'For that hour after the kids go to bed. Plan tonight →');
+    a.equal(await sessionHome.getAttribute('href'),'#short-session-tip');
+    a.equal(await p.locator('#page-overview.active .home-entry-tagline a').count(),1);
+    const sessionOrigin=await p.evaluate(()=>[location.hash,history.length]);
+    const homeSessionArt=async()=>{
+     await p.waitForFunction(()=>{
+      const s=document.querySelector('#guide-backdrop[data-view="overview"]'),im=s?.querySelector('img[src]');
+      return s&&!s.hidden&&im?.getAttribute('src')==='assets/backdrops/ggg-oriath-harbour.3a381f022e373fe5b9588f7d63b010d4a4211a73050fa535ab56370bf1b1e44a.webp'&&im.complete&&im.naturalWidth===1920&&im.naturalHeight===1080;
+     });
+     return p.evaluate(()=>{
+      const stage=document.querySelector('#guide-backdrop'),im=stage.querySelector('img[src]'),r=stage.getBoundingClientRect(),i=im.getBoundingClientRect(),css=getComputedStyle(im);
+      return {stage:[r.x,r.y,r.width,r.height],image:[i.x,i.y,i.width,i.height],fit:css.objectFit,position:css.objectPosition,stagePosition:getComputedStyle(stage).position,overflow:document.documentElement.scrollWidth>innerWidth+1};
+     });
+    };
+    const homeBeforeArt=await homeSessionArt();
+    a.equal(homeBeforeArt.fit,'cover');a.equal(homeBeforeArt.position,'57% 50%');a.equal(homeBeforeArt.overflow,false);
+    a.equal(homeBeforeArt.stagePosition,width<741?'absolute':'fixed');
+    a.ok(homeBeforeArt.stage.every((v,i)=>Math.abs(v-homeBeforeArt.image[i])<=1.5),JSON.stringify(homeBeforeArt));
+    if(width===390)await sessionHome.click();else await sessionHome.press('Enter');
+    const sessionSummary='#page-tips.active #launch-plan[open] #tips-short-session[open] > summary';
+    const exactSessionAnswer=async()=>{
+     await focusReturningHit(sessionSummary);
+     a.equal(await p.evaluate(()=>location.hash),'#short-session-tip');
+     a.equal(await p.locator(sessionSummary+' > span').first().innerText(),'Got 30 minutes? Got two hours?');
+     a.equal(await section.locator('#tips-first-session').getAttribute('open'),null);
+     a.equal(await returning.getAttribute('open'),null);
+     const advice=p.locator('#page-tips.active #tips-short-session[open] > .roll-body > p');
+     a.deepEqual((await advice.allTextContents()).slice(0,3),[
+      '30 minutes: get to the next checkpoint or town, check your weapon and flasks, and call it a night when you need to.',
+      'One hour: try one new skill or support, finish a quest, and upgrade something that is actually holding you back.',
+      "Two hours: push the campaign or explore a league encounter; don't feel obligated to keep pace with streamers."
+     ]);
+     for(let i=0;i<3;i++)a.ok(await advice.nth(i).isVisible());
+    };
+    const exactSessionReturn=async()=>{
+     await sessionHome.waitFor();
+     // Inline text links can wrap at 320px. Require actual hit/visibility of
+     // every fragment under the sticky bar, rather than empty bounding-box gaps.
+     await p.waitForFunction(()=>{
+      const el=document.querySelector('#page-overview.active #home-short-session');
+      if(!el||document.activeElement!==el)return false;
+      const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      const boxes=[...el.getClientRects()].filter(r=>r.width&&r.height);
+      return boxes.length>0&&boxes.every(r=>r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))&&document.documentElement.scrollWidth<=innerWidth+1;
+     });
+     a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),[sessionOrigin[0],sessionOrigin[1]+1]);
+     const art=await homeSessionArt();
+     a.equal(art.fit,'cover');a.equal(art.position,'57% 50%');a.equal(art.overflow,false);
+     a.equal(art.stagePosition,homeBeforeArt.stagePosition);
+     a.ok(art.stage.every((v,i)=>Math.abs(v-art.image[i])<=1.5),JSON.stringify(art));
+     if(width>=741)a.ok(art.stage.every((v,i)=>Math.abs(v-homeBeforeArt.stage[i])<=1.5),JSON.stringify({before:homeBeforeArt,after:art}));
+    };
+    await exactSessionAnswer();a.equal(await p.evaluate(()=>history.length),sessionOrigin[1]+1);
+    await p.goBack();await exactSessionReturn();await p.goForward();await exactSessionAnswer();await p.goBack();await exactSessionReturn();
+    await p.goto('about:blank');await p.goto(base+'#short-session-tip',{waitUntil:'domcontentloaded'});
+    await exactSessionAnswer();a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
     // Direct cold item navigation must not fabricate a prior Tips owner.
     await p.goto('about:blank');
     await p.goto(base+'#item=currency%3Achaos-orb%3Aregular',{waitUntil:'domcontentloaded'});
