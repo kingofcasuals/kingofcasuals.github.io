@@ -23,10 +23,37 @@ const watchActive=locator=>locator.evaluate(el=>{
    });
    await ctx.addInitScript(()=>{
     window.__homePatchFocusCalls=[];
+    // Passive, bounded trace for the first real keyboard round trip.
+    // No layout queries or extra native input in these callbacks.
+    const trace=[];let recording=false;
+    const identity=el=>el?.id||el?.getAttribute?.('href')||el?.tagName||null;
+    const sample=(type,target,trusted,extra={})=>{
+     if(!recording)return;
+     trace.push({type,t:performance.now(),trusted,hash:location.hash,y:scrollY,
+      target:identity(target),active:identity(document.activeElement),...extra});
+     if(trace.length>64)trace.shift();
+    };
+    const record=event=>{
+     if(event.type==='keydown'&&event.isTrusted&&event.key==='Enter'&&event.target?.id==='hero-patch-action'){
+      trace.length=0;recording=true;
+     }
+     if(!recording)return;
+     const nav=event.type==='popstate'||event.type==='hashchange';
+     sample(event.type,event.target,event.isTrusted,{
+      ...(nav?{origin:history.state?.homePatchOrigin||null,visit:history.state?.homePatchVisit||null}:{}),
+      ...(event.type==='hashchange'?{oldHash:new URL(event.oldURL).hash}:{}),
+      ...(event.target===window.visualViewport?{vvY:visualViewport.pageTop,vvTop:visualViewport.offsetTop,vvHeight:visualViewport.height}:{})});
+    };
+    for(const type of ['keydown','click','popstate','hashchange','focusin','focusout','scroll'])
+     window.addEventListener(type,record,{capture:true,passive:true});
+    for(const type of ['scroll','resize'])window.visualViewport?.addEventListener(type,record,{passive:true});
+    window.__homePatchPositionTrace=trace;
     const focus=HTMLElement.prototype.focus;
     HTMLElement.prototype.focus=function(...args){
-     if(this.id==='hero-patch-action'||this.matches('#page-p100 > .sec-head:first-child h2'))
+     if(this.id==='hero-patch-action'||this.matches('#page-p100 > .sec-head:first-child h2')){
       window.__homePatchFocusCalls.push(this.id||'patch heading');
+      sample('focus-call',this,null,{origin:history.state?.homePatchOrigin||null,visit:history.state?.homePatchVisit||null});
+     }
      return focus.apply(this,args);
     };
    });
@@ -54,7 +81,29 @@ const watchActive=locator=>locator.evaluate(el=>{
    await p.locator('#search-p100').fill('Feeding Frenzy');
    await p.locator('#container-p100 [data-eid]').first().waitFor({state:'attached'});
    await p.goBack();await home.waitFor();await active(p,'#hero-patch-action');
+   try{
    await p.waitForFunction(y=>Math.abs(window.scrollY-y)<=2,previousY);
+   }catch(error){
+    try{
+     const diagnostic=await p.evaluate(()=>{
+      const rect=e=>e?.getBoundingClientRect().toJSON()||null;
+      const cta=document.getElementById('hero-patch-action'),box=cta?.getBoundingClientRect();
+      const hit=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+      const vv=window.visualViewport;
+      const active=document.activeElement;
+      return {trace:window.__homePatchPositionTrace,calls:window.__homePatchFocusCalls,
+       hash:location.hash,y:scrollY,length:history.length,documentTime:performance.timeOrigin,
+       origin:history.state?.homePatchOrigin||null,visit:history.state?.homePatchVisit||null,
+       cta:rect(cta),active:active?.id||active?.tagName,activeRect:rect(active),
+       hit:{id:hit?.id||null,tag:hit?.tagName||null,withinCTA:!!cta?.contains(hit)},
+       bars:[...document.querySelectorAll('.mobile-bar,.top-chrome')].map(el=>({rect:rect(el),position:getComputedStyle(el).position})),
+       viewport:{width:innerWidth,height:innerHeight,scrollHeight:document.documentElement.scrollHeight,
+        visualHeight:vv?.height,visualTop:vv?.offsetTop,visualY:vv?.pageTop}};
+     });
+     console.error('Home patch Back position timeout',JSON.stringify({engine,width,previousY,destination,historySize,diagnostic}));
+    }catch(diagnosticError){console.error('Home patch Back diagnostic unavailable',String(diagnosticError));}
+    throw error;
+   }
    assert.ok(await watchActive(cta),'Back restores the original visible CTA, not just the page');
    await p.goForward();await patch.waitFor();await active(p,patchHeading);
    assert.ok(await watchActive(heading));

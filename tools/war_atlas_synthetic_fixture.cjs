@@ -5,7 +5,7 @@ const LEAGUE='Conquerors of Wraeclast',older='2026-01-01T11:00:00Z',newest='2026
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const blob=x=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(x)+'\0').update(x).digest('hex');
 const projection='public-without-accounts';
-function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=false,{matchFaction=false,clearedDestroyedFlag=false}={}){
+function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=false,{matchFaction=false,clearedDestroyedFlag=false,historicalAttack=false}={}){
  const data=Array.from({length:100},(_,index)=>{
   const x=index%10,y=Math.floor(index/10);
   const adjacent=[x>0&&index-1,x<9&&index+1,y>0&&index-10,y<9&&index+10].filter(v=>v!==false);
@@ -14,6 +14,7 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
   if(later&&attackFlags==='single'&&index===33)row.flags.UnderAttack=true;
   else if(later&&attackFlags==='zero'&&index===0)row.flags.UnderAttack=false;
   else if(later&&attackFlags===true){if([33,67,95].includes(index))row.flags.UnderAttack=true;else if(index===0)row.flags.UnderAttack=false;}
+  if(!later&&historicalAttack){if(index===historicalAttack)row.flags.UnderAttack=true;else if(index===12)row.flags.UnderAttack=false;}
   // Separate invented post-event case, with exact known status and unchanged topology.
   if(destroyedFlags){
    row.flags=!later&&index===95?{HasWeapon:true,WeaponPreparing:true}:{};
@@ -32,7 +33,7 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
  const envelope={schema:1,league:LEAGUE,projection,source:{repository:'synthetic-test-fixture',path:'latest.json',commit:(later?'a':'b').repeat(40),git_blob:blob(raw),url:null,raw_sha256:sha(raw),provider_fetched_at:at,retrieved_at:at},meta:{last_update:at},data:data.map(({account,...r})=>r)};
  return {envelope,raw};
 }
-function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false,comparisonNoChange=false}={}){
+function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false,comparisonNoChange=false,historicalAttacks=false}={}){
  const current=frame(newest,true,attackFlags,destroyedFlags,destroyedExtras),latest=current.envelope,old=frame(older,false,false,destroyedFlags,false,{matchFaction:comparisonNoChange,clearedDestroyedFlag:destroyedChoiceHistory}).envelope;
  const historical={projection,source:old.source,meta:old.meta,data:old.data};
  const tail={projection,source:latest.source,meta:latest.meta,data:structuredClone(latest.data)};
@@ -41,6 +42,13 @@ function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLa
  if(badLatestOwner)latest.data[0].account='Synthetic public cache leak#0000';
  if(badTopology){historical.data[0].block_x=-3;tail.data[0].block_x=-3;}
  const observations=[historical,tail];
+ if(historicalAttacks){
+  for(const [at,castle,commit] of [['2026-01-01T08:00:00Z','zero','e'],['2026-01-01T09:00:00Z',67,'d'],['2026-01-01T10:00:00Z',33,'c']]){
+   const earlier=frame(at,false,false,false,false,{historicalAttack:castle}).envelope;
+   earlier.source.commit=commit.repeat(40);
+   observations.splice(observations.length-2,0,{projection,source:earlier.source,meta:earlier.meta,data:earlier.data});
+  }
+ }
  if(destroyedChoiceHistory){
   const multi=frame('2026-01-01T10:00:00Z',true,false,'multiple').envelope;
   multi.source.commit='c'.repeat(40);

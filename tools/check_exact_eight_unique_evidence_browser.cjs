@@ -61,7 +61,7 @@ const targets={
       assert.ok(!old.includes('80–120%'));
       assert.ok(detail.record.identity_evidence.archive_name==="Aerisvane's Wings"&&detail.record.change_evidence==='documented_change');
       const row=panel.locator('..');await row.getByText(/Gloves · 1\.0 · Patch notes/).waitFor();
-      const search=p.getByPlaceholder('Search items by name or slot…');
+      const search=p.getByPlaceholder('Search items by name, slot or selected effects…');
       await search.fill("Aerisvane's Wings");
       await p.getByRole('heading',{name:'Pledge of Absolution',exact:true}).waitFor();
       assert.equal(await p.getByRole('heading',{name:'Pledge of Absolution',exact:true}).count(),1);

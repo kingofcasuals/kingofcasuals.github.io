@@ -67,7 +67,12 @@ const cases=[
    "unique:wanderlust:regular": "20% increased Movement Speed · Speed unaffected by Slows",
    "unique:quill-rain:regular": "100% increased Attack Speed · 40% less Attack Damage",
    "unique:blackheart:regular": "25% chance to Intimidate Enemies for 4 seconds on Hit",
-   "base:bloodstone-amulet:regular": "+30–40 to maximum Life"
+   "base:bloodstone-amulet:regular": "+30–40 to maximum Life",
+   'base:prismatic-ring:regular': '+7–10% to all Elemental Resistances',
+   'base:ruby-ring:regular': '+20–30% Fire Resistance',
+   'base:sapphire-ring:regular': '+20–30% Cold Resistance',
+   'base:topaz-ring:regular': '+20–30% Lightning Resistance',
+   'base:amethyst-ring:regular': '+7–13% Chaos Resistance',
   };
   const checkClosed=async(id)=>{
    await detail(id).waitFor();
@@ -152,7 +157,41 @@ const cases=[
    await version.selectOption('historic');await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
    assert.equal(await p.locator('[data-item-effect-hint]').count(),0);
   }
-  console.log('PASS',engine,width,'current/history scope, distinct old evidence, exact citation, keyboard and direct links; seven exact closed-card effects and no eager detail request');
+  await version.selectOption('current');
+  // Every selected phrase finds only its exact reviewed summary rows; ordinary name/slot/related
+  // matching still has priority. No eagerly fetched detail shard for the five rings.
+  const selectedEffects={"elemental resistances":["unique:goldrim:regular","base:prismatic-ring:regular"],"fire resistance":["base:ruby-ring:regular"],"cold resistance":["base:sapphire-ring:regular"],"lightning resistance":["base:topaz-ring:regular"],"chaos resistance":["base:amethyst-ring:regular"],"maximum life":["base:bloodstone-amulet:regular"],"movement speed":["unique:wanderlust:regular"],"attack speed":["unique:quill-rain:regular"],"spell skills":["unique:lifesprig:regular"],"intimidate":["unique:blackheart:regular"],"physical damage to attacks":["base:iron-ring:regular"]};
+  const relatedEffects={"fire resistance":["base:two-stone-ring-fire-and-cold-resistance:regular","base:two-stone-ring-fire-and-lightning-resistance:regular"],"cold resistance":["base:two-stone-ring-cold-and-lightning-resistance:regular","base:two-stone-ring-fire-and-cold-resistance:regular","base:veridical-chain-maximum-cold-resistance:runemastered"],"lightning resistance":["base:two-stone-ring-cold-and-lightning-resistance:regular","base:two-stone-ring-fire-and-lightning-resistance:regular"]};
+  for(const [query,ids] of Object.entries(selectedEffects)){
+   await q.fill(query);
+   for(const id of ids)await checkClosed(id);
+   const related=relatedEffects[query]||[];
+   for(const id of related){await detail(id).waitFor();assert.equal(await effect(id).count(),0,query+' preserved related identity without inherited hint');}
+   assert.deepEqual((await p.locator('[data-item-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.itemId))).sort(),[...ids,...related].sort(),query);
+   assert.equal(await p.locator('[data-item-effect-hint]').count(),ids.length);
+  }
+  for(const id of ["base:prismatic-ring:regular", "base:ruby-ring:regular", "base:sapphire-ring:regular", "base:topaz-ring:regular", "base:amethyst-ring:regular"]){
+   assert.equal(requested.filter(u=>u.includes('/'+id.replaceAll(':','--')+'.')).length,0,id+' no eager detail fetch');
+  }
+  await q.fill('elemental resistances');await checkClosed('base:prismatic-ring:regular');
+  await detail('base:prismatic-ring:regular').press('Enter');
+  const prismatic=card('base:prismatic-ring:regular').getByRole('region',{name:'Prismatic Ring item details',exact:true});
+  await prismatic.locator('[data-item-current-implicits]').waitFor();
+  assert.match(await prismatic.locator('[data-item-current-implicits]').innerText(),/\+7–10% to all Elemental Resistances/);
+  await p.goBack();
+  await p.waitForFunction(()=>document.activeElement?.dataset.itemId==='base:prismatic-ring:regular');
+  assert.equal(await q.inputValue(),'elemental resistances');
+  await checkClosed('base:prismatic-ring:regular');await checkClosed(gold);
+  assert.equal(await version.inputValue(),'current');
+  await version.selectOption('historic');
+  await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  assert.equal(await p.locator('[data-item-effect-hint]').count(),0);
+  await version.selectOption('all');await checkClosed(gold);await checkClosed('base:prismatic-ring:regular');
+  assert.equal(await p.locator('[data-item-effect-hint]').count(),2);
+  await version.selectOption('current');await q.fill('elemental resistance invented');
+  await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  assert.equal(await p.locator('[data-item-effect-hint]').count(),0);
+  console.log('PASS',engine,width,'current/history scope, distinct old evidence, exact citation, keyboard and direct links; twelve exact closed-card effects, selected effect search and no eager detail request');
   await p.close();
  }}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
