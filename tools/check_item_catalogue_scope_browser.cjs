@@ -375,9 +375,10 @@ for(const width of [320,390,1280,1920]){
   ['Abyssal Cuirass','base:abyssal-cuirass:regular','Some stats','570'],
   ['Amber Amulet','base:amber-amulet:regular','Some stats','+10–15 Strength.']
  ]){
+  if(name==='Crimson Copper')await scope.selectOption('historic');
   await search.fill(name);await details(name).press('Enter');
   assert.equal(await details(name).getAttribute('data-item-id'),id);
-  assert.ok((await subtitle(name).innerText()).endsWith(' · 1.0 · '+label));
+  assert.ok((await subtitle(name).innerText()).endsWith(name==='Crimson Copper'?' · Older version':' · 1.0 · '+label));
   const item=panel(name);
   await item.getByText(value,{exact:true}).first().waitFor();
   assert.equal(await item.getByText('Gameplay stats aren’t listed here.',{exact:true}).count(),Number(label==='Inventory size only'));
@@ -391,6 +392,7 @@ for(const width of [320,390,1280,1920]){
    assert.deepEqual(await item.locator('[data-reviewed-properties] dl').locator('dt,dd').allTextContents(),['Inventory size',value]);
    assert.equal(await item.getByText('Not verified for 1.0',{exact:true}).count(),0);
   }
+  if(name==='Crimson Copper')await scope.selectOption('all');
  }
  await search.fill('Sword Spear');await details('Bladed Spear').waitFor();
  await search.fill('Marching Mace');await details('Marching Mace').press('Enter');

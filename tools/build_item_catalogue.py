@@ -10,7 +10,7 @@ from item_native_101 import selected_native_101
 from item_named_observation_101 import selected_named_observation_101
 from item_same_name_sceptre_101 import same_name_sceptre_101
 from item_utility_101 import selected_utility_101
-from item_crafting_101 import selected_crafting_101, materialize_current_currency_101
+from item_crafting_101 import selected_crafting_101, materialize_current_currency_101, materialize_currency_renames_100c
 from item_new_regular_uniques15 import NEW_REGULAR_UNIQUES15
 from item_range_observations import compile_ranges
 from item_consumable_charge_observations import compile_charge_observations
@@ -4991,6 +4991,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     if exact_recovery_witnesses:
         materialize_older_named_lookup(items,files,version,DIR,json_bytes,SUMMARY)
         materialize_current_currency_101(items,files,version,DIR,json_bytes,SUMMARY)
+        materialize_currency_renames_100c(items,files,version,DIR,json_bytes,SUMMARY)
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index

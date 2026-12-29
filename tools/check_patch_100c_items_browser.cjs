@@ -50,11 +50,59 @@ try{for(const width of [320,1920]){
   for(const [slug,old,newName] of [['copper','Crimson Copper','Sanguar Resin'],['leather','Crimson Leather','Sanguar Thread'],['silver','Crimson Silver','Sanguar Oil']]){
    const pane=await open('currency:crimson-'+slug+':regular',old);
    await pane.locator('[data-item-patch-announcement="1.0.0c"]').waitFor();
-   a.match(await note.innerText(),new RegExp(newName));a.equal(await note.getByRole('link').getAttribute('href'),official);
-   const query=p.getByPlaceholder('Search items by name, slot or selected effects…');
-   await query.fill(newName);await p.getByRole('heading',{name:old,exact:true}).waitFor();
-   a.equal(await p.getByRole('heading',{name:old,exact:true}).count(),1);
-   a.equal(await p.getByRole('heading',{name:newName,exact:true}).count(),0);
+   a.match(await note.innerText(),new RegExp(newName));a.equal(await note.getByRole('link',{name:'GGG’s patch notes ↗',exact:true}).getAttribute('href'),official);
+   a.match(await note.innerText(),/updated its artwork.*old name/);
+   await pane.getByRole('link',{name:'Read GGG filter notice ↗',exact:true}).waitFor();
+   const query=p.getByPlaceholder('Search items by name, slot or selected effects…'),scope=p.getByRole('combobox',{name:'Version',exact:true});
+   const rows=p.locator('#item-catalogue-list button[data-item-id]');
+   const currentId='currency:'+newName.toLowerCase().replace(' ','-')+':regular',olderId='currency:crimson-'+slug+':regular';
+   const exactRows=async(name,ids)=>{
+    await query.fill(name);
+    await p.waitForFunction(({name,ids})=>document.querySelector('#search-global')?.value===name&&lookupSearchState().itemCatalogueQuery===name&&
+      JSON.stringify([...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(n=>n.dataset.itemId))===JSON.stringify(ids),{name,ids});
+    a.deepEqual(await rows.evaluateAll(es=>es.map(e=>e.dataset.itemId)),ids);
+   };
+   await scope.selectOption('current');await exactRows(newName,[currentId]);
+   await p.getByRole('heading',{name:newName,exact:true}).waitFor();a.equal(await p.getByRole('heading',{name:old,exact:true}).count(),0);
+   await exactRows(old,[currentId]);await exactRows(newName,[currentId]);
+   await rows.first().press('Enter');
+   const currentPane=p.getByRole('region',{name:newName+' item details',exact:true}),rename=currentPane.locator('[data-current-currency-rename100c]');
+   await rename.waitFor();a.match(await rename.innerText(),new RegExp('Renamed from '+old+' in 1.0.0c'));
+   a.equal(await rename.getByRole('link',{name:'GGG’s patch notes ↗',exact:true}).getAttribute('href'),official);
+   a.equal(await rename.getByRole('link',{name:old+' (older item)',exact:true}).getAttribute('href'),'#item='+encodeURIComponent(olderId));
+   a.doesNotMatch(await currentPane.innerText(),/Inventory stack limit|Maximum stack size|Forgemark|Inventory size/);
+   a.equal(await currentPane.locator('img').count(),0);
+   const reciprocalBack=async(from,to,fromId,toId,expectedQuery,expectedScope)=>{
+    const hash='#item='+encodeURIComponent(fromId),targetHash='#item='+encodeURIComponent(toId);
+    const link=from.locator('a[data-item-rename-link][href="'+targetHash+'"]');
+    const geometry=async()=>link.evaluate(async el=>{
+     for(let i=0;i<6;i++)await new Promise(requestAnimationFrame);
+     const r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     return {hash:location.hash,y:scrollY,top:r.top,bottom:r.bottom,limit:top,height:innerHeight,hops:history.length,focus:document.activeElement===el,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+    });
+    await link.waitFor();await link.focus();await link.scrollIntoViewIfNeeded();
+    const before=await geometry();
+    a.equal(before.hash,hash);a.ok(before.focus&&before.hit&&before.top>=before.limit&&before.bottom<=before.height,JSON.stringify(before));
+    await p.keyboard.press('Enter');
+    await to.waitFor();a.equal(new URL(p.url()).hash,targetHash);
+    const destinationHops=await p.evaluate(()=>history.length);
+    a.ok(destinationHops<=before.hops+1);
+    await p.goBack();
+    await p.waitForFunction(({hash,targetHash})=>location.hash===hash&&document.activeElement?.matches('a[data-item-rename-link]')&&document.activeElement.hash===targetHash,{hash,targetHash});
+    const after=await geometry();
+    a.equal(after.hash,hash);a.equal(after.hops,destinationHops);
+    a.equal(await query.inputValue(),expectedQuery);a.equal(await scope.inputValue(),expectedScope);
+    a.ok(after.focus&&after.hit&&after.top>=after.limit&&after.bottom<=after.height&&Math.abs(after.top-before.top)<=2&&Math.abs(after.y-before.y)<=2,JSON.stringify({before,after}));
+   };
+   await reciprocalBack(currentPane,pane,currentId,olderId,newName,'current');
+   await p.goBack();await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id&&document.activeElement.getAttribute('aria-expanded')==='false',currentId);
+   a.equal(await query.inputValue(),newName);a.equal(await scope.inputValue(),'current');
+   await scope.selectOption('historic');await exactRows(old,[olderId]);await rows.first().press('Enter');
+   await note.waitFor();
+   await reciprocalBack(pane,currentPane,olderId,currentId,old,'historic');
+   await p.goBack();await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id&&document.activeElement.getAttribute('aria-expanded')==='false',olderId);
+   a.equal(await query.inputValue(),old);a.equal(await scope.inputValue(),'historic');
+   await scope.selectOption('all');await exactRows(newName,[currentId,olderId]);await scope.selectOption('current');
   }
   const crimson=await open('base:crimson-amulet:regular','Crimson Amulet');
   // 1.0.1 crafting notes also mention Life Regeneration in a closed disclosure.
