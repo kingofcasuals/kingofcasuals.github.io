@@ -4954,7 +4954,11 @@ function restoreTipsStandaloneBack(){
    };
    restorePosition();
    // Native cross-document scroll restoration may finish after the first paint.
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!restorePosition())release();else stop.abort();}));
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    // Exact paired Forward stops correction but intentionally keeps its source receipt.
+    if(stop.signal.aborted)return;
+    if(!restorePosition())release();else stop.abort();
+   }));
   });
   return true;
  }catch{return false;}

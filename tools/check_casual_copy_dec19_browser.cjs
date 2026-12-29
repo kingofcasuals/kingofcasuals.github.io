@@ -17,7 +17,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    const label=node=>node&&({tag:node.tagName||null,id:node.id||null});
    const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
    const entryInfo=e=>e&&({key:e.key??null,index:e.index??null,url:safeURL(e.url)});
-   const marker=e=>{try{const m=e?.getState()?.tipsStandaloneOrigin;return m&&({id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,hasToken:typeof m.token==='string'});}catch{return null;}};
+   const marker=e=>{try{const m=e?.getState()?.tipsStandaloneOrigin;return m&&({id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,pointer:m.pointer===true,hasToken:typeof m.token==='string'});}catch{return null;}};
    const record=(type,event,extra={})=>{
     try{
      const stored=sessionStorage.getItem(key);if(stored===null)return;
@@ -32,6 +32,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
     window.addEventListener(type,event=>record(type,event,{
      persisted:event.persisted??null,key:type==='keydown'?(['Enter','Tab','Shift'].includes(event.key)?event.key:'other'):null,
      detail:type==='click'?event.detail:null,defaultPrevented:event.defaultPrevented,
+     pointer:type==='click'||type==='pointerdown'?{x:event.clientX,y:event.clientY,button:event.button}:null,
      activation:window.navigation?.activation?.navigationType??null
     }),{capture:true,passive:true});
    try{
@@ -544,6 +545,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    const id=await link.getAttribute('id');
    await link.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
    const origin=await link.evaluate(el=>{
+    try{sessionStorage.setItem('koc-test-standalone-return-trace-v1','[]');}catch{/* Diagnostic only. */}
     const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
     return r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?
      {x:r.x+r.width/2,cy:r.y+r.height/2,y:scrollY,top:r.top,key:navigation.currentEntry.key,index:navigation.currentEntry.index}:null;
@@ -554,6 +556,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    for(let visit=0;visit<2;visit++){
     await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
     await link.waitFor({state:'visible'});
+    try{
     await p.waitForFunction(({id,origin,arrived})=>{
      const el=document.getElementById(id),r=el?.getBoundingClientRect(),entry=navigation.currentEntry,m=entry.getState()?.tipsStandaloneOrigin;
      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
@@ -561,6 +564,35 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
       r&&document.activeElement===el&&Math.abs(scrollY-origin.y)<=8&&Math.abs(r.top-origin.top)<=8&&r.top>=edge-.5&&r.bottom<=innerHeight&&
       el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     },{id,origin,arrived});
+    }catch(error){
+     try{
+      const final=await Promise.race([p.evaluate(id=>{
+       const nav=window.navigation,e=nav?.currentEntry,el=document.getElementById(id),r=el?.getBoundingClientRect();
+       const label=n=>n&&({tag:n.tagName??null,id:n.id??null});
+       const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
+       const entryInfo=n=>n&&({key:n.key??null,index:n.index??null,url:safeURL(n.url)});
+       const sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky');
+       const edge=Math.max(0,...sticky.map(n=>n.getBoundingClientRect().bottom)),vv=window.visualViewport;
+       let marker=null,adjacent=null,entriesError=null,trace=[];
+       try{
+        const m=e?.getState()?.tipsStandaloneOrigin;
+        if(m)marker={id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,pointer:m.pointer===true,hasToken:typeof m.token==='string'};
+        const es=nav?.entries?.();if(e&&es)adjacent={previous:entryInfo(es[e.index-1]),next:entryInfo(es[e.index+1]),count:es.length};
+       }catch(err){entriesError=String(err.message).slice(0,160);}
+       try{trace=JSON.parse(sessionStorage.getItem('koc-test-standalone-return-trace-v1')||'[]');}catch{}
+       return {url:location.pathname+location.hash,ready:document.readyState,active:label(document.activeElement),
+        page:document.querySelector('.page-view.active')?.id??null,loading:document.getElementById('guide-view-status')?.hidden===false,
+        navigation:{entry:entryInfo(e),adjacent,activationType:nav?.activation?.navigationType??null,from:entryInfo(nav?.activation?.from),marker,entriesError,performanceType:performance.getEntriesByType('navigation')[0]?.type??null},
+        scroll:{y:scrollY,x:scrollX,documentHeight:document.documentElement.scrollHeight},
+        viewport:{width:innerWidth,height:innerHeight,visual:vv&&{height:vv.height,width:vv.width,offsetTop:vv.offsetTop,offsetLeft:vv.offsetLeft,scale:vv.scale}},
+        sticky:sticky.map(n=>({node:label(n),rect:n.getBoundingClientRect().toJSON()})),edge,
+        link:el&&{rect:r.toJSON(),docTop:r.top+scrollY,focused:el===document.activeElement,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),hitNode:label(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},
+        trace:trace.slice(-24)};
+      },id),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'DOM sample unavailable after 1000ms'}),1000))]);
+      console.error('Standalone CTA native pointer Back timeout',JSON.stringify({engine,width,id,visit,origin,arrived,final}));
+     }catch(diagnosticError){console.error('Standalone CTA native pointer Back diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+     throw error;
+    }
     if(!visit){await p.goForward({waitUntil:'domcontentloaded'});await p.waitForURL(destination);}
    }
    await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
