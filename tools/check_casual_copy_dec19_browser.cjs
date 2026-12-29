@@ -331,6 +331,46 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   const text=await ordinary.locator('[data-item-current-implicits]').innerText();
   assert.match(text,/8–12%/);
   assert.doesNotMatch(text,/Vampirically Boosted|30%/);
+  // The shareable answer has complete initial HTML and the same authored list bodies as Tips.
+  await p.goto(base+'#page=tips');
+  const checklist=p.locator('#page-tips.active #campaign-rewards-page');
+  await checklist.waitFor({state:'visible'});
+  const actIds=Array.from({length:6},(_,i)=>'act'+(i+1)+'-permanent-rewards');
+  const authoredBodies=await p.locator('#page-tips.active .campaign-reward-acts > details > .roll-body').evaluateAll(xs=>xs.map(x=>x.innerHTML));
+  assert.equal(authoredBodies.length,6);
+  assert.equal(await checklist.getAttribute('href'),'./campaign-rewards/');
+  await checklist.scrollIntoViewIfNeeded();
+  await checklist.focus();
+  assert.ok(await checklist.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44;}));
+  assert.ok(await checklist.evaluate(el=>el===document.activeElement));
+  const landing=base+'campaign-rewards/';
+  await p.keyboard.press('Enter');
+  await p.waitForURL(landing);
+  await settled(p.getByRole('heading',{level:1,name:'PoE 2 permanent campaign rewards',exact:true}));
+  assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://kingofcasuals.github.io/campaign-rewards/');
+  assert.equal(await p.locator('script').count(),0);
+  const actSections=p.locator('main > section');
+  assert.deepEqual(await actSections.evaluateAll(xs=>xs.map(x=>x.id)),actIds);
+  assert.deepEqual(await actSections.locator(':scope > .reward-body').evaluateAll(xs=>xs.map(x=>x.innerHTML)),authoredBodies);
+  assert.deepEqual(await actSections.evaluateAll(xs=>xs.map(x=>x.querySelectorAll('ol > li').length)),[5,4,5,6,4,2]);
+  assert.ok(await actSections.locator('ol > li').evaluateAll(xs=>xs.length===26&&xs.every(x=>x.getClientRects().length>0)));
+  assert.ok(await overflow());
+  const act4Jump=p.getByRole('navigation',{name:'Jump to act'}).getByRole('link',{name:'Act 4',exact:true});
+  await act4Jump.focus();
+  await p.keyboard.press('Enter');
+  await p.waitForURL(landing+'#'+actIds[3]);
+  await p.waitForFunction(id=>{const el=document.querySelector('#'+id+' > h2');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1;},actIds[3]);
+  const allTips=p.getByRole('link',{name:'Back to all Tips',exact:true});
+  assert.equal(await allTips.getAttribute('href'),'../#page=tips');
+  await allTips.focus();
+  await p.keyboard.press('Enter');
+  await p.waitForURL(base+'#page=tips');
+  await checklist.waitFor({state:'visible'});
+  assert.ok(await p.locator('#page-tips.active .campaign-reward-acts > details').evaluateAll(xs=>xs.length===6&&xs.every(x=>!x.open)));
+  await p.goBack({waitUntil:'domcontentloaded'});
+  await p.waitForURL(landing+'#'+actIds[3]);
+  await settled(p.getByRole('heading',{level:1,name:'PoE 2 permanent campaign rewards',exact:true}));
+  assert.ok(await overflow());
   await p.close(); console.log('PASS',engine,width,'exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}

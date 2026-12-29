@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
+from campaign_rewards_page import OUTPUT as CAMPAIGN_REWARDS_OUTPUT, CANONICAL as CAMPAIGN_REWARDS_CANONICAL, render_campaign_rewards
 from war_atlas_static import payloads as war_atlas_payloads, retained as war_atlas_retained
 from item_patch_101 import load_patch_101
 from item_named_upgrade_101 import load_named_upgrades
@@ -20,7 +21,7 @@ from guide_assets import RETAINED_ASSET, RETAINED_VIEW, RETAINED_SUGGESTIONS, en
 from gem_engraving import ASSET as ENGRAVING_ASSET, INPUT as ENGRAVING_INPUT, payload as engraving_payload
 
 HOST = "https://kingofcasuals.github.io/"
-FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html", "robots.txt", "sitemap.xml",
+FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html", "robots.txt", "sitemap.xml", CAMPAIGN_REWARDS_OUTPUT,
          "emp1241-face.webp", "poe2-launch-countdown.webp", "gem-reshaping-emp1241.webp", "emp1241-channel.webp", "data/README.md"}
 # Site-authored illustrations, separate from GGG and third-party game art.
 HOME_EVENT_ART = {
@@ -400,13 +401,14 @@ def check_standard_upgrade_art_pins(artifact, authored, compiled_index):
                             "badge": "0.5.5 art" if id_ in refs else ""},
                     "Standard art thumbnail changed: " + id_)
 
-# A deliberately small discovery set: only the three stable, current, public
+# A deliberately small discovery set: only stable, current, public
 # HTML landing URLs. The archived planner remains accessible and self-canonical,
 # but it is not promoted ahead of the current planner in this sitemap.
 DISCOVERY_PAGES = (
     ("index.html", HOST),
     ("passive-map/index.html", HOST + "passive-map/"),
     ("war-atlas/index.html", HOST + "war-atlas/"),
+    (CAMPAIGN_REWARDS_OUTPUT, CAMPAIGN_REWARDS_CANONICAL),
 )
 
 class DiscoveryHead(HTMLParser):
@@ -455,6 +457,8 @@ def check(artifact, authored):
     authored = Path(authored).resolve(strict=True)
     require((artifact / ".nojekyll").is_file(), "Branch Pages needs .nojekyll")
     check_crawl_discovery(artifact, authored)
+    require((artifact / CAMPAIGN_REWARDS_OUTPUT).read_bytes() == render_campaign_rewards(authored),
+            "Standalone campaign rewards differ from authored Tips")
     shot = "gem-reshaping-emp1241.webp"
     require((artifact / shot).read_bytes() == (authored / shot).read_bytes(), "Gem reshaping screenshot differs from reviewed source")
     html = (artifact / "index.html").read_text(encoding="utf-8")
