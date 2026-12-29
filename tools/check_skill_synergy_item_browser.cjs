@@ -100,8 +100,11 @@ const solos = [
     const choices=()=>skills.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean).sort());
     assert.equal(await main.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
     assert.equal(await second.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
+    const namedLabels=["Adonia’s Ego","Agnar","Ashcaller","Atziri’s Contempt","Atziri’s Rule","Belmund’s Bane","Benevolence","Bow + The Thaumic Draw","Elysium","Ervig’s Ruin","Fairgraves’ Curse","Fury of the King","Lifesprig","Liminal Coil","Makoto","Nightfall","Oro’s Sacrifice","Penance","Riptide","Runeseeker’s Call","Sable Edge","Screamcatcher","Shattered Moon","Shiversting","The Flame of Hope","The Last Lament","The Ordained","The Unborn Lich","The Watcher in the Dark","The Whispering Ice","Twisted Empyrean","Viper’s Pledge","Windripper"];
+    // The alphabetical order changes, not the exact original named coverage.
+    assert.deepEqual([...namedLabels].sort(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall',...solos.map(s=>s.option||s.item)].sort());
     for (const control of [main,second]) {
-      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall',...solos.map(s=>s.option||s.item)]);
+      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),namedLabels);
     }
     assert.equal(await page.locator('#synergy-scope > p').nth(1).innerText(),'If a skill needs an Armoured Shield, a Buckler or an unspecified offhand won’t count. For a Unique’s skill, pick that exact item, not the regular weapon type.');
     const requests=[];

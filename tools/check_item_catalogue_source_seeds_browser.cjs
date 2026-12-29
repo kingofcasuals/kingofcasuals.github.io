@@ -21,7 +21,7 @@ const base=new URL('/',process.argv[2]).href;
  assert.ok(indexURL,'expected the published item index to load');
  const indexResponse=await p.request.get(indexURL);assert.equal(indexResponse.status(),200);
  const index=(await indexResponse.json()).items;assert.ok(Array.isArray(index));
- const guideArt=require('node:fs').readdirSync(require('node:path').join(__dirname,'../docs/poe2/assets/currency-guide'));assert.equal(guideArt.length,14);
+ const guideArt=require('node:fs').readdirSync(require('node:path').join(__dirname,'../docs/poe2/assets/currency-guide'));assert.equal(guideArt.length,17);
  require('./named_upgrade_catalogue_scope.cjs').assertFixedUpgradeIndex(index);
  const expected=Number(process.argv[3]||index.filter(item=>!item.historical_identity).length);
  assert.ok(Number.isInteger(expected)&&expected>=25);
@@ -204,6 +204,52 @@ const base=new URL('/',process.argv[2]).href;
  }
  // Three exact shared-table rows: source is the table, not an unverified individual tooltip.
  for(const [name,id,slot,copy] of [["Artificer's Orb","currency:artificer-s-orb:regular","Orb","Add an Augment Socket to a martial weapon, wand, staff or armour."],["Gemcutter's Prism","currency:gemcutter-s-prism:regular","Stackable Currency","Improve the quality of a Skill Gem. This is different from adding support sockets."],["Blacksmith's Whetstone","currency:blacksmith-s-whetstone:regular","Stackable Currency","Improve the quality of a martial weapon."]]){
+  await search.fill(name);
+  const opener=global.getByRole('button',{name:'Details for '+name,exact:true});
+  await opener.waitFor();
+  assert.equal(await opener.getAttribute('data-item-id'),id);
+  assert.deepEqual(await global.locator('[data-item-results] button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[id]);
+  assert.equal(await opener.evaluate(e=>e.closest('article').querySelector('.item-result-meta').innerText),'Currency · '+slot+' · 1.0.1');
+  assert.equal(await opener.getAttribute('aria-expanded'),'false');
+  const slug=id.split(':')[1],matches=guideArt.filter(n=>n.startsWith(slug+'.')&&/\.[a-f0-9]{64}\.svg$/.test(n));
+  assert.equal(matches.length,1,'exact authored illustration for '+id);
+  const illustration=opener.locator('..').locator('[data-currency-guide-illustration="'+id+'"]');
+  const image=illustration.locator('img');
+  await illustration.scrollIntoViewIfNeeded();await image.evaluate(im=>im.decode());
+  assert.equal(await illustration.count(),1);
+  assert.equal(await image.getAttribute('src'),'./assets/currency-guide/'+matches[0]);
+  assert.equal(await image.getAttribute('alt'),'');
+  assert.equal(await illustration.locator('.card-art-badge').innerText(),'Guide art');
+  assert.equal(await illustration.getAttribute('role'),'img');
+  assert.equal(await illustration.getAttribute('aria-label'),'Guide illustration, not game art');
+  assert.equal(await illustration.locator('..').getAttribute('aria-describedby'),'guide-illustration-'+id);
+  assert.equal(await opener.getAttribute('aria-expanded'),'false');
+  assert.equal(await opener.locator('..').locator('[data-item-card-art]').count(),0,'no game-art claim for original symbol');
+  const layout=await illustration.evaluate(e=>{
+   const im=e.querySelector('img'),label=e.querySelector('.card-art-badge'),card=e.closest('article'),box=im.getBoundingClientRect(),lb=label.getBoundingClientRect(),cb=card.getBoundingClientRect();
+   return {decoded:im.complete&&im.naturalWidth===64&&im.naturalHeight===64,contained:box.left>=cb.left-.5&&box.right<=cb.right+.5&&box.left>=0&&box.right<=innerWidth+.5&&lb.bottom<=cb.bottom+.5&&label.scrollHeight<=label.clientHeight+1,fit:getComputedStyle(im).objectFit,box:[box.width,box.height],viewport:[document.documentElement.scrollWidth,innerWidth]};
+  });
+  assert.ok(layout.decoded&&layout.contained&&layout.fit==='contain'&&layout.box[0]>=44&&layout.box[1]>=44&&layout.viewport[0]<=layout.viewport[1]+1,JSON.stringify(layout));
+  await opener.press('Enter');
+  const pane=global.getByRole('region',{name:name+' item details',exact:true});
+  const current=pane.locator('[data-current-basic-currency101]');await current.waitFor();
+  assert.equal(await current.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).count(),1);
+  assert.equal(await current.locator('p').nth(0).innerText(),copy);
+  assert.equal(await current.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+  assert.deepEqual(await current.locator('a').evaluateAll(links=>links.map(a=>a.href)),['https://vaal.tools/crafting/?tab=soulcores']);
+  assert.doesNotMatch(await pane.innerText(),/Required level|Minimum Modifier Level|1\.0\.0 patch notes/);
+  assert.equal(await pane.locator('[data-item-current-crafting101], [data-current-named-upgrade]').count(),0);
+  await p.goBack();await opener.waitFor();
+  await p.waitForFunction(itemId=>{
+   const button=[...document.querySelectorAll('#page-search-roadmap.active button[data-item-id]')].find(e=>e.dataset.itemId===itemId);
+   return button?.getAttribute('aria-expanded')==='false'&&document.activeElement===button;
+  },id,{timeout:8000});
+  assert.equal(await search.inputValue(),name);assert.equal(await ver.inputValue(),'current');
+  await ver.selectOption('historic');await global.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  await ver.selectOption('current');await opener.waitFor();
+ }
+ // Additional exact quality currencies: no borrowed or unverified art.
+ for(const [name,id,slot,copy] of [["Arcanist's Etcher","currency:arcanist-s-etcher:regular","Stackable Currency","Improve the quality of a wand, staff or sceptre."],["Armourer's Scrap","currency:armourer-s-scrap:regular","Stackable Currency","Improve the quality of armour."],["Glassblower's Bauble","currency:glassblower-s-bauble:regular","Stackable Currency","Improve the quality of a flask."]]){
   await search.fill(name);
   const opener=global.getByRole('button',{name:'Details for '+name,exact:true});
   await opener.waitFor();

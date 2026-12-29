@@ -272,7 +272,8 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    await settled(heading);
    assert.equal(await heading.innerText(),title,id);
    assert.deepEqual(await card.locator(':scope > p:not(.release-notes)').allTextContents(),paragraphs,id);
-   assert.deepEqual(await card.getByRole('link').evaluateAll(as=>as.map(a=>[a.textContent,a.getAttribute('href'),a.target,a.rel])),sources.map(([name,url])=>[name,url,'_blank','noopener noreferrer']),id);
+   const internal=id==='tip-sockets-quality-currency'?[["Artificer’s Orb","#item=currency%3Aartificer-s-orb%3Aregular","",""],["Gemcutter’s Prism","#item=currency%3Agemcutter-s-prism%3Aregular","",""],["Blacksmith’s Whetstone","#item=currency%3Ablacksmith-s-whetstone%3Aregular","",""]]:[];
+   assert.deepEqual(await card.getByRole('link').evaluateAll(as=>as.map(a=>[a.textContent,a.getAttribute('href'),a.target,a.rel])),[...internal,...sources.map(([name,url])=>[name,url,'_blank','noopener noreferrer'])],id);
    assert.ok(await overflow(),id);
    await summary.press('Space');
    assert.equal(await disclosure.evaluate(el=>el.open),false,id);

@@ -38,6 +38,9 @@ def home_event_art_files(source):
 
 # Original King of Casuals explanatory symbols, separate from remote game art.
 CURRENCY_GUIDE_ART = {
+    "assets/currency-guide/arcanist-s-etcher.b0a2e3269f7bf89c389ea337c912a08689f58bb729894c7d025a87d6947e3ef1.svg",
+    "assets/currency-guide/armourer-s-scrap.151ac81c5ecb7e2bd5ee53409e18bb9368e5d9530b3389bdfee9ab599101ef0a.svg",
+    "assets/currency-guide/glassblower-s-bauble.0571001b52d0cbbb1cccd13bb679711fcb7368aa5fe2b5b43b1ba88b4f7da7ea.svg",
     "assets/currency-guide/artificer-s-orb.8418bac48efb09125d621d0c102b1f1688aa296b411972102f0f00a7f6077d67.svg",
     "assets/currency-guide/gemcutter-s-prism.2cbb4a5ad9e37db0d0b337fad374c80feffb77bfdb1c13a920a501d7fd3f1019.svg",
     "assets/currency-guide/blacksmith-s-whetstone.c86687751a8e3bc866648e2b4a6d4c1be9fb9a73daf47bfbbb5943bb08879acc.svg",
@@ -53,7 +56,7 @@ CURRENCY_GUIDE_ART = {
     "assets/currency-guide/regal-orb.6adc1e2ff03283a0e6ff9bf5feaee15c0bad548665ea5ff2d454f87b47aa8530.svg",
     "assets/currency-guide/vaal-orb.652f08e85b1e60693f20bde9365a9c4fe305688bc6c3dde5eb3321350c1cde84.svg",
 }
-CURRENCY_GUIDE_ART_PATH = re.compile(r"assets/currency-guide/(?:artificer-s-orb|gemcutter-s-prism|blacksmith-s-whetstone|chaos-orb|divine-orb|exalted-orb|greater-jeweller-s-orb|lesser-jeweller-s-orb|orb-of-alchemy|orb-of-augmentation|orb-of-transmutation|perfect-jeweller-s-orb|regal-orb|vaal-orb)\.([0-9a-f]{64})\.svg")
+CURRENCY_GUIDE_ART_PATH = re.compile(r"assets/currency-guide/(?:arcanist-s-etcher|armourer-s-scrap|glassblower-s-bauble|artificer-s-orb|gemcutter-s-prism|blacksmith-s-whetstone|chaos-orb|divine-orb|exalted-orb|greater-jeweller-s-orb|lesser-jeweller-s-orb|orb-of-alchemy|orb-of-augmentation|orb-of-transmutation|perfect-jeweller-s-orb|regal-orb|vaal-orb)\.([0-9a-f]{64})\.svg")
 
 def currency_guide_art_files(source):
     for rel in CURRENCY_GUIDE_ART:
