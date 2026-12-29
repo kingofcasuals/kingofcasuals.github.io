@@ -23,6 +23,7 @@ const watchActive=locator=>locator.evaluate(el=>{
    });
    await ctx.addInitScript(()=>{
     window.__homePatchFocusCalls=[];
+    window.__homePatchFirstEnter=null;window.__homePatchEnterCount=0;
     // Passive, bounded trace for the first real keyboard round trip.
     // No layout queries or extra native input in these callbacks.
     const trace=[];let recording=false;
@@ -35,6 +36,10 @@ const watchActive=locator=>locator.evaluate(el=>{
     };
     const record=event=>{
      if(event.type==='keydown'&&event.isTrusted&&event.key==='Enter'&&event.target?.id==='hero-patch-action'){
+      window.__homePatchEnterCount++;
+      if(!window.__homePatchFirstEnter)window.__homePatchFirstEnter={
+       y:scrollY,hash:location.hash,trusted:event.isTrusted,active:document.activeElement?.id,target:event.target.id
+      };
       trace.length=0;recording=true;
      }
      if(!recording)return;
@@ -67,9 +72,54 @@ const watchActive=locator=>locator.evaluate(el=>{
    await cta.focus();
    await cta.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollTo({top:Math.max(110,scrollY+(r.top+r.bottom-innerHeight)/2),behavior:'instant'});});
    assert.ok(await watchActive(cta));
-   const previousY=await p.evaluate(()=>scrollY),historySize=await p.evaluate(()=>history.length);
+   // Playwright's RAF polling tests synchronous truthiness before resolving
+   // the result. Return false until four consecutive actual samples agree.
+   let settled;
+   try{
+    settled=await p.waitForFunction(()=>{
+     const link=document.querySelector('#page-overview.active #hero-patch-action');
+     const prior=window.__homePatchStableOrigin;
+     const reset=()=>{window.__homePatchStableOrigin=null;return false;};
+     if(!link||link!==document.activeElement||document.readyState!=='complete'||document.fonts.status!=='loaded'||scrollY<100)return reset();
+     const r=link.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     if(!r.width||!r.height||r.top<top||r.bottom>innerHeight||!link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))return reset();
+     const current={y:scrollY,hash:location.hash,historySize:history.length,rect:[r.top,r.bottom,r.left,r.right],top,frames:1};
+     if(prior&&current.hash===prior.hash&&current.historySize===prior.historySize&&
+        Math.abs(current.y-prior.y)<=.5&&Math.abs(current.top-prior.top)<=.5&&
+        current.rect.every((v,i)=>Math.abs(v-prior.rect[i])<=.5)){
+      // Compare every sample to the same first frame, not a slowly drifting chain.
+      prior.frames++;
+      return prior.frames>=4?current:false;
+     }
+     window.__homePatchStableOrigin=current;
+     return false;
+    });
+   }catch(error){
+    try{
+     console.error('Home patch origin readiness failed',JSON.stringify({engine,width,position:await p.evaluate(()=>{
+      const link=document.getElementById('hero-patch-action'),r=link?.getBoundingClientRect();
+      return {hash:location.hash,y:scrollY,rect:r?.toJSON(),active:document.activeElement?.id,
+       hit:!!(r&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))),
+       readyState:document.readyState,fonts:document.fonts.status,viewport:[innerWidth,innerHeight],
+       scrollHeight:document.documentElement.scrollHeight,lastSample:window.__homePatchStableOrigin};
+     })}));
+    }catch(diagnosticError){console.error('Home patch readiness diagnostic unavailable',String(diagnosticError));}
+    throw error;
+   }
+   const priorPosition=await settled.jsonValue();
+   assert.ok(priorPosition&&typeof priorPosition==='object'&&Number.isFinite(priorPosition.y),JSON.stringify({priorPosition}));
+   const {y:previousY,hash:previousHash,historySize}=priorPosition;
    assert.ok(previousY>=100,'exercise restoration to a nonzero prior position');
-   await cta.press('Enter');
+   // The CTA already owns focus. Send one genuine native Enter without a
+   // locator's additional focus preparation or scroll before key dispatch.
+   await p.keyboard.press('Enter');
+   await settled.dispose();
+   const {activation,activationCount}=await p.evaluate(()=>({activation:window.__homePatchFirstEnter,activationCount:window.__homePatchEnterCount}));
+   assert.equal(activationCount,1,'one trusted CTA Enter before any later action');
+   assert.deepEqual([activation?.trusted,activation?.hash,activation?.active,activation?.target],
+    [true,previousHash,'hero-patch-action','hero-patch-action'],'exact trusted native activation at the settled origin');
+   assert.ok(Math.abs(activation.y-previousY)<=2,JSON.stringify({previousY,activation}));
    await p.waitForURL(base+destination);await active(p,patchHeading);
    assert.ok(await watchActive(heading),'keyboard destination is in view and not under the sticky bar');
    assert.equal(await p.locator('#ver-p100').inputValue(),destination.slice('#patch='.length));
