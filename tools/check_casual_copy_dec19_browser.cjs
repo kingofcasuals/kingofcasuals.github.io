@@ -12,7 +12,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   // Passive, bounded fixture-only cross-document trace. It is dormant until
   // the existing trusted standalone CTA activation; print only on failure.
-  await p.addInitScript(()=>{
+  const installStandaloneTrace=page=>page.addInitScript(()=>{
    const key='koc-test-standalone-return-trace-v1';
    const label=node=>node&&({tag:node.tagName||null,id:node.id||null});
    const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
@@ -49,6 +49,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
     },{passive:true});
    }catch{/* Browser has no Navigation events. */}
   });
+  await installStandaloneTrace(p);
   const settled=async loc=>{await loc.waitFor({state:'visible'}); return loc;};
   const overflow=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
   await p.goto(base+'#page=classes');
@@ -539,34 +540,42 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.waitForFunction(({y,id})=>{const el=document.getElementById(id);return Math.abs(scrollY-y)<=8&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));},{y:start.y,id:'tip-crafting-artificer-s-orb'});
   assert.ok(await overflow());
   assert.equal(await p.getByRole('link',{name:'Back to all Tips',exact:true}).getAttribute('href'),'../#page=tips');
-  // Both exact standalone CTAs also own a genuine native pointer Back.
-  for(const [link,destination,nextText] of [[checklist,landing,'Combat and controller controls'],[craftingPage,craftingLanding,'New to PoE? A few terms that will help']]){
-   await p.goto(base+'#page=tips');await link.waitFor({state:'visible'});
-   const id=await link.getAttribute('id');
+  // Each exact pointer arm starts in a fresh history in the same native
+  // browser/context. WebKit may duplicate an entry key on repeated same-URL
+  // goto, then take native Back to the earlier duplicate, not the click origin.
+  for(const [id,destination,nextText] of [['campaign-rewards-page',landing,'Combat and controller controls'],['crafting-basics-page',craftingLanding,'New to PoE? A few terms that will help']]){
+   const pointerPage=await p.context().newPage();
+   try{
+   await pointerPage.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   await installStandaloneTrace(pointerPage);
+   await pointerPage.goto(base+'#page=tips');
+   const link=pointerPage.locator('#page-tips.active #'+id);
+   await link.waitFor({state:'visible'});
    await link.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
    const origin=await link.evaluate(el=>{
     try{sessionStorage.setItem('koc-test-standalone-return-trace-v1','[]');}catch{/* Diagnostic only. */}
     const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
     return r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?
-     {x:r.x+r.width/2,cy:r.y+r.height/2,y:scrollY,top:r.top,key:navigation.currentEntry.key,index:navigation.currentEntry.index}:null;
+     {x:r.x+r.width/2,cy:r.y+r.height/2,y:scrollY,top:r.top,key:navigation.currentEntry.key,index:navigation.currentEntry.index,url:navigation.currentEntry.url,duplicates:navigation.entries().filter(e=>e.key===navigation.currentEntry.key).length}:null;
    });
-   assert.ok(origin,id);await p.mouse.click(origin.x,origin.cy);await p.waitForURL(destination);
-   const arrived=await p.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,previous:navigation.entries()[navigation.currentEntry.index-1]?.key}));
-   assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);
+   assert.ok(origin,id);assert.equal(origin.url,base+'#page=tips');assert.equal(origin.duplicates,1);await pointerPage.mouse.click(origin.x,origin.cy);await pointerPage.waitForURL(destination);
+   const arrived=await pointerPage.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,previous:navigation.entries()[navigation.currentEntry.index-1]?.key,url:navigation.currentEntry.url,previousURL:navigation.entries()[navigation.currentEntry.index-1]?.url}));
+   assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);assert.equal(arrived.url,destination);assert.equal(arrived.previousURL,origin.url);
    for(let visit=0;visit<2;visit++){
-    await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
+    await pointerPage.goBack({waitUntil:'domcontentloaded'});await pointerPage.waitForURL(base+'#page=tips');
     await link.waitFor({state:'visible'});
     try{
-    await p.waitForFunction(({id,origin,arrived})=>{
+    await pointerPage.waitForFunction(({id,origin,arrived})=>{
      const el=document.getElementById(id),r=el?.getBoundingClientRect(),entry=navigation.currentEntry,m=entry.getState()?.tipsStandaloneOrigin;
      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
-     return m?.pointer===true&&m.id===id&&m.key===origin.key&&m.destinationKey===arrived.key&&entry.key===origin.key&&
+     return m?.pointer===true&&m.id===id&&m.key===origin.key&&m.destinationKey===arrived.key&&entry.key===origin.key&&entry.index===origin.index&&entry.url===origin.url&&
+      navigation.entries()[entry.index+1]?.key===arrived.key&&navigation.entries()[entry.index+1]?.index===arrived.index&&navigation.entries()[entry.index+1]?.url===arrived.url&&
       r&&document.activeElement===el&&Math.abs(scrollY-origin.y)<=8&&Math.abs(r.top-origin.top)<=8&&r.top>=edge-.5&&r.bottom<=innerHeight&&
       el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     },{id,origin,arrived});
     }catch(error){
      try{
-      const final=await Promise.race([p.evaluate(id=>{
+      const final=await Promise.race([pointerPage.evaluate(id=>{
        const nav=window.navigation,e=nav?.currentEntry,el=document.getElementById(id),r=el?.getBoundingClientRect();
        const label=n=>n&&({tag:n.tagName??null,id:n.id??null});
        const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
@@ -593,10 +602,12 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
      }catch(diagnosticError){console.error('Standalone CTA native pointer Back diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
      throw error;
     }
-    if(!visit){await p.goForward({waitUntil:'domcontentloaded'});await p.waitForURL(destination);}
+    if(!visit){await pointerPage.goForward({waitUntil:'domcontentloaded'});await pointerPage.waitForURL(destination);
+     assert.deepEqual(await pointerPage.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,url:navigation.currentEntry.url})),{key:arrived.key,index:arrived.index,url:arrived.url});}
    }
-   await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
-   assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+   await pointerPage.keyboard.press('Tab');assert.equal(await pointerPage.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
+   assert.equal(await pointerPage.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+   }finally{await pointerPage.close();}
   }
   // A canceled trusted click must not mint a marker even when another
   // handler starts a source-less script navigation to the same destination.
