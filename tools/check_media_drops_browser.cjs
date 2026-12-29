@@ -52,6 +52,46 @@ async function arrival(p,width,phase){
    assert.ok(after.focused&&Math.abs(after.left-before.left)<3&&Math.abs(after.y-before.y)<3,JSON.stringify({before,after}));
    await p.goForward();
    await arrival(p,width,'forward');
+   if(width===390){
+    // Replay the measured failure shape without changing the original arrival:
+    // an actual mobile bar grows over the still-focused fragment's old top.
+    const grow=probe=>p.evaluate(probe=>{
+     const target=document.getElementById('twitch-drops'),bar=document.querySelector('.mobile-bar');
+     const before={edge:bar.getBoundingClientRect().bottom,top:target.getBoundingClientRect().top};
+     bar.style.minHeight=(bar.getBoundingClientRect().height+40)+'px';
+     window.scrollBy({top:target.getBoundingClientRect().top-before.top,behavior:'instant'});
+     const after={edge:bar.getBoundingClientRect().bottom,top:target.getBoundingClientRect().top,
+      focused:document.activeElement===target,hash:location.hash};
+     if(probe){
+      // Observe only app calls after the explicit fixture positioning.
+      const original=window.scrollBy,state={calls:0,settled:false,original};
+      window.__dropsGrowthProbe=state;
+      window.scrollBy=function(...args){state.calls++;return Reflect.apply(original,this,args);};
+      const observer=new ResizeObserver(()=>{
+       if(bar.getBoundingClientRect().bottom<=before.edge+30)return;
+       observer.disconnect();
+       requestAnimationFrame(()=>requestAnimationFrame(()=>{state.settled=true;}));
+      });
+      state.observer=observer;observer.observe(bar,{box:'border-box'});
+     }
+     return {before,after};
+    },probe);
+    const growth=await grow(false);
+    assert.ok(growth.after.edge>growth.before.edge+30&&growth.after.top<growth.after.edge-4&&growth.after.focused&&growth.after.hash==='#twitch-drops',JSON.stringify(growth));
+    await arrival(p,width,'forward-late-growth');
+    // Genuine next keyboard input relinquishes this exact fragment owner.
+    await p.keyboard.press('Shift');
+    const cancelled=await grow(true);
+    try{
+     assert.ok(cancelled.after.edge>cancelled.before.edge+30&&cancelled.after.top<cancelled.after.edge-4&&cancelled.after.focused&&cancelled.after.hash==='#twitch-drops',JSON.stringify(cancelled));
+     await p.waitForFunction(()=>window.__dropsGrowthProbe?.settled===true);
+     const negative=await p.evaluate(()=>({calls:window.__dropsGrowthProbe.calls,
+      focused:document.activeElement===document.getElementById('twitch-drops'),hash:location.hash}));
+     assert.deepEqual(negative,{calls:0,focused:true,hash:'#twitch-drops'},'trusted input cancels Drops header correction');
+    }finally{
+     await p.evaluate(()=>{const state=window.__dropsGrowthProbe;if(state){state.observer.disconnect();window.scrollBy=state.original;delete window.__dropsGrowthProbe;}});
+    }
+   }
    await p.goto('about:blank');
    await p.goto(base+'#twitch-drops');
    await arrival(p,width,'cold');

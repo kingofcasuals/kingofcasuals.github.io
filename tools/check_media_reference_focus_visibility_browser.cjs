@@ -58,6 +58,57 @@ try{
   }catch(diagnosticError){console.error('Media keyboard reference visibility diagnostic unavailable',engine,diagnosticError.message);}
   throw error;
  }
+ // The mobile header can reflow after the original focus correction. Increase
+ // its real height and preserve the target's previous viewport position in this
+ // fixture only, simulating the measured late header growth over the same link.
+ const growHeader=()=>p.evaluate(selector=>{
+  const n=document.querySelector(selector),bar=document.querySelector('.mobile-bar');
+  const before={edge:bar.getBoundingClientRect().bottom,top:n.getBoundingClientRect().top};
+  bar.style.minHeight=(bar.getBoundingClientRect().height+40)+'px';
+  window.scrollBy({top:n.getBoundingClientRect().top-before.top,behavior:'instant'});
+  const after={edge:bar.getBoundingClientRect().bottom,top:n.getBoundingClientRect().top,
+   focused:n===document.activeElement&&n.matches(':focus-visible')};
+  return {before,after};
+ },league);
+ const growth=await growHeader();
+ a.ok(growth.after.edge>growth.before.edge+30&&growth.after.top<growth.after.edge-4&&growth.after.focused,JSON.stringify(growth));
+ await p.waitForFunction(selector=>{
+  const n=document.querySelector(selector),bar=document.querySelector('.mobile-bar');
+  const edge=bar.getBoundingClientRect().bottom;
+  const fragments=[...n.getClientRects()].filter(r=>r.width&&r.height);
+  return n===document.activeElement&&n.matches(':focus-visible')&&fragments.length>0&&fragments.every(r=>r.top>=edge-.5&&r.bottom<=innerHeight+.5&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+ },league,{timeout:2300});
+ // A genuine new keyboard input relinquishes the correction. Shift leaves
+ // the current link focused. Record app scrollBy calls only AFTER the next
+ // fixture-induced growth, not native browser scrolling or our own positioning.
+ await p.keyboard.press('Shift');
+ const cancelledGrowth=await p.evaluate(selector=>{
+  const n=document.querySelector(selector),bar=document.querySelector('.mobile-bar');
+  const before={edge:bar.getBoundingClientRect().bottom,top:n.getBoundingClientRect().top};
+  bar.style.minHeight=(bar.getBoundingClientRect().height+40)+'px';
+  window.scrollBy({top:n.getBoundingClientRect().top-before.top,behavior:'instant'});
+  const after={edge:bar.getBoundingClientRect().bottom,top:n.getBoundingClientRect().top,
+   focused:n===document.activeElement&&n.matches(':focus-visible')};
+  const original=window.scrollBy,probe={calls:0,settled:false,original};
+  window.__mediaGrowthCancellationProbe=probe;
+  window.scrollBy=function(...args){probe.calls++;return Reflect.apply(original,this,args);};
+  const observer=new ResizeObserver(()=>{
+   if(bar.getBoundingClientRect().bottom<=before.edge+30)return;
+   observer.disconnect();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{probe.settled=true;}));
+  });
+  probe.observer=observer;observer.observe(bar,{box:'border-box'});
+  return {before,after};
+ },league);
+ try{
+  a.ok(cancelledGrowth.after.edge>cancelledGrowth.before.edge+30&&cancelledGrowth.after.top<cancelledGrowth.after.edge-4&&cancelledGrowth.after.focused,JSON.stringify(cancelledGrowth));
+  await p.waitForFunction(()=>window.__mediaGrowthCancellationProbe?.settled===true,null,{timeout:2300});
+  const negative=await p.evaluate(selector=>({calls:window.__mediaGrowthCancellationProbe.calls,
+   focused:document.activeElement===document.querySelector(selector),hash:location.hash}),league);
+  a.deepEqual(negative,{calls:0,focused:true,hash:'#page=media'},'trusted input cancels late sticky-growth correction');
+ }finally{
+  await p.evaluate(()=>{const probe=window.__mediaGrowthCancellationProbe;if(probe){probe.observer.disconnect();window.scrollBy=probe.original;delete window.__mediaGrowthCancellationProbe;}});
+ }
  a.deepEqual(errors,[]);
  a.equal(new URL(p.url()).hash,'#page=media');
  console.log('PASS',engine,'plain media link at 568×320 and 200% text clears sticky header without changing route');

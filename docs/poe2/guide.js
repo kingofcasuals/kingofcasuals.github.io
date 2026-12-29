@@ -2797,7 +2797,10 @@ function initMobilePages(){
  const style=document.documentElement.style;
  const measure=()=>{
   const height=bar.getBoundingClientRect().height+'px';
-  if(style.getPropertyValue('--mobile-bar-height')!==height)style.setProperty('--mobile-bar-height',height);
+  if(style.getPropertyValue('--mobile-bar-height')!==height){
+   style.setProperty('--mobile-bar-height',height);
+   mediaReferenceStickyGrowth?.();
+  }
   if(sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&toggle.getClientRects().length)
    revealSidebarFocus(sidebar,document.activeElement);
  };
@@ -3972,7 +3975,7 @@ function initGuideView(id){
    });
   }
  }else if(id==='tips'){
-  initLaunchPlan();initDiscordPlayQuestTip();initPagePatchHistory("tips");
+  initLaunchPlan();initDiscordPlayQuestTip();initPagePatchHistory("tips");initTipsStandaloneBack();
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
   document.getElementById('page-analytics').addEventListener('click',rememberMomentumClassOrigin);
@@ -4810,6 +4813,140 @@ function restoreHomePlannerBack(){
   return true;
  }catch{return false;}
 }
+
+// Only these two native, same-tab Tips links own a cross-document return.
+const TIPS_STANDALONE_LINKS={
+ 'campaign-rewards-page':'./campaign-rewards/',
+ 'crafting-basics-page':'./crafting-basics/'
+};
+function initTipsStandaloneBack(){
+ for(const [id,href] of Object.entries(TIPS_STANDALONE_LINKS)){
+  const link=document.getElementById(id);
+  if(!link||link.getAttribute('href')!==href)continue;
+  let enter=false;
+  link.addEventListener('keydown',e=>{
+   enter=e.isTrusted&&e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&
+    !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&document.activeElement===link;
+  });
+  for(const type of ['keyup','pointerdown','blur'])link.addEventListener(type,()=>{enter=false;});
+  link.addEventListener('click',e=>{
+   const keyboard=enter||e.detail===0;enter=false;
+   if(!e.isTrusted||!plainGemCatalogueClick(e)||currentPage!=='tips'||location.hash!=='#page=tips'||
+      !link.closest('#page-tips.active'))return;
+   const nav=window.navigation,entry=nav?.currentEntry;
+   if(!entry?.key||entry.url!==location.href)return;
+   try{
+    const {tipsStandaloneOrigin:_,...state}=entry.getState()||{};
+    // A pointer activation explicitly owns no keyboard receipt.
+    nav.updateCurrentEntry({state});
+    if(!keyboard||document.activeElement!==link)return;
+    const r=link.getBoundingClientRect();
+    if(!r.width||!r.height||r.top<globalSearchViewportTop()-.5||r.bottom>innerHeight+.5||
+       !link.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))return;
+    const armed={key:entry.key,from:location.href,to:link.href,id,y:scrollY,docTop:r.top+scrollY,token:crypto.randomUUID()};
+    const gate=new AbortController();
+    const clear=()=>{
+     gate.abort();
+     try{
+      if(nav.currentEntry?.key!==armed.key)return;
+      const latest=entry.getState()||{};
+      if(latest.tipsStandaloneOrigin?.token!==armed.token)return;
+      const {tipsStandaloneOrigin:_,...rest}=latest;nav.updateCurrentEntry({state:rest});
+     }catch{/* The browser may already have left this document. */}
+    };
+    const armDeadline=setTimeout(clear,500);
+    gate.signal.addEventListener('abort',()=>clearTimeout(armDeadline),{once:true});
+    for(const type of ['pointerdown','touchstart','wheel','keydown','input','focusin'])
+     window.addEventListener(type,e=>{if(e.isTrusted)clear();},{capture:true,passive:true,signal:gate.signal});
+    nav.addEventListener('navigate',n=>{
+     // WebKit can report userInitiated:false for a trusted keyboard's native
+     // anchor navigation. Require that exact source and original uncanceled click.
+     const nativeKeyboard=n.userInitiated===true||n.userInitiated===false&&n.sourceElement===link&&e.isTrusted&&e.detail===0&&!e.defaultPrevented;
+     if(!n.isTrusted||n.defaultPrevented||!nativeKeyboard||n.destination.sameDocument!==false||
+        n.destination.url!==armed.to||n.navigationType!=='push'||
+        n.sourceElement&&n.sourceElement!==link||location.href!==armed.from||nav.currentEntry?.key!==armed.key){
+      clear();return;
+     }
+     // Commit only when the browser actually starts this exact native link navigation.
+     try{
+      nav.updateCurrentEntry({state:{...(entry.getState()||{}),tipsStandaloneOrigin:armed}});
+      clearTimeout(armDeadline);
+      n.signal?.addEventListener('abort',clear,{once:true,signal:gate.signal});
+     }catch{clear();}
+    },{once:true,signal:gate.signal});
+    window.addEventListener('pagehide',()=>gate.abort(),{once:true,signal:gate.signal});
+   }catch{/* Keep the native anchor on browsers without entry state. */}
+  });
+ }
+}
+function restoreTipsStandaloneBack(){
+ if(location.hash!=='#page=tips')return false;
+ try{
+  const nav=window.navigation,entry=nav?.currentEntry,saved=entry?.getState()?.tipsStandaloneOrigin;
+  if(!saved)return false;
+  const clear=()=>{
+   const latest=entry.getState()||{};
+   if(nav.currentEntry?.key!==saved.key||latest.tipsStandaloneOrigin?.token!==saved.token)return;
+   const {tipsStandaloneOrigin:_,...state}=latest;nav.updateCurrentEntry({state});
+  };
+  const next=nav.entries()[entry.index+1],activation=nav.activation;
+  if(activation?.navigationType!=='traverse'||saved.key!==entry.key||saved.from!==location.href||
+     !Object.hasOwn(TIPS_STANDALONE_LINKS,saved.id)||
+     saved.to!==new URL(TIPS_STANDALONE_LINKS[saved.id],location.href).href||
+     !next?.key||next.index!==entry.index+1||next.url!==saved.to||activation.from?.key!==next.key||
+     activation.from.url!==saved.to||typeof saved.token!=='string'||
+     !Number.isFinite(saved.y)||saved.y<0||!Number.isFinite(saved.docTop)||
+     saved.destinationKey&&saved.destinationKey!==next.key){clear();return false;}
+  // The first return identifies the actual adjacent destination entry. A later
+  // uninterrupted native Forward/Back may reuse only this exact pair.
+  nav.updateCurrentEntry({state:{...(entry.getState()||{}),tipsStandaloneOrigin:{...saved,destinationKey:next.key}}});
+  const stop=new AbortController(),owner=new AbortController();
+  const release=()=>{stop.abort();owner.abort();try{clear();}catch{/* Native fallback. */}};
+  const cancel=e=>{if(e.isTrusted)release();};
+  for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+   window.addEventListener(type,type==='pagehide'?()=>{stop.abort();owner.abort();}:cancel,{capture:true,passive:true,signal:owner.signal});
+  window.addEventListener('focusin',e=>{if(e.isTrusted&&e.target.id!==saved.id)release();},
+   {capture:true,passive:true,signal:owner.signal});
+  nav.addEventListener('navigate',e=>{
+   if(e.navigationType==='traverse'&&e.destination.key===next.key&&e.destination.url===saved.to){stop.abort();owner.abort();}
+   else release();
+  },{signal:owner.signal});
+  const deadline=setTimeout(release,10000);
+  stop.signal.addEventListener('abort',()=>clearTimeout(deadline),{once:true});
+  // No route changes, and no reset to the top while the lazy Tips view mounts.
+  routeToGuideView('tips',()=>{
+   if(location.href!==saved.from||nav.currentEntry?.key!==saved.key){release();return;}
+   goPageReady('tips',false,true);
+   const link=document.getElementById(saved.id),seq=guideViewSequence;
+   if(stop.signal.aborted||!link?.isConnected||link.href!==saved.to||
+      !link.closest('#page-tips.active')||![document.body,link].includes(document.activeElement)){
+    release();return;
+   }
+   // A separately changed disclosure layout or viewport is not the saved reading position.
+   // Leave native behavior alone rather than force a stale vertical coordinate.
+   const matchesLayout=()=>Math.abs(link.getBoundingClientRect().top+scrollY-saved.docTop)<=8;
+   const visible=()=>{
+    const r=link.getBoundingClientRect();
+    return r.width&&r.height&&r.top>=globalSearchViewportTop()-.5&&r.bottom<=innerHeight+.5&&
+     link.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   };
+   const restorePosition=()=>{
+    if(stop.signal.aborted||location.href!==saved.from||nav.currentEntry?.key!==saved.key||
+       seq!==guideViewSequence||!link.isConnected||!matchesLayout()||
+       ![document.body,link].includes(document.activeElement))return false;
+    if(Math.abs(scrollY-saved.y)>1)window.scrollTo({top:saved.y,behavior:'instant'});
+    if(!visible())return false;
+    if(document.activeElement!==link)link.focus({preventScroll:true});
+    return document.activeElement===link;
+   };
+   restorePosition();
+   // Native cross-document scroll restoration may finish after the first paint.
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!restorePosition())release();else stop.abort();}));
+  });
+  return true;
+ }catch{return false;}
+}
+window.addEventListener('pageshow',event=>{if(event.persisted)restoreTipsStandaloneBack();});
 
 function initHomeResourceLinks(){
  initHomePlannerBack();
@@ -6291,12 +6428,53 @@ document.addEventListener('focusin',event=>{
   window.addEventListener(type,e=>{if(e.isTrusted)guard.abort();},{capture:true,passive:true,signal:guard.signal});
  requestAnimationFrame(()=>{if(!guard.signal.aborted)reveal();guard.abort();});
 });
+// The existing mobile-bar observer can settle after the first Media focus frame.
+// Only an uninterrupted keyboard reference link or the exact focused Drops
+// fragment owns a later growth correction.
+let mediaReferenceStickyGrowth=null;
+function watchMediaReferenceStickyGrowth(link,stillFocused,drops=false){
+ const selector=drops?'#page-tips.active #original-launch-reference[open] #twitch-drops':'#page-media.active .media-foot-links a';
+ if(!link.matches(selector)||drops&&location.hash!=='#twitch-drops')return;
+ const bar=document.querySelector('.mobile-bar');
+ if(!bar?.offsetHeight||getComputedStyle(bar).position!=='sticky')return;
+ const hash=location.hash,seq=guideViewSequence,guard=new AbortController();
+ let previous=globalSearchViewportTop();
+ const stop=()=>{
+  guard.abort();
+  if(mediaReferenceStickyGrowth===correct)mediaReferenceStickyGrowth=null;
+ };
+ const correct=(afterFragment=false)=>{
+  if(guard.signal.aborted||!link.isConnected||!link.matches(selector)||!stillFocused()||location.hash!==hash||guideViewSequence!==seq){stop();return;}
+  const edge=globalSearchViewportTop(),grew=edge>previous+.5;
+  previous=edge;
+  if(!grew&&!afterFragment)return;
+  const box=link.getBoundingClientRect();
+  if(drops){
+   // The full Drops span may be taller than the viewport; keep its start visible.
+   if(box.height>0&&box.top<edge-.5)
+    window.scrollBy({top:box.top-edge-8,behavior:'instant'});
+   return;
+  }
+  const top=edge+4,bottom=(window.visualViewport?.height||innerHeight)-4;
+  // Do not chase a reference link that cannot fit in the remaining viewport.
+  if(box.height>0&&box.height<=bottom-top&&box.top<top-1)
+   window.scrollBy({top:box.top-top,behavior:'instant'});
+ };
+ mediaReferenceStickyGrowth=correct;
+ link.addEventListener('focusout',stop,{once:true,signal:guard.signal});
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','popstate','hashchange','pagehide'])
+  window.addEventListener(type,e=>{if(e.isTrusted)stop();},{capture:true,passive:true,signal:guard.signal});
+ // Native fragment restoration can land after the initial Drops alignment.
+ // Recheck once after that frame pair, under the same exact owner.
+ if(drops)requestAnimationFrame(()=>requestAnimationFrame(()=>correct(true)));
+}
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
  const link=event.target.closest?.('#page-media.active .media-strip a');
  if(!link||link===mediaRestoringReference||!link.matches(':focus-visible'))return;
  const rail=link.closest('.media-strip');
  const stillFocused=()=>document.activeElement===link&&currentPage==='media'&&link.matches(':focus-visible');
+ watchMediaReferenceStickyGrowth(link,stillFocused);
  const visibleX=()=>{
   const left=rail.getBoundingClientRect().left+rail.clientLeft;
   return [left+3,left+rail.clientWidth-3];
@@ -10007,7 +10185,7 @@ function handleHashRoute(event) {
  const previousNamedUpgrade=activeNamedUpgradeReceipt;activeNamedUpgradeReceipt=null;
  const mediaShadowPointer=pendingMediaShadowPointer;pendingMediaShadowPointer=false;
  const patchStatsArrival=pendingPatchStatsArrival;pendingPatchStatsArrival=null;
- if(!event&&restoreHomePlannerBack())return;
+ if(!event&&(restoreHomePlannerBack()||restoreTipsStandaloneBack()))return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
   // Consume only the finite contextual intent now, before an async view load.
@@ -10269,6 +10447,7 @@ function handleHashRoute(event) {
     }
     const top=window.scrollY+tip.getBoundingClientRect().top-globalSearchViewportTop()-8;
     window.scrollTo({top,behavior:'instant'});
+    if(h==='twitch-drops')watchMediaReferenceStickyGrowth(tip,()=>document.activeElement===tip&&currentPage==='tips',true);
    });
   }else if(/^gear-recipe-[a-z0-9-]{1,64}$/.test(h)){
    routeToGuideView('p100',()=>{
