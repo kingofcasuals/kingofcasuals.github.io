@@ -61,6 +61,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    for(const type of ['scroll','resize'])visualViewport?.addEventListener(type,record,{passive:true});
    window.mediaBackScrollTrace=ring;
    window.mediaBackScrollCalls=calls;
+   window.latePointerVerticalDrifts=[];
    const sequence=()=>{try{return guideViewSequence;}catch{return null;}};
    const snapshot=target=>({t:performance.now(),hash:location.hash,y:scrollY,
     x:target?.matches?.('.media-strip')?target.scrollLeft:null,active:identity(document.activeElement),
@@ -98,6 +99,9 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
      if(!rail||rail.scrollLeft<100)return;
      rail.scrollTo({left:rail.scrollLeft-90,behavior:'instant'});
      window.latePointerRailScrolls++;
+     const before=scrollY;
+     window.scrollTo({top:before-120,behavior:'instant'});
+     window.latePointerVerticalDrifts.push({hash:new URL(event.oldURL).hash,before,after:scrollY});
     }));
    });
   });
@@ -236,7 +240,14 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    const back=await state();
    assert.equal(back.hash,'#page=media');
    assert.equal(back.documentId,before.documentId);
-   if(width===390)assert.equal(await p.evaluate(()=>window.latePointerRailScrolls),hash==='#items'?1:2,'late rail motion is a tested condition');
+   if(width===390){
+    const late=await p.evaluate(()=>({rails:window.latePointerRailScrolls,vertical:window.latePointerVerticalDrifts}));
+    assert.equal(late.rails,hash==='#items'?1:2,'late rail motion is a tested condition');
+    assert.equal(late.vertical.length,late.rails,'each late rail injection also displaced the viewport');
+    const drift=late.vertical.at(-1);
+    assert.equal(drift.hash,hash,'late vertical displacement belongs to this exact return');
+    assert.ok(drift.before-drift.after>=100,'actual late vertical displacement: '+JSON.stringify(drift));
+   }
    try{
    assert.ok(Math.abs(back.y-position.y)<=8,`Back restores Media document on ${hash} at ${width}px: expected ${position.y}, got ${back.y}`);
    }catch(error){

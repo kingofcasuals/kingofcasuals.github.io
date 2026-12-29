@@ -6090,7 +6090,8 @@ function restoreMediaVisit(event){
    for(const type of ['wheel','pointerdown','touchstart','keydown'])
     window.addEventListener(type,newerIntent,{capture:true,passive:true,signal:cancel.signal});
    // Native focus/scroll settling can run after the first history frame.
-   // Correct only this rail, and only while this exact return still owns focus.
+   // Correct only the activating rail and the pointer visit's saved reading
+   // position while this exact return still owns the entry.
    let frames=2;
    const settleReference=()=>{
     if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||mediaVisitMarker()?.key!==marker.key){
@@ -6105,6 +6106,12 @@ function restoreMediaVisit(event){
     // Use the saved position only on the activating rail for this short return.
     if(rail?.isConnected&&Number.isFinite(savedLeft)&&Math.abs(rail.scrollLeft-savedLeft)>1)
      rail.scrollTo({left:savedLeft,behavior:'instant'});
+    // Native pointer history can move the viewport again after the first
+    // instant restore, even once the activating link has lost focus. Retain
+    // this return's original saved position, not a transient scroll-event
+    // update to mediaVisits. Keyboard reference reveal remains unchanged.
+    if(pointerReference?.isConnected&&rail?.isConnected&&Number.isFinite(state.y)&&Math.abs(scrollY-state.y)>1)
+     window.scrollTo({top:state.y,behavior:'instant'});
     if(--frames>0)requestAnimationFrame(settleReference);
     else{
      // A Stats link on the next card can be reachable at an unsnapped
@@ -9288,6 +9295,7 @@ const rolloutOriginSelectors={
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
 const topHistoryShortcuts={
+ '#history-hotfix-101-33665':'history-101-hotfix7-jump',
  '#history-hotfix-101-33477':'history-101-hotfix6-jump',
  '#history-hotfix-101-26966':'history-101-hotfix5-jump',
  '#history-hotfix-101-25389':'history-101-hotfix4-jump',
@@ -9329,8 +9337,10 @@ function rolloutSelector(page,to,openerId){
   return '#page-classes #classes-101-tree-notice #classes-101-tree-link[href="#history-patch-101-24252"]';
  if(page==='classes'&&to==='#history-patch-101-24252'&&openerId==='classes-101-text-history-link')
   return '#page-classes #passive-export-viewer-101[open] #classes-101-text-history-link[href="#history-patch-101-24252"]';
- if(page==='overview'&&to==='#history-hotfix-101-33477'&&openerId==='home-latest-patch-notes')
-  return '#page-overview #home-latest-patch-notes[href="#history-hotfix-101-33477"]';
+ if(page==='overview'&&to==='#history-hotfix-101-33665'&&openerId==='home-latest-patch-notes')
+  return '#page-overview #home-latest-patch-notes[href="#history-hotfix-101-33665"]';
+ if(page==='overview'&&to==='#history-hotfix-101-33477'&&openerId==='home-101-hotfix6-link')
+  return '#page-overview #home-101-hotfix6-link[href="#history-hotfix-101-33477"]';
  if(page==='overview'&&to==='#history-hotfix-101-26966'&&openerId==='home-101-hotfix5-link')
   return '#page-overview #'+openerId+'[href="#history-hotfix-101-26966"]';
  if(page==='overview'&&to==='#history-hotfix-101-25389'&&openerId==='home-101-hotfix4-link')
@@ -10014,7 +10024,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-101-33477'||h==='history-hotfix-101-26966'||h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-101-33665'||h==='history-hotfix-101-33477'||h==='history-hotfix-101-26966'||h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

@@ -18,7 +18,7 @@ for(const width of [320,390,1920]){
    const count100=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)).length;
    return [DATA.patches.length,oldest.classes,launch.classes,launch.ascendancies,oldest.acts,launch.acts,
      DATA.entries.length,count100,DATA.entries.length-count100,DATA.entries.filter(isChecked).length,DATA.entries.filter(e=>!isChecked(e)).length];
-  }),[12,6,10,26,3,6,1566,1189,377,1556,10]);
+  }),[12,6,10,26,3,6,1567,1190,377,1557,10]);
   const growth=ana.locator('#growth-data-table');
   await growth.locator(':scope > summary').press('Enter');
   const growthTable=growth.getByRole('table',{name:'View expansion chart data'});
