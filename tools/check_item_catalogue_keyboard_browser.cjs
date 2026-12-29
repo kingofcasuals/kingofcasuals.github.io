@@ -54,7 +54,17 @@ const gs=gp.getByRole('status');
 await gp.getByText('PoE2DB',{exact:true}).waitFor();
 await expectFocus(gold);
 await p.keyboard.press('Tab');await expectFocus(gp.getByRole('button',{name:'Close item details',exact:true}));
-await p.keyboard.press('Tab');await expectFocus(gc);
+// The secondary Copy action belongs after the artwork and actual item facts,
+// not between the opener and the first useful line on a short phone.
+assert.deepEqual(await gp.locator('.entry-detail-inner').evaluate(el=>[...el.children].map(child=>
+ child.getAttribute('aria-live')==='polite'?'facts':child.className)),['entry-rail-header','item-catalogue-art','facts','item-copy-action']);
+const goldArt=gp.locator('.item-catalogue-art').getByRole('link',{name:'PoE2DB',exact:true});
+await p.keyboard.press('Tab');await expectFocus(goldArt);
+for(let i=0;i<24&&!await gc.evaluate(el=>el===document.activeElement);i++){
+ assert.ok(await gp.evaluate(el=>el.contains(document.activeElement)),'native tab traversal remains in exact item details');
+ await p.keyboard.press('Tab');
+}
+await expectFocus(gc);
 const shareState=()=>p.evaluate(()=>({hash:location.hash,length:history.length,q:document.getElementById('search-global').value,y:scrollY}));
 const regular='#item='+encodeURIComponent('unique:goldrim:regular');
 const regularURL='https://kingofcasuals.github.io/'+regular;
@@ -74,6 +84,8 @@ await gc.press('Enter');
 await gp.getByText('Select and copy this link.',{exact:true}).waitFor();assert.equal(await gs.innerText(),'Select and copy this link.');
 const manual=gp.getByRole('textbox',{name:'Direct link to Goldrim',exact:true});
 await manual.waitFor();await expectFocus(manual);
+assert.ok(await manual.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.left>=0&&r.right<=innerWidth&&
+ el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'focused manual copy field is a visible native target');
 assert.equal(await manual.inputValue(),regularURL);
 assert.deepEqual(await manual.evaluate(el=>[el.readOnly,el.selectionStart,el.selectionEnd]),[true,0,regularURL.length]);
 assert.equal((await shareState()).hash,active.hash);assert.equal((await shareState()).length,active.length);assert.equal((await shareState()).q,active.q);

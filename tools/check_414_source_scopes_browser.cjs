@@ -29,7 +29,7 @@ const rows=[["unique:dionadair:regular",{"name":"Dionadair","slot":"Shield","bas
    }
    // Exact regular Saffell tradeoff is visible before Details and not inherited by the named upgrade or ordinary base.
    await p.goto(base+'#items',{waitUntil:'commit'});
-   const search=p.getByRole('textbox',{name:'Search item catalogue'});
+   const search=p.getByRole('combobox',{name:'Search item catalogue'});
    const status=p.locator('[data-item-status]');
    const scope=p.getByRole('combobox',{name:'Version'});await scope.waitFor();
    assert.equal(await scope.inputValue(),'current');

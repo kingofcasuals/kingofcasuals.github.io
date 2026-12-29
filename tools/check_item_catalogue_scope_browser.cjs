@@ -93,7 +93,7 @@ for(const width of [320,390,1280,1920]){
  assert.equal(await scope.locator('option[value="historic"]').innerText(),'Older items');
  await helpSummary.press('Space');
  const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
- const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
+ const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+(n===1?' matching item.':' matching items.'),{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
  const panel=(name)=>p.getByRole('region',{name:name+' item details',exact:true});
  const exactCasterGrant=async(section,skill,level,source)=>{
@@ -149,7 +149,9 @@ for(const width of [320,390,1280,1920]){
   assert.equal(await compare.isVisible(),false);assert.equal(await toggle.count(),0);
   await scope.selectOption('all');await counts(50);assert.equal(await compare.isVisible(),false);
   await scope.selectOption('current');await counts(50);await toggle.waitFor();
-  await search.fill('Blackfire Crossbow');await counts(1);await details('Blackfire Crossbow').waitFor();assert.equal(await compare.isVisible(),false);
+  await search.fill('Blackfire Crossbow');await counts(1);await details('Blackfire Crossbow').waitFor();
+  assert.deepEqual(await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),['base:blackfire-crossbow:regular']);
+  assert.equal(await compare.isVisible(),false);
   await search.fill('');await p.waitForFunction(total=>document.querySelector('[data-item-status]').textContent===total+' matching items.'||document.querySelector('[data-item-status]').textContent==='Showing 1–25 of '+total+' matching items.',CURRENT);
   assert.equal(await compare.isVisible(),false);assert.equal(comparisonDetailRequests,detailsBefore,'comparison never requests item details');
  }

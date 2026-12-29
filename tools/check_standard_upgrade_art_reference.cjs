@@ -52,6 +52,36 @@ module.exports=async(browser,base)=>{
    assert.equal(x.legacyArt.pixels_sha256,x.db_image.rgba_sha,id);
   }
  }
+ // The three exact 1.0 launch notes changed immutable upgrade detail bytes,
+ // not the previously qualified standard image or the 1.0.1 recipe evidence.
+ const priorLaunchPins={
+  'unique:ab-aeterno:runemastered':'8433c9091f48aab85bd0888ac332747f33335dde368bec90190c319cb137f48a',
+  'unique:solus-ipse:runemastered':'f7c71167f8544ac5fe566bafcc13bee8512230a911848437fdc2c7a4b8a6fd2d',
+  'unique:sine-aequo:runemastered':'92741034ec4a8db791d188bf13ec58c838932081f4610900ce246aba67e74da2'
+ };
+ const launchSource='ggg-100-runemastered-base-improvements',launchLedger='p100-gear-runemastered-ab-aeterno-solus-ipse-sine-aequo';
+ for(const [id,previousSha] of Object.entries(priorLaunchPins)){
+  const r=byId.get(id),x=currentPins[id],parent=byId.get(x.parent);
+  assert.equal(guard({...r,detail:{...r.detail,sha256:previousSha}}),null,id+' old shard cannot authorize the new card');
+  assert.equal(guard(r).pin.version,'1.0.1',id+' standard art evidence version');
+  assert.equal(r.variant,'runemastered',id);assert.equal(parent.variant,'regular',id);
+  assert.deepEqual(r.ledger_ids,[launchLedger],id);assert.ok(!parent.ledger_ids?.includes(launchLedger),id+' no regular variant transfer');
+  assert.equal(r.change_evidence,'documented_change',id);
+  const response=await fetch(new URL(r.detail.url,base));assert.ok(response.ok,id);
+  const bytes=Buffer.from(await response.arrayBuffer());
+  assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),x.upgrade_sha,id);
+  const d=JSON.parse(bytes),recipe=d.current_named_upgrade_101;
+  assert.equal(d.id,id);assert.equal(d.version,'1.0.0');assert.equal(d.record.variant,'runemastered');
+  assert.equal(d.record.change_source,launchSource);assert.deepEqual(d.record.fields,{documented_update:{source:launchSource,status:'official',value:'The Runemastered base was improved in 1.0.'}},id);
+  assert.deepEqual(d.sources[launchSource].item_keys,[id]);assert.equal(d.sources[launchSource].version,'1.0.0');assert.equal(d.sources[launchSource].kind,'official');
+  assert.match(d.sources[launchSource].url,/^https:\/\/pathofexile2\.com\/community\/post\/683#:/);
+  const parentResponse=await fetch(new URL(parent.detail.url,base));assert.ok(parentResponse.ok,id);
+  const regular=await parentResponse.json();assert.equal(regular.record.variant,'regular',id);
+  assert.ok(!regular.sources[launchSource]&&!regular.record.ledger_ids?.includes(launchLedger)&&regular.record.change_source!==launchSource,id+' no launch marker on regular');
+  assert.equal(recipe.variant,'runemastered');assert.equal(recipe.regular_id,x.parent);assert.equal(recipe.source.version,'1.0.1');assert.equal(recipe.source.sha256,x.recipe_source_sha);
+  assert.deepEqual(recipe.regular_parent_bases.map(b=>b.id),x.parent_base_ids,id);
+  assert.deepEqual(recipe.outcomes.map(o=>o.outcome_id),x.outcomes,id);
+ }
  const neg=['unique:caged-mammoth:runemastered','unique:abyssus:runemastered','unique:agnar:runemastered','unique:snakebite:regular','base:spined-bracers:regular','base:sturdy-crossbow:runeforged','unique:demigod-s-virtue:regular'];
  for(const width of [320,1920]){
   const p=await browser.newPage({viewport:{width,height:790},reducedMotion:'reduce'});
@@ -85,10 +115,12 @@ module.exports=async(browser,base)=>{
    }
    const freshIds=width===320?[
     'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runeforged',
+    'unique:solus-ipse:runemastered',
     'unique:double-vision:runeforged','unique:idle-hands:runemastered','unique:bloodbarrier:runemastered','unique:chainsting:runeforged','unique:darkray-vectors:runemastered',
     'unique:doedre-s-tenure:runemastered','unique:foxshade:runemastered','unique:nightfall:runemastered','unique:quill-rain:runeforged'
    ]:[
     'unique:ab-aeterno:runemastered','unique:ashrend:runemastered','unique:the-sentry:runemastered',
+    'unique:sine-aequo:runemastered',
     'unique:double-vision:runemastered','unique:tangletongue:runeforged','unique:decree-of-loyalty:runemastered','unique:carrion-call:runemastered',
     'unique:vestige-of-darkness:runemastered','unique:vis-mortis:runemastered','unique:visage-of-ayah:runemastered',
     'unique:rathpith-globe:runemastered','unique:redflare-conduit:runemastered','unique:runeseeker-s-call:runemastered','unique:skysliver:runeforged'
