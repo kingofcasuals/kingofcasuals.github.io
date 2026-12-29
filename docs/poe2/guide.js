@@ -3092,7 +3092,7 @@ function exactCurrentCatalogueHint(items,query){
  if(exact.length===1){
   const item=exact[0];
   if(item.kind==='unique')return item;
-  const currencies={"currency:chaos-orb:regular":"Chaos Orb","currency:divine-orb:regular":"Divine Orb","currency:exalted-orb:regular":"Exalted Orb","currency:orb-of-alchemy:regular":"Orb of Alchemy","currency:orb-of-augmentation:regular":"Orb of Augmentation","currency:orb-of-transmutation:regular":"Orb of Transmutation","currency:regal-orb:regular":"Regal Orb","currency:lesser-jeweller-s-orb:regular":"Lesser Jeweller's Orb","currency:greater-jeweller-s-orb:regular":"Greater Jeweller's Orb","currency:perfect-jeweller-s-orb:regular":"Perfect Jeweller's Orb"};
+  const currencies={"currency:vaal-orb:regular":"Vaal Orb","currency:chaos-orb:regular":"Chaos Orb","currency:divine-orb:regular":"Divine Orb","currency:exalted-orb:regular":"Exalted Orb","currency:orb-of-alchemy:regular":"Orb of Alchemy","currency:orb-of-augmentation:regular":"Orb of Augmentation","currency:orb-of-transmutation:regular":"Orb of Transmutation","currency:regal-orb:regular":"Regal Orb","currency:lesser-jeweller-s-orb:regular":"Lesser Jeweller's Orb","currency:greater-jeweller-s-orb:regular":"Greater Jeweller's Orb","currency:perfect-jeweller-s-orb:regular":"Perfect Jeweller's Orb"};
   if(item.kind==='currency'&&item.slot==='Orb'&&item.variant==='regular'&&item.current_basic_currency_101===true&&
      !item.named_upgrade_of&&!item.filter_statuses?.includes('removed')&&Object.hasOwn(currencies,item.id)&&
      currencies[item.id]===item.name){
@@ -3153,13 +3153,14 @@ function showExactCatalogueHint(button,rawQuery){
 const patchCurrentItemNames=Object.freeze({
  'chaos orb':'currency:chaos-orb:regular',
  'divine orb':'currency:divine-orb:regular',
+ 'vaal orb':'currency:vaal-orb:regular',
  'exalted orb':'currency:exalted-orb:regular',
  'regal orb':'currency:regal-orb:regular',
  'ultimate mana flask':'flask:ultimate-mana-flask:regular',
  'lifesprig':'unique:lifesprig:regular'
 });
 // This one named Diamond appears under two explicit source names. Keep its
-// pair separate from the six curated names and the generic alias-free map.
+// pair separate from the seven curated names and the generic alias-free map.
 const sovereignDemandItemId='unique:conqueror-s-demand:regular';
 const sovereignDemandNames=Object.freeze(['pale sovereigns demand','conquerors demand']);
 function exactSovereignDemandItem(items,term,entries=DATA.entries,withdrawn=DATA.withdrawn_entries){
@@ -3182,7 +3183,7 @@ function exactSovereignDemandItem(items,term,entries=DATA.entries,withdrawn=DATA
  return row;
 }
 // The generated map contains only exact, unambiguous regular identities joined
-// to a current named ledger record. The curated six keep their existing rules.
+// to a current named ledger record. The curated seven keep their existing rules.
 function patchCurrentItemId(query){
  const term=normalizeLedgerSearch(query);
  return Object.hasOwn(patchCurrentItemNames,term)?patchCurrentItemNames[term]:

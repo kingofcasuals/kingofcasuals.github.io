@@ -134,6 +134,7 @@ const base=new URL('/',process.argv[2]).href;
   ["Divine Orb","currency:divine-orb:regular","Reroll the numbers on an item’s existing modifiers. The new rolls can be better or worse, so check the current values before spending it.","divine_orb","Divine_Orb",10],
   ["Lesser Jeweller's Orb","currency:lesser-jeweller-s-orb:regular","Set a Skill Gem to 3 support sockets total. Use it only on a gem with fewer than 3 support sockets. Right-click the orb, then left-click the Skill Gem.","lesser_jeweller_s_orb","Lesser_Jewellers_Orb",20],
   ["Greater Jeweller's Orb","currency:greater-jeweller-s-orb:regular","Set a Skill Gem to 4 support sockets total. Use it only on a gem with fewer than 4 support sockets. Right-click the orb, then left-click the Skill Gem.","greater_jeweller_s_orb","Greater_Jewellers_Orb",20],
+  ["Vaal Orb","currency:vaal-orb:regular","Corrupt an item with an unpredictable result. It can improve or worsen the item; most regular crafting stops working once corrupted. Finish your crafting first, and don’t risk gear you can’t replace.","vaal_orb","Vaal_Orb",20],
   ["Perfect Jeweller's Orb","currency:perfect-jeweller-s-orb:regular","Set a Skill Gem to 5 support sockets total. Use it only on a gem with fewer than 5 support sockets. Right-click the orb, then left-click the Skill Gem.","perfect_jeweller_s_orb","Perfect_Jewellers_Orb",20]
  ]){
   await search.fill(name);
@@ -157,6 +158,11 @@ const base=new URL('/',process.argv[2]).href;
   assert.equal(await search.inputValue(),name);assert.equal(await ver.inputValue(),'current');
   await ver.selectOption('historic');await global.getByText('No match in the item catalogue.',{exact:true}).waitFor();
   await ver.selectOption('current');await opener.waitFor();
+  if(id==='currency:vaal-orb:regular'){
+   await ver.selectOption('all');await opener.waitFor();
+   assert.deepEqual(await global.locator('[data-item-results] button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[id]);
+   await ver.selectOption('current');await opener.waitFor();
+  }
   if(id.includes('-jeweller-s-orb:')){
    for(const spelling of [name.replace('Jeweller','Jeweler'),name.replace("'","’"),name.replace("'","")]){
     await p.evaluate(()=>{window.__priorJewellerRow=document.querySelector('#page-search-roadmap.active [data-item-results] button[data-item-id]');});

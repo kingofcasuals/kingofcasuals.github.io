@@ -337,6 +337,28 @@ async function tabToClear(p,clear){
      await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),name);
      assert.ok(await home.evaluate(el=>el===document.activeElement),'Home query regains focus after positive patch shortcut Back');
     }
+    // Vaal Orb has two genuine patch mentions about other items. Keep both while offering the exact current currency.
+    const beforeVaalDetails=details.length;
+    await home.fill('Vaal Orb');await home.press('Enter');
+    const vaalShortcut=items.getByRole('button',{name:'View current item: Vaal Orb →',exact:true});
+    await vaalShortcut.waitFor();
+    const vaalSnapshot=()=>items.evaluate(()=>[document.getElementById('count-global').textContent,[...document.querySelectorAll('#container-global .entry-row')].map(el=>el.dataset.eid)]);
+    const vaalRows=await vaalSnapshot();
+    assert.deepEqual(vaalRows,['Showing 1–2 of 2 matches',['p100-gear-unique-redflare-conduit','p050-uni-1-atziri-s-acuity']]);
+    assert.equal(await vaalShortcut.getAttribute('data-patch-current-item-shortcut'),'currency:vaal-orb:regular');
+    assert.equal(details.length,beforeVaalDetails,'Vaal Orb shortcut does not fetch item detail');
+    await vaalShortcut.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await vaalShortcut.focus();assert.ok((await visible(vaalShortcut)).focused);await items.keyboard.press('Enter');
+    await items.waitForURL('**/#item='+encodeURIComponent('currency:vaal-orb:regular'));
+    const vaalPane=items.getByRole('region',{name:'Vaal Orb item details',exact:true}).locator('[data-current-basic-currency101]');
+    await vaalPane.getByRole('heading',{name:'What it does · 1.0.1',exact:true}).waitFor();
+    assert.equal(await vaalPane.locator('p').first().innerText(),"Corrupt an item with an unpredictable result. It can improve or worsen the item; most regular crafting stops working once corrupted. Finish your crafting first, and don’t risk gear you can’t replace.");
+    assert.equal(await vaalPane.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+    assert.equal(await items.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+    await items.goBack();await vaalShortcut.waitFor();assert.deepEqual(await vaalSnapshot(),vaalRows);
+    assert.equal(await field.inputValue(),'Vaal Orb');
+    await items.goBack();await home.waitFor();assert.equal(await home.inputValue(),'Vaal Orb');
+    assert.ok(await home.evaluate(el=>el===document.activeElement));
     // Exact Lifesprig is a separate current catalogue route, not the Legacy of Lifesprig patch.
     const beforeLifeDetails=details.length;
     await home.fill('Lifesprig');await home.press('Enter');
@@ -799,7 +821,7 @@ async function tabToClear(p,clear){
      const expectedArmour=['conqueror plate','corvus mantle','death mask','engraved bracers','enlightened robe','exquisite vest','havoc raiment','heroic armour','magus tiara','ornate gauntlets','revered vestments','utility wraps'];
      assert.deepEqual(projection.armour,expectedArmour.map(term=>[term,'base:'+term.replaceAll(' ','-')+':regular']));
      assert.equal(projection.previousDigest,'bbf772325f26221a925a5ecc26b0713deb6614d5c56b444e69e0df19bf392d21');
-     assert.deepEqual(projection.curated,[['chaos orb','currency:chaos-orb:regular'],['divine orb','currency:divine-orb:regular'],['exalted orb','currency:exalted-orb:regular'],['regal orb','currency:regal-orb:regular'],['ultimate mana flask','flask:ultimate-mana-flask:regular'],['lifesprig','unique:lifesprig:regular']]);
+     assert.deepEqual(projection.curated,[['chaos orb','currency:chaos-orb:regular'],['divine orb','currency:divine-orb:regular'],['vaal orb','currency:vaal-orb:regular'],['exalted orb','currency:exalted-orb:regular'],['regal orb','currency:regal-orb:regular'],['ultimate mana flask','flask:ultimate-mana-flask:regular'],['lifesprig','unique:lifesprig:regular']]);
      for(const k of ['collision','old','variant','alias','removed','join','armOldSource','armWrongCategory','armWrongKind','armCollision','armOld','armVariant','armAlias','armRemoved'])assert.equal(projection[k],true,k);
      assert.deepEqual(projection.names,Array(7).fill(null));
      // Exact source-name pair: keep the old announcement and current hotfix
