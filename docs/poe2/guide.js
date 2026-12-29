@@ -2797,7 +2797,10 @@ function initMobilePages(){
  const style=document.documentElement.style;
  const measure=()=>{
   const height=bar.getBoundingClientRect().height+'px';
-  if(style.getPropertyValue('--mobile-bar-height')!==height)style.setProperty('--mobile-bar-height',height);
+  if(style.getPropertyValue('--mobile-bar-height')!==height){
+   style.setProperty('--mobile-bar-height',height);
+   mediaReferenceStickyGrowth?.();
+  }
   if(sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&toggle.getClientRects().length)
    revealSidebarFocus(sidebar,document.activeElement);
  };
@@ -6422,12 +6425,41 @@ document.addEventListener('focusin',event=>{
   window.addEventListener(type,e=>{if(e.isTrusted)guard.abort();},{capture:true,passive:true,signal:guard.signal});
  requestAnimationFrame(()=>{if(!guard.signal.aborted)reveal();guard.abort();});
 });
+// The existing mobile-bar observer can settle after the first Media focus frame.
+// Only an uninterrupted keyboard reference link owns a later growth correction.
+let mediaReferenceStickyGrowth=null;
+function watchMediaReferenceStickyGrowth(link,stillFocused){
+ if(!link.matches('#page-media.active .media-foot-links a'))return;
+ const bar=document.querySelector('.mobile-bar');
+ if(!bar?.offsetHeight||getComputedStyle(bar).position!=='sticky')return;
+ const hash=location.hash,seq=guideViewSequence,guard=new AbortController();
+ let previous=globalSearchViewportTop();
+ const stop=()=>{
+  guard.abort();
+  if(mediaReferenceStickyGrowth===correct)mediaReferenceStickyGrowth=null;
+ };
+ const correct=()=>{
+  if(guard.signal.aborted||!link.isConnected||!stillFocused()||location.hash!==hash||guideViewSequence!==seq){stop();return;}
+  const edge=globalSearchViewportTop(),grew=edge>previous+.5;
+  previous=edge;
+  if(!grew)return;
+  const box=link.getBoundingClientRect(),top=edge+4,bottom=(window.visualViewport?.height||innerHeight)-4;
+  // Do not chase a target that cannot fit in the remaining viewport.
+  if(box.height>0&&box.height<=bottom-top&&box.top<top-1)
+   window.scrollBy({top:box.top-top,behavior:'instant'});
+ };
+ mediaReferenceStickyGrowth=correct;
+ link.addEventListener('focusout',stop,{once:true,signal:guard.signal});
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','popstate','hashchange','pagehide'])
+  window.addEventListener(type,e=>{if(e.isTrusted)stop();},{capture:true,passive:true,signal:guard.signal});
+}
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
  const link=event.target.closest?.('#page-media.active .media-strip a');
  if(!link||link===mediaRestoringReference||!link.matches(':focus-visible'))return;
  const rail=link.closest('.media-strip');
  const stillFocused=()=>document.activeElement===link&&currentPage==='media'&&link.matches(':focus-visible');
+ watchMediaReferenceStickyGrowth(link,stillFocused);
  const visibleX=()=>{
   const left=rail.getBoundingClientRect().left+rail.clientLeft;
   return [left+3,left+rail.clientWidth-3];

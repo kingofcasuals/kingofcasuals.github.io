@@ -10,6 +10,44 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
  for(const width of [320,390,1920]){
   const p=await b.newPage({viewport:{width,height:width<400?760:960},reducedMotion:'reduce'});
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  // Passive, bounded fixture-only cross-document trace. It is dormant until
+  // the existing trusted standalone CTA activation; print only on failure.
+  await p.addInitScript(()=>{
+   const key='koc-test-standalone-return-trace-v1';
+   const label=node=>node&&({tag:node.tagName||null,id:node.id||null});
+   const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
+   const entryInfo=e=>e&&({key:e.key??null,index:e.index??null,url:safeURL(e.url)});
+   const marker=e=>{try{const m=e?.getState()?.tipsStandaloneOrigin;return m&&({id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,hasToken:typeof m.token==='string'});}catch{return null;}};
+   const record=(type,event,extra={})=>{
+    try{
+     const stored=sessionStorage.getItem(key);if(stored===null)return;
+     const ring=JSON.parse(stored),nav=window.navigation,e=nav?.currentEntry;
+     ring.push({type,t:Math.round(performance.now()),documentTime:performance.timeOrigin,url:location.pathname+location.hash,
+      trusted:event?.isTrusted??null,active:label(document.activeElement),target:label(event?.target),ready:document.readyState,
+      entry:entryInfo(e),origin:marker(e),...extra});
+     sessionStorage.setItem(key,JSON.stringify(ring.slice(-24)));return true;
+    }catch{/* Diagnostic must never affect native actions. */}
+   };
+   for(const type of ['pageshow','pagehide','popstate','hashchange','focusin','focusout','pointerdown','click','keydown','input','wheel'])
+    window.addEventListener(type,event=>record(type,event,{
+     persisted:event.persisted??null,key:type==='keydown'?(['Enter','Tab','Shift'].includes(event.key)?event.key:'other'):null,
+     detail:type==='click'?event.detail:null,defaultPrevented:event.defaultPrevented,
+     activation:window.navigation?.activation?.navigationType??null
+    }),{capture:true,passive:true});
+   try{
+    window.navigation?.addEventListener('navigate',event=>{
+     try{
+      if(record('navigate',event,{navigationType:event.navigationType,userInitiated:event.userInitiated??null,
+       sameDocument:event.destination?.sameDocument??null,destination:entryInfo(event.destination),
+       source:label(event.sourceElement),defaultPrevented:event.defaultPrevented}))
+       event.signal?.addEventListener('abort',()=>record('navigate-abort',null),{once:true});
+     }catch{/* Diagnostic only. */}
+    },{passive:true});
+    window.navigation?.addEventListener('currententrychange',event=>{
+     try{record('currententrychange',event,{navigationType:event.navigationType??null,from:entryInfo(event.from)});}catch{/* Diagnostic only. */}
+    },{passive:true});
+   }catch{/* Browser has no Navigation events. */}
+  });
   const settled=async loc=>{await loc.waitFor({state:'visible'}); return loc;};
   const overflow=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
   await p.goto(base+'#page=classes');
@@ -340,6 +378,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    const witnessKey='koc-test-tips-standalone-enter-v1';
    await link.evaluate((el,key)=>{
     sessionStorage.removeItem(key);
+    try{sessionStorage.setItem('koc-test-standalone-return-trace-v1','[]');}catch{/* Diagnostic only. */}
     el.addEventListener('keydown',e=>{
      if(e.key!=='Enter')return;
      const r=el.getBoundingClientRect();
@@ -357,12 +396,46 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
     for(let visit=0;visit<2;visit++){
     await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
     await link.waitFor({state:'visible'});
+    try{
     await p.waitForFunction(({id,y,top})=>{
      const el=document.getElementById(id),r=el?.getBoundingClientRect();
      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky').map(node=>node.getBoundingClientRect().bottom));
      return r&&document.activeElement===el&&Math.abs(scrollY-y)<=8&&Math.abs(r.top-top)<=8&&
       r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     },origin);
+    }catch(error){
+     try{
+      const final=await Promise.race([p.evaluate(id=>{
+       const el=document.getElementById(id),r=el?.getBoundingClientRect(),nav=window.navigation,e=nav?.currentEntry;
+       const label=node=>node&&({tag:node.tagName||null,id:node.id||null});
+       const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
+       const entryInfo=entry=>entry&&({key:entry.key??null,index:entry.index??null,url:safeURL(entry.url)});
+       const sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky');
+       const edge=Math.max(0,...sticky.map(n=>n.getBoundingClientRect().bottom)),vv=window.visualViewport;
+       let marker=null,adjacent=null,entriesError=null;
+       try{
+        const m=e?.getState()?.tipsStandaloneOrigin;
+        if(m)marker={id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,hasToken:typeof m.token==='string'};
+        const es=nav?.entries?.();if(e&&es)adjacent={previous:entryInfo(es[e.index-1]),next:entryInfo(es[e.index+1]),count:es.length};
+       }catch(err){entriesError=String(err.message).slice(0,160);}
+       let trace=[];try{trace=JSON.parse(sessionStorage.getItem('koc-test-standalone-return-trace-v1')||'[]');}catch{}
+       return {capability:{navigation:!!nav,updateCurrentEntry:typeof nav?.updateCurrentEntry,entries:typeof nav?.entries,activation:'activation' in (nav||{})},
+        navigation:{entry:entryInfo(e),adjacent,activationType:nav?.activation?.navigationType??null,from:entryInfo(nav?.activation?.from),marker,entriesError,
+         performanceType:performance.getEntriesByType('navigation')[0]?.type??null},
+        url:location.pathname+location.hash,ready:document.readyState,visibility:document.visibilityState,
+        active:label(document.activeElement),page:document.querySelector('.page-view.active')?.id||null,
+        tipsMounted:!!document.getElementById('page-tips'),loading:document.getElementById('guide-view-status')?.hidden===false,
+        scroll:{y:scrollY,x:scrollX,documentHeight:document.documentElement.scrollHeight},
+        viewport:{width:innerWidth,height:innerHeight,visual:vv&&{width:vv.width,height:vv.height,offsetTop:vv.offsetTop,offsetLeft:vv.offsetLeft,scale:vv.scale}},
+        sticky:sticky.map(n=>({node:label(n),rect:n.getBoundingClientRect().toJSON()})),edge,
+        link:el&&{rect:r.toJSON(),docTop:r.top+scrollY,focused:el===document.activeElement,focusVisible:el.matches(':focus-visible'),
+         hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),hitNode:label(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},
+        trace:trace.slice(-24)};
+      },origin.id),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'DOM sample unavailable after 1000ms'}),1000))]);
+      console.error('Standalone CTA native Back timeout',JSON.stringify({engine,width,visit,origin,entered,final}));
+     }catch(diagnosticError){console.error('Standalone CTA native Back diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+     throw error;
+    }
     assert.ok(await p.evaluate(id=>{const e=navigation.currentEntry,m=e.getState()?.tipsStandaloneOrigin;return m?.id===id&&m.key===e.key&&m.destinationKey===navigation.entries()[e.index+1]?.key;},origin.id),'actual adjacent native navigation receipt');
     if(visit===1){
      await p.keyboard.press('Tab');
