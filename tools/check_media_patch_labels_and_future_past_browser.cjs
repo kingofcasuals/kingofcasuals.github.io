@@ -48,7 +48,7 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   a.equal(await opener.evaluate(x=>x===document.activeElement),false);
   await p.goto(home+'#page=tips');
-  const start=p.locator('#quick-1-0-tips > details > summary').filter({hasText:'New or returning? Start here'});
+  const start=p.locator('#quick-1-0-tips > details > summary').filter({hasText:'New player? First session'});
   await start.press('Enter');
   a.equal(await start.locator('xpath=..').getAttribute('open'),'');
   const english=p.locator('#quick-1-0-tips .starter-card').filter({has:p.getByRole('heading',{name:'Keep your language, use English item names',exact:true})});

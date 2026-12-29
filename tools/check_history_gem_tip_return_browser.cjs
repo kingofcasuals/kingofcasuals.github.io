@@ -262,7 +262,7 @@ async function latePortrait(context, action, errors) {
       await page.keyboard.press('Tab');
       target = page.locator(tip + ' .roll-body a').first();
     } else if (action === 'pointer') {
-      target = page.locator('#quick-1-0-tips > details > summary').last();
+      target = page.locator('#quick-1-0-tips #tips-first-session > summary');
       await target.click();
     }
     await settle(page);

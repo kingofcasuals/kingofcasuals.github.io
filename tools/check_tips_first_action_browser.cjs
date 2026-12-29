@@ -17,6 +17,8 @@ const base=new URL('/',process.argv[2]).href;
     await p.goto(base+'#page=tips',{waitUntil:'domcontentloaded'});
     const section=p.locator('#quick-1-0-tips');
     const summary=section.locator(':scope > details').first().locator(':scope > summary');
+    const returning=section.locator('#tips-returning-player'),returnSummary=returning.locator(':scope > summary');
+    a.equal(await returning.getAttribute('open'),null);
     const rollout=p.locator('#page-tips [aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]');
     await summary.waitFor();
     const heights=[];
@@ -27,7 +29,7 @@ const base=new URL('/',process.argv[2]).href;
      heights.push(Math.round(q.y+q.height));
      if(width<400)a.ok(q.y+q.height<=568,JSON.stringify({width,size,q}));
     }
-    a.ok(await section.getByRole('heading',{name:'Before you start over'}).evaluate(e=>!!(e.compareDocumentPosition(document.getElementById('tips-upcoming-title'))&4)));
+    a.ok(await section.getByRole('heading',{name:'Start here'}).evaluate(e=>!!(e.compareDocumentPosition(document.getElementById('tips-upcoming-title'))&4)));
     const supply=section.locator('#tip-supply-caches');
     a.equal(await supply.count(),1);
     a.ok(!(await supply.isVisible()));
@@ -74,7 +76,7 @@ const base=new URL('/',process.argv[2]).href;
      a.ok(await instance.evaluate(e=>[...e.getClientRects()].some(r=>r.y>=document.querySelector('.mobile-bar').getBoundingClientRect().bottom&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))));
      a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),current);
      await p.keyboard.press('Tab');
-     a.equal(await focused(),'GGG: returning character FAQ ↗');
+     a.equal(await focused(),'GGG: English item names ↗');
      for(const link of [instance,una,renly]){
       await p.keyboard.press('Shift+Tab');
       a.ok(await link.evaluate(e=>e===document.activeElement));
@@ -85,6 +87,14 @@ const base=new URL('/',process.argv[2]).href;
     a.ok(await summary.evaluate(el=>el===document.activeElement));
     await p.keyboard.press('Space'); a.ok(!(await act.isVisible()));
     a.ok(!(await supply.isVisible()));
+    await p.keyboard.press('Tab');a.ok(await returnSummary.evaluate(e=>e===document.activeElement));
+    await p.keyboard.press('Enter');a.equal(await returning.getAttribute('open'),'');
+    a.ok(!(await act.isVisible()));a.ok(await returning.locator('#tip-old-campaign-checklist').isVisible());
+    const returningFAQ=returning.getByRole('link',{name:'GGG: returning character FAQ ↗',exact:true});
+    await p.keyboard.press('Tab');a.ok(await returningFAQ.evaluate(e=>e===document.activeElement));
+    a.equal(await returningFAQ.getAttribute('href'),'https://store.steampowered.com/news/app/2694490/view/698783137904199598');
+    await p.keyboard.press('Shift+Tab');a.ok(await returnSummary.evaluate(e=>e===document.activeElement));
+    await p.keyboard.press('Space');a.equal(await returning.getAttribute('open'),null);
     const original=p.locator('#original-launch-reference'), originalSummary=original.locator(':scope > summary');
     const calendar=original.getByRole('link',{name:'Original launch calendar event ↗',exact:true});
     a.ok(!(await calendar.isVisible()));
@@ -248,6 +258,35 @@ const base=new URL('/',process.argv[2]).href;
      });
      a.ok(geometry.scrollWidth<=width+1&&geometry.box[0]>=-.5&&geometry.box[1]<=width+.5&&geometry.heading[0]>=geometry.top-.5&&geometry.heading[1]<=geometry.height+.5&&!geometry.overlaps&&geometry.hit,JSON.stringify({width,size,geometry}));
     }
+    // Exact authored Home Returning link: native arrival/Back/Forward and independent cold route.
+    await p.goto(base);const returningHome=p.locator('#page-overview.active #home-returning-player');
+    await returningHome.waitFor();
+    a.equal(await returningHome.innerText(),'Returning to PoE2? →');
+    a.equal(await returningHome.getAttribute('href'),'#returning-player-tips');
+    const returnTripOrigin=await p.evaluate(()=>[location.hash,history.length]);
+    const focusReturningHit=id=>p.waitForFunction(id=>{
+     const el=document.querySelector(id);if(!el||document.activeElement!==el)return false;
+     const r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     return r.height>=44&&r.width>=44&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&document.documentElement.scrollWidth<=innerWidth+1;
+    },id);
+    if(width===390)await returningHome.click();else await returningHome.press('Enter');
+    const exactReturningAnswer=async()=>{
+     await focusReturningHit('#page-tips.active #tips-returning-summary');
+     a.equal(await p.evaluate(()=>location.hash),'#returning-player-tips');
+     a.equal(await returning.getAttribute('open'),'');
+     a.equal(await section.locator('#tips-first-session').getAttribute('open'),null);
+     a.ok(await returning.locator('#tip-old-campaign-checklist').isVisible());
+     a.ok(await returning.locator('#tip-ascendancy-reselection').isVisible());
+     a.ok(!(await act.isVisible()));
+    };
+    await exactReturningAnswer();a.equal(await p.evaluate(()=>history.length),returnTripOrigin[1]+1);
+    await p.goBack();await focusReturningHit('#page-overview.active #home-returning-player');
+    a.equal(await p.evaluate(()=>location.hash),returnTripOrigin[0]);
+    await p.goForward();await exactReturningAnswer();
+    await p.goBack();await focusReturningHit('#page-overview.active #home-returning-player');
+    a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),[returnTripOrigin[0],returnTripOrigin[1]+1]);
+    await p.goto('about:blank');await p.goto(base+'#returning-player-tips',{waitUntil:'domcontentloaded'});
+    await exactReturningAnswer();a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
     // Direct cold item navigation must not fabricate a prior Tips owner.
     await p.goto('about:blank');
     await p.goto(base+'#item=currency%3Achaos-orb%3Aregular',{waitUntil:'domcontentloaded'});

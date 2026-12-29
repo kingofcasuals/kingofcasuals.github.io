@@ -108,7 +108,7 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  // The remaining two exact questions use the same native history pair.
  for(const intent of [
   {question:width===390?'I KEEP DYING?':'I keep dying',id:'global-death-recap-tip',hash:'#death-recap-tip',heading:'#tips-death-recap',title:'Same boss keeps killing you?',label:'Check your Death Recap →',summary:'Combat and controller controls',source:'https://www.pathofexile.com/forum/view-thread/4021629'},
-  {question:width===390?'ENGLISH ITEM NAMES?':'English item names',id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',label:'Use English item names →',summary:'New or returning? Start here',source:'https://www.youtube.com/watch?v=QMb8xzK6GP0'}
+  {question:width===390?'ENGLISH ITEM NAMES?':'English item names',id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',label:'Use English item names →',summary:'New player? First session',source:'https://www.youtube.com/watch?v=QMb8xzK6GP0'}
  ]){
   const from=new URL(p.url()).hash;
   await home.fill(intent.question);

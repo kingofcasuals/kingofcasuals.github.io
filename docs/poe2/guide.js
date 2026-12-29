@@ -9305,6 +9305,8 @@ function tipsCraftingRolloutSelector(openerId,to){
  return sockets?'#page-tips #gem-reshaping-details[open] #tip-gem-sockets #'+openerId+'[href="'+to+'"]':null;
 }
 function rolloutSelector(page,to,openerId){
+ if(page==='overview'&&to==='#returning-player-tips'&&openerId==='home-returning-player')
+  return '#page-overview #home-returning-player[href="#returning-player-tips"]';
  if(page==='tips'&&openerId?.startsWith('tip-crafting-'))return tipsCraftingRolloutSelector(openerId,to);
  if(page==='classes'&&(to==='#passive-export-viewer-101'||classCurrentTreeRoute(to)))return classCurrentTreeRolloutSelector(openerId,to);
  if(page==='classes'&&openerId?.startsWith('class-patch-change-'))return classPatchChangeRolloutSelector(openerId,to);
@@ -9581,7 +9583,8 @@ document.addEventListener('click',event=>{
  if(!event.isTrusted||!plainGemCatalogueClick(event))return;
  const exactPointer=event.detail>0&&event.target.closest?.('#global-stormweaver-overview,[data-global-search-tip]');
  const searchShortcutPointer=currentStormweaverShortcut(exactPointer)||currentSearchTip(exactPointer)?exactPointer:null;
- const link=rolloutOpenerLink(event)||searchShortcutPointer;
+ const homeReturningPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-returning-player[href="#returning-player-tips"]');
+ const link=rolloutOpenerLink(event)||searchShortcutPointer||homeReturningPointer;
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  const keyboard=!!link&&(event.detail===0||link===enter);
  if(!keyboard&&event.detail>0&&currentPage==='classes'){
@@ -9607,7 +9610,7 @@ document.addEventListener('click',event=>{
    return;
   }
  }
- if((!keyboard&&!searchShortcutPointer)||link.hash===location.hash)return;
+ if((!keyboard&&!searchShortcutPointer&&!homeReturningPointer)||link.hash===location.hash)return;
  if(currentPage==='search-roadmap'){
   if(location.hash!=='#page=search-roadmap')return;
   rememberGlobalSearchVisit();
@@ -9878,6 +9881,26 @@ function handleHashRoute(event) {
     goPageReady('media',false);
     const heading=document.getElementById('official-media');
     heading.tabIndex=-1;heading.focus({preventScroll:true});
+   });
+  }
+  else if(h==='returning-player-tips'){
+   // Virtual fragment: the exact Home link reaches the existing returning cards.
+   // A direct bookmark opens the disclosure without minting a return receipt.
+   routeToGuideView('tips',()=>{
+    if(location.hash!=='#returning-player-tips')return;
+    goPageReady('tips',false,true);
+    const box=document.querySelector('#page-tips.active #tips-returning-player'),summary=box?.querySelector(':scope > summary');
+    if(!summary)return;
+    box.open=true;
+    summary.focus({preventScroll:true});
+    const align=()=>window.scrollBy({top:summary.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    align();
+    const seq=guideViewSequence,allowed=itemArrival('#returning-player-tips');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(!allowed()||seq!==guideViewSequence||document.activeElement!==summary)return;
+     const r=summary.getBoundingClientRect(),bottom=(visualViewport?.height||innerHeight);
+     if(r.top<globalSearchViewportTop()+4||r.bottom>bottom-4)align();
+    }));
    });
   }
   else if(searchTips.some(tip=>tip.hash===location.hash)){

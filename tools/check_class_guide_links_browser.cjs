@@ -49,7 +49,7 @@ async function verifyLanes(page){
   await summary.press('Enter');
   assert.equal(await lane.getAttribute('open'),'',id);
   assert.equal(await summary.locator('span').innerText(),expectedTag[id],id);
-  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),['ranged','sword-stances'].includes(id)?['SUMMARY','UL','P']:['SUMMARY','UL'],id+' exact lane structure');
+  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),['minions','ranged','sword-stances'].includes(id)?['SUMMARY','UL','P']:['SUMMARY','UL'],id+' exact lane structure');
   const lists=await lane.locator('li').evaluateAll(rows=>rows.map(li=>({
    parts:[...li.children].map(e=>e.tagName),
    extra:[...li.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).filter(Boolean),
@@ -78,6 +78,17 @@ async function verifyLanes(page){
     assert.equal(await lane.getByRole('link',{name,exact:true}).evaluate(el=>el===document.activeElement),true,name+' keyboard link');
    }
   }
+  if(id==='minions'){
+   const note=lane.locator(':scope > #companion-revival-note');
+   const sourceLink=note.getByRole('link',{name:"GGG: revival timers ↗",exact:true});
+   assert.equal(await note.count(),1);
+   assert.equal(await note.innerText(),"In 1.0, Companions revive after 15 seconds. Other minions that revive still use the 7.5-second timer. If your Companion goes down, give it time to return. GGG: revival timers ↗");
+   assert.deepEqual(await sourceLink.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),["https://pathofexile2.com/community/post/683#:~:text=Companions%20now%20have%20a%20separate%20Revival%20Timer",'_blank','noopener noreferrer']);
+   const beforeSource=await page.evaluate(()=>[location.hash,history.length]);
+   await page.keyboard.press('Tab');
+   assert.ok(await sourceLink.evaluate(e=>e===document.activeElement));
+   assert.deepEqual(await page.evaluate(()=>[location.hash,history.length]),beforeSource);
+  }else assert.equal(await lane.locator('#companion-revival-note').count(),0);
   await summary.press('Enter');
   assert.equal(await lane.getAttribute('open'),null,id);
  }

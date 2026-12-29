@@ -16,7 +16,7 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await p.keyboard.press('Enter');a.ok(await isFocused(heading),'skip focuses active Tips heading');
   a.ok(await heading.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'heading is readable');
   a.deepEqual(await p.evaluate(()=>[location.href,window.history.length,window.history.state]),history,'skip does not change route/history');
-  await p.keyboard.press('Tab');a.ok(await isFocused(p.locator('#page-tips.active summary').filter({hasText:'New or returning? Start here'})),'next Tab goes into Tips');
+  await p.keyboard.press('Tab');a.ok(await isFocused(p.locator('#page-tips.active summary').filter({hasText:'New player? First session'})),'next Tab goes into Tips');
   console.log('PASS skip',e,width,height,scale);await p.close();
  }
  const p=await b.newPage({viewport:{width:390,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(12000);
