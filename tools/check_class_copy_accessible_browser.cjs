@@ -116,6 +116,29 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
     assert.equal(await status.textContent(),'');
     assert.equal(await visual.evaluate(el=>el.classList.contains('show')),false);
    }
+
+   // The exact Witch mechanics note remains a native, initially closed disclosure.
+   const witchKit=card.locator('details[data-class-core-kit]'),witchSummary=witchKit.locator(':scope > summary');
+   assert.equal(await witchKit.count(),1);
+   assert.equal(await witchKit.getAttribute('open'),null);
+   const witchOrigin=await p.evaluate(()=>[location.hash,history.length]);
+   await witchSummary.press('Enter');
+   assert.equal(await witchKit.getAttribute('open'),'');
+   const note=witchKit.locator(':scope > p');
+   assert.ok(await note.isVisible());
+   assert.equal(await note.innerText(),'In 1.0.0, Witch also gains Soul Extraction, and Minion Gem Quality now scales Command Skills. Muster Support ↗ now benefits only Undead Minions.');
+   assert.doesNotMatch(await note.innerText(),/traditional Witch necromancy|non-undead abuse/);
+   const muster=note.getByRole('link',{name:'Muster Support',exact:true});
+   assert.equal(await muster.count(),1);
+   assert.equal(await muster.innerText(),'Muster Support ↗');
+   assert.deepEqual(await muster.evaluate(el=>[el.getAttribute('href'),el.target,el.rel]),['https://poe2db.tw/us/Muster','_blank','noopener noreferrer']);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await witchSummary.press('Space');
+   assert.equal(await witchKit.getAttribute('open'),null);
+   assert.equal(await note.count(),1);
+   assert.equal(await muster.count(),0,'closed mechanics source link is not exposed');
+   assert.ok(await witchSummary.evaluate(el=>el===document.activeElement));
+   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),witchOrigin);
    await p.close();console.log('PASS',e,width,percent,args.length?'native minimum':'normal browser','exact class name, one-line accessible label, copy, history and 44px phone hit');
   }}finally{await b.close();}
  }
