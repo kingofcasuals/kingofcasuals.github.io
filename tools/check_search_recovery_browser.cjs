@@ -1014,7 +1014,7 @@ async function tabToClear(p,clear){
      return r.continue();
     });
     await cold.goto(base+sourceHash,{waitUntil:'commit'});await coldStarted;
-    const coldField=cold.getByRole('textbox',{name:'Search item catalogue',exact:true});
+    const coldField=cold.getByRole('combobox',{name:'Search item catalogue',exact:true});
     const coldVersion=cold.getByRole('combobox',{name:'Version',exact:true});
     await coldVersion.waitFor();
     const depth=await cold.evaluate(()=>history.length);
@@ -1092,7 +1092,7 @@ async function tabToClear(p,clear){
      });
      await moduleHeld.goto(base+sourceHash,{waitUntil:'commit'});
      const moduleURL=await moduleStarted;
-     const field=moduleHeld.getByRole('textbox',{name:'Search item catalogue',exact:true});
+     const field=moduleHeld.getByRole('combobox',{name:'Search item catalogue',exact:true});
      await field.waitFor();
      const depth=await moduleHeld.evaluate(()=>history.length);
      await field.fill('Legacy of Aegis Aurora');

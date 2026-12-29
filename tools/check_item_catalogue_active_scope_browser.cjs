@@ -114,7 +114,7 @@ async function historical(page,focusTouch){
  if(focusTouch)await activateSameScope(page,'touch','#search-global');
  await activateSameScope(page,'keyboard',chip);
  await page.getByRole('button',{name:'Patch changes',exact:true}).press('Enter');
- await page.getByRole('textbox',{name:'Search patch changes'}).waitFor();
+ await page.getByRole('combobox',{name:'Search patch changes'}).waitFor();
  assert.equal(new URL(page.url()).hash,'#page=search-roadmap');
  assert.equal(await query.inputValue(),oldQuery);
  await page.getByRole('button',{name:'Item catalogue',exact:true}).press('Enter');

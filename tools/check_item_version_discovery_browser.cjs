@@ -11,7 +11,7 @@ const base=new URL('/',process.argv[2]).href;
   try{
    await p.route('**/*',r=>r.request().url().startsWith(base)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
    await p.goto(base+'#items',{waitUntil:'commit',timeout:30000});
-   const q=p.getByRole('textbox',{name:'Search item catalogue'});
+   const q=p.getByRole('combobox',{name:'Search item catalogue'});
    const version=p.getByRole('combobox',{name:'Version'});
    const status=p.locator('[data-item-status]');
    const active=p.locator('#page-search-roadmap.active');

@@ -82,7 +82,7 @@ assert.equal(exactNewBows.size,15);
    const panel=n=>p.getByRole('region',{name:n+' item details',exact:true});
    const open=async(k,n)=>{await p.goto(base+'#item='+encodeURIComponent(k));const t=panel(n);await t.waitFor();return t;};
    await p.goto(base+'#items');
-   const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const search=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const value of ['Crude Bow','crude bows','Gemini Bow','gemini bows']){
     const expected=value.toLowerCase().startsWith('crude')?'Crude Bow':'Gemini Bow';
     await search.fill(value);await details(expected).waitFor();

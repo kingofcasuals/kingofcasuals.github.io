@@ -38,7 +38,7 @@ async function register(page){
 }
 async function openCatalogue(page,name,touch){
  await page.goto(base+'#items');
- const query=page.getByRole('textbox',{name:'Search item catalogue',exact:true});
+ const query=page.getByRole('combobox',{name:'Search item catalogue',exact:true});
  await query.focus();await page.keyboard.insertText(name);
  const opener=page.getByRole('button',{name:'Details for '+name,exact:true});
  await opener.waitFor();
@@ -132,7 +132,7 @@ async function openCatalogue(page,name,touch){
    await scope.waitForURL('**/#filter-records');
    await scope.getByRole('button',{name:'Item catalogue',exact:true}).tap();
    await scope.waitForURL('**/#items');
-   await scope.getByRole('textbox',{name:'Search item catalogue',exact:true}).tap();
+   await scope.getByRole('combobox',{name:'Search item catalogue',exact:true}).tap();
    await settle(scope);
    assert.deepEqual(await scope.evaluate(()=>window.explicitScrolls),[],'Unrelated scope and input taps never arm the reveal');
    console.log('PASS',engine,'unrelated scope/input taps never reveal');

@@ -14,7 +14,7 @@ const official="https://pathofexile2.com/community/post/683/comment/1831#:~:text
    page.setDefaultTimeout(10000);
    await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await page.goto(base+'#page=search-roadmap');
-   const search=page.getByRole('textbox',{name:'Search patch changes',exact:true});
+   const search=page.getByRole('combobox',{name:'Search patch changes',exact:true});
    const result=page.locator('#container-global '+selector);
    for(const q of ['Temple Tablet','Ancient Beacon','Temple Tablets']){
     await search.fill(q);

@@ -48,7 +48,7 @@ const caveats=text=>text.split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length
    }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+' must fit');
   }
-  await page.goto(base);await page.getByRole('searchbox',{name:'Search skills, items, and patch notes.',exact:true}).waitFor();
+  await page.goto(base);await page.getByRole('combobox',{name:'Search skills, items, and patch notes.',exact:true}).waitFor();
   assert.deepEqual(errors,[]);console.log('PASS exact archive metadata and all eight page note counts at',width);await ctx.close();
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

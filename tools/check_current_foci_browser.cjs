@@ -78,7 +78,7 @@ for(const [name,es] of Object.entries(expected)){
    const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    await p.goto(base+'#items');
-   const query=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const query=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const text of ['focus Tasalian','Tasalian','Tasalian Focus']){
     await query.fill(text);
     await details('Tasalian Focus').waitFor();

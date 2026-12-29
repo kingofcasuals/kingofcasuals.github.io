@@ -29,7 +29,7 @@ const reviewed={
    const p=await b.newPage({viewport:{width,height:850},hasTouch:width===390,reducedMotion:'reduce'});p.setDefaultTimeout(8500);
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#items');
-   const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
+   const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('combobox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
    for(const [v,count] of [['current',CURRENT],['historic',HISTORICAL],['all',TOTAL]]){

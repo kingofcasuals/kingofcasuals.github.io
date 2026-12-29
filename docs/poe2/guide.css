@@ -1023,6 +1023,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .home-guide-search{display:grid;gap:4px}
 .home-guide-search label{font-weight:700}
 .home-guide-search small,.home-guide-planner small{color:var(--text-secondary)}
+
+.search-suggestions{position:fixed;z-index:44;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px;border:1px solid var(--border-bright);border-radius:8px;background:#111724;color:var(--text-primary);box-shadow:0 6px 16px #0009}
+.search-suggestions[hidden]{display:none}
+.search-suggestions [role="option"]{display:flex;flex-direction:column;justify-content:center;min-block-size:48px;padding:5px 9px;border-radius:5px;cursor:pointer;overflow-wrap:anywhere;line-height:1.3}
+.search-suggestions [role="option"] small{color:var(--text-secondary);font-size:.78rem}
+.search-suggestions [role="option"][aria-selected="true"],.search-suggestions [role="option"]:hover{background:#303346;outline:1px solid var(--gold);outline-offset:-1px}
+
 .home-guide-planner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem}
 @media(max-width:600px){.home-guide-intro{font-size:.82rem}.home-guide-planner{align-items:flex-start}}
 

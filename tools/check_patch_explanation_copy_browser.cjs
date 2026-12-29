@@ -39,7 +39,7 @@ const cases=[
    const active=p.locator('#page-'+(search?'search-roadmap':t.patch)+'.active');
    const row=active.locator('[data-eid="'+t.id+'"]');
    if(search){
-    const input=active.getByRole('textbox',{name:'Search patch changes',exact:true});
+    const input=active.getByRole('combobox',{name:'Search patch changes',exact:true});
     await input.fill(t.query);
     if(t.draft)await active.locator('#source-global').selectOption('DRAFT');
    }

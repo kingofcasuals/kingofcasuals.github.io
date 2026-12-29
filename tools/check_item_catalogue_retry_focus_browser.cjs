@@ -41,7 +41,7 @@ try{for(const width of [390,1920])for(const keyboard of [true,false]){
   // is an exact detail fixture, not a guarantee about page-one ordering.
   await page.locator('[data-item-list]').getByRole('button',{name:/^Details for /}).first().waitFor();
   await anchored(status);
-  await page.getByRole('textbox',{name:'Search item catalogue',exact:true}).fill('Beetlebite');
+  await page.getByRole('combobox',{name:'Search item catalogue',exact:true}).fill('Beetlebite');
   const item=page.getByRole('button',{name:'Details for Beetlebite',exact:true});
   await item.waitFor();
   await invoke(item);

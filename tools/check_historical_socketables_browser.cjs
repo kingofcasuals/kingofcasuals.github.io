@@ -42,7 +42,7 @@ const fixtures=[
   for(const [name,slug,current,expected] of fixtures){
    await p.goto(base+'#items');
    const scope=p.getByRole('combobox',{name:'Version'});
-   const q=p.getByRole('textbox',{name:'Search item catalogue'});
+   const q=p.getByRole('combobox',{name:'Search item catalogue'});
    await scope.selectOption('current');
    await q.fill(name);
    // A settled current observation moves the item out of historical-only search.

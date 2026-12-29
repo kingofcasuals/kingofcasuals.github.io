@@ -116,7 +116,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await p.locator(row+' .entry-main [data-entry-card-art] img').getAttribute('referrerpolicy'),'no-referrer',id);
   }
   await p.goto(base+'#items');
-  let itemSearch=p.getByRole('textbox',{name:'Search item catalogue'});
+  let itemSearch=p.getByRole('combobox',{name:'Search item catalogue'});
   // Test exact current named equip hints in the closed card at 200% and on a short phone,
   // without fetching any detail shard or borrowing base requirements.
   const hints=[
@@ -555,7 +555,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
     await p.close();
     p=await freshPage();
     await p.goto(base+'#items');
-    itemSearch=p.getByRole('textbox',{name:'Search item catalogue'});
+    itemSearch=p.getByRole('combobox',{name:'Search item catalogue'});
     await itemSearch.waitFor();assert.equal(await itemSearch.inputValue(),'');
     assert.equal(details.length,before,'fresh catalogue must not fetch item details');
     inventoryPages++;

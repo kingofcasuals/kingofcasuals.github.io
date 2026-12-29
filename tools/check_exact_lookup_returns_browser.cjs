@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
 (async()=>{const b=await pw.chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{for(const width of [390,1920]){
  const p=await b.newPage({viewport:{width,height:900}});p.setDefaultTimeout(6500);
  const base=new URL('/',process.argv[2]).href;await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
- await p.goto(base+'#items');const search=p.getByRole('textbox',{name:'Search item catalogue'});
+ await p.goto(base+'#items');const search=p.getByRole('combobox',{name:'Search item catalogue'});
  await search.fill('Conqueror Plate');
  const link=p.locator('[data-patch-origin]').first();await link.waitFor();
  const id=await link.getAttribute('data-patch-origin');await link.press('Enter');

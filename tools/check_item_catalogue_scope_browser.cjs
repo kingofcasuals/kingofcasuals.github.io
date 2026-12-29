@@ -79,7 +79,7 @@ for(const width of [320,390,1280,1920]){
  assert.equal(immutable+legacy,0,'cold Home requested an index');
  await p.goto(base+'#items');
  const status=p.locator('[data-item-status]');
- const search=p.getByRole('textbox',{name:'Search item catalogue'});
+ const search=p.getByRole('combobox',{name:'Search item catalogue'});
  const scope=p.getByRole('combobox',{name:'Version'});
  await scope.waitFor();
  assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0 items'],['historic','Older items'],['all','All items']]);

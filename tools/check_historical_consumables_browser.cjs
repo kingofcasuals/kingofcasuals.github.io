@@ -10,7 +10,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   p.setDefaultTimeout(10000);
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.goto(base+'#items');
-  const textbox=p.getByRole('textbox',{name:'Search item catalogue'});
+  const textbox=p.getByRole('combobox',{name:'Search item catalogue'});
   const scope=p.getByRole('combobox',{name:'Version'});
   await scope.selectOption('historic');
   await textbox.fill('Golden Charm');

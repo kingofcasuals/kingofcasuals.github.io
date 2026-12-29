@@ -24,7 +24,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   };
   const seen=[],errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.url().startsWith(base)&&/assets\/guide\.|\/views\//.test(r.url()))seen.push([r.url().slice(base.length),r.status()]);});
   let phase='cold preview Home';
-  const search=p.locator('#page-search-roadmap.active'), q=search.getByRole('textbox',{name:'Search patch changes'}), category=search.getByRole('combobox',{name:'Patch category',exact:true}), source=search.locator('#source-global');
+  const search=p.locator('#page-search-roadmap.active'), q=search.getByRole('combobox',{name:'Search patch changes'}), category=search.getByRole('combobox',{name:'Patch category',exact:true}), source=search.locator('#source-global');
   const card=search.locator('[data-eid="'+id+'"]'), toggle=card.getByRole('button',{name:'Details for Feeding Frenzy II',exact:true}), drawer=card.locator('details[data-gem-id]');
   const position=(el)=>{const r=el?.getBoundingClientRect(),bar=document.querySelector('.mobile-bar'); const h=r?document.elementFromPoint(r.x+r.width/2,r.y+r.height/2):null;return {focus:document.activeElement===el,bar:bar?.getBoundingClientRect().bottom,y:r?.top,b:r?.bottom,hit:h===el||!!el?.contains(h),scrollY, active:document.activeElement?.id||document.activeElement?.getAttribute('aria-label'),view:document.querySelector('.page-view.active')?.id, hash:location.hash};};
   try{
@@ -33,7 +33,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    a.match(new URL(asset,base).pathname,/^\/assets\/guide\.[a-f0-9]{64}\.js$/,'test the generated guide, not authoring source');
    a.equal(await p.evaluate(()=>navigator.maxTouchPoints),1);
    const hero=p.locator('#page-overview.active #home-build-search');
-   await hero.getByRole('searchbox').fill(term);
+   await hero.getByRole('combobox').fill(term);
    await hero.getByRole('button',{name:'Search',exact:true}).tap();
    phase='typed search and selected filters';
    await search.waitFor();a.equal(await q.inputValue(),term);

@@ -31,7 +31,7 @@ const tested={
     const pane=page.getByRole('region',{name:name+' item details',exact:true});
     await pane.locator(ready).first().waitFor();
     if(id==='base:broad-spear:regular'){
-     assert.equal(await page.getByRole('textbox',{name:'Search item catalogue'}).inputValue(),'');
+     assert.equal(await page.getByRole('combobox',{name:'Search item catalogue'}).inputValue(),'');
      assert.equal(await page.locator('button[data-item-id="base:broad-spear:regular"][aria-expanded="true"]').count(),1,'blank cold Broad Spear route auto-opens its exact item');
     }
     await check(pane);

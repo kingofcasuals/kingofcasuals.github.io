@@ -20,7 +20,7 @@ const id=(n,v,q)=>'base:'+slug(n)+'-'+slug(q)+':'+v;
   for(const width of [390,1920]){
    const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});page.setDefaultTimeout(25000);
    await page.route('**/*',r=>r.request().url().startsWith(base)&&!['image','media','font'].includes(r.request().resourceType())?r.continue():r.abort());
-   const results=page.locator('button[data-item-id]'),q=page.getByRole('textbox',{name:'Search item catalogue'});
+   const results=page.locator('button[data-item-id]'),q=page.getByRole('combobox',{name:'Search item catalogue'});
    const scope=page.getByRole('combobox',{name:'Version'}),searchRoute=base+'#items';
    const show=page.getByRole('button',{name:'Show items',exact:true}),hide=page.getByRole('button',{name:'Hide items',exact:true});
    const firstId=id('Two-Stone Ring','regular',ring[0][0]);

@@ -9,7 +9,7 @@ const base = new URL('/', process.argv[2]).href;
       const page = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
       await page.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
       await page.goto(base + '#filter-records');
-      const search = page.getByRole('textbox', { name: 'Search item filter records' });
+      const search = page.getByRole('combobox', { name: 'Search item filter records' });
       const panel = page.locator('[data-filter-records]');
       const more = panel.locator('[data-filter-more]');
       const rows = panel.locator('ul > li');

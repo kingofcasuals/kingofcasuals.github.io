@@ -58,7 +58,7 @@ for(const name of [...removed,'Studded Boots','Golden Caligae','Golden Greaves']
    const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    await p.goto(base+'#items');
-   const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const search=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const q of ['Rough Greaves','rough greaves boots']){
     await search.fill(q);await details('Rough Greaves').waitFor();
     assert.equal(await details('Rough Greaves').getAttribute('data-item-id'),id('Rough Greaves'));

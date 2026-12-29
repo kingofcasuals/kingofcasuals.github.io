@@ -56,7 +56,7 @@ const cases=[
   await p.goto('about:blank');
   const requested=[]; p.on('request',r=>requested.push(r.url()));
   await p.goto(base+'#items',{waitUntil:'domcontentloaded'});
-  const q=p.getByRole('textbox',{name:'Search item catalogue'}),version=p.getByRole('combobox',{name:'Version'});
+  const q=p.getByRole('combobox',{name:'Search item catalogue'}),version=p.getByRole('combobox',{name:'Version'});
   const card=id=>p.locator('[data-item-id='+JSON.stringify(id)+']').locator('..');
   const detail=id=>p.locator('[data-item-id='+JSON.stringify(id)+']');
   const effect=id=>card(id).locator(':scope > [data-item-effect-hint]');

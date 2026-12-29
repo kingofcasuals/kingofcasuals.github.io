@@ -14,7 +14,7 @@ const rows=[
  try{for(const width of [390,1920]){
   const p=await b.newPage({viewport:{width,height:850}});p.setDefaultTimeout(12000);
   await p.route('**/*',r=>r.request().url().startsWith(home)?r.continue():r.abort());
-  await p.goto(home+'#items');const search=p.getByRole('textbox',{name:'Search item catalogue'});
+  await p.goto(home+'#items');const search=p.getByRole('combobox',{name:'Search item catalogue'});
   const open=p.getByRole('button',{name:'Show items',exact:true});
   if(await open.isVisible())await open.click();
   for(const family of ['Arm','Leg']){

@@ -57,7 +57,7 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
    const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    await p.goto(base+'#items');
-   const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const search=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const q of ['Rusted Cuirass','rusted cuirass armour']){
     await search.fill(q);
     await details('Rusted Cuirass').waitFor();

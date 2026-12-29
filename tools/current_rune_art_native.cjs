@@ -75,7 +75,7 @@ async function run(part,baseArgument){
   };
 
   const status=p.locator('#page-search-roadmap.active [data-item-status]');
-  const query=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+  const query=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
   const version=p.getByRole('combobox',{name:'Version',exact:true});
   const cold=async()=>{
    await p.goto('about:blank');await p.goto(base+'#items');

@@ -23,7 +23,7 @@ async function position(loc){
    p.setDefaultTimeout(12000);
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#items',{waitUntil:'domcontentloaded'});
-   const query=p.getByRole('textbox',{name:'Search item catalogue'});
+   const query=p.getByRole('combobox',{name:'Search item catalogue'});
    const opener=p.getByRole('button',{name:'Details for Original Sin',exact:true});
    const panel=p.getByRole('region',{name:'Original Sin item details'});
    const close=panel.getByRole('button',{name:'Close item details'});

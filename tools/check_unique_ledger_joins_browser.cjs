@@ -21,7 +21,7 @@ const cases=[
    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(10000);
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#items');
-   const search=p.getByRole('textbox',{name:'Search item catalogue'});
+   const search=p.getByRole('combobox',{name:'Search item catalogue'});
    for(const [slug,entity,change,policy,ledger=slug] of cases){
     const key='unique:'+slug+':regular',id='p100-gear-unique-'+ledger;
     await search.fill(entity);

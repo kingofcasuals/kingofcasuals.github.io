@@ -90,7 +90,7 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    async function open(key,name){await p.goto(base+'#item='+encodeURIComponent(key));const box=panel(name);await box.waitFor();return box;}
    await p.goto(base+'#items');
-   const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const search=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const [name,query] of [
     ['Leather Buckler','leather bucklers'],
     ['Descry Crest Shield','descry crest shields'],

@@ -33,7 +33,7 @@ const patchId = 'p100-gear-base-conqueror-plate';
         });
         await page.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
         await page.goto(base + '#items');
-        const search = page.getByRole('textbox', { name: 'Search item catalogue', exact: true });
+        const search = page.getByRole('combobox', { name: 'Search item catalogue', exact: true });
         const link = page.locator('[data-patch-origin="' + itemId + '"]');
         const old = page.locator('#page-p100 [data-eid="' + patchId + '"] .toggle-label');
         await search.fill('Conqueror Plate');

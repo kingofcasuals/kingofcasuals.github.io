@@ -14,7 +14,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     hits.push(r.request().url().slice(base.length));return r.continue();
    });
    await page.goto(base+'#items');
-   const query=page.getByRole('textbox',{name:'Search item catalogue'});
+   const query=page.getByRole('combobox',{name:'Search item catalogue'});
    await query.fill('Crimson Amulet');
    await page.getByRole('button',{name:'Details for Crimson Amulet',exact:true}).press('Enter');
    const verify=async(name,line,archivedLine)=>{
