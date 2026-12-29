@@ -45,7 +45,36 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    A.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
    A.equal(await card.locator('[data-item-icon-links],[data-reviewed-base-art]').count(),0,name);
    A.equal(await card.locator('img,iframe').count(),1,name);
-   A.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
+   // Detail art and the viewport-lazy main-card thumbnail are different slots.
+   // Bring the exact main-card slot into view before demanding its image.
+   const thumbSelector='[data-item-card-art='+JSON.stringify(id)+']';
+   const thumb=p.locator(thumbSelector),thumbImage=thumb.locator('img');
+   try{
+    await thumb.waitFor({state:'attached'});
+    A.equal(await thumb.count(),1,name+' exact main-card thumbnail');
+    await thumb.scrollIntoViewIfNeeded();
+    A.equal(await p.locator('[data-item-card-art='+JSON.stringify(id)+'] img').getAttribute('src'),art.image,name);
+    await thumbImage.evaluate(i=>i.decode());
+    A.equal(await thumbImage.getAttribute('referrerpolicy'),'no-referrer',name);
+    const witness=await thumbImage.evaluate(i=>{
+     const r=i.getBoundingClientRect(),v=visualViewport,top=v?.offsetTop||0,left=v?.offsetLeft||0;
+     return {loaded:i.complete&&i.naturalWidth>0&&i.naturalHeight>0,natural:[i.naturalWidth,i.naturalHeight],visible:r.width>0&&r.height>0&&r.bottom>top&&r.right>left&&r.top<top+(v?.height||innerHeight)&&r.left<left+(v?.width||innerWidth)};
+    });
+    A.ok(witness.loaded&&witness.visible,JSON.stringify({name,witness}));
+    A.deepEqual(witness.natural,[art.width,art.height],name+' decoded main-card dimensions');
+   }catch(error){
+    try{
+     console.error('FAILED crossbow main-card art',JSON.stringify(await p.evaluate(({selector,id})=>{
+      const s=document.querySelector(selector),i=s?.querySelector('img'),r=s?.getBoundingClientRect(),v=visualViewport;
+      return {hash:location.hash,history:history.length,query:document.querySelector('#search-global')?.value,version:document.querySelector('[data-item-results] select')?.value,
+       status:document.querySelector('[data-item-status]')?.textContent,rows:[...document.querySelectorAll('[data-item-list] button[data-item-id]')].map(n=>n.dataset.itemId),
+       currentDetail:[...document.querySelectorAll('[data-item-list] [role=region]')].map(n=>n.getAttribute('aria-label')).filter(Boolean),expected:id,scrollY,
+       viewport:{width:v?.width||innerWidth,height:v?.height||innerHeight,top:v?.offsetTop||0,left:v?.offsetLeft||0},
+       slot:s?{connected:s.isConnected,rect:r?.toJSON(),unavailable:s.hasAttribute('data-card-art-unavailable'),image:i?.getAttribute('src'),complete:i?.complete,natural:[i?.naturalWidth,i?.naturalHeight],centerHit:r?!!s.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)):false}:null};
+     },{selector:thumbSelector,id})));
+    }catch{}
+    throw error;
+   }
    if(name==='Dedalian Crossbow')A.match(await card.innerText(),/Aimed Shot/);
    if(name==='Makeshift Crossbow')A.match(await card.innerText(),/6–11/);
   }
