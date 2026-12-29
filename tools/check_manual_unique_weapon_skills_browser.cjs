@@ -16,6 +16,17 @@ const cases=[
  try{
   for(const width of [320,390,1920]){
    const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+   // Passive, bounded local fixture evidence only; successful journeys stay silent.
+   const trace=[],started=Date.now();
+   const mark=(type,fields)=>{trace.push({type,ms:Date.now()-started,...fields});if(trace.length>80)trace.shift();};
+   const ownPath=url=>{
+    try{const u=new URL(url),b=new URL(base);return u.origin===b.origin&&(u.pathname==='/'||u.pathname==='/index.html'||(/^\/assets\/.+\.(?:js|mjs|css)$/.test(u.pathname))||u.pathname.startsWith('/data/'))?u.pathname:null;}catch{return null;}
+   };
+   page.on('request',r=>{const path=ownPath(r.url());if(path)mark('request',{path,resource:r.resourceType()});});
+   page.on('response',r=>{const path=ownPath(r.url());if(path)mark('response',{path,status:r.status()});});
+   page.on('requestfinished',r=>{const path=ownPath(r.url());if(path)mark('finished',{path});});
+   page.on('requestfailed',r=>{const path=ownPath(r.url());if(path)mark('failed',{path,error:String(r.failure()?.errorText||'').slice(0,200)});});
+   page.on('pageerror',e=>mark('pageerror',{name:e.name,message:String(e.message).slice(0,300)}));
    await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
    const open=async id=>{
     await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded'});
@@ -25,7 +36,22 @@ const cases=[
     const pane=await open('unique:'+key+':regular');
     const profile=pane.locator('[data-current-weapon-tooltip="1.0.0b"]');
     const note=profile.locator('[data-item-manual-weapon-skill="'+slug+'"]');
-    await note.waitFor();
+    try{await note.waitFor();}catch(error){
+     const diagnostic=await Promise.race([page.evaluate(id=>{
+      const panel=document.getElementById('item-panel-'+id);
+      const profile=panel?.querySelector('[data-current-weapon-tooltip="1.0.0b"]');
+      const body=panel?.querySelector('[aria-live="polite"]');
+      const root=document.querySelector('#page-search-roadmap');
+      const geometry=e=>{if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {hidden:e.hidden,display:s.display,visibility:s.visibility,rect:[r.x,r.y,r.width,r.height],clientRects:e.getClientRects().length};};
+      return {hash:location.hash,ready:document.readyState,viewActive:root?.classList.contains('active'),
+       status:root?.querySelector('[data-item-status]')?.textContent?.slice(0,250),
+       rows:[...root?.querySelectorAll('[data-item-list] button[data-item-id]')||[]].slice(0,25).map(e=>[e.dataset.itemId,e.getAttribute('aria-expanded')]),
+       panel:geometry(panel),profile:geometry(profile),notes:[...panel?.querySelectorAll('[data-item-manual-weapon-skill]')||[]].slice(0,25).map(e=>[e.dataset.itemManualWeaponSkill,geometry(e)]),
+       loader:body?.textContent?.slice(0,350),retry:!!body&&[...body.querySelectorAll('button')].some(e=>e.textContent==='Retry item details')};
+     },'unique:'+key+':regular').catch(e=>({diagnosticError:String(e).slice(0,250)})),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'DOM sample unavailable after 1000ms'}),1000))]);
+     console.error('MANUAL_UNIQUE_WEAPON_SKILL_WAIT_DIAG',JSON.stringify({engine,width,key,slug,diagnostic,trace}));
+     throw error;
+    }
     assert.equal(await note.count(),1);
     assert.match(await note.innerText(),pattern);
     assert.doesNotMatch(await note.innerText(),exclude);

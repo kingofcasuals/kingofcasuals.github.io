@@ -1,6 +1,7 @@
 """Check the built gaming site before any Pages update. Standard library only."""
 from __future__ import annotations
 import hashlib
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -19,7 +20,7 @@ from guide_assets import RETAINED_ASSET, RETAINED_VIEW, RETAINED_SUGGESTIONS, en
 from gem_engraving import ASSET as ENGRAVING_ASSET, INPUT as ENGRAVING_INPUT, payload as engraving_payload
 
 HOST = "https://kingofcasuals.github.io/"
-FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
+FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html", "robots.txt", "sitemap.xml",
          "emp1241-face.webp", "poe2-launch-countdown.webp", "gem-reshaping-emp1241.webp", "emp1241-channel.webp", "data/README.md"}
 # Site-authored illustrations, separate from GGG and third-party game art.
 HOME_EVENT_ART = {
@@ -399,10 +400,61 @@ def check_standard_upgrade_art_pins(artifact, authored, compiled_index):
                             "badge": "0.5.5 art" if id_ in refs else ""},
                     "Standard art thumbnail changed: " + id_)
 
+# A deliberately small discovery set: only the three stable, current, public
+# HTML landing URLs. The archived planner remains accessible and self-canonical,
+# but it is not promoted ahead of the current planner in this sitemap.
+DISCOVERY_PAGES = (
+    ("index.html", HOST),
+    ("passive-map/index.html", HOST + "passive-map/"),
+    ("war-atlas/index.html", HOST + "war-atlas/"),
+)
+
+class DiscoveryHead(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.canonicals = []
+        self.robot_meta = []
+
+    def handle_starttag(self, tag, attrs):
+        attr = dict(attrs)
+        if tag == "link" and "canonical" in (attr.get("rel") or "").lower().split():
+            self.canonicals.append(attr.get("href"))
+        if tag == "meta" and (attr.get("name") or "").strip().lower() in ("robots", "googlebot"):
+            self.robot_meta.append(attr.get("content"))
+
+def check_crawl_discovery(artifact, authored):
+    robots = ("User-agent: *\nAllow: /\nSitemap: " + HOST + "sitemap.xml\n").encode("utf-8")
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               + "".join("  <url><loc>" + url + "</loc></url>\n" for _, url in DISCOVERY_PAGES)
+               + "</urlset>\n").encode("utf-8")
+    for rel, expected_bytes in (("robots.txt", robots), ("sitemap.xml", sitemap)):
+        for root in (authored, artifact):
+            file = root / rel
+            require(file.is_file() and not file.is_symlink() and file.read_bytes() == expected_bytes,
+                    "Incorrect public discovery file: " + rel)
+    for rel, url in DISCOVERY_PAGES:
+        file = artifact / rel
+        require(file.is_file() and not file.is_symlink(), "Missing discovery landing page: " + rel)
+        head = DiscoveryHead()
+        head.feed(file.read_text(encoding="utf-8"))
+        require(head.canonicals == [url] and not head.robot_meta,
+                "Discovery page canonical or robots directive changed: " + rel)
+    # Retain the existing canonical and legacy fragment redirect without
+    # listing either compatibility or archived routes in the sitemap.
+    for rel, url in (("docs/poe2/index.html", HOST),
+                     ("passive-map/preview-1.0.0.html", HOST + "passive-map/preview-1.0.0.html")):
+        file = artifact / rel
+        require(file.is_file() and not file.is_symlink(), "Missing existing alternate route: " + rel)
+        head = DiscoveryHead()
+        head.feed(file.read_text(encoding="utf-8"))
+        require(head.canonicals == [url], "Existing alternate canonical changed: " + rel)
+
 def check(artifact, authored):
     artifact = Path(artifact).resolve(strict=True)
     authored = Path(authored).resolve(strict=True)
     require((artifact / ".nojekyll").is_file(), "Branch Pages needs .nojekyll")
+    check_crawl_discovery(artifact, authored)
     shot = "gem-reshaping-emp1241.webp"
     require((artifact / shot).read_bytes() == (authored / shot).read_bytes(), "Gem reshaping screenshot differs from reviewed source")
     html = (artifact / "index.html").read_text(encoding="utf-8")
