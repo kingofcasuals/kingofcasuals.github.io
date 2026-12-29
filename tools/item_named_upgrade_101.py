@@ -17,7 +17,40 @@ def load_named_upgrades(source):
     require(block_path.is_file() and not block_path.is_symlink(),'missing or linked shield block witness')
     pack['shield_block_witnesses']=json.loads(block_path.read_text(encoding='utf-8'))
     return pack
-def materialize_named_upgrades(items,files,version,pack,DIR,json_bytes,SUMMARY):
+RUNEMASTERED_LAUNCH_CHANGE={
+    'unique:ab-aeterno:runemastered':('Ab Aeterno','Boots',228,724),
+    'unique:solus-ipse:runemastered':('Solus Ipse','Helmet',226,649),
+    'unique:sine-aequo:runemastered':('Sine Aequo','Gloves',227,699),
+}
+RUNEMASTERED_LAUNCH_LEDGER='p100-gear-runemastered-ab-aeterno-solus-ipse-sine-aequo'
+RUNEMASTERED_LAUNCH_SOURCE='https://pathofexile2.com/community/post/683#:~:text=The%20Runemastered%20base%20types%20for%20Ab%20Aeterno%2C%20Solus%20Ipse%2C%20and%20Sine%20Aequo'
+def runemastered_launch_change(group,entries):
+    gid=group['id']
+    if gid not in RUNEMASTERED_LAUNCH_CHANGE:return None
+    name,slot,uid,craft=RUNEMASTERED_LAUNCH_CHANGE[gid]
+    require((group['name'],group['guide_name'],group['slot'],group['variant'],group['unique_id'],
+             group['regular_id'],[o['craft']['id'] for o in group['outcomes']])==
+            (name,name,slot,'runemastered',uid,gid.removesuffix(':runemastered')+':regular',[craft]),
+            ('Runemastered launch identity',gid))
+    matches=[e for e in entries or () if e['id']==RUNEMASTERED_LAUNCH_LEDGER]
+    require(len(matches)==1,'missing or ambiguous Runemastered launch note')
+    note=matches[0]
+    require((note['ver'],note['cat'],note['entity'],note.get('gear_kind'),note['verdict'],note['source_url'],note['delta'])==
+            ('1.0.0','Uniques & Items','Runemastered bases: Ab Aeterno, Solus Ipse and Sine Aequo',
+             'unique','BUFF','https://pathofexile2.com/community/post/683','Runemastered base types improved for Ab Aeterno, Solus Ipse and Sine Aequo.') and
+            note['source_status'].startswith('Checked against original English GGG 1.0 patch notes') and
+            'Runemastered '+name in note.get('aliases',[]) and
+            {'name':'Runemastered base improvements','url':RUNEMASTERED_LAUNCH_SOURCE,'kind':'patch'} in note.get('references',[]),
+            ('Runemastered launch note changed',gid))
+    source='ggg-100-runemastered-base-improvements'
+    value='The Runemastered base was improved in 1.0.'
+    return ({'item_coverage':'partial','change_evidence':'documented_change','change_source':source,
+             'fields':{'documented_update':{'status':'official','value':value,'source':source}},
+             'ledger_ids':[RUNEMASTERED_LAUNCH_LEDGER]},
+            {source:{'kind':'official','version':'1.0.0','section':'Unique Items','url':RUNEMASTERED_LAUNCH_SOURCE,
+                     'passage':note['delta'],'change_assertion':'documented_change','item_keys':[gid]}})
+
+def materialize_named_upgrades(items,files,version,pack,DIR,json_bytes,SUMMARY,*,entries=None):
     if pack is None:return
     require(pack.get('schema')==1 and pack.get('version')=='1.0.1' and pack.get('snapshot')=='320dfed2fa05','wrong pack version')
     groups=pack.get('groups')
@@ -120,9 +153,15 @@ def materialize_named_upgrades(items,files,version,pack,DIR,json_bytes,SUMMARY):
         if any((gid,o['outcome_id']) in blocks for o in g['outcomes']):
             projected={**g,'outcomes':[dict(o,base_block=blocks[gid,o['outcome_id']])
                        if (gid,o['outcome_id']) in blocks else o for o in g['outcomes']]}
-        envelope={'schema_version':1,'version':version,'id':gid,'record':record,'sources':{},'current_named_upgrade_101':projected}
+        change=runemastered_launch_change(g,entries)
+        sources={}
+        if change:
+            fields,sources=change
+            record.update(fields)
+        envelope={'schema_version':1,'version':version,'id':gid,'record':record,'sources':sources,'current_named_upgrade_101':projected}
         payload=json_bytes(envelope); digest=hashlib.sha256(payload).hexdigest(); path=DIR/(gid.replace(':','--')+'.'+digest+'.json')
         require(path not in files,('path collision',gid)); files[path]=payload
-        items.append({'id':gid,**{k:record[k] for k in SUMMARY},'named_upgrade_of':g['regular_id'],'detail':{'url':path.as_posix(),'sha256':digest}})
+        refs={'ledger_ids':record['ledger_ids']} if change else {}
+        items.append({'id':gid,**{k:record[k] for k in SUMMARY},**refs,'named_upgrade_of':g['regular_id'],'detail':{'url':path.as_posix(),'sha256':digest}})
     items.sort(key=lambda x:x['id'])
     require({x['id'] for x in items}==set(existing)|ids and all(x==existing[x['id']] for x in items if x['id'] in existing),'existing catalogue scope changed')

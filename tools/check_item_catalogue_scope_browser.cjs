@@ -41,7 +41,7 @@ function assertBlankCatalogueParity(index,source){
    assert.equal(typed.length,version==='current'?liveTyped:version==='historic'?olderTyped:liveTyped+olderTyped,q+' '+version+' exact slot count');
    assert.deepEqual(after.map(r=>r.id),typed.concat(related).map(r=>r.id),q+' '+version+' exact type first, all related retained in their old order');
   }
-  for(const q of ['','  ','\u0027\u0027','Broad Spear','Unique Spears','uniques two handed swords','Berek’s Grip','Runemastered Goldrim','Sanguar Resin','Iron Ring','zzzz-no-match','Charmed Shoes','Runemastered Heavy Belt Life Flask Recovery to Runic Ward','Daggerfoot Shoes','Prism Rune','Ruby Charm','Ultimate Life Flask','Unique Rings','Rapid Attacks','constructor']){
+  for(const q of ['','  ','\u0027\u0027','Broad Spear','Unique Spears','uniques two handed swords','Berek’s Grip','Runemastered Goldrim','Sanguar Resin','Iron Ring','zzzz-no-match','Charmed Shoes','Runemastered Heavy Belt Life Flask Recovery to Runic Ward','Daggerfoot Shoes','Prism Rune','Ruby Charm','Ultimate Life Flask','Unique Rings','Rapid Attacks','Crossbow','Crossbows','constructor']){
    const a=old(index,q,version),b=current(index,q,version);
    assert.deepEqual(b.ordered.map(r=>r.id),a.ordered.map(r=>r.id),version+' '+JSON.stringify(q)+' full order');
    const blank=!q.trim().replace(/'/g,'');
@@ -63,7 +63,7 @@ for(const width of [320,390,1280,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  p.setDefaultTimeout(7000);
  const stale=process.env.STALE_CATALOGUE_INDEX;
- let legacy=0,immutable=0;
+ let legacy=0,immutable=0,comparisonDetailRequests=0;
  await p.route('**/*',r=>{
   const url=r.request().url();
   if(!url.startsWith(base))return r.abort();
@@ -72,6 +72,7 @@ for(const width of [320,390,1280,1920]){
    if(stale)return r.fulfill({path:stale,contentType:'application/json'});
   }
   if(/^data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(url.slice(base.length)))++immutable;
+  if(/^data\/item-catalogue\/(?!index[.])[^/]+\.[a-f0-9]{64}\.json$/.test(url.slice(base.length)))++comparisonDetailRequests;
   return r.continue();
  });
  await p.goto(base);
@@ -92,7 +93,7 @@ for(const width of [320,390,1280,1920]){
  assert.equal(await scope.locator('option[value="historic"]').innerText(),'Older items');
  await helpSummary.press('Space');
  const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
- const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
+ const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+(n===1?' matching item.':' matching items.'),{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
  const panel=(name)=>p.getByRole('region',{name:name+' item details',exact:true});
  const exactCasterGrant=async(section,skill,level,source)=>{
@@ -122,6 +123,38 @@ for(const width of [320,390,1280,1920]){
   if(hasRows)assert.ok(await itemResults.isVisible());
   else assert.ok(await status.isVisible(),'zero-match query retains truthful visible feedback');
  };
+ if(width===320||width===390||width===1920){
+  const compare=itemResults.locator('[data-crossbow-reload-comparison]'),toggle=compare.locator(':scope > summary');
+  const expected=[["base:alloy-crossbow:regular","Alloy Crossbow · 0.70 s"],["base:conscripted-instrument:regular","Conscripted Instrument · 0.70 s"],["base:intricate-crossbow:regular","Intricate Crossbow · 0.70 s"],["base:bombard-crossbow:regular","Bombard Crossbow · 0.75 s"],["base:robust-crossbow:regular","Robust Crossbow · 0.75 s"],["base:siege-crossbow:regular","Siege Crossbow · 0.75 s"],["base:sturdy-crossbow:regular","Sturdy Crossbow · 0.75 s"],["base:blackfire-crossbow:regular","Blackfire Crossbow · 0.85 s"],["base:dedalian-crossbow:regular","Dedalian Crossbow · 0.85 s"],["base:elegant-crossbow:regular","Elegant Crossbow · 0.85 s"],["base:flexed-crossbow:regular","Flexed Crossbow · 0.85 s"],["base:infernal-crossbow:regular","Infernal Crossbow · 0.85 s"],["base:piercing-crossbow:regular","Piercing Crossbow · 0.85 s"],["base:tense-crossbow:regular","Tense Crossbow · 0.85 s"],["base:cumbrous-crossbow:regular","Cumbrous Crossbow · 0.90 s"],["base:esoteric-crossbow:regular","Esoteric Crossbow · 0.95 s"],["base:extravagant-crossbow:regular","Extravagant Crossbow · 0.95 s"],["base:construct-crossbow:regular","Construct Crossbow · 1.00 s"]];
+  const detailsBefore=comparisonDetailRequests;
+  for(const [query,total] of [['Crossbow',52],['Crossbows',50]]){
+   await search.fill(query);await counts(total);await toggle.waitFor();
+   assert.equal(await compare.getAttribute('open'),null);
+   const rowsBefore=await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId));
+   const routeBefore=await p.evaluate(()=>[location.hash,history.length]);
+   await toggle.press('Enter');
+   assert.equal(await compare.getAttribute('open'),'');
+   assert.ok(await toggle.evaluate(el=>{const r=el.getBoundingClientRect();return el===document.activeElement&&r.width>=44&&r.height>=44;}));
+   assert.equal(await toggle.innerText(),'Compare base reload times · 1.0.0.2');
+   assert.deepEqual(await compare.locator('[data-crossbow-reload-id]').evaluateAll(es=>es.map(e=>[e.dataset.crossbowReloadId,e.innerText])),expected);
+   assert.match(await compare.innerText(),/18 of 28 standard crossbow entries/);
+   assert.match(await compare.innerText(),/Not a 1\.0\.1 stat table/);
+   assert.equal(await compare.locator('[data-crossbow-reload-missing]').innerText(),'Not compared: Bleak Crossbow, Desolate Crossbow, Dyad Crossbow, Engraved Crossbow, Gemini Crossbow, Makeshift Crossbow, Painted Crossbow, Stout Crossbow, Trarthan Cannon, Varnished Crossbow. No reload value in this set; some entries are no longer obtainable.');
+   assert.deepEqual(await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),rowsBefore);
+   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),routeBefore);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await toggle.press('Space');assert.equal(await compare.getAttribute('open'),null);
+  }
+  await scope.selectOption('historic');await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  assert.equal(await compare.isVisible(),false);assert.equal(await toggle.count(),0);
+  await scope.selectOption('all');await counts(50);assert.equal(await compare.isVisible(),false);
+  await scope.selectOption('current');await counts(50);await toggle.waitFor();
+  await search.fill('Blackfire Crossbow');await counts(1);await details('Blackfire Crossbow').waitFor();
+  assert.deepEqual(await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),['base:blackfire-crossbow:regular']);
+  assert.equal(await compare.isVisible(),false);
+  await search.fill('');await p.waitForFunction(total=>document.querySelector('[data-item-status]').textContent===total+' matching items.'||document.querySelector('[data-item-status]').textContent==='Showing 1–25 of '+total+' matching items.',CURRENT);
+  assert.equal(await compare.isVisible(),false);assert.equal(comparisonDetailRequests,detailsBefore,'comparison never requests item details');
+ }
  if(width===390||width===1920){
   const rendered=itemResults.locator('button[data-item-id]');
   const rowSlots=new Map(index.map(r=>[r.id,r.slot]));

@@ -100,8 +100,14 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
      rail.scrollTo({left:rail.scrollLeft-90,behavior:'instant'});
      window.latePointerRailScrolls++;
      const before=scrollY;
-     window.scrollTo({top:before-120,behavior:'instant'});
-     window.latePointerVerticalDrifts.push({hash:new URL(event.oldURL).hash,before,after:scrollY});
+     // The native Back viewport can still be at the top on this frame.
+     // Keep the original upward displacement whenever reachable; otherwise
+     // use the same size real downward displacement only with native room.
+     const scrolling=document.scrollingElement;
+     const max=scrolling?scrolling.scrollHeight-scrolling.clientHeight:0,room=max-before;
+     const direction=before>=120?-1:room>=120?1:0,target=direction?before+direction*120:null;
+     if(direction)window.scrollTo({top:target,behavior:'instant'});
+     window.latePointerVerticalDrifts.push({hash:new URL(event.oldURL).hash,before,after:scrollY,direction,target,max,room});
     }));
    });
   });
@@ -240,15 +246,18 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    const back=await state();
    assert.equal(back.hash,'#page=media');
    assert.equal(back.documentId,before.documentId);
+   try{
    if(width===390){
     const late=await p.evaluate(()=>({rails:window.latePointerRailScrolls,vertical:window.latePointerVerticalDrifts}));
     assert.equal(late.rails,hash==='#items'?1:2,'late rail motion is a tested condition');
     assert.equal(late.vertical.length,late.rails,'each late rail injection also displaced the viewport');
     const drift=late.vertical.at(-1);
     assert.equal(drift.hash,hash,'late vertical displacement belongs to this exact return');
-    assert.ok(drift.before-drift.after>=100,'actual late vertical displacement: '+JSON.stringify(drift));
+    assert.ok(drift.direction===-1?drift.before>=120:drift.direction===1&&drift.before<120&&drift.room>=120,
+     'native room for exact 120px late displacement: '+JSON.stringify(drift));
+    assert.equal(drift.target,drift.before+drift.direction*120,'exact commanded distance and direction');
+    assert.ok((drift.after-drift.before)*drift.direction>=100,'actual late vertical displacement toward the command: '+JSON.stringify(drift));
    }
-   try{
    assert.ok(Math.abs(back.y-position.y)<=8,`Back restores Media document on ${hash} at ${width}px: expected ${position.y}, got ${back.y}`);
    }catch(error){
     if(width===390)try{

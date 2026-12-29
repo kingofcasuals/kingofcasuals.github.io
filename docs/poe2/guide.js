@@ -3690,6 +3690,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
       return read(url,detail.sha256);
      },
      navigate:changeItemCatalogue,attachArt,attachThumbnail,pruneCardArt,iconReferences,
+     itemShareLink:id=>PUBLIC_GUIDE_URL+'#item='+encodeURIComponent(id),
      rememberItemLink:(id,hash,y)=>{
       if(itemCatalogueHash())history.replaceState({...lookupSearchState(),itemPatchOrigin:{id,hash,y}},'');
      },
@@ -3859,6 +3860,13 @@ function initItemCatalogueScope(){
   }
   changeItemCatalogue({scope:button.value,q});
  });
+}
+function clearItemCatalogueQuery(){
+ const input=document.getElementById('search-global');
+ if(currentPage!=='search-roadmap'||!itemCatalogueHash()||input?.getAttribute('aria-label')!=='Search item catalogue'||!input.value)return;
+ input.focus({preventScroll:true});
+ input.value='';
+ searchGuideInput(input);
 }
 function searchGuideInput(input){
  if(filterRecordHash()){

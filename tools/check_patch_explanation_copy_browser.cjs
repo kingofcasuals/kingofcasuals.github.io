@@ -24,6 +24,7 @@ const cases=[
   take:'2–4 additional valid targets at gem levels 1–20 (previously uncapped).',
   followup:'It disagrees with the published patch-note cap. We haven’t verified which applies in play.',
   source:'https://poe2db.tw/us/Version_1.0.0',status:'prelaunch mirror; reviewed Dec 8'},
+ {"id":"p100-mech-1","query":"Corrupted Blood","patch":"p100","search":true,"take":"Damage over time → stored extra Life loss; default cap 50% max Life","beforeExample":"Damage that causes Life loss consumes an equal amount of stored Corrupted Blood, causing additional Life loss up to the stored amount. Excess recovery removes the debuff. The applying hit cannot also consume it.","followup":"Example: suppose an enemy with enough Life has 100 Corrupted Blood stored within its cap. Neither of the next two hits applies more, and the enemy does not recover Life. The first hit causes 60 Life loss before Corrupted Blood, plus 60 extra (120 total; 40 stored left). The next causes 50 Life loss before Corrupted Blood, plus only 40 extra (90 total; none stored).","source":"https://poe2db.tw/us/Version_1.0.0","officialSource":"https://pathofexile2.com/community/post/683#:~:text=The%20Corrupted%20Blood%20mechanic","status":"prelaunch mirror","unique":true,"preview":"Apply Corrupted Blood, then land a hit that doesn’t apply more. That hit can cause extra Life loss, but only up to the amount you’ve stored. Corrupted Blood doesn’t tick on its own."},
 ];
 (async()=>{
  const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
@@ -34,7 +35,7 @@ const cases=[
   for(const [index,t] of cases.entries()){
    // Cold entries keep the patch and search result paths independent.
    await p.goto('about:blank');
-   const search=index%2===0||t.draft;
+   const search=index%2===0||t.draft||t.search===true;
    await p.goto(base+(search?'#page=search-roadmap':'#'+t.id),{waitUntil:'domcontentloaded'});
    const active=p.locator('#page-'+(search?'search-roadmap':t.patch)+'.active');
    const row=active.locator('[data-eid="'+t.id+'"]');
@@ -54,6 +55,16 @@ const cases=[
    if(t.unique)assert.equal(prose.split(t.take).length-1,1,t.id+' duplicate detail');
    if(t.followup)assert.ok(prose.includes(t.followup),t.id+' lost distinct evidence/condition');
    if(t.preview)assert.ok((await row.locator('.e-delta').innerText()).includes(t.preview),t.id+' lost collapsed preview');
+   if(t.officialSource){
+    assert.ok(prose.includes(t.beforeExample),t.id+' original exact rule');
+    assert.equal(prose.split(t.followup).length-1,1,t.id+' one clearly hypothetical worked example');
+    assert.doesNotMatch(await row.locator('.e-delta').innerText(),/Example:/,t.id+' keep the closed practical summary short');
+    assert.ok(prose.includes('Patch 1.0.0'),t.id+' launch mechanic version');
+    const direct=detail.locator('.entity-refs a[href="'+t.officialSource+'"]');
+    assert.equal(await direct.count(),1,t.id+' actual direct official source');
+    assert.equal(await direct.getAttribute('target'),'_blank');
+    assert.equal(await direct.getAttribute('rel'),'noopener noreferrer');
+   }
    if(t.splitSources){
     const evidence=detail.locator('.skill-patch-scope');
     assert.deepEqual(await evidence.locator('strong').allTextContents(),['From the 1.0 patch notes:','From the 1.0.0.2 game files:']);

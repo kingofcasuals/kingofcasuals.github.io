@@ -3373,6 +3373,19 @@ def confirmed_named_equip_hint(envelope,historical,labels):
         return {}
     return {'equip_hint':dict(gates)}
 
+def confirmed_crossbow_reload(envelope,historical,labels):
+    record=envelope['record']
+    if record.get('kind')!='base' or record.get('slot')!='Crossbow' or record.get('variant')!='regular' or historical or labels.get('renamed_to') or labels.get('withdrawn_filter_notice') or 'removed' in labels.get('filter_statuses',[]):
+        return {}
+    sample=envelope.get('base_observations',{})
+    if (sample.get('build'),sample.get('name'),sample.get('variant'))!=('1.0.0.2',record['name'],'regular'):
+        return {}
+    value=sample.get('fields',{}).get('reload_time_seconds')
+    if type(value) not in (int,float) or not 0<value<10:
+        return {}
+    return {'crossbow_base_reload':{'build':'1.0.0.2','seconds':value}}
+
+
 # Exact finite closed-card effects. Details remain the authority; the index carries one exact
 # effect only from digest-pinned, already reviewed ordinary/named regular data.
 def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
@@ -3441,6 +3454,11 @@ def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
         fact={'current_source': 'https://poe2db.tw/us/Snakebite', 'kind': 'fixed_numeric', 'reference_source': 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L153', 'scope': 'native_unique_numeric', 'text': 'Targets can be affected by +1 of your Poisons at the same time'}
         if (profile.get('identity'),profile.get('source_build'),profile.get('source'),profile.get('pob_source'))==({'base': 'Spined Bracers', 'base_id': 2452, 'base_metadata': 'Metadata/Items/Armours/Gloves/FourGlovesDex5', 'name': 'Snakebite', 'slot': 'Gloves', 'unique_id': 83},'1.0.0b','https://vaal.tools/uniques/snakebite/','https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L144-L153') and profile.get('explicit_modifiers',[]).count(fact['text'])==1 and profile.get('native_fact_display_bridge',{}).get('approved_projection')==fact and envelope.get('current_unique_facts',[]).count(fact)==1:
             return {'card_effect_hint':{'kind':'additional_poison_limit','additional':1,'version':'1.0.0b'}}
+    if identity==('unique:saffell-s-frame:regular',"Saffell's Frame",'unique','Shield','regular') and detail_sha=='52f545dc1e667b344632892d1a478f65ca2daac4b5538b2b5c9fc722840a8cdb':
+        profile=envelope.get('current_weapon_tooltip',{})
+        facts=[{'current_source': 'https://vaal.tools/uniques/saffell_s_frame/', 'kind': 'fixed_effect', 'reference_source': 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L436', 'scope': 'native_unique_effect', 'text': 'Cannot Block'}, {'current_source': 'https://vaal.tools/uniques/saffell_s_frame/', 'kind': 'fixed_effect', 'reference_source': 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L437', 'scope': 'native_unique_effect', 'text': 'Modifiers to Maximum Block Chance instead apply to Maximum Resistances'}]
+        if (profile.get('build'),profile.get('name'),profile.get('slot'),profile.get('variant'),profile.get('kind'),profile.get('base'),profile.get('primary_source'))==('1.0.0b',"Saffell's Frame",'Shield','regular','unique','Emblem Crest Shield','https://vaal.tools/uniques/saffell_s_frame/') and all(profile.get('native',[]).count(fact['text'])==1 and envelope.get('current_unique_facts',[]).count(fact)==1 for fact in facts):
+            return {'card_effect_hint':{'kind': 'block_cap_to_resistances', 'cannot_block': True, 'maximum_block_to_maximum_resistances': True, 'version': '1.0.0b'}}
     return {}
 
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,patch_101=None,exact_recovery_witnesses=False,named_upgrades=None):
@@ -4986,8 +5004,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and 'removed' not in labels.get('filter_statuses',[]), 'Noncurrent compiled item cannot receive a 1.0.1 note: '+id_)
             labels['patch101']=True
         equip_hint=confirmed_named_equip_hint(envelope,historical,labels)
-        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,**equip_hint,**confirmed_card_effect_hint(envelope,historical,labels,digest),'detail':{'url':path.as_posix(),'sha256':digest}})
-    materialize_named_upgrades(items,files,version,named_upgrades,DIR,json_bytes,SUMMARY)
+        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,**equip_hint,**confirmed_card_effect_hint(envelope,historical,labels,digest),**confirmed_crossbow_reload(envelope,historical,labels),'detail':{'url':path.as_posix(),'sha256':digest}})
+    materialize_named_upgrades(items,files,version,named_upgrades,DIR,json_bytes,SUMMARY,entries=entries)
     if exact_recovery_witnesses:
         materialize_older_named_lookup(items,files,version,DIR,json_bytes,SUMMARY)
         materialize_current_currency_101(items,files,version,DIR,json_bytes,SUMMARY)

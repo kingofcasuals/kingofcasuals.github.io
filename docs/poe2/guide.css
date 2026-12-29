@@ -1039,6 +1039,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 #page-search-roadmap:has(#container-global .search-miss) .global-scope-summary{display:none}
 
 .global-query-actions{display:contents}
+#item-query-clear{display:none}
+#search-global[aria-label="Search item catalogue"]:not(:placeholder-shown)+#item-query-clear {
+ display:inline-flex;align-items:center;justify-content:center;min-inline-size:48px;min-block-size:48px;white-space:normal;max-inline-size:100%;overflow-wrap:anywhere
+}
+@media(max-width:680px){
+ #page-search-roadmap .global-query-actions:has(>#search-global[aria-label="Search item catalogue"]:not(:placeholder-shown)){
+  display:flex;flex:1 0 100%;min-inline-size:0;align-items:stretch;gap:6px
+ }
+ .global-query-actions:has(>#search-global[aria-label="Search item catalogue"]:not(:placeholder-shown))>#search-global{flex:1 1 0;min-inline-size:0}
+}
 /* A short count and the recovery actions stay above the longer scope explanation. */
 @media(max-width:680px){
  #page-search-roadmap .toolbar-row #count-global{flex:1 1 8em;margin:0;overflow-wrap:anywhere}
@@ -1226,7 +1236,12 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 [data-item-list] .item-catalogue-open > .entry-detail:not([hidden]) { display:block; }
 [data-item-list] .entry-rail-header { display:block; }
 [data-item-list] .entry-rail-close { min-height:44px; }
-[data-item-list] .entry-detail-inner > div:last-child > dl { margin:0; }
+[data-item-list] .item-copy-action {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-block:8px 0;min-inline-size:0}
+[data-item-list] .item-copy-action .btn {min-block-size:48px;min-inline-size:48px;max-inline-size:100%;white-space:normal}
+[data-item-list] .item-copy-status {color:var(--text-secondary);font-size:12px;overflow-wrap:anywhere}
+[data-item-list] .item-copy-action input {flex:1 1 100%;min-inline-size:0;max-inline-size:100%;inline-size:100%;min-block-size:48px}
+[data-item-list] .item-copy-action input[hidden] {display:none}
+[data-item-list] .entry-detail-inner > div[aria-live="polite"] > dl { margin:0; }
 .item-catalogue-pager:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}
 .item-catalogue-pager .btn {min-height:44px}
 .item-catalogue-pager:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
@@ -1477,6 +1492,17 @@ html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
 }
 :is(#page-analytics,#page-tips) details.roll-box[open] > summary > .roll-cue::after {
  transform:rotate(225deg) translateY(-.14em);
+}
+/* Campaign reward summaries pair up on desktop, but an open checklist
+   keeps the full reading width. A lone closed summary fills its own row. */
+@media (min-width:1081px) {
+ #page-tips .campaign-reward-acts {
+  display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;margin-bottom:14px;
+ }
+ #page-tips .campaign-reward-acts > details.roll-box {
+  flex:1 1 max(300px,calc((100% - 14px)/2));min-inline-size:0;max-inline-size:100%;margin-bottom:0;
+ }
+ #page-tips .campaign-reward-acts > details.roll-box[open] {flex-basis:100%}
 }
 #page-analytics .slider-grid {
  grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));

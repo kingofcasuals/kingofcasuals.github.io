@@ -27,6 +27,36 @@ const rows=[["unique:dionadair:regular",{"name":"Dionadair","slot":"Shield","bas
     if(input.name==='Nightfall')assert.match(await card.locator('[data-item-weapon-granted]').innerText(),/Soaring Midnight/);
     if(input.name==="Saffell's Frame")assert.match(await card.locator('[data-item-weapon-native]').innerText(),/Cannot Block/);
    }
+   // Exact regular Saffell tradeoff is visible before Details and not inherited by the named upgrade or ordinary base.
+   await p.goto(base+'#items',{waitUntil:'commit'});
+   const search=p.getByRole('combobox',{name:'Search item catalogue'});
+   const status=p.locator('[data-item-status]');
+   const scope=p.getByRole('combobox',{name:'Version'});await scope.waitFor();
+   assert.equal(await scope.inputValue(),'current');
+   await search.fill("Saffell's Frame");
+   await status.getByText('Showing 1–2 of 2 matching items.',{exact:true}).waitFor();
+   const normal=p.locator('button[data-item-id="unique:saffell-s-frame:regular"]');
+   const upgraded=p.locator('button[data-item-id="unique:saffell-s-frame:runemastered"]');
+   const cue=normal.locator('..').locator(':scope > [data-item-effect-hint]');
+   await cue.waitFor();
+   assert.equal(await normal.getAttribute('aria-expanded'),'false');
+   assert.equal(await upgraded.getAttribute('aria-expanded'),'false');
+   assert.equal(await cue.innerText(),'Cannot Block. Modifiers to Maximum Block Chance instead apply to Maximum Resistances.');
+   assert.equal(await cue.count(),1);
+   assert.equal(await upgraded.locator('..').locator('[data-item-effect-hint]').count(),0);
+   assert.ok(await cue.evaluate(el=>{const a=el.closest('article').getBoundingClientRect(),r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=a.left-1&&r.right<=a.right+1;}));
+   await normal.press('Enter');
+   const saffell=p.getByRole('region',{name:"Saffell's Frame item details",exact:true});
+   await saffell.locator('[data-item-weapon-native]').waitFor();
+   assert.match(await saffell.locator('[data-item-weapon-native]').innerText(),/Cannot Block/);
+   assert.match(await saffell.locator('[data-item-weapon-native]').innerText(),/Modifiers to Maximum Block Chance instead apply to Maximum Resistances/);
+   await p.goBack({waitUntil:'commit'});await p.waitForURL(/#items$/);
+   await cue.waitFor();await p.waitForFunction(()=>document.activeElement?.dataset.itemId==='unique:saffell-s-frame:regular');
+   assert.equal(await search.inputValue(),"Saffell's Frame");assert.equal(await scope.inputValue(),'current');
+   assert.equal(await normal.getAttribute('aria-expanded'),'false');
+   await search.fill('Emblem Crest Shield');
+   const ordinary=p.locator('button[data-item-id="base:emblem-crest-shield:regular"]');await ordinary.waitFor();
+   assert.equal(await ordinary.locator('..').locator('[data-item-effect-hint]').count(),0);
    for(const [id,name,selector] of [
     ['unique:calgyra-s-arc:regular',"Calgyra's Arc",'[data-named-forged-base-id="5611"]'],
     ['unique:svalinn:regular','Svalinn','[data-svalinn-forge-outcomes]'],

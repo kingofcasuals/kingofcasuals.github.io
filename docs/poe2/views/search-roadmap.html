@@ -14,7 +14,8 @@
         </div>
         <div class="toolbar-row">
           <div class="global-query-actions">
-            <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search names, Ascendancy points or mechanics…" oninput="searchGuideInput(this)">
+            <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search names, Ascendancy points or mechanics…" spellcheck="false" autocorrect="off" autocapitalize="none" oninput="searchGuideInput(this)">
+            <button type="button" class="btn" id="item-query-clear" aria-label="Clear item search" aria-controls="search-global" onclick="clearItemCatalogueQuery()">Clear</button>
             <button type="button" class="btn" id="global-results-jump" data-global-patch-only aria-controls="container-global" hidden>Go to results</button>
           </div>
           <select id="cat-global" aria-label="Patch category" class="filter-select" onchange="renderPatchPage('global')">

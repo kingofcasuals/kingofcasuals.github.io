@@ -137,6 +137,21 @@ if(require.main===module)(async()=>{
     const chapter=page.locator('#page-classes.active');
     const first=chapter.locator('#class-grid-container .class-card .class-name').first();
     await first.waitFor();
+    // Exact current class-choice advice must be present before expanding patch history.
+    for(const [id,answer] of [
+     ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],
+     ['cls-sorceress',"Stormweaver: elemental spells. Chronomancer: time and cooldown tools. If you take Phased Form, you take 30% less damage, but 4 seconds after taking damage from an enemy hit you take damage equal to 30% of that hit. Disciple of Varashta: Djinns."]
+    ]){
+     const card=chapter.locator('#'+id),choices=card.locator('.class-guide > div').filter({hasText:'Which Ascendancy?'});
+     assert.equal(await choices.count(),1,id+' one practical choice');
+     assert.equal(await choices.isVisible(),true,id+' practical choice visible by default');
+     assert.equal(await choices.innerText(),'Which Ascendancy? '+answer,id+' exact current optional-node tradeoffs');
+     assert.equal(await card.locator('.asc-box.open').count(),0,id+' history remains optional');
+     assert.ok(await card.evaluate(el=>{
+      const guide=el.querySelector(':scope > .class-guide');
+      return [...el.querySelectorAll(':scope > .asc-box')].every(box=>guide.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING);
+     }),id+' practical decision before historic choices');
+    }
     const unfiltered=await chapter.locator('#class-grid-container .class-card').count();
     assert.ok(unfiltered>=10);
     const firstBox=await first.boundingBox();

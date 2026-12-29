@@ -21,7 +21,7 @@ const base=new URL('/',process.argv[2]).href;
  assert.ok(indexURL,'expected the published item index to load');
  const indexResponse=await p.request.get(indexURL);assert.equal(indexResponse.status(),200);
  const index=(await indexResponse.json()).items;assert.ok(Array.isArray(index));
- const guideArt=require('node:fs').readdirSync(require('node:path').join(__dirname,'../docs/poe2/assets/currency-guide'));assert.equal(guideArt.length,17);
+ const guideArt=require('node:fs').readdirSync(require('node:path').join(__dirname,'../docs/poe2/assets/currency-guide'));assert.equal(guideArt.length,20);
  require('./named_upgrade_catalogue_scope.cjs').assertFixedUpgradeIndex(index);
  const expected=Number(process.argv[3]||index.filter(item=>!item.historical_identity).length);
  assert.ok(Number.isInteger(expected)&&expected>=25);
@@ -202,6 +202,7 @@ const base=new URL('/',process.argv[2]).href;
    await ver.selectOption('current');
   }
  }
+ const currencyUses={"currency:artificer-s-orb:regular":"Adds an Augment Socket to martial weapons, wands, staves or armour.","currency:gemcutter-s-prism:regular":"Improves Skill Gem quality, not support sockets.","currency:blacksmith-s-whetstone:regular":"Improves martial weapon quality.","currency:arcanist-s-etcher:regular":"Improves quality of wands, staves or sceptres.","currency:armourer-s-scrap:regular":"Improves armour quality.","currency:glassblower-s-bauble:regular":"Improves flask quality."};
  // Three exact shared-table rows: source is the table, not an unverified individual tooltip.
  for(const [name,id,slot,copy] of [["Artificer's Orb","currency:artificer-s-orb:regular","Orb","Add an Augment Socket to a martial weapon, wand, staff or armour."],["Gemcutter's Prism","currency:gemcutter-s-prism:regular","Stackable Currency","Improve the quality of a Skill Gem. This is different from adding support sockets."],["Blacksmith's Whetstone","currency:blacksmith-s-whetstone:regular","Stackable Currency","Improve the quality of a martial weapon."]]){
   await search.fill(name);
@@ -211,6 +212,13 @@ const base=new URL('/',process.argv[2]).href;
   assert.deepEqual(await global.locator('[data-item-results] button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[id]);
   assert.equal(await opener.evaluate(e=>e.closest('article').querySelector('.item-result-meta').innerText),'Currency · '+slot+' · 1.0.1');
   assert.equal(await opener.getAttribute('aria-expanded'),'false');
+  const use=opener.locator('..').locator(':scope > [data-item-effect-hint]');
+  assert.equal(await use.count(),1,id+' exactly one closed practical use');
+  assert.equal(await use.innerText(),currencyUses[id]);assert.equal(await use.isVisible(),true);
+  assert.ok(await use.evaluate(e=>{const b=e.getBoundingClientRect(),c=e.closest('article').getBoundingClientRect();return b.width>0&&b.height>0&&b.left>=c.left-.5&&b.right<=c.right+.5&&e.scrollWidth<=e.clientWidth+1;}),id+' closed-use text fits its card');
+  const entry=index.find(r=>r.id===id);
+  assert.equal(entry.card_effect_hint.kind,'currency_use');assert.equal(entry.card_effect_hint.version,'1.0.1');
+  assert.equal(net.filter(url=>url.includes(entry.detail.url)).length,0,id+' no detail fetch to show effect');
   const slug=id.split(':')[1],matches=guideArt.filter(n=>n.startsWith(slug+'.')&&/\.[a-f0-9]{64}\.svg$/.test(n));
   assert.equal(matches.length,1,'exact authored illustration for '+id);
   const illustration=opener.locator('..').locator('[data-currency-guide-illustration="'+id+'"]');
@@ -257,6 +265,13 @@ const base=new URL('/',process.argv[2]).href;
   assert.deepEqual(await global.locator('[data-item-results] button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[id]);
   assert.equal(await opener.evaluate(e=>e.closest('article').querySelector('.item-result-meta').innerText),'Currency · '+slot+' · 1.0.1');
   assert.equal(await opener.getAttribute('aria-expanded'),'false');
+  const use=opener.locator('..').locator(':scope > [data-item-effect-hint]');
+  assert.equal(await use.count(),1,id+' exactly one closed practical use');
+  assert.equal(await use.innerText(),currencyUses[id]);assert.equal(await use.isVisible(),true);
+  assert.ok(await use.evaluate(e=>{const b=e.getBoundingClientRect(),c=e.closest('article').getBoundingClientRect();return b.width>0&&b.height>0&&b.left>=c.left-.5&&b.right<=c.right+.5&&e.scrollWidth<=e.clientWidth+1;}),id+' closed-use text fits its card');
+  const entry=index.find(r=>r.id===id);
+  assert.equal(entry.card_effect_hint.kind,'currency_use');assert.equal(entry.card_effect_hint.version,'1.0.1');
+  assert.equal(net.filter(url=>url.includes(entry.detail.url)).length,0,id+' no detail fetch to show effect');
   const slug=id.split(':')[1],matches=guideArt.filter(n=>n.startsWith(slug+'.')&&/\.[a-f0-9]{64}\.svg$/.test(n));
   assert.equal(matches.length,1,'exact authored illustration for '+id);
   const illustration=opener.locator('..').locator('[data-currency-guide-illustration="'+id+'"]');

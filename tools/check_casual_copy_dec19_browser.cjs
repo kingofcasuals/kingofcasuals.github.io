@@ -54,8 +54,34 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   assert.equal(await rewardRows.first().isVisible(),false);
   await migrationSummary.press('Enter');assert.equal(await tips.isVisible(),false);
   const rewardOrigin=await p.evaluate(()=>[location.hash,history.length]);
+  const actLayout=async()=>p.locator('#page-tips.active .campaign-reward-acts').evaluate(group=>{
+   const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};};
+   return {group:rect(group),cards:[...group.querySelectorAll(':scope > details')].map(card=>({id:card.id,open:card.open,...rect(card)}))};
+  });
+  const withinActLayout=layout=>assert.ok(layout.cards.every(c=>c.left>=layout.group.left-.5&&c.right<=layout.group.right+.5&&c.width>0),JSON.stringify(layout));
+  const fullActWidth=(layout,index)=>{withinActLayout(layout);assert.ok(Math.abs(layout.cards[index].width-layout.group.width)<=1,JSON.stringify(layout));};
+  const closedActs=await actLayout();
+  assert.deepEqual(closedActs.cards.map(c=>c.id),Array.from({length:6},(_,i)=>'act'+(i+1)+'-permanent-rewards'));
+  assert.ok(closedActs.cards.every(c=>!c.open));
+  withinActLayout(closedActs);
+  if(width===1920){
+   for(let i=0;i<6;i+=2){
+    const left=closedActs.cards[i],right=closedActs.cards[i+1];
+    assert.ok(Math.abs(left.top-right.top)<=1&&Math.abs(left.right+14-right.left)<=1&&
+     Math.abs(left.left-closedActs.group.left)<=1&&Math.abs(right.right-closedActs.group.right)<=1&&
+     Math.abs(left.width-right.width)<=1,JSON.stringify(closedActs));
+    if(i)assert.ok(left.top>=Math.max(closedActs.cards[i-2].bottom,closedActs.cards[i-1].bottom)+13,JSON.stringify(closedActs));
+   }
+  }else{
+   for(let i=0;i<6;i++){
+    fullActWidth(closedActs,i);
+    if(i)assert.ok(closedActs.cards[i].top>=closedActs.cards[i-1].bottom,JSON.stringify(closedActs));
+   }
+  }
   await p.keyboard.press('Tab');assert.ok(await rewardSummary.evaluate(el=>el===document.activeElement));
   await p.keyboard.press('Enter');assert.equal(await rewards.evaluate(el=>el.open),true);
+  const openFirstAct=await actLayout();fullActWidth(openFirstAct,0);
+  assert.ok(openFirstAct.cards.slice(1).every(c=>!c.open&&c.top>=openFirstAct.cards[0].bottom),JSON.stringify(openFirstAct));
   assert.equal(await rewardRows.count(),5);
   const expected=[["Clearfell","https://poe2db.tw/us/Clearfell","Defeat Beira of the Rotten Pack. Use the Head of the Winter Wolf.","+10% Cold Resistance"],["Hunting Grounds","https://poe2db.tw/us/Hunting_Grounds","Defeat the Crowbell. Use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["Freythorn","https://poe2db.tw/us/Freythorn","Defeat the King in the Mists. Use the Gembloom Skull.","+30 to maximum Spirit"],["Ogham Farmlands","https://poe2db.tw/us/The_Lost_Lute","Find Una’s Lute and return it to Una in Clearfell Encampment. Use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["Ogham Manor","https://poe2db.tw/us/Ogham_Manor","Defeat Candlemass, the Living Rite. Use Candlemass’ Essence.","+20 to maximum Life"]];
   assert.deepEqual(await rewardRows.evaluateAll(rows=>rows.map(row=>{
@@ -92,6 +118,9 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.keyboard.press('Tab');assert.ok(await act2Summary.evaluate(el=>el===document.activeElement));
   await p.keyboard.press('Enter');assert.equal(await act2.evaluate(el=>el.open),true);
   assert.equal(await rewards.evaluate(el=>el.open),false);
+  const openSecondAct=await actLayout();fullActWidth(openSecondAct,0);fullActWidth(openSecondAct,1);
+  assert.ok(openSecondAct.cards.slice(2).every(c=>!c.open&&c.top>=openSecondAct.cards[1].bottom)&&
+   openSecondAct.cards[1].top>=openSecondAct.cards[0].bottom,JSON.stringify(openSecondAct));
   assert.equal(await act2Rows.count(),4);
   const act2Expected=[["Keth","https://poe2db.tw/us/Keth","Defeat Kabala, Constrictor Queen. Use the Book of Specialisation.","2 Weapon Set Passive Skill Points"],["Valley of the Titans","https://poe2db.tw/us/Valley_of_the_Titans","Find the Kabala Clan Relic in Keth and the Sun Clan Relic in the Bone Pits. Put both in the altar and choose one bonus.","+1 Charm Slot and either 30% increased Charm Charges gained (Kabala) or 30% increased Charm Effect Duration (Sun)"],["Deshar","https://poe2db.tw/us/Traditions_Toll","Find the Final Letter and take it to Shambrin at the Ardura Caravan. Speak to her for the Book of Specialisation, then use it.","2 Weapon Set Passive Skill Points"],["The Spires of Deshar","https://poe2db.tw/us/The_Spires_of_Deshar","Interact with the Sisters of Garukhan shrine.","+10% Lightning Resistance"]];
   assert.deepEqual(await act2Rows.evaluateAll(rows=>rows.map(row=>{
