@@ -329,7 +329,7 @@ try{
   }
   await p.goto(site+'#items');
   const version=p.getByRole('combobox',{name:'Version',exact:true});
-  const q=p.getByRole('textbox',{name:'Search item catalogue'});await q.waitFor();
+  const q=p.getByRole('combobox',{name:'Search item catalogue'});await q.waitFor();
   for(const name of data.historical_only){
    await version.selectOption('current');
    await q.fill(name);

@@ -47,7 +47,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
   await homeSearch.fill('The Raven’s Flock');await homeSearch.press('Enter');
   const active=page.locator('#page-search-roadmap.active');await active.waitFor();
   await active.getByRole('button',{name:'Item catalogue',exact:true}).click();
-  const search=page.getByRole('textbox',{name:'Search item catalogue'});
+  const search=page.getByRole('combobox',{name:'Search item catalogue'});
   const details=n=>page.getByRole('button',{name:'Details for '+n,exact:true});
   const panel=n=>active.getByRole('region',{name:n+' item details',exact:true});
   const section=n=>panel(n).locator('[data-current-item-reference]');

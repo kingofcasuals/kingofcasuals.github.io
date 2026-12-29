@@ -24,7 +24,7 @@ const removals={'bladed':'Bladed Quarterstaff','guardian':'Guardian Quarterstaff
    assert.doesNotMatch(await fox.innerText(),/Required level|How to get it|Bat Idol/);
    for(const [slug,name]of Object.entries(removals)){
     await p.goto(base+'#items',{waitUntil:'commit'});
-    const query=p.getByRole('textbox',{name:'Search item catalogue'});
+    const query=p.getByRole('combobox',{name:'Search item catalogue'});
     const version=p.getByRole('combobox',{name:'Version'});
     await query.fill(name);await version.selectOption('current');
     await p.getByText('No match in the item catalogue.',{exact:true}).waitFor();

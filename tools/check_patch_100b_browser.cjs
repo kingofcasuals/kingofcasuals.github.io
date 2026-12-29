@@ -280,7 +280,7 @@ const cases=[
    A.equal(await conduit.locator('a').getAttribute('href'),fixURL);
    A.equal(await p.locator('#page-classes [data-hotfix100b]').count(),1);
    await p.goto(base+'#items');
-   const query=p.getByRole('textbox',{name:'Search item catalogue'});
+   const query=p.getByRole('combobox',{name:'Search item catalogue'});
    await p.getByRole('combobox',{name:'Version'}).selectOption('current');
    await query.fill('The Mutable Star');
    const star=p.getByRole('button',{name:'Details for The Mutable Star',exact:true});

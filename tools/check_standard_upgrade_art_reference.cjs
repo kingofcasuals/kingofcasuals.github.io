@@ -66,7 +66,7 @@ module.exports=async(browser,base)=>{
     return route.abort();
    });
    await p.goto(base+'#items');
-   const query=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const query=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const [id,x] of Object.entries(pins)){
     const name=(x.variant==='runeforged'?'Runeforged ':'Runemastered ')+x.name;
     const before=details.length;await query.fill(name);

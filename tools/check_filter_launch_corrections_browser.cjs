@@ -68,7 +68,7 @@ function compare(rows){
    if(label==='Listed as removed')return ['removed',n,''].join('|');
    const [group,cl]=label.split(' · ');return [group==='New filter name'?'new':'class',n,cl].join('|');
   })));
-  const filter=p.getByRole('textbox',{name:'Search item filter records'});
+  const filter=p.getByRole('combobox',{name:'Search item filter records'});
   const panel=p.locator('[data-filter-records]');
   const shared=panel.getByText('not what happens to items you already own.',{exact:false});
   assert.equal(await shared.count(),1);
@@ -118,7 +118,7 @@ function compare(rows){
    assert.doesNotMatch(await reclass.innerText(),/drop|require|assignment/i);
   }finally{await proof.close();}
   await p.goto(base+'#items');
-  const search=p.getByRole('textbox',{name:'Search item catalogue'});
+  const search=p.getByRole('combobox',{name:'Search item catalogue'});
   await search.waitFor();
   for(const [former,name,id] of pairs){
    const button=p.locator('[data-item-id='+JSON.stringify(id)+']');

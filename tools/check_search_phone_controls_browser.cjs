@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(9000);
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await p.goto(base+'#items');const version=p.getByRole('combobox',{name:'Version'});await version.waitFor();
- const scope=p.getByRole('group',{name:'Search scope'}), search=p.getByRole('textbox',{name:'Search item catalogue'});
+ const scope=p.getByRole('group',{name:'Search scope'}), search=p.getByRole('combobox',{name:'Search item catalogue'});
  const extras=p.locator('#page-search-roadmap.active > #search-extras');
  const roadmap=extras.locator('#untouched-grid'),community=extras.locator('#follow-emp1241'),extrasSummary=extras.locator(':scope > summary');
  const credits=p.locator('#page-search-roadmap.active > details.roll-box').filter({hasText:'Image Credits & Primary Patch Note Sources'});
@@ -30,7 +30,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   assert.ok(metrics.every(([h,font],i)=>font===original[i][1]&&Math.abs(h-original[i][0])<.05),'desktop sizing must match the release (allowing subpixel browser rounding)');await before.close();
  }
  await scope.getByRole('button',{name:'1.0 loot-filter changes'}).press('Enter');
- const filterSearch=p.getByRole('textbox',{name:'Search item filter records'});await filterSearch.waitFor();
+ const filterSearch=p.getByRole('combobox',{name:'Search item filter records'});await filterSearch.waitFor();
  await closedExtras();
  await p.keyboard.press('Tab');assert.ok(await filterSearch.evaluate(n=>n===document.activeElement));assert.equal(await filterSearch.evaluate(n=>getComputedStyle(n).outlineStyle),'solid');
  if(width<=390){
@@ -143,7 +143,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  assert.deepEqual(await lookupSnapshot(),beforeExtras);
  await scope.getByRole('button',{name:'Patch changes',exact:true}).press('Enter');
  await p.waitForURL('**/#page=search-roadmap');
- await p.getByRole('textbox',{name:'Search patch changes'}).fill('Restricted Room');
+ await p.getByRole('combobox',{name:'Search patch changes'}).fill('Restricted Room');
  await p.locator('#container-global [data-eid="p101-hf5-secrets-of-the-ancients-restricted-room"]').waitFor();
  assert.equal(await p.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
  await closedExtras();

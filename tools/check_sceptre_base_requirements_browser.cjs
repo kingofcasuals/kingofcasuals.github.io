@@ -35,7 +35,7 @@ async function check(b,width){
   const p=await c.newPage();
   p.setDefaultTimeout(10000);
   await p.goto(host+'#items');
-  const search=p.getByRole('textbox',{name:'Search item catalogue'});
+  const search=p.getByRole('combobox',{name:'Search item catalogue'});
   const show=p.getByRole('button',{name:'Show items',exact:true});
   await show.waitFor();
   if(phone)await show.tap();else await show.press('Enter');

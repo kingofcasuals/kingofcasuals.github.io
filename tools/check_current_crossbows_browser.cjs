@@ -46,7 +46,7 @@ const id=s=>'base:'+s.toLowerCase().replaceAll(' ','-')+':regular';
    const panel=n=>p.getByRole('region',{name:n+' item details',exact:true});
    const open=async(k,n)=>{await p.goto(base+'#item='+encodeURIComponent(k));const t=panel(n);await t.waitFor();return t;};
    await p.goto(base+'#items');
-   const q=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const q=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const query of ['Makeshift Crossbow','makeshift crossbows']){
     await q.fill(query);await details('Makeshift Crossbow').waitFor();
     assert.equal(await details('Makeshift Crossbow').getAttribute('data-item-id'),makeshift);

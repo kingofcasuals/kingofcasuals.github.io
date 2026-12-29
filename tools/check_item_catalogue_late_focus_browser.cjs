@@ -45,7 +45,7 @@ const base = new URL('/', process.argv[2]).href;
           return route.continue();
         });
         await page.goto(base + '#items');
-        const search = page.getByRole('textbox', { name: 'Search item catalogue', exact: true });
+        const search = page.getByRole('combobox', { name: 'Search item catalogue', exact: true });
         const outer = page.getByRole('button', { name: 'Details for Beetlebite', exact: true });
         const detail = page.getByRole('region', { name: 'Beetlebite item details', exact: true });
         await search.fill('Beetlebite');

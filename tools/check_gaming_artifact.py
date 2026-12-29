@@ -15,7 +15,7 @@ from item_range_observations import PATH as RANGE_OBSERVATIONS
 from item_consumable_charge_observations import PATH as CHARGE_OBSERVATIONS
 from item_before_comparisons import PATH as BEFORE_COMPARISONS
 from client_numeric_assets import ASSET as CLIENT_NUMERIC_ASSET, assemble_client_numeric
-from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassemble
+from guide_assets import RETAINED_ASSET, RETAINED_VIEW, RETAINED_SUGGESTIONS, entry_art_files, reassemble
 from gem_engraving import ASSET as ENGRAVING_ASSET, INPUT as ENGRAVING_INPUT, payload as engraving_payload
 
 HOST = "https://kingofcasuals.github.io/"
@@ -567,7 +567,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or PASSIVE_MAP_ASSET.fullmatch(rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or HOME_EVENT_ART_PATH.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
+                linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or PASSIVE_MAP_ASSET.fullmatch(rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or RETAINED_SUGGESTIONS.fullmatch(rel) or BACKDROP.fullmatch(rel) or HOME_EVENT_ART_PATH.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 client_asset = CLIENT_NUMERIC_ASSET.fullmatch(rel)
                 engraving_asset = ENGRAVING_ASSET.fullmatch(rel)
                 digest = retained[4] if retained else linked[1] if linked else client_asset[3] if client_asset else engraving_asset[1] if engraving_asset else None

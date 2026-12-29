@@ -55,7 +55,7 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
   assert.equal(await page.evaluate(()=>window.itemReveals),0,'do not reinterpret Reload as a new item link');
 
   await page.goto(base+'#filter-records');
-  const query=page.getByRole('textbox',{name:'Search item filter records'});
+  const query=page.getByRole('combobox',{name:'Search item filter records'});
   await query.fill('Ornate Buckler');
   const link=page.locator('[data-filter-records] a[href="'+hash+'"]');
   await link.press('Enter');
@@ -80,7 +80,7 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
    try{
     const pending=page.waitForRequest(r=>r.url().startsWith(base+'data/item-catalogue/index.'));
     await page.goto(base+hash,{waitUntil:'domcontentloaded'});await pending;
-    const search=page.getByRole('textbox',{name:'Search item catalogue'});
+    const search=page.getByRole('combobox',{name:'Search item catalogue'});
     if(key==='ArrowRight')await search.press(key);
     else await page.keyboard.press(key); // Intent without a change of active control.
     release();await ready();
@@ -98,7 +98,7 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
   // A former name, a precise variant and a grouped patch must round-trip to
   // the item we actually selected, even if more than one item shares the note.
   await page.goto(base+'#items');
-  const search=page.getByRole('textbox',{name:'Search item catalogue',exact:true});
+  const search=page.getByRole('combobox',{name:'Search item catalogue',exact:true});
   for(const [term,key,target] of [
    ['Sword Spear','base:bladed-spear:regular','p100-checked-bladed-spear'],
    ['Wyrm Quarterstaff','base:aeonic-quarterstaff:regular','p100-gear-weapon-wyrm-quarterstaff'],

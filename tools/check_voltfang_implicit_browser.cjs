@@ -52,7 +52,7 @@ A.deepEqual(ledger,[icon,212,212,{source:'poe2db',card:'https://poe2db.tw/us/Vol
     const peer=id===cases[0][1]?cases[1][1]:cases[0][1];
     A.deepEqual(art[id],{image:icon,source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),width:212,height:212,version:'1.0.0',shared_with:[peer]});
     A.deepEqual(rows.get(id).thumbnail,{image:icon,width:212,height:212,badge:'Shared art'});
-    await p.goto(base+'#items');const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});await search.fill(name);
+    await p.goto(base+'#items');const search=p.getByRole('combobox',{name:'Search item catalogue',exact:true});await search.fill(name);
     const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});await toggle.waitFor();
     A.equal(await toggle.getAttribute('data-item-id'),id);A.equal(await toggle.getAttribute('aria-expanded'),'false');
     await decoded('[data-item-card-art="'+id+'"] img');

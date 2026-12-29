@@ -24,7 +24,7 @@ const promotedURLs=new Map([...promoted].map(id=>[exactArt[id].image,exactArt[id
      return r.abort();
     });
     await page.goto(base+'#item='+encodeURIComponent(nameToId('Penetrating Quiver')),{waitUntil:'domcontentloaded'});
-    const textbox=page.getByRole('textbox',{name:'Search item catalogue'});
+    const textbox=page.getByRole('combobox',{name:'Search item catalogue'});
     const version=page.getByRole('combobox',{name:'Version'});
     const status=page.locator('[data-item-status]');
     const details=name=>page.getByRole('button',{name:'Details for '+name,exact:true});

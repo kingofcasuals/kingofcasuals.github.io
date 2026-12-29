@@ -3,7 +3,7 @@ const host=process.argv[2];(async()=>{const b=await chromium.launch({executableP
 const p=await b.newPage({viewport:{width:w,height:760},reducedMotion:'reduce'});p.setDefaultTimeout(4500);
 await p.route('**/*',r=>r.request().url().startsWith(host)?r.continue():r.abort());
 const expectFocus=async(loc)=>p.waitForFunction(el=>document.activeElement===el,await loc.elementHandle());
-await p.goto(host+'#items');const s=p.getByRole('textbox',{name:'Search item catalogue'});
+await p.goto(host+'#items');const s=p.getByRole('combobox',{name:'Search item catalogue'});
 const show=p.getByRole('button',{name:'Show items',exact:true});
 await show.waitFor();assert.equal(await show.getAttribute('aria-expanded'),'false');
 assert.equal(await p.getByRole('button',{name:'Next results'}).count(),0);
@@ -42,7 +42,7 @@ await open.tap();await touch.getByRole('button',{name:'Hide items',exact:true}).
 await open.waitFor();
 const version=touch.getByRole('combobox',{name:'Version'});
 await version.selectOption('historic');
-const search=touch.getByRole('textbox',{name:'Search item catalogue'});
+const search=touch.getByRole('combobox',{name:'Search item catalogue'});
 await search.fill('Forbidden Gaze');
 await touch.getByRole('button',{name:'Details for Forbidden Gaze',exact:true}).tap();
 await touch.getByRole('region',{name:'Forbidden Gaze item details'}).waitFor();

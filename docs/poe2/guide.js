@@ -3881,7 +3881,7 @@ const HISTORY_GEM_TIP_VISIT=performance.timeOrigin;
 function initGuideView(id){
  if(initializedGuideViews.has(id))return;
  if(id==='overview'){
-  initEventClocks();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();initHomeResourceLinks();
+  initEventClocks();initHomeBuildSearch();initSearchTypeahead(document.getElementById("home-build-query"));initHomeSkillSynergy();initHomeWatchlistLinks();initHomeResourceLinks();
  }else if(id==='p100'){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();initAmendmentReviews();
   document.getElementById('history-search-jump')?.addEventListener('click',()=>{
@@ -3904,7 +3904,7 @@ function initGuideView(id){
  }else if(id==='archive'){
   initLedgerControls(id);
  }else if(id==='search-roadmap'){
-  initLedgerControls('global');initItemCatalogueScope();renderUntouched();
+  initLedgerControls('global');initItemCatalogueScope();initSearchTypeahead(document.getElementById('search-global'));renderUntouched();
   bindSynergyLink(document.querySelector(SEARCH_FILTER_NOTES_LINK),(event,keyboard)=>{
    if(!event.isTrusted||location.hash!=='#page=search-roadmap')return;
    const state={...history.state};
@@ -5225,6 +5225,271 @@ function homeUniqueSlotIntent(query){
  const normalized=String(query||'').trim().toLowerCase().replace(/[-\s]+/g,' ');
  return /^unique (?:rings?|gloves?|boots?|helmets?|helms?|body armou?rs?|shields?|maces?|amulets?|belts?|bows?|spears?|focus|foci|focuses|cross ?bows?|jewels?|wands?|talismans?|staff|staffs|staves|(?:one|two) hand(?:ed)? (?:swords?|maces?)|charms?|warstaffs?|quivers?|scep(?:tre|ter)s?|tablets?|daggers?|flasks?|sanctum relics?|quarterstaffs?|bucklers?)$/.test(normalized);
 }
+
+const GUIDE_SEARCH_SUGGESTIONS_ASSET="";
+let searchSuggestionsRequest;
+const searchSuggestionClosers=new Map();
+let homeItemSuggestion=null;
+function takeHomeItemSuggestion(input,query,trusted){
+ const selected=homeItemSuggestion;homeItemSuggestion=null;
+ return !!(trusted&&selected?.input===input&&selected.query===query&&input.value===selected.query&&selected.hash===location.hash&&
+  currentPage==='overview'&&['','#page=overview'].includes(location.hash)&&input.isConnected&&
+  input.closest('#page-overview.active'));
+}
+function loadSearchSuggestions(){
+ if(!searchSuggestionsRequest){
+  const path=GUIDE_SEARCH_SUGGESTIONS_ASSET;
+  const digest=/^\.\/data\/search-suggestions\.([a-f0-9]{64})\.json$/.exec(path)?.[1];
+  if(!digest)return Promise.resolve(null);
+  searchSuggestionsRequest=fetch(path,{mode:'same-origin',redirect:'error'}).then(async res=>{
+   if(!res.ok)throw Error('Name index unavailable');
+   const bytes=await res.arrayBuffer();
+   const actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');
+   if(actual!==digest)throw Error('Name index digest mismatch');
+   const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+   if(data.schema!==1||!Array.isArray(data.rows)||data.rows.length>15000||
+      !data.rows.every(r=>Array.isArray(r)&&r.length===2&&typeof r[0]==='string'&&r[0].length<=100&&Number.isInteger(r[1])&&r[1]>0&&r[1]<64))throw Error('Name index schema mismatch');
+   // The extra client/reference rows already belong to the guide's ordinary
+   // Global Search; merge their names, never their numerical claims.
+   const blocked=new Set([...Object.values(DATA.withdrawn_entries||{}),...DATA.entries.filter(r=>isFullReleaseVersion(r.ver)&&(r.verdict==='REMOVED'||!isChecked(r))).map(r=>r.entity)].map(normalizeLedgerSearch));
+   const extra=[...steamSearchRows.values(),...currentSupportSearchRows.values()].filter(r=>!blocked.has(normalizeLedgerSearch(r.entity)));
+   const rows=data.rows.concat(extra.map(r=>[r.entity,r.cat==='Support Gems'?8:4]));
+   return rows.map(([name,mask])=>({name,mask,key:normalizeLedgerSearch(name)})).filter(r=>r.key);
+  }).catch(()=>null);
+ }
+ return searchSuggestionsRequest;
+}
+function indexedSearchSuggestions(rows,query,scope){
+ const term=normalizeLedgerSearch(query);
+ if(term.length<2||explicitLedgerSearchVersion(query))return [];
+ const mask=scope==='current'?1:scope==='historic'?2:scope==='all'?3:61;
+ const eligible=rows.filter(r=>r.mask&mask);
+ // A complete indexed name is already a useful query. Do not intercept its
+ // ordinary Enter, or obscure the exact search result with a redundant option.
+ if(eligible.some(r=>r.key===term))return [];
+ const words=term.split(' ');
+ const unique=new Map();
+ for(const r of eligible){
+  const rank=r.key.startsWith(term)?0:words.every(w=>r.key.split(' ').some(n=>n.startsWith(w)))?1:-1;
+  if(rank<0)continue;
+  const previous=unique.get(r.key);
+  if(previous){previous.mask|=r.mask;continue;}
+  unique.set(r.key,{...r,rank});
+ }
+ return [...unique.values()].sort((a,b)=>a.rank-b.rank||((scope==='all'?Number(!(a.mask&1))-Number(!(b.mask&1)):0))||
+    a.key.length-b.key.length||a.key.localeCompare(b.key)).slice(0,6);
+}
+function searchSuggestionLabel(mask,scope){
+ if(scope==='historic')return 'Older item';
+ if(scope==='current')return '1.0 item catalogue';
+ if(scope==='all')return mask&1?(mask&2?'1.0 and older items':'1.0 item catalogue'):'Older item';
+ const kind=mask&4?'Skill / patch note':mask&8?'Support / patch note':mask&16?'Class / Ascendancy name':'1.x patch notes';
+ return mask&1?(mask&60?kind+' · Item catalogue':'1.0 item catalogue'):kind;
+}
+// A touch tap is owned by one exact, stationary native pointer sequence.
+// WebKit can suppress its compatibility click when pointerdown preserves focus.
+function suggestionTouchWithin(start,event){
+ return Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)&&
+  Math.hypot(event.clientX-start.x,event.clientY-start.y)<=8;
+}
+function suggestionTouchMatches(tap,event,option,hit,generation,scrollTop){
+ return !!(tap&&!tap.cancelled&&event.isTrusted&&!event.defaultPrevented&&event.isPrimary&&
+  event.pointerType==='touch'&&event.pointerId===tap.pointerId&&event.button===0&&
+  !event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
+  tap.generation===generation&&tap.option===option&&hit&&tap.scrollTop===scrollTop&&suggestionTouchWithin(tap,event));
+}
+function suggestionTouchClickMatches(receipt,event,now,page,hash,generation){
+ return !!(receipt&&event.isTrusted&&event.button===0&&event.detail>0&&
+  (event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents||(!event.pointerType&&!event.sourceCapabilities))&&
+  receipt.page===page&&receipt.hash===hash&&receipt.generation===generation&&
+  now>=receipt.at&&now-receipt.at<=500&&suggestionTouchWithin(receipt,event));
+}
+function initSearchTypeahead(input){
+ if(!input)return;
+ const list=document.createElement('div');
+ list.id=input.id+'-suggestions';list.className='search-suggestions';list.hidden=true;
+ list.setAttribute('role','listbox');list.setAttribute('aria-label','Indexed search suggestions');
+ document.body.append(list);
+ input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
+ input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls',list.id);
+ input.setAttribute('autocomplete','off');
+ let generation=0,options=[],active=-1,openQuery=null,openScope=null,openHash=null,composing=false;
+ let touchSuggestion=null,touchClickReceipt=null;
+ const scope=()=>{
+  if(!input.isConnected||!input.closest('.page-view.active'))return null;
+  if(input.id==='home-build-query')return currentPage==='overview'&&['','#page=overview'].includes(location.hash)?'mixed':null;
+  if(currentPage!=='search-roadmap')return null;
+  if(/^#items(?:=[1-9][0-9]{0,5})?$/.test(location.hash)&&input.getAttribute('aria-label')==='Search item catalogue'){
+   const value=document.querySelector('#page-search-roadmap.active [data-item-results] select')?.value;
+   return ['current','historic','all'].includes(value)?value:null;
+  }
+  if(location.hash!=='#page=search-roadmap'||input.getAttribute('aria-label')!=='Search patch changes'||
+     document.getElementById('cat-global')?.value!=='ALL'||document.getElementById('source-global')?.value!=='ALL'||
+     (document.getElementById('ver-global')?.value||'ALL')!=='ALL'||(pageVerdicts.global||'ALL')!=='ALL')return null;
+  return 'mixed';
+ };
+ const close=()=>{
+  touchSuggestion=null;generation++;options=[];active=-1;openQuery=openScope=openHash=null;list.hidden=true;list.replaceChildren();
+  input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
+ };
+ searchSuggestionClosers.set(input.id==='home-build-query'?'overview':'search-roadmap',()=>{
+  if(input.id==='home-build-query')homeItemSuggestion=null;
+  touchClickReceipt=null;close();
+ });
+ const owns=()=>!list.hidden&&document.activeElement===input&&input.value===openQuery&&scope()===openScope&&location.hash===openHash;
+ const position=()=>{
+  const r=input.getBoundingClientRect(),v=window.visualViewport;
+  const left=v?.offsetLeft||0,right=left+(v?.width||document.documentElement.clientWidth);
+  const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+  const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+  if(r.width<=0||r.top<top-.5||r.bottom>bottom+.5)return false;
+  const below=bottom-r.bottom-6,above=r.top-top-6,down=below>=96||below>=above;
+  const space=down?below:above;
+  if(space<52||right-left<120)return false;
+  const width=Math.min(right-left-8,460,Math.max(r.width,280));
+  const x=Math.max(left+4,Math.min(r.left,right-width-4));
+  Object.assign(list.style,{left:x+'px',width:width+'px',maxHeight:Math.min(322,space)+'px',
+   top:down?r.bottom+3+'px':'auto',bottom:down?'auto':innerHeight-r.top+3+'px'});
+  return true;
+ };
+ const choose=index=>{
+  if(!owns()||!options[index]){close();return;}
+  const selected=options[index],query=selected.name;
+  const itemOnly=openScope==='mixed'&&(selected.mask&1)!==0&&(selected.mask&60)===0;
+  close();
+  if(input.id==='home-build-query'){
+   input.value=query;
+   // A real chosen item name supplies intent to the existing native Home
+   // form only. Typing alone never navigates, and the submit remains trusted.
+   homeItemSuggestion=itemOnly?{input,query,hash:location.hash}:null;
+  }else if(itemOnly){
+   // Save the actual partial-query patch list first. The catalogue route
+   // commits its canonical destination; native Back restores the source.
+   changeItemCatalogue({scope:'items',q:query,page:1,open:true,version:'current'});
+  }else{
+   input.value=query;searchGuideInput(input);
+  }
+ };
+ const mark=index=>{
+  active=index;
+  for(let i=0;i<list.children.length;i++)list.children[i].setAttribute('aria-selected',String(i===index));
+  const option=list.children[index];
+  input.setAttribute('aria-activedescendant',option.id);
+  const r=option.getBoundingClientRect(),box=list.getBoundingClientRect();
+  if(r.top<box.top+1)list.scrollTop-=box.top+1-r.top;
+  else if(r.bottom>box.bottom-1)list.scrollTop+=r.bottom-box.bottom+1;
+ };
+ const update=async event=>{
+  if(input.id==='home-build-query')homeItemSuggestion=null;
+  touchClickReceipt=null;close();
+  if(!event.isTrusted||event.isComposing||composing||document.activeElement!==input)return;
+  const query=input.value,mode=scope(),hash=location.hash,serial=generation;
+  if(!mode||normalizeLedgerSearch(query).length<2||explicitLedgerSearchVersion(query))return;
+  const rows=await loadSearchSuggestions();
+  if(!rows||serial!==generation||document.activeElement!==input||input.value!==query||scope()!==mode||location.hash!==hash||composing)return;
+  const matches=indexedSearchSuggestions(rows,query,mode);
+  if(!matches.length||!position())return;
+  options=matches;openQuery=query;openScope=mode;openHash=hash;
+  for(const [i,row] of matches.entries()){
+   const option=document.createElement('div');option.id=list.id+'-'+i;option.dataset.suggestionIndex=String(i);
+   option.setAttribute('role','option');option.setAttribute('aria-selected','false');
+   const name=document.createElement('span');name.textContent=row.name;
+   const label=document.createElement('small');label.textContent=searchSuggestionLabel(row.mask,mode);
+   option.append(name,label);list.append(option);
+  }
+  list.scrollTop=0;list.hidden=false;input.setAttribute('aria-expanded','true');
+ };
+ input.addEventListener('input',update);
+ input.addEventListener('compositionstart',()=>{composing=true;close();});
+ input.addEventListener('compositionend',event=>{composing=false;update(event);});
+ input.addEventListener('blur',close);
+ input.addEventListener('keydown',event=>{
+  if(!event.isTrusted||event.isComposing||composing||event.keyCode===229)return;
+  if(event.key==='Tab'){close();return;}
+  if(event.key==='Escape'){
+   if(input.id==='home-build-query')homeItemSuggestion=null;
+   if(!list.hidden){event.preventDefault();event.stopPropagation();}
+   close();return;
+  }
+  // Default native submission must invalidate a still-pending name lookup
+  // even before the destination view has mounted. Do not cancel its Enter.
+  if(event.key==='Enter'&&!owns()){close();return;}
+  if(!owns())return;
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+   event.preventDefault();event.stopPropagation();
+   mark(active<0?(event.key==='ArrowDown'?0:options.length-1):(active+(event.key==='ArrowDown'?1:-1)+options.length)%options.length);
+  }else if(event.key==='Enter'){
+   if(active>=0){event.preventDefault();event.stopPropagation();choose(active);}
+   else close();
+  }
+ });
+ // Keep native input focus. A genuine touch tap commits on pointerup:
+ // WebKit may not dispatch click at all after the cancelled pointerdown.
+ const clearTouch=event=>{if(event.isTrusted){touchSuggestion=null;touchClickReceipt=null;}};
+ for(const type of ['pointerdown','keydown'])window.addEventListener(type,clearTouch,{capture:true,passive:true});
+ list.addEventListener('pointerdown',event=>{
+  const option=event.target.closest?.('[role="option"]');
+  if(!event.isTrusted||!event.isPrimary||event.button!==0||!option||!list.contains(option))return;
+  event.preventDefault();
+  if(event.pointerType!=='touch'||!owns()||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const index=Number(option.dataset.suggestionIndex);
+  if(!Number.isInteger(index)||!options[index]||list.children[index]!==option||
+     !Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
+  touchSuggestion={pointerId:event.pointerId,option,index,generation,x:event.clientX,y:event.clientY,scrollTop:list.scrollTop,cancelled:false};
+ });
+ window.addEventListener('pointermove',event=>{
+  const tap=touchSuggestion;
+  if(tap&&event.isTrusted&&event.pointerId===tap.pointerId&&!suggestionTouchWithin(tap,event))tap.cancelled=true;
+ },{capture:true,passive:true});
+ for(const type of ['pointercancel','lostpointercapture'])window.addEventListener(type,event=>{
+  if(touchSuggestion&&event.isTrusted&&event.pointerId===touchSuggestion.pointerId)touchSuggestion=null;
+ },{capture:true,passive:true});
+ window.addEventListener('pointerup',event=>{
+  const tap=touchSuggestion;
+  if(!tap||!event.isTrusted||event.pointerId!==tap.pointerId)return;
+  touchSuggestion=null;
+  if(event.pointerType!=='touch'||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
+  if(!owns()||tap.generation!==generation||!tap.option.isConnected||list.children[tap.index]!==tap.option)return;
+  const option=event.target.closest?.('[role="option"]'),hit=document.elementFromPoint(event.clientX,event.clientY);
+  if(suggestionTouchMatches(tap,event,option,tap.option.contains(hit),generation,list.scrollTop)){
+   event.preventDefault();choose(tap.index);
+  }
+  // Consume only the possible compatibility click from this same touch,
+  // within 500ms at the exact release point and committed popup/route owner.
+  // The next trusted pointerdown/key/input disarms the receipt first.
+  touchClickReceipt={x:event.clientX,y:event.clientY,at:performance.now(),page:currentPage,hash:location.hash,generation};
+ },true);
+ window.addEventListener('click',event=>{
+  const receipt=touchClickReceipt;
+  if(!receipt||!event.isTrusted)return;
+  touchClickReceipt=null;
+  if(suggestionTouchClickMatches(receipt,event,performance.now(),currentPage,location.hash,generation)){
+   event.preventDefault();event.stopImmediatePropagation();
+  }
+ },true);
+ list.addEventListener('click',event=>{
+  if(!event.isTrusted||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+     (event.detail>0&&(event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents)))return;
+  const option=event.target.closest('[role="option"]');
+  if(option&&list.contains(option))choose(Number(option.dataset.suggestionIndex));
+ });
+ const changedViewport=()=>{
+  if(touchSuggestion)touchSuggestion.cancelled=true;
+  if(!list.hidden&&(!owns()||!position()))close();
+ };
+ window.addEventListener('scroll',event=>{
+  if(event.target===list){if(touchSuggestion)touchSuggestion.cancelled=true;}
+  else changedViewport();
+ },{capture:true,passive:true});
+ window.addEventListener('resize',changedViewport,{passive:true});
+ for(const type of ['popstate','hashchange','pagehide'])window.addEventListener(type,()=>{
+  if(input.id==='home-build-query')homeItemSuggestion=null;
+  touchClickReceipt=null;close();
+ });
+ window.visualViewport?.addEventListener('resize',changedViewport,{passive:true});
+ window.visualViewport?.addEventListener('scroll',changedViewport,{passive:true});
+}
+
 function initHomeBuildSearch(){
  const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
  if(!form||!input)return;
@@ -5247,6 +5512,8 @@ function initHomeBuildSearch(){
   const trustedHomeSubmit=event.isTrusted;
   keyboardSearch=false;
   const query=input.value.trim();
+  const selectedCatalogue=takeHomeItemSuggestion(input,query,trustedHomeSubmit);
+  searchSuggestionClosers.get('overview')?.();
   if(!normalizeLedgerSearch(query)){input.focus();return;}
   routeToGuideView('search-roadmap',()=>{
    const search=document.getElementById('search-global');
@@ -5263,7 +5530,7 @@ function initHomeBuildSearch(){
     history.replaceState({...previousState,homeSearchOrigin:homeSearchReturnToken},'');
    }
    if(remember)homeCatalogueReturnToken=null;
-   if(remember&&homeUniqueSlotIntent(query)){
+   if(remember&&(homeUniqueSlotIntent(query)||selectedCatalogue)){
     homeCatalogueReturnToken=homeSearchReturnToken;
     // A deliberate Home category search owns one catalogue entry. Manual
     // Patch changes searches and ordinary names/mechanics never take this path.
@@ -6170,6 +6437,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   if(!['p100','search-roadmap'].includes(pageId))homeSearchReturnToken=null;
   if(pageId==='archive'&&(updateHash||location.hash==='#page=archive')&&
     document.getElementById('ver-archive')?.value==='LEGACY050')resetPageFilters('archive',false);
+  if(pageId!==currentPage)searchSuggestionClosers.get(currentPage)?.();
   currentPage = pageId;
   if(pageId==='p100'&&!preserveHomePatch){
    renderedHomePatchVisit=null;

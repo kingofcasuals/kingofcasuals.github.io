@@ -153,6 +153,47 @@ def patch_item_key(value):
     return re.sub(r"[^a-z0-9]+", " ", value).strip()
 
 
+
+# Name-only completion. Bits: current item, older item, 1.x skill note,
+# support note, playable class/Ascendancy, and another indexed 1.x note.
+SEARCH_SUGGESTIONS_EMPTY = 'const GUIDE_SEARCH_SUGGESTIONS_ASSET="";'
+SEARCH_SUGGESTIONS_PATH = re.compile(rf'const GUIDE_SEARCH_SUGGESTIONS_ASSET="\./(data/search-suggestions\.({DIGEST})\.json)";')
+RETAINED_SUGGESTIONS = re.compile(rf'data/search-suggestions\.({DIGEST})\.json')
+
+def search_suggestions_payload(index, data):
+    if index.get("schema_version") != 1 or index.get("version") != "1.0.0":
+        raise ValueError("Unexpected catalogue index for name suggestions")
+    names = {}
+    def add(name, mask):
+        if isinstance(name, str) and 1 < len(name) <= 100 and patch_item_key(name):
+            names[name] = names.get(name, 0) | mask
+    for row in index["items"]:
+        name = row["name"]
+        if row["variant"] in ("runeforged", "runemastered"):
+            name = row["variant"].title() + " " + name
+        elif row["variant"] != "regular":
+            continue
+        if row.get("archive_variant_qualifier"):
+            name += " (" + row["archive_variant_qualifier"] + ")"
+        if row.get("historical_identity"):
+            add(name, 2)
+        elif not (row.get("renamed_to") or row.get("withdrawn_filter_notice") or
+                  set(row.get("filter_statuses", [])) & {"removed", "renamed", "withdrawn"}):
+            add(name, 1)
+    for row in data["entries"]:
+        if (re.fullmatch(r"1\.\d+\.\d+(?:[a-z]+\d*)?", row["ver"], re.I) and
+                row["id"] not in data.get("withdrawn_entries", {}) and row.get("verdict") != "REMOVED" and
+                row.get("source_status", "").startswith(("Checked", "Confirmed"))):
+            add(row["entity"], {"Skills": 4, "Support Gems": 8}.get(row["cat"], 32))
+    for cls in data["classes"]:
+        if cls.get("casual"):
+            add(cls["name"], 16)
+            for asc in cls["ascendancies"]:
+                add(asc["name"], 16)
+    return (json.dumps({"schema": 1, "rows": [[name, names[name]] for name in sorted(names, key=lambda n: (patch_item_key(n), n))]},
+                       ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+
+
 def patch_item_projection(index, data):
     """Exact regular current item navigation, not a new stat/availability assertion."""
     if index.get("schema_version") != 1 or index.get("version") != "1.0.0":
@@ -845,6 +886,13 @@ def externalize(root, source):
             raise ValueError("Missing or invalid immutable catalogue index")
         assets["app"] = assets["app"].replace(ITEM_INDEX_EMPTY,
             f'const GUIDE_ITEM_CATALOGUE_INDEX="./{rel}";', 1)
+        if SEARCH_SUGGESTIONS_EMPTY in assets["app"]:
+            suggestions = search_suggestions_payload(json.loads(legacy_index.read_bytes()), json.loads(ledger[1]))
+            digest, _ = integrity(suggestions)
+            suggestion_rel = f"data/search-suggestions.{digest}.json"
+            (root / suggestion_rel).write_bytes(suggestions)
+            assets["app"] = assets["app"].replace(SEARCH_SUGGESTIONS_EMPTY,
+                f'const GUIDE_SEARCH_SUGGESTIONS_ASSET="./{suggestion_rel}";', 1)
         if PATCH_ITEM_PROJECTION_DECL.search(assets["app"]):
             marker = only(PATCH_ITEM_PROJECTION_DECL, assets["app"])
             if marker[0] != PATCH_ITEM_PROJECTION_EMPTY:
@@ -976,6 +1024,15 @@ def reassemble(root, text):
             raise ValueError("Missing catalogue index or invalid digest")
         files.add(rel)
         app_js = ITEM_INDEX_PATH.sub(lambda _: ITEM_INDEX_EMPTY, app_js, count=1)
+        suggestions = SEARCH_SUGGESTIONS_PATH.search(app_js)
+        if suggestions:
+            rel, digest = suggestions.groups()
+            payload = root / rel
+            if (not payload.is_file() or payload.is_symlink() or integrity(payload.read_bytes())[0] != digest or
+                    payload.read_bytes() != search_suggestions_payload(json.loads(index.read_bytes()), json.loads(only(LEDGER, data_js)[1]))):
+                raise ValueError("Name suggestions differ from exact published index and ledger")
+            files.add(rel)
+            app_js = SEARCH_SUGGESTIONS_PATH.sub(lambda _: SEARCH_SUGGESTIONS_EMPTY, app_js, count=1)
         if PATCH_ITEM_PROJECTION_DECL.search(app_js):
             marker = only(PATCH_ITEM_PROJECTION_DECL, app_js)
             if marker[0] != patch_item_projection_decl(json.loads(index.read_bytes()), json.loads(only(LEDGER, data_js)[1])):

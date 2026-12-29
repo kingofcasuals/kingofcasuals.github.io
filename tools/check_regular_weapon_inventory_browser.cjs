@@ -67,7 +67,7 @@ for (const [slot,n] of [['Spear',13],['One Hand Mace',2],['Two Hand Mace',12],['
     assert.equal(await pane.locator('[data-spear-throw-frenzy101]').count(),0,id);
    }
    await p.goto(base+'#items');
-   const q=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const q=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    for(const [name,id,selector,reference] of [
     ['Grasping Ring','base:grasping-ring:regular','dd','https://poe2db.tw/us/Grasping_Ring'],
     ['Evergrasping Ring','unique:evergrasping-ring:regular','li','https://poe2db.tw/us/Evergrasping_Ring'],

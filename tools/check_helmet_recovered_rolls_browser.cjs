@@ -17,7 +17,7 @@ assert.ok(widths.every(width=>Number.isInteger(width)&&width>0));
 try{for(const width of widths){
  const p=await b.newPage({viewport:{width,height:width===390?844:1080},reducedMotion:'reduce'});p.setDefaultTimeout(15000);
  await p.route('**/*',r=>r.request().url().startsWith(base)&&!['image','media','font'].includes(r.request().resourceType())?r.continue():r.abort());
- await p.goto(base+'#items',{waitUntil:'commit'});const q=p.getByRole('textbox',{name:'Search item catalogue'});await q.fill('unique helmets');
+ await p.goto(base+'#items',{waitUntil:'commit'});const q=p.getByRole('combobox',{name:'Search item catalogue'});await q.fill('unique helmets');
  for(const [id,data] of Object.entries(source)){
   if(data.proof_pack!=='helmet8')continue;
   await p.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'commit'});

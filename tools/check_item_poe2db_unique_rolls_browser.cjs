@@ -51,7 +51,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const id='unique:'+key+':regular';
     for(const query of [name,alias]){
      await page.goto(base+'#items');
-     const search=page.getByRole('textbox',{name:'Search item catalogue'});
+     const search=page.getByRole('combobox',{name:'Search item catalogue'});
      await search.fill(query);
      const result=page.getByRole('button',{name:'Details for '+name,exact:true});
      await result.waitFor();
@@ -140,7 +140,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    }
    for(const name of ['Legacy of Bluetongue',"Legacy of Ervig's Cane"]){
     await page.goto(base+'#items');
-    await page.getByRole('textbox',{name:'Search item catalogue'}).fill(name);
+    await page.getByRole('combobox',{name:'Search item catalogue'}).fill(name);
     const legacy=page.getByRole('button',{name:'Details for '+name,exact:true});
     await legacy.press('Enter');
     const pane=page.getByRole('region',{name:name+' item details',exact:true});

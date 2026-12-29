@@ -18,7 +18,7 @@ const samples=['base:sturdy-crossbow:runeforged','base:zealot-bow:runeforged','b
   console.log('GLOBAL',engine,width,JSON.stringify((await global.innerText()).slice(0,280)));
   const scope=p.getByRole('button',{name:'Item catalogue',exact:true});
   await scope.press('Enter');
-  await p.getByRole('textbox',{name:'Search item catalogue'}).waitFor();
+  await p.getByRole('combobox',{name:'Search item catalogue'}).waitFor();
   A.equal(await input.inputValue(),'Runeforged Sturdy Crossbow');
   const ids=(engine==='chromium'&&width===390)?Object.keys(source):samples;
   for(const key of ids){

@@ -38,7 +38,7 @@ assert.deepEqual(added.map(([id])=>id).sort(),expectedArtIds);
     return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%"/></svg>'});
    });
    await p.goto(base+'#items');
-   const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   const search=p.getByRole('combobox',{name:'Search item catalogue',exact:true});
    const alpha=p.getByRole('button',{name:'Details for Alpha Talisman',exact:true});
    for(const query of ['talisman Alpha','talismans Alpha','Alpha Talisman']){
     await search.fill(query);

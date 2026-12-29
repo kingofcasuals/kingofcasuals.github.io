@@ -71,7 +71,7 @@ const cases=[
    assert.equal(await p.locator('article').filter({has:p.getByRole('button',{name:'Details for '+name,exact:true})}).getByText('Patch notes',{exact:false}).first().isVisible(),true);
    assert.ok(await p.locator('a[href="#'+patch+'"]').first().isVisible());
   }
-  const q=p.getByRole('textbox',{name:'Search item catalogue'});await q.fill('Infernoclasp');
+  const q=p.getByRole('combobox',{name:'Search item catalogue'});await q.fill('Infernoclasp');
   await p.getByRole('button',{name:'Details for Molten Tenet',exact:true}).waitFor();
   console.log('PASS '+width+'px four exact current/detail/source/Archive cases and preserved old-name search');
   await p.close();

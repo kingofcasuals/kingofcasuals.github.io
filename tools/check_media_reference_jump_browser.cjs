@@ -233,7 +233,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    assert.equal(position?.hash,hash,'capture the exact activating trusted event');
 
    if(hash==='#items'){
-    await destination.getByRole('textbox',{name:'Search item catalogue',exact:true}).fill('Bladed Spear');
+    await destination.getByRole('combobox',{name:'Search item catalogue',exact:true}).fill('Bladed Spear');
     await destination.getByRole('button',{name:'Details for Bladed Spear',exact:true}).waitFor();
    }
    await p.goBack({waitUntil:'commit'});await media.waitFor();await settle();
