@@ -12,6 +12,7 @@ from build_item_catalogue import load_current_accessory_base13, load_current_nam
 from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files, home_event_art_files, currency_guide_art_files
 from render_guide import render
 from campaign_rewards_page import OUTPUT as CAMPAIGN_REWARDS_OUTPUT, render_campaign_rewards
+from crafting_basics_page import OUTPUT as CRAFTING_BASICS_OUTPUT, render_crafting_basics
 from war_atlas_static import payloads as war_atlas_payloads
 from guide_assets import externalize
 
@@ -45,6 +46,9 @@ def build(output):
     rewards=out/CAMPAIGN_REWARDS_OUTPUT
     rewards.parent.mkdir(parents=True,exist_ok=True)
     with rewards.open('xb') as f:f.write(render_campaign_rewards(SOURCE))
+    crafting=out/CRAFTING_BASICS_OUTPUT
+    crafting.parent.mkdir(parents=True,exist_ok=True)
+    with crafting.open('xb') as f:f.write(render_crafting_basics(SOURCE))
     html=out/'index.html'
     page=render(SOURCE)
     html.write_text(page, encoding='utf-8', newline='\n')

@@ -3347,7 +3347,9 @@ const searchTips=Object.freeze([
  {id:'global-death-recap-tip',hash:'#death-recap-tip',heading:'#tips-death-recap',
   terms:['i keep dying'],prompt:'Keep dying?',label:'Check your Death Recap →'},
  {id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',
-  terms:['english item names'],prompt:'Using another language?',label:'Use English item names →'}
+  terms:['english item names'],prompt:'Using another language?',label:'Use English item names →'},
+ {id:'global-reset-instance-tip',hash:'#fresh-instance-tip',heading:'#tip-fresh-campaign-instance > h3',
+  terms:['how to reset an instance','how to reset instance','reset instance','instance manager'],prompt:'Need a fresh campaign area?',label:'Reset a campaign instance →'}
 ]);
 const searchTipOwners=new WeakMap();
 function exactSearchTip(query){
