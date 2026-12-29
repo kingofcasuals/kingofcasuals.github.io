@@ -124,7 +124,13 @@ const cases=[
     await button.waitFor();
     assert.deepEqual(await p.locator('[data-item-results] button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),[key]);
     assert.equal(await button.getAttribute('aria-label'),'Details for '+query);
-    assert.equal(await button.locator('..').locator('.item-result-meta').first().innerText(),slot+' · 1.0.1 · Patch notes');
+    const card=button.locator('..'),meta=card.locator(':scope > p.item-result-meta:not([data-standard-item-image-label])');
+    assert.equal(await meta.count(),1,key);
+    assert.equal(await meta.innerText(),slot+' · 1.0.1 · Patch notes');
+    const artLabel=card.locator(':scope > p[data-standard-item-image-label='+JSON.stringify(key)+']');
+    assert.equal(await artLabel.count(),1,key);
+    assert.equal(await artLabel.innerText(),'Standard item image · 1.0.1');
+    assert.equal(await card.locator('[data-standard-item-image-reference='+JSON.stringify(key)+']').getAttribute('data-standard-parent-id'),standard);
     assert.equal(await link.getAttribute('href'),'#'+shared);
     await button.press('Enter');
     const panel=p.getByRole('region',{name:query+' item details',exact:true});
