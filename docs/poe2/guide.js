@@ -5286,6 +5286,24 @@ function searchSuggestionLabel(mask,scope){
  const kind=mask&4?'Skill / patch note':mask&8?'Support / patch note':mask&16?'Class / Ascendancy name':'1.x patch notes';
  return mask&1?(mask&60?kind+' · Item catalogue':'1.0 item catalogue'):kind;
 }
+// A touch tap is owned by one exact, stationary native pointer sequence.
+// WebKit can suppress its compatibility click when pointerdown preserves focus.
+function suggestionTouchWithin(start,event){
+ return Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)&&
+  Math.hypot(event.clientX-start.x,event.clientY-start.y)<=8;
+}
+function suggestionTouchMatches(tap,event,option,hit,generation,scrollTop){
+ return !!(tap&&!tap.cancelled&&event.isTrusted&&!event.defaultPrevented&&event.isPrimary&&
+  event.pointerType==='touch'&&event.pointerId===tap.pointerId&&event.button===0&&
+  !event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
+  tap.generation===generation&&tap.option===option&&hit&&tap.scrollTop===scrollTop&&suggestionTouchWithin(tap,event));
+}
+function suggestionTouchClickMatches(receipt,event,now,page,hash,generation){
+ return !!(receipt&&event.isTrusted&&event.button===0&&event.detail>0&&
+  (event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents||(!event.pointerType&&!event.sourceCapabilities))&&
+  receipt.page===page&&receipt.hash===hash&&receipt.generation===generation&&
+  now>=receipt.at&&now-receipt.at<=500&&suggestionTouchWithin(receipt,event));
+}
 function initSearchTypeahead(input){
  if(!input)return;
  const list=document.createElement('div');
@@ -5296,6 +5314,7 @@ function initSearchTypeahead(input){
  input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls',list.id);
  input.setAttribute('autocomplete','off');
  let generation=0,options=[],active=-1,openQuery=null,openScope=null,openHash=null,composing=false;
+ let touchSuggestion=null,touchClickReceipt=null;
  const scope=()=>{
   if(!input.isConnected||!input.closest('.page-view.active'))return null;
   if(input.id==='home-build-query')return currentPage==='overview'&&['','#page=overview'].includes(location.hash)?'mixed':null;
@@ -5310,12 +5329,12 @@ function initSearchTypeahead(input){
   return 'mixed';
  };
  const close=()=>{
-  generation++;options=[];active=-1;openQuery=openScope=openHash=null;list.hidden=true;list.replaceChildren();
+  touchSuggestion=null;generation++;options=[];active=-1;openQuery=openScope=openHash=null;list.hidden=true;list.replaceChildren();
   input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
  };
  searchSuggestionClosers.set(input.id==='home-build-query'?'overview':'search-roadmap',()=>{
   if(input.id==='home-build-query')homeItemSuggestion=null;
-  close();
+  touchClickReceipt=null;close();
  });
  const owns=()=>!list.hidden&&document.activeElement===input&&input.value===openQuery&&scope()===openScope&&location.hash===openHash;
  const position=()=>{
@@ -5362,7 +5381,7 @@ function initSearchTypeahead(input){
  };
  const update=async event=>{
   if(input.id==='home-build-query')homeItemSuggestion=null;
-  close();
+  touchClickReceipt=null;close();
   if(!event.isTrusted||event.isComposing||composing||document.activeElement!==input)return;
   const query=input.value,mode=scope(),hash=location.hash,serial=generation;
   if(!mode||normalizeLedgerSearch(query).length<2||explicitLedgerSearchVersion(query))return;
@@ -5404,21 +5423,68 @@ function initSearchTypeahead(input){
    else close();
   }
  });
- // Keep the native input focus while a real pointer selects a non-Tab option.
+ // Keep native input focus. A genuine touch tap commits on pointerup:
+ // WebKit may not dispatch click at all after the cancelled pointerdown.
+ const clearTouch=event=>{if(event.isTrusted){touchSuggestion=null;touchClickReceipt=null;}};
+ for(const type of ['pointerdown','keydown'])window.addEventListener(type,clearTouch,{capture:true,passive:true});
  list.addEventListener('pointerdown',event=>{
-  if(event.isTrusted&&event.isPrimary&&event.button===0&&event.target.closest('[role="option"]'))event.preventDefault();
+  const option=event.target.closest?.('[role="option"]');
+  if(!event.isTrusted||!event.isPrimary||event.button!==0||!option||!list.contains(option))return;
+  event.preventDefault();
+  if(event.pointerType!=='touch'||!owns()||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const index=Number(option.dataset.suggestionIndex);
+  if(!Number.isInteger(index)||!options[index]||list.children[index]!==option||
+     !Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
+  touchSuggestion={pointerId:event.pointerId,option,index,generation,x:event.clientX,y:event.clientY,scrollTop:list.scrollTop,cancelled:false};
  });
+ window.addEventListener('pointermove',event=>{
+  const tap=touchSuggestion;
+  if(tap&&event.isTrusted&&event.pointerId===tap.pointerId&&!suggestionTouchWithin(tap,event))tap.cancelled=true;
+ },{capture:true,passive:true});
+ for(const type of ['pointercancel','lostpointercapture'])window.addEventListener(type,event=>{
+  if(touchSuggestion&&event.isTrusted&&event.pointerId===touchSuggestion.pointerId)touchSuggestion=null;
+ },{capture:true,passive:true});
+ window.addEventListener('pointerup',event=>{
+  const tap=touchSuggestion;
+  if(!tap||!event.isTrusted||event.pointerId!==tap.pointerId)return;
+  touchSuggestion=null;
+  if(event.pointerType!=='touch'||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
+  if(!owns()||tap.generation!==generation||!tap.option.isConnected||list.children[tap.index]!==tap.option)return;
+  const option=event.target.closest?.('[role="option"]'),hit=document.elementFromPoint(event.clientX,event.clientY);
+  if(suggestionTouchMatches(tap,event,option,tap.option.contains(hit),generation,list.scrollTop)){
+   event.preventDefault();choose(tap.index);
+  }
+  // Consume only the possible compatibility click from this same touch,
+  // within 500ms at the exact release point and committed popup/route owner.
+  // The next trusted pointerdown/key/input disarms the receipt first.
+  touchClickReceipt={x:event.clientX,y:event.clientY,at:performance.now(),page:currentPage,hash:location.hash,generation};
+ },true);
+ window.addEventListener('click',event=>{
+  const receipt=touchClickReceipt;
+  if(!receipt||!event.isTrusted)return;
+  touchClickReceipt=null;
+  if(suggestionTouchClickMatches(receipt,event,performance.now(),currentPage,location.hash,generation)){
+   event.preventDefault();event.stopImmediatePropagation();
+  }
+ },true);
  list.addEventListener('click',event=>{
-  if(!event.isTrusted||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  if(!event.isTrusted||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+     (event.detail>0&&(event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents)))return;
   const option=event.target.closest('[role="option"]');
   if(option&&list.contains(option))choose(Number(option.dataset.suggestionIndex));
  });
- const changedViewport=()=>{if(!list.hidden&&(!owns()||!position()))close();};
- window.addEventListener('scroll',event=>{if(event.target!==list)changedViewport();},{capture:true,passive:true});
+ const changedViewport=()=>{
+  if(touchSuggestion)touchSuggestion.cancelled=true;
+  if(!list.hidden&&(!owns()||!position()))close();
+ };
+ window.addEventListener('scroll',event=>{
+  if(event.target===list){if(touchSuggestion)touchSuggestion.cancelled=true;}
+  else changedViewport();
+ },{capture:true,passive:true});
  window.addEventListener('resize',changedViewport,{passive:true});
  for(const type of ['popstate','hashchange','pagehide'])window.addEventListener(type,()=>{
   if(input.id==='home-build-query')homeItemSuggestion=null;
-  close();
+  touchClickReceipt=null;close();
  });
  window.visualViewport?.addEventListener('resize',changedViewport,{passive:true});
  window.visualViewport?.addEventListener('scroll',changedViewport,{passive:true});

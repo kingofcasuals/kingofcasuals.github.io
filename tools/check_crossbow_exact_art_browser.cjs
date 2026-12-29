@@ -62,13 +62,51 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
     };
     p.on('console',decodeDiagnostic);
     try{
-     await thumbImage.evaluate(async(i,{selector,prefix})=>{
+     // One existing 10-second action budget for selecting the lazy image and
+     // decoding it, not a second timeout after a readiness wait.
+     const decodeDeadline=Date.now()+10000;
+     await thumbImage.evaluate(async(i,{selector,prefix,expected,deadline})=>{
       const originalSlot=i.closest(selector),events=[];
       const state=n=>n?{connected:n.isConnected,src:n.getAttribute('src'),currentSrc:n.currentSrc,complete:n.complete,natural:[n.naturalWidth,n.naturalHeight],loading:n.loading,decoding:n.decoding}:null;
       const before={hash:location.hash,image:state(i),sameSlot:originalSlot===document.querySelector(selector),at:performance.now()};
       const observed=event=>{if(events.length<8)events.push({type:event.type,trusted:event.isTrusted,exact:event.target===i,at:performance.now(),image:state(i)});};
       i.addEventListener('load',observed);i.addEventListener('error',observed);
-      try{await i.decode();}
+      let frame=0,timer=0,atDecode=null;
+      const assertOwned=()=>{
+       if(!i.isConnected||!originalSlot?.isConnected||originalSlot!==document.querySelector(selector)||originalSlot.querySelector('img')!==i||i.getAttribute('src')!==expected||location.hash!==before.hash)
+        throw new Error('Exact crossbow thumbnail changed before decode completed.');
+       if(i.currentSrc&&i.currentSrc!==expected)throw new Error('Unexpected selected crossbow image.');
+      };
+      try{
+       // Firefox may reject decode() while the viewport-lazy request has not
+       // yet selected currentSrc. Observe readiness on this SAME native image.
+       const budget=deadline-Date.now();
+       if(budget<=0)throw new Error('Exact crossbow thumbnail exceeded the existing decode budget.');
+       await Promise.race([
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Exact crossbow thumbnail exceeded the existing decode budget.')),budget);}),
+        (async()=>{
+         await new Promise((resolve,reject)=>{
+          const inspect=()=>{
+           try{
+            assertOwned();
+            if(Date.now()>=deadline)throw new Error('Exact crossbow thumbnail exceeded the existing decode budget.');
+            if(events.some(event=>event.type==='error'&&event.exact)||(i.currentSrc===expected&&i.complete&&(!i.naturalWidth||!i.naturalHeight)))
+             throw new Error('Exact crossbow thumbnail failed to load.');
+            if(i.currentSrc===expected&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0){resolve();return;}
+            frame=requestAnimationFrame(inspect);
+           }catch(error){reject(error);}
+          };
+          inspect();
+         });
+         assertOwned();
+         if(Date.now()>=deadline)throw new Error('Exact crossbow thumbnail exceeded the existing decode budget.');
+         atDecode=state(i);
+         await i.decode();
+         assertOwned();
+         if(Date.now()>=deadline)throw new Error('Exact crossbow thumbnail exceeded the existing decode budget.');
+        })()
+       ]);
+      }
       catch(error){
        try{
         const currentSlot=document.querySelector(selector),currentImage=currentSlot?.querySelector('img');
@@ -77,14 +115,14 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
          const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
          return {rect:r.toJSON(),centerHit:!!hit&&n.contains(hit),hit:hit?{tag:hit.tagName,id:hit.id,classes:[...hit.classList].slice(0,8),role:hit.getAttribute('role'),itemSlot:hit.closest('[data-item-card-art]')?.dataset.itemCardArt}:null};
         };
-        console.error(prefix+JSON.stringify({error:{name:error.name,message:error.message},before,events,
+        console.error(prefix+JSON.stringify({error:{name:error.name,message:error.message},before,atDecode,events,
          after:{hash:location.hash,at:performance.now(),scrollX,scrollY,sameImage:i===currentImage,sameSlot:originalSlot===currentSlot,
           originalImage:state(i),currentImage:state(currentImage),originalSlotConnected:originalSlot?.isConnected,
           originalImageGeometry:geometry(i),originalSlotGeometry:geometry(originalSlot),currentImageGeometry:geometry(currentImage),currentSlotGeometry:geometry(currentSlot)}}));
        }catch{}
        throw error;
-      }finally{i.removeEventListener('load',observed);i.removeEventListener('error',observed);}
-     },{selector:thumbSelector,prefix:decodeDiagnosticPrefix});
+      }finally{cancelAnimationFrame(frame);clearTimeout(timer);i.removeEventListener('load',observed);i.removeEventListener('error',observed);}
+     },{selector:thumbSelector,prefix:decodeDiagnosticPrefix,expected:art.image,deadline:decodeDeadline},{timeout:10000});
     }finally{p.off('console',decodeDiagnostic);}
     A.equal(await thumbImage.getAttribute('referrerpolicy'),'no-referrer',name);
     const witness=await thumbImage.evaluate(i=>{
