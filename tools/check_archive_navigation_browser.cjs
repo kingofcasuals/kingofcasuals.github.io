@@ -84,7 +84,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     await tip.waitFor();
     const sum=Object.values(expected[ver]).reduce((a,b)=>a+b,0).toLocaleString('en-US');
     assert.equal(await tip.locator('strong').textContent(),'Patch '+ver+' · '+sum+' checked');
-    assert.deepEqual(await tip.locator('.patch-plot-counts span').allTextContents(),Object.entries(expected[ver]).map(([v,n])=>(v==='NEW'?(ver==='1.0.0'?'New in 1.0':'Introduced'):v)+' '+n.toLocaleString('en-US')));
+    assert.deepEqual(await tip.locator('.patch-plot-counts span').allTextContents(),Object.entries(expected[ver]).map(([v,n])=>(v==='NEW'?(ver==='1.0.0'?'New in 1.0':'Introduced'):v==='REWORK'?'Reworks & fixes':v)+' '+n.toLocaleString('en-US')));
     const b=await hit(ver).boundingBox();assert.ok(b.width>=24&&b.height>=44,'Hit area is too small: '+JSON.stringify({engine,width,ver,b}));
     assert.ok(await hit(ver).evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),ver+' exact hit center must belong to its own patch');
    }
@@ -379,14 +379,41 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     ['Conqueror’s Demand','p101-hf3-pale-sovereign-affinities','Unique Items',/not counting weapon mod affinities/],
     ['Secrets of the Ancients','p101-hf5-secrets-of-the-ancients-restricted-room','Endgame & League',/extra Restricted Room placement.*temporarily disabled/],
     ['Commander Waystone removal','p101-hf4-commander-waystone-removal','Endgame & League',/remove the Waystone assigned to it/],
-    ['two client crashes','p101-hf4-client-crashes','Monsters & QoL',/two client crashes/]
+    ['two client crashes','p101-hf4-client-crashes','Monsters & QoL',/two client crashes/],
+    ['Shadow Illusion tooltip','p101-hf3-shadow-illusion-tooltip','Skills',/wording fix, not a gameplay change/]
    ]){
     await category.selectOption(cat);
     await query.fill(text);
     const row=ledger.locator('[data-eid="'+id+'"]'),toggle=row.locator('.toggle-label');
+    if(id==='p101-hf4-client-crashes'||id==='p101-hf3-shadow-illusion-tooltip'){await row.waitFor();await row.scrollIntoViewIfNeeded();}
     await toggle.waitFor();
     assert.deepEqual(await ids(),[id]);
     assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–1 of 1 matches');
+    const fixLabel={'p101-hf4-client-crashes':'Bug fix','p101-hf3-shadow-illusion-tooltip':'Tooltip fix'}[id];
+    if(fixLabel){
+     const badge=row.locator('.entry-main .badge.b-REWORK');
+     const revealFixBadge=async()=>{
+      await row.waitFor();await row.scrollIntoViewIfNeeded();await toggle.waitFor();await toggle.focus();
+      await p.waitForFunction(({id,label})=>{
+       const card=document.querySelector('#page-p100.active #container-p100 [data-eid="'+id+'"]');
+       const button=card?.querySelector('.toggle-label'),badge=card?.querySelector('.entry-main .badge.b-REWORK');
+       return button===document.activeElement&&badge?.innerText===label;
+      },{id,label:fixLabel});
+      assert.equal(await badge.innerText(),fixLabel);
+     };
+     await revealFixBadge();
+     const chip=history.getByRole('button',{name:'Reworks & fixes',exact:true});
+     await chip.click();
+     assert.equal(await chip.getAttribute('aria-pressed'),'true');
+     await revealFixBadge();
+     assert.deepEqual(await ids(),[id]);
+     assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–1 of 1 matches');
+     assert.equal(await badge.innerText(),fixLabel);
+     const all=history.locator('[data-vgroup="p100"] [data-v="ALL"]');
+     await all.click();assert.equal(await all.getAttribute('aria-pressed'),'true');
+     await revealFixBadge();assert.equal(await badge.innerText(),fixLabel);
+     assert.deepEqual(await ids(),[id]);
+    }
     await toggle.press('Enter');
     const cite=row.locator('.entry-detail .source-line a').filter({hasText:'Source for this change ↗'});
     await cite.waitFor({state:'visible'});

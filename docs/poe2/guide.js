@@ -89,6 +89,10 @@ function ledgerVerdict(e){return e.steamOnly||e.currentSupportOnly?'Client':isCh
 function ledgerVerdictLabel(e){
  const kind=ledgerVerdict(e);
  if(kind==='DRAFT')return 'Draft';
+ if(kind==='REWORK'&&e.ver==='1.0.1'){
+  if(e.id==='p101-hf4-client-crashes'&&e.cat==='Monsters & QoL'&&e.entity==='Client crashes'&&e.source_url==='https://pathofexile2.com/community/post/25389')return 'Bug fix';
+  if(e.id==='p101-hf3-shadow-illusion-tooltip'&&e.cat==='Skills'&&e.entity==='Shadow Illusion tooltip'&&e.source_url==='https://pathofexile2.com/community/post/25208')return 'Tooltip fix';
+ }
  if(kind!=='NEW')return kind;
  return e.ver==='1.0.0'?'New in 1.0':'Introduced in '+e.ver;
 }
@@ -6007,6 +6011,19 @@ function searchNumberDrawers(row){
  }
  return drawers;
 }
+// Selecting a result's text is not a request to open its Details. Keep the
+// explicit link/button actions and ordinary unselected row clicks unchanged.
+function toggleGuideResultFromMain(event,main){
+ if(event.target.closest('button,a'))return;
+ if(event.detail>0){
+  const selection=document.getSelection();
+  if(selection&&!selection.isCollapsed){
+   for(let i=0;i<selection.rangeCount;i++)
+    if(selection.getRangeAt(i).intersectsNode(main))return;
+  }
+ }
+ toggleGuideResult(main.parentElement);
+}
 function toggleGuideResult(row,open=!row.classList.contains('open')){
  if(!row.matches('#container-global [data-entry-rail]')||location.hash!=='#page=search-roadmap'){
   setEntryOpen(row,open,true);return;
@@ -7868,14 +7885,14 @@ function jumpToNoteRevisionsReady(ver,moveFocus,returnEntry){
 }
 function renderCurrentHighlights(pm){
  const container=document.querySelector("#page-p100 .cheat-grid");if(!container||!pm)return;
- const labels={NEW:"New things to try",BUFF:"Changes that may help you",NERF:"Changes to watch out for",REWORK:"Things that work differently",MIXED:"Changes with tradeoffs",REMOVED:"Things no longer available"};
+ const labels={NEW:"New things to try",BUFF:"Changes that may help you",NERF:"Changes to watch out for",REWORK:"Reworks and fixes",MIXED:"Changes with tradeoffs",REMOVED:"Things no longer available"};
  const preferred={NEW:["Acts 5 & 6","Duelist","Shadow","Conquerors of Wraeclast League"],BUFF:["Poison duration","Bleeding magnitude","Gas Arrow","Charm slots"],NERF:["Muster Support","Witch Hunter — Obsessive Rituals","Critical Weakness","Totem skill costs"],REWORK:["Corrupted Blood","Passive skill tree","Infernalist — Pyromantic Pact","Channelled skill interruptions"]};
  const groups=Object.keys(labels).map(v=>{
   const rows=DATA.entries.filter(e=>e.ver===pm.ver&&e.verdict===v&&isChecked(e)),picked=[];
   if(pm.ver==="1.0.0")for(const name of preferred[v]||[]){const e=rows.find(r=>r.entity.startsWith(name));if(e&&!picked.includes(e))picked.push(e);}
   for(const e of [...rows].sort((a,b)=>Number(!!b.plain)-Number(!!a.plain))){if(picked.length>=2)break;if(!picked.includes(e))picked.push(e);}
   if(!picked.length)return "";
-  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${v==="NEW"&&pm.ver!=="1.0.0"?"Introductions in this patch":labels[v]} <span class="badge b-${v}">${esc(v==="NEW"?ledgerVerdictLabel(picked[0]):v)}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
+  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${v==="NEW"&&pm.ver!=="1.0.0"?"Introductions in this patch":labels[v]} <span class="badge b-${v}">${esc(v==="NEW"?ledgerVerdictLabel(picked[0]):v==="REWORK"?"Reworks & fixes":v)}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
  }).filter(Boolean).slice(0,4);
  container.innerHTML=groups.join("")||`<p class="release-notes">No checked highlights for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
 }
@@ -8839,7 +8856,7 @@ function renderPatchPage(viewKey,opts={}) {
       const earlierSummary=esc(r.currentSupportOnly?r.delta:r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta));
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
-        <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
+        <div class="entry-main" onclick="toggleGuideResultFromMain(event,this)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent"${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?' data-has-card-thumb':''}>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'<span class="card-art-thumb" data-entry-card-art="'+esc(r.id)+'"></span><div class="card-title-text">':''}${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'</div>':''}</div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.currentSupportOnly?'Current data':r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
@@ -9163,7 +9180,7 @@ function renderPatchCoverageChart() {
     });
     if(visible!==bar.ver){
       visible=bar.ver;
-      popupBody.innerHTML=`<strong>Patch ${esc(bar.ver)} · ${fmt.format(bar.total)} checked</strong><div class="patch-plot-counts">${verdicts.map(v=>`<span><i style="background:${colors[v]}" aria-hidden="true"></i>${esc(v==="NEW"?(bar.ver==="1.0.0"?"New in 1.0":"Introduced"):v)} ${fmt.format(bar.counts[v]||0)}</span>`).join('')}</div>`;
+      popupBody.innerHTML=`<strong>Patch ${esc(bar.ver)} · ${fmt.format(bar.total)} checked</strong><div class="patch-plot-counts">${verdicts.map(v=>`<span><i style="background:${colors[v]}" aria-hidden="true"></i>${esc(v==="NEW"?(bar.ver==="1.0.0"?"New in 1.0":"Introduced"):v==="REWORK"?"Reworks & fixes":v)} ${fmt.format(bar.counts[v]||0)}</span>`).join('')}</div>`;
     }
     open.hidden=!pinned;
     open.href=`#patch=${esc(bar.ver)}`;
