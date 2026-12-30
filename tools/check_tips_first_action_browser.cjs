@@ -191,12 +191,128 @@ const base=new URL('/',process.argv[2]).href;
     await p.goBack();await crafting.waitFor();
     a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
     await focusCraftingLink(chaos);
-    // The same exact destination by pointer does not get a keyboard receipt.
-    await chaos.click();await chaosDetail.waitFor();
-    a.equal(await p.evaluate(()=>location.hash),'#item=currency%3Achaos-orb%3Aregular');
-    a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null));
-    await p.goBack();await crafting.waitFor();
-    a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+    // The exact crafting card now owns a distinct native pointer receipt.
+    for(const [link,slug,detail] of [
+     [chaos,'chaos-orb',chaosDetail],
+     [steps.nth(2).getByRole('link',{name:'Regal Orb',exact:true}),'regal-orb',p.getByRole('region',{name:'Regal Orb item details',exact:true}).locator('[data-current-basic-currency101]')],
+     [risks.nth(0).getByRole('link',{name:'Orb of Alchemy',exact:true}),'orb-of-alchemy',p.getByRole('region',{name:'Orb of Alchemy item details',exact:true}).locator('[data-current-basic-currency101]')]
+    ]){
+     const id=await link.getAttribute('id'),hash='#item=currency%3A'+slug+'%3Aregular';
+     const scrollAttempt=await link.evaluate(el=>{
+      const before=scrollY;el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});return {before,after:scrollY};
+     });
+     const sampled=await link.evaluate(el=>{
+      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      const fragments=[...el.getClientRects()];
+      const r=fragments.find(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+      if(!r){
+       // No pointer has been sent. Snapshot the failed pre-click predicate in
+       // this same evaluation; retain the assertion and do not scroll or wait again.
+       const active=document.activeElement,v=window.visualViewport,root=document.scrollingElement;
+       const node=n=>n&&{tag:n.tagName,id:n.id||null,anchor:n.closest?.('a[href]')?.id||null,href:n.closest?.('a[href]')?.hash||null};
+       const marker=m=>m&&{key:m.key,from:m.from,to:m.to,page:m.page,openerId:m.openerId,pointerCrafting:m.pointerCrafting,y:m.y};
+       const rect=q=>[q.left,q.top,q.right,q.bottom,q.width,q.height];
+       return {originMissing:true,diagnostic:{
+        hash:location.hash,view:document.querySelector('.page-view.active')?.id,connected:el.isConnected,active:node(active),
+        expected:node(el),activeTips:!!el.closest('#page-tips.active'),y:scrollY,edge,
+        viewport:[innerWidth,innerHeight,v?.offsetTop,v?.height,v?.pageTop],scroll:[root?.scrollTop,root?.scrollHeight,root?.clientHeight],
+        font:[getComputedStyle(document.documentElement).fontSize,getComputedStyle(el).fontSize],entry:navigation.currentEntry?.key,index:navigation.currentEntry?.index,
+        origin:marker(history.state?.rolloutOrigin),arrival:marker(history.state?.rolloutArrival),
+        sticky:[...document.querySelectorAll('.top-chrome,.mobile-bar')].slice(0,8).map(n=>({id:n.id||null,classes:String(n.className),position:getComputedStyle(n).position,height:n.offsetHeight,rect:rect(n.getBoundingClientRect())})),
+        fragmentCount:fragments.length,fragments:fragments.slice(0,16).map(q=>{
+         const hit=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);
+         return {rect:rect(q),size:!!(q.width&&q.height),top:q.top>=edge-.5,bottom:q.bottom<=innerHeight,left:q.left>=0,right:q.right<=innerWidth,
+          hit:el.contains(hit),hitNode:node(hit)};
+        })
+       }};
+      }
+      if(r){
+       // Test-only bounded observation. Capture the actual pointer target and
+       // route/receipt instead of inferring why the unchanged detail wait failed.
+       const point={x:r.x+r.width/2,y:r.y+r.height/2};
+       const stop=new AbortController(),events=[];
+       const node=n=>n&&{tag:n.tagName,id:n.id||null,anchor:n.closest?.('a[href]')?.id||null,href:n.closest?.('a[href]')?.hash||null};
+       const rects=n=>[...(n?.getClientRects()||[])].slice(0,8).map(q=>[q.left,q.top,q.right,q.bottom]);
+       const marker=m=>m&&{key:m.key,from:m.from,to:m.to,page:m.page,openerId:m.openerId,pointerCrafting:m.pointerCrafting,y:m.y};
+       const state=()=>({hash:location.hash,y:scrollY,active:node(document.activeElement),
+        view:document.querySelector('.page-view.active')?.id,entry:navigation.currentEntry?.key,index:navigation.currentEntry?.index,
+        origin:marker(history.state?.rolloutOrigin),arrival:marker(history.state?.rolloutArrival)});
+       const geometry=()=>({expectedConnected:el.isConnected,expectedRects:rects(el),hit:node(document.elementFromPoint(point.x,point.y)),
+        edge:Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom)),
+        viewport:[innerWidth,innerHeight,window.visualViewport?.offsetTop,window.visualViewport?.height]});
+       const capture=(phase,e)=>{
+        const row={phase,type:e.type,t:performance.now(),trusted:e.isTrusted,prevented:e.defaultPrevented,
+         target:node(e.target),detail:e.detail,xy:Number.isFinite(e.clientX)?[e.clientX,e.clientY]:null,...state()};
+        if(e.type.startsWith('pointer')||e.type==='click')row.geometry=geometry();
+        if(events.length===64)events.splice(24,1); // Retain the early pointer events and latest state.
+        events.push(row);
+       };
+       for(const type of ['pointerdown','pointerup','click','scroll','focusin','popstate','hashchange'])
+        window.addEventListener(type,e=>capture('capture',e),{capture:true,passive:true,signal:stop.signal});
+       window.addEventListener('click',e=>capture('bubble',e),{passive:true,signal:stop.signal});
+       window.__kocCraftingPointerWaitDiagnostic={stop:()=>stop.abort(),snapshot:()=>{
+        const panels=[...document.querySelectorAll('[role="region"][aria-label$=" item details"]')].slice(0,8).map(n=>({
+         label:n.getAttribute('aria-label'),visible:!!n.getClientRects().length,current:n.querySelectorAll('[data-current-basic-currency101]').length,
+         loading:n.textContent.includes('Loading item details…'),retry:n.textContent.includes('Item details couldn’t load.')}));
+        return {state:state(),geometry:geometry(),events:events.slice(),panels};
+       }};
+      }
+      return r&&{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,scroll:scrollY,index:navigation.currentEntry.index,key:navigation.currentEntry.key};
+     });
+     const source=sampled?.originMissing?undefined:sampled;
+     if(sampled?.originMissing)console.error('TIPS_CRAFTING_POINTER_ORIGIN',JSON.stringify({width,id,hash,scrollAttempt,snapshot:sampled.diagnostic}));
+     a.ok(source,id);
+     // Observe only fixture-local catalogue module/index and the three exact
+     // selected currency envelopes; no requests are initiated by the trace.
+     const network=[],pageErrors=[];
+     const noteNetwork=(phase,url,extra)=>{
+      const u=new URL(url);
+      if(u.origin!==new URL(base).origin||!(/^\/assets\/item-catalogue\.[a-f0-9]{64}\.js$/.test(u.pathname)||
+         /^\/data\/item-catalogue\/(?:index(?:\.[a-f0-9]{64})?|currency--(?:chaos-orb|regal-orb|orb-of-alchemy)--regular\.[a-f0-9]{64})\.json$/.test(u.pathname)))return;
+      if(network.length===32)network.shift();
+      network.push({phase,path:u.pathname,...extra});
+     };
+     const requested=r=>noteNetwork('request',r.url(),{});
+     const responded=r=>noteNetwork('response',r.url(),{status:r.status()});
+     const failed=r=>noteNetwork('requestfailed',r.url(),{error:r.failure()?.errorText?.slice(0,160)});
+     const pageError=e=>{if(pageErrors.length===8)pageErrors.shift();pageErrors.push(String(e.message).slice(0,160));};
+     p.on('request',requested);p.on('response',responded);p.on('requestfailed',failed);p.on('pageerror',pageError);
+     try{
+      await p.mouse.click(source.x,source.y);
+      await detail.waitFor();
+     }catch(error){
+      // The original action and wait have already failed. A diagnostic-only
+      // snapshot has its own bounded deadline and cannot change the verdict.
+      const snapshot=await Promise.race([
+       p.evaluate(()=>{const d=window.__kocCraftingPointerWaitDiagnostic;
+        if(!d)return {hash:location.hash,y:scrollY,focus:document.activeElement?.id||document.activeElement?.tagName};
+        const s=d.snapshot();d.stop();delete window.__kocCraftingPointerWaitDiagnostic;return s;
+       }).catch(e=>({unavailable:String(e.message).slice(0,160)})),
+       new Promise(resolve=>setTimeout(()=>resolve({unavailable:'snapshot timed out'}),1000))
+      ]);
+      console.error('TIPS_CRAFTING_POINTER_WAIT',JSON.stringify({width,id,hash,source,network,pageErrors,snapshot}));
+      throw error;
+     }finally{
+      p.off('request',requested);p.off('response',responded);p.off('requestfailed',failed);p.off('pageerror',pageError);
+     }
+     a.equal(await p.evaluate(()=>location.hash),hash);
+     a.equal(await detail.locator('p').nth(1).innerText(),'Maximum stack size: 20.');
+     const arrival=await p.evaluate(()=>{
+      window.__kocCraftingPointerWaitDiagnostic?.stop();delete window.__kocCraftingPointerWaitDiagnostic;
+      return {marker:history.state?.rolloutArrival,index:navigation.currentEntry.index,previous:navigation.entries()[navigation.currentEntry.index-1]?.key};
+     });
+     a.equal(arrival.marker?.pointerCrafting,true);a.equal(arrival.marker?.to,hash);a.equal(arrival.index,source.index+1);a.equal(arrival.previous,source.key);
+     for(let visit=0;visit<2;visit++){
+      await p.goBack();await crafting.waitFor();a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+      await focusCraftingLink(link);
+      await p.waitForFunction(({id,source})=>{
+       const el=document.getElementById(id),m=history.state?.rolloutOrigin;
+       return navigation.currentEntry.key===source.key&&m?.pointerCrafting===true&&m.openerId===id&&Math.abs(scrollY-source.scroll)<=8&&
+        [...el.getClientRects()].some(r=>Math.abs(r.top-source.top)<=8);
+      },{id,source});
+      if(!visit){await p.goForward();await detail.waitFor();a.deepEqual(await p.evaluate(()=>history.state?.rolloutArrival),arrival.marker);}
+     }
+    }
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     const reshape=p.locator('#page-tips.active #gem-reshaping-details'),reshapeSummary=reshape.locator(':scope > summary');
     a.match(await reshapeSummary.innerText(),/Added support sockets reset to two\./);

@@ -4,6 +4,17 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:launcher }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const rally='Allies in your Presence gain added Attack damage equal to 10–12% of this weapon’s damage (Rally).';
+// Forward must prove the actual active standalone document, even if a browser
+// does not expose the current history entry's URL. No other identity is optional.
+function assertStandalonePointerForward(actual,arrived,destination,expectedHeading,expectedCanonical){
+ assert.deepEqual([actual.key,actual.index],[arrived.key,arrived.index]);
+ assert.deepEqual([actual.href,actual.documentURL],[destination,destination]);
+ assert.ok(actual.ready==='interactive'||actual.ready==='complete',actual.ready);
+ assert.deepEqual(actual.headings,[{text:expectedHeading,visible:true}]);
+ assert.deepEqual(actual.canonicals,[expectedCanonical]);
+ assert.equal(actual.scripts,0);
+ assert.ok(actual.url===destination||actual.url===null,JSON.stringify(actual));
+}
 (async()=>{
  const b=await launcher.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||undefined});
  try {
@@ -12,12 +23,12 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   // Passive, bounded fixture-only cross-document trace. It is dormant until
   // the existing trusted standalone CTA activation; print only on failure.
-  await p.addInitScript(()=>{
+  const installStandaloneTrace=page=>page.addInitScript(()=>{
    const key='koc-test-standalone-return-trace-v1';
    const label=node=>node&&({tag:node.tagName||null,id:node.id||null});
    const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
    const entryInfo=e=>e&&({key:e.key??null,index:e.index??null,url:safeURL(e.url)});
-   const marker=e=>{try{const m=e?.getState()?.tipsStandaloneOrigin;return m&&({id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,hasToken:typeof m.token==='string'});}catch{return null;}};
+   const marker=e=>{try{const m=e?.getState()?.tipsStandaloneOrigin;return m&&({id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,pointer:m.pointer===true,hasToken:typeof m.token==='string'});}catch{return null;}};
    const record=(type,event,extra={})=>{
     try{
      const stored=sessionStorage.getItem(key);if(stored===null)return;
@@ -32,6 +43,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
     window.addEventListener(type,event=>record(type,event,{
      persisted:event.persisted??null,key:type==='keydown'?(['Enter','Tab','Shift'].includes(event.key)?event.key:'other'):null,
      detail:type==='click'?event.detail:null,defaultPrevented:event.defaultPrevented,
+     pointer:type==='click'||type==='pointerdown'?{x:event.clientX,y:event.clientY,button:event.button}:null,
      activation:window.navigation?.activation?.navigationType??null
     }),{capture:true,passive:true});
    try{
@@ -48,6 +60,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
     },{passive:true});
    }catch{/* Browser has no Navigation events. */}
   });
+  await installStandaloneTrace(p);
   const settled=async loc=>{await loc.waitFor({state:'visible'}); return loc;};
   const overflow=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
   await p.goto(base+'#page=classes');
@@ -538,12 +551,126 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   await p.waitForFunction(({y,id})=>{const el=document.getElementById(id);return Math.abs(scrollY-y)<=8&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));},{y:start.y,id:'tip-crafting-artificer-s-orb'});
   assert.ok(await overflow());
   assert.equal(await p.getByRole('link',{name:'Back to all Tips',exact:true}).getAttribute('href'),'../#page=tips');
-  // A normal pointer visit still uses the browser's navigation without a keyboard receipt.
-  await p.goto(base+'#page=tips');await checklist.waitFor({state:'visible'});
-  await checklist.click();await p.waitForURL(landing);
-  await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
-  await checklist.waitFor({state:'visible'});
-  assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+  // Each exact pointer arm starts in a fresh history in the same native
+  // browser, with a fresh context. WebKit may duplicate an entry key on repeated same-URL
+  // goto, then take native Back to the earlier duplicate, not the click origin.
+  for(const [id,destination,nextText] of [['campaign-rewards-page',landing,'Combat and controller controls'],['crafting-basics-page',craftingLanding,'New to PoE? A few terms that will help']]){
+   const pointerContext=await b.newContext({viewport:{width,height:width<400?760:960},reducedMotion:'reduce'});
+   try{
+   const pointerPage=await pointerContext.newPage();
+   await pointerPage.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   await installStandaloneTrace(pointerPage);
+   await pointerPage.goto(base+'#page=tips');
+   const link=pointerPage.locator('#page-tips.active #'+id);
+   await link.waitFor({state:'visible'});
+   await link.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+   const origin=await link.evaluate(el=>{
+    try{sessionStorage.setItem('koc-test-standalone-return-trace-v1','[]');}catch{/* Diagnostic only. */}
+    const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?
+     {x:r.x+r.width/2,cy:r.y+r.height/2,y:scrollY,top:r.top,key:navigation.currentEntry.key,index:navigation.currentEntry.index,url:navigation.currentEntry.url,duplicates:navigation.entries().filter(e=>e.key===navigation.currentEntry.key).length}:null;
+   });
+   assert.ok(origin,id);assert.equal(origin.url,base+'#page=tips');assert.equal(origin.duplicates,1);await pointerPage.mouse.click(origin.x,origin.cy);await pointerPage.waitForURL(destination);
+   const arrived=await pointerPage.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,previous:navigation.entries()[navigation.currentEntry.index-1]?.key,url:navigation.currentEntry.url,previousURL:navigation.entries()[navigation.currentEntry.index-1]?.url}));
+   assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);assert.equal(arrived.url,destination);
+   // Inactive entries may redact the URL under the guide's no-referrer policy.
+   assert.ok(arrived.previousURL===null||arrived.previousURL===origin.url,JSON.stringify({origin,arrived}));
+   for(let visit=0;visit<2;visit++){
+    await pointerPage.goBack({waitUntil:'domcontentloaded'});await pointerPage.waitForURL(base+'#page=tips');
+    await link.waitFor({state:'visible'});
+    try{
+    await pointerPage.waitForFunction(({id,origin,arrived})=>{
+     const el=document.getElementById(id),r=el?.getBoundingClientRect(),entry=navigation.currentEntry,m=entry.getState()?.tipsStandaloneOrigin;
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     return m?.pointer===true&&m.id===id&&m.key===origin.key&&m.destinationKey===arrived.key&&entry.key===origin.key&&entry.index===origin.index&&entry.url===origin.url&&
+      navigation.entries()[entry.index+1]?.key===arrived.key&&navigation.entries()[entry.index+1]?.index===arrived.index&&navigation.entries()[entry.index+1]?.url===arrived.url&&
+      r&&document.activeElement===el&&Math.abs(scrollY-origin.y)<=8&&Math.abs(r.top-origin.top)<=8&&r.top>=edge-.5&&r.bottom<=innerHeight&&
+      el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },{id,origin,arrived});
+    }catch(error){
+     try{
+      const final=await Promise.race([pointerPage.evaluate(id=>{
+       const nav=window.navigation,e=nav?.currentEntry,el=document.getElementById(id),r=el?.getBoundingClientRect();
+       const label=n=>n&&({tag:n.tagName??null,id:n.id??null});
+       const safeURL=url=>{if(typeof url!=='string'||!url)return null;try{const u=new URL(url,location.href);return u.origin===location.origin?u.pathname+u.hash:'other-origin';}catch{return null;}};
+       const entryInfo=n=>n&&({key:n.key??null,index:n.index??null,url:safeURL(n.url)});
+       const sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky');
+       const edge=Math.max(0,...sticky.map(n=>n.getBoundingClientRect().bottom)),vv=window.visualViewport;
+       let marker=null,adjacent=null,entriesError=null,trace=[];
+       try{
+        const m=e?.getState()?.tipsStandaloneOrigin;
+        if(m)marker={id:m.id,key:m.key,from:safeURL(m.from),to:safeURL(m.to),y:m.y,docTop:m.docTop,destinationKey:m.destinationKey??null,pointer:m.pointer===true,hasToken:typeof m.token==='string'};
+        const es=nav?.entries?.();if(e&&es)adjacent={previous:entryInfo(es[e.index-1]),next:entryInfo(es[e.index+1]),count:es.length};
+       }catch(err){entriesError=String(err.message).slice(0,160);}
+       try{trace=JSON.parse(sessionStorage.getItem('koc-test-standalone-return-trace-v1')||'[]');}catch{}
+       return {url:location.pathname+location.hash,ready:document.readyState,active:label(document.activeElement),
+        page:document.querySelector('.page-view.active')?.id??null,loading:document.getElementById('guide-view-status')?.hidden===false,
+        navigation:{entry:entryInfo(e),adjacent,activationType:nav?.activation?.navigationType??null,from:entryInfo(nav?.activation?.from),marker,entriesError,performanceType:performance.getEntriesByType('navigation')[0]?.type??null},
+        scroll:{y:scrollY,x:scrollX,documentHeight:document.documentElement.scrollHeight},
+        viewport:{width:innerWidth,height:innerHeight,visual:vv&&{height:vv.height,width:vv.width,offsetTop:vv.offsetTop,offsetLeft:vv.offsetLeft,scale:vv.scale}},
+        sticky:sticky.map(n=>({node:label(n),rect:n.getBoundingClientRect().toJSON()})),edge,
+        link:el&&{rect:r.toJSON(),docTop:r.top+scrollY,focused:el===document.activeElement,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),hitNode:label(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},
+        trace:trace.slice(-24)};
+      },id),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'DOM sample unavailable after 1000ms'}),1000))]);
+      console.error('Standalone CTA native pointer Back timeout',JSON.stringify({engine,width,id,visit,origin,arrived,final}));
+     }catch(diagnosticError){console.error('Standalone CTA native pointer Back diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+     throw error;
+    }
+    if(!visit){
+     await pointerPage.goForward({waitUntil:'domcontentloaded'});await pointerPage.waitForURL(destination);
+     const forward=await pointerPage.evaluate(()=>{
+      const nav=window.navigation,e=nav?.currentEntry;
+      return {key:e?.key,index:e?.index,url:e?.url,href:location.href,documentURL:document.URL,ready:document.readyState,
+       headings:[...document.querySelectorAll('h1')].map(h=>{const r=h.getBoundingClientRect(),style=getComputedStyle(h);return {text:h.innerText,visible:!!(r.width&&r.height&&style.visibility==='visible'&&style.display!=='none')};}),
+       canonicals:[...document.querySelectorAll('link[rel=canonical]')].map(link=>link.href),scripts:document.scripts.length,
+       sameDocument:e?.sameDocument??null,activation:nav?.activation?.navigationType??null,
+       activationFrom:nav?.activation?.from&&{key:nav.activation.from.key,index:nav.activation.from.index,url:nav.activation.from.url},
+       visibility:document.visibilityState};
+     });
+     const expectedHeading=id==='campaign-rewards-page'?'PoE 2 permanent campaign rewards':'PoE 2 crafting basics';
+     const expectedCanonical=id==='campaign-rewards-page'?'https://kingofcasuals.github.io/campaign-rewards/':'https://kingofcasuals.github.io/crafting-basics/';
+     try{assertStandalonePointerForward(forward,arrived,destination,expectedHeading,expectedCanonical);}
+     catch(error){
+      try{
+       const trace=await Promise.race([pointerPage.evaluate(()=>{try{return JSON.parse(sessionStorage.getItem('koc-test-standalone-return-trace-v1')||'[]').slice(-24);}catch{return [];}}),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'Trace unavailable after 1000ms'}),1000))]);
+       console.error('Standalone CTA native pointer Forward identity failure',JSON.stringify({engine,width,id,origin,arrived,destination,forward,trace}));
+      }catch(diagnosticError){console.error('Standalone pointer Forward diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+      throw error;
+     }
+    }
+   }
+   await pointerPage.keyboard.press('Tab');assert.equal(await pointerPage.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
+   assert.equal(await pointerPage.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+   }finally{await pointerContext.close();}
+  }
+  // A canceled trusted click must not mint a marker even when another
+  // handler starts a source-less script navigation to the same destination.
+  for(const compete of [false,true]){
+   await p.goto(base+'#page=tips');await craftingPage.waitFor({state:'visible'});
+   await craftingPage.evaluate(el=>{
+    el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   });
+   const point=await craftingPage.evaluate(el=>{
+    const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?{x:r.x+r.width/2,y:r.y+r.height/2}:null;
+   });
+   assert.ok(point);
+   await craftingPage.evaluate((el,compete)=>{
+    const cancel=e=>{
+     if(!el.contains(e.target))return;
+     document.removeEventListener('click',cancel);
+     e.preventDefault();
+     if(compete)location.assign(el.href);
+    };
+    document.addEventListener('click',cancel);
+   },compete);
+   await p.mouse.click(point.x,point.y);
+   if(compete){
+    await p.waitForURL(craftingLanding);await p.goBack({waitUntil:'domcontentloaded'});await p.waitForURL(base+'#page=tips');
+    await craftingPage.waitFor({state:'visible'});
+   }else assert.equal(await p.evaluate(()=>location.hash),'#page=tips');
+   assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+  }
   await p.close(); console.log('PASS',engine,width,'standalone crafting basics, exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}
