@@ -347,7 +347,17 @@ def step_timestamp_window(job,number):
 
 def bounded_timestamp_pair(full,step,first,second,window):
     a=exact_timestamped_line(full,first);b=exact_timestamped_line(full,second)
-    assert a==exact_timestamped_line(step,first) and b==exact_timestamped_line(step,second),'full/step marker timestamps differ'
+    sa=exact_timestamped_line(step,first);sb=exact_timestamped_line(step,second)
+    if (a,b)!=(sa,sb):
+        # Only exact, uniquely parsed timestamp witnesses; no raw log lines,
+        # payloads, URLs, headers, credentials, or arbitrary response text.
+        print('GUIDE_CROSS_SETUP_TIMESTAMP_MISMATCH '+json.dumps({
+            'full_first':a,'full_second':b,'step_first':sa,'step_second':sb,
+            'window_start_ns':window[0],'window_end_ns':window[1],
+            'full_sha256':hashlib.sha256(full).hexdigest(),
+            'step_sha256':hashlib.sha256(step).hexdigest()},
+            sort_keys=True,separators=(',',':')),flush=True)
+    assert a==sa and b==sb,'full/step marker timestamps differ'
     lo,hi=window
     assert lo<=a[1]<=b[1]<=hi,'setup witness timestamps outside ordered step window'
     for raw in (full,step):
@@ -573,6 +583,57 @@ def proof():
         try:fn()
         except (AssertionError,KeyError,ValueError,zipfile.BadZipFile):return
         raise AssertionError('hostile input accepted')
+    # Same strict timestamp tuple equality; diagnostic is proof-only and
+    # must never legitimize a replay, rounding, drift, or foreign marker.
+    import contextlib
+    tf=f'GUIDE_CROSS_SETUP_BEGIN run={run} attempt=1 engine=webkit shard=2 head={head} pin=1.64.1'
+    tt=SETUP_TIMEOUT_LINE
+    full_ts=(f'2026-12-24T00:00:01.123Z {tf}\n'
+             f'2026-12-24T00:15:01.456Z {tt}\n').encode()
+    window=(api_timestamp('2026-12-24T00:00:01Z'),
+            api_timestamp('2026-12-24T00:15:01Z')+NANOSECOND-1)
+    expected=(timestamp_ns('2026-12-24T00:00:01','.123'),
+              timestamp_ns('2026-12-24T00:15:01','.456'))
+    assert bounded_timestamp_pair(full_ts,full_ts,tf,tt,window)==expected
+    for changed in (full_ts.replace(b'.123Z',b'.123000000Z'),
+                    full_ts.replace(b'.123Z',b'.124Z'),
+                    full_ts.replace(b'.456Z',b'.455Z')):
+        captured=io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            try:
+                bounded_timestamp_pair(full_ts,changed,tf,tt,window)
+            except AssertionError as exc:
+                assert str(exc)=='full/step marker timestamps differ'
+            else:raise AssertionError('mismatched timestamp accepted')
+        prefix='GUIDE_CROSS_SETUP_TIMESTAMP_MISMATCH '
+        lines=captured.getvalue().splitlines()
+        assert len(lines)==1 and lines[0].startswith(prefix)
+        data=strict_json(lines[0][len(prefix):].encode())
+        assert data=={
+            'full_first':list(exact_timestamped_line(full_ts,tf)),
+            'full_second':list(exact_timestamped_line(full_ts,tt)),
+            'step_first':list(exact_timestamped_line(changed,tf)),
+            'step_second':list(exact_timestamped_line(changed,tt)),
+            'window_start_ns':window[0],'window_end_ns':window[1],
+            'full_sha256':hashlib.sha256(full_ts).hexdigest(),
+            'step_sha256':hashlib.sha256(changed).hexdigest()}
+    # No parsed witness => no diagnostics claiming a pair; still reject.
+    for changed in (full_ts.splitlines(keepends=True)[0],
+                    full_ts+full_ts.splitlines(keepends=True)[1],
+                    full_ts.replace(b'run=17 ',b'run=18 '),
+                    full_ts.replace(b'attempt=1 ',b'attempt=2 '),
+                    full_ts.replace(b'engine=webkit ',b'engine=firefox '),
+                    full_ts.replace(b'shard=2 ',b'shard=3 '),
+                    full_ts.replace(head.encode(),b'c'*40),
+                    full_ts.replace(b'pin=1.64.1',b'pin=1.62.1')):
+        captured=io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            rejected(lambda c=changed:bounded_timestamp_pair(full_ts,c,tf,tt,window))
+        assert not captured.getvalue()
+    reversed_ts=b''.join(reversed(full_ts.splitlines(keepends=True)))
+    rejected(lambda:bounded_timestamp_pair(reversed_ts,reversed_ts,tf,tt,window))
+    rejected(lambda:bounded_timestamp_pair(full_ts,full_ts,tf,tt,
+        (window[0]+NANOSECOND,window[1])))
     for bad in (
         {1:first,2:[]}, {1:first,2:[newer,newer]},
         {1:first,2:[{**newer,'run_id':run+1}]},
