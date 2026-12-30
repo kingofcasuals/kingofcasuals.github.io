@@ -541,11 +541,12 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
   assert.ok(await overflow());
   assert.equal(await p.getByRole('link',{name:'Back to all Tips',exact:true}).getAttribute('href'),'../#page=tips');
   // Each exact pointer arm starts in a fresh history in the same native
-  // browser/context. WebKit may duplicate an entry key on repeated same-URL
+  // browser, with a fresh context. WebKit may duplicate an entry key on repeated same-URL
   // goto, then take native Back to the earlier duplicate, not the click origin.
   for(const [id,destination,nextText] of [['campaign-rewards-page',landing,'Combat and controller controls'],['crafting-basics-page',craftingLanding,'New to PoE? A few terms that will help']]){
-   const pointerPage=await p.context().newPage();
+   const pointerContext=await b.newContext({viewport:{width,height:width<400?760:960},reducedMotion:'reduce'});
    try{
+   const pointerPage=await pointerContext.newPage();
    await pointerPage.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await installStandaloneTrace(pointerPage);
    await pointerPage.goto(base+'#page=tips');
@@ -607,7 +608,7 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    }
    await pointerPage.keyboard.press('Tab');assert.equal(await pointerPage.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
    assert.equal(await pointerPage.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
-   }finally{await pointerPage.close();}
+   }finally{await pointerContext.close();}
   }
   // A canceled trusted click must not mint a marker even when another
   // handler starts a source-less script navigation to the same destination.

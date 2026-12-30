@@ -198,10 +198,34 @@ const base=new URL('/',process.argv[2]).href;
      [risks.nth(0).getByRole('link',{name:'Orb of Alchemy',exact:true}),'orb-of-alchemy',p.getByRole('region',{name:'Orb of Alchemy item details',exact:true}).locator('[data-current-basic-currency101]')]
     ]){
      const id=await link.getAttribute('id'),hash='#item=currency%3A'+slug+'%3Aregular';
-     await link.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
-     const source=await link.evaluate(el=>{
+     const scrollAttempt=await link.evaluate(el=>{
+      const before=scrollY;el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});return {before,after:scrollY};
+     });
+     const sampled=await link.evaluate(el=>{
       const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
-      const r=[...el.getClientRects()].find(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+      const fragments=[...el.getClientRects()];
+      const r=fragments.find(r=>r.width&&r.height&&r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+      if(!r){
+       // No pointer has been sent. Snapshot the failed pre-click predicate in
+       // this same evaluation; retain the assertion and do not scroll or wait again.
+       const active=document.activeElement,v=window.visualViewport,root=document.scrollingElement;
+       const node=n=>n&&{tag:n.tagName,id:n.id||null,anchor:n.closest?.('a[href]')?.id||null,href:n.closest?.('a[href]')?.hash||null};
+       const marker=m=>m&&{key:m.key,from:m.from,to:m.to,page:m.page,openerId:m.openerId,pointerCrafting:m.pointerCrafting,y:m.y};
+       const rect=q=>[q.left,q.top,q.right,q.bottom,q.width,q.height];
+       return {originMissing:true,diagnostic:{
+        hash:location.hash,view:document.querySelector('.page-view.active')?.id,connected:el.isConnected,active:node(active),
+        expected:node(el),activeTips:!!el.closest('#page-tips.active'),y:scrollY,edge,
+        viewport:[innerWidth,innerHeight,v?.offsetTop,v?.height,v?.pageTop],scroll:[root?.scrollTop,root?.scrollHeight,root?.clientHeight],
+        font:[getComputedStyle(document.documentElement).fontSize,getComputedStyle(el).fontSize],entry:navigation.currentEntry?.key,index:navigation.currentEntry?.index,
+        origin:marker(history.state?.rolloutOrigin),arrival:marker(history.state?.rolloutArrival),
+        sticky:[...document.querySelectorAll('.top-chrome,.mobile-bar')].slice(0,8).map(n=>({id:n.id||null,classes:String(n.className),position:getComputedStyle(n).position,height:n.offsetHeight,rect:rect(n.getBoundingClientRect())})),
+        fragmentCount:fragments.length,fragments:fragments.slice(0,16).map(q=>{
+         const hit=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);
+         return {rect:rect(q),size:!!(q.width&&q.height),top:q.top>=edge-.5,bottom:q.bottom<=innerHeight,left:q.left>=0,right:q.right<=innerWidth,
+          hit:el.contains(hit),hitNode:node(hit)};
+        })
+       }};
+      }
       if(r){
        // Test-only bounded observation. Capture the actual pointer target and
        // route/receipt instead of inferring why the unchanged detail wait failed.
@@ -235,6 +259,8 @@ const base=new URL('/',process.argv[2]).href;
       }
       return r&&{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,scroll:scrollY,index:navigation.currentEntry.index,key:navigation.currentEntry.key};
      });
+     const source=sampled?.originMissing?undefined:sampled;
+     if(sampled?.originMissing)console.error('TIPS_CRAFTING_POINTER_ORIGIN',JSON.stringify({width,id,hash,scrollAttempt,snapshot:sampled.diagnostic}));
      a.ok(source,id);
      // Observe only fixture-local catalogue module/index and the three exact
      // selected currency envelopes; no requests are initiated by the trace.
