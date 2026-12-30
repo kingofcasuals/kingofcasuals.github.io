@@ -99,8 +99,36 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     !mode||!index||home.hidden||!root.classList.contains('active')||!existingCopyButton.isConnected||
     existingCopyButton.disabled||!existingCopyButton.closest('.item-catalogue-help[open]')||
     !(/^#items(?:=[1-9][0-9]{0,5})?$/.test(location.hash)||location.hash.startsWith('#item=')))return;
-  navigate({scope:'items',q:EXISTING_UNIQUE_COPY_QUERY,page:1,replace:true,open:true,version:'current',focusId:'unique:bloodbarrier:regular'});
+  existingCopyArrival=true;
+  try{
+   navigate({scope:'items',q:EXISTING_UNIQUE_COPY_QUERY,page:1,replace:true,open:true,version:'current',focusId:'unique:bloodbarrier:regular'});
+  }finally{existingCopyArrival=false;}
  });
+ let existingCopyArrival=false;
+ // Only the trusted help activation may own this initial reveal. Consume the
+ // synchronous committed render once; a refused/deferred navigation cannot rearm it.
+ function takeInitialExistingCopyArrival(target,id,q,page,focusId,open,version){
+  const owned=existingCopyArrival&&target==='items'&&!id&&q===EXISTING_UNIQUE_COPY_QUERY&&page===1&&
+   focusId==='unique:bloodbarrier:regular'&&open===true&&version==='current';
+  existingCopyArrival=false;
+  return owned;
+ }
+ function revealInitialExistingCopy(generation,focusId){
+  if(generation!==ticket||!mode||!root.classList.contains('active')||home.hidden||disclosure.results.hidden||
+   selection!=null||location.hash!=='#items'||search.value!==EXISTING_UNIQUE_COPY_QUERY||
+   evidenceFilter.value!=='current'||focusId!=='unique:bloodbarrier:regular')return;
+  const buttons=[...list.querySelectorAll('button[data-item-id]')];
+  const ids=Object.keys(EXISTING_UNIQUE_COPY_PINS);
+  if(buttons.length!==ids.length||buttons.some((button,i)=>button.dataset.itemId!==ids[i]))return;
+  const target=buttons[0];
+  if(!target.isConnected||document.activeElement!==target||target.getAttribute('aria-expanded')!=='false'||
+   !target.getClientRects().length)return;
+  const edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+   .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
+  const r=target.getBoundingClientRect();
+  if(r.width>0&&r.height>0&&(r.top<edge||r.bottom>innerHeight))
+   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ }
  const focusRow = id => [...list.querySelectorAll('button[data-item-id]')].find(x => x.dataset.itemId === id)?.focus();
  function format(value){
   if(Array.isArray(value))return value.length?value.map(format).join('; '):'None';
@@ -8629,7 +8657,7 @@ function renderNamedUpgrade(envelope,row){
   const nearest=move<=available?move:visibleMove<=available?available:headingMove<=available?headingMove:0;
   if(nearest)window.scrollBy({top:nearest,behavior:'instant'});
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison} = {}) {
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy=false} = {}) {
   if (!mode) return;
   const generation = ++ticket;
   // A pending index response may only publish the controls committed at render start.
@@ -9799,7 +9827,10 @@ function renderNamedUpgrade(envelope,row){
      const opener=list.querySelector('.item-catalogue-open > button[data-item-id]');
      opener?.focus({preventScroll:true});
      opener?.scrollIntoView({block:focusItemBlock,behavior:'instant'});
-    }else focusRow(focusId);
+    }else{
+     focusRow(focusId);
+     if(initialExistingCopy)revealInitialExistingCopy(generation,focusId);
+    }
     atOpen=scrollY;
    }
    else if(!pager.hidden&&!disclosure.results.hidden)pager.focus({preventScroll:true});
@@ -9823,6 +9854,7 @@ function renderNamedUpgrade(envelope,row){
   };
  }
  function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, namedUpgradeReturn, phoneReveal, olderComparison, open, version} = {}) {
+  const initialExistingCopy=takeInitialExistingCopyArrival(target,id,q,page,focusId,open,version);
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -9837,7 +9869,7 @@ function renderNamedUpgrade(envelope,row){
    const searching=search.value.trim().length>0;
    disclosure.toggle.hidden=searching;
    disclosure.set(searching||(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current')));
-   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy});
   }
   else { olderDisclosureObserver?.disconnect(); pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }
