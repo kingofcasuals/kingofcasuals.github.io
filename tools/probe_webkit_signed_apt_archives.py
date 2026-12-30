@@ -245,7 +245,7 @@ def parse_uris(text,plan,stock_hosts):
         p=unquote(u.path,errors="strict");require(p.count("/pool/")==1,"unknown acquisition pool")
         rows[name]={"filename":name,"path":pool("pool/"+p.split("/pool/",1)[1]),"size":int(n)}
         # Printed APT hash is not trust authority.
-    require(set(rows)==names and sum(x["size"] for x in rows.values())<=CAP,"incomplete/oversized acquisition")
+    require(set(rows)==names and sum(x["size"] for x in rows.values())<=CAP and len({x["path"] for x in rows.values()})==len(rows),"incomplete/duplicate-path/oversized acquisition")
     return rows
 def package_record(r):
     name,ver,arch=(r.get(x,"") for x in ("Package","Version","Architecture"));filename=archive_name(name,ver,arch)
@@ -253,6 +253,51 @@ def package_record(r):
     return {"package":name,"version":ver,"arch":arch,"filename":filename,"path":pool(r.get("Filename","")),"size":int(size),"sha256":h}
 def merge(rows,r):
     n=r["filename"];require(n not in rows or rows[n]==r,"conflicting signed duplicate");rows[n]=r
+def public_package_record(r,where):
+    # Only already validated public signed record fields; bound path receipt.
+    return {"package":r["package"],"version":r["version"],"arch":r["arch"],"Filename":r["path"] if len(r["path"])<=512 else "<oversized>","Filename_sha256":sha(r["path"].encode()),"Size":r["size"],"SHA256":r["sha256"],"pocket":where[0],"component":where[1],"index_arch":where[2]}
+def merge_candidate(candidates,r,where,u,audit=None):
+    # Debian repository format defines Filename relative to repository base.
+    # APT's actual exact planned URI path, not archive basename or pocket
+    # order, selects the record. Every candidate is already independently
+    # authenticated. Distinct pool paths are never substituted for each other.
+    n=r["filename"];require(archive_name(r["package"],r["version"],r["arch"])==n and u and u["filename"]==n and where[0] in POCKETS and where[1] in COMPONENTS and where[2] in ARCHS,"unexpected signed candidate context")
+    pool(r["path"]);pool(u["path"])
+    require(HEX.fullmatch(r["sha256"]) and 0<r["size"]<=CAP and 0<u["size"]<=CAP,"invalid signed candidate integrity")
+    # Same repository path cannot name a different archive identity either.
+    for prior_name,prior_bucket in candidates.items():
+        if prior_name!=n and r["path"] in prior_bucket:
+            if audit is not None:emit("signed_same_path_identity_conflict",prior=public_package_record(*prior_bucket[r["path"]]),incoming=public_package_record(r,where),acquired_path=r["path"]==u["path"])
+            raise Hold("conflicting signed path identity")
+    bucket=candidates.setdefault(n,{})
+    prior=bucket.get(r["path"])
+    if prior is not None:
+        if prior[0]!=r:
+            if audit is not None:emit("signed_same_path_conflict",prior=public_package_record(*prior),incoming=public_package_record(r,where),acquired_path=r["path"]==u["path"])
+            raise Hold("conflicting signed duplicate")
+        return
+    require(len(bucket)<8,"too many distinct signed candidate paths")
+    if r["path"]==u["path"] and r["size"]!=u["size"]:
+        if audit is not None:emit("signed_acquisition_size_conflict",candidate=public_package_record(r,where),solver_size=u["size"])
+        raise Hold("signed record differs from solver/acquisition")
+    bucket[r["path"]]=(r,where)
+    if r["path"]!=u["path"] and audit is not None and audit[0]<16:
+        emit("signed_alternate_path_not_selected",candidate=public_package_record(r,where),acquired_path=u["path"] if len(u["path"])<=512 else "<oversized>",acquired_path_sha256=sha(u["path"].encode()),solver_size=u["size"])
+        audit[0]+=1
+def select_candidate_records(candidates,uris,diagnostic=False):
+    # Missing exact acquired path is HOLD even with other matching identities.
+    # Same-path contradictory bytes have already failed above, including
+    # records from other signed pockets. The original final bind is unchanged.
+    require(set(candidates)<=set(uris),"unexpected signed candidate identity")
+    records={}
+    for n,u in uris.items():
+        bucket=candidates.get(n,{})
+        chosen=bucket.get(u["path"])
+        if chosen is None:
+            if diagnostic:emit("signed_acquisition_path_missing",filename=n,acquired_path=u["path"] if len(u["path"])<=512 else "<oversized>",acquired_path_sha256=sha(u["path"].encode()),solver_size=u["size"],alternates=[public_package_record(*x) for x in bucket.values()])
+            raise Hold("missing signed selected record")
+        r=chosen[0];require(r["filename"]==n and r["path"]==u["path"] and r["size"]==u["size"],"signed record differs from solver/acquisition");merge(records,r)
+    return records
 def bind(plan,uris,records):
     out=[]
     for x in plan.values():
@@ -441,7 +486,7 @@ def actual(pw,proofpath,image):
             require(prev==row["old_version"],"solver old-version witness differs from installed inventory")
             if prev is not None:run(["/usr/bin/dpkg","--compare-versions",row["version"],"ge",prev])
         targets=list(paragraphs(run([APT,"indextargets"])[0].splitlines()))
-        records={};snapshots={};releases={};bindings=[];n=0;ids={(x["package"],x["version"],x["arch"]) for x in plan.values()}
+        candidates={};audit=[0];snapshots={};releases={};bindings=[];n=0;ids={(x["package"],x["version"],x["arch"]) for x in plan.values()}
         found={r["filename"] for r in plan.values()}
         for r in targets:
             if r.get("Identifier")!="Packages" or r.get("Origin")!="Ubuntu":continue
@@ -462,10 +507,12 @@ def actual(pw,proofpath,image):
             with decoded.open(encoding="utf-8",errors="strict") as f:
                 for row in paragraphs(f):
                     if (row.get("Package"),row.get("Version"),row.get("Architecture")) not in ids:continue
-                    selected=package_record(row);require(selected["filename"] in found,"record not in solver");merge(records,selected)
+                    selected=package_record(row);require(selected["filename"] in found,"record not in solver");merge_candidate(candidates,selected,(pocket,component,arch),uris.get(selected["filename"]),audit)
             decoded.unlink();emit("verified_index",pocket=pocket,component=component,arch=arch,sha256=expected[1],size=expected[0],signers=signers)
         require(n and releases,"no independently authenticated Ubuntu indices")
+        records=select_candidate_records(candidates,uris,diagnostic=True)
         rows=bind(plan,uris,records);digest=sha(canonical(rows))
+        emit("signed_acquisition_selection",selected=len(records),distinct_candidate_paths=sum(len(x) for x in candidates.values()),alternate_path_receipts=audit[0])
         # Bind plan only to fresh independently authenticated records. Cache/plan never supplied by untrusted files.
         emit("authenticated_plan",count=len(rows),bytes=sum(r["size"] for r in rows),plan_sha256=digest,metadata_sha256=sha(canonical(sorted((p.name,*s) for p,s in snapshots.items()))),filtered_key_sha256=sha(read_regular(ring,META_CAP)),key_fingerprints=fprs)
         def no_drift():
@@ -614,6 +661,39 @@ def self_test():
     for bad in ("",uri+uri,uri.replace("azure.archive.ubuntu.com","evil.example"),uri.replace(r["filename"],"../x.deb"),uri.replace("/pool/","/bad/"),uri.replace(str(len(raw))+" MD5",str(CAP+1)+" MD5")):no(lambda bad=bad:parse_uris(bad,plan,stock_hosts))
     no(lambda:bind(plan,uris,{}));no(lambda:bind(plan,uris,{r["filename"]:dict(r,size=len(raw)+1)}))
     no(lambda:merge({r["filename"]:r},dict(r,sha256="0"*64)))
+    # Two independently signed pockets can list the same archive identity at
+    # distinct root-relative pool paths. Only actual exact solver path can bind.
+    loc=("noble","main","amd64");otherloc=("noble-updates","universe","amd64")
+    alt=dict(r,path="pool/universe/d/demo/demo_1.2-1_amd64.deb",size=r["size"]+1,sha256="1"*64)
+    def test_candidates(sequence,chosen_uris=uris):
+        candidates={}
+        for row,where in sequence:merge_candidate(candidates,row,where,chosen_uris[row["filename"]])
+        return select_candidate_records(candidates,chosen_uris)
+    both=[(r,loc),(alt,otherloc)]
+    yes(lambda:require(bind(plan,uris,test_candidates(both))==rows,"exact acquired path despite alternate signed identity"))
+    yes(lambda:require(bind(plan,uris,test_candidates(list(reversed(both))))==rows,"no pocket/index order precedence"))
+    yes(lambda:require(bind(plan,uris,test_candidates([(r,loc),(r,otherloc)]))==rows,"identical exact signed duplicate"))
+    yes(lambda:require(bind(plan,uris,test_candidates([(alt,loc),(r,loc),(alt,otherloc)]))==rows,"identical alternate duplicate still not selected"))
+    alt_uri={r["filename"]:dict(uris[r["filename"]],path=alt["path"],size=alt["size"])}
+    yes(lambda:require(bind(plan,alt_uri,test_candidates(both,alt_uri))[0]["sha256"]==alt["sha256"],"exact alternative only when actually selected"))
+    no(lambda:test_candidates([(alt,loc)]))
+    no(lambda:test_candidates([(r,loc),(dict(r,sha256="0"*64),otherloc)]))
+    no(lambda:test_candidates([(r,loc),(dict(r,size=r["size"]+1),otherloc)]))
+    no(lambda:test_candidates([(dict(r,size=r["size"]+1),loc)]))
+    no(lambda:test_candidates([(r,loc),(alt,loc),(dict(alt,sha256="0"*64),otherloc)]))
+    no(lambda:test_candidates([(r,loc),(dict(alt,path="pool/../escape.deb"),otherloc)]))
+    no(lambda:test_candidates([(r,("wrong-pocket","main","amd64"))]))
+    no(lambda:test_candidates([(r,loc)]+[(dict(alt,path=f"pool/main/d/demo{i}/demo_1.2-1_amd64.deb"),loc) for i in range(8)]))
+    no(lambda:test_candidates([(r,loc)],alt_uri))
+    no(lambda:test_candidates([(dict(r,package="wrong"),loc)]))
+    second=dict(r,package="other",filename=archive_name("other",r["version"],r["arch"]),sha256="2"*64)
+    second_uri=dict(uris[r["filename"]],filename=second["filename"])
+    both_uri={**uris,second["filename"]:second_uri}
+    no(lambda:test_candidates([(r,loc),(second,otherloc)],both_uri))
+    two_sim=sim+sim.replace(" demo "," other ")
+    # APT printed archive basename differs; source path still exact same.
+    two_uri=uri+uri.replace("' "+r["filename"]+" ","' "+second["filename"]+" ")
+    no(lambda:parse_uris(two_uri,parse_sim(two_sim),stock_hosts))
     no(lambda:package_record({"Package":"demo","Version":"1.2-1","Architecture":"amd64","Filename":"pool/../root.deb","Size":str(len(raw)),"SHA256":sha(raw)}))
     no(lambda:package_record({"Package":"demo","Version":"1.2-1","Architecture":"amd64","Filename":r["path"],"Size":str(len(raw)),"SHA256":"x"*64}))
     no(lambda:bytes_ok(r,raw[:-1]));no(lambda:bytes_ok(r,b"X"+raw[1:]))
