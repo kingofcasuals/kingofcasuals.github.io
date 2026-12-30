@@ -157,21 +157,40 @@ def sig_status(text):
     require(valid,"missing valid signature");return tuple(sorted(set(valid)))
 def timestamp(v):
     t=email.utils.parsedate_to_datetime(v);require(t.tzinfo is not None,"Release timezone missing");return t.timestamp()
-def release_index(text,pocket,component,arch,now):
+def release_sha256(value,pocket,key,diagnostic=False):
+    # Only the exact uncompressed Packages path can authorize an index. Other
+    # signed entries are bounded metadata strings only, never used as paths.
+    # Ubuntu's official Noble DEP-11 archive lists these HiDPI @2 filenames.
+    hidpi=re.compile(r"(?:main|universe|restricted|multiverse)/dep11/icons-(?:48x48|64x64|128x128)@2\.tar\.gz\Z")
+    lines=value.splitlines();require(len(lines)<=8192,"too many signed checksums")
+    seen=set();selected=None
+    for l in lines:
+        if not l.strip():continue
+        f=l.split();path=f[2] if len(f)>=3 else ""
+        safe=bool(path and len(path)<=1024 and all(x not in ("",".","..") for x in path.split("/")))
+        digest_ok=len(f)==3 and bool(HEX.fullmatch(f[0]))
+        size_ok=len(f)==3 and bool(re.fullmatch(r"[0-9]{1,20}",f[1])) and int(f[1])<=2**64-1
+        path_ok=safe and bool(re.fullmatch(r"[A-Za-z0-9+._/-]+",path) or hidpi.fullmatch(path))
+        if not (digest_ok and size_ok and path_ok) or path in seen:
+            if diagnostic:
+                # Already independently signed public metadata only. No raw line,
+                # URL, UID, control characters, arbitrary data, or file contents.
+                public_path=path if safe and len(path)<=240 and re.fullmatch(r"[A-Za-z0-9+._@~/-]+",path) else "<unsupported>"
+                emit("signed_sha256_record_hold",pocket=pocket,target=key,fields=len(f),digest_ok=digest_ok,size_ok=size_ok,path_ok=path_ok,duplicate=path in seen,path=public_path,path_length=len(path),path_sha256=sha(path.encode()),unsupported_chars=sorted({ord(x) for x in path if not re.fullmatch(r"[A-Za-z0-9+._/-]",x)})[:12])
+            raise Hold("duplicate signed index" if path in seen else "malformed signed SHA256 record")
+        seen.add(path)
+        if path==key:selected=(int(f[1]),f[0])
+    require(selected is not None and 0<=selected[0]<=INDEX_CAP,"missing/beyond bound signed uncompressed Packages")
+    return selected
+def release_index(text,pocket,component,arch,now,diagnostic=False):
     r=one_control(text)
+    require(pocket in POCKETS and component in COMPONENTS and arch in ARCHS,"unsupported exact signed index target")
     require(r.get("Origin")==r.get("Label")=="Ubuntu" and r.get("Suite")==pocket and r.get("Codename")=="noble","wrong signed Release identity")
     require(component in words(r.get("Components","")) and arch in words(r.get("Architectures","")),"wrong signed component/arch")
     require("Date" in r and timestamp(r["Date"])<=now+10,"future Release date")
     if "Valid-Until" in r:require(now<timestamp(r["Valid-Until"]),"expired Release")
     # Missing Valid-Until is not an invented expiry: require current successful stock update and date policy.
-    checks={}
-    for l in r.get("SHA256","").splitlines():
-        if not l.strip():continue
-        f=l.split();require(len(f)==3 and HEX.fullmatch(f[0]) and f[1].isdigit() and int(f[1])>=0 and re.fullmatch(r"[A-Za-z0-9+._/-]+",f[2]) and all(x not in ("",".","..") for x in f[2].split("/")),"malformed signed SHA256 record")
-        require(f[2] not in checks,"duplicate signed index");checks[f[2]]=(int(f[1]),f[0])
-    key=f"{component}/binary-{arch}/Packages"
-    require(key in checks and 0<=checks[key][0]<=INDEX_CAP,"missing/beyond bound signed uncompressed Packages")
-    return checks[key]
+    return release_sha256(r.get("SHA256",""),pocket,f"{component}/binary-{arch}/Packages",diagnostic)
 def parse_sim(text):
     plan={}
     for l in text.splitlines():
@@ -405,7 +424,7 @@ def actual(pw,proofpath,image):
                 signers=sig_status(status);require(set(signers)<=set(fprs),"signature key not in independently filtered keyring")
                 if not releases:tampered_release_rejected(raw,private,home,ring)
                 releases[release]=(read_regular(clear,META_CAP).decode(),signers);snapshots[release]=(len(raw),sha(raw))
-            text,signers=releases[release];expected=release_index(text,pocket,component,arch,time.time());bindings.append((text,pocket,component,arch,expected))
+            text,signers=releases[release];expected=release_index(text,pocket,component,arch,time.time(),diagnostic=True);bindings.append((text,pocket,component,arch,expected))
             snapshots[fn]=read_regular(fn,INDEX_CAP,hash_only=True)
             decoded=private/("packages-"+str(n));n+=1
             # APT's transparent decompressor, writing a private temp file. A signed uncompressed size+SHA is required.
@@ -492,6 +511,22 @@ def self_test():
     rel=f"Origin: Ubuntu\nLabel: Ubuntu\nSuite: noble-updates\nCodename: noble\nDate: {date}\nValid-Until: {until}\nComponents: main universe\nArchitectures: amd64\nSHA256:\n {sha(sample)} {len(sample)} main/binary-amd64/Packages\n"
     checksum=release_index(rel,"noble-updates","main","amd64",now)
     yes(lambda:index_ok((len(sample),sha(sample)),checksum))
+    # Real public Noble DEP-11 basename grammar, synthetic hash/size only.
+    extras="".join(f" {sha(sample)} 29 {comp}/dep11/icons-{size}@2.tar.gz\n" for comp in sorted(COMPONENTS) for size in ("48x48","64x64","128x128"))
+    yes(lambda:require(release_index(rel+extras,"noble-updates","main","amd64",now)==checksum,"non-target HiDPI rows do not replace target"))
+    yes(lambda:require(release_index(rel+f" {sha(sample)} 29 main/binary-amd64/Packages.xz\n","noble-updates","main","amd64",now)==checksum,"compressed other checksum not selected"))
+    no(lambda:release_index(rel.replace("main/binary-amd64/Packages","main/binary-amd64/Packages.xz")+extras,"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+extras+extras,"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {sha(sample)} 29 main/dep11/../icons-64x64@2.tar.gz\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {sha(sample)} 29 main/dep11/icons-64x64@3.tar.gz\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {sha(sample)} 29 main/binary-amd64/Packages@2\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {sha(sample)} 29 /main/dep11/icons-64x64@2.tar.gz\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {sha(sample)} 29 main/dep11/%2e%2e/icons-64x64@2.tar.gz\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {'x'*64} 29 main/dep11/icons-64x64@2.tar.gz\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {sha(sample)} -1 main/dep11/icons-64x64@2.tar.gz\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+f" {sha(sample)} {2**64} main/dep11/icons-64x64@2.tar.gz\n","noble-updates","main","amd64",now))
+    no(lambda:release_index(rel.replace(f"{len(sample)} main",f"{INDEX_CAP+1} main")+extras,"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+extras,"noble-updates","../main","amd64",now))
     emptyrel=rel.replace(f"{sha(sample)} {len(sample)} main",f"{sha(b'')} 0 main")
     yes(lambda:index_ok((0,sha(b"")),release_index(emptyrel,"noble-updates","main","amd64",now)))
     yes(lambda:require(regular(stat.S_IFREG|0o644,0,1,0,512,allow_empty=True),"signed empty index"))
