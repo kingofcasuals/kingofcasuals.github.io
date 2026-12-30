@@ -223,6 +223,16 @@ const cases=[
    await tip.waitFor();
    A.match(await tip.innerText(),/On an endgame map, respawn to try the battle again/);
    A.equal(await tip.getByRole('link',{name:'GGG: 1.0.0b Hotfix ↗',exact:true}).getAttribute('href'),hotfixSource);
+   A.deepEqual(await tip.locator(':scope > p').allTextContents().then(rows=>rows.slice(0,3)),[
+    'You died? On an endgame map, respawn to try the battle again.',
+    'Army wiped? Use Retry to restart the Conquerors battle with all your troops.',
+    'Map failed? A battle retry is not a map reset. The six maps listed next can end on death. With Civil Contentment, invading Citadel bosses won’t respawn if you die fighting the map boss.'
+   ]);
+   A.equal(await tip.getByRole('link',{name:'GGG: 1.0.1 battle retry ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/24252');
+   A.equal(await tip.getByRole('link',{name:'GGG: Civil Contentment fix ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/15409');
+   const failedMaps=p.locator('#page-tips.active #tip-atlas-map-failures');
+   A.equal(await failedMaps.locator('p').first().innerText(),'The Jade Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch Halls, and The Matriarch Halls can no longer be repeated after you die in that attempt.');
+   A.equal(await failedMaps.getByRole('link',{name:'GGG: map failure changes ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=The%20following%20Maps%20can%20now%20be%20failed');
    const castle=tip.locator('#tip-101-hotfix3-castle');
    A.equal(await castle.innerText(),'If you couldn’t start a castle attack even though you had enough troops, try again. GGG: 1.0.1 Hotfix 3 ↗ fixed that bug.');
    A.equal(await castle.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/25208');

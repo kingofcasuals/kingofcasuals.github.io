@@ -4,7 +4,7 @@ from pathlib import Path
 OUTPUT = "campaign-rewards/index.html"
 CANONICAL = "https://kingofcasuals.github.io/campaign-rewards/"
 ACT_COUNTS = (5, 4, 5, 6, 4, 2)
-TIPS_LINK = '<p class="release-notes"><a id="campaign-rewards-page" class="btn" style="min-block-size:48px;white-space:normal" href="./campaign-rewards/">Open the campaign rewards checklist →</a></p>'
+TIPS_LINK = '<p class="release-notes"><a id="campaign-rewards-page" class="btn" aria-describedby="campaign-rewards-print-cue" style="min-block-size:48px;white-space:normal" href="./campaign-rewards/">Open the campaign rewards checklist →</a> <span id="campaign-rewards-print-cue">Print or save as PDF.</span></p>'
 
 
 def render_campaign_rewards(source):
@@ -57,7 +57,7 @@ nav a{{border:1px solid #62533c;padding:.55rem .75rem;border-radius:.35rem;min-h
 section{{border-top:1px solid #62533c;padding:1rem 0;scroll-margin-top:1rem}}
 section p{{margin:.25rem 0 .5rem}}
 .release-notes{{font-size:.9rem;color:#d2c9b9}}
-@media print{{:root{{color-scheme:light;background:#fff;color:#111}}a,h2,.release-notes{{color:#111}}header,nav,footer{{display:none}}main{{max-width:none;padding:0}}section{{border-color:#aaa}}li{{break-inside:avoid}}}}
+@media print{{:root{{color-scheme:light;background:#fff;color:#111}}a,h2,.release-notes{{color:#111}}header,nav,footer,.print-cue{{display:none}}main{{max-width:none;padding:0}}section{{border-color:#aaa}}li{{break-inside:avoid}}}}
 </style>
 </head>
 <body>
@@ -65,6 +65,7 @@ section p{{margin:.25rem 0 .5rem}}
 <main>
 <h1>PoE 2 permanent campaign rewards</h1>
 <p>Choose your act. Check the reward steps and finish the quest hand-ins or use the reward items where listed.</p>
+<p class="print-cue">Use your browser’s Print menu to print or save as PDF.</p>
 <nav aria-label="Jump to act">{"".join(links)}</nav>
 {"".join(sections)}
 </main>

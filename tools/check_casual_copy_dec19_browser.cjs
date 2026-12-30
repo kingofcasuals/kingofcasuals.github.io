@@ -459,6 +459,28 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
     }
    };
   };
+  // Exercise the existing print stylesheet in the same native page. No print
+  // dialog, PDF generation, additional navigation, or browser launch.
+  const checkPrintReference=async (sectionCount,hideNav)=>{
+   const cue=p.locator('main > .print-cue');
+   assert.equal(await cue.count(),1);
+   assert.equal(await cue.innerText(),'Use your browser’s Print menu to print or save as PDF.');
+   assert.ok(await cue.isVisible());
+   try{
+    await p.emulateMedia({media:'print'});
+    const print=await p.evaluate(hideNav=>{const hidden=s=>getComputedStyle(document.querySelector(s)).display==='none',visible=e=>e.getClientRects().length>0;
+     const root=getComputedStyle(document.documentElement);
+     return {media:matchMedia('print').matches,light:root.colorScheme==='light'&&root.backgroundColor==='rgb(255, 255, 255)'&&root.color==='rgb(17, 17, 17)',
+      hidden:['header','footer','.print-cue',...(hideNav?['nav']:[])].every(hidden),
+      heading:visible(document.querySelector('main > h1')),
+      sections:[...document.querySelectorAll('main > section')].map(s=>visible(s)&&visible(s.querySelector('h2'))&&[...s.querySelectorAll('li,a')].every(visible))};
+    },hideNav);
+    assert.equal(print.media,true);assert.equal(print.light,true);assert.equal(print.hidden,true);assert.equal(print.heading,true);
+    assert.deepEqual(print.sections,Array(sectionCount).fill(true),'all existing reference sections, links and list items render in print media');
+   }finally{await p.emulateMedia({media:null});}
+   assert.ok(await p.evaluate(()=>matchMedia('screen').matches&&!matchMedia('print').matches),'screen media restored');
+   assert.ok(await cue.isVisible());
+  };
   // The shareable answer has complete initial HTML and the same authored list bodies as Tips.
   await p.goto(base+'#page=tips');
   const checklist=p.locator('#page-tips.active #campaign-rewards-page');
@@ -467,6 +489,9 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   const authoredBodies=await p.locator('#page-tips.active .campaign-reward-acts > details > .roll-body').evaluateAll(xs=>xs.map(x=>x.innerHTML));
   assert.equal(authoredBodies.length,6);
   assert.equal(await checklist.getAttribute('href'),'./campaign-rewards/');
+  assert.equal(await checklist.getAttribute('aria-describedby'),'campaign-rewards-print-cue');
+  assert.equal(await p.locator('#campaign-rewards-print-cue').innerText(),'Print or save as PDF.');
+  assert.ok(await p.locator('#campaign-rewards-print-cue').isVisible());
   await checklist.scrollIntoViewIfNeeded();
   await checklist.focus();
   assert.ok(await checklist.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44;}));
@@ -501,6 +526,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   await p.waitForURL(landing+'#'+actIds[3]);
   await settled(p.getByRole('heading',{level:1,name:'PoE 2 permanent campaign rewards',exact:true}));
   assert.ok(await overflow());
+  await checkPrintReference(6,true);
   // One useful standalone crafting answer rendered from the actual Tips source.
   await p.goto(base+'#page=tips');
   const craftingPage=p.locator('#page-tips.active #crafting-basics-page');
@@ -518,6 +544,9 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   assert.deepEqual(authoredCrafting.map(x=>x.links.length),[7,4,4,2]);
   assert.deepEqual(authoredCrafting.map(x=>x.choices.map(([type,items])=>[type,items.length])),[[['OL',4],['UL',3]],[],[],[]]);
   assert.equal(await craftingPage.getAttribute('href'),'./crafting-basics/');
+  assert.equal(await craftingPage.getAttribute('aria-describedby'),'crafting-basics-print-cue');
+  assert.equal(await p.locator('#crafting-basics-print-cue').innerText(),'Print or save as PDF.');
+  assert.ok(await p.locator('#crafting-basics-print-cue').isVisible());
   await craftingPage.scrollIntoViewIfNeeded();await craftingPage.focus();
   assert.ok(await craftingPage.evaluate(el=>{const r=el.getBoundingClientRect();return el===document.activeElement&&r.width>=44&&r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
   const craftingLanding=base+'crafting-basics/';
@@ -551,6 +580,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   await p.waitForFunction(({y,id})=>{const el=document.getElementById(id);return Math.abs(scrollY-y)<=8&&[...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));},{y:start.y,id:'tip-crafting-artificer-s-orb'});
   assert.ok(await overflow());
   assert.equal(await p.getByRole('link',{name:'Back to all Tips',exact:true}).getAttribute('href'),'../#page=tips');
+  await checkPrintReference(4,false);
   // Each exact pointer arm starts in a fresh history in the same native
   // browser, with a fresh context. WebKit may duplicate an entry key on repeated same-URL
   // goto, then take native Back to the earlier duplicate, not the click origin.

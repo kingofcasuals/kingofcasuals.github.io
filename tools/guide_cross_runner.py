@@ -163,6 +163,93 @@ def run_bounded(argv,cwd,env,stream,budget,grace=5.0):
     if group_quiet(p.pid,min(grace,2.0)):return rc,False,True,''
     return 125,False,stop_group(p,grace),'surviving-process-group'
 
+# Best-effort observation only: never involved in native verdicts or receipt ZIPs.
+# Child CPU is the runner's reaped children (including cleanup helpers), not a
+# precise process-tree meter. Host PSI/steal and cgroup metrics are shared context.
+_TELEMETRY_COUNTERS = ('child_user_s','child_system_s','host_cpu_some_us',
+    'host_steal_ticks','cgroup_cpu_some_us','cgroup_usage_us',
+    'cgroup_nr_throttled','cgroup_throttled_us')
+_TELEMETRY_GAUGES = ('host_mem_available_kib','cgroup_memory_current_b',
+    'cgroup_memory_lifetime_peak_b')
+
+def telemetry_read(path, limit=8192):
+    try:
+        with Path(path).open('r',encoding='ascii') as stream:
+            return stream.read(limit)
+    except (OSError,UnicodeError):
+        return ''
+
+def telemetry_integer(text):
+    return int(text) if re.fullmatch(r'[0-9]{1,20}',text) else None
+
+def telemetry_field(text,key):
+    for line in text.splitlines():
+        parts=line.split()
+        if len(parts)>=2 and parts[0]==key:
+            return telemetry_integer(parts[1])
+    return None
+
+def telemetry_psi(text):
+    for line in text.splitlines():
+        parts=line.split()
+        if parts and parts[0]=='some':
+            for part in parts[1:]:
+                if part.startswith('total='):return telemetry_integer(part[6:])
+    return None
+
+def telemetry_cgroup():
+    # cgroup v2 only. Never print the path or any identifiers.
+    for line in telemetry_read('/proc/self/cgroup').splitlines():
+        if line.startswith('0::/'):
+            relative=Path(line[4:])
+            if not relative.is_absolute() and '..' not in relative.parts:
+                return Path('/sys/fs/cgroup')/relative
+    return None
+
+def telemetry_snapshot():
+    snapshot={}
+    try:
+        import resource
+        usage=resource.getrusage(resource.RUSAGE_CHILDREN)
+        snapshot.update(child_user_s=usage.ru_utime,child_system_s=usage.ru_stime)
+    except Exception:pass
+    try:
+        stat=telemetry_read('/proc/stat').splitlines()
+        cpu=stat[0].split() if stat else []
+        if len(cpu)>=9 and cpu[0]=='cpu':
+            snapshot['host_steal_ticks']=telemetry_integer(cpu[8])
+        snapshot['host_cpu_some_us']=telemetry_psi(telemetry_read('/proc/pressure/cpu'))
+        snapshot['host_mem_available_kib']=telemetry_field(telemetry_read('/proc/meminfo'),'MemAvailable:')
+        cg=telemetry_cgroup()
+        if cg is not None:
+            snapshot['_cgroup']=cg  # compare identity locally; never emitted
+            stat=telemetry_read(cg/'cpu.stat')
+            snapshot['cgroup_usage_us']=telemetry_field(stat,'usage_usec')
+            snapshot['cgroup_nr_throttled']=telemetry_field(stat,'nr_throttled')
+            snapshot['cgroup_throttled_us']=telemetry_field(stat,'throttled_usec')
+            snapshot['cgroup_cpu_some_us']=telemetry_psi(telemetry_read(cg/'cpu.pressure'))
+            snapshot['cgroup_memory_current_b']=telemetry_integer(telemetry_read(cg/'memory.current').strip())
+            snapshot['cgroup_memory_lifetime_peak_b']=telemetry_integer(telemetry_read(cg/'memory.peak').strip())
+    except Exception:pass
+    return snapshot
+
+def telemetry_delta(before,after):
+    result={}
+    for key in _TELEMETRY_COUNTERS:
+        a,b=before.get(key),after.get(key)
+        if key.startswith('cgroup_') and (before.get('_cgroup') is None or before.get('_cgroup')!=after.get('_cgroup')):a=b=None
+        result[key]=round(b-a,6) if a is not None and b is not None and b>=a else None
+    for key in _TELEMETRY_GAUGES:
+        result[key]=None if key.startswith('cgroup_') and (before.get('_cgroup') is None or before.get('_cgroup')!=after.get('_cgroup')) else after.get(key)
+    return result
+
+def telemetry_emit(engine,shard,n,elapsed,before):
+    try:
+        row={'engine':engine,'shard':shard,'line':n,'elapsed_s':elapsed,
+             **telemetry_delta(before,telemetry_snapshot())}
+        print('NATIVE_TELEMETRY '+json.dumps(row,separators=(',',':')),flush=True)
+    except Exception:pass
+
 def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout: str,expected_artifact: str,out: Path):
     assert shard in range(SHARD_COUNT) and engine in ENGINES
     assert re.fullmatch(r'[a-f0-9]{40}',checkout)
@@ -199,6 +286,7 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
                     env.pop(key,None)
                 env.update({'GUIDE_BROWSER':engine,'PLAYWRIGHT_MODULE':str(module),'DEBUG':'pw:browser','DEBUG_COLORS':'0'})
                 env.update(overrides)
+                before=telemetry_snapshot()
                 started=time.monotonic()
                 remaining=deadline-time.monotonic()
                 if remaining<=0:raise RuntimeError('shard deadline exceeded; aggregate must reject incomplete receipt')
@@ -220,6 +308,7 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
                 # A timed-out process which was cleaned up must not deprive later
                 # fixtures of their evidence. Unknown cleanup stops the shard red.
                 if not cleanup_ok:raise RuntimeError('unverified command cleanup; refusing to reuse test process environment')
+                telemetry_emit(engine,shard,n,receipt['commands'][-1]['elapsed_s'],before)
         finally:
             server.terminate()
             try:server.wait(timeout=5)
