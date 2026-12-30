@@ -209,6 +209,18 @@ const base=new URL('/',process.argv[2]).href;
     await p.goBack();await crafting.waitFor();
     a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
     await focusCraftingLink(chaos);
+    // Finish the preceding keyboard Back's owned two-frame restoration
+    // before deliberate programmatic scrolling for the first native pointer.
+    const chaosBackReceipt=await craftingOriginReceipt();
+    a.equal(chaosBackReceipt?.page,'tips');a.equal(chaosBackReceipt?.from,craftingOrigin);
+    a.equal(chaosBackReceipt?.to,'#item=currency%3Achaos-orb%3Aregular');
+    a.equal(chaosBackReceipt?.openerId,'tip-crafting-chaos-orb');
+    a.ok(Number.isInteger(chaosBackReceipt?.key)&&Number.isFinite(chaosBackReceipt?.y));
+    a.equal(chaosBackReceipt?.pointerCrafting,undefined);
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+    a.ok(await p.evaluate(craftingLinkVisible,'tip-crafting-chaos-orb'),'exact crafting keyboard Back focus/hit after deferred restoration');
+    a.deepEqual(await craftingOriginReceipt(),chaosBackReceipt);
     // The exact crafting card now owns a distinct native pointer receipt.
     for(const [link,slug,detail] of [
      [chaos,'chaos-orb',chaosDetail],
