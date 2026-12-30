@@ -6532,70 +6532,16 @@ function exactMediaPatchRouteCommit(receipt,pageId,updateHash){
   guideViewSequence===receipt.sequence+1);
 }
 let mediaPatchReturnDeparture=null,mediaPatchReturnMotion=null;
-let mediaPatchPointerEpoch=0,mediaPatchPointerDown=null,mediaPatchPointerClick=null;
-function clearMediaPatchPointer(){
- mediaPatchPointerEpoch++;
- mediaPatchPointerDown=mediaPatchPointerClick=null;
-}
-function mediaPatchPointerLink(event){
- return event.target?.closest?.('#page-media.active .media-foot-links a[href="#page=p100"]')||null;
-}
-function plainMediaPatchPointer(event){
- return event.isTrusted&&event.button===0&&!event.defaultPrevented&&
-  !event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
-}
-function mediaPatchPointerSource(link){
- const marker=mediaVisitMarker();
- return Boolean(link?.isConnected&&currentPage==='media'&&location.hash==='#page=media'&&
-  activeMediaRouteHash==='#page=media'&&activeMediaVisit!==null&&marker?.key===activeMediaVisit&&
-  mediaVisits.has(activeMediaVisit));
-}
-// The durable Back witness records pointerdown for other existing Media
-// journeys. This motion-only receipt instead requires the actual click.
-window.addEventListener('pointerdown',event=>{
- if(!event.isTrusted)return;
- clearMediaPatchPointer();
- const opener=mediaPatchPointerLink(event);
- if(!plainMediaPatchPointer(event)||event.isPrimary===false||!mediaPatchPointerSource(opener))return;
- mediaPatchPointerDown={opener,visit:activeMediaVisit,sequence:guideViewSequence,from:location.href,
-  to:new URL('#page=p100',location.href).href,down:event,epoch:mediaPatchPointerEpoch};
-},{capture:true,passive:true});
-window.addEventListener('pointerup',event=>{
- if(event.isTrusted&&mediaPatchPointerDown&&mediaPatchPointerLink(event)!==mediaPatchPointerDown.opener)
-  clearMediaPatchPointer();
-},{capture:true,passive:true});
-window.addEventListener('click',event=>{
- if(!event.isTrusted)return;
- const down=mediaPatchPointerDown;
- clearMediaPatchPointer();
- const opener=mediaPatchPointerLink(event);
- if(!down||!plainMediaPatchPointer(event)||!(event.detail>0)||opener!==down.opener||
-    !plainMediaPatchPointer(down.down)||!mediaPatchPointerSource(opener)||
-    down.visit!==activeMediaVisit||down.sequence!==guideViewSequence||down.from!==location.href)return;
- if(typeof event.pointerId==='number'&&typeof down.down.pointerId==='number'&&event.pointerType&&
-    event.pointerType===down.down.pointerType&&event.pointerId!==down.down.pointerId)return;
- mediaPatchPointerClick=Object.freeze({...down,click:event,epoch:mediaPatchPointerEpoch});
-},{capture:true,passive:true});
-for(const type of ['wheel','keydown','input','pagehide','pointercancel','touchcancel','contextmenu'])
- window.addEventListener(type,event=>{if(event.isTrusted)clearMediaPatchPointer();},{capture:true,passive:true});
-function takeMediaPatchPointer(event,departure){
- const pointer=mediaPatchPointerClick;
- mediaPatchPointerDown=mediaPatchPointerClick=null;
- if(!pointer||!departure||pointer.epoch!==mediaPatchPointerEpoch||pointer.visit!==departure.visit||
-    pointer.sequence!==departure.sequence||pointer.from!==event.oldURL||pointer.to!==event.newURL||
-    pointer.to!==departure.to||!plainMediaPatchPointer(pointer.down)||!plainMediaPatchPointer(pointer.click)){
-  clearMediaPatchPointer();return departure;
- }
- return Object.freeze({...departure,pointer});
+// Own this specific committed route, not a pointer or keyboard heuristic.
+// The existing visit and exact native history entry remain the authority.
+function mediaPatchReturnTarget(active=false){
+ const targets=document.querySelectorAll((active?'#page-media.active':'#page-media')+' .media-foot-links a[href="#page=p100"]');
+ return targets.length===1&&targets[0].isConnected?targets[0]:null;
 }
 function mediaPatchReturnOrigin(receipt){
- const pointer=receipt.pointer,visit=mediaVisits.get(receipt.visit),opener=visit?.referencePointerOpener;
- if(!pointer||pointer.epoch!==mediaPatchPointerEpoch||pointer.visit!==receipt.visit||pointer.sequence!==receipt.sequence||
-    pointer.to!==receipt.to||pointer.from!==new URL('#page=media',receipt.to).href||
-    !plainMediaPatchPointer(pointer.down)||!plainMediaPatchPointer(pointer.click)||!(pointer.click.detail>0)||
-    pointer.opener!==opener||!Number.isFinite(visit?.y)||!opener?.isConnected||
-    !opener.matches('#page-media.active .media-foot-links a[href="#page=p100"]'))return null;
- return Object.freeze({visit:receipt.visit,sequence:guideViewSequence,opener,to:receipt.to,from:pointer.from});
+ const visit=mediaVisits.get(receipt.visit),target=mediaPatchReturnTarget(true);
+ if(!Number.isFinite(visit?.y)||!target)return null;
+ return Object.freeze({visit:receipt.visit,sequence:guideViewSequence,target,to:receipt.to,from:new URL('#page=media',receipt.to).href});
 }
 function clearMediaPatchReturnMotion(owner){
  if(!owner||mediaPatchReturnMotion!==owner)return;
@@ -6606,8 +6552,7 @@ function exactMediaPatchReturn(owner){
  const marker=mediaVisitMarker(),saved=owner&&mediaVisits.get(owner.visit);
  return Boolean(owner&&currentPage==='p100'&&guideViewSequence===owner.sequence&&
   location.href===owner.from&&location.hash==='#page=media'&&marker?.key===owner.visit&&
-  saved?.referencePointerOpener===owner.opener&&owner.opener.isConnected&&
-  owner.opener.matches('#page-media .media-foot-links a[href="#page=p100"]'));
+  Number.isFinite(saved?.y)&&owner.target===mediaPatchReturnTarget());
 }
 function claimMediaPatchReturn(event){
  const owner=mediaPatchReturnMotion;
@@ -6619,7 +6564,7 @@ function claimMediaPatchReturn(event){
  owner.claimed=true;
 }
 // Native Back may start restoration before the hash route switches views.
-// Suppress smooth motion only for the exact paired pointer visit, and only
+// Suppress smooth motion only for the exact paired Media route, and only
 // while its existing finite return is still settling.
 window.addEventListener('popstate',event=>{
  clearMediaPatchReturnMotion(mediaPatchReturnMotion);
@@ -6817,7 +6762,7 @@ function restoreMediaVisit(event){
  const marker=mediaVisitMarker(),state=marker&&mediaVisits.get(marker.key);
  if(!state)return false;
  const candidate=mediaPatchReturnMotion;
- const motion=candidate?.claimed&&candidate.visit===marker.key&&candidate.opener===state.referencePointerOpener?candidate:null;
+ const motion=candidate?.claimed&&candidate.visit===marker.key&&candidate.target===mediaPatchReturnTarget()?candidate:null;
  routeToGuideView('media',()=>{
   if(motion&&mediaPatchReturnMotion===motion)motion.restoring=true;
   try{
@@ -10545,7 +10490,7 @@ function restoreRolloutOrigin(event,treeVisit){
 function handleHashRoute(event) {
  mediaPatchReturnDeparture=null;
  claimMediaPatchReturn(event);
- const mediaPatchDeparture=takeMediaPatchPointer(event,mediaPatchRouteOrigin(event));
+ const mediaPatchDeparture=mediaPatchRouteOrigin(event);
  const treeVisit=currentTreeTraversal(event);
  const closing=patchShortcutClosePending,rearming=patchShortcutRearmPending;
  patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;
