@@ -14,6 +14,7 @@
 .planner-summary .planner-pick-heading button{font-size:.82rem;padding:.3rem .5rem;color:#f0db9a}
 .planner-summary .planner-effects,.planner-summary .planner-aggregate{padding-inline-start:1.15rem;font-size:.87rem;margin:.25rem 0 .1rem}
 .planner-summary p{font-size:.86rem;margin:.25rem 0}
+#planner-ascendancy-budget-note > a{display:inline-block;max-inline-size:100%;overflow-wrap:anywhere}
 @media(max-width:670px){.planner-summary .planner-pick-heading button,.planner-summary summary{min-height:44px}.planner-summary summary{padding:.65rem 0}}
 
 /* Passive-planner presentation. Keep the site serif/display + system UI pairing. */

@@ -49,7 +49,9 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
  await p.keyboard.press('Tab');const next=await snap();A.ok(next[4],JSON.stringify(next));
  if(loaded){
   A.equal(next[1],'1.0 budget source ↗');
-  A.ok(await p.locator('#planner-ascendancy-budget-note a').evaluate(e=>e===document.activeElement));
+  const source=p.locator('#planner-ascendancy-budget-note a');
+  A.ok(await source.evaluate(e=>e===document.activeElement));
+  A.deepEqual(await source.evaluate(e=>({display:getComputedStyle(e).display,fragments:e.getClientRects().length})),{display:'inline-block',fragments:1});
   await p.keyboard.press('Tab');const afterSource=await snap();A.ok(afterSource[4],JSON.stringify(afterSource));
   if(w===568)A.match(afterSource[1],/Combined passive stats|Chosen nodes/);
   else A.equal(afterSource[1],'Selected passive and actions');
