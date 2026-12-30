@@ -1,0 +1,141 @@
+name: Isolated WebKit container command425 evidence
+on:
+  push:
+    branches: [experimental/koc-webkit-container-cmd425-evidence-20261230-a01]
+    paths: [.github/workflows/webkit-container-cmd425-evidence.yml, tools/webkit_container_cmd425_evidence.py]
+permissions:
+  contents: read
+concurrency:
+  group: isolated-webkit-container-cmd425-evidence-20261230-a01
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: >-
+      ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-webkit-container-cmd425-evidence-20261230-a01' &&
+      github.event.before == '475d419ab287b65a09bb5d228264eb1c7a40c515' && github.event.after == github.sha &&
+      github.event.created == false && github.event.deleted == false && github.event.forced == false &&
+      github.run_attempt == 1 && github.actor == 'EMP1241' && github.actor_id == '64876321' &&
+      github.triggering_actor == 'EMP1241' && github.event.sender.id == 64876321 }}
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 25
+    env:
+      FROZEN_SOURCE: 475d419ab287b65a09bb5d228264eb1c7a40c515
+      FROZEN_TREE: d60f39d9bdcf02010ee3d2316dae629411ed98bb
+      ORIGINAL_BASE: d8995bfb8a24f8ea76af07c11391484aaab587d8
+      FROZEN_PRODUCT: 9951340adcb10385d5db196132a90ff470776c9a68788805d72e3fcc055dc75d
+      PLAYWRIGHT_VERSION: '1.64.1'
+      IMAGE: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact isolated source and one-shot event
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$FROZEN_SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-webkit-container-cmd425-evidence-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
+          [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/webkit-container-cmd425-evidence.yml\nA\ttools/webkit_container_cmd425_evidence.py')" ]]
+          [[ "$(sha256sum tools/webkit_container_full_pilot.py | cut -d ' ' -f1)" = 49609fcb65002be5dc781d60dda570630d59b2ed10e542e432711a9f6c4cec7e ]]
+          [[ "$(sha256sum tools/webkit_container_identity_diagnostic.py | cut -d ' ' -f1)" = 4d5cbfd013fd0655f6a9d01fc77e09bff39f57052f56dce154482706c230379c ]]
+          [[ "$(sha256sum tools/webkit_container_cmd425_evidence.py | cut -d ' ' -f1)" = cdb3dfd05e4eb7c46a8f65995a658632dee3dbe613665044cebee895aedd5d6f ]]
+          python3 -B - <<'PY'
+          import json,os
+          from pathlib import Path
+          data=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          assert data['repository']['full_name']=='kingofcasuals/kingofcasuals.github.io'
+          assert data['repository']['private'] is False and data['repository']['visibility']=='public'
+          assert data['before']==os.environ['FROZEN_SOURCE'] and data['after']==os.environ['GITHUB_SHA']
+          assert data['ref']==os.environ['GITHUB_REF'] and all(data[k] is False for k in ('created','deleted','forced'))
+          assert data['sender']['id']==64876321 and data['sender']['login']=='EMP1241'
+          PY
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Observe only original native command425 in immutable container
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$(id -u)" != 0 && "$(uname -m)" = x86_64 ]]
+          [[ "$RUNNER_TEMP" = /home/runner/work/_temp && "$(realpath "$RUNNER_TEMP")" = "$RUNNER_TEMP" && -d "$RUNNER_TEMP" && ! -L "$RUNNER_TEMP" ]]
+          temp="$(mktemp -d "$RUNNER_TEMP/koc-webkit-cmd425.XXXXXX")"
+          src="$(pwd -P)"
+          out_dir="$temp/site"
+          test_dir="$temp/npm"
+          helper="$src/tools/webkit_container_full_pilot.py"
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          observer="$src/tools/webkit_container_cmd425_evidence.py"
+          tree="$(git rev-parse HEAD^{tree})"
+          [[ "$tree" =~ ^[a-f0-9]{40}$ ]]
+          host_node="$(readlink -f "$(command -v node)")"
+          [[ -f "$host_node" && ! -L "$host_node" && -x "$host_node" ]]
+          [[ "$host_node" = /* && "$host_node" != *','* && "$src" != *','* && "$temp" != *','* ]]
+          export PATH="$(dirname "$host_node"):$PATH"
+          export GUIDE_BROWSER=webkit
+          clock() { python -B -c 'import time;print(time.monotonic_ns())'; }
+          stage() {
+            local phase="$1" begin end rc=0
+            shift
+            begin="$(clock)"
+            "$@" >"$temp/$phase.log" 2>&1 || rc=$?
+            end="$(clock)"
+            printf 'PHASE %s elapsed_ms=%s status=%s\n' "$phase" "$(( (end-begin)/1000000 ))" "$rc"
+            [[ "$rc" = 0 ]]
+          }
+          ordinary() {
+            node tools/check_war_atlas_cache_model.mjs &&
+            python -B tools/build_gaming.py "$out_dir" &&
+            python -B tools/check_caster_grant_baseline.py "$out_dir" &&
+            python -B tools/check_standalone_pointer_preflight.py . "$out_dir" &&
+            python -B tools/guide_cross_manifest.py . "$out_dir" "$GITHUB_SHA" &&
+            [[ "$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")" = "$FROZEN_PRODUCT" ]]
+          }
+          stage ordinary ordinary
+          stage npm npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          python -B "$helper" host "$src" "$test_dir/node_modules/playwright" "$host_node"
+          # Local inspect only; preserve cold image measurement.
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then
+            printf 'HOLD image already present; no cold-pull evidence\n'
+            exit 2
+          fi
+          stage cold-image-pull docker pull --platform linux/amd64 "$IMAGE"
+          inspect_rc=0
+          docker image inspect "$IMAGE" >"$temp/image.json" 2>"$temp/image.stderr" || inspect_rc=$?
+          printf 'LOCAL_IMAGE_INSPECT status=%s\n' "$inspect_rc"
+          [[ "$inspect_rc" = 0 ]]
+          python -B "$helper" image "$temp/image.json"
+          # Exactly one original command425, all existing internal cases.
+          # No full-suite rerun or mapped qualification.
+          started="$(clock)"
+          rc=0
+          docker run --pull never --rm --init --platform linux/amd64 \
+            --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \
+            --mount "type=bind,source=$src,target=/work/src,readonly" \
+            --mount "type=bind,source=$out_dir,target=/work/site,readonly" \
+            --mount "type=bind,source=$test_dir/node_modules,target=/pw/node_modules,readonly" \
+            --mount "type=bind,source=$host_node,target=/hostnode/node,readonly" \
+            --env PATH=/hostnode:/usr/bin:/bin:/usr/local/bin --env HOME=/tmp/koc-home \
+            --env XDG_RUNTIME_DIR=/tmp/koc-runtime --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            --env GIT_OPTIONAL_LOCKS=0 --env GITHUB_RUN_ID="$GITHUB_RUN_ID" --env GITHUB_RUN_ATTEMPT=1 \
+            --env GUIDE_AUTHORED_HEAD="$GITHUB_SHA" --env GUIDE_BASE_SHA="$ORIGINAL_BASE" \
+            --workdir /work/src --entrypoint /usr/bin/python3 "$IMAGE" \
+              -B /work/src/tools/webkit_container_cmd425_evidence.py run /work/src /work/site /pw/node_modules/playwright /hostnode/node \
+                "$GITHUB_SHA" "$tree" "$GITHUB_RUN_ID" >"$temp/container-projected.log" 2>"$temp/container-private.stderr" || rc=$?
+          ended="$(clock)"
+          printf 'PHASE container-cmd425 elapsed_ms=%s status=%s\n' "$(( (ended-started)/1000000 ))" "$rc"
+          # Validate one canonical allowlisted receipt. Raw stderr remains private.
+          python -B "$observer" report "$temp/container-projected.log" "$GITHUB_SHA" "$tree" "$GITHUB_RUN_ID" "$rc"
+          [[ "$rc" = 0 && -z "$(git status --porcelain --untracked-files=all)" ]]
