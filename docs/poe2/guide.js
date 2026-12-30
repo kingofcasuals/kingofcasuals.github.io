@@ -188,7 +188,7 @@ function initCasualGuide(){
   grid.innerHTML=cards.map(c=>{
    const path=wantsMinions?minionRoutes[c.id]:null;
    const type=path||c.casual.style+' · '+c.casual.effort;
-   const content=path?`<p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>${sorceressStarterCombo(c)}`;
+   const content=path?`<p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p>${sorceressStarterCombo(c)}`;
    return `<article class="starter-card"><span class="starter-type">${esc(type)}</span><h3>${esc(c.name)}</h3>${content}<a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`;
   }).join('');
  };
@@ -1335,9 +1335,11 @@ const CLIENT_NUMERIC_SOURCES={
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
-function renderReviewedProperties(entry,listOnly=false){
+function renderReviewedProperties(entry,listOnly=false,classCard=false){
  if(!entry.reviewed?.length)return '';
  const steam=entry.reviewed.some(line=>line[2]==='steam-27351993');
+ const baseAttributesOnly=classCard&&entry.reviewed.length===3&&['Base Strength','Base Dexterity','Base Intelligence'].every(label=>
+  entry.reviewed.filter(([name,value,source])=>name===label&&typeof value==='string'&&/^\d+$/.test(value)&&source==='steam-27351993').length===1);
  const heading=steam?'From the 1.0 game files':'From the 1.0 patch notes';
  const rows=entry.reviewed.map(([label,value,source])=>{
   if(typeof value==='object'){
@@ -1349,7 +1351,7 @@ function renderReviewedProperties(entry,listOnly=false){
   return '<li><strong>'+esc(label)+'</strong> — '+esc(value)+link+'</li>';
  });
  if(listOnly)return '<ul>'+rows.join('')+'</ul>';
- return '<details class="core-roll" data-reviewed-properties><summary>'+heading+'</summary>'+(steam?'<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>':'')+'<ul>'+rows.join('')+'</ul></details>';
+ return '<details class="core-roll" data-reviewed-properties><summary>'+heading+'</summary>'+(steam&&!baseAttributesOnly?'<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>':'')+'<ul>'+rows.join('')+'</ul></details>';
 }
 // These exact Steam entries place a Banner covered by the same published family rule.
 const SHARED_BANNER_CLIENT_IDS=Object.freeze({"sg-01cbeb7fc451b7b5":"War Banner","sg-480769d9ccbaa713":"Defiance Banner","sg-cae14e6102ac47af":"Dread Banner"});
@@ -7707,7 +7709,7 @@ function renderClasses() {
           </div>
         </div>
         ${CLASS_BACKGROUNDS[cls.id]?`<p class="class-art-credit"><a href="https://pathofexile2.com/about">Class artwork: Grinding Gear Games</a> · <a href="${esc(CLASS_BACKGROUNDS[cls.id])}" class="class-art-source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Image source for ${esc(cls.name)}">Image source</a></p>`:''}
-        <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}${renderReviewedProperties(cls)}
+        <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}${renderReviewedProperties(cls,false,true)}
         ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div>${sorceressStarterCombo(cls,true)}</div>`:''}
         ${ascHtml}
         <details class="core-roll" data-class-core-kit>
