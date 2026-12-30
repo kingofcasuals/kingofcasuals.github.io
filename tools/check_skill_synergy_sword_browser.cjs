@@ -47,6 +47,14 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
      A.deepEqual(await options(),set==='sword-2h'?[...sword,...onlyTwoHand].sort():sword,'sword, but no Armoured Shield: '+set);
      await skill.selectOption('picker-sand-scour');
      A.match(await status.innerText(),/Listed weapon requirement met: Sword \(one- or two-handed\)/);
+     if(set==='sword-buckler'){
+      A.equal(await out.getByText('Requires: Sword (one- or two-handed)',{exact:true}).count(),0);
+      A.equal(await out.locator('[data-weapon-result]').count(),0);
+      A.ok(await status.isVisible());
+      A.equal(await status.innerText(),'Sand Scour. Listed weapon requirement met: Sword (one- or two-handed). Both setup and payoff use Set 1.');
+      A.equal((await page.locator('#skill-synergy-picker').innerText()).match(/Listed weapon requirement met: Sword \(one- or two-handed\)\./g)?.length,1);
+      A.equal(await page.locator('[data-synergy-equipment-advice]').isVisible(),false);
+     }
     }
     const sand=await out.innerText();
     A.match(sand,/Heavy Stun.*consume an available Frenzy Charge.*Hold the skill/s);
@@ -58,6 +66,7 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     A.deepEqual(await options(),[...sword,...shield].sort());
     await skill.selectOption('picker-shield-charge');
     A.match(await status.innerText(),/Listed weapon requirement met: Armoured Shield/);
+    A.equal(await page.locator('[data-synergy-equipment-advice]').isVisible(),true);
     A.match(await out.innerText(),/Use Shield Charge to shatter the wall/);
     A.match(await out.innerText(),/A Buckler does not qualify; neither does an unspecified offhand/);
     A.deepEqual(await hrefs(),['https://poe2db.tw/us/Shield_Wall','https://poe2db.tw/us/Shield_Charge']);
@@ -71,6 +80,7 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     await skill.selectOption('picker-sand-scour');
     await skill.selectOption('');
     A.equal(await out.innerText(),'Pick a skill to see its weapon requirements and an example.');
+    A.equal(await page.locator('[data-synergy-equipment-advice]').isVisible(),true);
 
     await second.selectOption('armoured-shield');
     A.deepEqual(await options(),[...sword,...shield].sort());

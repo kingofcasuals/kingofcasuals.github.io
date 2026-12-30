@@ -128,7 +128,13 @@ async function testHistoryProseColors(page, useTouch) {
     if(!await panel.evaluate(n=>n.open))await panel.locator(':scope > summary').press('Enter');
     assert.equal(await panel.evaluate(n=>n.open),true);
     const selector=id==='skill-synergy-picker'?'#page-p100.active #synergy-poe-vault-planner':'#page-p100.active #'+id+' a[href]:not([class])';
-    if(id==='advanced-gear-setups')await assertGearProseInventory(page,panel,selector);
+    if(id==='advanced-gear-setups'){
+      const sources=panel.locator('#gear-recipe-twisted-empyrean > details[data-gear-recipe-sources]');
+      assert.equal(await sources.count(),1);
+      if(!await sources.evaluate(e=>e.open))await sources.locator(':scope > summary').press('Enter');
+      assert.equal(await sources.evaluate(e=>e.open),true);
+      await assertGearProseInventory(page,panel,selector);
+    }
     else await assertProseContrast(page,selector,count);
   }
 }

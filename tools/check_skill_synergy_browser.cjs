@@ -191,6 +191,7 @@ async function checkFissureRule(card){
    A.ok((await status.innerText()).includes('Set 2 only: switch to '+combo.name+' before the first step. Both setup and payoff stay on Set 2.'));
    A.equal(await r.getByText('Requires: '+combo.name+' · Switch to your second weapon set.',{exact:true}).count(),1);
    A.equal(await r.getByText('Requires: '+combo.name+' · Stay on your second weapon set.',{exact:true}).count(),1);
+   A.equal(await tool.locator('[data-synergy-equipment-advice]').isVisible(),true);
    if(combo.fissureRule)await checkFissureRule(r);
    const compare=r.locator('#synergy-compare-long-fuse');
    const grenade=combo.ids[0]==='p100-sk-2';
@@ -202,6 +203,14 @@ async function checkFissureRule(card){
    await weapon.selectOption(combo.type); await swap.selectOption(''); await skill.selectOption(combo.ids[1]==='p100-sk-6-fragmentation-rounds'?combo.ids[0]:combo.ids[1]);
    A.ok((await status.innerText()).includes('Listed weapon requirement met: '+combo.name+'.'));
    A.doesNotMatch(await r.innerText(),/Switch to your second weapon set/);
+   if(grenade){
+    A.equal(await r.getByText('Requires: Crossbow',{exact:true}).count(),0);
+    A.equal(await r.locator('[data-weapon-result]').count(),0);
+    A.ok(await status.isVisible());
+    A.equal(await status.innerText(),'Explosive Grenade. Listed weapon requirement met: Crossbow. Both setup and payoff use Set 1.');
+    A.equal((await tool.innerText()).match(/Listed weapon requirement met: Crossbow\./g)?.length,1);
+    A.equal(await tool.locator('[data-synergy-equipment-advice]').isVisible(),false);
+   }
    A.deepEqual(await r.locator('li strong').allTextContents(),combo.roles);
    const expectedStepLinks=combo.urls || combo.pages.map(db=>'https://poe2db.tw/us/'+db);
    if(combo.ids[1]==='picker-lightning-arrow')expectedStepLinks.push(base+'#p100-sk-lightning-arrow');

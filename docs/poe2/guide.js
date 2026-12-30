@@ -4378,6 +4378,7 @@ function initSkillSynergy(){
  const select=picker.querySelector("#synergy-skill");
  const result=picker.querySelector("#synergy-result");
  const status=picker.querySelector("#synergy-status");
+ const equipmentAdvice=picker.querySelector("[data-synergy-equipment-advice]");
  const alternates=document.createElement("div");
  alternates.id="synergy-alternate-choices";
  alternates.hidden=true;
@@ -4397,6 +4398,17 @@ function initSkillSynergy(){
  const stepWeaponLabel=id=>SYNERGY_SKILLS[id]?.noWeaponListed===true
   ?"No weapon listed on this skill card."
   :"Requires: "+weaponNames(stepRequirements(id));
+ // Only the exact ordinary Crossbow or Sword + Buckler, without a second set,
+ // and routes with one identical requirement on every Set 1 step share this compact view.
+ const compactOrdinaryRecipe=(route,requirements,swap,stepSets)=>{
+  const expected=primary.value==='crossbow'?'crossbow':primary.value==='sword-buckler'?'sword':null;
+  return !!expected&&!secondary.value&&requirements.length===1&&requirements[0]===expected&&
+   swap.length===0&&route.steps.length>1&&stepSets.length===route.steps.length&&
+   stepSets.every(set=>set===1)&&route.steps.every(id=>{
+    const required=stepRequirements(id);
+    return required.length===1&&required[0]===expected&&stepWeaponLabel(id)==='Requires: '+weaponNames(requirements);
+   });
+ };
  // Preview other-set choices without claiming the selected skill combines with them.
  function independentSetChoices(anchor,activeSets){
   if(activeSets.size!==1)return '';
@@ -4432,6 +4444,7 @@ function initSkillSynergy(){
   return what?'<p class="launch-fix" data-announced-picker-patch="'+esc(id)+'"><a class="entity-link" href="https://pathofexile2.com/community/post/12865" target="_blank" rel="noopener noreferrer">1.0.0c notes ↗</a> '+esc(what)+' cannot copy Returning Projectiles in 1.0.0c. The earlier hotfix only stopped those copies from dealing damage.</p>'+renderTornadoHotfix101(id):'';
  }
  function render(cleared=""){
+  if(equipmentAdvice)equipmentAdvice.hidden=false;
   const anchor=SYNERGY_SKILLS[select.value];
   const set=soloSets.get(select.value);
   if(anchor&&set){
@@ -4484,6 +4497,8 @@ function initSkillSynergy(){
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
   }
+  const compact=routes.every(({route,requirements,swap,stepSets})=>compactOrdinaryRecipe(route,requirements,swap,stepSets));
+  if(equipmentAdvice)equipmentAdvice.hidden=compact;
   const cards=routes.map(({route,requirements,swap,stepSets})=>{
    const condition=stepSets.every(set=>set===2)
     ?"Set 2 only: switch to "+weaponNames(swap)+" before the first step. Both setup and payoff stay on Set 2."
@@ -4500,18 +4515,18 @@ function initSkillSynergy(){
     const guideLink=id==='picker-lightning-arrow'&&select.value===id&&primary.value==='bow'&&
      route.steps.length===2&&route.steps[0]==='picker-lightning-rod'&&route.steps[1]===id
      ?'<span> · </span><a id="synergy-lightning-arrow-patch" href="#p100-sk-lightning-arrow">Lightning Arrow in the 1.0 patch notes</a>':'';
-    return `<li><strong>${esc(item.name)} · ${esc(copy.role)}</strong><div>${esc(requirement)}</div><div>${esc(copy.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a>${guideLink}</li>`;
+    return `<li><strong>${esc(item.name)} · ${esc(copy.role)}</strong>${compact?"":"<div>"+esc(requirement)+"</div>"}<div>${esc(copy.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a>${guideLink}</li>`;
    }).join("");
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
    const comparison=grenadeComparisonRoute(route.steps,select.value)?'<div data-synergy-grenade-compare><p>Long Fuse trades a longer fuse for more detonation damage. I: 50% increased time, 30% more damage. II: 70% increased time, 35% more damage. Grenades detonated early still get the bonus.</p><a class="btn" id="synergy-compare-long-fuse" href="#current-support-catalogue-long-fuse">Compare Long Fuse →</a></div>':'';
-   return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p>${comparison}</section>`};
+   return {condition,html:`<section><h4>${esc(route.title)}</h4>${compact?"":"<p data-weapon-result><strong>"+esc(condition)+"</strong></p>"}<p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p>${comparison}</section>`};
   });
   showIndependentChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)));
   const weapon=stepWeaponLabel(select.value);
   const steps=[...new Set(routes.flatMap(({route})=>route.steps.filter(id=>id!=='p100-sk-6-fragmentation-rounds'||route.steps.includes('picker-permafrost-bolts'))))];
   const affected=[...new Set(steps.map(id=>SYNERGY_SKILLS[id].name))];
   const announced=steps.map(renderAnnouncedPickerPatch100c).join("");
-  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${renderPickerSkillDelta101(select.value,anchor)}${announced}${affected.map(renderHotfix9).join("")}${cards.map(card=>card.html).join("")}`;
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3>${compact?"":"<p><strong>"+esc(weapon)+"</strong></p>"}${renderPickerSkillDelta101(select.value,anchor)}${announced}${affected.map(renderHotfix9).join("")}${cards.map(card=>card.html).join("")}`;
   bindCurrentSupportBrowse(result.querySelector('#synergy-compare-long-fuse'),picker,'#current-support-catalogue-long-fuse');
   const conditions=[...new Set(cards.map(card=>card.condition))];
   const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" interaction examples. ")+conditions.join(" ");
