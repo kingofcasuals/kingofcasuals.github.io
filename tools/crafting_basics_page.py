@@ -4,7 +4,7 @@ from pathlib import Path
 
 OUTPUT = "crafting-basics/index.html"
 CANONICAL = "https://kingofcasuals.github.io/crafting-basics/"
-TIPS_LINK = '<p class="release-notes"><a id="crafting-basics-page" class="btn" style="min-block-size:48px;white-space:normal" href="./crafting-basics/">Open the crafting basics guide →</a></p>'
+TIPS_LINK = '<p class="release-notes"><a id="crafting-basics-page" class="btn" aria-describedby="crafting-basics-print-cue" style="min-block-size:48px;white-space:normal" href="./crafting-basics/">Open the crafting basics guide →</a> <span id="crafting-basics-print-cue">Print or save as PDF.</span></p>'
 SECTIONS = (
     ("tip-first-weapon-crafting", "A better weapon without wasting an orb",
      ("orb-of-transmutation", "orb-of-augmentation", "regal-orb", "exalted-orb",
@@ -116,7 +116,7 @@ section p{{margin:.25rem 0 .75rem}}
 #tip-first-weapon-crafting .crafting-body > :is(ol,ul){{padding-inline-start:1.35em;margin:.25rem 0 .75rem}}
 #tip-first-weapon-crafting .crafting-body li + li{{margin-top:.3rem}}
 .release-notes{{font-size:.9rem;color:#d2c9b9}}
-@media print{{:root{{color-scheme:light;background:#fff;color:#111}}a,h2,.release-notes{{color:#111}}header,footer{{display:none}}main{{max-width:none;padding:0}}section{{border-color:#aaa}}}}
+@media print{{:root{{color-scheme:light;background:#fff;color:#111}}a,h2,.release-notes{{color:#111}}header,footer,.print-cue{{display:none}}main{{max-width:none;padding:0}}section{{border-color:#aaa}}}}
 </style>
 </head>
 <body>
@@ -124,6 +124,7 @@ section p{{margin:.25rem 0 .75rem}}
 <main>
 <h1>PoE 2 crafting basics</h1>
 <p>Choose the upgrade you need before spending an orb. Here are the basic currency, socket and gear decisions.</p>
+<p class="print-cue">Use your browser’s Print menu to print or save as PDF.</p>
 {"".join(sections)}
 </main>
 <footer><a href="../#page=tips">Back to all Tips</a></footer>
