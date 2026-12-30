@@ -639,17 +639,15 @@
       <details class="roll-box" id="build-watchlist">
         <summary><span>My build watchlist <span id="watchlist-summary" class="watchlist-summary"></span></span><span class="roll-cue"></span></summary>
         <div class="roll-body watchlist-body">
-          <p>Don't feel like digging through every patch? Save the skills, gear and Ascendancy you actually use. We'll look for those names and terms in the patch changes listed here.</p>
           <form class="watchlist-form" id="watchlist-form">
             <label for="watchlist-input">What do you want to watch?</label>
             <div class="watchlist-actions"><input type="text" class="search-input" id="watchlist-input" maxlength="120" placeholder="e.g. Gas Grenade, Crossbows, Gemling Legionnaire" autocomplete="off"><button type="submit" class="btn btn-gold">Add to watchlist</button></div>
           </form>
           <div id="watchlist-topics" class="watchlist-topics" aria-label="Saved watchlist topics"></div>
           <p id="watchlist-count" class="release-notes" aria-live="polite"></p>
-          <div class="watchlist-actions"><button type="button" class="btn btn-gold" id="watchlist-filter" aria-pressed="false">Only show watchlist matches</button><button type="button" class="btn" id="watchlist-clear">Clear saved topics</button></div>
+          <div class="watchlist-actions" id="watchlist-saved-actions" hidden><button type="button" class="btn btn-gold" id="watchlist-filter" aria-pressed="false" disabled>Only show watchlist matches</button><button type="button" class="btn" id="watchlist-clear" disabled>Clear saved topics</button></div>
           <p id="watchlist-status" class="plan-status" role="status"></p>
           <p id="watchlist-storage" class="release-notes">Saved on this browser only. No account or tracking.</p>
-          <p class="release-notes">You’ll see changes that mention your saved terms.</p>
         </div>
       </details>
 

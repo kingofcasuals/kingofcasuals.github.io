@@ -30,6 +30,15 @@ const cases=[
      A.equal(await link.getAttribute('href'),source,id);
     }else A.doesNotMatch(copy,/(?:35% of this weapon’s base damage is Fire|(?:35|45)% of this weapon’s base Physical damage is converted)/,id);
     for(const pattern of preserved) A.match(copy,pattern,id);
+    const technical=region.locator('[data-item-technical-inventory]');
+    if(id==='base:blackfire-crossbow:regular'){
+     A.equal(await technical.count(),1,id);
+     A.equal(await technical.getAttribute('data-item-technical-inventory'),id);
+     A.equal(await technical.innerText(),'Technical info · Inventory size: 2 × 4 cells (1.0 game files).');
+     A.equal(await technical.isVisible(),true);
+     A.equal(await technical.evaluate(e=>e.classList.contains('item-detail-source')&&
+      !!e.closest('[data-reviewed-properties]')&&!e.closest('[data-reviewed-properties]').querySelector('h4,dl')),true);
+    }else A.equal(await technical.count(),0,id);
     console.log('PASS',engine,width,id);
    }}finally{await p.close();}
   }

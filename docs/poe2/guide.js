@@ -8252,19 +8252,20 @@ function refreshWatchButtons(){
 }
 function drawWatchTopics(){
  const el=document.getElementById("watchlist-topics");
- if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Nothing saved yet. Add a name here, or select Add to watchlist inside any patch entry.</span>';
+ if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Add a skill, item or Ascendancy here, or save it from a patch entry, to see changes that mention it.</span>';
  const store=document.getElementById("watchlist-storage");
  if(store)store.textContent=watchStorageOK?"Saved on this browser only. No account or tracking.":"Browser storage unavailable. Your watchlist works for this visit, but may not survive a refresh.";
  refreshHomeWatchlistLink();refreshWatchButtons();
 }
 function renderWatchlistPanel(versions){
- const summary=document.getElementById("watchlist-summary"),count=document.getElementById("watchlist-count"),toggle=document.getElementById("watchlist-filter"),clear=document.getElementById("watchlist-clear");
- if(!summary||!count||!toggle||!clear)return;
+ const summary=document.getElementById("watchlist-summary"),count=document.getElementById("watchlist-count"),toggle=document.getElementById("watchlist-filter"),clear=document.getElementById("watchlist-clear"),actions=document.getElementById("watchlist-saved-actions");
+ if(!summary||!count||!toggle||!clear||!actions)return;
  if(!watchTopics.length)watchOnly=false;
  const matches=watchTopics.length?DATA.entries.filter(e=>versions.includes(e.ver)&&watchMatchesEntry(e)):[];
  const checked=matches.filter(isChecked).length,scope=versions.length===1?versions[0]:"selected 1.x patches";
  summary.textContent=watchTopics.length?"· "+watchTopics.length+" saved · "+matches.length+" matches":"· Save your build topics";
- count.textContent=watchTopics.length?matches.length+" indexed matches in "+scope+" ("+checked+" documented, "+(matches.length-checked)+" draft). Other filters may narrow the results.":"Save a topic to see matches in the selected patch.";
+ count.textContent=watchTopics.length?matches.length+" indexed matches in "+scope+" ("+checked+" documented, "+(matches.length-checked)+" draft). Other filters may narrow the results.":"";
+ actions.hidden=!watchTopics.length;
  toggle.disabled=!watchTopics.length;toggle.setAttribute("aria-pressed",String(watchOnly));
  clear.disabled=!watchTopics.length;
 }

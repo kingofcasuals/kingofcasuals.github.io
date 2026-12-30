@@ -1150,6 +1150,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   const section=document.createElement('section');
   section.dataset.reviewedProperties='';
+  // The exact Blackfire detail has inventory size as its only reviewed
+  // game-file row; keep it readable without giving it a gameplay heading.
+  if(row.id==='base:blackfire-crossbow:regular'&&row.name==='Blackfire Crossbow'&&
+     row.kind==='base'&&row.slot==='Crossbow'&&row.variant==='regular'&&
+     row.reviewed_properties===true&&!row.historical_identity&&!row.renamed_to&&
+     !row.withdrawn_filter_notice&&!row.filter_statuses?.includes('removed')&&
+     row.detail?.sha256==='65373e1759231e019d8fa9336b389c6fb1da13f4688fda15ee7ae8af578b0797'&&
+     JSON.stringify(lines)===JSON.stringify([['Inventory size','2 × 4 cells','steam-27351993']])){
+   const note=create('p','Technical info · Inventory size: 2 × 4 cells (1.0 game files).');
+   note.className='item-detail-source';note.dataset.itemTechnicalInventory=row.id;
+   section.append(note);return section;
+  }
   if(row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&lines.every(([label,,source])=>
      (label==='Roll'||label==='Implicit roll')&&source===lines[0][2])){
    const heading=create('h4'),link=create('a','PoE2DB ↗'),list=create('ul');

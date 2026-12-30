@@ -18,6 +18,31 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     const status=watch.locator('#watchlist-status'), active=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
     const topic=term=>watch.getByRole('button',{name:'Remove '+term+' from watchlist',exact:true});
     const stored=term=>p.locator('#watchlist-topics button[aria-label="Remove '+term+' from watchlist"]');
+    const watchControls=async (page,saved)=>{
+     const state=await page.locator('#build-watchlist').evaluate(el=>{
+      const actions=el.querySelector('#watchlist-saved-actions'),count=el.querySelector('#watchlist-count');
+      const buttons=[...actions.querySelectorAll('button')];
+      return {hidden:actions.hidden,rects:actions.getClientRects().length>0,
+       buttons:buttons.map(b=>({disabled:b.disabled,rects:b.getClientRects().length>0,
+        height:b.getBoundingClientRect().height})),
+       count:count.textContent,live:count.getAttribute('aria-live'),countHidden:count.hidden,
+       emptyText:el.querySelector('#watchlist-topics').textContent,
+       storage:el.querySelector('#watchlist-storage').textContent};
+     });
+     assert.equal(state.hidden,!saved);assert.equal(state.rects,saved);
+     assert.equal(state.buttons.length,2);
+     for(const control of state.buttons){
+      assert.equal(control.disabled,!saved);assert.equal(control.rects,saved);
+      if(saved)assert.ok(control.height>=44);else assert.equal(control.height,0);
+     }
+     assert.equal(state.live,'polite');assert.equal(state.countHidden,false);
+     assert.equal(state.storage,'Saved on this browser only. No account or tracking.');
+     if(saved)assert.match(state.count,/indexed matches in .*Other filters may narrow the results\.$/);
+     else{
+      assert.equal(state.count,'');
+      assert.equal(state.emptyText,'Add a skill, item or Ascendancy here, or save it from a patch entry, to see changes that mention it.');
+     }
+    };
     const visible=async selector=>assert.ok(await p.locator(selector).evaluate(el=>{
      const r=el.getBoundingClientRect(),m=document.querySelector('.mobile-bar');
      return Math.ceil(r.top)>=Math.floor(m?.offsetHeight?m.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;
@@ -28,9 +53,13 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     await p.locator(hero).press('Enter');await active(summary);await visible(summary);
     assert.equal(p.url(),base+'#watchlist');assert.equal(await p.evaluate(()=>history.length),length+1);
     assert.equal(await p.locator('#ver-p100').inputValue(),'1.0.0','new Watchlist retains the complete release');
+    await watchControls(p,false);
     await p.keyboard.press('Tab');await active('#watchlist-input');
     const input=watch.getByRole('textbox',{name:'What do you want to watch?',exact:true});
-    for(const term of [one,two]){await input.fill(term);await input.press('Enter');await topic(term).waitFor();}
+    for(const term of [one,two]){
+     await input.fill(term);await input.press('Enter');await topic(term).waitFor();
+     await watchControls(p,true);
+    }
     const filter=watch.locator('#watchlist-filter');
     await filter.scrollIntoViewIfNeeded();await filter.tap();
     await p.waitForFunction(()=>document.getElementById('watchlist-filter').getAttribute('aria-pressed')==='true');
@@ -114,6 +143,7 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     assert.equal(await cold.locator('#ver-p100').inputValue(),'1.0.0','cold Watchlist retains the complete release');
     assert.equal(await cold.locator(summary).evaluate(e=>document.activeElement===e),false,'cold URLs must not take focus');
     await cold.locator('#watchlist-topics [aria-label="Remove '+one+' from watchlist"]').waitFor();
+    await watchControls(cold,true);
     await cold.close();
     await p.goBack();await active(hero);
     await p.locator(second).scrollIntoViewIfNeeded();await p.locator(second).tap();
@@ -132,10 +162,13 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     await topic(one).press('Enter');await active(summary);
     assert.match(await status.textContent(),/Removed Feeding Frenzy II/);
     assert.equal(await filter.isDisabled(),true);
+    await watchControls(p,false);
     assert.equal(await filter.getAttribute('aria-pressed'),'false');
     await input.fill('Contagion');await input.press('Enter');await topic('Contagion').waitFor();
+    await watchControls(p,true);
     await watch.getByRole('button',{name:'Clear saved topics',exact:true}).press('Enter');await active(summary);
     assert.match(await status.textContent(),/Watchlist cleared/);
+    await watchControls(p,false);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     console.log('PASS '+engine+' '+width+'×'+height+': Watchlist Back/Forward, retained topics with search and filters, removal/clear focus, cold link and no overflow.');
    }finally{await ctx.close();}
