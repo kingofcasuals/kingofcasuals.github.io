@@ -55,6 +55,59 @@ const opener='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]
    };
    const witness={sample,key:null,samples:[],last:[]};
    window.__testHomePlaystyleOrigin=witness;
+   // Passive bounded origin/return trace. Native methods retain receiver, arguments,
+   // return value and original exception; the trace must never alter their behavior.
+   const trace={events:[],installed:[],unavailable:[]},remove=[];
+   const safeNode=node=>node===window?'window':node===document?'document':
+    node===e?'opener':node?.id==='home-playstyle-paths'?'playstyle':
+    ['BODY','HTML','MAIN','SUMMARY','A','DIV'].includes(node?.tagName)?node.tagName:'other';
+   const marker=()=>{
+    const s=history.state,o=s?.homePlaystyleOrigin,v=s?.homePlaystyleVisit,m=o||v;
+    return {kind:o?'origin':v?'visit':null,key:Number.isInteger(m?.key)?m.key:null,
+     y:Number.isFinite(m?.y)?m.y:null,document:m?.documentTime===performance.timeOrigin};
+   };
+   const record=(kind,extra={})=>{try{
+    trace.events.push({kind,t:performance.now(),y:scrollY,home:location.hash==='',playstyle:location.hash==='#home-playstyle-paths',
+     active:safeNode(document.activeElement),marker:marker(),...extra});
+    if(trace.events.length>96)trace.events.shift();
+   }catch{}};
+   const numeric=value=>typeof value==='number'&&Number.isFinite(value)?value:null;
+   const describe=args=>{
+    const first=args[0];
+    if(first&&typeof first==='object'){
+     const value=k=>Object.getOwnPropertyDescriptor(first,k)?.value;
+     const choice=(k,allowed)=>allowed.includes(value(k))?value(k):null;
+     return {top:numeric(value('top')),left:numeric(value('left')),behavior:choice('behavior',['auto','instant','smooth']),
+      block:choice('block',['start','center','end','nearest']),inline:choice('inline',['start','center','end','nearest'])};
+    }
+    return {x:numeric(first),y:numeric(args[1]),align:typeof first==='boolean'?first:null};
+   };
+   const wrap=(owner,name)=>{
+    const desc=Object.getOwnPropertyDescriptor(owner,name),original=owner[name];
+    if(typeof original!=='function'||(desc&&(!('value' in desc)||(!desc.configurable&&!desc.writable)))){
+     trace.unavailable.push(name);return;
+    }
+    const wrapped=function(...args){
+     let before=null,details=null,target=null;
+     try{before=scrollY;details=describe(args);target=safeNode(this);}catch{}
+     try{return Reflect.apply(original,this,args);}
+     finally{record(name,{before,details,target});}
+    };
+    try{
+     Object.defineProperty(owner,name,desc?{...desc,value:wrapped}:{value:wrapped,configurable:true,writable:true,enumerable:false});
+     trace.installed.push(name);
+     remove.push(()=>{if(owner[name]!==wrapped)return;if(desc)Object.defineProperty(owner,name,desc);else delete owner[name];});
+    }catch{trace.unavailable.push(name);}
+   };
+   wrap(window,'scrollTo');wrap(window,'scrollBy');wrap(Element.prototype,'scrollIntoView');
+   for(const [target,type] of [[window,'scroll'],[window,'popstate'],[window,'hashchange'],[document,'focusin']]){
+    const listener=ev=>record(type,{trusted:ev.isTrusted,target:safeNode(ev.target)});
+    target.addEventListener(type,listener,{capture:true,passive:true});
+    remove.push(()=>target.removeEventListener(type,listener,true));
+   }
+   witness.trace=trace;
+   witness.cleanup=()=>{for(const stop of remove.reverse())try{stop();}catch{}};
+   record('installed');
    e.addEventListener('keydown',ev=>{
     if(ev.isTrusted&&ev.key==='Enter'&&!ev.repeat)witness.key=sample();
    },{capture:true,passive:true,once:true});
@@ -90,11 +143,23 @@ const opener='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]
    returned=await measure();
    assert.ok(Math.abs(returned.y-origin.y)<=2,'Back restores the previous Home viewport');
   }catch(error){
-   let final=null;
-   try{final=await Promise.race([p.evaluate(()=>({key:window.__testHomePlaystyleOrigin?.key??null,last:window.__testHomePlaystyleOrigin?.last??null,now:window.__testHomePlaystyleOrigin?.sample()??null})),new Promise(resolve=>setTimeout(()=>resolve(null),1000))]);}catch{}
+   let final=null,deadline;
+   try{final=await Promise.race([p.evaluate(async()=>{
+    const witness=window.__testHomePlaystyleOrigin;if(!witness)return null;
+    try{
+     const now=witness.sample(),frames=[];
+     await new Promise(done=>{
+      let frame,timer;const finish=()=>{clearTimeout(timer);cancelAnimationFrame(frame);done();};
+      const sample=()=>{frames.push(witness.sample());if(frames.length===6)finish();else frame=requestAnimationFrame(sample);};
+      timer=setTimeout(finish,650);frame=requestAnimationFrame(sample);
+     });
+     return {key:witness.key,last:witness.last,now,frames,trace:witness.trace};
+    }finally{witness.cleanup();}
+   }),new Promise(resolve=>{deadline=setTimeout(()=>resolve(null),1000);})]);}catch{}finally{clearTimeout(deadline);}
    console.error('HOME_PLAYSTYLE_RETURN_WITNESS',JSON.stringify({engine,width,zoom,observed,originY:origin?.y??null,key,arrival,returnedY:returned?.y??null,final}));
    throw error;
   }
+  try{await p.evaluate(()=>window.__testHomePlaystyleOrigin?.cleanup?.());}catch{}
   await p.goForward({waitUntil:'commit'});await playstyle.waitFor();await visible(heading);
   assert.equal((await measure()).active,'home-playstyle-paths','Forward restores explicit keyboard landing');
   await p.goBack({waitUntil:'commit'});await home.waitFor();

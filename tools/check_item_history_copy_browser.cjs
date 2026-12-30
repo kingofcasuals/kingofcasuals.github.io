@@ -198,7 +198,91 @@ const cases=[
   assert.equal(await copyStart.isEnabled(),true);
   const copyLength=await p.evaluate(()=>history.length);
   await copyStart.scrollIntoViewIfNeeded();
+  // Observe only this initial native activation. No tracing action can focus, scroll, or
+  // cancel input; the original action and exact focusedHit oracle remain authoritative.
+  const startCopyFocusTrace=()=>{
+   const name=node=>{
+    if(node===document.body)return 'body';
+    if(node===document.documentElement)return 'html';
+    if(!(node instanceof Element))return 'other';
+    if(node.closest('[data-existing-copy-query]'))return 'copy-start';
+    if(node.closest('.item-catalogue-help > summary'))return 'copy-summary';
+    if(node.closest('button[data-item-id="unique:bloodbarrier:regular"]'))return 'bloodbarrier';
+    if(node.closest('[data-item-id]'))return 'other-item';
+    if(node.closest('.mobile-bar,.top-chrome'))return 'sticky';
+    if(node.closest('#search-global'))return 'search';
+    if(node.closest('[data-item-list]'))return 'item-list';
+    return 'other';
+   };
+   const number=n=>Number.isFinite(n)?n:null;
+   const rect=n=>{
+    if(!n)return null;
+    const r=n.getBoundingClientRect();
+    return [r.x,r.y,r.width,r.height,r.top,r.bottom].map(number);
+   };
+   const snapshot=()=>{
+    const target=document.querySelector('button[data-item-id="unique:bloodbarrier:regular"]');
+    const r=target?.getBoundingClientRect();
+    const bars=[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+     .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky');
+    const edge=Math.max(0,...bars.map(n=>n.getBoundingClientRect().bottom));
+    const hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    const ids=[...document.querySelectorAll('[data-item-id]')].map(n=>n.dataset.itemId);
+    const vv=window.visualViewport;
+    return {t:number(performance.now()),y:number(scrollY),viewport:[innerWidth,innerHeight].map(number),
+     visual:vv?[vv.offsetTop,vv.height,vv.scale].map(number):null,edge:number(edge),bars:bars.map(rect),
+     target:rect(target),opener:rect(document.querySelector('[data-existing-copy-query]')),active:name(document.activeElement),focused:!!target&&document.activeElement===target,
+     hit:name(hit),centerHit:!!target&&target.contains(hit),expanded:target?.getAttribute('aria-expanded')==='true',
+     route:location.hash==='#items',query:document.getElementById('search-global')?.value==='existing unique copies',
+     current:document.querySelector('[data-item-results] > label > select')?.value==='current',
+     group:ids.length===3&&ids[0]==='unique:bloodbarrier:regular'&&ids[1]==='unique:igniferis:regular'&&ids[2]==='unique:thunderstep:regular',
+     helpOpen:!!document.querySelector('.item-catalogue-help[open]')};
+   };
+   const initial=snapshot(),events=[],frames=[];
+   let dropped=0,raf=0,started=false,stopped=false;
+   const types=['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','keydown','click','focusin','focusout','scroll'];
+   const capture=e=>{
+    if(stopped)return;
+    if(events.length<48)events.push({type:e.type,t:number(performance.now()),trusted:e.isTrusted,
+     target:name(e.target),active:name(document.activeElement),y:number(scrollY),prevented:e.defaultPrevented,
+     button:number(e.button),detail:number(e.detail),x:number(e.changedTouches?.[0]?.clientX??e.clientX),cy:number(e.changedTouches?.[0]?.clientY??e.clientY),
+     pointer:['mouse','touch','pen'].includes(e.pointerType)?e.pointerType:null,key:e.type==='keydown'?(e.key==='Enter'?'Enter':'other'):null});
+    else dropped++;
+    if(e.type==='click'&&name(e.target)==='copy-start'&&!started){
+     started=true;
+     const sample=()=>{
+      if(stopped)return;
+      frames.push(snapshot());
+      if(frames.length<6)raf=requestAnimationFrame(sample);
+     };
+     raf=requestAnimationFrame(sample);
+    }
+   };
+   for(const type of types)window.addEventListener(type,capture,{capture:true,passive:true});
+   window.__kocCopyFocusTrace=()=>{
+    stopped=true;
+    for(const type of types)window.removeEventListener(type,capture,true);
+    if(raf)cancelAnimationFrame(raf);
+    delete window.__kocCopyFocusTrace;
+    return {initial,events,dropped,frames,final:snapshot()};
+   };
+  };
+  let copyTrace=false;
+  try{await p.evaluate(startCopyFocusTrace);copyTrace=true;}catch{}
+  const finishCopyTrace=async failed=>{
+   if(!copyTrace)return;
+   let record=null;
+   let timer;
+   try{
+    const read=p.evaluate(()=>window.__kocCopyFocusTrace?.()??null);
+    record=failed?await Promise.race([read,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})]):await read;
+   }catch{}finally{if(timer!==undefined)clearTimeout(timer);}
+   copyTrace=false;
+   if(failed)console.error('INITIAL_EXISTING_COPY_FOCUS',JSON.stringify({engine,width,record}));
+  };
+  try{
   if(width===390)await copyStart.tap();else await copyStart.press('Enter');
+  }catch(error){await finishCopyTrace(true);throw error;}
   const groupQuery='existing unique copies';
   const group=[
    ['unique:bloodbarrier:regular','Bloodbarrier','1.0: Existing copies get the new Corrupted Blood on Block. Only new copies deal extra damage when you inflict Parried.',
@@ -226,7 +310,10 @@ const cases=[
     .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
    return r.top>=edge-1&&r.bottom<=innerHeight+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   },id);
+  try{
   await assertGroup('current');await focusedHit(groupIds[0]);
+  }catch(error){await finishCopyTrace(true);throw error;}
+  await finishCopyTrace(false);
   for(const [id,name,copy,href,claims] of group){
    const cue=card(id).locator(':scope > [data-item-existing-copy-cue]');
    await cue.scrollIntoViewIfNeeded();
