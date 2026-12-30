@@ -39,21 +39,62 @@ const opener='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]
    const r=e.getBoundingClientRect(),y=Math.max(0,r.top+scrollY-0.53*innerHeight);
    scrollTo({top:y,behavior:'instant'});e.focus({preventScroll:true});
   });
-  await visible(click);
-  const origin=await measure();
-  assert.equal(origin.content,origin.w);
-  if(zoom===200&&width<400)assert.ok(origin.y>30,'enlarged text exercises a nonzero Home return');
-  await p.keyboard.press('Enter');
-  await playstyle.waitFor();
-  await visible(heading);
-  assert.equal((await measure()).active,'home-playstyle-paths');
-  assert.equal(hash(),'#home-playstyle-paths');
-  assert.equal((await measure()).h,origin.h+1);
-  await p.goBack({waitUntil:'commit'});await home.waitFor();await settle();
-  assert.equal(hash(),'');
-  assert.equal(await click.evaluate(e=>e===document.activeElement),true);
-  await visible(click);
-  assert.ok(Math.abs((await measure()).y-origin.y)<=2,'Back restores the previous Home viewport');
+  // Reuse the original visibility wait budget for a settled origin; do not assume
+  // the first two rendered samples after text enlargement have stopped moving.
+  await click.evaluate(e=>{
+   const sample=()=>{
+    const r=e.getBoundingClientRect(),chrome=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+     .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
+    const hit=e.contains(document.elementFromPoint(r.left+Math.min(12,r.width/2),r.top+r.height/2));
+    const marker=history.state?.homePlaystyleOrigin||history.state?.homePlaystyleVisit;
+    return {y:scrollY,top:r.top,bottom:r.bottom,height:r.height,chrome,viewport:innerHeight,
+     visualHeight:visualViewport?.height??null,visualTop:visualViewport?.offsetTop??null,
+     hit,focused:document.activeElement===e,visible:r.top>=chrome&&r.bottom<=innerHeight&&r.height>0&&hit,
+     home:location.hash==='',playstyle:location.hash==='#home-playstyle-paths',
+     markerY:Number.isFinite(marker?.y)?marker.y:null,markerKey:Number.isInteger(marker?.key)?marker.key:null};
+   };
+   const witness={sample,key:null,samples:[],last:[]};
+   window.__testHomePlaystyleOrigin=witness;
+   e.addEventListener('keydown',ev=>{
+    if(ev.isTrusted&&ev.key==='Enter'&&!ev.repeat)witness.key=sample();
+   },{capture:true,passive:true,once:true});
+  });
+  let observed=null,origin=null,key=null,arrival=null,returned=null;
+  try{
+   await p.waitForFunction(()=>{
+    const witness=window.__testHomePlaystyleOrigin;
+    const s=witness.sample();
+    witness.last=[...witness.last,s].slice(-3);
+    if(!s.home||!s.focused||!s.visible){witness.samples=[];return false;}
+    witness.samples=[...witness.samples,s].slice(-3);
+    const span=field=>Math.max(...witness.samples.map(v=>v[field]))-Math.min(...witness.samples.map(v=>v[field]));
+    return witness.samples.length===3&&span('y')<=2&&span('chrome')<=2;
+   },null,{polling:'raf'});
+   observed=await p.evaluate(()=>__testHomePlaystyleOrigin.samples);
+   origin=await measure();
+   assert.equal(origin.content,origin.w);
+   if(zoom===200&&width<400)assert.ok(origin.y>30,'enlarged text exercises a nonzero Home return');
+   assert.ok(observed.length===3&&observed.every(s=>s.home&&s.focused&&s.visible&&Math.abs(s.y-origin.y)<=2),'settled visible Home origin before Enter');
+   await p.keyboard.press('Enter');
+   await playstyle.waitFor();
+   await visible(heading);
+   assert.equal((await measure()).active,'home-playstyle-paths');
+   assert.equal(hash(),'#home-playstyle-paths');
+   assert.equal((await measure()).h,origin.h+1);
+   ({key,arrival}=await p.evaluate(()=>({key:__testHomePlaystyleOrigin.key,arrival:__testHomePlaystyleOrigin.sample()})));
+   assert.ok(key?.home&&key.focused&&key.visible&&Math.abs(key.y-origin.y)<=2,'trusted Enter uses the settled sampled Home origin');
+   await p.goBack({waitUntil:'commit'});await home.waitFor();await settle();
+   assert.equal(hash(),'');
+   assert.equal(await click.evaluate(e=>e===document.activeElement),true);
+   await visible(click);
+   returned=await measure();
+   assert.ok(Math.abs(returned.y-origin.y)<=2,'Back restores the previous Home viewport');
+  }catch(error){
+   let final=null;
+   try{final=await Promise.race([p.evaluate(()=>({key:window.__testHomePlaystyleOrigin?.key??null,last:window.__testHomePlaystyleOrigin?.last??null,now:window.__testHomePlaystyleOrigin?.sample()??null})),new Promise(resolve=>setTimeout(()=>resolve(null),1000))]);}catch{}
+   console.error('HOME_PLAYSTYLE_RETURN_WITNESS',JSON.stringify({engine,width,zoom,observed,originY:origin?.y??null,key,arrival,returnedY:returned?.y??null,final}));
+   throw error;
+  }
   await p.goForward({waitUntil:'commit'});await playstyle.waitFor();await visible(heading);
   assert.equal((await measure()).active,'home-playstyle-paths','Forward restores explicit keyboard landing');
   await p.goBack({waitUntil:'commit'});await home.waitFor();

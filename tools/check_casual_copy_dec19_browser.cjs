@@ -733,27 +733,40 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
       marker:entry?.getState()?.tipsStandaloneOrigin?.id??null,
       markerDestination:entry?.getState()?.tipsStandaloneOrigin?.destinationKey??null};
     },id);
-    const settle=async id=>{
+    const settle=async(id,deadline=null,fullWindow=false)=>{
      // Read-only geometry; the fixture's own sample is never an application receipt.
      await journey.evaluate(()=>{delete window.kocSequentialGeometry;});
-     await journey.waitForFunction(id=>{
+     const timeout=deadline===null?{}:{timeout:deadline-Date.now()};
+     assert.ok(deadline===null||timeout.timeout>0,'Existing origin readiness budget expired');
+     await journey.waitForFunction(({id,fullWindow})=>{
       const el=document.getElementById(id),r=el?.getBoundingClientRect();
       const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
       if(!r||document.activeElement!==el||r.top<edge-.5||r.bottom>innerHeight||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))){delete window.kocSequentialGeometry;return false;}
+      if(fullWindow){
+       if(location.hash!=='#page=tips'||!el.closest('#page-tips.active')||r.width<=0||r.height<=0){delete window.kocSequentialGeometry;return false;}
+       const samples=[...(window.kocSequentialGeometry?.samples||[]),{y:scrollY,top:r.top,edge}].slice(-4);
+       window.kocSequentialGeometry={samples};
+       const span=field=>Math.max(...samples.map(s=>s[field]))-Math.min(...samples.map(s=>s[field]));
+       return samples.length===4&&['y','top','edge'].every(field=>span(field)<=.25);
+      }
       const old=window.kocSequentialGeometry,stable=old&&Math.abs(scrollY-old.y)<=.25&&Math.abs(r.top-old.top)<=.25;
       const sample={y:scrollY,top:r.top,frames:stable?old.frames+1:1};
       window.kocSequentialGeometry=sample;
       return sample.frames>=4;
-     },id,{polling:'raf'});
+     },{id,fullWindow},{polling:'raf',...timeout});
      const sample=await read(id);
+     if(fullWindow){
+      const last=await journey.evaluate(()=>window.kocSequentialGeometry?.samples||[]);
+      assert.ok(last.length===4&&last.every(s=>Math.abs(s.y-sample.y)<=.25&&Math.abs(s.top-sample.top)<=.25&&Math.abs(s.edge-sample.edge)<=.25),JSON.stringify({last,sample}));
+     }
      await journey.evaluate(()=>{delete window.kocSequentialGeometry;});
      assert.ok(sample.focus&&sample.hit&&sample.top>=sample.edge-.5,JSON.stringify(sample));
      return sample;
     };
-    function exactWheelOrigin({id,pre,delta}){
+    function exactWheelOrigin({id,pre,delta,originalPoint=null}){
      const el=document.getElementById(id),r=el?.getBoundingClientRect(),root=document.scrollingElement;
      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
-     const point=r?{x:r.x+r.width/2,y:r.y+r.height/2}:null;
+     const point=originalPoint||(r?{x:r.x+r.width/2,y:r.y+r.height/2}:null);
      const target=point&&document.elementFromPoint(point.x,point.y);
      const label=n=>n?{tag:n.tagName??null,id:n.id||null}:null;
      const chain=[];let reachedRoot=false,nestedConsumer=false;
@@ -768,7 +781,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      const rootSpan=root?Math.max(0,root.scrollHeight-root.clientHeight):null;
      const room=root?(delta>0?rootSpan-root.scrollTop:root.scrollTop):null;
      const hit=!!(el&&target&&el.contains(target));
-     const ok=!!(r&&root&&hit&&reachedRoot&&!nestedConsumer&&rootSpan>=40&&room>=40&&
+     const ok=!!(r&&root&&hit&&point.x>=r.left&&point.x<=r.right&&point.y>=r.top&&point.y<=r.bottom&&reachedRoot&&!nestedConsumer&&rootSpan>=40&&room>=40&&
       document.activeElement===el&&location.hash==='#page=tips'&&el.closest('#page-tips.active')&&
       Math.abs(scrollY-pre.y)<=.25&&Math.abs(r.top-pre.top)<=.25&&Math.abs(root.scrollTop-scrollY)<=1&&
       r.width>0&&r.height>0&&r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth);
@@ -824,14 +837,16 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
        await journey.keyboard.press('Tab');await journey.keyboard.press('Shift+Tab');
       }
       if(id==='crafting-basics-page'){
-       const pre=await settle(id);
+       // Both the preliminary hit-point and final post-move settlement share the
+       // one original 30s origin readiness budget. No second pointer movement.
+       const originDeadline=Date.now()+30000;
+       const preliminary=await settle(id,originDeadline);
        // One ordinary wheel movement toward the centre, never a forced scroll.
-       // Start from a settled focused link so browser focus scrolling cannot
-       // masquerade as the wheel witness or leave the input racing motion.
+       // Position the pointer before measuring the final stable focused origin.
        await journey.evaluate(key=>sessionStorage.setItem(key,'[]'),ring);
-       const delta=pre.top>=pre.edge+160?120:-120;
-       wheelPre={pre,plan:await journey.evaluate(exactWheelOrigin,{id,pre,delta})};
-       assert.ok(wheelPre.plan.ok,'Exact wheel origin and document scroll capacity: '+JSON.stringify(wheelPre));
+       const plannedDelta=preliminary.top>=preliminary.edge+160?120:-120;
+       wheelPre={preliminary,planned:await journey.evaluate(exactWheelOrigin,{id,pre:preliminary,delta:plannedDelta})};
+       assert.ok(wheelPre.planned.ok,'Exact wheel origin and document scroll capacity: '+JSON.stringify(wheelPre));
        // Test-only, passive and bounded. Read actual wheel delivery and later
        // scroll events; never dispatch, cancel, or program a scroll here.
        await journey.evaluate(()=>{
@@ -853,8 +868,13 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
         window.addEventListener('scroll',e=>add({type:'scroll',trusted:e.isTrusted,...sample(e.target)}),
          {capture:true,passive:true,signal:guard.signal});
        });
-       const point=wheelPre.plan.point;
-       await journey.mouse.move(point.x,point.y);await journey.mouse.wheel(0,delta);
+       const point=wheelPre.planned.point;
+       await journey.mouse.move(point.x,point.y);
+       const pre=await settle(id,originDeadline,true);
+       const delta=pre.top>=pre.edge+160?120:-120;
+       wheelPre={...wheelPre,pre,plan:await journey.evaluate(exactWheelOrigin,{id,pre,delta,originalPoint:point})};
+       assert.ok(Date.now()<originDeadline&&delta===plannedDelta&&wheelPre.plan.ok,'Exact post-move settled wheel origin: '+JSON.stringify(wheelPre));
+       await journey.mouse.wheel(0,delta);
        await journey.waitForFunction(y=>Math.abs(scrollY-y)>=40,pre.y);
        const moved=await settle(id);assert.ok(Math.abs(moved.y-pre.y)>=40,JSON.stringify({pre,moved}));
        assert.ok(await journey.evaluate(key=>JSON.parse(sessionStorage.getItem(key)||'[]').some(e=>e.type==='wheel'&&e.trusted===true),ring),'trusted wheel');
@@ -927,7 +947,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      assert.equal(await journey.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
     }catch(error){
      try{
-      const final=await Promise.race([Promise.all([read(stage),journey.evaluate(key=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').slice(-24);}catch{return []; }},ring),journey.evaluate(()=>window.kocSequentialWheelTrace?.rows?.slice(-24)||[])]),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'Sequential trace unavailable after 1000ms'}),1000))]);
+      const final=await Promise.race([Promise.all([read(stage),journey.evaluate(key=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').slice(-24);}catch{return []; }},ring),journey.evaluate(()=>window.kocSequentialWheelTrace?.rows?.slice(-24)||[]),journey.evaluate(()=>window.kocSequentialGeometry?.samples?.slice(-4)||[])]),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'Sequential trace unavailable after 1000ms'}),1000))]);
       console.error('Standalone normal-motion same-entry journey failure',JSON.stringify({engine,stage,origin,entered,arrived,back,wheelPre,final}));
      }catch(diagnosticError){console.error('Standalone sequential diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
      throw error;

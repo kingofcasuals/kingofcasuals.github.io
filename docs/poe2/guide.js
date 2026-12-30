@@ -408,7 +408,7 @@ const HISTORICAL_PENETRATION_ART=Object.freeze({
 });
 const ELEMENTAL_PENETRATION_CARD="https://vaal.tools/gems/elemental_penetration_4/";
 const EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS=Object.freeze({"GGG 1.0.1 tree — Vassal of K'Tash":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Vassal%20of%20K%27Tash","GGG 1.0.1 tree — Sanguine Tides":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Sanguine%20Tides","GGG 1.0.1 tree — Shared Teachings":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Shared%20Teachings","GGG 1.0.1 tree — Threads of Chaos":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Threads%20of%20Chaos","GGG 1.0.1 tree — Unnamed Heartwood":"https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json#:~:text=Unnamed%20Heartwood"});
-function hasEntityReferenceLink(ref){if(ref?.kind==="passive-export"&&Object.hasOwn(EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS,ref.name)&&ref.url===EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS[ref.name])return true;if(ref?.kind==='verified'&&((ref.name==='Toxic Residue – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/toxic_residue/')||(ref.name==='Scattered Fragments – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/scattered_fragments/')||(ref.name==='Solerai’s Spite – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/solerai_s_spite/')))return true;if(ref?.kind==="exact-historical-support-art")return Object.values(HISTORICAL_PENETRATION_ART).some(([,name,url])=>ref.name===name&&ref.url===url);if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
+function hasEntityReferenceLink(ref){if(ref?.kind==="passive-export"&&Object.hasOwn(EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS,ref.name)&&ref.url===EXACT_CURRENT_ASCENDANCY_EXPORT_LINKS[ref.name])return true;if(ref?.kind==='verified'&&((ref.name==='Toxic Residue – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/toxic_residue/')||(ref.name==='Scattered Fragments – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/scattered_fragments/')||(ref.name==='Solerai’s Spite – 1.0.1 community gem data'&&ref.url==='https://vaal.tools/gems/solerai_s_spite/')))return true;if(ref?.kind==="exact-historical-support-art")return Object.values(HISTORICAL_PENETRATION_ART).some(([,name,url])=>ref.name===name&&ref.url===url);if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="patch"&&ref.name==="GGG preview of this Support"&&ref.url==="https://pathofexile2.com/en/community/post/11223")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
@@ -8738,8 +8738,56 @@ const HISTORY_100C_FIXES=Object.freeze({
  'history-known-sevira-reaper':'history-100c-sevira',
  'history-known-demon-magus':'history-100c-demon-magus'
 });
+// Historical closed-card facts are drawn only from the exact pinned introduction rows.
+const OLDER_SOUL_CORE_PREVIEW=Object.freeze({
+ "p055-item-1":["Jiquani's Soul Core of Abundance","Metadata/Items/SoulCores/SoulCoreSpecial26","Weapon: +1 to Level of all Plant Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-automation":["Jiquani's Soul Core of Automation","Metadata/Items/SoulCores/SoulCoreSpecial16","Weapon: +1 to Level of all Totem Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-malediction":["Jiquani's Soul Core of Malediction","Metadata/Items/SoulCores/SoulCoreSpecial17","Weapon: +1 to Level of all Curse Skills."],
+ "p055-item-1-jiquani-s-soul-core-of-munitions":["Jiquani's Soul Core of Munitions","Metadata/Items/SoulCores/SoulCoreSpecial24","Weapon: +1 to Level of all Grenade Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-quaking":["Jiquani's Soul Core of Quaking","Metadata/Items/SoulCores/SoulCoreSpecial23","Weapon: +1 to Level of all Slam Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-radiance":["Jiquani's Soul Core of Radiance","Metadata/Items/SoulCores/SoulCoreSpecial20","Weapon: +1 to Level of all Herald Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-rallying":["Jiquani's Soul Core of Rallying","Metadata/Items/SoulCores/SoulCoreSpecial19","Weapon: +1 to Level of all Warcry Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-rippling":["Jiquani's Soul Core of Rippling","Metadata/Items/SoulCores/SoulCoreSpecial22","Weapon: +1 to Level of all Nova Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-severing":["Jiquani's Soul Core of Severing","Metadata/Items/SoulCores/SoulCoreSpecial21","Weapon: +1 to Level of all Strike Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-snares":["Jiquani's Soul Core of Snares","Metadata/Items/SoulCores/SoulCoreSpecial25","Weapon: +1 to Level of all Hazard Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-squalls":["Jiquani's Soul Core of Squalls","Metadata/Items/SoulCores/SoulCoreSpecial27","Weapon: +1 to Level of all Wind Skill Gems."],
+ "p055-item-1-jiquani-s-soul-core-of-targeting":["Jiquani's Soul Core of Targeting","Metadata/Items/SoulCores/SoulCoreSpecial18","Weapon: +1 to Level of all Mark Skills."],
+ "p055-item-1-jiquani-s-soul-core-of-thundering":["Jiquani's Soul Core of Thundering","Metadata/Items/SoulCores/SoulCoreSpecial28","Weapon: +1 to Level of all Storm Skill Gems."],
+ "p055-item-1-atziri-s-soul-core-of-devotion":["Atziri's Soul Core of Devotion","Metadata/Items/SoulCores/SoulCoreSpecial29","Helmet: Corrupting will always result in change. 1% increased Spirit for each Corrupted Item Equipped."],
+ "p055-item-1-atziri-s-soul-core-of-alacrity":["Atziri's Soul Core of Alacrity","Metadata/Items/SoulCores/SoulCoreSpecial31","Gloves: Corrupting will always result in change. 1% increased Skill Speed for each Corrupted Item Equipped."],
+ "p055-item-1-atziri-s-soul-core-of-inoculation":["Atziri's Soul Core of Inoculation","Metadata/Items/SoulCores/SoulCoreSpecial32","Boots: Corrupting will always result in change. +2% to Chaos Resistance for each Corrupted Item Equipped."],
+ "p055-item-1-atziri-s-soul-core-of-vitality":["Atziri's Soul Core of Vitality","Metadata/Items/SoulCores/SoulCoreSpecial30","Body Armour: Corrupting will always result in change. 1% increased Maximum Life for each Corrupted Item Equipped."],
+});
+function olderSoulCorePreview(row){
+ if(row.ver!=='0.5.5'||row.cat!=='Uniques & Items'||row.verdict!=='NEW'||row.delta!=='Introduced in 0.5.5'||
+  row.source_status!=='Confirmed in official GGG patch notes'||row.source_url!=='https://www.pathofexile.com/forum/view-thread/4000864'||
+  !Object.hasOwn(OLDER_SOUL_CORE_PREVIEW,row.id))return '';
+ const [name,metadata,effect]=OLDER_SOUL_CORE_PREVIEW[row.id];
+ const pin='https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/';
+ if(row.entity!==name||row.detail!=="Named in the official 0.5.5 list of new Trial of Chaos Soul Cores. Consult the current item page for slot-specific stats; the announcement does not list their modifiers. Observed in the November 19 client export (0.5.5.10): "+effect+" Requires level 50; limit 1."||
+  !row.references?.some(ref=>ref.kind==='client-snapshot'&&ref.name==='Pinned 0.5.5.10 item identity'&&ref.url===pin+'base_items/SoulCore.json#:~:text='+metadata)||
+  !row.references?.some(ref=>ref.kind==='client-snapshot'&&ref.name==='Pinned 0.5.5.10 socket effects'&&ref.url===pin+'augments.json#:~:text='+metadata))return '';
+ return 'Older 0.5.5.10: '+effect;
+}
+// These two complete summaries are already displayed in the main card.
+const CURRENT_SINGLE_FIX_COPY=Object.freeze({
+ "p101-hf4-client-crashes":["Client crashes","Monsters & QoL","Checked against GGG’s 1.0.1 Hotfix 4 notes","https://pathofexile2.com/community/post/25389","Two client crashes fixed","GGG fixed two client crashes."],
+ "p101-hf3-shadow-illusion-tooltip":["Shadow Illusion tooltip","Skills","Checked against GGG’s 1.0.1 Hotfix 3 notes","https://pathofexile2.com/community/post/25208","Misleading tooltip corrected","GGG corrected the tooltip of Shadow Illusion granted by Gloomform. This is a wording fix, not a gameplay change."],
+});
+function currentSingleFixCopy(row){
+ if(row.ver!=='1.0.1'||row.verdict!=='REWORK'||!isChecked(row)||!Object.hasOwn(CURRENT_SINGLE_FIX_COPY,row.id))return '';
+ const [entity,cat,status,source,delta,copy]=CURRENT_SINGLE_FIX_COPY[row.id];
+ return row.entity===entity&&row.cat===cat&&row.source_status===status&&row.source_url===source&&row.delta===delta&&row.plain===copy&&row.detail===copy?copy:'';
+}
+function keepLedgerDetailReferences(row,refs){
+ // Keep the descriptive source-line link; do not repeat its exact URL in a singleton patch reference.
+ if(row.ver==='1.0.1'&&isChecked(row)&&!row.steamOnly&&!row.currentSupportOnly&&refs?.length===1&&
+  row.references?.length===1&&refs[0].kind==='patch'&&refs[0].url===row.source_url)return [];
+ return refs;
+}
 function renderLedgerPatchExplanation(row,skillPatchScope){
  if(skillPatchScope)return renderSkillPatchScope(skillPatchScope);
+ if(currentSingleFixCopy(row))return '';
  const gear=row.cat==='Weapons'||row.cat==='Unique Items';
  const take=row.plain?(gear?row.plain:playerEvidenceCopy(row.delta)):'';
  const intro=take?'<div class="plain-take"><strong>'+(gear?'What it means:':'Exact change:')+'</strong> '+linkedNames(take,row.entity)+'</div>':'';
@@ -8900,7 +8948,7 @@ function renderPatchPage(viewKey,opts={}) {
       const rail = r.steamOnly || r.currentSupportOnly || ['p100','global'].includes(viewKey) && isChecked(r) &&
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
       const publishedMain=renderPublishedSkillDelta101(r,viewKey);
-      const earlierSummary=esc(r.currentSupportOnly?r.delta:r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta));
+      const earlierSummary=esc(olderSoulCorePreview(r)||currentSingleFixCopy(r)|| (r.currentSupportOnly?r.delta:r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta)));
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
@@ -8923,7 +8971,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${r.currentSupportOnly?renderCurrentSupportRosterDetails(r):r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderExactPatchStatsLink(r,viewKey)}
-            ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
+            ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(keepLedgerDetailReferences(r,detailReferences),onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
              <div class="source-line"><strong>Source:</strong> ${esc(playerSourceStatusLabel(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Remove from watchlist':'Add to watchlist'}</button>

@@ -295,17 +295,27 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 73 matches');
     assert.equal(await ledger.locator('.result-pager').count(),2);
     assert.equal(await pager.getByRole('button',{name:'← Previous',exact:true}).isDisabled(),true);
-    const firstSources=await readSources();
+    const checkPatchRefs=async()=>{
+     const actual=await allRows.evaluateAll(rows=>rows.map(row=>[row.dataset.eid,
+      [...row.querySelectorAll('.entry-detail .entity-refs a')].filter(link=>link.getAttribute('href')==='https://pathofexile2.com/community/post/24252'||link.getAttribute('href')==='https://pathofexile2.com/en/community/post/11223'||link.textContent.trim()==='Find this change in the patch notes').map(link=>link.getAttribute('href'))]));
+     for(const [id,hrefs] of actual){
+      const heterogeneous=['p101-sup-new-toxic-residue','p101-sup-new-scattered-fragments'].includes(id);
+      assert.deepEqual(hrefs,heterogeneous?['https://pathofexile2.com/community/post/24252','https://pathofexile2.com/en/community/post/11223']:[],id+' exact singleton reference or distinct patch URLs');
+     }
+     return actual.filter(([id])=>!['p101-sup-new-toxic-residue','p101-sup-new-scattered-fragments'].includes(id)).length;
+    };
+    const firstSources=await readSources(),firstDedup=await checkPatchRefs();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(25,50));
     assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 73 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),false);
-    const secondSources=await readSources();
+    const secondSources=await readSources(),secondDedup=await checkPatchRefs();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(50));
     assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–73 of 73 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),true);
-    const thirdSources=await readSources();
+    const thirdSources=await readSources(),thirdDedup=await checkPatchRefs();
+    assert.equal(firstDedup+secondDedup+thirdDedup,71);
     assert.deepEqual(Object.fromEntries([...firstSources,...secondSources,...thirdSources]),Object.fromEntries(Object.entries(currentSources).map(([id,href])=>[id,[[href,'_blank','noopener']]])));
     await pager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(25,50));
@@ -420,7 +430,15 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     await cite.waitFor({state:'visible'});
     assert.equal(await cite.count(),1);
     assert.equal(await cite.getAttribute('href'),currentSources[id]);
-    assert.match(await row.locator('.entry-detail').innerText(),copy);
+    if(fixLabel){
+     const expected={"p101-hf4-client-crashes":"GGG fixed two client crashes.","p101-hf3-shadow-illusion-tooltip":"GGG corrected the tooltip of Shadow Illusion granted by Gloomform. This is a wording fix, not a gameplay change."}[id];
+     assert.equal(await row.locator('.entry-main .e-delta').innerText(),expected);
+     assert.equal((await row.innerText()).split(expected).length-1,1);
+     assert.doesNotMatch(await row.locator('.entry-detail').innerText(),copy);
+     assert.equal(await row.locator('.entry-detail .watchlist-save').count(),1);
+     assert.equal(await row.locator('.entry-detail [data-entry-classes-link]').getAttribute('href'),'#page=classes');
+     assert.equal(await row.locator('.entry-detail [data-entry-analytics-link]').getAttribute('href'),'#page=analytics');
+    }else assert.match(await row.locator('.entry-detail').innerText(),copy);
     await toggle.press('Enter');
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
