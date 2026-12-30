@@ -8,6 +8,15 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 VERSION="1.64.1"; REV="2370"; WEBKIT="27.2"
+BUNDLE_SHA="829521b67ed7be90c7d6d6098ff39f2241562d47e4ad7ccab13710924a56001d"
+BROWSERS_SHA="2cfd419f71ac6475d81e1301fa86c34cf2a2a6bae2a0da4b5a2b18310216b6bf"
+REQUEST_SHA="597af9f43055cc2ebc7502a7260e9afbb3d6f3cbfe12df07a2ae609af30dafad"
+RESOLVER_SHA="e2f30cd3d7f21fffc3aec6d7252889310e991dde4d39bba1802e4e4ccbab728e"
+# Actual pinned installed package source evidence only: observer run52654950565.
+GROUP_PINS={
+ "webkit":("f5c667137cd0f4f096fe48fea081d3fa0e065b20f851e62814cb6a10922fdd50",52,{"libicu74":[4,30]}),
+ "tools":("dc849df29bdcdb8a621a9b86cf301301327fb2233cc6d2e74f0e305b2932154f",12,{})
+}
 KEYS={"F6ECB3762474EDA9D21B7022871920D1991BC93C","790BC7277767219C42C86F933B4FE6ACC0B21F32"}
 POCKETS={"noble","noble-updates","noble-backports","noble-security"}
 COMPONENTS={"main","universe","restricted","multiverse"}
@@ -190,18 +199,37 @@ def parity(before,after,rows):
     for r in rows:expected[(r["package"],r["arch"])]=r["version"]
     require(expected==after,"dpkg delta differs from authenticated plan")
 
+def adapt_groups(raws):
+    require(set(raws)==set(GROUP_PINS),"unknown exact dependency groups")
+    arrays={}
+    for name,(digest,count,duplicates) in GROUP_PINS.items():
+        raw=raws[name]
+        require(isinstance(raw,str) and sha(raw.encode())==digest,"unexpected pinned raw dependency group")
+        v=strict_json(raw)
+        require(isinstance(v,list) and len(v)==count and all(isinstance(x,str) and PKG.fullmatch(x) for x in v),"unsupported literal dependency array")
+        positions={}
+        for i,x in enumerate(v):positions.setdefault(x,[]).append(i)
+        require({x:i for x,i in positions.items() if len(i)>1}==duplicates,"unexpected literal dependency duplicate")
+        arrays[name]=v
+    # Match installed native source exactly: ordered Set over selected webkit + tools.
+    # Accept only the proved upstream libicu74 repeated positions plus actual exact
+    # cross-group overlap; never permit arbitrary duplicate or unsupported token.
+    require(set(arrays["webkit"])&set(arrays["tools"])=={"libfontconfig1","libfreetype6"},"unexpected cross-group overlap")
+    request=list(dict.fromkeys(arrays["webkit"]+arrays["tools"]))
+    require(len(request)==61 and sha(canonical(request))==REQUEST_SHA,"unexpected exact ordered native request")
+    return request
 def extract_pw(bundle,browsers,version,proof):
-    require(version==VERSION and proof.get("version")==VERSION and proof.get("bundle_sha256")==sha(bundle.encode()),"wrong pinned package or source witness")
+    require(version==VERSION and proof.get("version")==VERSION and proof.get("bundle_sha256")==sha(bundle.encode())==BUNDLE_SHA,"wrong pinned package or source witness")
     require(proof.get("names")==["webkit","ffmpeg"] and proof.get("groups")==["webkit","tools"],"unexpected actual WebKit dependency groups")
     rows=[x for x in browsers.get("browsers",[]) if x.get("name")=="webkit"]
     require(len(rows)==1 and rows[0].get("revision")==REV and rows[0].get("browserVersion")==WEBKIT and "ubuntu24.04-x64" not in rows[0].get("revisionOverrides",{}),"wrong/overridden WebKit descriptor")
     tag='"ubuntu24.04-x64": {'
     require(bundle.count(tag)==1,"unsupported source dependency table")
-    block=bundle.split(tag,1)[1].split("lib2package:",1)[0];arrays={}
+    block=bundle.split(tag,1)[1].split("lib2package:",1)[0];raws={}
     for name in ("webkit","tools"):
         a=re.findall(r"\b"+name+r":\s*(\[[\s\S]*?\])",block)
-        require(len(a)==1,"ambiguous dependency group");v=strict_json(a[0])
-        require(isinstance(v,list) and v and all(isinstance(x,str) and PKG.fullmatch(x) for x in v) and len(v)==len(set(v)),"unsupported dependency array");arrays[name]=v
+        require(len(a)==1,"ambiguous dependency group");raws[name]=a[0]
+    request=adapt_groups(raws)
     marker="async function installDependenciesLinux(targets, dryRun) {"
     require(bundle.count(marker)==1,"unsupported native dependency function")
     fn=bundle.split(marker,1)[1].split("async function reportMissingDependenciesLinux",1)[0]
@@ -216,11 +244,12 @@ def extract_pw(bundle,browsers,version,proof):
     # but preserve internal string spaces, order, all statements and line boundaries.
     shape=lambda x:sha("\n".join(z.strip() for z in x.strip().splitlines()).encode())
     native_shape=shape(fn);registry_shape=shape(reg)
-    emit("pw_function_shape",native_sha256=native_shape,registry_sha256=registry_shape)
+    rm=re.findall(r"resolveBrowsers\(aliases2, options\) \{[\s\S]*?\n      \}",bundle)
+    require(len(rm)==1 and shape(rm[0])==RESOLVER_SHA,"unexpected complete observed resolver source")
+    emit("pw_function_shape",native_sha256=native_shape,registry_sha256=registry_shape,resolver_sha256=shape(rm[0]))
     require(native_shape=="4370b7c618ec3650e11fa4e2ad4980b609ab568d382abcffd71d2ad149d34e9d" and registry_shape=="fd5472e7763659ad32604f37080fac7817a1d9af2a242f51713966d404144567","unknown complete native dependency function shape")
     # Proof is observation of actual pinned package; no dry-run-as-command, eval or installer interception.
-    request=list(dict.fromkeys(arrays["webkit"]+arrays["tools"]))
-    require(0<len(request)<=160,"dependency request bound");return request
+    return request
 def run(argv,timeout=60,output=None,output_cap=None):
     env={"PATH":"/usr/sbin:/usr/bin:/sbin:/bin","LC_ALL":"C","DEBIAN_FRONTEND":"noninteractive","HOME":"/root"}
     t=time.monotonic()
@@ -296,6 +325,7 @@ def actual(pw,proofpath,image):
     browsers=read_regular(pw/"browsers.json",META_CAP,False);proof=strict_json(read_regular(proofpath,META_CAP,False))
     require(set(proof)=={"version","bundle_sha256","names","groups","installDepsSource"},"unsupported registry receipt fields")
     emit("pw_input",version=VERSION if pkg.get("version")==VERSION else "<unsupported>",bundle_sha256=sha(bundle),browsers_sha256=sha(browsers))
+    require(sha(bundle)==BUNDLE_SHA and sha(browsers)==BROWSERS_SHA,"actual installed package bytes differ from exact observed source")
     request=extract_pw(bundle.decode(),strict_json(browsers),pkg.get("version"),proof)
     emit("pw_source",version=VERSION,webkit_revision=REV,webkit_version=WEBKIT,image=image,bundle_sha256=sha(bundle),browsers_sha256=sha(browsers),request_sha256=sha(canonical(request)),request=request)
     sr=read_regular(STOCK,META_CAP);mir=read_regular(MIRRORS,META_CAP);rawkey=read_regular(KEY,META_CAP,allow_writable=True)
@@ -428,6 +458,17 @@ def self_test():
     no(lambda:one_control("A: test\nA: duplicate\n"));no(lambda:strict_json('{"a":1,"a":2}'));no(lambda:check_policy('Acquire::AllowInsecureRepositories "true";'));no(lambda:check_policy('Acquire::Check-Valid-Until "false";'))
     yes(lambda:check_policy('Acquire::AllowInsecureRepositories "0";\nAcquire::Check-Valid-Until "1";'))
     # Valid fingerprint / status tests are parser model only, not actual gpgv signature evidence.
+    # Exact public observed arrays from source-only job (no APT).
+    observed={"webkit":"[\n          \"gstreamer1.0-libav\",\n          \"gstreamer1.0-plugins-bad\",\n          \"gstreamer1.0-plugins-base\",\n          \"gstreamer1.0-plugins-good\",\n          \"libicu74\",\n          \"libatomic1\",\n          \"libatk-bridge2.0-0t64\",\n          \"libatk1.0-0t64\",\n          \"libcairo-gobject2\",\n          \"libcairo2\",\n          \"libdbus-1-3\",\n          \"libdrm2\",\n          \"libenchant-2-2\",\n          \"libepoxy0\",\n          \"libevent-2.1-7t64\",\n          \"libflite1\",\n          \"libfontconfig1\",\n          \"libfreetype6\",\n          \"libgbm1\",\n          \"libgdk-pixbuf-2.0-0\",\n          \"libgles2\",\n          \"libglib2.0-0t64\",\n          \"libgstreamer-gl1.0-0\",\n          \"libgstreamer-plugins-bad1.0-0\",\n          \"libgstreamer-plugins-base1.0-0\",\n          \"libgstreamer1.0-0\",\n          \"libgtk-4-1\",\n          \"libharfbuzz-icu0\",\n          \"libharfbuzz0b\",\n          \"libhyphen0\",\n          \"libicu74\",\n          \"libjpeg-turbo8\",\n          \"liblcms2-2\",\n          \"libmanette-0.2-0\",\n          \"libopus0\",\n          \"libpango-1.0-0\",\n          \"libpangocairo-1.0-0\",\n          \"libpng16-16t64\",\n          \"libsecret-1-0\",\n          \"libvpx9\",\n          \"libwayland-client0\",\n          \"libwayland-egl1\",\n          \"libwayland-server0\",\n          \"libwebp7\",\n          \"libwebpdemux2\",\n          \"libwoff1\",\n          \"libx11-6\",\n          \"libxkbcommon0\",\n          \"libxml2\",\n          \"libxslt1.1\",\n          \"libx264-164\",\n          \"libavif16\"\n        ]","tools":"[\n          \"xvfb\",\n          \"fonts-noto-color-emoji\",\n          \"fonts-unifont\",\n          \"libfontconfig1\",\n          \"libfreetype6\",\n          \"xfonts-cyrillic\",\n          \"xfonts-scalable\",\n          \"fonts-liberation\",\n          \"fonts-ipafont-gothic\",\n          \"fonts-wqy-zenhei\",\n          \"fonts-tlwg-loma-otf\",\n          \"fonts-freefont-ttf\"\n        ]"}
+    yes(lambda:require(len(adapt_groups(observed))==61 and sha(canonical(adapt_groups(observed)))==REQUEST_SHA,"exact upstream ordered Set"))
+    no(lambda:adapt_groups({**observed,"webkit":observed["webkit"].replace('"libicu74"','"libicu75"',1)}))
+    no(lambda:adapt_groups({**observed,"webkit":observed["webkit"].replace('"libicu74",','',1)}))
+    no(lambda:adapt_groups({**observed,"webkit":observed["webkit"].replace('"libatomic1"','"libicu74"',1)}))
+    no(lambda:adapt_groups({**observed,"tools":observed["tools"].replace('"xvfb"','"xvfb:amd64"',1)}))
+    no(lambda:adapt_groups({**observed,"tools":observed["tools"].replace('"fonts-unifont"','"xvfb"',1)}))
+    no(lambda:adapt_groups({**observed,"tools":json.dumps(strict_json(observed["tools"]))}))
+    no(lambda:adapt_groups({"webkit":observed["webkit"]}))
+    no(lambda:adapt_groups({**observed,"firefox":observed["tools"]}))
     emit("SYNTHETIC_PASS",positive=pos,negative=neg,actual_apt=False,actual_gpg=False,cache_write=False)
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--execute-probe",action="store_true");ap.add_argument("--pw-core",type=Path);ap.add_argument("--registry-proof",type=Path);ap.add_argument("--image-version")
