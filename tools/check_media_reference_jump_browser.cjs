@@ -22,7 +22,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    const mediaRoutePinNum=value=>Number.isFinite(value)?value:null;
    const mediaRoutePinHash=value=>['#page=media','#items','#page=p100'].includes(value)?value:null;
    const mediaRoutePinPage=value=>['media','p100','search-roadmap'].includes(value)?value:null;
-   const mediaRoutePinStage=stage=>['activation','init-capture','original-marker-bubble','late-capture','late-bubble','destination-ready','state-read'].includes(stage);
+   const mediaRoutePinStage=stage=>['activation','init-capture','init-bubble','late-capture','late-bubble','marker-capture-after-ready','destination-ready','state-read'].includes(stage);
    const mediaRoutePinSnapshot=(stage,event=null,sampleY=null)=>{
     try{
      if(!window.mediaActivation||!mediaRoutePinStage(stage)||!mediaRoutePinHash(location.hash))return;
@@ -70,12 +70,21 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    window.mediaRoutePinSnapshot=mediaRoutePinSnapshot;
    window.mediaRoutePinInstall=()=>{
     if(mediaRoutePinInstalled)return;
+    // The first existing state read follows actual Media readiness. At that
+    // point the guide's own capture listener has already been registered.
+    try{
+     if(currentPage!=='media'||!Number.isInteger(guideViewSequence)||!document.querySelector('#page-media.active')||
+       typeof mediaPatchReturnMotion==='undefined'||typeof mediaPatchReturnDeparture==='undefined')return;
+     mediaRoutePinInstallInfo={t:mediaRoutePinNum(performance.now()),sequence:mediaRoutePinNum(guideViewSequence),page:mediaRoutePinPage(currentPage)};
+    }catch{return;}
     mediaRoutePinInstalled=true;
-    try{mediaRoutePinInstallInfo={t:mediaRoutePinNum(performance.now()),sequence:mediaRoutePinNum(guideViewSequence),page:mediaRoutePinPage(currentPage)};}catch{}
     for(const type of ['popstate','hashchange']){
      window.addEventListener(type,event=>mediaRoutePinSnapshot('late-capture',event),{capture:true,passive:true});
      window.addEventListener(type,event=>mediaRoutePinSnapshot('late-bubble',event),{passive:true});
     }
+    // Observe the same trusted native event in the app's capture phase,
+    // after its earlier listener. No microtask, RAF or resampled marker.
+    window.addEventListener('popstate',observeMediaNativeReturnMotion,{capture:true,passive:true});
    };
    for(const type of ['popstate','hashchange'])
     window.addEventListener(type,event=>mediaRoutePinSnapshot('init-capture',event),{capture:true,passive:true});
@@ -91,15 +100,18 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    window.addEventListener('pointerdown',captureActivation,true);
    window.addEventListener('keydown',captureActivation,true);
    window.mediaNativeReturnMotion=[];
-   window.addEventListener('popstate',event=>{
+   const observeMediaNativeReturnMotion=event=>{
     if(!event.isTrusted||location.hash!=='#page=media'||!window.mediaActivation)return;
     if(window.mediaNativeReturnMotion.length>=4)return;
     window.mediaNativeReturnMotion.push({
      marker:document.documentElement.hasAttribute('data-media-patch-native-return'),
      behavior:getComputedStyle(document.documentElement).scrollBehavior
     });
-    mediaRoutePinSnapshot('original-marker-bubble',event);
-   },{passive:true});
+    mediaRoutePinSnapshot('marker-capture-after-ready',event);
+   };
+   // Retain the early registration stage for diagnosis only; it must never
+   // supply the strict marker/behavior assertion.
+   window.addEventListener('popstate',event=>mediaRoutePinSnapshot('init-bubble',event),{passive:true});
 
    const original=Element.prototype.scrollIntoView;
    Element.prototype.scrollIntoView=function(options){
