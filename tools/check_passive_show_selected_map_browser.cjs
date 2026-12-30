@@ -7,7 +7,8 @@ for(const width of [390,1440]){
  const prefix=archive?'#passive-node=':'#passive-node-101=',q=id=>p.locator('#'+id),picked=q('planner-summary').locator('[data-key="picked"]');
  await p.goto(new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href+link);
  await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();
- a.equal(await q('planner-summary').getByText(archive?'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. This preview allows up to 8 Ascendancy points.':'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. Planner budget: 8 Ascendancy points, based on 1.0. The 1.0.1 game limit isn’t confirmed.',{exact:true}).count(),1);
+ a.equal(await q('planner-summary').getByText(archive?'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. This preview allows up to 8 Ascendancy points.':'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted.',{exact:true}).count(),1);
+ if(!archive)a.equal(await q('planner-summary').locator('#planner-ascendancy-budget-note').count(),0,'no Ascendancy chosen, no cap caveat');
  await picked.locator('summary').click();a.equal(await picked.locator('.planner-pick').count(),17);
  for(const [id,keyboard] of [['8975',false],['13724',true]]){
   const row=picked.locator('[data-planner-focus="node:'+id+'"]');if(phone&&!keyboard)await row.tap();else await row.press('Enter');

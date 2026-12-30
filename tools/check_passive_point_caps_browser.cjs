@@ -15,6 +15,17 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   a.doesNotMatch(await fact('Base points').innerText(),/cap|unverified/);
   a.doesNotMatch(await p.locator('body').innerText(),/game maximum is unverified|base-point maximum/);
   a.match(await fact('Ascendancy points').innerText(),/0 \/ 8 · 1\.0 planning budget/);
+  const stats=q('planner-summary'),idle=stats.locator('.planner-empty'),groups=stats.locator('details[data-key="totals"],details[data-key="picked"]');
+  const budget=stats.locator('#planner-ascendancy-budget-note'),source=budget.getByRole('link',{name:'1.0 budget source ↗',exact:true});
+  a.equal(await idle.innerText(),'No passives chosen yet. Allocate a passive to see its effects here.');
+  a.ok(await idle.isVisible());a.equal(await groups.count(),2);
+  a.ok(await groups.evaluateAll(es=>es.every(e=>e.hidden&&e.inert)));
+  a.equal(await budget.count(),1);a.equal(await budget.innerText(),'The 1.0.1 game cap isn’t confirmed. 1.0 budget source ↗');
+  a.equal(await fact('Ascendancy points').locator('dd[aria-describedby]').getAttribute('aria-describedby'),'planner-ascendancy-budget-note');
+  a.deepEqual(await source.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),[
+   'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/45fa34211c8f920adbe704b239be1159bfb96861/src/Modules/Build.lua#L1026-L1063','_blank','noopener noreferrer'
+  ]);
+  a.doesNotMatch(await p.locator('.preview-source').innerText(),/eight-point|not a verified 1\.0\.1 limit/);
   a.ok(!(await q('planner-allocate').isEnabled()));
   const show=async id=>{await q('query').fill(String(id));await q('query').press('Enter');await p.locator('#results button').first().press('Enter');};
   await show(4739);
@@ -22,6 +33,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   a.ok(await q('planner-allocate').isEnabled());
   await q('planner-allocate').click();
   a.match(await fact('Base points').innerText(),/1 used/);
+  a.equal(await idle.count(),0);a.ok(await groups.evaluateAll(es=>es.length===2&&es.every(e=>!e.hidden&&!e.inert)));
   await q('planner-asc-start').click();a.equal(await p.locator('#node h2').textContent(),'Blood Mage starting point');
   a.ok(!(await q('planner-allocate').isEnabled()));
   await show(8415);
