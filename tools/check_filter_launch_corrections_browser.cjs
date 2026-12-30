@@ -246,7 +246,82 @@ function compare(rows){
   await studded.getByText(/Its 1.0 availability is not verified/).waitFor();
   assert.doesNotMatch(await studded.innerText(),/listed as removed|introduc|new filter name|base stats|drops|can be obtained/i);
   assert.equal(await studded.locator('img, dl').count(),0);
-  console.log('PASS',engine,width,'static and dynamic GGG list digests, ten exact searches in both scopes, old URLs, former-name priority, no dropped-status inference');
+  // The original full semantic and navigation checks above are retained unchanged.
+  async function checkFilterPresentation(){
+   await p.goto(base+'#filter-records');
+   await filter.waitFor();
+   const status=panel.getByRole('status');
+   const headings=list.locator('[data-filter-class-heading]'), repeats=list.locator('[data-filter-class-repeat]');
+   const tokens=list.locator('code[data-filter-exact-name]'), cues=list.locator('[data-filter-exact-name-cue]');
+   const query=async (text,count)=>{
+    await filter.fill(text);
+    if(count)await status.and(panel.getByText('Showing '+count+' of '+count+' filter records.',{exact:true})).waitFor();
+    else await status.getByText(/No matches in GGG’s loot-filter changes\./).waitFor();
+    assert.equal(await list.count(),count,text);
+    assert.ok(await panel.evaluate(el=>document.documentElement.scrollWidth<=innerWidth+1),text+' document width');
+   };
+   for(const [name,total,n] of [['Tower Shields',20,17],['Targes',18,15],['Crest Shields',18,15]]){
+    await query(name,total);
+    assert.equal(await headings.count(),1,name);
+    assert.equal(await headings.first().getAttribute('role'),'heading');
+    assert.equal(await headings.first().getAttribute('aria-level'),'3');
+    assert.equal(await headings.first().innerText(),'Shield class · '+name);
+    assert.ok(await headings.first().isVisible());
+    assert.equal(await repeats.count(),n-1);
+    const clipped=await repeats.evaluateAll(nodes=>nodes.every(el=>{
+     const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+     return el.textContent.startsWith('Shield class · ')&&style.position==='absolute'&&
+      style.display!=='none'&&style.visibility!=='hidden'&&style.overflow==='hidden'&&
+      style.clipPath==='inset(50%)'&&rect.width===1&&rect.height===1&&
+      !el.closest('[aria-hidden="true"]')&&!el.hidden;
+    }));
+    assert.equal(clipped,true,name);
+    assert.equal(await list.locator('div').filter({hasText:'New filter name · '+name}).count(),3);
+    assert.equal(await tokens.count(),0);
+    assert.equal(await cues.count(),0);
+   }
+   // A filter whose first visible class row was not originally first still has a heading.
+   await query('Ancestor Tower Shield',1);
+   assert.equal(await headings.count(),1);assert.equal(await repeats.count(),0);
+   assert.equal(await headings.first().innerText(),'Shield class · Tower Shields');
+   for(const [former,name,id] of [['Ancient Greatblade','Chieftain Sword','unclassified:chieftain-sword:regular'],
+     ['Sword Spear','Bladed Spear','base:bladed-spear:regular']]){
+    for(const term of [former,name]){
+     await query(term,1);
+     assert.equal(await tokens.count(),1);await tokens.waitFor();
+     assert.equal(await tokens.textContent(),name);
+     assert.equal(await list.locator('strong').textContent(),former+' → '+name);
+     assert.equal(await cues.innerText(),'Use the exact replacement name above.');
+     assert.equal(await list.getByRole('link').getAttribute('href'),'#item='+encodeURIComponent(id));
+     assert.equal(await list.getByRole('button').count(),0);
+     assert.equal(await list.locator('a[href],button,[tabindex]').count(),1);
+     assert.equal(await tokens.evaluate(el=>getComputedStyle(el).userSelect),'text');
+     const fit=await tokens.evaluate(el=>{
+      const r=el.getBoundingClientRect(),outer=el.closest('li').getBoundingClientRect();
+      return r.width>0&&r.height>0&&r.left>=outer.left-.5&&r.right<=outer.right+.5;
+     });
+     assert.equal(fit,true,term);
+    }
+   }
+   for(const [term,count] of [['Ancient Greatblad',1],['Blade',32],['Arrayed Focus',1],
+     ['Stoic Crest Shield',2],['Crimson Iron',1],['zznomatch987654',0]]){
+    await query(term,count);assert.equal(await tokens.count(),0,term);assert.equal(await cues.count(),0,term);
+   }
+   // The actual default list still has the original first batch and no per-row copy controls.
+   await filter.fill('');
+   await status.and(panel.getByText('Showing 35 of 591 filter records.',{exact:true})).waitFor();
+   assert.equal(await list.count(),35);assert.equal(await tokens.count(),0);
+   assert.equal(await headings.count(),3);assert.equal(await repeats.count(),32);
+   assert.equal(await list.getByRole('link').count(),35);
+   assert.equal(await list.getByRole('button').count(),0);
+  }
+  await checkFilterPresentation();
+  if(width===390){
+   await p.setViewportSize({width:320,height:900});
+   await checkFilterPresentation();
+   await p.setViewportSize({width,height:900});
+  }
+  console.log('PASS',engine,width,'static and dynamic GGG list digests, ten exact searches in both scopes, old URLs, former-name priority, no dropped-status inference, scoped headings and selectable exact replacement names');
   await p.close();
   }finally{await browser.close();}
  }

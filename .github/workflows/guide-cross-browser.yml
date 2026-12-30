@@ -208,21 +208,29 @@ jobs:
             printf '%s\n' 'NOBLE_STOCK_LAYOUT {"status":"unavailable"}'
           fi
       - name: Install engine-specific pinned Playwright and selected engine
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
+          SECONDS=0
+          printf 'GUIDE_CROSS_SETUP_BEGIN run=%s attempt=%s engine=%s shard=%s head=%s pin=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$PLAYWRIGHT_VERSION"
           test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
           npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
           node "$test_dir/node_modules/playwright/cli.js" install --with-deps "$GUIDE_BROWSER"
           printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
+          printf 'GUIDE_CROSS_SETUP_COMPLETE run=%s attempt=%s engine=%s shard=%s elapsed_s=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$SECONDS"
+          if (( SECONDS >= 480 )); then
+            printf 'GUIDE_CROSS_SETUP_SLOW elapsed_s=%s (metric only)\n' "$SECONDS"
+          fi
       - name: Run exact commands and record real executable, timing, result and artifact
+        id: cross_native
         shell: bash
         run: |
           set -euo pipefail
           python -B tools/guide_cross_runner.py run . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$RUNNER_TEMP/cross-receipt"
       - name: Upload complete or failed shard evidence
         id: cross_receipt_upload
-        if: ${{ always() }}
+        if: ${{ always() && steps.cross_native.outcome != 'skipped' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cross-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.browser }}-${{ matrix.shard }}

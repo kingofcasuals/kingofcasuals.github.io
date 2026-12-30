@@ -750,7 +750,32 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      assert.ok(sample.focus&&sample.hit&&sample.top>=sample.edge-.5,JSON.stringify(sample));
      return sample;
     };
-    let stage='Home',origin=null,entered=null,arrived=null,back=null,originKey=null;
+    function exactWheelOrigin({id,pre,delta}){
+     const el=document.getElementById(id),r=el?.getBoundingClientRect(),root=document.scrollingElement;
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+     const point=r?{x:r.x+r.width/2,y:r.y+r.height/2}:null;
+     const target=point&&document.elementFromPoint(point.x,point.y);
+     const label=n=>n?{tag:n.tagName??null,id:n.id||null}:null;
+     const chain=[];let reachedRoot=false,nestedConsumer=false;
+     for(let node=target;node&&chain.length<24;node=node.parentElement){
+      const overflowY=getComputedStyle(node).overflowY;
+      const span=Math.max(0,node.scrollHeight-node.clientHeight);
+      const room=delta>0?span-node.scrollTop:node.scrollTop;
+      chain.push({...label(node),overflowY,top:node.scrollTop,span,room});
+      if(node===root){reachedRoot=true;break;}
+      if(/^(auto|scroll|overlay)$/.test(overflowY)&&span>1)nestedConsumer=true;
+     }
+     const rootSpan=root?Math.max(0,root.scrollHeight-root.clientHeight):null;
+     const room=root?(delta>0?rootSpan-root.scrollTop:root.scrollTop):null;
+     const hit=!!(el&&target&&el.contains(target));
+     const ok=!!(r&&root&&hit&&reachedRoot&&!nestedConsumer&&rootSpan>=40&&room>=40&&
+      document.activeElement===el&&location.hash==='#page=tips'&&el.closest('#page-tips.active')&&
+      Math.abs(scrollY-pre.y)<=.25&&Math.abs(r.top-pre.top)<=.25&&Math.abs(root.scrollTop-scrollY)<=1&&
+      r.width>0&&r.height>0&&r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth);
+     return {ok,id,delta,point,target:label(target),hit,reachedRoot,nestedConsumer,chain,root:label(root),
+      rootSpan,room,y:scrollY,rect:r&&[r.x,r.y,r.width,r.height],edge,viewport:[innerWidth,innerHeight]};
+    }
+    let stage='Home',origin=null,entered=null,arrived=null,back=null,originKey=null,wheelPre=null;
     try{
      await journey.goto(base);await journey.locator('#page-overview.active').waitFor({state:'visible'});
      await journey.evaluate(key=>sessionStorage.setItem(key,'[]'),ring);
@@ -765,7 +790,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
       ['campaign-rewards-page',landing,'PoE 2 permanent campaign rewards','https://kingofcasuals.github.io/campaign-rewards/'],
       ['crafting-basics-page',craftingLanding,'PoE 2 crafting basics','https://kingofcasuals.github.io/crafting-basics/']
      ]){
-      stage=id;origin=entered=arrived=back=null;
+      stage=id;origin=entered=arrived=back=wheelPre=null;
       const link=journey.locator('#page-tips.active #'+id);
       await link.waitFor({state:'visible'});
       if(id==='campaign-rewards-page'){
@@ -805,10 +830,35 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
        // masquerade as the wheel witness or leave the input racing motion.
        await journey.evaluate(key=>sessionStorage.setItem(key,'[]'),ring);
        const delta=pre.top>=pre.edge+160?120:-120;
-       await journey.mouse.move(600,700);await journey.mouse.wheel(0,delta);
+       wheelPre={pre,plan:await journey.evaluate(exactWheelOrigin,{id,pre,delta})};
+       assert.ok(wheelPre.plan.ok,'Exact wheel origin and document scroll capacity: '+JSON.stringify(wheelPre));
+       // Test-only, passive and bounded. Read actual wheel delivery and later
+       // scroll events; never dispatch, cancel, or program a scroll here.
+       await journey.evaluate(()=>{
+        const guard=new AbortController(),rows=[];
+        const label=n=>n===document?{tag:'#document',id:null}:n?{tag:n.tagName||null,id:n.id||null}:null;
+        const add=row=>{rows.push(row);if(rows.length>24)rows.shift();};
+        const sample=target=>{const root=document.scrollingElement;return {target:label(target),y:scrollY,
+         rootTop:root?.scrollTop??null,rootSpan:root?root.scrollHeight-root.clientHeight:null,
+         targetTop:target?.scrollTop??null,targetSpan:target?.scrollHeight!=null?target.scrollHeight-target.clientHeight:null};};
+        window.kocSequentialWheelTrace={rows,stop:()=>guard.abort()};
+        window.addEventListener('wheel',e=>{
+         const mark={type:'wheel',trusted:e.isTrusted,deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,
+          x:e.clientX,yCoord:e.clientY,cancelable:e.cancelable,preventedAtCapture:e.defaultPrevented,...sample(e.target)};
+         add(mark);
+         // A task after dispatch witnesses the final cancel state, not just
+         // capture-time state. This timer changes no test action or deadline.
+         setTimeout(()=>{if(!guard.signal.aborted)add({type:'wheel-after-dispatch',prevented:e.defaultPrevented,...sample(e.target)});},0);
+        },{capture:true,passive:true,signal:guard.signal});
+        window.addEventListener('scroll',e=>add({type:'scroll',trusted:e.isTrusted,...sample(e.target)}),
+         {capture:true,passive:true,signal:guard.signal});
+       });
+       const point=wheelPre.plan.point;
+       await journey.mouse.move(point.x,point.y);await journey.mouse.wheel(0,delta);
        await journey.waitForFunction(y=>Math.abs(scrollY-y)>=40,pre.y);
        const moved=await settle(id);assert.ok(Math.abs(moved.y-pre.y)>=40,JSON.stringify({pre,moved}));
        assert.ok(await journey.evaluate(key=>JSON.parse(sessionStorage.getItem(key)||'[]').some(e=>e.type==='wheel'&&e.trusted===true),ring),'trusted wheel');
+       await journey.evaluate(()=>window.kocSequentialWheelTrace?.stop());
       }
       origin=await settle(id);
       const originDisclosureState=await journey.evaluate(id=>{
@@ -877,8 +927,8 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      assert.equal(await journey.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
     }catch(error){
      try{
-      const final=await Promise.race([Promise.all([read(stage),journey.evaluate(key=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').slice(-24);}catch{return []; }},ring)]),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'Sequential trace unavailable after 1000ms'}),1000))]);
-      console.error('Standalone normal-motion same-entry journey failure',JSON.stringify({engine,stage,origin,entered,arrived,back,final}));
+      const final=await Promise.race([Promise.all([read(stage),journey.evaluate(key=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').slice(-24);}catch{return []; }},ring),journey.evaluate(()=>window.kocSequentialWheelTrace?.rows?.slice(-24)||[])]),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'Sequential trace unavailable after 1000ms'}),1000))]);
+      console.error('Standalone normal-motion same-entry journey failure',JSON.stringify({engine,stage,origin,entered,arrived,back,wheelPre,final}));
      }catch(diagnosticError){console.error('Standalone sequential diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
      throw error;
     }

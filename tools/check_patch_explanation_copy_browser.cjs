@@ -50,6 +50,19 @@ const cases=[
    const detail=row.locator('.entry-detail');
    await detail.waitFor();
    const primary=detail.locator('.plain-take');
+   if(!search){
+    // The direct hash can mark the row open before its content is rendered.
+    await row.scrollIntoViewIfNeeded();
+    await p.waitForFunction(function explanationRendered({id,patch,take,preview}){
+     const row=document.querySelector('#page-'+patch+'.active .entry-row[data-eid="'+id+'"]');
+     const primary=row?.querySelector('.entry-detail .plain-take'),rect=primary?.getBoundingClientRect();
+     if(!rect||rect.width<=0||rect.height<=0||!primary.innerText.includes(take))return false;
+     if(!preview)return true;
+     const delta=row.querySelector('.e-delta'),r=delta?.getBoundingClientRect();
+     return !!r&&r.width>0&&r.height>0&&delta.innerText.includes(preview);
+    },
+     {id:t.id,patch:t.patch,take:t.take,preview:t.preview||null});
+   }
    assert.ok((await primary.innerText()).includes(t.take),t.id);
    const prose=await detail.innerText();
    if(t.unique)assert.equal(prose.split(t.take).length-1,1,t.id+' duplicate detail');

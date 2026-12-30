@@ -25,13 +25,59 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   for(const [link,hash] of [[latest,'#history-hotfix-101-35082'],[prior7,'#history-hotfix-101-33665'],[prior6,'#history-hotfix-101-33477'],[prior5,'#history-hotfix-101-26966'],[prior4,'#history-hotfix-101-25389'],[prior3,'#history-hotfix-101-25208'],[prior2,'#history-hotfix-101-24659'],[prior101,'#history-hotfix-101-24401'],[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
    const dest=page.locator(hash);
    assert.equal(await link.getAttribute('href'),hash);
-   await link.focus();await p.keyboard.press('Enter');
-   await p.waitForFunction(id=>document.activeElement?.id===id,hash.slice(1));
-   assert.ok(await hit(dest),hash);
-   assert.equal(new URL(p.url()).hash,hash);
-   await p.goBack();await p.waitForFunction(id=>document.activeElement?.id===id,await link.getAttribute('id'));
-   assert.equal(new URL(p.url()).hash,'#page=p100');
-   assert.ok(await hit(link),hash);
+   const openerId=await link.getAttribute('id');
+   const remaining=deadline=>{const ms=Math.floor(deadline-performance.now());assert.ok(ms>0,'History shortcut readiness deadline '+hash);return ms;};
+   const bounded=async (task,ms)=>{
+    let timer;
+    try{return await Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('History shortcut observation deadline '+hash)),ms);})]);}
+    finally{clearTimeout(timer);}
+   };
+   const paintWithin=deadline=>bounded(p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))),remaining(deadline));
+   const geometry=()=>p.evaluate(id=>{
+    const el=document.getElementById(id),r=el?.getBoundingClientRect(),vv=window.visualViewport;
+    const label=n=>n&&({tag:n.tagName||null,id:n.id||null,cls:String(n.className||'').slice(0,120)});
+    const rect=b=>b&&({top:b.top,bottom:b.bottom,left:b.left,right:b.right,width:b.width,height:b.height});
+    const target=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),ancestors=[];
+    for(let n=target;n&&ancestors.length<6;n=n.parentElement)ancestors.push(label(n));
+    const marker=m=>m&&({key:m.key,page:m.page??null,from:m.from??null,to:m.to??null,openerId:m.openerId??null,y:m.y??null});
+    return {hash:location.hash,y:scrollY,rect:rect(r),focus:document.activeElement===el,active:label(document.activeElement),
+     hit:!!r&&r.top>=0&&r.bottom<=innerHeight&&el.contains(target),ancestors,
+     viewport:[innerWidth,innerHeight],visual:[vv?.offsetTop,vv?.offsetLeft,vv?.height,vv?.width,vv?.scale],
+     sticky:[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>({node:label(n),rect:rect(n.getBoundingClientRect())})),
+     origin:marker(history.state?.rolloutOrigin),arrival:marker(history.state?.rolloutArrival)};
+   },openerId);
+   let before=null,stage='origin';
+   try{
+    await link.focus();
+    const originDeadline=performance.now()+16000;
+    await paintWithin(originDeadline);
+    before=await bounded(geometry(),remaining(originDeadline));
+    assert.ok(before.focus&&before.hit&&before.hash==='#page=p100',JSON.stringify({width,height,hash,before}));
+    stage='destination';
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(id=>document.activeElement?.id===id,hash.slice(1));
+    assert.ok(await hit(dest),hash);
+    assert.equal(new URL(p.url()).hash,hash);
+    stage='back';
+    await p.goBack();
+    // The original focus wait and the existing two-frame restore share one
+    // 16-second deadline. A genuinely obscured returned link still fails.
+    const returnDeadline=performance.now()+16000;
+    await p.waitForFunction(id=>document.activeElement?.id===id,openerId,{timeout:remaining(returnDeadline)});
+    assert.equal(new URL(p.url()).hash,'#page=p100');
+    await paintWithin(returnDeadline);
+    await p.waitForFunction(id=>{
+     const el=document.getElementById(id),r=el?.getBoundingClientRect();
+     return location.hash==='#page=p100'&&document.activeElement===el&&r&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },openerId,{timeout:remaining(returnDeadline)});
+    assert.ok(await hit(link),hash);
+   }catch(error){
+    try{
+     const after=await bounded(geometry(),1000);
+     console.error('History shortcut native geometry failure',JSON.stringify({engine:e,width,height,hash,stage,before,after}));
+    }catch(diagnosticError){console.error('History shortcut diagnostic unavailable',String(diagnosticError.message).slice(0,160));}
+    throw error;
+   }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   await p.goto(base+'#history-hotfix-101-35082');

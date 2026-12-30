@@ -293,10 +293,201 @@ def pages(path,key):
         assert len(rows)==100
     raise RuntimeError('Unexpected job pagination size')
 
+# Production recovery policy is deliberately narrower than the generic
+# historical wrapper/receipt machinery. Only one proven pre-native timeout
+# may acquire a new actual execution; a native failure is never retriable.
+SETUP_STEP='Install engine-specific pinned Playwright and selected engine'
+NATIVE_STEP='Run exact commands and record real executable, timing, result and artifact'
+RECEIPT_STEPS=('Upload complete or failed shard evidence','Attest immutable receipt upload in job log')
+AGGREGATE_STEP='Fail closed on missing, incorrect, red or incomplete exact command coverage'
+SETUP_TIMEOUT_LINE=f"##[error]The action '{SETUP_STEP}' has timed out after 15 minutes."
+SETUP_PARENT_ERROR='RuntimeError: verified setup-only platform timeout; native coverage incomplete'
+LOG_TIMESTAMP=re.compile(r'^\ufeff?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.[0-9]{1,9})?Z (.*)$')
+API_TIMESTAMP=re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z')
+NANOSECOND=1_000_000_000
+
+def timestamp_ns(second,fraction=''):
+    import calendar
+    from datetime import datetime
+    parsed=datetime.strptime(second,'%Y-%m-%dT%H:%M:%S')
+    return calendar.timegm(parsed.timetuple())*NANOSECOND+int(fraction[1:].ljust(9,'0') or '0')
+
+def api_timestamp(value):
+    assert isinstance(value,str) and API_TIMESTAMP.fullmatch(value)
+    return timestamp_ns(value[:-1])
+
+def raw_lines(raw):
+    assert isinstance(raw,bytes) and len(raw)<=LIMIT
+    return raw.decode('utf8',errors='strict').splitlines()
+
+def log_lines(raw):
+    return [m[3] if (m:=LOG_TIMESTAMP.fullmatch(line)) else line for line in raw_lines(raw)]
+
+def exact_timestamped_line(raw,expected):
+    matches=[]
+    for line in raw_lines(raw):
+        m=LOG_TIMESTAMP.fullmatch(line)
+        if m and m[3]==expected:
+            stamp=m[1]+(m[2] or '')+'Z'
+            matches.append((stamp,timestamp_ns(m[1],m[2] or '')))
+        elif line.lstrip('\ufeff')==expected or line.endswith(' '+expected):
+            raise AssertionError('bare or malformed timestamp on exact setup witness')
+    assert len(matches)==1,('missing or duplicate timestamped setup witness',expected)
+    return matches[0]
+
+def step_timestamp_window(job,number):
+    start=api_timestamp(job['started_at']);end=api_timestamp(job['completed_at'])
+    found=[step for step in job['steps'] if step['number']==number]
+    assert len(found)==1
+    lo=api_timestamp(found[0]['started_at']);hi=api_timestamp(found[0]['completed_at'])
+    assert start<=lo<=hi<=end,'step timestamp outside authenticated job'
+    # GitHub API times have second precision. The entire completion-second
+    # bucket is admissible, but no earlier start or later second is allowed.
+    return lo,hi+NANOSECOND-1
+
+def bounded_timestamp_pair(full,step,first,second,window):
+    a=exact_timestamped_line(full,first);b=exact_timestamped_line(full,second)
+    assert a==exact_timestamped_line(step,first) and b==exact_timestamped_line(step,second),'full/step marker timestamps differ'
+    lo,hi=window
+    assert lo<=a[1]<=b[1]<=hi,'setup witness timestamps outside ordered step window'
+    for raw in (full,step):
+        lines=log_lines(raw)
+        assert lines.index(first)<lines.index(second),'witness log order reversed'
+    return a[1],b[1]
+
+def policy_step(job,name,conclusion):
+    steps=job['steps']
+    assert isinstance(steps,list) and all(type(v['number']) is int and v['number']>0 for v in steps)
+    assert len({v['number'] for v in steps})==len(steps)
+    found=[v for v in steps if v['name']==name]
+    assert len(found)==1
+    step=found[0]
+    assert step['status']=='completed' and step['conclusion']==conclusion,(name,step['conclusion'])
+    return step['number']
+
+def initial_matrix(jobs,run,heads):
+    matrix={}
+    for job in jobs:
+        key=matrix_job_key(job)
+        if key is None:continue
+        assert key not in matrix and job_identity(job,run,heads)[3]==1
+        assert job['status']=='completed'
+        matrix[key]=job
+    assert set(matrix)==MATRIX_KEYS
+    assert len({j['id'] for j in matrix.values()})==len(matrix)
+    return matrix
+
+def setup_timeout_witness(job,key,run,checkout,read_job,read_step):
+    engine,shard=key
+    assert job['status']=='completed' and job['conclusion']=='failure'
+    assert type(job['runner_id']) is int and job['runner_id']>0
+    assert isinstance(job['runner_name'],str) and job['runner_name']
+    for name in ('Check out exact PR merge candidate','Set up Python','Set up Node.js',
+                 'Build a fresh Pages artifact and verify exact command partition'):
+        policy_step(job,name,'success')
+    setup=policy_step(job,SETUP_STEP,'failure')
+    native=policy_step(job,NATIVE_STEP,'skipped')
+    skipped=[policy_step(job,name,'skipped') for name in (*RECEIPT_STEPS,*QUALIFICATION_STEPS)]
+    assert setup<native<min(skipped)
+    pin='1.64.1' if engine=='webkit' else '1.62.1'
+    begin=f'GUIDE_CROSS_SETUP_BEGIN run={run} attempt=1 engine={engine} shard={shard} head={checkout} pin={pin}'
+    full=read_job(job['id']);step=read_step(job['id'],setup)
+    window=step_timestamp_window(job,setup)
+    begin_ns,timeout_ns=bounded_timestamp_pair(full,step,begin,SETUP_TIMEOUT_LINE,window)
+    assert begin_ns-window[0]<=30*NANOSECOND,'setup BEGIN not first action'
+    # From the earliest instant of the API start-second, at least 900 seconds.
+    # Actual setup start could be <1s later; this admits only that resolution slop.
+    assert timeout_ns-window[0]>=900*NANOSECOND,'platform timeout too early'
+    for raw in (full,step):
+        lines=log_lines(raw)
+        assert not any(line.startswith(('GUIDE_CROSS_SETUP_COMPLETE ','GUIDE_CROSS_SETUP_SLOW ',
+            'GUIDE_CROSS_ARTIFACT ','GUIDE_WEBKIT_QUALIFICATION_ARTIFACT ','START firefox shard=','START webkit shard='))
+            or 'pw:browser <launching> ' in line for line in lines),'setup timeout has native or completion evidence'
+    return {'job':job['id'],'full_sha256':hashlib.sha256(full).hexdigest(),
+            'step_sha256':hashlib.sha256(step).hexdigest()}
+
+def exact_setup_inventory(artifacts,run,heads,bad,attempt):
+    expected={f'cross-{run}-{2 if key==bad else 1}-{key[0]}-{key[1]}'
+              for key in MATRIX_KEYS if key!=bad or attempt==2}
+    if bad!=('webkit',3) or attempt==2:
+        expected.add(f'webkit-qualification-{run}-{2 if bad==("webkit",3) else 1}')
+    assert type(artifacts) is list and len(artifacts)==len(expected)
+    assert {a['name'] for a in artifacts}==expected
+    assert len({a['id'] for a in artifacts})==len(expected)
+    for a in artifacts:
+        assert type(a['id']) is int and a['id']>0 and a['expired'] is False
+        assert type(a['size_in_bytes']) is int and 0<a['size_in_bytes']<=LIMIT
+        assert isinstance(a['digest'],str) and re.fullmatch(r'sha256:[a-f0-9]{64}',a['digest'])
+        assert a['workflow_run']['id']==run and a['workflow_run']['head_sha'] in heads
+
+def setup_parent_marker(aggregate,key,run,checkout,witness):
+    return (f'GUIDE_CROSS_SETUP_TIMEOUT_PARENT run={run} attempt=1 aggregate={aggregate} '
+            f'engine={key[0]} shard={key[1]} job={witness["job"]} head={checkout} '
+            f'raw_sha256={witness["full_sha256"]} step_sha256={witness["step_sha256"]}')
+
+def prior_aggregate_witness(jobs,aggregate,run,heads,marker,read_job,read_step):
+    matches=[j for j in jobs if j['name']==f'Smoke ({aggregate})']
+    assert len(matches)==1
+    job=matches[0]
+    assert job_identity(job,run,heads)[3:]==(1,'completed','failure')
+    for name in ('Check out exact PR merge candidate','Set up Python','Set up Node.js',
+                 'Independently rebuild exact Pages artifact for receipt verification',
+                 'Install independent pinned executable for attestation'):
+        policy_step(job,name,'success')
+    step=policy_step(job,AGGREGATE_STEP,'failure')
+    full=read_job(job['id']);step_raw=read_step(job['id'],step)
+    bounded_timestamp_pair(full,step_raw,marker,SETUP_PARENT_ERROR,step_timestamp_window(job,step))
+    return job
+
+def setup_recovery_policy(attempts,latest,run,heads,checkout,attempt,aggregate,read_job,read_step,read_artifacts):
+    assert attempt in (1,2),'only one setup-only contingency permitted'
+    initial=initial_matrix(attempts[1],run,heads)
+    failed=[k for k,j in initial.items() if j['conclusion']!='success']
+    if attempt==1 and not failed:
+        return {k:1 for k in MATRIX_KEYS}
+    assert len(failed)==1,'recovery requires exactly one originally red slot'
+    key=failed[0]
+    assert all(j['conclusion']=='success' for k,j in initial.items() if k!=key)
+    witness=setup_timeout_witness(initial[key],key,run,checkout,read_job,read_step)
+    exact_setup_inventory(read_artifacts(),run,heads,key,attempt)
+    if attempt==1:
+        # This is deliberately RED: no missing native command gets release credit.
+        latest_initial=initial_matrix(latest,run,heads)
+        assert initial==latest_initial
+        print(setup_parent_marker(aggregate,key,run,checkout,witness),flush=True)
+        raise RuntimeError('verified setup-only platform timeout; native coverage incomplete')
+    # Both attempt1 aggregators must have independently classified this exact
+    # original timeout and explicitly remained red. No unrelated aggregate retry.
+    old_aggregates={}
+    for engine in ENGINES:
+        old_aggregates[engine]=prior_aggregate_witness(attempts[1],engine,run,heads,
+            setup_parent_marker(engine,key,run,checkout,witness),read_job,read_step)
+    selected=latest_jobs(attempts,latest,run,heads,attempt)
+    assert all(n==2 for n,_ in selected.values()),'missing attempt2 execution/copied wrapper'
+    fresh=selected[key][1];old=initial[key]
+    assert fresh['id']!=old['id']
+    assert type(fresh['runner_id']) is int and fresh['runner_id']>0
+    assert fresh['runner_id']!=old['runner_id'] and fresh['runner_name']!=old['runner_name'],'not a fresh setup runner'
+    assert fresh['created_at']>=old['completed_at'] and fresh['created_at']<=fresh['started_at']
+    # Check both new aggregators exist; current one's fresh in-progress identity
+    # is checked by running_aggregate() independently. Their full proof remains mandatory.
+    for engine in ENGINES:
+        matches=[j for j in attempts[2] if j['name']==f'Smoke ({engine})']
+        assert len(matches)==1
+        j=matches[0]
+        assert job_identity(j,run,heads)[3]==2 and j['id']!=old_aggregates[engine]['id']
+        assert j['status'] in ('queued','in_progress','completed')
+        if j['status']=='completed':assert j['conclusion']=='success'
+        assert j['created_at']>=old_aggregates[engine]['completed_at']
+    # Existing independent resolve_execution proves exact original bytes and
+    # wrapper chain. The caller additionally binds each receipt attempt to
+    # this expected map: ONLY the timed-out slot may be actual attempt2.
+    return {k:2 if k==key else 1 for k in MATRIX_KEYS}
+
 def aggregate(src,engine,checkout,artifact_sha,module,dest):
     context=run_context(src,checkout)
     run,n=int(context['run_id']),int(context['attempt'])
-    assert 1<=n<=MAX_ATTEMPTS
+    assert n in (1,2),'only one setup-only contingency permitted'
     repo=os.environ['GITHUB_REPOSITORY']; assert re.fullmatch(r'[\w.-]+/[\w.-]+',repo)
     assert all(re.fullmatch(r'[a-f0-9]{40}',context[k]) for k in ('authored_head','base_sha','tree'))
     merge_parents(src,checkout,context)
@@ -308,8 +499,12 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
     assert summary['path'].split('@')[0]=='.github/workflows/guide-cross-browser.yml'
     attempts={i:pages(f'{prefix}/runs/{run}/attempts/{i}/jobs','jobs') for i in range(1,n+1)}
     latest_view=pages(f'{prefix}/runs/{run}/jobs?filter=latest','jobs')
-    selected=latest_jobs(attempts,latest_view,run,allowed_heads,n)
     current_job=running_aggregate(attempts[n],latest_view,run,allowed_heads,n,engine)
+    expected_execution_attempt=setup_recovery_policy(attempts,latest_view,run,allowed_heads,checkout,n,engine,
+        lambda job_id:api(f'{prefix}/jobs/{job_id}/logs',binary=True),
+        lambda job_id,step:api(f'{prefix}/jobs/{job_id}/steps/{step}/logs',binary=True),
+        lambda:pages(f'{prefix}/runs/{run}/artifacts','artifacts'))
+    selected=latest_jobs(attempts,latest_view,run,allowed_heads,n)
     print(f'Current aggregate job witness: {engine} run={run} attempt={n} job={current_job}',flush=True)
     rows=extract(src/'tools/guide_cross_browser_commands.json')
     work=assigned(rows,engine)
@@ -320,6 +515,7 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
             lambda job_id:api(f'{prefix}/jobs/{job_id}/logs',binary=True),
             lambda job_id,step:api(f'{prefix}/jobs/{job_id}/steps/{step}/logs',binary=True))
         number=execution['attempt']
+        assert number==expected_execution_attempt[(engine,shard)],'unexpected actual native execution attempt'
         aid,sha=execution['artifact_id'],execution['artifact_sha256']
         assert aid not in used;used.add(aid)
         meta=api(f'{prefix}/artifacts/{aid}')

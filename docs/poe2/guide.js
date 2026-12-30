@@ -2956,11 +2956,31 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
   const rows=data.filter(r=>keys.every(term=>recordName(r).includes(term)));
   const visible=rows.slice(0,filterRecordLimit);
   const kinds={new:'New filter name',renamed:'Renamed',removed:'Listed as removed',class:'Shield class'};
+  // Only a unique, literal old/current name is safe to present as a replacement token.
+  const exactRename=rows.length===1&&rows[0].type==='renamed'&&
+   [rows[0].former,rows[0].name].some(value=>typeof value==='string'&&value.toLowerCase()===query.toLowerCase());
+  let previousClass=null;
   for(const r of visible){
    const li=document.createElement('li'), name=document.createElement('strong'), desc=document.createElement('div');
    name.textContent=r.former?r.former+' → '+r.name:r.name;
    desc.textContent=kinds[r.type]+(r.itemClass?' · '+r.itemClass:'');
-   li.append(name,desc);
+   const classBlock=r.type==='class'&&r.itemClass?r.itemClass:null;
+   if(classBlock&&classBlock!==previousClass){
+    desc.dataset.filterClassHeading='';
+    desc.setAttribute('role','heading');desc.setAttribute('aria-level','3');
+    li.append(desc,name);
+   }else{
+    if(classBlock)desc.dataset.filterClassRepeat='';
+    li.append(name,desc);
+   }
+   previousClass=classBlock;
+   if(exactRename){
+    const token=document.createElement('code'), cue=document.createElement('span');
+    token.dataset.filterExactName='';token.textContent=r.name;
+    name.replaceChildren(document.createTextNode(r.former+' → '),token);
+    cue.dataset.filterExactNameCue='';cue.textContent='Use the exact replacement name above.';
+    li.append(cue);
+   }
    if(r.catalogueId){
     const a=document.createElement('a');a.href='#item='+encodeURIComponent(r.catalogueId);a.textContent='Open exact catalogue entry';
     a.setAttribute('aria-label',a.textContent+': '+name.textContent);
