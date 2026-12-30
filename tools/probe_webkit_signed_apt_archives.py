@@ -102,16 +102,49 @@ def check_policy(cfg):
         if k in bad:require(v in ("false","no","0"),"unsafe APT authentication")
         if k in good:require(v in ("true","yes","1"),"unsafe freshness")
         if any(k.startswith(x+"::") for x in bad|good):raise Hold("unsupported scoped trust override")
+# Colon record fields follow the documented GnuPG DETAILS format.  The stock
+# public file is only a candidate source, never the independent trust anchor.
+def primary_records(colon):
+    require(isinstance(colon,str) and 0<len(colon)<=META_CAP,"unsupported key listing size")
+    lines=colon.splitlines();require(len(lines)<=512,"unsupported key listing count")
+    found={};seen=set();pending=None;sub=False
+    statuses={"","o","i","d","r","e","-","q","n","m","f","u","w","s"}
+    for l in lines:
+        require(len(l)<=4096 and "\x00" not in l,"malformed key listing line")
+        f=l.split(":");tag=f[0]
+        if tag=="pub":
+            require(pending is None and not sub and len(f)>11 and f[1] in statuses and re.fullmatch(r"[0-9A-F]{16}",f[4]) and (not f[6] or re.fullmatch(r"[1-9][0-9]{0,15}",f[6])) and re.fullmatch(r"[escartgESCARTG?D]*",f[11]),"malformed primary record")
+            require(len(found)<64,"too many primary candidates")
+            pending=(f[1],f[4],f[6],f[11]);sub=False
+        elif tag=="sub":
+            require(pending is None and not sub and found and len(f)>4 and re.fullmatch(r"[0-9A-F]{16}",f[4]),"malformed subkey record")
+            sub=f[4]
+        elif tag=="fpr":
+            require(len(f)>9 and re.fullmatch(r"[0-9A-F]{40}",f[9]) and f[9] not in seen,"malformed/duplicate fingerprint")
+            fp=f[9];seen.add(fp)
+            if pending is not None:
+                validity,kid,expires,caps=pending;require(fp.endswith(kid),"primary fingerprint/key ID mismatch")
+                found[fp]=(validity,expires,caps);pending=None
+            else:
+                require(sub and fp.endswith(sub),"orphan/subkey fingerprint mismatch");sub=False
+        else:
+            # UID and related public metadata are deliberately not retained/logged.
+            require(tag in {"tru","uid","uat","rvk","grp","fp2"} and ((pending is None and not sub) or tag in {"rvk","grp","fp2"}),"unsupported/malformed nonpublic key record")
+    require(pending is None and not sub and found,"missing primary/subkey fingerprint")
+    return found
+def select_keys(records,strict=False,now=None):
+    now=time.time() if now is None else now
+    require(records and (not strict or set(records)<=KEYS),"unapproved primary key")
+    selected=tuple(sorted(set(records)&KEYS));require(selected,"no independently approved archive key")
+    for fp in selected:
+        validity,expires,caps=records[fp]
+        # Local WoT trust is not the trust anchor; exact official fingerprints
+        # are. Explicit invalid/disabled/revoked/expired/unsupported states fail.
+        require(validity in {"o","-","q","m","f","u"} and (not expires or int(expires)>now) and "D" not in caps and "s" in caps and "S" in caps,"invalid/expired/disabled approved primary key")
+    return selected
 def key_fprs(colon):
-    found=[];pending=False
-    for l in colon.splitlines():
-        f=l.split(":")
-        if f[0]=="pub":
-            require(not pending and len(f)>1 and f[1] not in ("r","e","d","i"),"invalid primary key");pending=True
-        elif f[0]=="fpr" and pending:
-            require(len(f)>9 and re.fullmatch(r"[0-9A-F]{40}",f[9]),"malformed fingerprint");found.append(f[9]);pending=False
-    require(not pending and found and len(found)==len(set(found)) and set(found)<=KEYS,"unapproved primary key")
-    return tuple(sorted(found))
+    # FINAL exported verification ring is always strict: unknown keys forbidden.
+    return select_keys(primary_records(colon),strict=True)
 def sig_status(text):
     bad={"BADSIG","ERRSIG","EXPSIG","EXPKEYSIG","REVKEYSIG","KEYEXPIRED","SIGEXPIRED","KEYREVOKED","NO_PUBKEY","NODATA","FAILURE","ERROR"}
     valid=[]
@@ -334,14 +367,23 @@ def actual(pw,proofpath,image):
     emit("stock",source_sha256=sha(sr),mirror_sha256=sha(mir),keyring_candidate_sha256=sha(rawkey),keyring_mode=oct(stat.S_IMODE(KEY.lstat().st_mode)),policy_sha256=sha(cfg.encode()),apt_version=run([APT,"--version"])[0].splitlines()[0],dpkg_inventory_sha256=sha(canonical(sorted((k[0],k[1],v) for k,v in original.items()))))
     with tempfile.TemporaryDirectory(prefix="koc-webkit-probe-",dir="/var/tmp") as td:
         root=Path(td);root.chmod(0o711);private=root/"private";private.mkdir(mode=0o700);home=private/"gpg";home.mkdir(mode=0o700)
+        # Untrusted candidate import is isolated from the EMPTY gpgv verification
+        # home.  No stock keyring/config mutation or trust promotion.
+        candidate_home=private/"gpg-candidate";candidate_home.mkdir(mode=0o700)
         candidate=private/"stock-public-key-copy.gpg";candidate.write_bytes(rawkey);candidate.chmod(0o600)
-        gpg=["/usr/bin/gpg","--no-options","--batch","--no-tty","--homedir",str(home)]
-        fprs=key_fprs(run([*gpg,"--with-colons","--show-keys",str(candidate)])[0])
+        gpg=["/usr/bin/gpg","--no-options","--batch","--no-tty","--homedir",str(candidate_home)]
+        candidates=primary_records(run([*gpg,"--with-colons","--with-fingerprint","--with-fingerprint","--show-keys",str(candidate)])[0])
+        emit("public_key_candidates",candidate_count=len(candidates),keys=[{"fingerprint":fp,"validity":v[0],"expires":v[1] or None,"capabilities":v[2],"independently_approved":fp in KEYS} for fp,v in sorted(candidates.items())])
+        fprs=select_keys(candidates)
         run([*gpg,"--import",str(candidate)])
         ring=private/"approved-archive-public.gpg"
+        # Only complete independently allowlisted fingerprints become arguments,
+        # never names, short IDs, stock-supplied pattern values, or empty argv.
         with ring.open("xb") as f:run([*gpg,"--export",*fprs],output=f,output_cap=META_CAP)
         ring.chmod(0o600)
-        require(key_fprs(run([*gpg,"--with-colons","--show-keys",str(ring)])[0])==fprs,"filtered key set mismatch")
+        verify_gpg=["/usr/bin/gpg","--no-options","--batch","--no-tty","--homedir",str(home)]
+        require(key_fprs(run([*verify_gpg,"--with-colons","--with-fingerprint","--with-fingerprint","--show-keys",str(ring)])[0])==fprs,"filtered key set mismatch")
+        emit("approved_public_ring",selected_fingerprints=fprs,filtered_key_sha256=sha(read_regular(ring,META_CAP)),candidate_only_unknowns=len(candidates)-len(fprs))
         # One stock update, with stricter probe-only error mode. No stale fallback.
         _,_,sec=run([APT,"-o","APT::Update::Error-Mode=any","update"],timeout=1800);emit("metadata_update",seconds=sec,stock_apt_retry_policy_inherited=True,probe_retry=False)
         require(read_regular(status_path,META_CAP,hash_only=True)==status_before,"dpkg changed before plan")
@@ -413,8 +455,38 @@ def self_test():
     for h in ("8","9"):yes(lambda h=h:sig_status(sig.replace(" 1 10 01 "," 1 "+h+" 01 ")))
     for h in ("1","2","11","99","bogus"):no(lambda h=h:sig_status(sig.replace(" 1 10 01 "," 1 "+h+" 01 ")))
     no(lambda:sig_status("[GNUPG:] VALIDSIG "+fpr+"\n"));no(lambda:sig_status(sig.replace(" 1 10 01 "," 1 10 00 ")));no(lambda:sig_status(sig.rsplit(" ",1)[0]+" "+"F"*40+"\n"))
-    colon="pub:u:4096:1:k:::::::\nfpr:::::::::"+fpr+":\n"
-    yes(lambda:key_fprs(colon));no(lambda:key_fprs(colon.replace("pub:u","pub:r")));no(lambda:key_fprs(colon.replace(fpr,"F"*40)));no(lambda:key_fprs(colon+colon))
+    def key_listing(fp,status="-",caps="scSC",expires=""):
+        return f"pub:{status}:4096:1:{fp[-16:]}:1537170911:{expires}:::::{caps}:\nfpr:::::::::{fp}:\n"
+    colon=key_listing(fpr,"u")
+    other="F"*40;unknown=key_listing(other)
+    alternate=next(x for x in KEYS if x!=fpr)
+    yes(lambda:key_fprs(colon));no(lambda:key_fprs(colon.replace("pub:u","pub:r")));no(lambda:key_fprs(unknown));no(lambda:key_fprs(colon+colon))
+    yes(lambda:require(select_keys(primary_records(unknown+colon))==(fpr,),"mixed public candidates filter only known key"))
+    yes(lambda:require(select_keys(primary_records(colon+key_listing(alternate)+unknown))==tuple(sorted(KEYS)),"both exact official keys only"))
+    yes(lambda:require(select_keys(primary_records(key_listing(other,"e")+colon))==(fpr,),"unapproved expired candidate not selected"))
+    subfp="E"*40;sub=f"sub:-:4096:1:{subfp[-16:]}:1537170911::::::e:\nfpr:::::::::{subfp}:\n"
+    yes(lambda:require(select_keys(primary_records(colon+sub+unknown))==(fpr,),"subkey not primary candidate"))
+    no(lambda:select_keys(primary_records(unknown)))
+    no(lambda:key_fprs(colon+unknown))
+    no(lambda:select_keys(primary_records(colon+unknown+unknown)))
+    no(lambda:select_keys(primary_records(key_listing(fpr,"r")+unknown)))
+    no(lambda:select_keys(primary_records(key_listing(fpr,"e")+unknown)))
+    no(lambda:select_keys(primary_records(key_listing(fpr,"n")+unknown)))
+    no(lambda:select_keys(primary_records(key_listing(fpr,"-",caps="scSCD")+unknown)))
+    no(lambda:select_keys(primary_records(key_listing(fpr,"-",caps="cC")+unknown)))
+    no(lambda:select_keys(primary_records(key_listing(fpr,"-",expires="1")+unknown),now=2))
+    no(lambda:select_keys(primary_records(key_listing(fpr,"bogus")+unknown)))
+    no(lambda:select_keys(primary_records(colon.replace(fpr,other)+unknown)))
+    no(lambda:select_keys(primary_records(colon.replace("pub:","sec:")+unknown)))
+    no(lambda:select_keys(primary_records(colon.splitlines()[0]+"\n"+unknown)))
+    no(lambda:select_keys(primary_records(colon+f"fpr:::::::::{other}:\n")))
+    no(lambda:select_keys(primary_records(colon+sub+sub)))
+    sub_only=sub.splitlines()[0]+"\n"
+    no(lambda:select_keys(primary_records(colon+sub_only)))
+    no(lambda:select_keys(primary_records(colon+sub_only+unknown)))
+    no(lambda:select_keys(primary_records(colon+sub_only+sub)))
+    no(lambda:select_keys(primary_records(colon+sub_only+"uid:unexpected\n"+sub.splitlines()[1]+"\n")))
+    no(lambda:select_keys(primary_records(colon+"x:unsupported\n")))
     sample=b"Package: demo\nVersion: 1.2-1\nArchitecture: amd64\n"
     date="Wed, 30 Dec 2026 00:00:00 +0000";until="Fri, 01 Jan 2027 00:00:00 +0000";now=timestamp(date)+60
     rel=f"Origin: Ubuntu\nLabel: Ubuntu\nSuite: noble-updates\nCodename: noble\nDate: {date}\nValid-Until: {until}\nComponents: main universe\nArchitectures: amd64\nSHA256:\n {sha(sample)} {len(sample)} main/binary-amd64/Packages\n"
