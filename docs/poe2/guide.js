@@ -4578,6 +4578,10 @@ function routeToGuideView(id,action,pagerTrigger){
  if(id!=='overview')clearHomePagesNativeReturn();
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
+ if(mediaPatchReturnDeparture&&mediaPatchReturnDeparture.sequence!==seq)mediaPatchReturnDeparture=null;
+ const mediaPatchMotion=mediaPatchReturnMotion;
+ if(mediaPatchMotion&&(!mediaPatchMotion.claimed||id!=='media'||seq!==mediaPatchMotion.sequence+1||location.href!==mediaPatchMotion.from))
+  clearMediaPatchReturnMotion(mediaPatchMotion);
  if(homeEventPointerArrival&&(homeEventPointerArrival.seq!==seq||id!=='media'||location.hash!=='#media-castle-event-24689'))clearHomeEventPointerArrival();
  guideViewAbort?.abort();
  guideViewAbort=null;
@@ -6079,7 +6083,10 @@ function goPage(pageId,updateHash=true,mediaPatchDeparture=null){
     history.replaceState({...history.state,...lookupSearchState(),itemCatalogueQuery:document.getElementById('search-global').value,cataloguePagesReturn:origin},'');
   }
   const instantMediaPatch=exactMediaPatchRouteCommit(mediaPatchDeparture,pageId,updateHash);
+  const pairedMediaPatch=instantMediaPatch?mediaPatchReturnOrigin(mediaPatchDeparture):null;
   goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch);
+  if(pairedMediaPatch&&currentPage==='p100'&&location.href===pairedMediaPatch.to&&guideViewSequence===pairedMediaPatch.sequence)
+   mediaPatchReturnDeparture=pairedMediaPatch;
  });
 }
 
@@ -6524,6 +6531,116 @@ function exactMediaPatchRouteCommit(receipt,pageId,updateHash){
   mediaVisits.has(receipt.visit)&&location.href===receipt.to&&location.hash==='#page=p100'&&
   guideViewSequence===receipt.sequence+1);
 }
+let mediaPatchReturnDeparture=null,mediaPatchReturnMotion=null;
+let mediaPatchPointerEpoch=0,mediaPatchPointerDown=null,mediaPatchPointerClick=null;
+function clearMediaPatchPointer(){
+ mediaPatchPointerEpoch++;
+ mediaPatchPointerDown=mediaPatchPointerClick=null;
+}
+function mediaPatchPointerLink(event){
+ return event.target?.closest?.('#page-media.active .media-foot-links a[href="#page=p100"]')||null;
+}
+function plainMediaPatchPointer(event){
+ return event.isTrusted&&event.button===0&&!event.defaultPrevented&&
+  !event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
+}
+function mediaPatchPointerSource(link){
+ const marker=mediaVisitMarker();
+ return Boolean(link?.isConnected&&currentPage==='media'&&location.hash==='#page=media'&&
+  activeMediaRouteHash==='#page=media'&&activeMediaVisit!==null&&marker?.key===activeMediaVisit&&
+  mediaVisits.has(activeMediaVisit));
+}
+// The durable Back witness records pointerdown for other existing Media
+// journeys. This motion-only receipt instead requires the actual click.
+window.addEventListener('pointerdown',event=>{
+ if(!event.isTrusted)return;
+ clearMediaPatchPointer();
+ const opener=mediaPatchPointerLink(event);
+ if(!plainMediaPatchPointer(event)||event.isPrimary===false||!mediaPatchPointerSource(opener))return;
+ mediaPatchPointerDown={opener,visit:activeMediaVisit,sequence:guideViewSequence,from:location.href,
+  to:new URL('#page=p100',location.href).href,down:event,epoch:mediaPatchPointerEpoch};
+},{capture:true,passive:true});
+window.addEventListener('pointerup',event=>{
+ if(event.isTrusted&&mediaPatchPointerDown&&mediaPatchPointerLink(event)!==mediaPatchPointerDown.opener)
+  clearMediaPatchPointer();
+},{capture:true,passive:true});
+window.addEventListener('click',event=>{
+ if(!event.isTrusted)return;
+ const down=mediaPatchPointerDown;
+ clearMediaPatchPointer();
+ const opener=mediaPatchPointerLink(event);
+ if(!down||!plainMediaPatchPointer(event)||!(event.detail>0)||opener!==down.opener||
+    !plainMediaPatchPointer(down.down)||!mediaPatchPointerSource(opener)||
+    down.visit!==activeMediaVisit||down.sequence!==guideViewSequence||down.from!==location.href)return;
+ if(typeof event.pointerId==='number'&&typeof down.down.pointerId==='number'&&event.pointerType&&
+    event.pointerType===down.down.pointerType&&event.pointerId!==down.down.pointerId)return;
+ mediaPatchPointerClick=Object.freeze({...down,click:event,epoch:mediaPatchPointerEpoch});
+},{capture:true,passive:true});
+for(const type of ['wheel','keydown','input','pagehide','pointercancel','touchcancel','contextmenu'])
+ window.addEventListener(type,event=>{if(event.isTrusted)clearMediaPatchPointer();},{capture:true,passive:true});
+function takeMediaPatchPointer(event,departure){
+ const pointer=mediaPatchPointerClick;
+ mediaPatchPointerDown=mediaPatchPointerClick=null;
+ if(!pointer||!departure||pointer.epoch!==mediaPatchPointerEpoch||pointer.visit!==departure.visit||
+    pointer.sequence!==departure.sequence||pointer.from!==event.oldURL||pointer.to!==event.newURL||
+    pointer.to!==departure.to||!plainMediaPatchPointer(pointer.down)||!plainMediaPatchPointer(pointer.click)){
+  clearMediaPatchPointer();return departure;
+ }
+ return Object.freeze({...departure,pointer});
+}
+function mediaPatchReturnOrigin(receipt){
+ const pointer=receipt.pointer,visit=mediaVisits.get(receipt.visit),opener=visit?.referencePointerOpener;
+ if(!pointer||pointer.epoch!==mediaPatchPointerEpoch||pointer.visit!==receipt.visit||pointer.sequence!==receipt.sequence||
+    pointer.to!==receipt.to||pointer.from!==new URL('#page=media',receipt.to).href||
+    !plainMediaPatchPointer(pointer.down)||!plainMediaPatchPointer(pointer.click)||!(pointer.click.detail>0)||
+    pointer.opener!==opener||!Number.isFinite(visit?.y)||!opener?.isConnected||
+    !opener.matches('#page-media.active .media-foot-links a[href="#page=p100"]'))return null;
+ return Object.freeze({visit:receipt.visit,sequence:guideViewSequence,opener,to:receipt.to,from:pointer.from});
+}
+function clearMediaPatchReturnMotion(owner){
+ if(!owner||mediaPatchReturnMotion!==owner)return;
+ mediaPatchReturnMotion=null;
+ document.documentElement.removeAttribute('data-media-patch-native-return');
+}
+function exactMediaPatchReturn(owner){
+ const marker=mediaVisitMarker(),saved=owner&&mediaVisits.get(owner.visit);
+ return Boolean(owner&&currentPage==='p100'&&guideViewSequence===owner.sequence&&
+  location.href===owner.from&&location.hash==='#page=media'&&marker?.key===owner.visit&&
+  saved?.referencePointerOpener===owner.opener&&owner.opener.isConnected&&
+  owner.opener.matches('#page-media .media-foot-links a[href="#page=p100"]'));
+}
+function claimMediaPatchReturn(event){
+ const owner=mediaPatchReturnMotion;
+ if(!owner)return;
+ if(!(event instanceof HashChangeEvent)||!event.isTrusted||event.type!=='hashchange'||
+    event.oldURL!==owner.to||event.newURL!==owner.from||!exactMediaPatchReturn(owner)){
+  clearMediaPatchReturnMotion(owner);return;
+ }
+ owner.claimed=true;
+}
+// Native Back may start restoration before the hash route switches views.
+// Suppress smooth motion only for the exact paired pointer visit, and only
+// while its existing finite return is still settling.
+window.addEventListener('popstate',event=>{
+ clearMediaPatchReturnMotion(mediaPatchReturnMotion);
+ const departure=mediaPatchReturnDeparture;mediaPatchReturnDeparture=null;
+ if(!event.isTrusted||!exactMediaPatchReturn(departure)||
+    event.state?.mediaVisit?.documentId!==mediaDocumentId||event.state.mediaVisit.key!==departure.visit)return;
+ const owner={...departure,claimed:false,restoring:false};
+ mediaPatchReturnMotion=owner;
+ document.documentElement.setAttribute('data-media-patch-native-return','');
+ // Match the existing native-return fail-safe: a missing hashchange must
+ // never leave the marker set. No additional scroll/correction callback.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!owner.restoring)clearMediaPatchReturnMotion(owner);
+ }));
+},{capture:true});
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','click','pointercancel','touchcancel','contextmenu','pagehide'])
+ window.addEventListener(type,event=>{
+  if(!event.isTrusted)return;
+  clearMediaPatchReturnMotion(mediaPatchReturnMotion);
+  if(type==='pagehide')mediaPatchReturnDeparture=null;
+ },{capture:true,passive:true});
 let homePagesNativeReturn=null;
 function clearHomePagesNativeReturn(owner=homePagesNativeReturn){
  if(!owner||homePagesNativeReturn!==owner)return;
@@ -6699,12 +6816,17 @@ window.addEventListener('scroll',event=>{
 function restoreMediaVisit(event){
  const marker=mediaVisitMarker(),state=marker&&mediaVisits.get(marker.key);
  if(!state)return false;
+ const candidate=mediaPatchReturnMotion;
+ const motion=candidate?.claimed&&candidate.visit===marker.key&&candidate.opener===state.referencePointerOpener?candidate:null;
  routeToGuideView('media',()=>{
+  if(motion&&mediaPatchReturnMotion===motion)motion.restoring=true;
+  try{
   goPageReady('media',false,true);
   const seq=guideViewSequence;
   requestAnimationFrame(()=>{
+   try{
    if(seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||
-     mediaVisitMarker()?.key!==marker.key)return;
+     mediaVisitMarker()?.key!==marker.key){clearMediaPatchReturnMotion(motion);return;}
    const departure=event.oldURL?new URL(event.oldURL).hash:'';
    if(departure==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
    if(departure==='#history-100c-ps5-coop'&&state.coopOpener?.hash===departure)state.coopOpener.focus({preventScroll:true});
@@ -6723,7 +6845,7 @@ function restoreMediaVisit(event){
    rememberMediaVisit();
    const index=rails.indexOf((reference||pointerReference)?.closest('.media-strip')),savedLeft=state.rails[index];
    const keyboardReference=reference&&index>=0&&Number.isFinite(savedLeft)&&document.activeElement===reference;
-   if(!keyboardReference&&!pointerReference)return;
+   if(!keyboardReference&&!pointerReference){clearMediaPatchReturnMotion(motion);return;}
    const cancel=new AbortController(),rail=rails[index];
    const newerIntent=input=>{if(input.isTrusted)cancel.abort();};
    for(const type of ['wheel','pointerdown','touchstart','keydown'])
@@ -6733,14 +6855,15 @@ function restoreMediaVisit(event){
    // position while this exact return still owns the entry.
    let frames=2;
    const settleReference=()=>{
+    try{
     if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||mediaVisitMarker()?.key!==marker.key){
-     cancel.abort();return;
+     cancel.abort();clearMediaPatchReturnMotion(motion);return;
     }
     if(pointerReference){
      // WebKit can refocus the last pointer-activated link on native Back.
      // A pointer visit must not replay the keyboard handoff.
      if(document.activeElement===pointerReference)pointerReference.blur();
-    }else if(document.activeElement!==reference||!rail?.isConnected){cancel.abort();return;}
+    }else if(document.activeElement!==reference||!rail?.isConnected){cancel.abort();clearMediaPatchReturnMotion(motion);return;}
     // Pointer history can perform a native rail scroll after its focus is blurred.
     // Use the saved position only on the activating rail for this short return.
     if(rail?.isConnected&&Number.isFinite(savedLeft)&&Math.abs(rail.scrollLeft-savedLeft)>1)
@@ -6762,12 +6885,15 @@ function restoreMediaVisit(event){
       if(card&&(r.left<left||r.right>right))
        rail.scrollBy({left:card.getBoundingClientRect().left-left,top:0,behavior:'instant'});
      }
-     cancel.abort();rememberMediaVisit();
+     cancel.abort();rememberMediaVisit();clearMediaPatchReturnMotion(motion);
     }
+    }catch(error){cancel.abort();clearMediaPatchReturnMotion(motion);throw error;}
    };
    if(pointerReference&&document.activeElement===pointerReference)pointerReference.blur();
    requestAnimationFrame(settleReference);
+   }catch(error){clearMediaPatchReturnMotion(motion);throw error;}
   });
+  }catch(error){clearMediaPatchReturnMotion(motion);throw error;}
  });
  return true;
 }
@@ -10417,7 +10543,9 @@ function restoreRolloutOrigin(event,treeVisit){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
- const mediaPatchDeparture=mediaPatchRouteOrigin(event);
+ mediaPatchReturnDeparture=null;
+ claimMediaPatchReturn(event);
+ const mediaPatchDeparture=takeMediaPatchPointer(event,mediaPatchRouteOrigin(event));
  const treeVisit=currentTreeTraversal(event);
  const closing=patchShortcutClosePending,rearming=patchShortcutRearmPending;
  patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;

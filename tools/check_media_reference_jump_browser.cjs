@@ -61,6 +61,15 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    for(const type of ['scroll','resize'])visualViewport?.addEventListener(type,record,{passive:true});
    window.mediaBackScrollTrace=ring;
    window.mediaBackScrollCalls=calls;
+   window.mediaNativeReturnMotion=[];
+   window.addEventListener('popstate',event=>{
+    if(!event.isTrusted||location.hash!=='#page=media'||!recording)return;
+    if(window.mediaNativeReturnMotion.length>=4)return;
+    window.mediaNativeReturnMotion.push({
+     marker:document.documentElement.hasAttribute('data-media-patch-native-return'),
+     behavior:getComputedStyle(document.documentElement).scrollBehavior
+    });
+   },{passive:true});
    window.latePointerVerticalDrifts=[];
    const sequence=()=>{try{return guideViewSequence;}catch{return null;}};
    const snapshot=target=>({t:performance.now(),hash:location.hash,y:scrollY,
@@ -258,6 +267,12 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    try{
    if(width===390){
     const late=await p.evaluate(()=>({rails:window.latePointerRailScrolls,vertical:window.latePointerVerticalDrifts}));
+    const motion=await p.evaluate(()=>({returns:window.mediaNativeReturnMotion.slice(),
+     marker:document.documentElement.hasAttribute('data-media-patch-native-return')}));
+    assert.equal(motion.returns.length,hash==='#items'?1:2);
+    assert.equal(motion.returns.at(-1).marker,hash==='#page=p100');
+    if(hash==='#page=p100')assert.equal(motion.returns.at(-1).behavior,'auto');
+    if(hash==='#items')assert.equal(motion.marker,false);
     assert.equal(late.rails,hash==='#items'?1:2,'late rail motion is a tested condition');
     assert.equal(late.vertical.length,late.rails,'each late rail injection also displaced the viewport');
     const drift=late.vertical.at(-1);
@@ -312,6 +327,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.reload({waitUntil:'domcontentloaded'});await media.waitFor();
   const cold=await state();assert.equal(cold.hash,'#page=media');assert.match(cold.documentId,/^[0-9a-f-]{36}$/i);
   assert.notEqual(cold.documentId,before.documentId,'a full reload creates a different document witness');
+  if(width===390)assert.deepEqual(await p.evaluate(()=>({marker:document.documentElement.hasAttribute('data-media-patch-native-return'),behavior:getComputedStyle(document.documentElement).scrollBehavior})),{marker:false,behavior:'smooth'});
   // A separate cold Home visit after the full Media regression. Link only: never fetch external map data.
   await p.goto(base,{waitUntil:'domcontentloaded'});
   const home=p.locator('#page-overview.active');await home.waitFor();
