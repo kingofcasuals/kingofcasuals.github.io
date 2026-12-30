@@ -44,6 +44,7 @@ jobs:
           out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
           python -B tools/build_gaming.py "$out_dir"
           python -B tools/check_caster_grant_baseline.py "$out_dir"
+          python -B tools/check_standalone_pointer_preflight.py . "$out_dir"
           actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
           [[ "$actual" =~ ^[a-f0-9]{64}$ ]]
           printf 'GUIDE_DIAGNOSTIC_PRODUCT=%s\n' "$actual" >> "$GITHUB_ENV"

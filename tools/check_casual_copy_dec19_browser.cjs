@@ -4,6 +4,17 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:launcher }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const rally='Allies in your Presence gain added Attack damage equal to 10–12% of this weapon’s damage (Rally).';
+// Forward must prove the actual active standalone document, even if a browser
+// does not expose the current history entry's URL. No other identity is optional.
+function assertStandalonePointerForward(actual,arrived,destination,expectedHeading,expectedCanonical){
+ assert.deepEqual([actual.key,actual.index],[arrived.key,arrived.index]);
+ assert.deepEqual([actual.href,actual.documentURL],[destination,destination]);
+ assert.ok(actual.ready==='interactive'||actual.ready==='complete',actual.ready);
+ assert.deepEqual(actual.headings,[{text:expectedHeading,visible:true}]);
+ assert.deepEqual(actual.canonicals,[expectedCanonical]);
+ assert.equal(actual.scripts,0);
+ assert.ok(actual.url===destination||actual.url===null,JSON.stringify(actual));
+}
 (async()=>{
  const b=await launcher.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||undefined});
  try {
@@ -605,8 +616,28 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
      }catch(diagnosticError){console.error('Standalone CTA native pointer Back diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
      throw error;
     }
-    if(!visit){await pointerPage.goForward({waitUntil:'domcontentloaded'});await pointerPage.waitForURL(destination);
-     assert.deepEqual(await pointerPage.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,url:navigation.currentEntry.url})),{key:arrived.key,index:arrived.index,url:arrived.url});}
+    if(!visit){
+     await pointerPage.goForward({waitUntil:'domcontentloaded'});await pointerPage.waitForURL(destination);
+     const forward=await pointerPage.evaluate(()=>{
+      const nav=window.navigation,e=nav?.currentEntry;
+      return {key:e?.key,index:e?.index,url:e?.url,href:location.href,documentURL:document.URL,ready:document.readyState,
+       headings:[...document.querySelectorAll('h1')].map(h=>{const r=h.getBoundingClientRect(),style=getComputedStyle(h);return {text:h.innerText,visible:!!(r.width&&r.height&&style.visibility==='visible'&&style.display!=='none')};}),
+       canonicals:[...document.querySelectorAll('link[rel=canonical]')].map(link=>link.href),scripts:document.scripts.length,
+       sameDocument:e?.sameDocument??null,activation:nav?.activation?.navigationType??null,
+       activationFrom:nav?.activation?.from&&{key:nav.activation.from.key,index:nav.activation.from.index,url:nav.activation.from.url},
+       visibility:document.visibilityState};
+     });
+     const expectedHeading=id==='campaign-rewards-page'?'PoE 2 permanent campaign rewards':'PoE 2 crafting basics';
+     const expectedCanonical=id==='campaign-rewards-page'?'https://kingofcasuals.github.io/campaign-rewards/':'https://kingofcasuals.github.io/crafting-basics/';
+     try{assertStandalonePointerForward(forward,arrived,destination,expectedHeading,expectedCanonical);}
+     catch(error){
+      try{
+       const trace=await Promise.race([pointerPage.evaluate(()=>{try{return JSON.parse(sessionStorage.getItem('koc-test-standalone-return-trace-v1')||'[]').slice(-24);}catch{return [];}}),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'Trace unavailable after 1000ms'}),1000))]);
+       console.error('Standalone CTA native pointer Forward identity failure',JSON.stringify({engine,width,id,origin,arrived,destination,forward,trace}));
+      }catch(diagnosticError){console.error('Standalone pointer Forward diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+      throw error;
+     }
+    }
    }
    await pointerPage.keyboard.press('Tab');assert.equal(await pointerPage.evaluate(()=>document.activeElement?.textContent.trim()),nextText);
    assert.equal(await pointerPage.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
