@@ -14,6 +14,19 @@ const cases=[{"id":"p100-checked-eye-of-winter","entity":"Eye of Winter","source
     else await p.evaluate(id=>{ location.hash=id; },r.id);
     const row=p.locator('.page-view.active .entry-row.open[data-eid="'+r.id+'"]');
     await row.waitFor();
+    // Mounted open rows can still be skipped by content-visibility:auto.
+    await row.scrollIntoViewIfNeeded();
+    await p.waitForFunction(function practicalRendered({id,expected,plain,unique}){
+     const row=document.querySelector('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+     const delta=row?.querySelector('.e-delta'),rect=delta?.getBoundingClientRect();
+     if(!rect||rect.width<=0||rect.height<=0||delta.innerText!==expected)return false;
+     if(!unique)return true;
+     return [...row.querySelectorAll('.plain-take')].some(n=>{
+      const r=n.getBoundingClientRect(),text=n.innerText;
+      return r.width>0&&r.height>0&&/^What it means:/.test(text)&&text.replace(/\s+/g,' ').trim().includes(plain);
+     });
+    },
+     {id:r.id,expected:r.action==='unique'?r.delta:r.plain,plain:r.plain,unique:r.action==='unique'});
     if(r.action==='unique'){
      const detail=row.locator('.plain-take').filter({hasText:r.plain});
      await detail.waitFor();
