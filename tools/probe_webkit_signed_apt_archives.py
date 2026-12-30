@@ -186,8 +186,10 @@ def timestamp(v):
 def release_sha256(value,pocket,key,diagnostic=False):
     # Only the exact uncompressed Packages path can authorize an index. Other
     # signed entries are bounded metadata strings only, never used as paths.
-    # Ubuntu's official Noble DEP-11 archive lists these HiDPI @2 filenames.
-    hidpi=re.compile(r"(?:main|universe|restricted|multiverse)/dep11/icons-(?:48x48|64x64|128x128)@2\.tar\.gz\Z")
+    # Ubuntu's official Noble DEP-11 archive lists HiDPI @2.tar.gz files.
+    # V6 actual independently authenticated Release also listed the
+    # uncompressed main/dep11/icons-128x128@2.tar metadata counterpart.
+    hidpi=re.compile(r"(?:main|universe|restricted|multiverse)/dep11/icons-(?:48x48|64x64|128x128)@2\.tar(?:\.gz)?\Z")
     lines=value.splitlines();require(len(lines)<=8192,"too many signed checksums")
     seen=set();selected=None
     for l in lines:
@@ -541,6 +543,17 @@ def self_test():
     # Real public Noble DEP-11 basename grammar, synthetic hash/size only.
     extras="".join(f" {sha(sample)} 29 {comp}/dep11/icons-{size}@2.tar.gz\n" for comp in sorted(COMPONENTS) for size in ("48x48","64x64","128x128"))
     yes(lambda:require(release_index(rel+extras,"noble-updates","main","amd64",now)==checksum,"non-target HiDPI rows do not replace target"))
+    # Exact V6 actual offending signed path; hash/size here are synthetic only.
+    observed_tar=f" {sha(sample)} 29 main/dep11/icons-128x128@2.tar\n"
+    tar_family="".join(f" {sha(sample)} 29 {comp}/dep11/icons-{size}@2.tar\n" for comp in sorted(COMPONENTS) for size in ("48x48","64x64","128x128"))
+    yes(lambda:require(release_index(rel.replace("Suite: noble-updates","Suite: noble")+observed_tar,"noble","main","amd64",now)==checksum,"exact actual V6 non-target tar path"))
+    yes(lambda:require(release_index(rel+extras+tar_family,"noble-updates","main","amd64",now)==checksum,"known compressed/uncompressed HiDPI counterparts coexist"))
+    no(lambda:release_index(rel+observed_tar+observed_tar,"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+observed_tar.replace("@2.tar","@2.tar.xz"),"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+observed_tar.replace("@2.tar","@2.tar.bz2"),"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+observed_tar.replace("@2.tar","@3.tar"),"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel+observed_tar.replace("dep11/","dep11/../"),"noble-updates","main","amd64",now))
+    no(lambda:release_index(rel.replace("main/binary-amd64/Packages","main/dep11/icons-128x128@2.tar"),"noble-updates","main","amd64",now))
     yes(lambda:require(release_index(rel+f" {sha(sample)} 29 main/binary-amd64/Packages.xz\n","noble-updates","main","amd64",now)==checksum,"compressed other checksum not selected"))
     no(lambda:release_index(rel.replace("main/binary-amd64/Packages","main/binary-amd64/Packages.xz")+extras,"noble-updates","main","amd64",now))
     no(lambda:release_index(rel+extras+extras,"noble-updates","main","amd64",now))
