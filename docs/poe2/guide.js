@@ -6049,7 +6049,7 @@ document.addEventListener('click',event=>{
  searchSidebarAnalyticsButton=button&&document.activeElement===button&&event.isTrusted&&plainGemCatalogueClick(event)&&
   (event.detail===0||enter===button)?button:null;
 },true);
-function goPage(pageId,updateHash=true){
+function goPage(pageId,updateHash=true,mediaPatchDeparture=null){
  const searchFieldButton=pageId==='analytics'?searchSidebarAnalyticsButton:null;
  searchSidebarAnalyticsButton=null;
  // A failed edit was never committed; do not persist its visible draft as an
@@ -6063,7 +6063,8 @@ function goPage(pageId,updateHash=true){
    if(allowed()&&updateHash&&origin.to==='#page='+pageId&&document.activeElement===button)
     history.replaceState({...history.state,...lookupSearchState(),itemCatalogueQuery:document.getElementById('search-global').value,cataloguePagesReturn:origin},'');
   }
-  goPageReady(pageId,updateHash,false,false,searchFieldButton);
+  const instantMediaPatch=consumeMediaPatchPointerCommit(mediaPatchDeparture,pageId,updateHash);
+  goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch);
  });
 }
 
@@ -6492,6 +6493,80 @@ const mediaVisits=new Map();
 const mediaDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let mediaVisitSequence=0,activeMediaVisit=null,activeMediaRouteHash=null,mediaRestoringReference=null;
 let pendingMediaShadowPointer=false;
+// A finite native Media→History pointer departure owns only its initial
+// scroll motion; it never changes Back ownership or generic navigation.
+let mediaPatchPointerDeparture=null,mediaPatchPointerGesture=null;
+const mediaPatchPointerSelector='#page-media.active .media-foot-links a[href="#page=p100"]';
+function validMediaPatchPointerSource(link){
+ return currentPage==='media'&&activeMediaRouteHash==='#page=media'&&location.hash==='#page=media'&&
+  activeMediaVisit!==null&&mediaVisitMarker()?.key===activeMediaVisit&&
+  link?.isConnected&&link.matches(mediaPatchPointerSelector);
+}
+function matchingMediaPatchPointerGesture(event,gesture){
+ return gesture&&validMediaPatchPointerSource(gesture.link)&&
+  activeMediaVisit===gesture.visit&&guideViewSequence===gesture.sequence&&location.href===gesture.from&&
+  event.target?.closest?.(mediaPatchPointerSelector)===gesture.link&&
+  gesture.link.href===gesture.to&&plainGemCatalogueClick(event)&&
+  gesture.down.isTrusted&&!gesture.down.defaultPrevented;
+}
+function rememberMediaPatchPointerDeparture(event,gesture){
+ if(!event.isTrusted||event.type!=='click'||!(event.detail>0)||!gesture?.up||
+    !matchingMediaPatchPointerGesture(event,gesture)||
+    (Number.isFinite(event.pointerId)&&event.pointerId!==gesture.pointerId)||
+    !gesture.up.isTrusted||gesture.up.defaultPrevented||
+    mediaVisits.get(gesture.visit)?.referencePointerOpener!==gesture.link)return;
+ mediaPatchPointerDeparture={event,link:gesture.link,visit:gesture.visit,sequence:gesture.sequence,
+  from:gesture.from,to:gesture.to,consumed:false};
+}
+window.addEventListener('pointerdown',event=>{
+ if(!event.isTrusted)return;
+ mediaPatchPointerGesture=mediaPatchPointerDeparture=null;
+ const link=event.target?.closest?.(mediaPatchPointerSelector);
+ if(event.isPrimary!==true||!Number.isFinite(event.pointerId)||event.pointerId<0||
+    !plainGemCatalogueClick(event)||!validMediaPatchPointerSource(link))return;
+ mediaPatchPointerGesture={down:event,link,visit:activeMediaVisit,sequence:guideViewSequence,
+  pointerId:event.pointerId,from:location.href,to:link.href,up:null};
+},{capture:true,passive:true});
+window.addEventListener('pointerup',event=>{
+ if(!event.isTrusted)return;
+ const gesture=mediaPatchPointerGesture;mediaPatchPointerGesture=null;
+ if(event.isPrimary===true&&event.pointerId===gesture?.pointerId&&
+    matchingMediaPatchPointerGesture(event,gesture)&&!gesture.up){
+  gesture.up=event;mediaPatchPointerGesture=gesture;
+ }
+},{capture:true,passive:true});
+window.addEventListener('click',event=>{
+ const gesture=mediaPatchPointerGesture;
+ mediaPatchPointerGesture=mediaPatchPointerDeparture=null;
+ rememberMediaPatchPointerDeparture(event,gesture);
+},{capture:true,passive:true});
+// The same trusted touch sequence may fire touchstart after pointerdown;
+// only genuine cancellation/competing intent invalidates its fresh receipt.
+window.addEventListener('touchstart',event=>{if(event.isTrusted)mediaPatchPointerDeparture=null;},{capture:true,passive:true});
+for(const type of ['keydown','wheel','input','pagehide','pointercancel','touchcancel','contextmenu'])
+ window.addEventListener(type,event=>{if(event.isTrusted)mediaPatchPointerGesture=mediaPatchPointerDeparture=null;},{capture:true,passive:true});
+function consumeMediaPatchPointerHash(event){
+ mediaPatchPointerGesture=null;
+ const receipt=mediaPatchPointerDeparture;mediaPatchPointerDeparture=null;
+ if(!receipt||receipt.consumed||!event?.isTrusted||event.type!=='hashchange'||
+    event.oldURL!==receipt.from||event.newURL!==receipt.to||location.href!==receipt.to||location.hash!=='#page=p100'||
+    currentPage!=='media'||activeMediaRouteHash!=='#page=media'||activeMediaVisit!==receipt.visit||
+    guideViewSequence!==receipt.sequence||!receipt.event.isTrusted||!(receipt.event.detail>0)||
+    !plainGemCatalogueClick(receipt.event)||!receipt.link.isConnected||
+    !receipt.link.matches('#page-media.active .media-foot-links a[href="#page=p100"]')||receipt.link.href!==receipt.to||
+    mediaVisits.get(receipt.visit)?.referencePointerOpener!==receipt.link)return null;
+ receipt.consumed=true;mediaPatchPointerDeparture=receipt;return receipt;
+}
+function consumeMediaPatchPointerCommit(receipt,pageId,updateHash){
+ if(!receipt||mediaPatchPointerDeparture!==receipt)return false;
+ mediaPatchPointerDeparture=null;
+ return receipt.consumed&&pageId==='p100'&&updateHash===false&&
+  currentPage==='media'&&activeMediaRouteHash==='#page=media'&&activeMediaVisit===receipt.visit&&
+  location.href===receipt.to&&location.hash==='#page=p100'&&guideViewSequence===receipt.sequence+1&&
+  receipt.event.isTrusted&&receipt.event.detail>0&&plainGemCatalogueClick(receipt.event)&&receipt.link.isConnected&&
+  receipt.link.matches('#page-media.active .media-foot-links a[href="#page=p100"]')&&receipt.link.href===receipt.to&&
+  mediaVisits.get(receipt.visit)?.referencePointerOpener===receipt.link;
+}
 let homePagesNativeReturn=null;
 function clearHomePagesNativeReturn(owner=homePagesNativeReturn){
  if(!owner||homePagesNativeReturn!==owner)return;
@@ -6740,7 +6815,7 @@ function restoreMediaVisit(event){
  return true;
 }
 
-function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null) {
+function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null, instantMediaPatch = false) {
  if(updateHash){patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;currentTreeVisit=null;}
  if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
@@ -6862,7 +6937,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    // A Pages-owned mobile Home→Media transition must finish moving before
    // the user can return. Do not leave an outgoing smooth scroll running.
    const exactPagesMedia=homeToMedia&&homePagesOrigin&&restoreFocus&&pagesToggle.getClientRects().length;
-   window.scrollTo({top:0,behavior:exactPagesMedia?'instant':'auto'});
+   window.scrollTo({top:0,behavior:exactPagesMedia||instantMediaPatch?'instant':'auto'});
    if(pageId==='media')startMediaVisit();
   }
   if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length)){
@@ -10366,6 +10441,7 @@ function restoreRolloutOrigin(event,treeVisit){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const mediaPatchDeparture=consumeMediaPatchPointerHash(event);
  const treeVisit=currentTreeTraversal(event);
  const closing=patchShortcutClosePending,rearming=patchShortcutRearmPending;
  patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;
@@ -10789,7 +10865,7 @@ function handleHashRoute(event) {
       return;
     }
     if(id==='p100'&&(restoreEntryAnalyticsOrigin(event)||restoreEntryClassesOrigin(event,departedEntryClassesArrival)))return;
-    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash(event);
+    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false,id==='p100'?mediaPatchDeparture:null);else showHomeFromHash(event);
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);
     if(DATA.patches.some(p=>p.ver===ver)){
