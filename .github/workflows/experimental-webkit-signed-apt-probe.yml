@@ -1,12 +1,19 @@
-name: Experimental WebKit signed APT archive probe (no cache writes)
+name: Isolated WebKit signed official payload-route validation (no cache writes)
 on:
   push:
-    branches: [experimental/koc-webkit-apt-no-write]
+    branches: [experimental/koc-webkit-official-origin-20261230-a01]
+    paths: ['.github/workflows/experimental-webkit-signed-apt-probe.yml','tools/probe_webkit_signed_apt_archives.py']
 permissions:
   contents: read
 jobs:
   probe:
-    if: github.event_name == 'push' && github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/experimental/koc-webkit-apt-no-write'
+    if: >-
+      github.event_name == 'push' && github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.ref == 'refs/heads/experimental/koc-webkit-official-origin-20261230-a01' && github.event.created == false &&
+      github.event.deleted == false && github.event.forced == false &&
+      github.event.before == 'bbb11c6a0e17e019f4d9b34957dd4500da3635bd' && github.event.after == github.sha &&
+      github.run_attempt == 1 && github.event.sender.id == 64876321 && github.actor_id == '64876321' &&
+      github.actor == 'EMP1241' && github.triggering_actor == 'EMP1241'
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     cache-mode: none
@@ -15,7 +22,32 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
+      - name: Guard exact isolated push and no proxy or CA environment override
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/experimental/koc-webkit-official-origin-20261230-a01
+          test "$GITHUB_ACTOR_ID" = 64876321
+          test "$GITHUB_ACTOR" = EMP1241
+          test "$GITHUB_TRIGGERING_ACTOR" = EMP1241
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA bbb11c6a0e17e019f4d9b34957dd4500da3635bd"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'M\t.github/workflows/experimental-webkit-signed-apt-probe.yml\nM\ttools/probe_webkit_signed_apt_archives.py')"
+          printf '%s  %s\n' 60569d0d8171355a268d2736f25a942565a89cb70c5d0266c50c1e75147e77d5 tools/probe_webkit_signed_apt_archives.py | sha256sum -c -
+          PYTHONPATH=tools /usr/bin/python3 -B - <<'PY'
+          import json,os
+          from probe_webkit_signed_apt_archives import route_environment_ok
+          with open(os.environ['GITHUB_EVENT_PATH'],encoding='utf-8') as f:e=json.load(f)
+          assert e['before']=='bbb11c6a0e17e019f4d9b34957dd4500da3635bd' and e['after']==os.environ['GITHUB_SHA']
+          assert e['ref']==os.environ['GITHUB_REF'] and e['forced'] is False and e['deleted'] is False and e.get('created') is False
+          assert e['sender']['id']==64876321 and e['sender']['type']=='User' and e['repository']['full_name']=='kingofcasuals/kingofcasuals.github.io'
+          route_environment_ok(os.environ)
+          print('PASS exact route identity and environment policy (no values logged)')
+          PY
       - name: Set up pinned Node
         uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
         with:
@@ -26,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --self-test
-      - name: Observe installed pinned registry, authenticate APT plan, measure cold and no-download reuse
+      - name: Authenticate stock plan and validate only fixed signed official payload route
         shell: bash
         run: |
           set -euo pipefail
@@ -42,12 +74,16 @@ jobs:
           const groups=r.resolveBrowsers(['webkit'],{}); // observation only, no installer invocation
           process.stdout.write(JSON.stringify({version:pkg.version,bundle_sha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),names:groups.map(x=>x.name),groups:groups.map(x=>x._dependencyGroup),installDepsSource:String(r.installDeps)}));
           JS
+          # Recheck the unprivileged route environment immediately before sudo.
+          PYTHONPATH=tools /usr/bin/python3 -B -c 'import os; from probe_webkit_signed_apt_archives import route_environment_ok; route_environment_ok(os.environ)'
           sudo -n /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --execute-probe --pw-core "$core" --registry-proof "$proof" --image-version "$ImageVersion"
-          # Only after actual authenticated stock APT plan install succeeded.
+          # Only after actual authenticated stock APT no-download install succeeded.
           # Preserve the same pinned WebKit browser selection, no replacement engine.
+          cdn_started=$SECONDS
           node "$test_dir/node_modules/playwright/cli.js" install webkit
+          printf 'KOC_APT_PROBE_CDN seconds=%s route_validation_only=true\n' "$((SECONDS-cdn_started))"
           node - "$test_dir/node_modules/playwright" <<'JS'
           const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
           const {webkit}=require(process.argv[2]);
-          (async()=>{const exe=fs.realpathSync(webkit.executablePath());assert.ok(exe.includes(path.sep+'webkit-2370'+path.sep));const b=await webkit.launch();try{assert.equal(b.version(),'27.2');const p=await b.newPage();await p.goto('about:blank');assert.equal(await p.evaluate(()=>document.readyState),'complete');console.log('KOC_APT_PROBE_ENGINE '+JSON.stringify({engine:'webkit',revision:'2370',executable_sha256:crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),browserVersion:b.version(),nativeSmoke:true,fullQualification:false,freshRunnerRestore:false,cacheWrite:false}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          (async()=>{const exe=fs.realpathSync(webkit.executablePath());assert.ok(exe.includes(path.sep+'webkit-2370'+path.sep));const b=await webkit.launch();try{assert.equal(b.version(),'27.2');const p=await b.newPage();await p.goto('about:blank');assert.equal(await p.evaluate(()=>document.readyState),'complete');console.log('KOC_APT_PROBE_ENGINE '+JSON.stringify({engine:'webkit',revision:'2370',executable_sha256:crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),browserVersion:b.version(),nativeSmoke:true,fullQualification:false,freshRunnerRestore:false,cacheWrite:false,routeValidationOnly:true,dynamicFallback:false,stockPayloadDownload:false}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
           JS

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Isolated WebKit 1.64.1 signed APT archive probe. No persistent cache.
+"""Isolated WebKit 1.64.1 signed direct official payload-route validation. No persistent cache.
 --self-test is offline. --execute-probe is ONLY for a reviewed trusted public runner.
-No stock source/keyring/config mutations, package trust bypass, retry, or release gates.
+No stock source/keyring/config mutations, package trust bypass, retry, reactive fallback, or release gates.
 """
-import argparse, datetime, email.utils, hashlib, json, os, pwd, re, resource, stat, subprocess, tempfile, time
+import argparse, datetime, email.utils, fcntl, hashlib, http.client, json, os, pwd, re, resource, signal, ssl, stat, subprocess, tempfile, time
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
@@ -442,6 +442,174 @@ def index_binding(r):
     inrelease=LISTS/(m[1]+"_InRelease")
     # A detached Release.gpg is intentionally unsupported here, not assumed equivalent.
     return pocket,component,arch,path,inrelease
+# Isolated explicit direct payload-route validation, NOT reactive fallback.
+# Canonical's stock priority2 HTTPS archive is the only allowed payload host.
+# All hashes/paths come from the independent authenticated original stock plan.
+ORIGIN_HOST="archive.ubuntu.com"; ORIGIN_ROOT="/ubuntu/"; ORIGIN_TOTAL_SECONDS=300; ORIGIN_FILE_SECONDS=90
+ORIGIN_SOCKET_SECONDS=15; ORIGIN_CHUNK=65536
+ORIGIN_LOCKS=tuple(Path(x) for x in ("/var/lib/apt/lists/lock","/var/cache/apt/archives/lock","/var/lib/dpkg/lock-frontend","/var/lib/dpkg/lock"))
+
+def route_environment_ok(env):
+    # Never remove/bypass an existing proxy, auth, CA override or key-log policy.
+    forbidden={"HTTP_PROXY","HTTPS_PROXY","ALL_PROXY","FTP_PROXY","APT_CONFIG",
+               "SSL_CERT_FILE","SSL_CERT_DIR","SSLKEYLOGFILE","CURL_CA_BUNDLE",
+               "REQUESTS_CA_BUNDLE","PYTHONHTTPSVERIFY"}
+    require(not any(str(k).upper() in forbidden and bool(v) for k,v in env.items()),"official route environment policy unsupported")
+
+def route_config_ok(cfg):
+    paths={}
+    expected={"dir":{"/"},"dir::etc":{"etc/apt","etc/apt/","/etc/apt","/etc/apt/"},
+              "dir::etc::netrc":{"auth.conf","/etc/apt/auth.conf"},
+              "dir::etc::netrcparts":{"auth.conf.d","auth.conf.d/","/etc/apt/auth.conf.d","/etc/apt/auth.conf.d/"}}
+    for line in cfg.splitlines():
+        m=re.fullmatch(r'([^ ]+) "([^"]*)";',line)
+        if not m:
+            # Never silently miss a relevant malformed declaration.
+            lower=line.lower()
+            require(not any(x in lower for x in ("proxy","netrc","verify-peer","verify-host","sslcert","sslkey","cainfo","ssl-cert","ssl-key","ca-info")),"unrecognized official route policy")
+            continue
+        key,value=m.groups();key=key.lower()
+        if key in expected:
+            require(key not in paths and value in expected[key],"APT auth path override");paths[key]=value
+        require(not any(key.startswith(k+"::") for k in ("dir::etc::netrc","dir::etc::netrcparts")),"APT scoped auth path override")
+        if key.startswith("acquire::"):
+            atoms=key.split("::")
+            if any("proxy" in a for a in atoms):
+                require(value=="" or ("proxy" in atoms and value=="DIRECT"),"APT proxy policy not direct")
+            if any(a in ("verify-peer","verify-host") for a in atoms):
+                require(value.lower() in ("true","yes","1"),"APT TLS trust override")
+            if any(a in ("cainfo","ca-info","capath","ca-path","sslcert","sslkey","ssl-cert","ssl-key","crlfile","crl-file","sslforceversion","ssl-force-version","tlsversion","tls-version") for a in atoms):
+                require(value=="","APT custom TLS/auth policy")
+    require(set(paths)==set(expected),"APT auth path policy unverified")
+
+def no_auth_material(file_path=Path("/etc/apt/auth.conf"),dir_path=Path("/etc/apt/auth.conf.d")):
+    # Metadata only: no reading credentials, names or contents into logs.
+    def empty_regular(p):
+        try:s=p.lstat()
+        except FileNotFoundError:return
+        require(stat.S_ISREG(s.st_mode) and s.st_uid==0 and s.st_nlink==1 and not s.st_mode&0o022 and s.st_size==0,"APT auth material present or unverified")
+    empty_regular(file_path)
+    try:s=dir_path.lstat()
+    except FileNotFoundError:return
+    require(stat.S_ISDIR(s.st_mode) and s.st_uid==0 and not s.st_mode&0o022,"APT auth directory unsafe")
+    for p in dir_path.iterdir():empty_regular(p)
+
+def route_metadata_ok(out,err):
+    # This route-validation arm starts with no stock payload request. Even an
+    # update which returned zero but reported ambiguous/error/denied transfer
+    # does not authorize an alternate payload.
+    for line in (out+"\n"+err).splitlines():
+        require(not re.search(r'(?i)^\s*(?:Err|Ign):\d+\b|^\s*(?:W|E):|\b(?:403|429)\s+(?:Forbidden|Too Many Requests)\b|certificate verification failed|hash sum mismatch|failed to fetch|unauthorized|authentication failed',line),"stock update reported ambiguous transfer/error")
+
+def check_lock_fd(fd,inspect,acquire):
+    s=inspect(fd);require(lock_mode_ok(s.st_mode,s.st_uid,s.st_nlink),"unsafe stock lock")
+    try:acquire(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except OSError:raise Hold("stock POSIX lock unavailable") from None
+    try:acquire(fd,fcntl.LOCK_UN)
+    except OSError:raise Hold("stock POSIX lock cleanup unverified") from None
+
+def check_stock_locks():
+    # Existing lock only, no create/truncate/delete; brief POSIX advisory probe.
+    # This does not replace the final APT transaction's own authoritative locks.
+    for p in ORIGIN_LOCKS:
+        try:fd=os.open(p,os.O_RDWR|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)
+        except OSError:raise Hold("stock lock path unavailable") from None
+        try:check_lock_fd(fd,os.fstat,fcntl.lockf)
+        finally:os.close(fd)
+
+def origin_rows(rows):
+    require(type(rows) is list and 0<len(rows)<=1024,"unsupported official route plan")
+    names=[];paths=[];total=0
+    for r in rows:
+        require(set(r)=={"package","version","arch","filename","path","size","sha256","old_version"},"official route row shape")
+        require(r["filename"]==archive_name(r["package"],r["version"],r["arch"]),"official route filename identity")
+        path=pool(r["path"]);size=r["size"];digest=r["sha256"]
+        require(type(size) is int and 0<size<=CAP and isinstance(digest,str) and HEX.fullmatch(digest),"official route row integrity")
+        names.append(r["filename"]);paths.append(path);total+=size
+    require(len(set(names))==len(names) and len(set(paths))==len(paths) and total<=CAP,"official route duplicate or cap")
+    require(names==sorted(names),"official route plan order")
+    return total
+
+def origin_headers(status,headers,row):
+    require(type(status) is int and status==200,"official origin HTTP status "+(str(status) if type(status) is int and 100<=status<=599 else "<invalid>"))
+    values={}
+    require(len(headers)<=128 and sum(len(str(n))+len(str(v)) for n,v in headers)<=65536,"official origin response header cap")
+    for name,value in headers:
+        require(isinstance(name,str) and isinstance(value,str) and len(name)<=128 and len(value)<=8192 and re.fullmatch(r"[A-Za-z0-9-]+",name) and not any(c in value for c in ("\x00","\r","\n")),"official origin header shape")
+        k=name.lower();values.setdefault(k,[]).append(value)
+    require(values.get("content-length")==[str(row["size"])],"official origin content length mismatch")
+    require(values.get("content-encoding",[]) in ([],["identity"]),"official origin transformed content")
+    require(not any(k in values for k in ("transfer-encoding","content-range","location","set-cookie","www-authenticate","proxy-authenticate")),"official origin unexpected response framing")
+
+def origin_receive(response,row,sink,deadline,clock=time.monotonic):
+    origin_headers(response.status,response.getheaders(),row)
+    h=hashlib.sha256();count=0
+    while count<row["size"]:
+        require(clock()<deadline,"official origin elapsed cap")
+        b=response.read1(min(ORIGIN_CHUNK,row["size"]-count))
+        require(type(b) is bytes and 0<len(b)<=min(ORIGIN_CHUNK,row["size"]-count),"official origin short/oversize body")
+        count+=len(b);h.update(b)
+        require(sink.write(b)==len(b),"official origin stage write incomplete")
+    # HTTPResponse exposes the declared framed body, not arbitrary bytes after
+    # that message boundary. A closed connection per row prevents carryover.
+    require(clock()<deadline and response.read1(1)==b"","official origin body framing")
+    require(clock()<deadline and count==row["size"] and h.hexdigest()==row["sha256"],"official origin exact signed bytes mismatch")
+    return count
+
+def deadline_signal(_sig,_frame):
+    raise Hold("official origin elapsed cap")
+
+def acquire_official_origin(directory,rows,stock_hosts):
+    # The supplied rows are bound to fresh signed stock metadata; no source or
+    # package selection changes. One fresh verified TLS connection and one
+    # serial request() per path, no reuse, redirects, cookies, credentials,
+    # application retry, or alternate host.
+    total=origin_rows(rows)
+    require(len(stock_hosts)==3 and {ORIGIN_HOST,"security.ubuntu.com"}<=set(stock_hosts),"official stock secondary not distinct")
+    safe_stage(directory);require(not any(directory.iterdir()),"official route stage not empty")
+    context=ssl.create_default_context()
+    require(context.check_hostname and context.verify_mode==ssl.CERT_REQUIRED,"official TLS verification unavailable")
+    context.minimum_version=ssl.TLSVersion.TLSv1_2
+    require(signal.getitimer(signal.ITIMER_REAL)==(0.0,0.0),"unexpected active route timer")
+    old_handler=signal.signal(signal.SIGALRM,deadline_signal)
+    start=time.monotonic();end=start+ORIGIN_TOTAL_SECONDS;attempted=0;verified=0;count=0
+    try:
+        for row in rows:
+            remaining=end-time.monotonic();require(remaining>0,"official origin total deadline")
+            cap=min(ORIGIN_FILE_SECONDS,remaining);deadline=time.monotonic()+cap
+            signal.setitimer(signal.ITIMER_REAL,cap)
+            response=None;client=None
+            try:
+                relative=pool(row["path"]);uri=ORIGIN_ROOT+relative
+                require(uri.startswith("/ubuntu/pool/") and "?" not in uri and "#" not in uri,"official route URI")
+                dest=directory/row["filename"]
+                fd=os.open(dest,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
+                with os.fdopen(fd,"wb") as sink:
+                    client=http.client.HTTPSConnection(ORIGIN_HOST,443,timeout=ORIGIN_SOCKET_SECONDS,context=context)
+                    attempted+=1
+                    client.request("GET",uri,headers={"Accept-Encoding":"identity","Connection":"close","User-Agent":"KOC-isolated-signed-archive-probe/1"})
+                    response=client.getresponse()
+                    n=origin_receive(response,row,sink,deadline)
+                # Re-read exact regular root file before it can become eligible.
+                bytes_ok(row,read_regular(dest,row["size"]))
+                verified+=1;count+=n
+            except (http.client.HTTPException,OSError) as e:
+                raise Hold("official origin transport or stage error") from None
+            finally:
+                signal.setitimer(signal.ITIMER_REAL,0)
+                try:
+                    if response is not None:response.close()
+                finally:
+                    if client is not None:client.close()
+        require(verified==attempted==len(rows) and count==total and time.monotonic()<end,"official route incomplete")
+    except BaseException:
+        emit("official_origin_hold",attempted=attempted,verified=verified,verified_bytes=count,seconds=round(time.monotonic()-start,3),route_validation_only=True)
+        raise
+    finally:
+        signal.setitimer(signal.ITIMER_REAL,0);signal.signal(signal.SIGALRM,old_handler)
+    emit("official_origin_acquisition",host=ORIGIN_HOST,attempted=attempted,verified=verified,verified_bytes=count,seconds=round(time.monotonic()-start,3),
+        stock_payload_download=False,route_validation_only=True,dynamic_fallback=False,cache_write=False)
+
 def actual(pw,proofpath,image):
     require(os.geteuid()==0 and re.fullmatch(r"[0-9.]{8,40}",image),"not explicit root Ubuntu image probe")
     osr=Path("/etc/os-release").read_text()
@@ -456,6 +624,8 @@ def actual(pw,proofpath,image):
     emit("pw_source",version=VERSION,webkit_revision=REV,webkit_version=WEBKIT,image=image,bundle_sha256=sha(bundle),browsers_sha256=sha(browsers),request_sha256=sha(canonical(request)),request=request)
     sr=read_regular(STOCK,META_CAP);mir=read_regular(MIRRORS,META_CAP);rawkey=read_regular(KEY,META_CAP,allow_writable=True)
     cfg=run(["/usr/bin/apt-config","dump"])[0];stock_hosts=check_stock(sr.decode(),mir.decode(),cfg,diagnostic=True)
+    route_environment_ok(os.environ);route_config_ok(cfg);no_auth_material()
+    require(len(stock_hosts)==3 and {ORIGIN_HOST,"security.ubuntu.com"}<=set(stock_hosts),"official stock secondary not distinct")
     status_path=Path("/var/lib/dpkg/status");status_before=read_regular(status_path,META_CAP,hash_only=True);original=installed()
     emit("stock",source_sha256=sha(sr),mirror_sha256=sha(mir),keyring_candidate_sha256=sha(rawkey),keyring_mode=oct(stat.S_IMODE(KEY.lstat().st_mode)),policy_sha256=sha(cfg.encode()),apt_version=run([APT,"--version"])[0].splitlines()[0],dpkg_inventory_sha256=sha(canonical(sorted((k[0],k[1],v) for k,v in original.items()))))
     with tempfile.TemporaryDirectory(prefix="koc-webkit-probe-",dir="/var/tmp") as td:
@@ -478,8 +648,11 @@ def actual(pw,proofpath,image):
         require(key_fprs(run([*verify_gpg,"--with-colons","--with-fingerprint","--with-fingerprint","--show-keys",str(ring)])[0])==fprs,"filtered key set mismatch")
         emit("approved_public_ring",selected_fingerprints=fprs,filtered_key_sha256=sha(read_regular(ring,META_CAP)),candidate_only_unknowns=len(candidates)-len(fprs))
         # One stock update, with stricter probe-only error mode. No stale fallback.
-        _,_,sec=run([APT,"-o","APT::Update::Error-Mode=any","update"],timeout=1800);emit("metadata_update",seconds=sec,stock_apt_retry_policy_inherited=True,probe_retry=False)
+        update_out,update_err,sec=run([APT,"-o","APT::Update::Error-Mode=any","update"],timeout=1800);route_metadata_ok(update_out,update_err)
+        emit("metadata_update",seconds=sec,stock_apt_retry_policy_inherited=True,probe_retry=False)
+        check_stock_locks()
         require(read_regular(status_path,META_CAP,hash_only=True)==status_before,"dpkg changed before plan")
+        plan_started=time.monotonic()
         plan,uris=solve(request,stage(root,"plan-empty"),stock_hosts)
         for k,row in plan.items():
             prev=original.get(k)
@@ -514,26 +687,27 @@ def actual(pw,proofpath,image):
         rows=bind(plan,uris,records);digest=sha(canonical(rows))
         emit("signed_acquisition_selection",selected=len(records),distinct_candidate_paths=sum(len(x) for x in candidates.values()),alternate_path_receipts=audit[0])
         # Bind plan only to fresh independently authenticated records. Cache/plan never supplied by untrusted files.
-        emit("authenticated_plan",count=len(rows),bytes=sum(r["size"] for r in rows),plan_sha256=digest,metadata_sha256=sha(canonical(sorted((p.name,*s) for p,s in snapshots.items()))),filtered_key_sha256=sha(read_regular(ring,META_CAP)),key_fingerprints=fprs)
+        emit("authenticated_plan",seconds=round(time.monotonic()-plan_started,3),count=len(rows),bytes=sum(r["size"] for r in rows),plan_sha256=digest,metadata_sha256=sha(canonical(sorted((p.name,*s) for p,s in snapshots.items()))),filtered_key_sha256=sha(read_regular(ring,META_CAP)),key_fingerprints=fprs)
         def no_drift():
             require(read_regular(status_path,META_CAP,hash_only=True)==status_before,"dpkg status drift")
             require(read_regular(STOCK,META_CAP)==sr and read_regular(MIRRORS,META_CAP)==mir and read_regular(KEY,META_CAP,allow_writable=True)==rawkey and run(["/usr/bin/apt-config","dump"])[0]==cfg,"APT trust/config drift")
             require(all(read_regular(p,INDEX_CAP,hash_only=True)==s for p,s in snapshots.items()),"signed metadata/index drift")
             require(all(release_index(text,pocket,component,arch,time.time())==expected for text,pocket,component,arch,expected in bindings),"signed metadata expired before installation")
-        no_drift();cold=stage(root,"cold");warm=stage(root,"warm")
-        coldlog,_,sec=run(apt_args(request,cold,flags=("--download-only",)),timeout=3000)
-        metrics=[l for l in coldlog.splitlines() if re.fullmatch(r"(?:Need to get|Fetched) [0-9., /KMGTBkmsin()]+(?: of archives\.)?",l)]
-        emit("cold_acquisition",seconds=sec,verified_plan_bytes=sum(r["size"] for r in rows),native_transfer_summary=metrics[:4])
+            route_environment_ok(os.environ);no_auth_material()
+        no_drift();check_stock_locks();cold=stage(root,"cold");warm=stage(root,"warm")
+        # Deliberate isolated route-validation: only these exact signed payload
+        # paths, never a stock cold duplicate or reactive failure fallback.
+        acquire_official_origin(cold,rows,stock_hosts)
         no_drift();t=time.monotonic();verify_files(cold,rows,warm);verify_files(warm,rows)
         emit("verified_copy",seconds=round(time.monotonic()-t,3),plan_sha256=digest)
         no_drift();p,u=solve(request,stage(root,"plan-empty-again"),stock_hosts)
         require(p==plan and u==uris,"native solver changed before install")
-        no_drift();verify_files(warm,rows);no_drift()
+        no_drift();verify_files(warm,rows);no_drift();check_stock_locks()
         # Only actual dpkg transaction; native no-download, no --ignore-missing, no retry.
         log,_,sec=run(apt_args(request,warm,flags=("--no-download",)),timeout=900)
         require(not re.search(r"(?m)^Get:\d+",log),"unexpected package download")
         parity(original,installed(),rows)
-        emit("PASS_NO_DOWNLOAD_SAME_HOST",seconds=sec,plan_sha256=digest,count=len(rows),actual_install=True,apt_no_download=True,package_get_lines=0,fresh_runner_restore=False,cache_write=False)
+        emit("PASS_NO_DOWNLOAD_OFFICIAL_ORIGIN",seconds=sec,plan_sha256=digest,count=len(rows),actual_install=True,apt_no_download=True,package_get_lines=0,fresh_runner_restore=False,cache_write=False,stock_payload_download=False,route_validation_only=True,dynamic_fallback=False)
 
 def self_test():
     pos=0;neg=0
@@ -724,7 +898,141 @@ def self_test():
     no(lambda:adapt_groups({**observed,"tools":json.dumps(strict_json(observed["tools"]))}))
     no(lambda:adapt_groups({"webkit":observed["webkit"]}))
     no(lambda:adapt_groups({**observed,"firefox":observed["tools"]}))
-    emit("SYNTHETIC_PASS",positive=pos,negative=neg,actual_apt=False,actual_gpg=False,cache_write=False)
+
+    # Direct-route tests are synthetic only: no socket, auth file, package or
+    # real lock access; all prior authenticated APT model checks remain exact.
+    import io,types
+    direct_cfg='Dir "/";\nDir::Etc "etc/apt";\nDir::Etc::netrc "auth.conf";\nDir::Etc::netrcparts "auth.conf.d";'
+    yes(lambda:route_environment_ok({"PATH":"/usr/bin","NO_PROXY":"localhost"}))
+    for key in ("HTTP_PROXY","https_proxy","ALL_PROXY","APT_CONFIG","SSL_CERT_FILE","SSL_CERT_DIR","SSLKEYLOGFILE","REQUESTS_CA_BUNDLE"):
+        no(lambda key=key:route_environment_ok({key:"configured"}))
+    yes(lambda:route_config_ok(direct_cfg))
+    yes(lambda:route_config_ok(direct_cfg+'\nAcquire::https::Proxy "DIRECT";\nAcquire::https::Verify-Peer "true";'))
+    for bad in ("",direct_cfg+'\nDir::Etc::netrc "auth.conf";',direct_cfg.replace("auth.conf\"","other.conf\""),
+                direct_cfg+'\nAcquire::http::Proxy "http://proxy.invalid/";',
+                direct_cfg+'\nAcquire::https::Proxy::archive.ubuntu.com "https://proxy.invalid/";',
+                direct_cfg+'\nAcquire::https::Proxy-Auto-Detect "proxy-script";',
+                direct_cfg+'\nAcquire::https::Verify-Host "false";',
+                direct_cfg+'\nAcquire::https::CaInfo "/other/ca";',direct_cfg+'\nAcquire::https::SslForceVersion "TLSv1.3";',
+                direct_cfg+'\nAcquire::http::Proxy unknown'):
+        no(lambda bad=bad:route_config_ok(bad))
+    yes(lambda:route_metadata_ok("Hit:1 official metadata\nReading package lists...",""))
+    for bad in ("Err:1 denied","Ign:2 unknown","W: Failed to fetch","E: error","403 Forbidden","429 Too Many Requests","certificate verification failed","Hash Sum mismatch"):
+        no(lambda bad=bad:route_metadata_ok(bad,""))
+    def fake_mode(mode=stat.S_IFREG|0o644,uid=0,links=1,size=0):
+        return types.SimpleNamespace(st_mode=mode,st_uid=uid,st_nlink=links,st_size=size)
+    lock_calls=[]
+    yes(lambda:check_lock_fd(7,lambda fd:fake_mode(),lambda fd,op:lock_calls.append((fd,op))))
+    yes(lambda:require(lock_calls==[(7,fcntl.LOCK_EX|fcntl.LOCK_NB),(7,fcntl.LOCK_UN)],"exact two POSIX lock operations"))
+    for bad in (fake_mode(stat.S_IFLNK|0o777),fake_mode(stat.S_IFREG|0o666),fake_mode(uid=1000),fake_mode(links=2)):
+        no(lambda bad=bad:check_lock_fd(7,lambda fd:bad,lambda *a:None))
+    def busy(fd,op):raise BlockingIOError("synthetic busy")
+    no(lambda:check_lock_fd(7,lambda fd:fake_mode(),busy))
+    def bad_unlock(fd,op):
+        if op==fcntl.LOCK_UN:raise OSError("synthetic unlock failure")
+    no(lambda:check_lock_fd(7,lambda fd:fake_mode(),bad_unlock))
+    class FakePath:
+        def __init__(self,meta=None,children=()):self.meta=meta;self.children=children
+        def lstat(self):
+            if self.meta is None:raise FileNotFoundError()
+            return self.meta
+        def iterdir(self):return iter(self.children)
+    yes(lambda:no_auth_material(FakePath(),FakePath()))
+    yes(lambda:no_auth_material(FakePath(fake_mode()),FakePath(fake_mode(stat.S_IFDIR|0o755))))
+    no(lambda:no_auth_material(FakePath(fake_mode(size=1)),FakePath()))
+    no(lambda:no_auth_material(FakePath(fake_mode(stat.S_IFLNK|0o777)),FakePath()))
+    no(lambda:no_auth_material(FakePath(),FakePath(fake_mode(stat.S_IFDIR|0o777))))
+    no(lambda:no_auth_material(FakePath(),FakePath(fake_mode(stat.S_IFDIR|0o755),[FakePath(fake_mode(size=1))])))
+    body=b"synthetic authenticated package bytes"
+    signed={"package":"demo","version":"1.2-1","arch":"amd64","filename":archive_name("demo","1.2-1","amd64"),
+            "path":"pool/main/d/demo/demo_1.2-1_amd64.deb","size":len(body),"sha256":sha(body),"old_version":None}
+    yes(lambda:require(origin_rows([signed])==len(body),"exact route plan"))
+    for bad in ([],[signed,signed],[dict(signed,path="pool/../escape.deb")],[dict(signed,path="https://other.invalid/a.deb")],
+                [dict(signed,filename="../evil.deb")],[dict(signed,size=0)],[dict(signed,size=CAP+1)],[dict(signed,sha256="x"*64)]):
+        no(lambda bad=bad:origin_rows(bad))
+    class FakeResponse:
+        def __init__(self,data=body,status=200,headers=None,oversize=False):
+            self.status=status;self.stream=io.BytesIO(data);self.h=headers if headers is not None else [("Content-Length",str(len(body)))];self.oversize=oversize
+        def getheaders(self):return self.h
+        def read1(self,n):return self.stream.read(n+1 if self.oversize else n)
+    def receive(response,sink=None,clock=lambda:0):
+        sink=io.BytesIO() if sink is None else sink
+        return origin_receive(response,signed,sink,10,clock)
+    yes(lambda:require(receive(FakeResponse())==len(body),"exact synthetic official payload"))
+    for status in (206,301,302,307,401,403,404,429,500,503):
+        no(lambda status=status:receive(FakeResponse(status=status)))
+    for invalid in ([],[("Content-Length","0")],[("Content-Length",str(len(body))),("content-length",str(len(body)))],
+                    [("Content-Length",str(len(body))),("Transfer-Encoding","chunked")],
+                    [("Content-Length",str(len(body))),("Content-Encoding","gzip")],
+                    [("Content-Length",str(len(body))),("Content-Range","bytes 0-1/2")],
+                    [("Content-Length",str(len(body))),("Location","https://other.invalid/")],
+                    [("Content-Length",str(len(body))),("Set-Cookie","unwanted")],
+                    [("Content-Length",str(len(body))),("WWW-Authenticate","Basic")]):
+        no(lambda invalid=invalid:receive(FakeResponse(headers=invalid)))
+    no(lambda:receive(FakeResponse(body[:-1])))
+    no(lambda:receive(FakeResponse(b"x"+body[1:])))
+    no(lambda:receive(FakeResponse(body+b"x")))
+    no(lambda:receive(FakeResponse(body+b"x",oversize=True)))
+    no(lambda:receive(FakeResponse(),clock=lambda:11))
+    no(lambda:receive(FakeResponse(),sink=types.SimpleNamespace(write=lambda b:0)))
+
+    # End-to-end request sequencing with all filesystem/network/timer operations
+    # mocked in RAM; never a real transfer. Failure must not contact second row.
+    from unittest.mock import patch as mocked
+    from contextlib import ExitStack
+    second_body=b"second synthetic authenticated package"
+    second_signed={"package":"other","version":"2.0-1","arch":"amd64","filename":archive_name("other","2.0-1","amd64"),
+                   "path":"pool/main/o/other/other_2.0-1_amd64.deb","size":len(second_body),"sha256":sha(second_body),"old_version":None}
+    test_rows=[signed,second_signed]
+    class MemoryStage:
+        def iterdir(self):return iter(())
+        def __truediv__(self,name):return Path("/synthetic-route-stage")/name
+    def route_sequence(first_status=200,first_bytes=body,transport_error=False):
+        requests=[];stored={};opened={};events=[];made=[];closed=[]
+        class FakeClient:
+            def request(self,method,uri,headers):
+                requests.append((method,uri,headers))
+                if transport_error:raise OSError("synthetic transport failure")
+            def getresponse(self):
+                row=test_rows[len(requests)-1];data=first_bytes if len(requests)==1 else second_body
+                response=FakeResponse(data,first_status if len(requests)==1 else 200,[("Content-Length",str(row["size"]))])
+                response.close=lambda:None
+                return response
+            def close(self):closed.append(True)
+        def make_client(host,port,timeout,context):
+            require(host==ORIGIN_HOST and port==443 and timeout==ORIGIN_SOCKET_SECONDS and context.check_hostname and context.verify_mode==ssl.CERT_REQUIRED,"synthetic TLS origin")
+            made.append(True);return FakeClient()
+        def open_file(path,flags,mode):
+            require(flags==os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC and mode==0o600 and path.name not in opened,"synthetic exclusive exact stage")
+            fd=len(opened)+1;opened[path.name]=fd;return fd
+        def file_for(fd,mode):
+            name=next(k for k,v in opened.items() if v==fd)
+            class Sink(io.BytesIO):
+                def __exit__(self,*exc):stored[name]=self.getvalue();return super().__exit__(*exc)
+            return Sink()
+        with ExitStack() as stack:
+            def p(obj,k,val):stack.enter_context(mocked.object(obj,k,val))
+            p(ssl,"create_default_context",lambda:types.SimpleNamespace(check_hostname=True,verify_mode=ssl.CERT_REQUIRED))
+            p(http.client,"HTTPSConnection",make_client);p(os,"open",open_file);p(os,"fdopen",file_for)
+            p(signal,"getitimer",lambda x:(0.0,0.0));p(signal,"signal",lambda *a:None);p(signal,"setitimer",lambda *a:None)
+            scope=acquire_official_origin.__globals__
+            stack.enter_context(mocked.dict(scope,{"safe_stage":lambda d:None,"read_regular":lambda path,cap:stored[path.name],"emit":lambda k,**kw:events.append((k,kw))}))
+            good=True
+            try:acquire_official_origin(MemoryStage(),test_rows,{"azure.archive.ubuntu.com","archive.ubuntu.com","security.ubuntu.com"})
+            except Hold:good=False
+        require(len(made)==len(closed)==len(requests) and all(x[2].get("Connection")=="close" for x in requests),"synthetic fresh closed TLS connection per request")
+        if first_status==200 and first_bytes==body and not transport_error:
+            require(good and len(requests)==2 and [x[:2] for x in requests]==[("GET","/ubuntu/"+r["path"]) for r in test_rows] and stored=={signed["filename"]:body,second_signed["filename"]:second_body},"exact two signed package requests")
+            require(events[-1][0]=="official_origin_acquisition" and events[-1][1]["attempted"]==events[-1][1]["verified"]==2,"exact positive receipt")
+        else:
+            require(not good and len(requests)==1 and requests[0][:2]==("GET","/ubuntu/"+signed["path"]) and events[-1][0]=="official_origin_hold" and events[-1][1]["attempted"]==1 and events[-1][1]["verified"]==0,"no request after denial or integrity failure")
+    yes(route_sequence)
+    for status in (301,403,429,503):yes(lambda status=status:route_sequence(first_status=status))
+    yes(lambda:route_sequence(first_bytes=b"x"+body[1:]))
+    yes(lambda:route_sequence(transport_error=True))
+    # Model no actual origin switching or network; the host is exact constant.
+    yes(lambda:require(ORIGIN_HOST=="archive.ubuntu.com" and ORIGIN_ROOT=="/ubuntu/" and ORIGIN_TOTAL_SECONDS==300 and ORIGIN_FILE_SECONDS==90,"reviewed direct origin and limits"))
+    emit("SYNTHETIC_PASS",positive=pos,negative=neg,actual_apt=False,actual_gpg=False,cache_write=False,actual_network=False,dynamic_fallback=False)
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--execute-probe",action="store_true");ap.add_argument("--pw-core",type=Path);ap.add_argument("--registry-proof",type=Path);ap.add_argument("--image-version")
     opts=ap.parse_args()
