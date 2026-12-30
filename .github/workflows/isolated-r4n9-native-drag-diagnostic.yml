@@ -1,0 +1,157 @@
+# Isolated diagnostic only. No release PR, no deploy, no cache/artifact.
+# Fail closed until root supplies the exact inert V2 commit and authenticated Chromium pins.
+name: Isolated R4N9 native selection diagnostic (not release qualification)
+on:
+  push:
+    branches: ['experimental/koc-r4n9-native-drag-20261230-a01']
+    paths: ['.github/workflows/isolated-r4n9-native-drag-diagnostic.yml','tools/r4n9_native_drag_diagnostic.py','tools/check_search_phone_controls_browser.cjs']
+permissions:
+  contents: read
+concurrency:
+  group: isolated-r4n9-native-drag-20261230-a01
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: >-
+      github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.ref == 'refs/heads/experimental/koc-r4n9-native-drag-20261230-a01' &&
+      github.event.created == false && github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.before == 'd82c375033a5570ccbd74b9353bab004dfdfb6c8' &&
+      github.event.after == github.sha && github.run_attempt == 1 &&
+      github.event.sender.id == 64876321 && github.actor_id == '64876321' &&
+      github.actor == 'EMP1241' && github.triggering_actor == 'EMP1241'
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 50
+    env:
+      PYTHON: python
+      PLAYWRIGHT_VERSION: '1.62.1'
+      FROZEN_SOURCE: 'd82c375033a5570ccbd74b9353bab004dfdfb6c8'
+      FROZEN_TREE: '7320fc9bfe1634cd1635d45f5d5eddbb2c1db618'
+      FROZEN_PRODUCT: '10f9713d0348c09bb67ab0a3e93523a031eb509fdbaed6c8e9116db70e2f7b7e'
+      FIXTURE_SHA: 'f172b587bdda5c8fd0f8ad0b3b46547ddefc3d7f54a8e60a5184c07bca64ae74'
+    steps:
+      - name: Check out exact one-shot diagnostic commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard exact single parent, scope, and actor
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/experimental/koc-r4n9-native-drag-20261230-a01
+          test "$GITHUB_ACTOR_ID" = 64876321
+          test "$GITHUB_ACTOR" = EMP1241
+          test "$GITHUB_TRIGGERING_ACTOR" = EMP1241
+          python3 -B - <<'PY'
+          import json,os,re
+          a=os.environ
+          assert re.fullmatch(r'[a-f0-9]{40}',a["FROZEN_SOURCE"])
+          with open(a["GITHUB_EVENT_PATH"],encoding="utf-8") as f:e=json.load(f)
+          assert e["before"]==a["FROZEN_SOURCE"] and e["after"]==a["GITHUB_SHA"]
+          assert e["ref"]==a["GITHUB_REF"] and e["forced"] is False and e["deleted"] is False and e["created"] is False
+          assert e["sender"]["id"]==64876321 and e["sender"]["type"]=="User"
+          assert e["repository"]["full_name"]=="kingofcasuals/kingofcasuals.github.io" and e["repository"]["private"] is False
+          PY
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE"
+          test "$(git rev-parse HEAD^^{tree})" = "$FROZEN_TREE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/isolated-r4n9-native-drag-diagnostic.yml\nM\ttools/check_search_phone_controls_browser.cjs\nA\ttools/r4n9_native_drag_diagnostic.py')"
+          printf '%s  %s\n' "$FIXTURE_SHA" tools/check_search_phone_controls_browser.cjs | sha256sum -c -
+          printf '%s  %s\n' '912bf09b5b324372ca1b7f4cd7b9a0c4b9c89e47a2e4cacb0be06e1979edc8e6' tools/r4n9_native_drag_diagnostic.py | sha256sum -c -
+          if grep -q '__ROOT_AUTHENTICATED_' tools/r4n9_native_drag_diagnostic.py; then exit 2; fi
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run validators and build the exact V2 product
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/poe2_gems.py --check
+          python -B tools/check_coverage_compare.py
+          python -B tools/check_historical_socketables.py
+          python -B tools/check_missing_archive_accessories.py
+          node tools/retained_archive_properties.cjs
+          python -B tools/check_archived_accessory_variants.py
+          python -B tools/check_item_range_observations.py
+          python -B tools/check_accessory_observations.py
+          python -B tools/check_consumable_charge_observations.py
+          python -B tools/check_current_quiver_implicit_observations.py
+          python -B tools/check_current_weapon_implicit_observations.py
+          python -B tools/check_101_runeforged_weapon.py
+          python -B tools/check_item_before_comparisons.py
+          python -B tools/test_poe2db_entry_art.py
+          node tools/check_poe2.cjs
+          node tools/check_poe2_reviewed_amendments.cjs
+          node tools/check_1_0_belt_notes.cjs
+          out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_passive_planner.py
+          node tools/check_passive_allocation.cjs
+          node tools/check_passive_build_link.cjs
+          node tools/check_war_atlas_cache_model.mjs
+          python -B tools/build_gaming.py "$out_dir"
+          python -B tools/check_caster_grant_baseline.py "$out_dir"
+          python -B tools/check_standalone_pointer_preflight.py . "$out_dir"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+          actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
+          test "$actual" = "$FROZEN_PRODUCT"
+          printf 'FROZEN_PRODUCT_SHA256 %s\n' "$actual"
+      - name: Install original pinned Chromium tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          node "$test_dir/node_modules/playwright/cli.js" install --with-deps --no-shell chromium
+          raw="$test_dir/node_modules/playwright"
+          full_path="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$raw")"
+          test -x "$full_path"
+          printf 'GUIDE_RAW_PLAYWRIGHT_MODULE=%s\n' "$raw" >> "$GITHUB_ENV"
+          printf 'GUIDE_FULL_EXECUTABLE=%s\n' "$full_path" >> "$GITHUB_ENV"
+          printf 'GUIDE_BROWSER_EXECUTABLE=%s\n' "$full_path" >> "$GITHUB_ENV"
+          printf 'CHROMIUM_EXECUTABLE=%s\n' "$full_path" >> "$GITHUB_ENV"
+          printf 'PLAYWRIGHT_MODULE=%s/tools/required_full_chromium.cjs\n' "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+      - name: Verify independent prior Chromium pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/r4n9_native_drag_diagnostic.py pins "$GUIDE_RAW_PLAYWRIGHT_MODULE" "$GUIDE_FULL_EXECUTABLE"
+      - name: Run the original whole search-phone-controls fixture once
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url=http://127.0.0.1:8765/
+          native_preview="$(mktemp -d "$RUNNER_TEMP/guide-native-popup.XXXXXX")/site"
+          python -B tools/prepare_native_popup_preview.py "$GUIDE_PREVIEW_DIR" "$native_preview"
+          export GUIDE_NATIVE_POPUP_CONTROLS=1
+          export GUIDE_REQUIRED_FULL=1 GUIDE_NATIVE_CHROMIUM_MODE=full GUIDE_BROWSER=chromium
+          node tools/check_required_full_runner.cjs
+          node tools/check_native_popup_observer.cjs
+          python -m http.server --bind 127.0.0.1 --directory "$native_preview" 8765 > "$RUNNER_TEMP/guide-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..50}; do
+            if curl --fail --silent --max-time 1 "$base_url" > /dev/null; then break; fi
+            sleep 0.2
+          done
+          curl --fail --silent --max-time 2 "$base_url" > /dev/null
+          test_file=tools/check_search_phone_controls_browser.cjs
+          log="$RUNNER_TEMP/r4n9-native.log"
+          verify_log="$RUNNER_TEMP/r4n9-verify.log"
+          full_rc=0
+          receipt_rc=0
+          # A pilot-only process ceiling. All original native action deadlines remain untouched.
+          DEBUG=pw:browser DEBUG_COLORS=0 timeout --signal=TERM --kill-after=10s 300s node "$test_file" "$base_url" > "$log" 2>&1 || full_rc=$?
+          node tools/verify_required_full_launch.cjs "$log" "$test_file" "$GUIDE_FULL_EXECUTABLE" > "$verify_log" 2>&1 || receipt_rc=$?
+          python -B tools/r4n9_native_drag_diagnostic.py receipt "$log" "$full_rc" "$receipt_rc" "$GUIDE_FULL_EXECUTABLE"

@@ -176,7 +176,63 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
    const e=candidates.at(-1);
    if(!e||!s.width||!s.height)return null;
    const start={x:s.left+s.width/2,y:s.top+s.height/2},end={x:e.left+e.width/2,y:e.top+e.height/2};
-   return {start,end,hit:[start,end].every(v=>v.x>=0&&v.x<innerWidth&&v.y>=edge&&v.y<innerHeight&&el.contains(document.elementFromPoint(v.x,v.y)))};
+   const hit=[start,end].every(v=>v.x>=0&&v.x<innerWidth&&v.y>=edge&&v.y<innerHeight&&el.contains(document.elementFromPoint(v.x,v.y)));
+   if(hit){
+    // Passive evidence only for the existing native drag. Keep the same
+    // glyph endpoints and action sequence; do not construct a Selection.
+    const stop=new AbortController(),events=[];
+    const owner=el.closest('[data-eid]'),main=el.closest('.entry-main');
+    const desc=n=>n&&({tag:n.nodeName,id:n.id||null,row:n.closest?.('[data-eid]')?.dataset?.eid||null,
+     inText:n===el||!!(n.nodeType&&el.contains(n)),originalNode:n===node});
+    const rect=r=>[r.left,r.top,r.right,r.bottom,r.width,r.height];
+    const selection=()=>{
+     const s=document.getSelection();
+     if(!s)return null;
+     return {collapsed:s.isCollapsed,length:s.toString().length,rangeCount:s.rangeCount,
+      anchor:desc(s.anchorNode),anchorOffset:s.anchorOffset,focus:desc(s.focusNode),focusOffset:s.focusOffset,
+      ranges:Array.from({length:Math.min(s.rangeCount,4)},(_,i)=>{
+       const r=s.getRangeAt(i);
+       return {start:desc(r.startContainer),startOffset:r.startOffset,end:desc(r.endContainer),endOffset:r.endOffset,
+        intersectsText:el.isConnected&&r.intersectsNode(el)};
+      })};
+    };
+    const state=()=>({hash:location.hash,history:history.length,y:scrollY,active:desc(document.activeElement),
+     originalConnected:el.isConnected,nodeConnected:node.isConnected,nodeStillChild:node.parentNode===el,
+     sameText:document.querySelector('#container-global [data-eid="p101-hf5-secrets-of-the-ancients-restricted-room"] .entry-main .e-delta')===el,
+     open:owner.classList.contains('open'),expanded:owner.querySelector('.toggle-label')?.getAttribute('aria-expanded'),
+     selection:selection()});
+    const geometry=()=>({
+     text:rect(el.getBoundingClientRect()),first:node.isConnected&&node.length>0?rect(box(0)):null,
+     hit:[start,end].map(v=>desc(document.elementFromPoint(v.x,v.y))),
+     edge:Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom)),
+     viewport:[innerWidth,innerHeight,window.visualViewport?.offsetTop,window.visualViewport?.height,window.visualViewport?.scale],
+     ancestry:[el,main,owner,...(()=>{const nodes=[];for(let n=owner.parentElement;n&&nodes.length<8;n=n.parentElement)nodes.push(n);return nodes;})()]
+      .filter(Boolean).map(n=>({tag:n.nodeName,id:n.id||null,userSelect:getComputedStyle(n).userSelect,
+       webkitUserSelect:getComputedStyle(n).webkitUserSelect,cursor:getComputedStyle(n).cursor,touchAction:getComputedStyle(n).touchAction}))
+    });
+    const initial={state:state(),geometry:geometry()};
+    const capture=(phase,e)=>{
+     try{
+     const xy=Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)?[e.clientX,e.clientY]:null;
+     const record={phase,type:e.type,t:performance.now(),trusted:e.isTrusted,prevented:e.defaultPrevented,
+      target:desc(e.target),xy,button:e.button,buttons:e.buttons,pointerType:e.pointerType,detail:e.detail,
+      ...state()};
+     if(xy)record.atPoint=desc(document.elementFromPoint(xy[0],xy[1]));
+     // Endpoints, geometry, and original identity at the decisive events.
+     if(['pointerdown','mousedown','selectstart','pointerup','mouseup','click','dragstart','dragend'].includes(e.type))record.geometry=geometry();
+     if(events.length===96)events.splice(32,1);
+     events.push(record);
+     }catch{
+      if(events.length===96)events.splice(32,1);
+      events.push({phase,type:e.type,t:performance.now(),unavailable:'Passive event snapshot failed'});
+     }
+    };
+    for(const type of ['pointerdown','mousedown','pointermove','mousemove','selectstart','selectionchange','pointerup','mouseup','click','dragstart','dragend','focusin','focusout','scroll'])
+     for(const phase of ['capture','bubble'])
+      window.addEventListener(type,e=>capture(phase,e),{capture:phase==='capture',passive:true,signal:stop.signal});
+    window.__kocR4N9SelectionDiagnostic={stop:()=>stop.abort(),snapshot:()=>({initial,events:events.slice(),final:{state:state(),geometry:geometry()}})};
+   }
+   return {start,end,hit};
   });
   assert.ok(drag?.hit,JSON.stringify({width,drag}));
   assert.match(await text.innerText(),/extra Restricted Room placement.*temporarily disabled/);
@@ -185,7 +241,14 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   await p.mouse.move(drag.end.x,drag.end.y,{steps:8});await p.mouse.up();
   const selected=await text.evaluate(el=>{
    const s=document.getSelection(),value=s?.toString().trim()||'';
-   return {value,actual:!!s&&!s.isCollapsed&&s.rangeCount>0&&s.getRangeAt(0).intersectsNode(el)&&el.textContent.includes(value)};
+   const result={value,actual:!!s&&!s.isCollapsed&&s.rangeCount>0&&s.getRangeAt(0).intersectsNode(el)&&el.textContent.includes(value)};
+   const trace=window.__kocR4N9SelectionDiagnostic;
+   if(trace){
+    try{if(!(result.actual&&result.value.length>=5))result.diagnostic=trace.snapshot();}
+    catch{if(!(result.actual&&result.value.length>=5))result.diagnostic={unavailable:'Passive drag snapshot failed'};}
+    finally{trace.stop();delete window.__kocR4N9SelectionDiagnostic;}
+   }else if(!(result.actual&&result.value.length>=5))result.diagnostic={unavailable:'No passive drag trace'};
+   return result;
   });
   assert.ok(selected.actual&&selected.value.length>=5,JSON.stringify({width,selected}));
   assert.equal(await toggle.getAttribute('aria-expanded'),'false','selecting summary text does not expand the result');
