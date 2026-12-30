@@ -1,0 +1,124 @@
+name: Isolated WebKit container identity diagnostic
+on:
+  push:
+    branches: [experimental/koc-webkit-container-identity-20261230-a01]
+    paths: [.github/workflows/webkit-container-identity-diagnostic.yml, tools/webkit_container_identity_diagnostic.py]
+permissions:
+  contents: read
+concurrency:
+  group: isolated-webkit-container-identity-20261230-a01
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: >-
+      ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-webkit-container-identity-20261230-a01' &&
+      github.event.before == 'd8995bfb8a24f8ea76af07c11391484aaab587d8' && github.event.after == github.sha &&
+      github.event.created == false && github.event.deleted == false && github.event.forced == false &&
+      github.run_attempt == 1 && github.actor == 'EMP1241' && github.actor_id == '64876321' &&
+      github.triggering_actor == 'EMP1241' && github.event.sender.id == 64876321 }}
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 65
+    env:
+      FROZEN_SOURCE: d8995bfb8a24f8ea76af07c11391484aaab587d8
+      FROZEN_TREE: 037538d3a574c97970226fb934d446cf17d6f0db
+      FROZEN_PRODUCT: 9951340adcb10385d5db196132a90ff470776c9a68788805d72e3fcc055dc75d
+      PLAYWRIGHT_VERSION: '1.64.1'
+      IMAGE: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact isolated source and one-shot event
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$FROZEN_SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-webkit-container-identity-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
+          [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/webkit-container-identity-diagnostic.yml\nA\ttools/webkit_container_identity_diagnostic.py')" ]]
+          [[ "$(sha256sum tools/webkit_container_identity_diagnostic.py | cut -d ' ' -f1)" = 54d3c3b52e352621eb88cc12ba7626ece842fef1bcbd5c9b372850cdf26aa495 ]]
+          python3 -B - <<'PY'
+          import json,os
+          from pathlib import Path
+          data=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          assert data['repository']['full_name']=='kingofcasuals/kingofcasuals.github.io'
+          assert data['repository']['private'] is False and data['repository']['visibility']=='public'
+          assert data['before']==os.environ['FROZEN_SOURCE'] and data['after']==os.environ['GITHUB_SHA']
+          assert data['ref']==os.environ['GITHUB_REF'] and all(data[k] is False for k in ('created','deleted','forced'))
+          assert data['sender']['id']==64876321 and data['sender']['login']=='EMP1241'
+          PY
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compare exact stock and immutable container mapped probes (not qualification)
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$(id -u)" != 0 && "$(uname -m)" = x86_64 ]]
+          [[ "$RUNNER_TEMP" = /home/runner/work/_temp && "$(realpath "$RUNNER_TEMP")" = "$RUNNER_TEMP" && -d "$RUNNER_TEMP" && ! -L "$RUNNER_TEMP" ]]
+          temp="$(mktemp -d "$RUNNER_TEMP/koc-webkit-container.XXXXXX")"
+          src="$(pwd -P)"
+          out_dir="$temp/site"
+          test_dir="$temp/npm"
+          helper="$src/tools/webkit_container_identity_diagnostic.py"
+          host_node="$(readlink -f "$(command -v node)")"
+          [[ -f "$host_node" && ! -L "$host_node" && -x "$host_node" ]]
+          [[ "$host_node" = /* && "$host_node" != *','* && "$src" != *','* && "$temp" != *','* ]]
+          export PATH="$(dirname "$host_node"):$PATH"
+          export GUIDE_BROWSER=webkit
+          clock() { python -B -c 'import time;print(time.monotonic_ns())'; }
+          stage() {
+            local phase="$1" begin end rc=0
+            shift
+            begin="$(clock)"
+            "$@" >"$temp/$phase.log" 2>&1 || rc=$?
+            end="$(clock)"
+            printf 'PHASE %s elapsed_ms=%s status=%s\n' "$phase" "$(( (end-begin)/1000000 ))" "$rc"
+            [[ "$rc" = 0 ]]
+          }
+          ordinary() {
+            node tools/check_war_atlas_cache_model.mjs &&
+            python -B tools/build_gaming.py "$out_dir" &&
+            python -B tools/check_caster_grant_baseline.py "$out_dir" &&
+            python -B tools/check_standalone_pointer_preflight.py . "$out_dir" &&
+            python -B tools/guide_cross_manifest.py . "$out_dir" "$GITHUB_SHA" &&
+            [[ "$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")" = "$FROZEN_PRODUCT" ]]
+          }
+          stage ordinary ordinary
+          stage npm npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          stage stock-install "$host_node" "$test_dir/node_modules/playwright/cli.js" install --with-deps webkit
+          stage stock-probe python -B "$helper" probe stock "$src" "$out_dir" "$test_dir/node_modules/playwright" "$host_node"
+          python -B "$helper" report-stock "$temp/stock-probe.log"
+          # Local inspect only; an existing image is not a cold-pull observation.
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then
+            printf 'HOLD image already present; no cold-pull evidence\n'
+            exit 2
+          fi
+          stage cold-image-pull docker pull --platform linux/amd64 "$IMAGE"
+          docker image inspect "$IMAGE" >"$temp/image.json"
+          python -B "$helper" inspect "$temp/image.json"
+          # Separate PID/network/mount namespaces; only localhost; no host credentials or Docker socket.
+          stage container-probe docker run --pull never --rm --init --platform linux/amd64 \
+            --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \
+            --mount "type=bind,source=$src,target=/work/src,readonly" \
+            --mount "type=bind,source=$out_dir,target=/work/site,readonly" \
+            --mount "type=bind,source=$test_dir/node_modules,target=/pw/node_modules,readonly" \
+            --mount "type=bind,source=$host_node,target=/hostnode/node,readonly" \
+            --env PATH=/hostnode:/usr/bin:/bin:/usr/local/bin --env HOME=/tmp/koc-home \
+            --env XDG_RUNTIME_DIR=/tmp/koc-runtime --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            --workdir /work/src --entrypoint /usr/bin/python3 "$IMAGE" \
+              -B /work/src/tools/webkit_container_identity_diagnostic.py probe container /work/src /work/site /pw/node_modules/playwright /hostnode/node
+          python -B "$helper" compare "$temp/stock-probe.log" "$temp/container-probe.log"
+          [[ -z "$(git status --porcelain --untracked-files=all)" ]]
