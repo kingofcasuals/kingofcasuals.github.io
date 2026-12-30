@@ -20,7 +20,8 @@ try{for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  const earlier=await hf4.innerText();
  a.equal(await hf4.locator('a[href="https://pathofexile2.com/community/post/15301"]').count(),1);
  a.match(earlier,/Cradle of Blood: You can use this Unique Flask at most once per second/);
- a.match(earlier,/in-game tooltip will show the limit in the next restart patch/);
+ a.match(earlier,/In its Dec[.] 17 notice, GGG said the tooltip would show the limit in the next restart patch[.]/);
+ a.doesNotMatch(earlier,/The in-game tooltip will show the limit|even before the in-game tooltip/);
  a.doesNotMatch(latest,/Restart the game to get the client changes/);
  a.match(earlier,/Cyclone: It no longer ignores chilled ground/);
  a.match(earlier,/The Vermin Lord: Fixed a bug/);

@@ -290,6 +290,14 @@ const cases=[
    });
    A.match(await tip2.innerText(),/third weapon set.*Restart the game/s);
    A.equal(await tip2.getByRole('link').getAttribute('href'),hotfix2Source);
+   const quality=gear.locator('#tip-item-quality-cap');
+   A.equal(await quality.count(),1);
+   A.ok(await quality.isVisible());
+   A.equal(await quality.locator(':scope > h3').innerText(),'Item quality: 50% cap');
+   A.equal(await quality.locator(':scope > p').first().innerText(),'An item’s own quality can reach 50%. Quality from another source does not count toward this cap. Before 1.0, the cap was 40%.');
+   A.deepEqual(await quality.getByRole('link').evaluateAll(es=>es.map(e=>[e.innerText,e.getAttribute('href'),e.target,e.rel])),[
+    ['GGG: item quality cap ↗','https://pathofexile2.com/community/post/683#item-changes','_blank','noopener noreferrer']
+   ]);
    for(const id of ['p100-lg-1','p100-end-1','p100-sup-new-skitterbots','p100-uni-2-the-hallowed-monarch']){
     await p.goto(base+'#'+id);
     const note=p.locator('#page-p100.active [data-eid="'+id+'"] [data-hotfix-100b-2]');

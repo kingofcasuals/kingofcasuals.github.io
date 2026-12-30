@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',process.argv[2]).href;
-const leagueCopy='Running a League Pinnacle Boss for points? Budget three points for that league’s Atlas tree, not six. This change doesn’t apply to Expedition.';
+const leagueCopy='Plan on three points for that league’s Atlas tree from a League Pinnacle Boss. The 1.0 change reduced the reward from six; it does not apply to Expedition.';
 const coreCopy='It takes 75 points to fill the Core Atlas tree in 1.0. Get them from marked Fortress maps or Atlas quest objectives. There are more points available than you need, so you can leave most Fortress maps for later. The old automatic Fortress completion mechanic is gone.';
 const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20League%20Pinnacle%20Bosses%20now%20award';
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
@@ -12,7 +12,7 @@ const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20Leagu
    await p.goto(base+'#page=tips');
    if(width<400)await p.addStyleTag({content:'html{font-size:200%!important}'});
    const tips=p.locator('#page-tips.active');
-   const card=tips.locator('.starter-card').filter({has:p.getByRole('heading',{name:'Budget three points, not six',exact:true,includeHidden:true})});
+   const card=tips.locator('.starter-card').filter({has:p.getByRole('heading',{name:'League Pinnacle Boss: three Atlas points',exact:true,includeHidden:true})});
    const section=card.locator('xpath=ancestor::details[1]'),summary=section.locator('summary');
    await summary.waitFor({state:'visible'});
    const commander=tips.locator('#tip-commander-queue');
