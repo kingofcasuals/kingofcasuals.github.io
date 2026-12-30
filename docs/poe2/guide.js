@@ -28,6 +28,17 @@ const PAGES = [
 ];
 
 
+const GUIDE_SITE_TITLE='King of Casuals | PoE 2 Companion';
+function setGuideTaskTitle(task=''){document.title=task?task+' | '+GUIDE_SITE_TITLE:GUIDE_SITE_TITLE;}
+function guideRouteTitle(pageId,updateHash){
+ if(pageId==='overview')return '';
+ if(pageId==='search-roadmap'&&!updateHash){
+  if(itemCatalogueHash())return 'Item catalogue';
+  if(filterRecordHash())return 'Loot-filter changes';
+ }
+ return PAGES.find(page=>page.id===pageId)?.label||'';
+}
+
 function isFullReleaseVersion(v){return /^1\.\d+\.\d+(?:[a-z]+(?:\d+)?)?$/i.test(String(v));}
 function versionParts(v){const m=String(v).match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);return m?[Number(m[1]),Number(m[2]),Number(m[3]),m[4].toLowerCase()]:[0,0,0,String(v)];}
 function comparePatchVersions(a,b){const x=versionParts(a.ver),y=versionParts(b.ver);for(let i=0;i<3;i++){if(x[i]!==y[i])return y[i]-x[i];}return y[3].localeCompare(x[3],undefined,{numeric:true});}
@@ -3442,6 +3453,7 @@ function reportItemCatalogueHistoryError(request){
  if(!list||!status)return false;
  const hash=location.hash,sequence=itemCatalogueSequence,wasInert=list.inert,wasHidden=list.hidden,wasStatusHidden=status.hidden,wasStatusInert=status.inert;
  const resume=itemCatalogueController?.suspendHistoryUpdate?.();
+ setGuideTaskTitle('Item catalogue');
  const notice=document.createElement('div');
  notice.dataset.itemHistoryError='';
  const message=document.createElement('p');
@@ -3736,6 +3748,10 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
      },
      navigate:changeItemCatalogue,attachArt,attachThumbnail,pruneCardArt,iconReferences,
      itemShareLink:id=>PUBLIC_GUIDE_URL+'#item='+encodeURIComponent(id),
+     onVerifiedDetailTitle:(id,name)=>{
+      if(currentPage==='search-roadmap'&&catalogueItemFromHash(location.hash)===id&&!pendingItemCatalogueHistory)
+       setGuideTaskTitle(name+' · Item catalogue');
+     },
      rememberItemLink:(id,hash,y)=>{
       if(itemCatalogueHash())history.replaceState({...lookupSearchState(),itemPatchOrigin:{id,hash,y}},'');
      },
@@ -6033,7 +6049,7 @@ document.addEventListener('click',event=>{
  searchSidebarAnalyticsButton=button&&document.activeElement===button&&event.isTrusted&&plainGemCatalogueClick(event)&&
   (event.detail===0||enter===button)?button:null;
 },true);
-function goPage(pageId,updateHash=true){
+function goPage(pageId,updateHash=true,mediaPatchDeparture=null){
  const searchFieldButton=pageId==='analytics'?searchSidebarAnalyticsButton:null;
  searchSidebarAnalyticsButton=null;
  // A failed edit was never committed; do not persist its visible draft as an
@@ -6047,7 +6063,8 @@ function goPage(pageId,updateHash=true){
    if(allowed()&&updateHash&&origin.to==='#page='+pageId&&document.activeElement===button)
     history.replaceState({...history.state,...lookupSearchState(),itemCatalogueQuery:document.getElementById('search-global').value,cataloguePagesReturn:origin},'');
   }
-  goPageReady(pageId,updateHash,false,false,searchFieldButton);
+  const instantMediaPatch=exactMediaPatchRouteCommit(mediaPatchDeparture,pageId,updateHash);
+  goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch);
  });
 }
 
@@ -6476,6 +6493,22 @@ const mediaVisits=new Map();
 const mediaDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let mediaVisitSequence=0,activeMediaVisit=null,activeMediaRouteHash=null,mediaRestoringReference=null;
 let pendingMediaShadowPointer=false;
+// Complete this exact committed native Media→History route without leaving
+// outgoing smooth motion that could compete with native Back.
+function mediaPatchRouteOrigin(event){
+ if(!(event instanceof HashChangeEvent)||!event.isTrusted||event.type!=='hashchange'||
+    location.hash!=='#page=p100'||event.newURL!==location.href||
+    event.oldURL!==new URL('#page=media',location.href).href||
+    currentPage!=='media'||activeMediaRouteHash!=='#page=media'||
+    activeMediaVisit===null||!mediaVisits.has(activeMediaVisit))return null;
+ return Object.freeze({visit:activeMediaVisit,sequence:guideViewSequence,to:location.href});
+}
+function exactMediaPatchRouteCommit(receipt,pageId,updateHash){
+ return Boolean(receipt&&pageId==='p100'&&updateHash===false&&
+  currentPage==='media'&&activeMediaRouteHash==='#page=media'&&activeMediaVisit===receipt.visit&&
+  mediaVisits.has(receipt.visit)&&location.href===receipt.to&&location.hash==='#page=p100'&&
+  guideViewSequence===receipt.sequence+1);
+}
 let homePagesNativeReturn=null;
 function clearHomePagesNativeReturn(owner=homePagesNativeReturn){
  if(!owner||homePagesNativeReturn!==owner)return;
@@ -6724,7 +6757,7 @@ function restoreMediaVisit(event){
  return true;
 }
 
-function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null) {
+function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null, instantMediaPatch = false) {
  if(updateHash){patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;currentTreeVisit=null;}
  if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
@@ -6779,6 +6812,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   }
 
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
+  setGuideTaskTitle(guideRouteTitle(pageId,updateHash));
   document.documentElement.removeAttribute('data-guide-boot-home');
   if(pageId==='p100')openGearRecipeArt();
   document.querySelectorAll('.nav-link[data-page], .page-tab[data-page]').forEach(btn => {
@@ -6845,7 +6879,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    // A Pages-owned mobile Home→Media transition must finish moving before
    // the user can return. Do not leave an outgoing smooth scroll running.
    const exactPagesMedia=homeToMedia&&homePagesOrigin&&restoreFocus&&pagesToggle.getClientRects().length;
-   window.scrollTo({top:0,behavior:exactPagesMedia?'instant':'auto'});
+   window.scrollTo({top:0,behavior:exactPagesMedia||instantMediaPatch?'instant':'auto'});
    if(pageId==='media')startMediaVisit();
   }
   if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length)){
@@ -10349,6 +10383,7 @@ function restoreRolloutOrigin(event,treeVisit){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const mediaPatchDeparture=mediaPatchRouteOrigin(event);
  const treeVisit=currentTreeTraversal(event);
  const closing=patchShortcutClosePending,rearming=patchShortcutRearmPending;
  patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;
@@ -10772,7 +10807,7 @@ function handleHashRoute(event) {
       return;
     }
     if(id==='p100'&&(restoreEntryAnalyticsOrigin(event)||restoreEntryClassesOrigin(event,departedEntryClassesArrival)))return;
-    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash(event);
+    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false,id==='p100'?mediaPatchDeparture:null);else showHomeFromHash(event);
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);
     if(DATA.patches.some(p=>p.ver===ver)){

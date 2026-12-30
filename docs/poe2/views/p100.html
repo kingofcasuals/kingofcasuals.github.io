@@ -688,10 +688,13 @@
           <button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('p100','REMOVED',this)" aria-pressed="false">REMOVED</button>
           <span class="result-count" id="count-p100" aria-live="polite"></span>
         </div>
-        <div class="patch-export">
-          <button type="button" class="btn" id="export-checked-p100" aria-describedby="export-help-p100" disabled>Download documented results (CSV)</button>
-          <small id="export-help-p100" class="release-notes">No documented results match.</small>
-        </div>
+        <details id="patch-export-options">
+          <summary>Export patch results (CSV)</summary>
+          <div class="patch-export">
+            <button type="button" class="btn" id="export-checked-p100" aria-describedby="export-help-p100" disabled>Download documented results (CSV)</button>
+            <small id="export-help-p100" class="release-notes">No documented results match.</small>
+          </div>
+        </details>
       </div>
 
       <details class="roll-box" id="skill-synergy-picker">

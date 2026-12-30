@@ -237,6 +237,15 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    // reader's exact departure position, not the earlier automation sample.
    const position=await p.evaluate(()=>window.mediaActivation);
    assert.equal(position?.hash,hash,'capture the exact activating trusted event');
+   if(width===390&&hash==='#page=p100'){
+    // The exact pointer departure must not start a smooth trip to the top
+    // that can outlive the destination and compete with native Back.
+    const motion=await p.evaluate(hash=>({
+     y:scrollY,calls:window.mediaBackScrollCalls.filter(c=>c.scope==='window'&&c.method==='scrollTo'&&
+      c.before.hash===hash&&c.arg[0]?.top===0).map(c=>({behavior:c.arg[0].behavior,after:c.after.y}))
+    }),hash);
+    assert.deepEqual(motion,{y:0,calls:[{behavior:'instant',after:0}]});
+   }
 
    if(hash==='#items'){
     await destination.getByRole('combobox',{name:'Search item catalogue',exact:true}).fill('Bladed Spear');

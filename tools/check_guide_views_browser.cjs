@@ -412,11 +412,13 @@ try{
  try{
   await failureRequested;
   assert.match(await p.locator('#guide-view-message').textContent(),/Loading Patch Analysis/);
+  assert.equal(await p.title(),'King of Casuals | PoE 2 Companion');
   assert.equal(await p.locator('#guide-view-retry').isVisible(),false,'Retry must be hidden while the view is loading');
  }finally{releaseFailure();}
  await p.locator('#guide-view-message').filter({hasText:/Couldn’t load/}).waitFor();
  await p.getByRole('button',{name:'Try again'}).waitFor();
  assert.equal(await p.locator('#page-overview.active').count(),1);
+ assert.equal(await p.title(),'King of Casuals | PoE 2 Companion');
  unavailable=false;
  await p.getByRole('button',{name:'Try again'}).click();
  await p.locator('#page-analytics.active').waitFor();
@@ -427,6 +429,7 @@ try{
  await clickStableButton(p,'btnPrevPage'); await p.locator('#page-overview.active').waitFor();
  settle();
  assert.equal(await p.locator('#page-classes.active').count(),0);
+ assert.equal(await p.title(),'King of Casuals | PoE 2 Companion');
  await p.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});
  await p.locator('#note-revisions-1\\.0\\.0[open]').waitFor();
  console.log('PASS 503 retry, stale navigation, and existing amendments link');

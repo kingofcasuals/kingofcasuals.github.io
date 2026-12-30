@@ -17,7 +17,7 @@ function currentCurrencyGuideIllustration(row){
     row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed'))return null;
  return pin[2];
 }
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, attachThumbnail = () => {}, pruneCardArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}, itemShareLink = () => ''}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, attachThumbnail = () => {}, pruneCardArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}, itemShareLink = () => '', onVerifiedDetailTitle = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -8903,7 +8903,7 @@ function renderNamedUpgrade(envelope,row){
     });
     let usedPhoneReveal=false;
     const request = async () => {
-     let readyForReveal=false;
+     let readyForReveal=false,verifiedTitleName='';
      body.replaceChildren(create('p','Loading item details…'));
      try {
       const record=await loadDetails(row.id);
@@ -8912,6 +8912,8 @@ function renderNamedUpgrade(envelope,row){
        ||record.record.archive_variant_qualifier!==row.archive_variant_qualifier
        ||(row.archive_variant_qualifier&&((!row.historical_identity&&!row.reviewed_properties)||record.record.name!==row.name
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
+      if(record.record.name===row.name&&record.record.kind===row.kind&&record.record.slot===row.slot&&record.record.variant===row.variant)
+       verifiedTitleName=name+(row.historical_identity?' (older item)':'');
       const stillHere=Math.abs(scrollY-atOpen)<2;
       const projectedTooltip=record.current_projected_tooltip?renderNamedWeaponTooltip(record,row):null;
       const armourNext=renderNextArmour(record,row);
@@ -9698,6 +9700,10 @@ function renderNamedUpgrade(envelope,row){
         box.scrollIntoView({block:'nearest',behavior:'instant'});
       });
      }finally{
+      // Publish only the successfully rendered exact item, never a typed query or stale response.
+      if(readyForReveal&&verifiedTitleName&&generation===ticket&&mode&&selection===row.id&&
+         root.classList.contains('active')&&!home.hidden&&box.isConnected&&!box.hidden)
+       onVerifiedDetailTitle(row.id,verifiedTitleName);
       if(phoneReveal&&!usedPhoneReveal){
        usedPhoneReveal=true;
        const reveal=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{

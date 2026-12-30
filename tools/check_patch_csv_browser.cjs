@@ -93,6 +93,12 @@ const verifyCsvPrimitives=async()=>{
  await p.goto(base+'#patch=1.0.0',{waitUntil:'domcontentloaded'});
  await p.locator('#page-p100.active').waitFor();
  const shown=p.locator('#container-p100 [data-eid]');
+ const exportOptions=p.locator('#patch-export-options'),exportSummary=exportOptions.locator('summary');
+ assert.equal(await exportOptions.getAttribute('open'),null);
+ assert.equal(await download.isVisible(),false);
+ await exportSummary.press('Enter');
+ assert.equal(await exportOptions.getAttribute('open'),'');
+ assert.ok(await exportSummary.evaluate(el=>el===document.activeElement));
  const full=await get();
  const help=p.locator('#export-help-p100');
  assert.equal(await download.getAttribute('aria-describedby'),'export-help-p100');

@@ -53,9 +53,11 @@ const base = new URL('/', process.argv[2]).href;
         await outer.press('Enter');
         const retry = detail.getByRole('button', { name: 'Retry item details', exact: true });
         await retry.waitFor({ timeout: 5000 });
+        assert.equal(await page.title(),'Item catalogue | King of Casuals | PoE 2 Companion');
         await page.waitForFunction(() => window.catalogueFrames.length === 1);
         await retry.press('Enter');
         await detail.getByText('Loading item details…', { exact: true }).waitFor();
+        assert.equal(await page.title(),'Item catalogue | King of Casuals | PoE 2 Companion');
         await page.waitForFunction(el => el === document.activeElement, await detail.elementHandle());
         const before = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
         await page.evaluate(() => window.releaseCatalogueFocus());
@@ -65,11 +67,13 @@ const base = new URL('/', process.argv[2]).href;
         await detail.locator('dl > dt:text-is("Base item") + dd').waitFor();
         assert.equal(await detail.evaluate(el => el === document.activeElement), true);
         assert.equal(attempts, 2);
+        assert.equal(await page.title(),'Beetlebite · Item catalogue | King of Casuals | PoE 2 Companion');
         // Without a competing focus move, a normal keyboard Close still
         // returns to the exact catalogue Details trigger.
         const close = detail.getByRole('button', { name: 'Close item details', exact: true });
         await close.press(width === 1920 ? 'Escape' : 'Enter');
         await detail.waitFor({ state: 'detached' });
+        assert.equal(await page.title(),'Item catalogue | King of Casuals | PoE 2 Companion');
         await page.waitForFunction(el => el === document.activeElement, await outer.elementHandle());
         await search.fill('');
         assert.equal(await search.evaluate(el => el === document.activeElement), true);

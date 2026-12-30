@@ -21,6 +21,7 @@ const base=new URL('/',process.argv[2]).href;
     a.equal(await returning.getAttribute('open'),null);
     const rollout=p.locator('#page-tips [aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]');
     await summary.waitFor();
+    a.equal(await p.title(),'Tips | King of Casuals | PoE 2 Companion');
     const heights=[];
     for(const size of [100,200]){
      await p.evaluate(z=>{document.documentElement.style.fontSize=z+'%'},size);
