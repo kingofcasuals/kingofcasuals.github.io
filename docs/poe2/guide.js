@@ -10007,7 +10007,21 @@ function tipsCraftingRolloutSelector(openerId,to){
  const sockets=['lesser-jeweller-s-orb','greater-jeweller-s-orb','perfect-jeweller-s-orb'].find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
  return sockets?'#page-tips #gem-reshaping-details[open] #tip-gem-sockets #'+openerId+'[href="'+to+'"]':null;
 }
+const shortSessionChoices=Object.freeze({
+ '#short-session-tip-30':Object.freeze(['home-short-session-30','short-session-choice-30']),
+ '#short-session-tip-60':Object.freeze(['home-short-session-60','short-session-choice-60']),
+ '#short-session-tip-120':Object.freeze(['home-short-session-120','short-session-choice-120'])
+});
+function shortSessionChoice(to,openerId){
+ const choice=Object.hasOwn(shortSessionChoices,to)?shortSessionChoices[to]:null;
+ return choice&&(arguments.length===1||openerId===choice[0])?choice:null;
+}
+function shortSessionChoiceLink(link){
+ return !!link&&link.getAttribute('href')===link.hash&&!!shortSessionChoice(link.hash,link.id);
+}
 function rolloutSelector(page,to,openerId){
+ if(page==='overview'&&shortSessionChoice(to))
+  return shortSessionChoice(to,openerId)?'#page-overview #'+openerId+'[href="'+to+'"]':null;
  if(page==='overview'&&to==='#returning-player-tips'&&openerId==='home-returning-player')
   return '#page-overview #home-returning-player[href="#returning-player-tips"]';
  if(page==='overview'&&to==='#short-session-tip'&&openerId==='home-short-session')
@@ -10293,7 +10307,10 @@ document.addEventListener('click',event=>{
  const exactPointer=event.detail>0&&event.target.closest?.('#global-stormweaver-overview,[data-global-search-tip]');
  const searchShortcutPointer=currentStormweaverShortcut(exactPointer)||currentSearchTip(exactPointer)?exactPointer:null;
  const homeReturningPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-returning-player[href="#returning-player-tips"]');
- const homeShortSessionPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-short-session[href="#short-session-tip"]');
+ const generalShortSessionPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-short-session[href="#short-session-tip"]');
+ const shortSessionCandidate=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active .home-entry-tagline a[href]');
+ const homeShortSessionPointer=generalShortSessionPointer||
+  (shortSessionChoiceLink(shortSessionCandidate)&&shortSessionCandidate);
  const craftingCandidate=event.detail>0&&currentPage==='tips'&&location.hash==='#page=tips'&&
   event.target.closest?.('#page-tips.active #tip-first-weapon-crafting a[href]');
  const craftingSelector=craftingCandidate&&tipsCraftingRolloutSelector(craftingCandidate.id,craftingCandidate.hash);
@@ -10357,6 +10374,7 @@ function restoreRolloutOrigin(event,treeVisit){
  if(!departed||!origin||departed.document!==rolloutDocument||origin.document!==rolloutDocument||
   departed.key!==origin.key||from!==origin.to||departed.to!==origin.to||
   location.hash!==origin.from||!Number.isFinite(origin.y)||(!Object.hasOwn(rolloutOriginSelectors,origin.page)&&origin.page!=='search-roadmap'))return false;
+ if(origin.page==='overview'&&shortSessionChoice(origin.to)&&!shortSessionChoice(origin.to,origin.openerId))return false;
  if(origin.page==='tips'&&origin.openerId?.startsWith('tip-crafting-')&&
     !tipsCraftingRolloutSelector(origin.openerId,origin.to))return false;
  if(origin.pointerCrafting||departed.pointerCrafting){
@@ -10633,23 +10651,25 @@ function handleHashRoute(event) {
     }));
    });
   }
-  else if(h==='short-session-tip'){
+  else if(h==='short-session-tip'||shortSessionChoice(location.hash)){
+   const to=location.hash,choice=shortSessionChoice(to);
    // The exact Home link opens just the existing session advice in its plan.
    // A cold virtual bookmark does not create a fictitious Home receipt.
    routeToGuideView('tips',()=>{
-    if(location.hash!=='#short-session-tip')return;
+    if(location.hash!==to)return;
     goPageReady('tips',false,true);
     const plan=document.querySelector('#page-tips.active #launch-plan');
     const box=plan?.querySelector('#tips-short-session'),summary=box?.querySelector(':scope > summary');
-    if(!summary)return;
+    const target=choice?box?.querySelector(':scope > .roll-body > #'+choice[1]):summary;
+    if(!target)return;
     plan.open=true;box.open=true;
-    summary.focus({preventScroll:true});
-    const align=()=>window.scrollBy({top:summary.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    target.focus({preventScroll:true});
+    const align=()=>window.scrollBy({top:target.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
     align();
-    const seq=guideViewSequence,allowed=itemArrival('#short-session-tip');
+    const seq=guideViewSequence,allowed=itemArrival(to);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     if(!allowed()||seq!==guideViewSequence||document.activeElement!==summary)return;
-     const r=summary.getBoundingClientRect(),bottom=(visualViewport?.height||innerHeight);
+     if(!allowed()||seq!==guideViewSequence||document.activeElement!==target)return;
+     const r=target.getBoundingClientRect(),bottom=(visualViewport?.height||innerHeight);
      if(r.top<globalSearchViewportTop()+4||r.bottom>bottom-4)align();
     }));
    });

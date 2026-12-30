@@ -496,7 +496,10 @@ const base=new URL('/',process.argv[2]).href;
     await sessionHome.waitFor();
     a.equal(await sessionHome.innerText(),'For that hour after the kids go to bed. Plan tonight →');
     a.equal(await sessionHome.getAttribute('href'),'#short-session-tip');
-    a.equal(await p.locator('#page-overview.active .home-entry-tagline a').count(),1);
+    const sessionChoices=[['30','30 min','30 minutes: get to the next checkpoint or town, check your weapon and flasks, and call it a night when you need to.'],['60','1 hour','One hour: try one new skill or support, finish a quest, and upgrade something that is actually holding you back.'],['120','2 hours',"Two hours: push the campaign or explore a league encounter; don't feel obligated to keep pace with streamers."]];
+    a.deepEqual(await p.locator('#page-overview.active .home-entry-tagline a').evaluateAll(nodes=>nodes.map(n=>[n.id,n.getAttribute('href'),n.textContent])),[
+     ['home-short-session','#short-session-tip','For that hour after the kids go to bed. Plan tonight →'],
+     ...sessionChoices.map(([n,label])=>['home-short-session-'+n,'#short-session-tip-'+n,label])]);
     const sessionOrigin=await p.evaluate(()=>[location.hash,history.length]);
     const homeSessionArt=async()=>{
      await p.waitForFunction(()=>{
@@ -550,6 +553,48 @@ const base=new URL('/',process.argv[2]).href;
     await p.goBack();await exactSessionReturn();await p.goForward();await exactSessionAnswer();await p.goBack();await exactSessionReturn();
     await p.goto('about:blank');await p.goto(base+'#short-session-tip',{waitUntil:'domcontentloaded'});
     await exactSessionAnswer();a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
+    // Keep each finite choice on the same native Home return contract.
+    const choiceFocusHit=selector=>p.waitForFunction(selector=>{
+     const el=document.querySelector(selector);if(!el||document.activeElement!==el)return false;
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     const rs=[...el.getClientRects()].filter(r=>r.width&&r.height);
+     return rs.length>0&&rs.every(r=>r.top>=edge-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))&&document.documentElement.scrollWidth<=innerWidth+1;
+    },selector);
+    for(const [n,label,advice] of sessionChoices){
+     await p.goto(base);
+     const source='#page-overview.active #home-short-session-'+n;
+     const target='#page-tips.active #launch-plan[open] #tips-short-session[open] #short-session-choice-'+n;
+     const to='#short-session-tip-'+n,link=p.locator(source);
+     const checkChoice=async()=>{
+      await choiceFocusHit(target);a.equal(await p.evaluate(()=>location.hash),to);
+      a.equal(await p.locator(target).innerText(),advice);
+      a.equal(await section.locator('#tips-first-session').getAttribute('open'),null);
+      a.equal(await returning.getAttribute('open'),null);
+     };
+     await link.waitFor();a.equal(await link.innerText(),label);await homeSessionArt();
+     await sessionHome.press('Tab');
+     if(n!=='30')await p.keyboard.press('Tab');
+     if(n==='120')await p.keyboard.press('Tab');
+     await choiceFocusHit(source);
+     const before=await p.evaluate(()=>[location.hash,history.length]);
+     if(width===390){
+      const hit=await link.evaluate(async el=>{
+       const sample=()=>{const r=el.getClientRects()[0],x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,ok:el===document.activeElement&&el.contains(document.elementFromPoint(x,y))};};
+       const a=sample();await new Promise(requestAnimationFrame);const b=sample();await new Promise(requestAnimationFrame);const c=sample();
+       return {x:c.x,y:c.y,settled:a.ok&&b.ok&&c.ok&&a.x===b.x&&b.x===c.x&&a.y===b.y&&b.y===c.y};
+      });a.ok(hit.settled,'native choice origin hit and stable for three frames');await p.mouse.click(hit.x,hit.y);
+     }
+     else await p.keyboard.press('Enter');
+     await checkChoice();a.equal(await p.evaluate(()=>history.length),before[1]+1);
+     await p.goBack();await choiceFocusHit(source);a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),[before[0],before[1]+1]);
+     const art=await homeSessionArt();a.equal(art.fit,'cover');a.equal(art.position,'57% 50%');a.equal(art.overflow,false);
+     a.equal(art.stagePosition,homeBeforeArt.stagePosition);
+     a.ok(art.stage.every((v,i)=>Math.abs(v-art.image[i])<=1.5),JSON.stringify(art));
+     if(width>=741)a.ok(art.stage.every((v,i)=>Math.abs(v-homeBeforeArt.stage[i])<=1.5),JSON.stringify({before:homeBeforeArt,after:art}));
+     await p.goForward();await checkChoice();await p.goBack();await choiceFocusHit(source);
+     await p.goto('about:blank');await p.goto(base+to,{waitUntil:'domcontentloaded'});
+     await checkChoice();a.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
+    }
     // Direct cold item navigation must not fabricate a prior Tips owner.
     await p.goto('about:blank');
     await p.goto(base+'#item=currency%3Achaos-orb%3Aregular',{waitUntil:'domcontentloaded'});

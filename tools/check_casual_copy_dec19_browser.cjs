@@ -507,6 +507,35 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   };
   // The shareable answer has complete initial HTML and the same authored list bodies as Tips.
   await p.goto(base+'#page=tips');
+  // Tips printing uses existing disclosure state without opening or changing it.
+  const printTip=p.locator('#page-tips.active #tips-print-cue');
+  await printTip.waitFor();
+  assert.equal(await printTip.innerText(),'Open the sections you need, then use your browser’s Print menu to print or save as PDF.');
+  const firstTip=p.locator('#page-tips.active #tips-first-session');
+  const closedTip=p.locator('#page-tips.active #tips-returning-player');
+  assert.equal(await firstTip.getAttribute('open'),null);assert.equal(await closedTip.getAttribute('open'),null);
+  await firstTip.locator(':scope > summary').click();
+  const printState=()=>p.evaluate(()=>({hash:location.hash,length:history.length,opened:[...document.querySelectorAll('#page-tips details')].map(e=>e.open)}));
+  const beforeTipsPrint=await printState();
+  try{
+   await p.emulateMedia({media:'print'});
+   const print=await p.evaluate(()=>{
+    const visible=el=>!!el&&el.getClientRects().length>0;
+    const first=document.querySelector('#tips-first-session'),source=first?.querySelector('.release-notes a[href^="https://"]');
+    const root=getComputedStyle(document.documentElement);
+    return {media:matchMedia('print').matches,light:root.colorScheme==='light'&&root.backgroundColor==='rgb(255, 255, 255)'&&root.color==='rgb(17, 17, 17)',
+     chrome:['.sidebar','.mobile-bar','.top-chrome','.guide-end','#guide-backdrop','#tips-print-cue'].every(s=>!visible(document.querySelector(s))),
+     first:visible(first)&&visible(first.querySelector(':scope > summary'))&&visible(first.querySelector('.starter-card h3')),
+     source:visible(source)&&getComputedStyle(source,'::after').content.includes(source.getAttribute('href')),
+     closed:!visible(document.querySelector('#tips-returning-player')),width:document.documentElement.scrollWidth<=innerWidth+1};
+   });
+   assert.deepEqual(print,{media:true,light:true,chrome:true,first:true,source:true,closed:true,width:true});
+   assert.deepEqual(await printState(),beforeTipsPrint);
+  }finally{await p.emulateMedia({media:null});}
+  assert.ok(await p.evaluate(()=>matchMedia('screen').matches&&!matchMedia('print').matches));
+  assert.deepEqual(await printState(),beforeTipsPrint);assert.ok(await printTip.isVisible());
+  await firstTip.locator(':scope > summary').click();
+  assert.equal(await firstTip.getAttribute('open'),null);
   const checklist=p.locator('#page-tips.active #campaign-rewards-page');
   await checklist.waitFor({state:'visible'});
   const actIds=Array.from({length:6},(_,i)=>'act'+(i+1)+'-permanent-rewards');
