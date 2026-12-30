@@ -423,6 +423,87 @@ def verify_files(directory,rows,warm=None):
         # Hash before parsing archive metadata; never unpack/install preflight bytes.
         out=one_control(run(["/usr/bin/dpkg-deb","-f",str(p),"Package","Version","Architecture"])[0])
         require(tuple(out.get(k) for k in ("Package","Version","Architecture"))==(r["package"],r["version"],r["arch"]),"verified archive internal identity mismatch")
+# Experimental cross-job cache: public .deb payload only, never a trust source.
+CACHE_NAME="koc-webkit-apt-payload-v9"
+CACHE_RECEIPT=CACHE_NAME+".receipt.json"
+CACHE_PAYLOAD_CAP=448*1024*1024
+CACHE_FILE_CAP=1024
+CACHE_SCHEMA="koc-webkit-apt-v9"
+def cache_rows_ok(rows,digest):
+    require(type(rows) is list and 0<len(rows)<=CACHE_FILE_CAP and sha(canonical(rows))==digest,"cache plan identity/count mismatch")
+    seen=set();total=0
+    for r in rows:
+        require(set(r)=={"package","version","arch","filename","path","size","sha256","old_version"} and archive_name(r["package"],r["version"],r["arch"])==r["filename"] and HEX.fullmatch(r["sha256"]) and type(r["size"]) is int and 0<r["size"]<=CAP and (r["old_version"] is None or VER.fullmatch(r["old_version"])),"invalid cache plan row")
+        pool(r["path"]);require(r["filename"] not in seen,"duplicate cache plan name");seen.add(r["filename"]);total+=r["size"]
+    require(rows==sorted(rows,key=lambda r:r["filename"]) and len({r["path"] for r in rows})==len(rows) and total<=CACHE_PAYLOAD_CAP,"noncanonical/duplicate-path/oversized cache plan")
+    return total
+def cache_key(context):
+    expected={"schema","run_id","attempt","image","os","arch","apt","dpkg","bundle","browsers","request","revision","engine","verifier","plan"}
+    require(set(context)==expected and context["schema"]==CACHE_SCHEMA and re.fullmatch(r"[1-9][0-9]{0,19}",context["run_id"]) and context["attempt"]=="1","unapproved cache run identity")
+    require(context["image"]=="20261129.29.1" and context["os"]=="ubuntu-24.04-noble" and context["arch"]=="amd64" and VER.fullmatch(context["apt"]) and VER.fullmatch(context["dpkg"]) and context["bundle"]==BUNDLE_SHA and context["browsers"]==BROWSERS_SHA and context["request"]==REQUEST_SHA and context["revision"]==REV and context["engine"]==WEBKIT and HEX.fullmatch(context["verifier"]) and HEX.fullmatch(context["plan"]),"unapproved cache toolchain")
+    return CACHE_SCHEMA+"-"+context["run_id"]+"-"+context["attempt"]+"-"+sha(canonical(context))
+def cache_context(rows,digest,image,original,config):
+    cache_rows_ok(rows,digest)
+    return {"schema":CACHE_SCHEMA,"run_id":config["run_id"],"attempt":config["attempt"],"image":image,"os":"ubuntu-24.04-noble","arch":"amd64","apt":original.get(("apt","amd64"),""),"dpkg":original.get(("dpkg","amd64"),""),"bundle":BUNDLE_SHA,"browsers":BROWSERS_SHA,"request":REQUEST_SHA,"revision":REV,"engine":WEBKIT,"verifier":sha(Path(__file__).read_bytes()),"plan":digest}
+def cache_dir_open(config):
+    temp=config["runner_temp"];uid=config["uid"]
+    require(type(uid) is int and uid>0 and pwd.getpwuid(uid).pw_uid==uid and isinstance(temp,Path) and temp.is_absolute() and temp.resolve(strict=True)==temp,"unsafe cache temp identity")
+    s=temp.lstat();require(stage_mode_ok(s.st_mode,s.st_uid,(uid,)),"unsafe cache temp parent")
+    path=temp/CACHE_NAME
+    fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+    try:
+        st=os.fstat(fd);require(stage_mode_ok(st.st_mode,st.st_uid,(uid,)),"unsafe cache payload directory")
+        return fd,temp/CACHE_RECEIPT
+    except BaseException:os.close(fd);raise
+def cache_file_mode(mode,uid,nlink,size,expected_uid,cap):
+    return regular(mode,uid,nlink,size,cap,root=False,owners=(expected_uid,)) and stat.S_IMODE(mode) in (0o400,0o440,0o444,0o600,0o640,0o644)
+def cache_read_at(fd,r,uid):
+    name=r["filename"];require(TOKEN.fullmatch(name) and name.endswith(".deb"),"unsafe cache file name")
+    f=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,dir_fd=fd)
+    with os.fdopen(f,"rb") as stream:
+        s=os.fstat(stream.fileno());require(cache_file_mode(s.st_mode,s.st_uid,s.st_nlink,s.st_size,uid,r["size"]),"unsafe restored cache file")
+        data=stream.read(r["size"]+1);e=os.fstat(stream.fileno())
+        require((s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,s.st_mode,s.st_uid)==(e.st_dev,e.st_ino,e.st_size,e.st_mtime_ns,e.st_ctime_ns,e.st_mode,e.st_uid),"cache file changed while read")
+        bytes_ok(r,data);return data
+def cache_payload_verify(fd,rows,uid,warm=None):
+    names=os.listdir(fd);names_ok(names,rows)
+    if warm is not None:safe_stage(warm);require(not any(warm.iterdir()),"nonempty cache install stage")
+    for r in rows:
+        data=cache_read_at(fd,r,uid)
+        if warm is not None:
+            dest=warm/r["filename"];f=os.open(dest,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)
+            with os.fdopen(f,"wb") as stream:stream.write(data)
+            bytes_ok(r,read_regular(dest,r["size"]))
+    require(set(os.listdir(fd))==set(names),"cache payload layout changed")
+    if warm is not None:verify_files(warm,rows)
+def seed_payload(rows,context,config,warm):
+    key=cache_key(context);size=cache_rows_ok(rows,context["plan"])
+    fd,receipt=cache_dir_open(config);uid=config["uid"];gid=pwd.getpwuid(uid).pw_gid
+    try:
+        require(not os.listdir(fd),"seed payload directory not empty")
+        for r in rows:
+            data=read_regular(warm/r["filename"],r["size"]);bytes_ok(r,data)
+            f=os.open(r["filename"],os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644,dir_fd=fd)
+            with os.fdopen(f,"wb") as stream:
+                stream.write(data);stream.flush();os.fchown(stream.fileno(),uid,gid);os.fchmod(stream.fileno(),0o644)
+        cache_payload_verify(fd,rows,uid)
+    finally:os.close(fd)
+    # Root-owned local receipt outside the cache path, only for final seed
+    # byte recheck after install/smoke. Never transported to the fresh runner.
+    data=canonical({"context":context,"rows":rows,"key":key})
+    f=os.open(receipt,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
+    with os.fdopen(f,"wb") as stream:stream.write(data)
+    emit("cache_seed_payload_prepared",key=key,plan_sha256=context["plan"],bytes=size,count=len(rows),cache_write=False)
+def verify_seed(config):
+    require(os.geteuid()==0,"cache seed verification requires root")
+    fd,receipt=cache_dir_open(config)
+    try:
+        r=strict_json(read_regular(receipt,META_CAP));require(set(r)=={"context","rows","key"},"unexpected seed receipt")
+        c=r["context"];key=cache_key(c);size=cache_rows_ok(r["rows"],c["plan"])
+        require(r["key"]==key and c["run_id"]==config["run_id"] and c["attempt"]==config["attempt"] and c["verifier"]==sha(Path(__file__).read_bytes()),"seed receipt context drift")
+        cache_payload_verify(fd,r["rows"],config["uid"])
+    finally:os.close(fd)
+    emit("CACHE_SEED_READY",key=key,plan_sha256=c["plan"],bytes=size,count=len(r["rows"]),cache_write=False)
 def tampered_release_rejected(raw,private,home,ring):
     require(raw.count(b"Origin: Ubuntu")==1,"no unique signed Release origin for negative control")
     bad=private/"negative-inrelease";bad.write_bytes(raw.replace(b"Origin: Ubuntu",b"Origin: Xbuntu",1))
@@ -442,7 +523,7 @@ def index_binding(r):
     inrelease=LISTS/(m[1]+"_InRelease")
     # A detached Release.gpg is intentionally unsupported here, not assumed equivalent.
     return pocket,component,arch,path,inrelease
-def actual(pw,proofpath,image):
+def actual(pw,proofpath,image,cache=None):
     require(os.geteuid()==0 and re.fullmatch(r"[0-9.]{8,40}",image),"not explicit root Ubuntu image probe")
     osr=Path("/etc/os-release").read_text()
     require(all(x in osr.splitlines() for x in ('ID=ubuntu','VERSION_ID="24.04"','VERSION_CODENAME=noble')),"unsupported runner OS")
@@ -520,12 +601,27 @@ def actual(pw,proofpath,image):
             require(read_regular(STOCK,META_CAP)==sr and read_regular(MIRRORS,META_CAP)==mir and read_regular(KEY,META_CAP,allow_writable=True)==rawkey and run(["/usr/bin/apt-config","dump"])[0]==cfg,"APT trust/config drift")
             require(all(read_regular(p,INDEX_CAP,hash_only=True)==s for p,s in snapshots.items()),"signed metadata/index drift")
             require(all(release_index(text,pocket,component,arch,time.time())==expected for text,pocket,component,arch,expected in bindings),"signed metadata expired before installation")
-        no_drift();cold=stage(root,"cold");warm=stage(root,"warm")
-        coldlog,_,sec=run(apt_args(request,cold,flags=("--download-only",)),timeout=3000)
-        metrics=[l for l in coldlog.splitlines() if re.fullmatch(r"(?:Need to get|Fetched) [0-9., /KMGTBkmsin()]+(?: of archives\.)?",l)]
-        emit("cold_acquisition",seconds=sec,verified_plan_bytes=sum(r["size"] for r in rows),native_transfer_summary=metrics[:4])
-        no_drift();t=time.monotonic();verify_files(cold,rows,warm);verify_files(warm,rows)
-        emit("verified_copy",seconds=round(time.monotonic()-t,3),plan_sha256=digest)
+        no_drift();warm=stage(root,"warm")
+        context=cache_context(rows,digest,image,original,cache) if cache is not None else None
+        if cache is not None and cache["phase"]=="restore":
+            key=cache_key(context)
+            require(key==cache["expected_key"],"fresh authenticated plan/toolchain differs from saved exact cache key")
+            # Restore-only job has no cold acquisition branch or cache write.
+            # Quarantined unprivileged bytes remain untrusted until copied and
+            # hashed into a fresh root-owned stage with exact dpkg identity.
+            fd,_=cache_dir_open(cache);t=time.monotonic()
+            try:cache_payload_verify(fd,rows,cache["uid"],warm)
+            finally:os.close(fd)
+            no_drift();emit("verified_fresh_runner_copy",seconds=round(time.monotonic()-t,3),key=key,plan_sha256=digest,bytes=sum(r["size"] for r in rows),count=len(rows),cold_payload_download=False)
+        else:
+            cold=stage(root,"cold")
+            coldlog,_,sec=run(apt_args(request,cold,flags=("--download-only",)),timeout=3000)
+            metrics=[l for l in coldlog.splitlines() if re.fullmatch(r"(?:Need to get|Fetched) [0-9., /KMGTBkmsin()]+(?: of archives\.)?",l)]
+            emit("cold_acquisition",seconds=sec,verified_plan_bytes=sum(r["size"] for r in rows),native_transfer_summary=metrics[:4])
+            no_drift();t=time.monotonic();verify_files(cold,rows,warm);verify_files(warm,rows)
+            emit("verified_copy",seconds=round(time.monotonic()-t,3),plan_sha256=digest)
+            if cache is not None:
+                require(cache["phase"]=="seed","unsupported cache phase");seed_payload(rows,context,cache,warm)
         no_drift();p,u=solve(request,stage(root,"plan-empty-again"),stock_hosts)
         require(p==plan and u==uris,"native solver changed before install")
         no_drift();verify_files(warm,rows);no_drift()
@@ -533,7 +629,8 @@ def actual(pw,proofpath,image):
         log,_,sec=run(apt_args(request,warm,flags=("--no-download",)),timeout=900)
         require(not re.search(r"(?m)^Get:\d+",log),"unexpected package download")
         parity(original,installed(),rows)
-        emit("PASS_NO_DOWNLOAD_SAME_HOST",seconds=sec,plan_sha256=digest,count=len(rows),actual_install=True,apt_no_download=True,package_get_lines=0,fresh_runner_restore=False,cache_write=False)
+        restored=cache is not None and cache["phase"]=="restore"
+        emit("PASS_NO_DOWNLOAD_FRESH_RUNNER" if restored else "PASS_NO_DOWNLOAD_SAME_HOST",seconds=sec,plan_sha256=digest,count=len(rows),actual_install=True,apt_no_download=True,package_get_lines=0,fresh_runner_restore=restored,cache_write=False)
 
 def self_test():
     pos=0;neg=0
@@ -724,16 +821,37 @@ def self_test():
     no(lambda:adapt_groups({**observed,"tools":json.dumps(strict_json(observed["tools"]))}))
     no(lambda:adapt_groups({"webkit":observed["webkit"]}))
     no(lambda:adapt_groups({**observed,"firefox":observed["tools"]}))
+    d=sha(canonical(rows));v={"schema":CACHE_SCHEMA,"run_id":"123456","attempt":"1","image":"20261129.29.1","os":"ubuntu-24.04-noble","arch":"amd64","apt":"2.8.4ubuntu0.1","dpkg":"1.22.6ubuntu6","bundle":BUNDLE_SHA,"browsers":BROWSERS_SHA,"request":REQUEST_SHA,"revision":REV,"engine":WEBKIT,"verifier":"a"*64,"plan":d}
+    yes(lambda:require(cache_rows_ok(rows,d)==len(raw) and re.fullmatch(r"koc-webkit-apt-v9-123456-1-[0-9a-f]{64}",cache_key(v)),"exact bounded cache key/plan"))
+    yes(lambda:require(cache_key(dict(v,run_id="123457"))!=cache_key(v),"fresh experimental run namespace"))
+    yes(lambda:require(cache_key(dict(v,plan="b"*64))!=cache_key(v),"plan changes key"))
+    yes(lambda:require(cache_key(dict(v,apt="2.8.5"))!=cache_key(v),"APT pin changes key"))
+    for change in ({"attempt":"2"},{"run_id":"../1"},{"image":"other"},{"arch":"arm64"},{"bundle":"b"*64},{"verifier":"bad"},{"plan":"x"*64},{"mirror":"unapproved"}):
+        no(lambda change=change:cache_key(dict(v,**change)))
+    no(lambda:cache_rows_ok(rows,"0"*64))
+    for bad in ([],rows+rows,[dict(rows[0],path="pool/../x.deb")],[dict(rows[0],size=CACHE_PAYLOAD_CAP+1)],[dict(rows[0],sha256="not-a-hash")],[dict(rows[0],filename="../bad.deb")],[dict(rows[0],metadata="not payload")]):
+        no(lambda bad=bad:cache_rows_ok(bad,sha(canonical(bad))))
+    yes(lambda:require(cache_file_mode(stat.S_IFREG|0o644,1001,1,len(raw),1001,len(raw)),"runner public cache file"))
+    for mode,owner,links in ((stat.S_IFLNK|0o777,1001,1),(stat.S_IFREG|0o666,1001,1),(stat.S_IFREG|0o664,1001,1),(stat.S_IFREG|0o755,1001,1),(stat.S_IFREG|0o4644,1001,1),(stat.S_IFREG|0o644,0,1),(stat.S_IFREG|0o644,1001,2)):
+        no(lambda mode=mode,owner=owner,links=links:require(cache_file_mode(mode,owner,links,len(raw),1001,len(raw)),"unsafe cache payload file"))
     emit("SYNTHETIC_PASS",positive=pos,negative=neg,actual_apt=False,actual_gpg=False,cache_write=False)
 if __name__=="__main__":
-    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--execute-probe",action="store_true");ap.add_argument("--pw-core",type=Path);ap.add_argument("--registry-proof",type=Path);ap.add_argument("--image-version")
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--execute-probe",action="store_true");ap.add_argument("--verify-seed",action="store_true");ap.add_argument("--pw-core",type=Path);ap.add_argument("--registry-proof",type=Path);ap.add_argument("--image-version")
+    ap.add_argument("--cache-phase",choices=("seed","restore"));ap.add_argument("--runner-temp",type=Path);ap.add_argument("--runner-uid",type=int);ap.add_argument("--run-id");ap.add_argument("--run-attempt");ap.add_argument("--expected-key")
     opts=ap.parse_args()
     try:
-        require(opts.self_test!=opts.execute_probe,"choose exactly one mode")
-        if opts.self_test:self_test()
+        require(sum((opts.self_test,opts.execute_probe,opts.verify_seed))==1,"choose exactly one mode")
+        cache=None
+        if opts.cache_phase or opts.verify_seed:
+            require(opts.runner_temp and opts.runner_uid and opts.run_id and opts.run_attempt=="1" and os.geteuid()==0,"explicit cache phase/root inputs required")
+            require(bool(opts.expected_key)==(opts.cache_phase=="restore"),"exact restore key required only on restore")
+            cache={"phase":opts.cache_phase,"runner_temp":opts.runner_temp,"uid":opts.runner_uid,"run_id":opts.run_id,"attempt":opts.run_attempt,"expected_key":opts.expected_key}
+        else:require(not any((opts.runner_temp,opts.runner_uid,opts.run_id,opts.run_attempt,opts.expected_key)),"unexpected cache arguments")
+        if opts.self_test:require(cache is None,"unexpected cache self-test inputs");self_test()
+        elif opts.verify_seed:require(opts.cache_phase is None,"unexpected verify seed phase");verify_seed(cache)
         else:
             require(opts.pw_core and opts.registry_proof and opts.image_version,"explicit probe inputs required")
-            actual(opts.pw_core,opts.registry_proof,opts.image_version)
+            actual(opts.pw_core,opts.registry_proof,opts.image_version,cache)
     except (Hold,OSError,subprocess.SubprocessError,ValueError,TypeError,KeyError,UnicodeError,OverflowError) as e:
         emit("HOLD",reason=str(e) if isinstance(e,Hold) else type(e).__name__)
         raise SystemExit(1)

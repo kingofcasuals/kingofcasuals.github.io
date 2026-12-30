@@ -1,36 +1,66 @@
-name: Experimental WebKit signed APT archive probe (no cache writes)
+name: Experimental WebKit authenticated archive cache fresh runner pilot
 on:
   push:
     branches: [experimental/koc-webkit-apt-no-write]
 permissions:
   contents: read
+  actions: read
+concurrency:
+  group: koc-webkit-apt-v9-isolated
+  cancel-in-progress: false
 jobs:
-  probe:
-    if: github.event_name == 'push' && github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/experimental/koc-webkit-apt-no-write'
+  seed:
+    if: ${{ github.event_name == 'push' && github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/experimental/koc-webkit-apt-no-write' && github.event.before == 'bbb11c6a0e17e019f4d9b34957dd4500da3635bd' && github.event.forced == false && github.event.deleted == false && github.run_attempt == '1' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    cache-mode: none
+    cache-mode: write-only
+    outputs:
+      key: ${{ steps.seedproof.outputs.key }}
+      cache_id: ${{ steps.saved_entry.outputs.cache_id }}
+      cache_version: ${{ steps.saved_entry.outputs.cache_version }}
+      cache_bytes: ${{ steps.saved_entry.outputs.cache_bytes }}
     steps:
-      - name: Check out exact reviewed isolated probe
+      - name: Check out exact reviewed isolated experiment
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Exact source and offline models
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '94020ff851cc1e7f9c85aefca939851089e6054fec4915d5614f6b2b155ae8e6' tools/probe_webkit_signed_apt_archives.py 'cb8bc017b2f662a82a14826b5cc702cb07c9d0de626d4934f2f6ebacce895c0f' tools/check_webkit_apt_cache_quota.py | /usr/bin/sha256sum -c -
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --self-test
+          /usr/bin/python3 -B tools/check_webkit_apt_cache_quota.py --self-test
+      - name: Read-only default quota and actual storage headroom proof before work
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: /usr/bin/python3 -B tools/check_webkit_apt_cache_quota.py --quota
+      - name: Create new empty unprivileged cache payload quarantine
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ ! -e "$RUNNER_TEMP/koc-webkit-apt-payload-v9" && ! -L "$RUNNER_TEMP/koc-webkit-apt-payload-v9" ]]
+          [[ ! -e "$RUNNER_TEMP/koc-webkit-apt-payload-v9.receipt.json" && ! -L "$RUNNER_TEMP/koc-webkit-apt-payload-v9.receipt.json" ]]
+          mkdir -m 700 -- "$RUNNER_TEMP/koc-webkit-apt-payload-v9"
       - name: Set up pinned Node
         uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Offline verifier model
+      - name: Cold authenticated seed, verified copy and pinned native smoke
         shell: bash
+        env:
+          CACHE_PHASE: seed
         run: |
           set -euo pipefail
-          /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --self-test
-      - name: Observe installed pinned registry, authenticate APT plan, measure cold and no-download reuse
-        shell: bash
-        run: |
-          set -euo pipefail
-          test_dir="$(mktemp -d "$RUNNER_TEMP/koc-webkit-apt-probe.XXXXXX")"
+          printf '%s  %s\n' '94020ff851cc1e7f9c85aefca939851089e6054fec4915d5614f6b2b155ae8e6' tools/probe_webkit_signed_apt_archives.py 'cb8bc017b2f662a82a14826b5cc702cb07c9d0de626d4934f2f6ebacce895c0f' tools/check_webkit_apt_cache_quota.py | /usr/bin/sha256sum -c -
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test_dir="$RUNNER_TEMP/koc-webkit-apt-node-v9"
+          [[ ! -e "$test_dir" && ! -L "$test_dir" ]]
+          mkdir -m 700 -- "$test_dir"
           npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts playwright@1.64.1
           core="$test_dir/node_modules/playwright-core"
           proof="$test_dir/registry.json"
@@ -42,12 +72,172 @@ jobs:
           const groups=r.resolveBrowsers(['webkit'],{}); // observation only, no installer invocation
           process.stdout.write(JSON.stringify({version:pkg.version,bundle_sha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),names:groups.map(x=>x.name),groups:groups.map(x=>x._dependencyGroup),installDepsSource:String(r.installDeps)}));
           JS
-          sudo -n /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --execute-probe --pw-core "$core" --registry-proof "$proof" --image-version "$ImageVersion"
-          # Only after actual authenticated stock APT plan install succeeded.
-          # Preserve the same pinned WebKit browser selection, no replacement engine.
+          /usr/bin/sudo -n /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --execute-probe --cache-phase "$CACHE_PHASE" --pw-core "$core" --registry-proof "$proof" --image-version "$ImageVersion" --runner-temp "$RUNNER_TEMP" --runner-uid "$(id -u)" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+          # Browser payload only after actual authenticated stock dependency install.
           node "$test_dir/node_modules/playwright/cli.js" install webkit
           node - "$test_dir/node_modules/playwright" <<'JS'
           const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
           const {webkit}=require(process.argv[2]);
-          (async()=>{const exe=fs.realpathSync(webkit.executablePath());assert.ok(exe.includes(path.sep+'webkit-2370'+path.sep));const b=await webkit.launch();try{assert.equal(b.version(),'27.2');const p=await b.newPage();await p.goto('about:blank');assert.equal(await p.evaluate(()=>document.readyState),'complete');console.log('KOC_APT_PROBE_ENGINE '+JSON.stringify({engine:'webkit',revision:'2370',executable_sha256:crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),browserVersion:b.version(),nativeSmoke:true,fullQualification:false,freshRunnerRestore:false,cacheWrite:false}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          (async()=>{const exe=fs.realpathSync(webkit.executablePath());assert.ok(exe.includes(path.sep+'webkit-2370'+path.sep));const b=await webkit.launch();try{assert.equal(b.version(),'27.2');const p=await b.newPage();await p.goto('about:blank');assert.equal(await p.evaluate(()=>document.readyState),'complete');console.log('KOC_APT_PROBE_ENGINE '+JSON.stringify({engine:'webkit',revision:'2370',executable_sha256:crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),browserVersion:b.version(),nativeSmoke:true,fullQualification:false,freshRunnerRestore:process.env.CACHE_PHASE==='restore',cacheWrite:false}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
           JS
+      - name: Independently rehash only seed payload after successful actual install and smoke
+        id: seedproof
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '94020ff851cc1e7f9c85aefca939851089e6054fec4915d5614f6b2b155ae8e6' tools/probe_webkit_signed_apt_archives.py 'cb8bc017b2f662a82a14826b5cc702cb07c9d0de626d4934f2f6ebacce895c0f' tools/check_webkit_apt_cache_quota.py | /usr/bin/sha256sum -c -
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          receipt="$(/usr/bin/sudo -n /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --verify-seed --runner-temp "$RUNNER_TEMP" --runner-uid "$(id -u)" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT")"
+          printf '%s\n' "$receipt"
+          [[ "$receipt" == "KOC_APT_PROBE "* ]]
+          key="$(printf '%s' "${receipt#KOC_APT_PROBE }" | jq -er 'select(.kind == "CACHE_SEED_READY" and .cache_write == false) | .key')"
+          [[ "$key" =~ ^koc-webkit-apt-v9-${GITHUB_RUN_ID}-1-[0-9a-f]{64}$ ]]
+          printf 'key=%s\n' "$key" >> "$GITHUB_OUTPUT"
+      - name: Recheck authorized default quota, no exact or prefix entry, reserve headroom before ONLY save
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_KEY: ${{ steps.seedproof.outputs.key }}
+        run: /usr/bin/python3 -B tools/check_webkit_apt_cache_quota.py --quota --key "$CACHE_KEY"
+      - name: Save exactly one verified public .deb payload cache
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/koc-webkit-apt-payload-v9
+          key: ${{ steps.seedproof.outputs.key }}
+          enableCrossOsArchive: false
+      - name: Read-only verify exact seed cache entry ref ID version and actual compressed size
+        id: saved_entry
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_KEY: ${{ steps.seedproof.outputs.key }}
+        run: |
+          set -euo pipefail
+          entry="$(/usr/bin/python3 -B tools/check_webkit_apt_cache_quota.py --entry --key "$CACHE_KEY")"
+          printf '%s\n' "$entry"
+          printf 'cache_id=%s\ncache_version=%s\ncache_bytes=%s\n' "$(jq -er '.id' <<< "$entry")" "$(jq -er '.version' <<< "$entry")" "$(jq -er '.bytes' <<< "$entry")" >> "$GITHUB_OUTPUT"
+      - name: Remove only isolated local payload and receipt
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          [[ "$RUNNER_TEMP" == /home/runner/work/_temp && -d "$RUNNER_TEMP" && ! -L "$RUNNER_TEMP" && "$(realpath -e "$RUNNER_TEMP")" == "$RUNNER_TEMP" ]]
+          rm -rf -- "$RUNNER_TEMP/koc-webkit-apt-payload-v9" "$RUNNER_TEMP/koc-webkit-apt-payload-v9.receipt.json" "$RUNNER_TEMP/koc-webkit-apt-node-v9"
+  restore:
+    needs: seed
+    if: ${{ github.event_name == 'push' && github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/experimental/koc-webkit-apt-no-write' && github.event.before == 'bbb11c6a0e17e019f4d9b34957dd4500da3635bd' && github.event.forced == false && github.event.deleted == false && github.run_attempt == '1' && needs.seed.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    cache-mode: read
+    steps:
+      - name: Check out exact reviewed isolated experiment
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Exact source and offline models
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '94020ff851cc1e7f9c85aefca939851089e6054fec4915d5614f6b2b155ae8e6' tools/probe_webkit_signed_apt_archives.py 'cb8bc017b2f662a82a14826b5cc702cb07c9d0de626d4934f2f6ebacce895c0f' tools/check_webkit_apt_cache_quota.py | /usr/bin/sha256sum -c -
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --self-test
+          /usr/bin/python3 -B tools/check_webkit_apt_cache_quota.py --self-test
+      - name: Read-only verify exact same-run immutable cache entry before any extraction
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_KEY: ${{ needs.seed.outputs.key }}
+          CACHE_ID: ${{ needs.seed.outputs.cache_id }}
+          CACHE_VERSION: ${{ needs.seed.outputs.cache_version }}
+          CACHE_BYTES: ${{ needs.seed.outputs.cache_bytes }}
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -B tools/check_webkit_apt_cache_quota.py --entry --key "$CACHE_KEY" --expected-id "$CACHE_ID" --expected-version "$CACHE_VERSION" --expected-bytes "$CACHE_BYTES"
+          [[ ! -e "$RUNNER_TEMP/koc-webkit-apt-payload-v9" && ! -L "$RUNNER_TEMP/koc-webkit-apt-payload-v9" ]]
+          [[ ! -e "$RUNNER_TEMP/koc-webkit-apt-payload-v9.receipt.json" && ! -L "$RUNNER_TEMP/koc-webkit-apt-payload-v9.receipt.json" ]]
+          mkdir -m 700 -- "$RUNNER_TEMP/koc-webkit-apt-payload-v9"
+      - name: Exact immutable cache lookup only, no extraction
+        id: lookup
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/koc-webkit-apt-payload-v9
+          key: ${{ needs.seed.outputs.key }}
+          fail-on-cache-miss: true
+          lookup-only: true
+          enableCrossOsArchive: false
+      - name: Refuse miss or prefix match before extraction
+        shell: bash
+        env:
+          EXPECTED: ${{ needs.seed.outputs.key }}
+          HIT: ${{ steps.lookup.outputs.cache-hit }}
+          MATCHED: ${{ steps.lookup.outputs.cache-matched-key }}
+          PRIMARY: ${{ steps.lookup.outputs.cache-primary-key }}
+        run: |
+          set -euo pipefail
+          [[ "$HIT" == true && "$MATCHED" == "$EXPECTED" && "$PRIMARY" == "$EXPECTED" ]]
+          [[ -d "$RUNNER_TEMP/koc-webkit-apt-payload-v9" && ! -L "$RUNNER_TEMP/koc-webkit-apt-payload-v9" ]]
+          test -z "$(find "$RUNNER_TEMP/koc-webkit-apt-payload-v9" -mindepth 1 -maxdepth 1 -print -quit)"
+      - name: Restore only this exact seeded cache to unprivileged quarantine
+        id: restored
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/koc-webkit-apt-payload-v9
+          key: ${{ needs.seed.outputs.key }}
+          fail-on-cache-miss: true
+          enableCrossOsArchive: false
+      - name: Exact restored entry and checked source; refuse miss or prefix, no install yet
+        shell: bash
+        env:
+          EXPECTED: ${{ needs.seed.outputs.key }}
+          HIT: ${{ steps.restored.outputs.cache-hit }}
+          MATCHED: ${{ steps.restored.outputs.cache-matched-key }}
+          PRIMARY: ${{ steps.restored.outputs.cache-primary-key }}
+        run: |
+          set -euo pipefail
+          [[ "$HIT" == true && "$MATCHED" == "$EXPECTED" && "$PRIMARY" == "$EXPECTED" ]]
+          printf '%s  %s\n' '94020ff851cc1e7f9c85aefca939851089e6054fec4915d5614f6b2b155ae8e6' tools/probe_webkit_signed_apt_archives.py 'cb8bc017b2f662a82a14826b5cc702cb07c9d0de626d4934f2f6ebacce895c0f' tools/check_webkit_apt_cache_quota.py | /usr/bin/sha256sum -c -
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Set up pinned Node
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Fresh independent plan, verified restored copy, no-download install and pinned native smoke
+        shell: bash
+        env:
+          CACHE_PHASE: restore
+          EXPECTED_KEY: ${{ needs.seed.outputs.key }}
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '94020ff851cc1e7f9c85aefca939851089e6054fec4915d5614f6b2b155ae8e6' tools/probe_webkit_signed_apt_archives.py 'cb8bc017b2f662a82a14826b5cc702cb07c9d0de626d4934f2f6ebacce895c0f' tools/check_webkit_apt_cache_quota.py | /usr/bin/sha256sum -c -
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test_dir="$RUNNER_TEMP/koc-webkit-apt-node-v9"
+          [[ ! -e "$test_dir" && ! -L "$test_dir" ]]
+          mkdir -m 700 -- "$test_dir"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts playwright@1.64.1
+          core="$test_dir/node_modules/playwright-core"
+          proof="$test_dir/registry.json"
+          node - "$core" > "$proof" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const p=process.argv[2],bundle=path.join(p,'lib/coreBundle.js');
+          const pkg=JSON.parse(fs.readFileSync(path.join(p,'package.json'),'utf8'));
+          const r=require(bundle).registry.registry;
+          const groups=r.resolveBrowsers(['webkit'],{}); // observation only, no installer invocation
+          process.stdout.write(JSON.stringify({version:pkg.version,bundle_sha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),names:groups.map(x=>x.name),groups:groups.map(x=>x._dependencyGroup),installDepsSource:String(r.installDeps)}));
+          JS
+          /usr/bin/sudo -n /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --execute-probe --cache-phase "$CACHE_PHASE" --pw-core "$core" --registry-proof "$proof" --image-version "$ImageVersion" --runner-temp "$RUNNER_TEMP" --runner-uid "$(id -u)" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --expected-key "$EXPECTED_KEY"
+          # Browser payload only after actual authenticated stock dependency install.
+          node "$test_dir/node_modules/playwright/cli.js" install webkit
+          node - "$test_dir/node_modules/playwright" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const {webkit}=require(process.argv[2]);
+          (async()=>{const exe=fs.realpathSync(webkit.executablePath());assert.ok(exe.includes(path.sep+'webkit-2370'+path.sep));const b=await webkit.launch();try{assert.equal(b.version(),'27.2');const p=await b.newPage();await p.goto('about:blank');assert.equal(await p.evaluate(()=>document.readyState),'complete');console.log('KOC_APT_PROBE_ENGINE '+JSON.stringify({engine:'webkit',revision:'2370',executable_sha256:crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),browserVersion:b.version(),nativeSmoke:true,fullQualification:false,freshRunnerRestore:process.env.CACHE_PHASE==='restore',cacheWrite:false}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - name: Remove only isolated local payload and receipt
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          [[ "$RUNNER_TEMP" == /home/runner/work/_temp && -d "$RUNNER_TEMP" && ! -L "$RUNNER_TEMP" && "$(realpath -e "$RUNNER_TEMP")" == "$RUNNER_TEMP" ]]
+          rm -rf -- "$RUNNER_TEMP/koc-webkit-apt-payload-v9" "$RUNNER_TEMP/koc-webkit-apt-payload-v9.receipt.json" "$RUNNER_TEMP/koc-webkit-apt-node-v9"
