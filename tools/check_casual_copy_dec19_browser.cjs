@@ -759,9 +759,8 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      await journey.getByRole('button',{name:'P5 Tips',exact:true}).press('Enter');
      await journey.waitForURL(base+'#page=tips');
      await journey.locator('#page-tips.active').waitFor({state:'visible'});
-     const atlas=journey.locator('#page-tips.active summary').filter({hasText:'Atlas maps and league bosses'});
-     await atlas.press('Enter');
-     await journey.locator('#tip-conquerors-retry').waitFor({state:'visible'});
+     const atlas=journey.locator('#page-tips.active #tips-atlas-maps-league-bosses');
+     assert.equal(await atlas.evaluate(el=>el.open),false);
      for(const [id,destination,heading,canonical] of [
       ['campaign-rewards-page',landing,'PoE 2 permanent campaign rewards','https://kingofcasuals.github.io/campaign-rewards/'],
       ['crafting-basics-page',craftingLanding,'PoE 2 crafting basics','https://kingofcasuals.github.io/crafting-basics/']
@@ -769,7 +768,36 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
       stage=id;origin=entered=arrived=back=null;
       const link=journey.locator('#page-tips.active #'+id);
       await link.waitFor({state:'visible'});
-      await link.press('Tab');await journey.keyboard.press('Shift+Tab');
+      if(id==='campaign-rewards-page'){
+       await link.press('Tab');await journey.keyboard.press('Shift+Tab');
+      }else{
+       // Start at the campaign link's actual returned focus. Open Atlas only
+       // now, then follow genuine consecutive forward Tabs to the crafting CTA.
+       for(const expected of ['tips-combat-controller-controls','tips-gear-passive-checks','tips-atlas-maps-league-bosses']){
+        await journey.keyboard.press('Tab');
+        assert.ok(await journey.locator('#'+expected+' > summary').evaluate(el=>el===document.activeElement),expected);
+       }
+       await journey.keyboard.press('Enter');
+       await journey.locator('#tip-conquerors-retry').waitFor({state:'visible'});
+       assert.equal(await atlas.evaluate(el=>el.open),true);
+       const sources=atlas.locator('a[href]');
+       const count=await sources.count();assert.ok(count>0&&count<30);
+       for(let i=0;i<count;i++){
+        await journey.keyboard.press('Tab');assert.ok(await sources.nth(i).evaluate(el=>el===document.activeElement),'Atlas source '+i);
+       }
+       // Remaining authored controls, including seven crafting currency links,
+       // are still native Tab stops; never jump focus programmatically.
+       const visited=[];
+       for(let i=0;i<30;i++){
+        await journey.keyboard.press('Tab');
+        const next=await journey.evaluate(()=>({id:document.activeElement?.id||null,inside:!!document.activeElement?.closest('#page-tips.active')}));
+        assert.ok(next.inside,JSON.stringify(next));visited.push(next.id);
+        if(next.id===id)break;
+       }
+       assert.ok(await link.evaluate(el=>el===document.activeElement),JSON.stringify(visited));
+       assert.ok(visited.includes('tip-crafting-chaos-orb')&&visited.includes('tips-old-build-patch-history'),JSON.stringify(visited));
+       await journey.keyboard.press('Tab');await journey.keyboard.press('Shift+Tab');
+      }
       if(id==='crafting-basics-page'){
        const pre=await settle(id);
        // One ordinary wheel movement toward the centre, never a forced scroll.
@@ -783,6 +811,13 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
        assert.ok(await journey.evaluate(key=>JSON.parse(sessionStorage.getItem(key)||'[]').some(e=>e.type==='wheel'&&e.trusted===true),ring),'trusted wheel');
       }
       origin=await settle(id);
+      const originDisclosureState=await journey.evaluate(id=>{
+       const page=document.querySelector('#page-tips.active'),link=document.getElementById(id);
+       return [...page.querySelectorAll('details')].filter(n=>n.compareDocumentPosition(link)&Node.DOCUMENT_POSITION_FOLLOWING).map(n=>[n.id,n.open]);
+      },id);
+      assert.equal(originDisclosureState.length,id==='campaign-rewards-page'?9:16);
+      assert.equal(await atlas.evaluate(el=>el.open),id==='crafting-basics-page');
+      assert.ok(originDisclosureState.every(([name,open])=>open===(name==='tips-atlas-maps-league-bosses')));
       assert.equal(origin.hash,'#page=tips');assert.equal(origin.url,base+'#page=tips');
       assert.ok(origin.key&&Number.isInteger(origin.index));
       if(originKey===null)originKey=origin.key;else assert.equal(origin.key,originKey,'both native links start at the same Tips entry');
@@ -812,14 +847,30 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
       assert.ok(arrived.key);assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);assert.equal(arrived.href,destination);
       await journey.goBack({waitUntil:'domcontentloaded'});await journey.waitForURL(base+'#page=tips');
       await link.waitFor({state:'visible'});
-      await journey.waitForFunction(({id,origin,arrived})=>{
+      const exactReturn=()=>journey.waitForFunction(({id,origin,arrived,originDisclosureState})=>{
        const el=document.getElementById(id),r=el?.getBoundingClientRect(),entry=navigation.currentEntry,m=entry.getState()?.tipsStandaloneOrigin;
        const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+       if(!r)return false;
+       const state=[...document.querySelectorAll('#page-tips.active details')].filter(n=>n.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING).map(n=>[n.id,n.open]);
        return r&&entry.key===origin.key&&entry.index===origin.index&&m?.id===id&&m.key===origin.key&&m.destinationKey===arrived.key&&
+        JSON.stringify(state)===JSON.stringify(originDisclosureState)&&JSON.stringify(m.disclosures)===JSON.stringify(originDisclosureState)&&
+        Math.abs(r.top+scrollY-origin.docTop)<=8&&
         navigation.entries()[entry.index+1]?.key===arrived.key&&document.activeElement===el&&Math.abs(scrollY-origin.y)<=8&&Math.abs(r.top-origin.top)<=8&&
         r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-      },{id,origin,arrived});
-      back=await read(id);
+      },{id,origin,arrived,originDisclosureState});
+      await exactReturn();back=await read(id);
+      assert.equal(await atlas.evaluate(el=>el.open),id==='crafting-basics-page');
+      if(id==='crafting-basics-page'){
+       await journey.goForward({waitUntil:'domcontentloaded'});await journey.waitForURL(destination);
+       await journey.getByRole('heading',{level:1,name:heading,exact:true}).waitFor({state:'visible'});
+       assert.equal(await journey.locator('link[rel=canonical]').getAttribute('href'),canonical);
+       assert.equal(await journey.locator('script').count(),0);
+       const forwarded=await journey.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,href:location.href,documentURL:document.URL}));
+       assert.deepEqual(forwarded,{key:arrived.key,index:arrived.index,href:destination,documentURL:destination});
+       await journey.goBack({waitUntil:'domcontentloaded'});await journey.waitForURL(base+'#page=tips');
+       await link.waitFor({state:'visible'});await exactReturn();back=await read(id);
+       assert.equal(await atlas.evaluate(el=>el.open),true);
+      }
      }
      await journey.keyboard.press('Tab');
      assert.equal(await journey.evaluate(()=>document.activeElement?.textContent.trim()),'New to PoE? A few terms that will help');

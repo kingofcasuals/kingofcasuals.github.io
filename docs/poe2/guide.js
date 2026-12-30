@@ -4840,6 +4840,43 @@ function tipsVisiblePointer(event,link){
   r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom&&
   link.contains(document.elementFromPoint(x,y)));
 }
+// These authored Details alone precede the two standalone CTAs. Save native
+// open flags on the same paired history entry, not on unrelated Tips visits.
+const TIPS_STANDALONE_DISCLOSURES=Object.freeze([
+ ['tips-first-session',null],['tips-returning-player',null],['campaign-bonus-clip','tips-returning-player'],
+ ['act1-permanent-rewards',null],['act2-permanent-rewards',null],['act3-permanent-rewards',null],
+ ['act4-permanent-rewards',null],['act5-permanent-rewards',null],['act6-permanent-rewards',null],
+ ['tips-combat-controller-controls',null],['tips-gear-passive-checks',null],['tips-atlas-maps-league-bosses',null],
+ ['gem-reshaping-details',null],['original-launch-reference',null],['launch-plan',null],
+ ['tips-short-session','launch-plan']
+]);
+function tipsStandaloneDisclosures(link){
+ const page=link?.closest('#page-tips.active'),id=link?.id;
+ if(!page||!Object.hasOwn(TIPS_STANDALONE_LINKS,id))return null;
+ const expected=id==='campaign-rewards-page'?TIPS_STANDALONE_DISCLOSURES.slice(0,9):TIPS_STANDALONE_DISCLOSURES;
+ const mounted=[...page.querySelectorAll('details')].filter(node=>node.compareDocumentPosition(link)&Node.DOCUMENT_POSITION_FOLLOWING);
+ if(mounted.length!==expected.length)return null;
+ return mounted.every((node,i)=>{
+  const [id,parent]=expected[i];
+  return node.id===id&&document.getElementById(id)===node&&document.querySelectorAll('#'+id).length===1&&
+   (node.parentElement.closest('details')?.id??null)===parent&&typeof node.open==='boolean';
+ })?mounted:null;
+}
+function captureTipsStandaloneDisclosures(link){
+ const nodes=tipsStandaloneDisclosures(link);
+ return nodes?nodes.map(node=>[node.id,node.open]):null;
+}
+function restoreTipsStandaloneDisclosures(link,saved){
+ // Legacy paired entries keep their previous strict layout-only behavior.
+ if(!Object.hasOwn(saved,'disclosures'))return true;
+ const nodes=tipsStandaloneDisclosures(link),state=saved.disclosures;
+ if(!nodes||!Array.isArray(state)||state.length!==nodes.length||
+    !nodes.every((node,i)=>Array.isArray(state[i])&&state[i].length===2&&state[i][0]===node.id&&typeof state[i][1]==='boolean'))return false;
+ // Validate the complete shape before modifying any node. Parent-first order
+ // restores layout without reopening any video playback or changing controls.
+ nodes.forEach((node,i)=>{if(node.open!==state[i][1])node.open=state[i][1];});
+ return true;
+}
 function initTipsStandaloneBack(){
  for(const [id,href] of Object.entries(TIPS_STANDALONE_LINKS)){
   const link=document.getElementById(id);
@@ -4864,7 +4901,9 @@ function initTipsStandaloneBack(){
     const r=link.getBoundingClientRect();
     if(!r.width||!r.height||r.top<globalSearchViewportTop()-.5||r.bottom>innerHeight+.5||
        !link.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))return;
-    const armed={key:entry.key,from:location.href,to:link.href,id,y:scrollY,docTop:r.top+scrollY,token:crypto.randomUUID()};
+    const disclosures=captureTipsStandaloneDisclosures(link);
+    if(!disclosures)return;
+    const armed={key:entry.key,from:location.href,to:link.href,id,y:scrollY,docTop:r.top+scrollY,token:crypto.randomUUID(),disclosures};
     if(pointer)armed.pointer=true;
     const gate=new AbortController();
     const clear=()=>{
@@ -4946,6 +4985,7 @@ function restoreTipsStandaloneBack(){
       !link.closest('#page-tips.active')||![document.body,link].includes(document.activeElement)){
     release();return;
    }
+   if(!restoreTipsStandaloneDisclosures(link,saved)){release();return;}
    // A separately changed disclosure layout or viewport is not the saved reading position.
    // Leave native behavior alone rather than force a stale vertical coordinate.
    const matchesLayout=()=>Math.abs(link.getBoundingClientRect().top+scrollY-saved.docTop)<=8;
