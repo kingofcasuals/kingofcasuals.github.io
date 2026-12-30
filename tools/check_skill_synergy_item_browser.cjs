@@ -37,6 +37,7 @@ const solos = [
   urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Windripper","https://poe2db.tw/us/Perfect_Squall"],
   claim:/Perfect Timing.*smaller squalls.*consume a Whirlwind it touches/},
  {gear:"lifesprig",id:"picker-mana-drain",skill:"Mana Drain",item:"Lifesprig",weapon:"Lifesprig (Attuned Wand)",
+  generic:"other",
   urls:["https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig","https://poe2db.tw/us/Attuned_Wand#Unique","https://poe2db.tw/us/Mana_Drain"],
   claim:/Mana Drain leeches Mana from an enemy.*Attuned Wand base.*Plant bonus is separate/},
  {gear:"ashcaller",id:"picker-burning-effigy",skill:"Burning Effigy",item:"Ashcaller",weapon:"Ashcaller (Searing Wand)",generic:"other",wrong:"lifesprig",
@@ -177,6 +178,14 @@ const solos = [
      assert.equal(await result.getByRole('link',{name:s.preview?'GGG 1.0 showcase ↗':'GGG 1.0 patch notes ↗',exact:true}).count(),s.noPatch?0:1);
      if(s.preview)assert.doesNotMatch(await result.locator('p').nth(2).innerText(),/\d|gameplay.tested|guaranteed|obtainable/i);
      assert.equal(await result.getByText('Item-granted skill only.',{exact:true}).count(),1);
+     const separate=result.locator('[data-synergy-different-skill]');
+     const example=s.gear==='twisted-empyrean'?['molten-blast','Different skill example: Molten Blast uses this mace’s Fire-to-Cold conversion. See Try a setup with a Unique item below.']:s.gear==='lifesprig'?['entangle','Different skill example: Entangle uses the reworked wand’s Plant bonus. See Try a setup with a Unique item below.']:null;
+     assert.equal(await separate.count(),example?1:0,s.item+' exact separate skill example');
+     if(example){
+      assert.equal(await separate.getAttribute('data-synergy-different-skill'),example[0]);
+      assert.equal(await separate.innerText(),example[1]);assert.ok(await separate.isVisible());
+      assert.equal(await separate.locator('a,button').count(),0);
+     }
      assert.equal(await result.locator('ol,section').count(),0);
      const cNote=result.locator('[data-announced-picker-patch]');
      const isVortex=s.id==='picker-blazing-vortex';
@@ -252,7 +261,21 @@ const solos = [
      await second.selectOption('');
      assert.deepEqual(await choices(),[],'generic gear cannot grant the named solo');
      assert.equal(await skills.inputValue(),'');
+     assert.equal(await result.locator('[data-synergy-different-skill]').count(),0,'cleared exact selection removes separate example');
     }
+    // Twisted Empyrean is already a named Picker option. Test its separate
+    // worked skill without adding any option, changing receipt counts, or treating Molten Blast as granted.
+    const twisted={gear:"twisted-empyrean",id:"picker-starborn-onslaught",skill:"Starborn Onslaught",item:"Twisted Empyrean",weapon:"Twisted Empyrean (Two-handed Mace)",
+     urls:["https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Twisted%20Empyrean","https://poe2db.tw/us/Twisted_Empyrean","https://poe2db.tw/us/Starborn_Onslaught"],
+     claim:/Chill or Freeze enemies to build 20 Glory.*adds 1[.]5 seconds to the attack time.*not its total attack time/};
+    await main.selectOption('mace');assert.ok(!(await choices()).includes(twisted.id));
+    assert.equal(await result.locator('[data-synergy-different-skill]').count(),0);
+    await main.selectOption(twisted.gear);assert.deepEqual(await choices(),[twisted.id]);
+    await skills.selectOption(twisted.id);await soloResult(twisted,1);
+    await second.selectOption(twisted.gear);await main.selectOption('other');
+    assert.deepEqual(await choices(),[twisted.id]);await skills.selectOption(twisted.id);await soloResult(twisted,2);
+    await second.selectOption('');assert.deepEqual(await choices(),[]);
+    assert.equal(await result.locator('[data-synergy-different-skill]').count(),0);
     // A named quiver is a complete bow loadout, never an offhand borrowed from the other set.
     await main.selectOption('bow');
     await second.selectOption('crossbow');

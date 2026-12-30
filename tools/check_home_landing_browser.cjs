@@ -10,6 +10,26 @@ async function overflow(p,label){
  const [w,s]=await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
  assert.ok(s<=w+1,`${label} overflows: ${s} > ${w}`);
 }
+async function verifyExternalRecovery(p,view,raw){
+ const miss=view.locator('#container-global .guide-empty-results');
+ await miss.getByText('No matching patch changes.',{exact:true}).waitFor();
+ const sites=miss.locator('details');
+ assert.equal(await sites.getAttribute('open'),null);
+ await sites.locator('summary').press('Enter');
+ assert.equal(await sites.getAttribute('open'),'');
+ const links=sites.getByRole('link');
+ assert.deepEqual(await links.allInnerTexts(),['Search PoE2DB ↗','Search Icy Veins ↗','Search Google ↗']);
+ const expected=['site:poe2db.tw '+raw,'site:icy-veins.com '+raw,raw+' Path of Exile 2'];
+ for(let i=0;i<expected.length;i++){
+   const link=links.nth(i),u=new URL(await link.getAttribute('href'));
+   assert.equal(u.origin+u.pathname,'https://www.google.com/search');
+   assert.equal(u.searchParams.get('q'),expected[i]);
+   assert.equal(await link.getAttribute('target'),'_blank');
+   assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+ }
+ assert.equal(await view.locator('[data-eid]').count(),0);await overflow(p,'empty search');
+ return miss;
+}
 async function verifySearch(p,c){
  const q=p.locator('#home-build-query'),view=p.locator(global),target=view.locator('#search-global');
  await q.fill('   ');await q.press('Enter');assert.equal(new URL(p.url()).hash,'');assert.ok(await q.evaluate(el=>el===document.activeElement));
@@ -25,13 +45,7 @@ async function verifySearch(p,c){
    assert.match(rows.join(' ').replace(/\s+/g,' '),/30%.*35%.*15%.*30%/);await overflow(incoming,'gem');
  }finally{await incoming.close();}
  await p.goBack();await p.locator(home).waitFor();await q.fill('zzkocnostatqxyz');await q.press('Enter');
- const miss=view.locator('#container-global .guide-empty-results');
- await miss.getByText('No matching patch changes.',{exact:true}).waitFor();
- await miss.locator('summary').press('Enter');
- for(const [label,scope] of [['Search PoE2DB','site:poe2db.tw '],['Search Icy Veins','site:icy-veins.com '],['Search Google','']]){
-   const link=view.getByRole('link',{name:new RegExp(label)});
-   assert.equal(new URL(await link.getAttribute('href')).searchParams.get('q'),scope+'zzkocnostatqxyz');
- }assert.equal(await view.locator('[data-eid]').count(),0);await overflow(p,'empty search');
+ const miss=await verifyExternalRecovery(p,view,'zzkocnostatqxyz');
  // The Original Sin amendment now matches in Patch changes. Use the
  // no-match recovery before changing the query so the action stays available.
  await miss.getByRole('button',{name:'Search all items',exact:true}).press('Enter');
@@ -146,6 +160,14 @@ async function verifyLegacy(p){
          await p.goBack();await m.waitFor();
        }
        if(width===1366||width===390) await verifySearch(p,c);
+       if(width===320){
+         const raw='zzkocnostatqxyz & "qqzx"',q=p.locator('#home-build-query'),view=p.locator(global);
+         await q.fill(raw);await q.press('Enter');
+         await view.locator('#search-global').waitFor();
+         assert.equal(await view.locator('#search-global').inputValue(),raw);
+         await verifyExternalRecovery(p,view,raw);
+         await p.goBack();await m.waitFor();
+       }
        if(width===390) await verifyLegacy(p);
        assert.deepEqual(errors,[]);console.log('PASS',width,height);
      }finally{await c.close();}

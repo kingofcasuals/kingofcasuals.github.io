@@ -4384,7 +4384,11 @@ function initSkillSynergy(){
    showIndependentChoices(select.value,new Set([set]));
    const exactItem=select.value==='picker-coiling-bolts'&&anchor.weapon==='liminal-coil';
    const guideLink=exactItem?`<a id="synergy-current-item" href="${SYNERGY_LIMINAL_ITEM_HASH}">Liminal Coil details</a> · `:'';
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p>${renderAnnouncedPickerPatch100c(select.value)}<p class="release-notes">${guideLink}${anchor.previewUrl||anchor.patchUrl?`<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · `:""}<a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.itemLabel||"Exact Unique item (PoE2DB)")} ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
+   const differentSkill=select.value==='picker-starborn-onslaught'&&anchor.weapon==='twisted-empyrean'?
+    '<p data-synergy-different-skill="molten-blast">Different skill example: Molten Blast uses this mace’s Fire-to-Cold conversion. See Try a setup with a Unique item below.</p>':
+    select.value==='picker-mana-drain'&&anchor.weapon==='lifesprig'?
+    '<p data-synergy-different-skill="entangle">Different skill example: Entangle uses the reworked wand’s Plant bonus. See Try a setup with a Unique item below.</p>':'';
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p>${differentSkill}${renderAnnouncedPickerPatch100c(select.value)}<p class="release-notes">${guideLink}${anchor.previewUrl||anchor.patchUrl?`<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · `:""}<a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.itemLabel||"Exact Unique item (PoE2DB)")} ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
    if(exactItem)bindSynergyLink(result.querySelector('#synergy-current-item'),(event,keyboard)=>{
     const state={...history.state};
     if(!keyboard){
@@ -8839,7 +8843,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.currentSupportOnly?'Current data':r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
           <div class="e-delta">${publishedMain||earlierSummary}${renderExactCurrentMana101(r,viewKey)}</div>
           <div class="e-actions">
-            ${r.steamOnly||r.currentSupportOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
+            ${r.steamOnly||r.currentSupportOnly?'':`<button type="button" class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy link" aria-label="Copy link to ${esc(r.entity)}"><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.5 1.5M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></button>`}
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity+detailSource)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
           </div>
         </div>
@@ -8907,7 +8911,7 @@ function renderPatchPage(viewKey,opts={}) {
   const clearArchiveSearchFilters=viewKey==='archive'&&location.hash==='#page=archive'&&Boolean(q)&&
     (verSel!=='ALL'||catSel!=='ALL'||vFilter!=='ALL');
   const clearSearchFilters=clearArchiveSearchFilters||Boolean(noMatchQuery&&(catSel!=='ALL'||vFilter!=='ALL'||sourceFilter!=='ALL'||onlyCheckedGems));
-  const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent((scope?'site:'+scope+' ':'')+noMatchQuery)+'">'+label+' ↗</a>';
+  const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent(scope?'site:'+scope+' '+noMatchQuery:noMatchQuery+' Path of Exile 2')+'">'+label+' ↗</a>';
   const uniqueDaggers=viewKey==='global'&&/^(?:(?:uniq|unique)s? daggers?|daggers? (?:uniq|unique)s?)$/.test(q);
   const daggerLink='<button class="btn btn-gold" type="button" data-search-items>View Unique daggers in Item catalogue</button>';
   if(blocksHtml)container.innerHTML=(uniqueDaggers?'<div class="guide-empty-links">'+daggerLink+'</div>':'')+pager()+blocksHtml+pager(true);
