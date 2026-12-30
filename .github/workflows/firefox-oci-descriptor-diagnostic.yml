@@ -1,0 +1,58 @@
+name: Isolated Firefox OCI descriptor discovery
+on:
+  push:
+    branches: [experimental/koc-firefox-oci-descriptor-20261230-a01]
+    paths: [.github/workflows/firefox-oci-descriptor-diagnostic.yml, tools/firefox_oci_descriptor_diagnostic.py]
+permissions:
+  contents: read
+concurrency:
+  group: isolated-firefox-oci-descriptor-20261230-a01
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: >-
+      ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-firefox-oci-descriptor-20261230-a01' &&
+      github.event.before == 'd8995bfb8a24f8ea76af07c11391484aaab587d8' && github.event.after == github.sha &&
+      github.event.created == false && github.event.deleted == false && github.event.forced == false &&
+      github.run_attempt == 1 && github.actor == 'EMP1241' && github.actor_id == '64876321' &&
+      github.triggering_actor == 'EMP1241' && github.event.sender.id == 64876321 }}
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 5
+    env:
+      FROZEN_SOURCE: d8995bfb8a24f8ea76af07c11391484aaab587d8
+      FROZEN_TREE: 037538d3a574c97970226fb934d446cf17d6f0db
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact isolated source and one-shot event
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-firefox-oci-descriptor-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
+          [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/firefox-oci-descriptor-diagnostic.yml\nA\ttools/firefox_oci_descriptor_diagnostic.py')" ]]
+          [[ "$(sha256sum tools/firefox_oci_descriptor_diagnostic.py | cut -d ' ' -f1)" = 1b13af83347f897a71f096c067c31e985638e71aafaa0f58641ec8037671cc91 ]]
+          python3 -B - <<'PY'
+          import json,os
+          from pathlib import Path
+          data=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          assert data['repository']['full_name']=='kingofcasuals/kingofcasuals.github.io'
+          assert data['repository']['private'] is False and data['repository']['visibility']=='public'
+          assert data['before']==os.environ['FROZEN_SOURCE'] and data['after']==os.environ['GITHUB_SHA']
+          assert data['ref']==os.environ['GITHUB_REF'] and all(data[k] is False for k in ('created','deleted','forced'))
+          assert data['sender']['id']==64876321 and data['sender']['login']=='EMP1241'
+          PY
+      - name: Read only three official immutable registry manifest descriptors
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(id -u)" != 0 && "$(uname -m)" = x86_64 ]]
+          timeout --signal=TERM --kill-after=3s 75s python3 -B tools/firefox_oci_descriptor_diagnostic.py
+          [[ -z "$(git status --porcelain --untracked-files=all)" ]]
