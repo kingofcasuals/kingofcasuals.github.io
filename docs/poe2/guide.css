@@ -355,6 +355,10 @@
   details.roll-box summary::-webkit-details-marker { display: none; }
   details.roll-box summary .roll-cue::after { content: "Expand ▾"; font-family: var(--mono); font-size: 11px; background: var(--bg-card); border: 1px solid var(--border-bright); padding: 2px 8px; border-radius: 5px; color: var(--text-primary); }
   details.roll-box[open] summary .roll-cue::after { content: "Roll Up ▴"; color: var(--gold); border-color: var(--gold); }
+  /* The nested recipe Sources disclosure owns its own cue, not its open parent. */
+  #page-p100 details[data-gear-recipe-sources] > summary { min-block-size:44px; box-sizing:border-box; }
+  #page-p100 details[data-gear-recipe-sources] > summary > .roll-cue::after { content: "Expand ▾"; color: var(--text-primary); border-color: var(--border-bright); }
+  #page-p100 details[data-gear-recipe-sources][open] > summary > .roll-cue::after { content: "Roll Up ▴"; color: var(--gold); border-color: var(--gold); }
   .roll-body { margin-top: 11px; font-size: 12.6px; color: var(--text-secondary); line-height: 1.6; border-top: 1px solid var(--border-dim); padding-top: 11px; }
 
   .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 11px; margin: 12px 0; }

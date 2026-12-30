@@ -50,7 +50,7 @@ try{
   await p.locator('#page-overview.active').waitFor();
   a.deepEqual(shards,[]);a.deepEqual(requests,[]);
   await p.locator('#home-skill-synergy').click();
-  const section=p.locator('#advanced-gear-setups'),summary=section.locator('summary');
+  const section=p.locator('#advanced-gear-setups'),summary=section.locator(':scope > summary');
   await summary.waitFor();
   a.equal(await section.locator('article').count(),15);
   a.equal(await section.locator('img').count(),0);a.deepEqual(shards,[]);a.deepEqual(requests,[]);
