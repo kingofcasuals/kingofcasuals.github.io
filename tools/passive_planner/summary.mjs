@@ -67,10 +67,25 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
   }
   const heading = el('h2', 'Summary of stats');
   const facts = el('dl', null, 'planner-facts');
+  // This link comes only from the exact, builder-pinned earlier planning rule.
+  const budgetSource = state.ascendancyName && state.ascendancy?.provenance === '1.0 planning budget' &&
+    state.ascendancy.cap === 8 ? state.ascendancy.budgetSource : null;
+  const budgetNote = typeof budgetSource === 'string' && /^https:\/\/github\.com\/PathOfBuildingCommunity\/PathOfBuilding-PoE2\/blob\/[a-f0-9]{40}\/src\/Modules\/Build\.lua#L[0-9]+-L[0-9]+$/.test(budgetSource)
+    ? el('p', 'The 1.0.1 game cap isn’t confirmed. ', 'planner-budget-note') : null;
+  if (budgetNote) {
+    budgetNote.id = 'planner-ascendancy-budget-note';
+    const source = remember(el('a', '1.0 budget source ↗'), 'point-budget-source');
+    source.href = budgetSource;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    budgetNote.append(source);
+  }
   for (const [key, val, points] of [['Class', state.className || 'Not selected'],
       ['Ascendancy', state.ascendancyName || 'Not selected'],
       ['Base points', usage(state.base, {countOnly:true}), state.base], ['Ascendancy points', state.ascendancyName ? usage(state.ascendancy) : 'Select an Ascendancy', state.ascendancy]]) {
-    const item = el('div'); item.append(el('dt', key), el('dd', val));
+    const item = el('div'), value = el('dd', val);
+    if (key === 'Ascendancy points' && budgetNote) value.setAttribute('aria-describedby', budgetNote.id);
+    item.append(el('dt', key), value);
     if (Number.isSafeInteger(points?.cap) && Number.isSafeInteger(points?.used) && points.cap >= points.used) {
       item.append(el('dd', `${points.cap - points.used} left`, 'planner-remaining'));
     }
@@ -78,8 +93,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
   }
   const picked = disclosure('picked', `Chosen nodes (${nodes.length})`);
   const list = el('ul', null, 'planner-picks');
-  if (!nodes.length) picked.append(el('p', 'No nodes chosen yet.'));
-  else picked.append(list);
+  if (nodes.length) picked.append(list);
   for (const node of nodes) {
     const id = String(node.id);
     const item = el('li', null, 'planner-pick');
@@ -118,7 +132,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
   }
   const grouped = disclosure('totals', 'Combined passive stats', true);
   const totals = groupPlannerStats(nodes);
-  grouped.append(el('p', totals.length
+  if (nodes.length) grouped.append(el('p', totals.length
     ? 'Adds some always-on bonuses from your chosen passives. This isn’t your full character total.'
     : 'No always-on bonuses to add up from your picks yet.'));
   if (totals.length) {
@@ -129,8 +143,23 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     }
     grouped.append(rows);
   }
-  const pointScope = el('p', 'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. Planner budget: 8 Ascendancy points, based on 1.0. The 1.0.1 game limit isn’t confirmed.');
-  container.replaceChildren(heading, facts, pointScope, grouped, picked);
-  if (focused) (made.find(e => e.dataset.plannerFocus === focused) ??
-    made.find(e => e.dataset.plannerFocus === 'picked'))?.focus({preventScroll: true});
+  const pointScope = el('p', 'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted.');
+  const empty = nodes.length === 0;
+  // Retain both disclosure states in the DOM when empty, but not their tab stops.
+  for (const details of [grouped, picked]) {
+    details.hidden = empty;
+    details.inert = empty;
+  }
+  const idle = empty ? el('p', 'No passives chosen yet. Allocate a passive to see its effects here.', 'planner-empty') : null;
+  container.replaceChildren(heading, facts, ...(budgetNote ? [budgetNote] : []), pointScope, ...(idle ? [idle] : []), grouped, picked);
+  if (focused) {
+    const visible = e => !e.closest('[hidden],[inert]');
+    const target = made.find(e => e.dataset.plannerFocus === focused && visible(e)) ??
+      made.find(e => e.dataset.plannerFocus === 'picked' && visible(e));
+    if (target) target.focus({preventScroll: true});
+    else if (empty) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll: true});
+    }
+  }
 }

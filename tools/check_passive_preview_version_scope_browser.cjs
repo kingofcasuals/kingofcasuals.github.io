@@ -159,7 +159,9 @@ async function exactVisibleLink(link,context){
    await p.goto(base+'passive-map/');
    const planner=p.locator('.preview-source'),plannerLink=planner.getByRole('link',{name:'Read 1.0.1 passive and Ascendancy changes',exact:true});
    await plannerLink.waitFor();
-   a.match(await planner.innerText(),/Official 1[.]0[.]1 tree export[.].*earlier 1[.]0 eight-point Ascendancy planning budget is not a verified 1[.]0[.]1 limit/);
+   a.equal(await planner.innerText(),'Official 1.0.1 tree export. Open archived 1.0 drafts. Read 1.0.1 passive and Ascendancy changes.');
+   a.equal(await planner.getByRole('link',{name:'Open archived 1.0 drafts',exact:true}).getAttribute('href'),'./preview-1.0.0.html');
+   a.doesNotMatch(await planner.innerText(),/eight-point|not a verified 1[.]0[.]1 limit/);
    a.equal(await plannerLink.getAttribute('href'),'../#history-patch-101-24252');
    const dialog=p.locator('#planner-identity');
    const routeTrace=[];
@@ -175,6 +177,8 @@ async function exactVisibleLink(link,context){
     a.ok(await cancel.evaluate(el=>document.activeElement===el));
     await p.keyboard.press('Enter');
     await p.locator('#planner-identity[open]').waitFor({state:'hidden'});
+    a.ok(!await p.locator('#planner-summary').isVisible());
+    a.equal(await p.locator('#planner-ascendancy-budget-note').count(),0,'no selected plan, no budget caveat');
     phase='source link focus';
     await plannerLink.focus();
     a.ok(await plannerLink.evaluate(el=>document.activeElement===el&&!document.querySelector('dialog[open]')));

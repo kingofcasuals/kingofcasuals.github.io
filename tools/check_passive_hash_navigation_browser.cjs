@@ -27,7 +27,13 @@ const run=async browser=>{
    await p.locator('#planner-build-status').getByText('Linked build loaded · GGG 1.0.1 tree export.',{exact:true}).waitFor();
    a.equal(new URL(p.url()).pathname,new URL(currentMap).pathname);
    a.match(await p.locator('#title').innerText(),/1\.0\.1 passive tree map/);
-   a.match(await p.locator('.preview-source').innerText(),/not a verified 1\.0\.1 limit/);
+   const intro=p.locator('.preview-source');
+   a.equal(await intro.innerText(),'Official 1.0.1 tree export. Open archived 1.0 drafts. Read 1.0.1 passive and Ascendancy changes.');
+   a.equal(await intro.getByRole('link',{name:'Open archived 1.0 drafts',exact:true}).getAttribute('href'),'./preview-1.0.0.html');
+   a.equal(await intro.getByRole('link',{name:'Read 1.0.1 passive and Ascendancy changes',exact:true}).getAttribute('href'),'../#history-patch-101-24252');
+   a.doesNotMatch(await intro.innerText(),/eight-point|not a verified 1\.0\.1 limit/);
+   a.equal(await p.locator('#planner-summary').getByText('Select an Ascendancy',{exact:true}).count(),1);
+   a.equal(await p.locator('#planner-ascendancy-budget-note').count(),0,'linked build has no selected Ascendancy');
    a.equal(await p.locator('#planner-summary .planner-pick').count(),1);
    await select(p,'64037');
    a.match(await p.locator('#node h2').innerText(),/Infinite Incantation/);

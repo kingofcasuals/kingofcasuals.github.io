@@ -47,7 +47,14 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
  await toggle.focus();const orig=await snap();A.equal(orig[0],'planner-focus',JSON.stringify(orig));const saved=await draft();if(!loaded)A.equal(saved,null);await p.keyboard.press('Enter');await p.locator('#planner-focus-stats').press('Enter');
  const head=await snap();A.equal(head[1],loaded?'Summary of stats':'Selected passive and actions');A.ok(head[2]>=0&&head[3]<=h+.5&&head[4],JSON.stringify(head));
  await p.keyboard.press('Tab');const next=await snap();A.ok(next[4],JSON.stringify(next));
- if(loaded)A.match(next[1],/Combined passive stats|Chosen nodes/);
+ if(loaded){
+  A.equal(next[1],'1.0 budget source ↗');
+  A.ok(await p.locator('#planner-ascendancy-budget-note a').evaluate(e=>e===document.activeElement));
+  await p.keyboard.press('Tab');const afterSource=await snap();A.ok(afterSource[4],JSON.stringify(afterSource));
+  if(w===568)A.match(afterSource[1],/Combined passive stats|Chosen nodes/);
+  else A.equal(afterSource[1],'Selected passive and actions');
+  await p.keyboard.press('Shift+Tab');
+ }
  await p.keyboard.press('Shift+Tab');await p.keyboard.press('Escape');const back=await snap();A.equal(back[0],'planner-focus');A.ok(Math.abs(back[5]-orig[5])<=1,'Escape restores the prior position within one CSS pixel');A.equal(await draft(),saved);A.equal(await toggle.getAttribute('aria-pressed'),'false');
  if(!loaded){
   // The first-run Cancel path is real inspection without a saved plan.
