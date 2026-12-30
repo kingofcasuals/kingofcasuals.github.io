@@ -54,6 +54,7 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
     await reworks.click();assert.equal(await reworks.getAttribute('aria-pressed'),'true');
     await revealFixBadge();
     assert.equal(await row(id).locator('.entry-main .badge.b-REWORK').count(),1);
+    assert.equal(await row(id).locator('.entry-main .e-delta').innerText(),({"p101-hf4-client-crashes":"GGG fixed two client crashes.","p101-hf3-shadow-illusion-tooltip":"GGG corrected the tooltip of Shadow Illusion granted by Gloomform. This is a wording fix, not a gameplay change."}[id]));
     await chip('New in 1.0').click();await row(id).waitFor({state:'detached'});
    }
    for(const [,id] of old){
@@ -72,6 +73,66 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
    }
    await page.locator('#cat-p100').selectOption('Unique Items');
    assert.match(await page.locator('#gear-scope-p100 .gear-counts').innerText(),/^187 documented records .*67 launch listings [(]66 new, 1 unconfirmed[)] .*120 changed[/]removed$/);
+   await page.goto(base+'#page=archive');
+   const archive=page.locator('#page-archive.active');
+   await archive.locator('#ver-archive').selectOption('0.5.5');
+   await archive.locator('#cat-archive').selectOption('Uniques & Items');
+   const historicalCores=[
+    ["p055-item-1","Jiquani's Soul Core of Abundance","Weapon: +1 to Level of all Plant Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial26"],
+    ["p055-item-1-jiquani-s-soul-core-of-automation","Jiquani's Soul Core of Automation","Weapon: +1 to Level of all Totem Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial16"],
+    ["p055-item-1-jiquani-s-soul-core-of-malediction","Jiquani's Soul Core of Malediction","Weapon: +1 to Level of all Curse Skills.","Metadata/Items/SoulCores/SoulCoreSpecial17"],
+    ["p055-item-1-jiquani-s-soul-core-of-munitions","Jiquani's Soul Core of Munitions","Weapon: +1 to Level of all Grenade Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial24"],
+    ["p055-item-1-jiquani-s-soul-core-of-quaking","Jiquani's Soul Core of Quaking","Weapon: +1 to Level of all Slam Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial23"],
+    ["p055-item-1-jiquani-s-soul-core-of-radiance","Jiquani's Soul Core of Radiance","Weapon: +1 to Level of all Herald Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial20"],
+    ["p055-item-1-jiquani-s-soul-core-of-rallying","Jiquani's Soul Core of Rallying","Weapon: +1 to Level of all Warcry Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial19"],
+    ["p055-item-1-jiquani-s-soul-core-of-rippling","Jiquani's Soul Core of Rippling","Weapon: +1 to Level of all Nova Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial22"],
+    ["p055-item-1-jiquani-s-soul-core-of-severing","Jiquani's Soul Core of Severing","Weapon: +1 to Level of all Strike Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial21"],
+    ["p055-item-1-jiquani-s-soul-core-of-snares","Jiquani's Soul Core of Snares","Weapon: +1 to Level of all Hazard Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial25"],
+    ["p055-item-1-jiquani-s-soul-core-of-squalls","Jiquani's Soul Core of Squalls","Weapon: +1 to Level of all Wind Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial27"],
+    ["p055-item-1-jiquani-s-soul-core-of-targeting","Jiquani's Soul Core of Targeting","Weapon: +1 to Level of all Mark Skills.","Metadata/Items/SoulCores/SoulCoreSpecial18"],
+    ["p055-item-1-jiquani-s-soul-core-of-thundering","Jiquani's Soul Core of Thundering","Weapon: +1 to Level of all Storm Skill Gems.","Metadata/Items/SoulCores/SoulCoreSpecial28"],
+    ["p055-item-1-atziri-s-soul-core-of-devotion","Atziri's Soul Core of Devotion","Helmet: Corrupting will always result in change. 1% increased Spirit for each Corrupted Item Equipped.","Metadata/Items/SoulCores/SoulCoreSpecial29"],
+    ["p055-item-1-atziri-s-soul-core-of-alacrity","Atziri's Soul Core of Alacrity","Gloves: Corrupting will always result in change. 1% increased Skill Speed for each Corrupted Item Equipped.","Metadata/Items/SoulCores/SoulCoreSpecial31"],
+    ["p055-item-1-atziri-s-soul-core-of-inoculation","Atziri's Soul Core of Inoculation","Boots: Corrupting will always result in change. +2% to Chaos Resistance for each Corrupted Item Equipped.","Metadata/Items/SoulCores/SoulCoreSpecial32"],
+    ["p055-item-1-atziri-s-soul-core-of-vitality","Atziri's Soul Core of Vitality","Body Armour: Corrupting will always result in change. 1% increased Maximum Life for each Corrupted Item Equipped.","Metadata/Items/SoulCores/SoulCoreSpecial30"],
+   ];
+   for(const family of ['Jiquani','Atziri']){
+    await archive.locator('#search-archive').fill(family);
+    const members=historicalCores.filter(([,name])=>name.startsWith(family));
+    assert.equal(members.length,family==='Jiquani'?13:4);
+    for(const [id,name,effect,metadata] of members){
+     const card=archive.locator('[data-eid="'+id+'"]');
+     await card.waitFor();
+     // Bring the content-visibility row into view before checking its rendered text.
+     await card.scrollIntoViewIfNeeded();
+     await page.waitForFunction(({id,text})=>{
+      const delta=document.querySelector('#page-archive.active [data-eid="'+id+'"] .entry-main .e-delta');
+      return delta?.getBoundingClientRect().height>0&&delta.innerText===text;
+     },{id,text:'Older 0.5.5.10: '+effect});
+     assert.equal(await card.locator('.entry-main .badge').textContent(),'Introduced in 0.5.5');
+     assert.equal(await card.locator('.entry-main .e-delta').innerText(),'Older 0.5.5.10: '+effect);
+     assert.equal(await card.locator('.toggle-label').getAttribute('aria-expanded'),'false');
+     const body=card.locator('.entry-detail'),detail=await body.textContent();
+     assert.ok(detail.includes(effect+' Requires level 50; limit 1.'),name);
+     assert.equal(await body.locator('.source-line a').filter({hasText:'Source for this change ↗'}).getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/4000864');
+     const pin='https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/';
+     for(const path of ['base_items/SoulCore.json','augments.json']){
+      assert.equal(await body.locator('a[href='+JSON.stringify(pin+path+'#:~:text='+metadata)+']').count(),1);
+     }
+    }
+    const first=archive.locator('[data-eid="'+members[0][0]+'"]');
+    await first.locator('.toggle-label').press('Enter');
+    await first.locator('.entry-detail').waitFor();
+    assert.ok((await first.locator('.entry-detail').innerText()).includes('Requires level 50; limit 1.'));
+    await first.locator('.toggle-label').press('Enter');
+    assert.equal(await first.locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   }
+   await page.goto(base+'#p051-skill-conductive-runes');
+   const oldSource=page.locator('#page-archive.active [data-eid="p051-skill-conductive-runes"].open .entry-detail');
+   const sameOlderURL='https://www.pathofexile.com/forum/view-thread/3949197#:~:text=Conductive%20Runes%20now%20has';
+   await oldSource.waitFor();
+   assert.equal(await oldSource.locator('.entity-refs a[href='+JSON.stringify(sameOlderURL)+']').count(),1);
+   assert.equal(await oldSource.locator('.source-line a[href='+JSON.stringify(sameOlderURL)+']').count(),1);
    await page.close();
   }
   console.log('PASS historical Unique labels, split introduction filters, true 1.0 new and an existing-item change at phone and desktop.');
