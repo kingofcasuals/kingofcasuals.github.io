@@ -345,7 +345,7 @@ def merge(path, *, test_only=False):
         check_launch_identity(batch, entries)
     rel = f"data/gem-details-{ver}.json"
     prior = parse((ROOT / rel).read_text(encoding="utf-8")) if ver in manifest else {"schema_version": 1, "version": ver, "revision": 0, "records": {}}
-    candidate = copy.deepcopy(prior)
+    candidate = dict(prior, records=prior["records"].copy())
     candidate["revision"] += 1
     changed = 0
     for key, value in batch["records"].items():
