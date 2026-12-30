@@ -44,9 +44,10 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
      await page.waitForFunction(({id,label})=>{
       const card=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
       const button=card?.querySelector('.toggle-label'),badge=card?.querySelector('.entry-main .badge.b-REWORK');
-      return button===document.activeElement&&badge?.innerText===label;
+      // The shared badge CSS renders uppercase; retain both semantic and painted text.
+      return button===document.activeElement&&badge?.textContent===label&&badge.innerText===label.toUpperCase()&&getComputedStyle(badge).textTransform==='uppercase';
      },{id,label});
-     await badge(id,label);assert.equal(await card.locator('.entry-main .badge.b-REWORK').innerText(),label);
+     await badge(id,label);assert.equal(await card.locator('.entry-main .badge.b-REWORK').innerText(),label.toUpperCase());
     };
     await chip('ALL').click();await search.fill(query);await revealFixBadge();
     const reworks=chip('Reworks & fixes');

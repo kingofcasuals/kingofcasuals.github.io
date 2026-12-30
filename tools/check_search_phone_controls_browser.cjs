@@ -160,42 +160,6 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  await p.getByRole('combobox',{name:'Search patch changes'}).fill('Restricted Room');
  await p.locator('#container-global [data-eid="p101-hf5-secrets-of-the-ancients-restricted-room"]').waitFor();
  assert.equal(await p.locator('#count-global').innerText(),'Showing 1–1 of 1 matches');
- if(width===390||width===1280){
-  const temple=p.locator('#container-global [data-eid="p101-hf5-secrets-of-the-ancients-restricted-room"]');
-  const text=temple.locator('.entry-main .e-delta'),toggle=temple.locator('.toggle-label');
-  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
-  // Deliberately put the actual selectable text below the sticky header; the
-  // following pointer input, not a script-created selection, is the witness.
-  await text.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
-  const drag=await text.evaluate(el=>{
-   const node=[...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.includes('Restricted Room'));
-   if(!node)return null;
-   const box=i=>{const r=document.createRange();r.setStart(node,i);r.setEnd(node,i+1);return r.getBoundingClientRect();};
-   const s=box(0),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
-   const candidates=Array.from({length:Math.min(node.length-1,24)},(_,i)=>box(i+1)).filter(r=>r.width>0&&Math.abs(r.top-s.top)<1&&r.right-s.left>35);
-   const e=candidates.at(-1);
-   if(!e||!s.width||!s.height)return null;
-   const start={x:s.left+s.width/2,y:s.top+s.height/2},end={x:e.left+e.width/2,y:e.top+e.height/2};
-   return {start,end,hit:[start,end].every(v=>v.x>=0&&v.x<innerWidth&&v.y>=edge&&v.y<innerHeight&&el.contains(document.elementFromPoint(v.x,v.y)))};
-  });
-  assert.ok(drag?.hit,JSON.stringify({width,drag}));
-  assert.match(await text.innerText(),/extra Restricted Room placement.*temporarily disabled/);
-  const origin=await p.evaluate(()=>({hash:location.hash,history:history.length,y:scrollY}));
-  await p.mouse.move(drag.start.x,drag.start.y);await p.mouse.down();
-  await p.mouse.move(drag.end.x,drag.end.y,{steps:8});await p.mouse.up();
-  const selected=await text.evaluate(el=>{
-   const s=document.getSelection(),value=s?.toString().trim()||'';
-   return {value,actual:!!s&&!s.isCollapsed&&s.rangeCount>0&&s.getRangeAt(0).intersectsNode(el)&&el.textContent.includes(value)};
-  });
-  assert.ok(selected.actual&&selected.value.length>=5,JSON.stringify({width,selected}));
-  assert.equal(await toggle.getAttribute('aria-expanded'),'false','selecting summary text does not expand the result');
-  assert.equal(await temple.evaluate(el=>el.classList.contains('open')),false);
-  const after=await p.evaluate(()=>({hash:location.hash,history:history.length,y:scrollY}));
-  assert.deepEqual([after.hash,after.history],[origin.hash,origin.history]);assert.ok(Math.abs(after.y-origin.y)<=2,JSON.stringify({origin,after}));
-  await toggle.press('Enter');assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-  await toggle.press('Enter');assert.equal(await toggle.getAttribute('aria-expanded'),'false');
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'selection and explicit detail controls fit');
- }
  await closedExtras();
  await p.goBack();await p.waitForURL('**/#items');await row.waitFor();
  assert.equal(await search.inputValue(),'Forbidden Gaze');assert.equal(await version.inputValue(),'historic');

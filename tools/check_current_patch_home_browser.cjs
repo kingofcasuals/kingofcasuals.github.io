@@ -230,7 +230,29 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(await disclosure.count(),1,id);
      await disclosure.locator(':scope > summary').press('Enter');
      assert.equal(await disclosure.evaluate(n=>n.open),true,id);
-     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+' page width');
+     const layout=await p.evaluate(id=>{
+      const root=document.documentElement,ok=root.scrollWidth<=innerWidth;
+      if(ok)return {ok};
+      const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {
+       tag:el.tagName,id:el.id||null,classes:String(el.className).slice(0,180),rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],
+       client:[el.clientWidth,el.clientHeight],scroll:[el.scrollWidth,el.scrollHeight],font:c.fontSize,family:c.fontFamily,
+       whiteSpace:c.whiteSpace,wrap:c.flexWrap,overflowWrap:c.overflowWrap,minInlineSize:c.minInlineSize,position:c.position};};
+      const view=document.querySelector('#page-p100.active'),disclosure=view?.querySelector('#'+id),
+       card=view?.querySelector('.cheat-card.c-rework'),heading=card?.querySelector(':scope > h3'),
+       badge=heading?.querySelector(':scope > .badge.b-REWORK');
+      const offenders=[];
+      // The current open disclosure and the changed highlight are reported
+      // explicitly; the wider scan is failure-only and bounded.
+      for(const el of [...(view?.querySelectorAll('*')||[])].slice(0,3000)){
+       if(offenders.length>=20)break;
+       const r=el.getBoundingClientRect();if(r.width&&r.height&&(r.left< -1||r.right>innerWidth||el.scrollWidth>el.clientWidth+1))offenders.push(measure(el));
+      }
+      return {ok,id,hash:location.hash,root:[root.clientWidth,root.scrollWidth],viewport:[innerWidth,innerHeight],scroll:[scrollX,scrollY],
+       active:measure(document.activeElement),disclosure:measure(disclosure),body:measure(disclosure?.querySelector(':scope > .roll-body')),
+       card:measure(card),heading:measure(heading),badge:measure(badge),offenders};
+     },id);
+     if(!layout.ok)console.error('HISTORY_DISCLOSURE_REFLOW',JSON.stringify(layout));
+     assert.ok(layout.ok,id+' page width');
     }
     assert.match(await release.locator('#history-101-skill-changes #p101-sk-rapid-shot').innerText(),/approximately 50%/);
     for(const [id,copy] of [

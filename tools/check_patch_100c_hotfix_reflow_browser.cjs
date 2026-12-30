@@ -46,10 +46,38 @@ try{for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  await p.keyboard.press('Tab');
  a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/15409');
  a.ok(await p.evaluate(()=>{const l=document.activeElement,b=l.getBoundingClientRect(),y=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));return b.top>=y-.5&&b.bottom<=innerHeight+.5&&l.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));}),'official link visible');
- a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'no History overflow');
+ const checkHistoryLayout=async stage=>{
+  const layout=await p.evaluate(()=>{
+   const root=document.documentElement,card=document.querySelector('#page-p100.active .cheat-card.c-rework'),
+    heading=card?.querySelector(':scope > h3'),badge=heading?.querySelector(':scope > .badge.b-REWORK');
+   const rect=el=>el?.getBoundingClientRect(),cr=rect(card),hr=rect(heading),br=rect(badge);
+   const inside=(r,outer)=>!!r&&!!outer&&r.width>0&&r.height>0&&r.left>=outer.left-1&&r.right<=outer.right+1&&r.top>=outer.top-1&&r.bottom<=outer.bottom+1;
+   const title=heading&&[...heading.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()).flatMap(n=>{
+    const range=document.createRange();range.selectNodeContents(n);return [...range.getClientRects()].filter(r=>r.width&&r.height);
+   });
+   const fits=inside(hr,cr)&&inside(br,hr)&&title?.length>0&&title.every(r=>r.left>=hr.left-1&&r.right<=hr.right+1)&&heading.scrollWidth<=heading.clientWidth+1&&badge.scrollWidth<=badge.clientWidth+1;
+   const pageFits=root.scrollWidth<=root.clientWidth+1;
+   if(pageFits&&fits)return {pageFits,fits};
+   const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {
+    tag:el.tagName,id:el.id||null,classes:String(el.className).slice(0,180),rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],
+    client:[el.clientWidth,el.clientHeight],scroll:[el.scrollWidth,el.scrollHeight],font:c.fontSize,family:c.fontFamily,
+    whiteSpace:c.whiteSpace,wrap:c.flexWrap,overflowWrap:c.overflowWrap,minInlineSize:c.minInlineSize,position:c.position};};
+   const offenders=[];
+   for(const el of [...document.querySelectorAll('#page-p100.active *')].slice(0,3000)){
+    if(offenders.length>=20)break;
+    const r=el.getBoundingClientRect();if(r.width&&r.height&&(r.left< -1||r.right>root.clientWidth+1||el.scrollWidth>el.clientWidth+1))offenders.push(measure(el));
+   }
+   return {pageFits,fits,root:[root.clientWidth,root.scrollWidth],viewport:[innerWidth,innerHeight],scroll:[scrollX,scrollY],
+    card:measure(card),heading:measure(heading),badge:measure(badge),title:title?.slice(0,12).map(r=>[r.left,r.top,r.right,r.bottom]),offenders};
+  });
+  if(!layout.pageFits||!layout.fits)console.error('HISTORY_REFLOW',JSON.stringify({engine,width,height,stage,minFontPreference:engine==='webkit'?null:25,layout}));
+  a.ok(layout.pageFits,stage==='Forward'?'no History overflow after Forward':'no History overflow');
+  a.ok(layout.fits,'exact reworks highlight heading and badge fit within their card');
+ };
+ await checkHistoryLayout('source');
  await p.goBack();await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-patch-100c-hotfix-link'));
  await p.goForward();await p.waitForFunction(id=>document.activeElement?.id===id,h);
- a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'no History overflow after Forward');
+ await checkHistoryLayout('Forward');
  console.log('PASS',engine,width,height,'exact Hotfix 5, earlier Hotfixes 4, 3 and 2, and original crash-only note/no overflow, source visible, Back/Forward and dated patch separation');
  }finally{await p.close();}
 }}finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1;});
