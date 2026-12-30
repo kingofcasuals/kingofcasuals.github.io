@@ -20,7 +20,17 @@ GROUP_PINS={
 KEYS={"F6ECB3762474EDA9D21B7022871920D1991BC93C","790BC7277767219C42C86F933B4FE6ACC0B21F32"}
 POCKETS={"noble","noble-updates","noble-backports","noble-security"}
 COMPONENTS={"main","universe","restricted","multiverse"}
-HOSTS={"azure.archive.ubuntu.com","us-east-2.ec2.archive.ubuntu.com","us-west-2.ec2.archive.ubuntu.com","archive.ubuntu.com","security.ubuntu.com"}
+# Canonical's cloud-init Ubuntu amd64 package_mirrors template explicitly
+# defines http://%(ec2_region)s.ec2.archive.ubuntu.com/ubuntu/.  Only finite
+# commercial AWS region codes from AWS's official Regional availability table.
+# This validates the runner's existing stock route; it never selects a route.
+EC2_REGIONS=frozenset({
+ "ap-northeast-1","ap-northeast-2","ap-northeast-3","ap-south-1","ap-southeast-1","ap-southeast-2","ca-central-1",
+ "eu-central-1","eu-north-1","eu-west-1","eu-west-2","eu-west-3","sa-east-1","us-east-1","us-east-2","us-west-1","us-west-2",
+ "af-south-1","ap-east-1","ap-east-2","ap-south-2","ap-southeast-3","ap-southeast-4","ap-southeast-5","ap-southeast-6","ap-southeast-7",
+ "ca-west-1","eu-central-2","eu-south-1","eu-south-2","il-central-1","me-central-1","me-south-1","mx-central-1"
+})
+HOSTS=frozenset({"azure.archive.ubuntu.com","archive.ubuntu.com","security.ubuntu.com"})|frozenset(f"{r}.ec2.archive.ubuntu.com" for r in EC2_REGIONS)
 APT="/usr/bin/apt-get"; DPKG="/usr/bin/dpkg-query"; HELPER="/usr/lib/apt/apt-helper"
 LISTS=Path("/var/lib/apt/lists"); STOCK=Path("/etc/apt/sources.list.d/ubuntu.sources")
 MIRRORS=Path("/etc/apt/apt-mirrors.txt"); KEY=Path("/usr/share/keyrings/ubuntu-archive-keyring.gpg")
@@ -79,7 +89,21 @@ def archive_name(pkg,ver,arch):
     name=f"{pkg}_{ver.replace(':','%3a')}_{arch}.deb"
     require(TOKEN.fullmatch(name) and len(name)<=240,"unsafe archive basename");return name
 def words(v):return set(v.split())
-def check_stock(sources,mirrors,cfg):
+def stock_mirror_row(row,i):
+    out={"priority":i,"fields":len(row),"host":"<unrecognized>","approved_host":False,"canonical_uri":False,"exact_priority":False}
+    if len(row)!=2:return out,None
+    uri,attr=row
+    try:
+        u=urlsplit(uri);host=u.hostname
+        if host in HOSTS or (host and len(host)<=100 and re.fullmatch(r"[a-z0-9-]{1,63}\.ec2\.archive\.ubuntu\.com",host)):out["host"]=host
+        out["approved_host"]=host in HOSTS
+        # Match exactly the actual plain stock URI, no credentials/port/query/
+        # fragment, percent encoding, extra domain, or alternate path.
+        out["canonical_uri"]=bool(host and u.scheme in ("http","https") and uri==f"{u.scheme}://{host}/ubuntu/")
+        out["exact_priority"]=attr==f"priority:{i}"
+        return out,host if all(out[x] for x in ("approved_host","canonical_uri","exact_priority")) else None
+    except ValueError:return out,None
+def check_stock(sources,mirrors,cfg,diagnostic=False):
     rows=list(paragraphs(sources.splitlines(),comments=True));require(len(rows)==2,"unsupported Ubuntu stanza count");suites=set()
     for r in rows:
         require(set(r)=={"Types","URIs","Suites","Components","Signed-By"},"unsupported Ubuntu source fields")
@@ -87,11 +111,13 @@ def check_stock(sources,mirrors,cfg):
         s=words(r["Suites"]);require(s in ({"noble","noble-updates","noble-backports"},{"noble-security"}) and not suites&s,"unsupported Ubuntu suites");suites|=s
     require(suites==POCKETS,"Ubuntu pockets incomplete")
     rows=[x.split() for x in mirrors.splitlines() if x.strip() and not x.lstrip().startswith("#")]
+    observed=[stock_mirror_row(row,i) for i,row in enumerate(rows[:12],1)]
+    if diagnostic:emit("stock_mirror_observation",row_count=len(rows),rows=[x[0] for x in observed],mirror_sha256=sha(mirrors.encode()))
     require(len(rows)==3 and all(len(x)==2 for x in rows),"unsupported mirror layout")
-    for i,(uri,attr) in enumerate(rows,1):
-        u=urlsplit(uri);require(u.scheme in ("http","https") and u.hostname in HOSTS and not(u.username or u.password or u.port or u.query or u.fragment) and u.path=="/ubuntu/" and attr==f"priority:{i}","unknown mirror")
+    require(all(x[1] is not None for x in observed),"unknown mirror")
     require(rows[1]==["https://archive.ubuntu.com/ubuntu/","priority:2"] and rows[2]==["https://security.ubuntu.com/ubuntu/","priority:3"],"unknown stock fallback")
     check_policy(cfg)
+    return frozenset(x[1] for x in observed)
 def check_policy(cfg):
     bad={"acquire::allowinsecurerepositories","acquire::allowweakrepositories","acquire::allowdowngradetoinsecurerepositories","apt::get::allowunauthenticated"}
     good={"acquire::check-date","acquire::check-valid-until"}
@@ -203,16 +229,17 @@ def parse_sim(text):
         name=a[0];dest=archive_name(name,ver,arch);k=(name,arch);require(k not in plan,"duplicate solver item")
         plan[k]={"package":name,"arch":arch,"version":ver,"old_version":old,"filename":dest}
     require(plan,"empty solver");return plan
-def parse_uris(text,plan):
+def parse_uris(text,plan,stock_hosts):
+    require(stock_hosts and set(stock_hosts)<=HOSTS,"unapproved stock host set")
     names={x["filename"] for x in plan.values()};require(len(names)==len(plan),"duplicate solver filename")
     rows={}
     for l in text.splitlines():
         if not l.startswith("'"):continue
         m=re.fullmatch(r"'([^']+)' ([^ ]+) ([0-9]+)(?: ([^ ]+))?",l);require(m is not None,"unsupported print-uris")
         uri,name,n,reported=m.groups();require(name in names and name not in rows and 0<int(n)<=CAP,"unexpected/duplicate/oversized acquisition")
-        u=urlsplit(uri);require(not(u.username or u.password or u.port or u.query or u.fragment),"unsafe acquisition URI")
-        if u.scheme=="mirror+file":require(u.path.startswith("/etc/apt/apt-mirrors.txt/"),"unknown mirror list URI")
-        else:require(u.scheme in ("http","https") and u.hostname in HOSTS,"unapproved acquisition host")
+        u=urlsplit(uri);require(u.username is None and u.password is None and u.port is None and "?" not in uri and "#" not in uri,"unsafe acquisition URI")
+        if u.scheme=="mirror+file":require(not u.netloc and u.path.startswith("/etc/apt/apt-mirrors.txt/"),"unknown mirror list URI")
+        else:require(u.scheme in ("http","https") and u.hostname in stock_hosts and u.netloc==u.hostname,"unapproved acquisition host")
         p=unquote(u.path,errors="strict");require(p.count("/pool/")==1,"unknown acquisition pool")
         rows[name]={"filename":name,"path":pool("pool/"+p.split("/pool/",1)[1]),"size":int(n)}
         # Printed APT hash is not trust authority.
@@ -325,9 +352,9 @@ def safe_stage(path,owners=(0,)):
     s=path.lstat();require(stage_mode_ok(s.st_mode,s.st_uid,owners) and not path.is_symlink(),"unsafe APT staging directory")
 def stage(root,name):
     safe_stage(root);p=root/name;p.mkdir(mode=0o755);safe_stage(p);return p
-def solve(request,empty):
+def solve(request,empty,stock_hosts):
     p=parse_sim(run(apt_args(request,flags=("-s",)))[0])
-    return p,parse_uris(run(apt_args(request,empty,flags=("--print-uris","--download-only")))[0],p)
+    return p,parse_uris(run(apt_args(request,empty,flags=("--print-uris","--download-only")))[0],p,stock_hosts)
 def verify_files(directory,rows,warm=None):
     safe_stage(directory);apt_uid=pwd.getpwnam("_apt").pw_uid;require(apt_uid>0,"missing ordinary apt sandbox identity")
     if warm is not None:safe_stage(warm)
@@ -381,7 +408,7 @@ def actual(pw,proofpath,image):
     request=extract_pw(bundle.decode(),strict_json(browsers),pkg.get("version"),proof)
     emit("pw_source",version=VERSION,webkit_revision=REV,webkit_version=WEBKIT,image=image,bundle_sha256=sha(bundle),browsers_sha256=sha(browsers),request_sha256=sha(canonical(request)),request=request)
     sr=read_regular(STOCK,META_CAP);mir=read_regular(MIRRORS,META_CAP);rawkey=read_regular(KEY,META_CAP,allow_writable=True)
-    cfg=run(["/usr/bin/apt-config","dump"])[0];check_stock(sr.decode(),mir.decode(),cfg)
+    cfg=run(["/usr/bin/apt-config","dump"])[0];stock_hosts=check_stock(sr.decode(),mir.decode(),cfg,diagnostic=True)
     status_path=Path("/var/lib/dpkg/status");status_before=read_regular(status_path,META_CAP,hash_only=True);original=installed()
     emit("stock",source_sha256=sha(sr),mirror_sha256=sha(mir),keyring_candidate_sha256=sha(rawkey),keyring_mode=oct(stat.S_IMODE(KEY.lstat().st_mode)),policy_sha256=sha(cfg.encode()),apt_version=run([APT,"--version"])[0].splitlines()[0],dpkg_inventory_sha256=sha(canonical(sorted((k[0],k[1],v) for k,v in original.items()))))
     with tempfile.TemporaryDirectory(prefix="koc-webkit-probe-",dir="/var/tmp") as td:
@@ -406,7 +433,7 @@ def actual(pw,proofpath,image):
         # One stock update, with stricter probe-only error mode. No stale fallback.
         _,_,sec=run([APT,"-o","APT::Update::Error-Mode=any","update"],timeout=1800);emit("metadata_update",seconds=sec,stock_apt_retry_policy_inherited=True,probe_retry=False)
         require(read_regular(status_path,META_CAP,hash_only=True)==status_before,"dpkg changed before plan")
-        plan,uris=solve(request,stage(root,"plan-empty"))
+        plan,uris=solve(request,stage(root,"plan-empty"),stock_hosts)
         for k,row in plan.items():
             prev=original.get(k)
             require(prev==row["old_version"],"solver old-version witness differs from installed inventory")
@@ -450,7 +477,7 @@ def actual(pw,proofpath,image):
         emit("cold_acquisition",seconds=sec,verified_plan_bytes=sum(r["size"] for r in rows),native_transfer_summary=metrics[:4])
         no_drift();t=time.monotonic();verify_files(cold,rows,warm);verify_files(warm,rows)
         emit("verified_copy",seconds=round(time.monotonic()-t,3),plan_sha256=digest)
-        no_drift();p,u=solve(request,stage(root,"plan-empty-again"))
+        no_drift();p,u=solve(request,stage(root,"plan-empty-again"),stock_hosts)
         require(p==plan and u==uris,"native solver changed before install")
         no_drift();verify_files(warm,rows);no_drift()
         # Only actual dpkg transaction; native no-download, no --ignore-missing, no retry.
@@ -540,10 +567,38 @@ def self_test():
     raw=b"synthetic deb contents"
     r=package_record({"Package":"demo","Version":"1.2-1","Architecture":"amd64","Filename":"pool/main/d/demo/demo_1.2-1_amd64.deb","Size":str(len(raw)),"SHA256":sha(raw)})
     sim="Inst demo (1.2-1 Ubuntu:24.04/noble-updates [amd64])\nConf demo (1.2-1 Ubuntu:24.04/noble-updates [amd64])\n";plan=parse_sim(sim)
-    uri=f"'http://azure.archive.ubuntu.com/ubuntu/{r['path']}' {r['filename']} {len(raw)} MD5Sum:00000000000000000000000000000000\n";uris=parse_uris(uri,plan);rows=bind(plan,uris,{r["filename"]:r})
+    # Synthetic exact stock schema, no real route lookup or network.
+    stanzas="\n\n".join(f"Types: deb\nURIs: mirror+file:/etc/apt/apt-mirrors.txt\nSuites: {suite}\nComponents: main universe restricted multiverse\nSigned-By: {KEY}" for suite in ("noble noble-updates noble-backports","noble-security"))
+    fallback="\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n"
+    def mirror(uri):return uri+"\tpriority:1"+fallback
+    stock_hosts=check_stock(stanzas,mirror("http://azure.archive.ubuntu.com/ubuntu/"),"")
+    yes(lambda:require(stock_hosts=={"azure.archive.ubuntu.com","archive.ubuntu.com","security.ubuntu.com"},"same Azure stock"))
+    for region in sorted(EC2_REGIONS):
+        host=region+".ec2.archive.ubuntu.com"
+        yes(lambda host=host:require(check_stock(stanzas,mirror("http://"+host+"/ubuntu/"),"")=={host,"archive.ubuntu.com","security.ubuntu.com"},"exact official EC2 region"))
+    for uri in ("http://us-east-99.ec2.archive.ubuntu.com/ubuntu/","http://us-gov-west-1.ec2.archive.ubuntu.com/ubuntu/","http://cn-north-1.ec2.archive.ubuntu.com/ubuntu/","http://us-east-1.ec2.archive.ubuntu.com.evil.example/ubuntu/","http://foo.us-east-1.ec2.archive.ubuntu.com/ubuntu/","http://user@us-east-1.ec2.archive.ubuntu.com/ubuntu/","http://us-east-1.ec2.archive.ubuntu.com:0/ubuntu/","http://us-east-1.ec2.archive.ubuntu.com:80/ubuntu/","http://us-east-1.ec2.archive.ubuntu.com/ubuntu/?","http://us-east-1.ec2.archive.ubuntu.com/ubuntu/#","http://us-east-1.ec2.archive.ubuntu.com/ubuntu","file:/ubuntu/","https://evil.example/ubuntu/"):
+        no(lambda uri=uri:check_stock(stanzas,mirror(uri),""))
+    no(lambda:check_stock(stanzas,mirror("http://us-east-1.ec2.archive.ubuntu.com/ubuntu/").replace("priority:1","priority:3"),""))
+    no(lambda:check_stock(stanzas,mirror("http://us-east-1.ec2.archive.ubuntu.com/ubuntu/").replace("https://security.ubuntu.com","https://archive.ubuntu.com"),""))
+    no(lambda:check_stock(stanzas.replace(str(KEY),"/wrong/keyring.gpg"),mirror("http://us-east-1.ec2.archive.ubuntu.com/ubuntu/"),""))
+    yes(lambda:require(stock_mirror_row(["http://us-east-99.ec2.archive.ubuntu.com/ubuntu/","priority:1"],1)[0]["host"]=="us-east-99.ec2.archive.ubuntu.com","bounded unknown official-domain candidate diagnostic"))
+    yes(lambda:require(stock_mirror_row(["http://user:secret@evil.example/ubuntu/","priority:1"],1)[0]["host"]=="<unrecognized>","nonpublic host and credentials not emitted"))
+    uri=f"'http://azure.archive.ubuntu.com/ubuntu/{r['path']}' {r['filename']} {len(raw)} MD5Sum:00000000000000000000000000000000\n";uris=parse_uris(uri,plan,stock_hosts);rows=bind(plan,uris,{r["filename"]:r})
     yes(lambda:bytes_ok(rows[0],raw));yes(lambda:names_ok([r["filename"]],rows));yes(lambda:parity({}, {("demo","amd64"):"1.2-1"},rows))
+    east1=check_stock(stanzas,mirror("http://us-east-1.ec2.archive.ubuntu.com/ubuntu/"),"")
+    actual_east1=uri.replace("azure.archive.ubuntu.com","us-east-1.ec2.archive.ubuntu.com")
+    yes(lambda:require(parse_uris(actual_east1,plan,east1)==uris,"same exact URI path and size under actual selected official stock host"))
+    no(lambda:parse_uris(actual_east1,plan,stock_hosts))
+    no(lambda:parse_uris(uri,plan,east1))
+    no(lambda:parse_uris(actual_east1,plan,{"us-east-1.ec2.archive.ubuntu.com.evil.example"}))
+    mirror_uri=uri.replace("http://azure.archive.ubuntu.com/ubuntu/","mirror+file:/etc/apt/apt-mirrors.txt/")
+    yes(lambda:require(parse_uris(mirror_uri,plan,east1)==uris,"original exact stock mirror list URI"))
+    no(lambda:parse_uris(mirror_uri.replace("/etc/apt/apt-mirrors.txt/","/etc/apt/other/"),plan,east1))
+    no(lambda:parse_uris(mirror_uri.replace("mirror+file:","mirror+file://evil.example"),plan,east1))
+    for malformed in (actual_east1.replace("us-east-1.ec2","@us-east-1.ec2"),actual_east1.replace(".com/ubuntu/",".com:0/ubuntu/"),actual_east1.replace("/ubuntu/","/ubuntu/?x="),actual_east1.replace(".deb'",".deb?'")):
+        no(lambda malformed=malformed:parse_uris(malformed,plan,east1))
     for bad in ("Remv demo [1.0]\n"+sim,sim+sim,sim.replace("[amd64]","[arm64]"),sim.replace("1.2-1","invalid!")):no(lambda bad=bad:parse_sim(bad))
-    for bad in ("",uri+uri,uri.replace("azure.archive.ubuntu.com","evil.example"),uri.replace(r["filename"],"../x.deb"),uri.replace("/pool/","/bad/"),uri.replace(str(len(raw))+" MD5",str(CAP+1)+" MD5")):no(lambda bad=bad:parse_uris(bad,plan))
+    for bad in ("",uri+uri,uri.replace("azure.archive.ubuntu.com","evil.example"),uri.replace(r["filename"],"../x.deb"),uri.replace("/pool/","/bad/"),uri.replace(str(len(raw))+" MD5",str(CAP+1)+" MD5")):no(lambda bad=bad:parse_uris(bad,plan,stock_hosts))
     no(lambda:bind(plan,uris,{}));no(lambda:bind(plan,uris,{r["filename"]:dict(r,size=len(raw)+1)}))
     no(lambda:merge({r["filename"]:r},dict(r,sha256="0"*64)))
     no(lambda:package_record({"Package":"demo","Version":"1.2-1","Architecture":"amd64","Filename":"pool/../root.deb","Size":str(len(raw)),"SHA256":sha(raw)}))
