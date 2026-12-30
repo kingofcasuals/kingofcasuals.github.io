@@ -1,0 +1,175 @@
+# SOURCE-ONLY reviewed candidate; no execution until root explicitly approves and proves branch absent.
+# Never put this workflow on guide-source/main or open a release PR for it.
+name: Isolated WK6 timing pilot (not release qualification)
+on:
+  push:
+    branches: ['experimental/koc-wk6-timing-20261230-a01']
+    paths: ['.github/workflows/isolated-wk6-timing-pilot.yml','tools/wk6_pilot_helper.py']
+permissions:
+  contents: read
+concurrency:
+  group: isolated-wk6-599-20261230-a01
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: >-
+      github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.ref == 'refs/heads/experimental/koc-wk6-timing-20261230-a01' &&
+      github.event.created == false && github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.before == 'efd836763ba66adfc9612c134bc9f181ffe72cc6' &&
+      github.event.after == github.sha && github.run_attempt == 1 &&
+      github.event.sender.id == 64876321 && github.actor_id == '64876321' &&
+      github.actor == 'EMP1241' && github.triggering_actor == 'EMP1241'
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0,1,2,3,4,5]
+    env:
+      SHARD: ${{ matrix.shard }}
+      FROZEN_SOURCE: efd836763ba66adfc9612c134bc9f181ffe72cc6
+      FROZEN_TREE: 1b4c921dcaee2281a233cb34073fb144f403d869
+      FROZEN_PRODUCT: c3606ab01ba580e38e4ec5ffca89b3758f59a208c88b519c1f97f3b8739c4814
+      GUIDE_AUTHORED_HEAD: efd836763ba66adfc9612c134bc9f181ffe72cc6
+      GUIDE_BASE_SHA: efd836763ba66adfc9612c134bc9f181ffe72cc6
+      PLAYWRIGHT_VERSION: '1.64.1'
+      # Exact caps independently derived and reviewed before any invocation.
+      WK_MAX_FILE: '2097152'
+      WK_MAX_TOTAL: '3145728'
+      WK_MAX_LINES: '8000'
+      WK_MAX_LINE: '1024'
+    steps:
+      - name: Checkout isolated pilot harness
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          path: pilot
+      - name: Guard first isolated creation and exact two paths
+        id: guard
+        shell: bash
+        working-directory: pilot
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/experimental/koc-wk6-timing-20261230-a01
+          test "$GITHUB_ACTOR_ID" = 64876321
+          test "$GITHUB_ACTOR" = EMP1241
+          test "$GITHUB_TRIGGERING_ACTOR" = EMP1241
+          python3 -B - <<'PY'
+          import json,os
+          with open(os.environ["GITHUB_EVENT_PATH"],encoding="utf-8") as f:e=json.load(f)
+          assert e["before"]==os.environ["FROZEN_SOURCE"] and e["after"]==os.environ["GITHUB_SHA"]
+          assert e["ref"]==os.environ["GITHUB_REF"] and e["forced"] is False and e["deleted"] is False
+          assert e.get("created",False) is False and e["sender"]["id"]==64876321 and e["sender"]["type"]=="User"
+          assert e["repository"]["full_name"]=="kingofcasuals/kingofcasuals.github.io"
+          PY
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/isolated-wk6-timing-pilot.yml\nA\ttools/wk6_pilot_helper.py')"
+          printf '%s  %s\n' 02144a8ef6262afb846ca3c7413e13e5274bbd83d70609ea76907d2553bf7b77 tools/wk6_pilot_helper.py | sha256sum -c -
+          for cap in "$WK_MAX_FILE" "$WK_MAX_TOTAL" "$WK_MAX_LINES" "$WK_MAX_LINE"; do [[ "$cap" =~ ^[1-9][0-9]{0,8}$ ]]; done
+      - name: Check out exact qualified source separately
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: efd836763ba66adfc9612c134bc9f181ffe72cc6
+          persist-credentials: false
+          path: frozen
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Guard exact source and build the unchanged product
+        id: source_proof
+        shell: bash
+        working-directory: frozen
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FROZEN_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FROZEN_TREE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          node tools/check_war_atlas_cache_model.mjs
+          python -B tools/build_gaming.py "$out_dir"
+          python -B tools/check_caster_grant_baseline.py "$out_dir"
+          python -B tools/check_standalone_pointer_preflight.py . "$out_dir"
+          python -B tools/guide_cross_manifest.py . "$out_dir" "$FROZEN_SOURCE"
+          actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
+          test "$actual" = "$FROZEN_PRODUCT"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+      - name: Prepare reviewed temporary six-lane harness outside source
+        id: harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          harness="$(mktemp -d "$RUNNER_TEMP/wk6-harness.XXXXXX")"
+          PYTHONPATH="$GITHUB_WORKSPACE/pilot/tools" python -B - "$GITHUB_WORKSPACE/frozen" "$harness" <<'PY'
+          import sys
+          from pathlib import Path
+          from wk6_pilot_helper import plan_tools,sha
+          chunks,out=plan_tools(sys.argv[1])
+          expected={'guide_cross_manifest.py':'c7dc5ef7de7a736a2f8019ec67cc9d6f5563a88711c230ddbf4502c7d363605d','guide_cross_runner.py':'d6ebb84de471c78a10abf462168b7eb771864001b07c79f4bd62c27351221093','guide_webkit_qualification.py':'5d5683352d84241b6dd09e4b8c415502533b3459311053378dae65292d702a72','guide_cross_browser_commands.json':'136deb448fa4941748bd70ebe5f1fae2aa5ee598a6bac122e09a4ee83c566590'}
+          assert {n:sha(b) for n,b in out.items()}==expected
+          for n,b in out.items():
+              with (Path(sys.argv[2])/n).open('xb') as f:f.write(b)
+          print('WK6 exact counts',list(map(len,chunks)))
+          PY
+          printf 'WK_HARNESS=%s\n' "$harness" >> "$GITHUB_ENV"
+      - name: Install unchanged stock pinned WebKit tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          node "$test_dir/node_modules/playwright/cli.js" install --with-deps webkit
+          printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Exact serial native lane and original lane5 mapped witness
+        id: native
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B "$WK_HARNESS/guide_cross_runner.py" run "$GITHUB_WORKSPACE/frozen" "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" webkit "$SHARD" "$FROZEN_SOURCE" "$FROZEN_PRODUCT" "$RUNNER_TEMP/wk6-native"
+          if [[ "$SHARD" == 5 ]]; then
+            python -B "$WK_HARNESS/guide_webkit_qualification.py" "$GITHUB_WORKSPACE/frozen" "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$FROZEN_SOURCE" "$FROZEN_PRODUCT" "$RUNNER_TEMP/wk6-mapped"
+          fi
+      - name: Emit only exact approved public receipt frames
+        if: ${{ steps.guard.outcome == 'success' && steps.source_proof.outcome == 'success' && steps.harness.outcome == 'success' && steps.native.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Enable only after root has independently verified scope/capacity and
+          # approved exact caps. No artifact upload, no encoded secret handling.
+          PYTHONPATH="$GITHUB_WORKSPACE/pilot/tools" python -B - <<'PY'
+          import os,secrets
+          from pathlib import Path
+          from wk6_pilot_helper import plan_tools,member_names,read_members,frame,CHECKOUT,PRODUCT,CAPS,MAX_FRAME_BYTES
+          shard=int(os.environ['SHARD'])
+          chunks,_=plan_tools(Path(os.environ['GITHUB_WORKSPACE'])/'frozen')
+          max_file,max_total,max_lines,max_line=[int(os.environ[k]) for k in ('WK_MAX_FILE','WK_MAX_TOTAL','WK_MAX_LINES','WK_MAX_LINE')]
+          assert (max_file,max_total,max_lines,max_line)==CAPS
+          units=[('native',Path(os.environ['RUNNER_TEMP'])/'wk6-native')]
+          if shard==5:units.append(('mapped',Path(os.environ['RUNNER_TEMP'])/'wk6-mapped'))
+          all_lines=[];all_bytes=0
+          for kind,path in units:
+              files=read_members(path,member_names(chunks,shard,kind),max_file,max_total)
+              all_bytes+=sum(map(len,files.values()))
+              ctx={'run':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'shard':shard,'kind':kind,'checkout':CHECKOUT,'product':PRODUCT}
+              all_lines.extend(frame(files,ctx,max_file,max_total,max_lines,max_line))
+          assert all_bytes<=max_total and len(all_lines)<=max_lines and sum(len(l.encode())+1 for l in all_lines)<=MAX_FRAME_BYTES
+          guard=secrets.token_hex(24)
+          print('::stop-commands::'+guard,flush=True)
+          try:
+              for line in all_lines: print(line,flush=True)
+          finally:print('::'+guard+'::',flush=True)
+          PY
