@@ -20,6 +20,11 @@ const opener='#media-active-pause .media-foot-links a', target='#tip-active-paus
    A.equal(new URL(p.url()).hash,target);
    const heading=p.locator(target);
    A.equal(await heading.innerText(),'Need a second to read a boss tooltip?');
+   const pauseCard=heading.locator('xpath=ancestor::article');
+   A.equal(await pauseCard.locator(':scope > p').first().textContent(),'If you can pause there, press Esc or the pause button on your controller. Use the arrow at the top right to tuck the menu away. Check your gear, skills, or a boss buff before you unpause. You can’t pause the Sevira, Sovereign of Silas fight.');
+   A.equal(await pauseCard.locator('a[href="https://pathofexile2.com/community/post/24252"]').count(),1);
+   A.equal(await pauseCard.locator('a[href*="4022238"]').count(),1);
+   A.equal(await pauseCard.locator('a[href*="The%20pause%20menu%20can%20now%20be%20minimised"]').count(),1);
    A.ok(await heading.evaluate(el=>{
     const r=el.getBoundingClientRect();
     return el.closest('details').open&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));

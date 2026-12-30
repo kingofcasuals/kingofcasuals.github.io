@@ -2767,6 +2767,20 @@ function revealSidebarFocus(sidebar,target){
  if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
  else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
 }
+// Media has no rows or disclosures controlled by the sidebar bulk actions.
+function syncSidebarBulkControls(pageId,sidebar,pagesToggle,restoreFocus){
+ const group=document.getElementById('sidebar-page-bulk');
+ if(!group)return;
+ const hide=pageId==='media';
+ if(hide&&group.contains(document.activeElement)&&!restoreFocus){
+  const target=pagesToggle.getClientRects().length?pagesToggle:sidebar.querySelector('.nav-link.active');
+  if(target?.isConnected&&target.getClientRects().length){
+   if(target!==pagesToggle)revealSidebarFocus(sidebar,target);
+   target.focus({preventScroll:true});
+  }
+ }
+ group.hidden=hide;
+}
 function setMobilePagesOpen(open,keyboard=false){
  const generation=++mobilePagesFocusGeneration;
  const sidebar=document.getElementById('sidebar');
@@ -6782,6 +6796,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   // WebKit can leave focus on body when a player taps Media in Pages.
   const mediaTap=pageId==='media'&&updateHash&&document.activeElement===document.body;
   const restoreFocus=sidebar.classList.contains('open')&&(sidebar.contains(document.activeElement)||mediaTap)&&pagesToggle.getClientRects().length;
+  syncSidebarBulkControls(pageId,sidebar,pagesToggle,restoreFocus);
   setMobilePagesOpen(false);
   if(restoreFocus){
    const pageHeading=guidePageHeading(pageId);

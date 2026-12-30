@@ -345,7 +345,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),rewardOrigin);
   assert.ok(await overflow());
   // Practical first-night answers stay inside their existing, independently opened disclosures.
-  const beginnerCases=[["New player? First session","tip-fresh-campaign-instance","Need a fresh campaign area?",["On mouse and keyboard, Ctrl-click the area on the waypoint map or Ctrl-click its entrance. In Instance Manager, choose NEW for a fresh area with new layout and monsters. ENTER returns to an existing copy if it’s still available. Pick up loot you want to keep before leaving."],[["Instance Manager walkthrough ↗","https://allthings.how/path-of-exile-2-how-to-reset-instance/"]]],["Combat and controller controls","tip-bind-new-skill","Got a new skill?",["Mouse and keyboard: click a skill slot on your skill bar and select the new skill. Controller: open Skills, highlight the skill and follow the Bind prompt. Choose the slot and confirm. Check that the skill is on your bar before fighting."],[["PC controls ↗","https://allthings.how/path-of-exile-2-pc-controls/"],["Controller binding walkthrough ↗","https://poexile.com/controller/bind-a-skill/"]]],["Gear and passive tree checks","tip-unwanted-gear","What do I do with unwanted gear?",["Keep upgrades and useful crafting bases first. Need gold? Sell spare gear to a town vendor. If an item has sockets or quality, the Salvage Bench can turn it into Artificer’s Shards or quality currency. Bring Renly his Smithing Tools from Ogham Village to unlock the bench.","Want crafting shards instead? Choose Disenchant Items at Una in Act 1. Blue (Magic) gear gives Transmutation Shards; yellow (Rare) gear gives Regal Shards. Salvaging and disenchanting destroy the selected item, so choose one. Check Uniques before getting rid of them."],[["Salvage and disenchant ↗","https://poe2explained.com/mechanics/salvage-and-gold/"],["Finding the Forge ↗","https://poe2db.tw/us/Finding_the_Forge"]]],["Combat and controller controls","tip-vaal-remnant-highlight","Can’t click a Vaal Remnant keyword?",["Hold your bound Highlight action while clicking the keyword. The 1.0.1 fix restored this requirement."],[["GGG: Vaal Remnant fix ↗","https://pathofexile2.com/community/post/24252#:~:text=Fixed%20a%20bug%20where%20Vaal%20Remnant%20keywords"]]]];
+  const beginnerCases=[["New player? First session","tip-fresh-campaign-instance","Need a fresh campaign area?",["On mouse and keyboard, Ctrl-click the area on the waypoint map or Ctrl-click its entrance. In Instance Manager, choose NEW for a fresh area with new layout and monsters. ENTER returns to an existing copy if it’s still available. Pick up loot you want to keep before leaving."],[["Instance Manager walkthrough ↗","https://allthings.how/path-of-exile-2-how-to-reset-instance/"]]],["Combat, controls and travel shortcuts","tip-bind-new-skill","Got a new skill?",["Mouse and keyboard: click a skill slot on your skill bar and select the new skill. Controller: open Skills, highlight the skill and follow the Bind prompt. Choose the slot and confirm. Check that the skill is on your bar before fighting."],[["PC controls ↗","https://allthings.how/path-of-exile-2-pc-controls/"],["Controller binding walkthrough ↗","https://poexile.com/controller/bind-a-skill/"]]],["Gear and passive tree checks","tip-unwanted-gear","What do I do with unwanted gear?",["Keep upgrades and useful crafting bases first. Need gold? Sell spare gear to a town vendor. If an item has sockets or quality, the Salvage Bench can turn it into Artificer’s Shards or quality currency. Bring Renly his Smithing Tools from Ogham Village to unlock the bench.","Want crafting shards instead? Choose Disenchant Items at Una in Act 1. Blue (Magic) gear gives Transmutation Shards; yellow (Rare) gear gives Regal Shards. Salvaging and disenchanting destroy the selected item, so choose one. Check Uniques before getting rid of them."],[["Salvage and disenchant ↗","https://poe2explained.com/mechanics/salvage-and-gold/"],["Finding the Forge ↗","https://poe2db.tw/us/Finding_the_Forge"]]],["Combat, controls and travel shortcuts","tip-vaal-remnant-highlight","Can’t click a Vaal Remnant keyword?",["Hold your bound Highlight action while clicking the keyword. The 1.0.1 fix restored this requirement."],[["GGG: Vaal Remnant fix ↗","https://pathofexile2.com/community/post/24252#:~:text=Fixed%20a%20bug%20where%20Vaal%20Remnant%20keywords"]]]];
   beginnerCases.push(["Gear and passive tree checks","tip-sockets-quality-currency","Adding sockets or quality?",["Use an Artificer’s Orb to add an Augment Socket to a martial weapon, wand, staff or armour. Gemcutter’s Prism improves a Skill Gem’s quality; Blacksmith’s Whetstone improves a martial weapon’s quality. For quality on wands, staves or sceptres, use an Arcanist’s Etcher; for armour, use Armourer’s Scrap; for flasks, use Glassblower’s Bauble. These are different from Jeweller’s Orbs, which set a Skill Gem’s support socket total. On PC, right-click the currency, then left-click the eligible target."],[["1.0.1 currency data ↗","https://vaal.tools/crafting/?tab=soulcores"]]]);
   for(const [label,id,title,paragraphs,sources] of beginnerCases){
    const summary=p.locator('#page-tips.active #quick-1-0-tips > details > summary').filter({hasText:label});
@@ -366,6 +366,18 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
    assert.deepEqual(await card.locator(':scope > p:not(.release-notes)').allTextContents(),paragraphs,id);
    const internal=id==='tip-sockets-quality-currency'?[["Artificer’s Orb","#item=currency%3Aartificer-s-orb%3Aregular","",""],["Gemcutter’s Prism","#item=currency%3Agemcutter-s-prism%3Aregular","",""],["Blacksmith’s Whetstone","#item=currency%3Ablacksmith-s-whetstone%3Aregular","",""]]:[];
    assert.deepEqual(await card.getByRole('link').evaluateAll(as=>as.map(a=>[a.textContent,a.getAttribute('href'),a.target,a.rel])),[...internal,...sources.map(([name,url])=>[name,url,'_blank','noopener noreferrer'])],id);
+   if(id==='tip-bind-new-skill'){
+    // The three relocated cards remain exact single authored nodes inside Combat.
+    const moved=await p.locator('#page-tips.active').evaluate(view=>{
+     const titles=['Got Ready Stance instead of Sand Stance?','Place Mortar Cannon somewhere it can survive','Skip the walk back to the ship'];
+     return titles.map(title=>[...view.querySelectorAll('article.starter-card')].filter(el=>el.querySelector('h3')?.textContent===title).map(el=>({id:el.id,parent:el.closest('details')?.id,links:[...el.querySelectorAll('a')].map(link=>link.getAttribute('href'))})));
+    });
+    assert.deepEqual(moved,[
+     [{id:'tip-ready-stance',parent:'tips-combat-controller-controls',links:['https://pathofexile2.com/community/post/8442#bug-fixes','https://poe2db.tw/us/Sand_Scour','https://poe2db.tw/us/Perforate']}],
+     [{id:'tip-mortar-cannon',parent:'tips-combat-controller-controls',links:['https://pathofexile2.com/community/post/683#crossbow-skill-changes']}],
+     [{id:'',parent:'tips-combat-controller-controls',links:['https://pathofexile2.com/community/post/683#:~:text=The%20Aberration']}]
+    ]);
+   }
    assert.ok(await overflow(),id);
    await summary.press('Space');
    assert.equal(await disclosure.evaluate(el=>el.open),false,id);
@@ -509,7 +521,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   assert.ok(await checklist.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44;}));
   assert.ok(await checklist.evaluate(el=>el===document.activeElement));
   const landing=base+'campaign-rewards/';
-  const checkCampaignReturn=await standaloneOrigin(checklist,'Combat and controller controls');
+  const checkCampaignReturn=await standaloneOrigin(checklist,'Combat, controls and travel shortcuts');
   await p.waitForURL(landing);
   await settled(p.getByRole('heading',{level:1,name:'PoE 2 permanent campaign rewards',exact:true}));
   assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://kingofcasuals.github.io/campaign-rewards/');
@@ -596,7 +608,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
   // Each exact pointer arm starts in a fresh history in the same native
   // browser, with a fresh context. WebKit may duplicate an entry key on repeated same-URL
   // goto, then take native Back to the earlier duplicate, not the click origin.
-  for(const [id,destination,nextText] of [['campaign-rewards-page',landing,'Combat and controller controls'],['crafting-basics-page',craftingLanding,'New to PoE? A few terms that will help']]){
+  for(const [id,destination,nextText] of [['campaign-rewards-page',landing,'Combat, controls and travel shortcuts'],['crafting-basics-page',craftingLanding,'New to PoE? A few terms that will help']]){
    const pointerContext=await b.newContext({viewport:{width,height:width<400?760:960},reducedMotion:'reduce'});
    try{
    const pointerPage=await pointerContext.newPage();

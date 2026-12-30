@@ -74,7 +74,7 @@ const state=(p,selector)=>p.evaluate(async selector=>{
    // Firefox can quantize a scroll position to a fractional CSS pixel.
    assert(Math.abs(afterY-beforeY)<=.5,'exact reading position within browser subpixel quantization');
    for(let i=0;i<beforeRect.length;i++)assert(Math.abs(afterRect[i]-beforeRect[i])<=.5,'same positioned source link');
-   // Gear and socket/quality sources sit between the returned opener and the original stance source.
+   // Follow the existing Gear sources from the returned opener to the next jewel-radius source.
    const nextOrigin=await p.evaluate(()=>[location.hash,history.length]);
    for(const [label,url] of [
     ['Salvage and disenchant ↗','https://poe2explained.com/mechanics/salvage-and-gold/'],
@@ -102,8 +102,19 @@ const state=(p,selector)=>p.evaluate(async selector=>{
    await p.keyboard.press('Tab');
    assert.deepEqual(await currency.evaluate(e=>[e===document.activeElement,e.href,e.target,e.rel]),[true,'https://vaal.tools/crafting/?tab=soulcores','_blank','noopener noreferrer']);
    assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),nextOrigin);
+   // Stance advice moved intact to Combat; its source is still present but
+   // cannot receive Tab while that independent disclosure remains closed.
+   const combat=tips.locator('#tips-combat-controller-controls');
+   assert.equal(await combat.getAttribute('open'),null);
+   const stance=combat.locator('#tip-ready-stance a[href="https://pathofexile2.com/community/post/8442#bug-fixes"]');
+   assert.equal(await stance.count(),1);
+   assert.deepEqual(await stance.evaluate(e=>[e.textContent,e.href,e.target,e.rel]),['1.0.0b ↗','https://pathofexile2.com/community/post/8442#bug-fixes','_blank','noopener noreferrer']);
+   assert.equal(await stance.isVisible(),false);
+   const jewel=tips.locator('#tips-gear-passive-checks article').filter({has:p.getByRole('heading',{name:'Recheck what your radius jewel reaches',exact:true})}).getByRole('link',{name:'GGG: jewel radius ↗',exact:true});
+   assert.equal(await jewel.count(),1);
    await p.keyboard.press('Tab');
-   assert.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/8442#bug-fixes');
+   assert.deepEqual(await jewel.evaluate(e=>[e===document.activeElement,e.href,e.target,e.rel]),[true,'https://pathofexile2.com/community/post/683#item-changes','_blank','noopener noreferrer']);
+   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),nextOrigin);
    await p.goForward({waitUntil:'commit'});
    await focus(p,ref);
    await p.goBack({waitUntil:'commit'});
