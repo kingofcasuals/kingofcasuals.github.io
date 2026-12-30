@@ -161,14 +161,15 @@ const base=new URL('/',process.argv[2]).href;
     const transmute=crafting.getByRole('link',{name:'Orb of Transmutation',exact:true});
     const craftingOrigin=await p.evaluate(()=>location.hash);
     const craftingOriginReceipt=()=>p.evaluate(()=>history.state?.rolloutOrigin);
-    const focusCraftingLink=async link=>{
-     const id=await link.getAttribute('id');
-     await p.waitForFunction(id=>{
+    const craftingLinkVisible=id=>{
       const el=document.getElementById(id);
       if(!el||el!==document.activeElement||!el.closest('#page-tips.active #tip-first-weapon-crafting'))return false;
       const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
       return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
-     },id);
+    };
+    const focusCraftingLink=async link=>{
+     const id=await link.getAttribute('id');
+     await p.waitForFunction(craftingLinkVisible,id);
     };
     await transmute.press('Enter');
     const currency=p.getByRole('region',{name:'Orb of Transmutation item details',exact:true}).locator('[data-current-basic-currency101]');
@@ -322,11 +323,19 @@ const base=new URL('/',process.argv[2]).href;
      for(let visit=0;visit<2;visit++){
       await p.goBack();await crafting.waitFor();a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
       await focusCraftingLink(link);
-      await p.waitForFunction(({id,source})=>{
+      const pointerBackAtOrigin=({id,source})=>{
        const el=document.getElementById(id),m=history.state?.rolloutOrigin;
        return navigation.currentEntry.key===source.key&&m?.pointerCrafting===true&&m.openerId===id&&Math.abs(scrollY-source.scroll)<=8&&
         [...el.getClientRects()].some(r=>Math.abs(r.top-source.top)<=8);
-      },{id,source});
+      };
+      await p.waitForFunction(pointerBackAtOrigin,{id,source});
+      // The immediate witness can precede restoreRolloutOrigin's two-frame
+      // correction. Complete that same owned restoration before a new
+      // programmatic scroll; do not cancel it or weaken either exact witness.
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      a.equal(await p.evaluate(()=>location.hash),craftingOrigin);
+      a.ok(await p.evaluate(craftingLinkVisible,id),'exact crafting pointer Back focus/hit after deferred restoration');
+      a.ok(await p.evaluate(pointerBackAtOrigin,{id,source}),'exact crafting pointer Back receipt/position after deferred restoration');
       if(!visit){await p.goForward();await detail.waitFor();a.deepEqual(await p.evaluate(()=>history.state?.rolloutArrival),arrival.marker);}
      }
     }
