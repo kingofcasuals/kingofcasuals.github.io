@@ -23,6 +23,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const list = home.querySelector('[data-item-list]');
  const kindLabels={currency:'Currency',crafting:'Crafting item',socketable:'Socketable',fragment:'Fragment',flask:'Flask',charm:'Charm',coin:'Coin',limb:'Temporary character modifier',unclassified:'Type unconfirmed'};
  const status = home.querySelector('[data-item-status]');
+ const existingCopyButton=home.querySelector('[data-existing-copy-query]');
  const preserveRetryFocus=(event,button,anchor)=>{
   if(event.detail===0&&document.activeElement===button)anchor.focus({preventScroll:true});
  };
@@ -80,6 +81,26 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const searchSlot = r=>r.search_slot||r.slot;
  const uniqueMarker=/^(?:uniq|unique)s?$/;
  const create = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
+ const EXISTING_UNIQUE_COPY_QUERY='existing unique copies';
+ const EXISTING_UNIQUE_COPY_PINS={
+  'unique:bloodbarrier:regular':['Bloodbarrier','Buckler','p100-uni-3-bloodbarrier','8007f5baaa7b68fc955082b34e32d63ebbc37f3bbbb1e26a9e5cc03383d3297a','1.0: Existing copies get the new Corrupted Blood on Block. Only new copies deal extra damage when you inflict Parried.'],
+  'unique:igniferis:regular':['Igniferis','Amulet','p100-gear-unique-igniferis','a3f303bf16deaa3c8e2ad2d864a6015b679c70ef3390c9f0e344996ca210bddc','1.0.0c: Recovery correction applies to existing copies.'],
+  'unique:thunderstep:regular':['Thunderstep','Boots','p100-gear-unique-thunderstep','5bf9d148728f38d3c024443111080d4900b4b0a103fc11e6adf0b8f2b03d9a1a','1.0: Older copies do not gain Thunderous Impact; you need a new copy for that skill.']
+ };
+ function exactExistingUniqueCopyCue(row){
+  const pin=Object.hasOwn(EXISTING_UNIQUE_COPY_PINS,row.id)?EXISTING_UNIQUE_COPY_PINS[row.id]:null;
+  return pin&&row.name===pin[0]&&row.slot===pin[1]&&row.kind==='unique'&&row.variant==='regular'&&
+   row.change_evidence==='documented_change'&&row.ledger_ids?.length===1&&row.ledger_ids[0]===pin[2]&&
+   row.detail?.sha256===pin[3]&&!row.historical_identity&&!row.archive_variant_qualifier&&!row.named_upgrade_of&&
+   !row.renamed_to&&!row.withdrawn_filter_notice&&!row.filter_statuses?.includes('removed')?pin[4]:null;
+ }
+ existingCopyButton?.addEventListener('click',event=>{
+  if(!event.isTrusted||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+    !mode||!index||home.hidden||!root.classList.contains('active')||!existingCopyButton.isConnected||
+    existingCopyButton.disabled||!existingCopyButton.closest('.item-catalogue-help[open]')||
+    !(/^#items(?:=[1-9][0-9]{0,5})?$/.test(location.hash)||location.hash.startsWith('#item=')))return;
+  navigate({scope:'items',q:EXISTING_UNIQUE_COPY_QUERY,page:1,replace:true,open:true,version:'current',focusId:'unique:bloodbarrier:regular'});
+ });
  const focusRow = id => [...list.querySelectorAll('button[data-item-id]')].find(x => x.dataset.itemId === id)?.focus();
  function format(value){
   if(Array.isArray(value))return value.length?value.map(format).join('; '):'None';
@@ -8632,6 +8653,7 @@ function renderNamedUpgrade(envelope,row){
    refreshItemCount=()=>{};disclosure.set(true); list.replaceChildren(retry); return;
   }
   if (generation !== ticket) return;
+  if(existingCopyButton)existingCopyButton.disabled=index.filter(exactExistingUniqueCopyCue).length!==3;
   // Common spelling variants are search aliases only; keep the typed query in history.
   const literal=trim(committedQuery).replace(/\bcross[-\s]+bows?\b/g,word=>word.replace(/[-\s]/g,'')), loose=x=>trim(x).replace(/'/g,'');
   const normalized=loose(literal),tokens = normalized.split(/\s+/).filter(Boolean);
@@ -8647,6 +8669,7 @@ function renderNamedUpgrade(envelope,row){
   const exactName=slot&&index.some(r=>loose(displayName(r))===normalized);
   const exactBrowseSlots={charm:'Charm','life flask':'Life Flask',ring:'Ring',rune:'Rune',dagger:'Dagger'},exactBrowseSlot=Object.hasOwn(exactBrowseSlots,normalized)?exactBrowseSlots[normalized]:'';
   const matchesQuery=r=>{
+   if(literal===EXISTING_UNIQUE_COPY_QUERY)return !!exactExistingUniqueCopyCue(r);
    if(!tokens.length)return true; // An empty query matches every row in scope.
    if(slot)return exactName?loose(displayName(r))===normalized:r.kind==='unique'&&slotKey(searchSlot(r))===slotKey(searchSlot(slot));
    const text=loose([displayName(r),searchSlot(r),kindLabels[r.kind],...(r.aliases||[]),announcedCurrencyName100c(r)].join(' '));
@@ -8826,6 +8849,10 @@ function renderNamedUpgrade(envelope,row){
     fix.className='item-result-meta';fix.dataset.paleSovereignHotfixCue='';article.append(fix);
     const affinityFix=create('p','1.0.1 Hotfix 3: Matching weapon modifiers should now count towards this jewel’s Affinities.');
     affinityFix.className='item-result-meta';affinityFix.dataset.paleSovereignHotfix3Cue='';article.append(affinityFix);
+   }
+   const existingCopy=exactExistingUniqueCopyCue(row);
+   if(existingCopy){
+    const cue=create('p',existingCopy);cue.className='item-result-meta';cue.dataset.itemExistingCopyCue=row.id;article.append(cue);
    }
    const effect=exactCardEffectHint(row);
    if(effect){
@@ -9785,6 +9812,7 @@ function renderNamedUpgrade(envelope,row){
   ++ticket;
   olderDisclosureObserver?.disconnect();
   const controls=[status,disclosure.toggle,disclosure.results,otherVersion,pager];
+  if(existingCopyButton)controls.push(existingCopyButton);
   const saved=controls.map(node=>({node,hidden:node.hidden,inert:node.inert}));
   for(const {node} of saved){node.hidden=true;node.inert=true;}
   let resumed=false;

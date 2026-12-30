@@ -191,6 +191,89 @@ const cases=[
   await version.selectOption('current');await q.fill('elemental resistance invented');
   await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
   assert.equal(await p.locator('[data-item-effect-hint]').count(),0);
+  // The original old-copy question uses one existing catalogue filter, not a new route.
+  const copyHelp=p.locator('.item-catalogue-help'),copyStart=copyHelp.getByRole('button',{name:'Will my old Unique change?',exact:true});
+  assert.equal(await copyHelp.getAttribute('open'),null);
+  await copyHelp.locator('summary').press('Enter');await copyStart.waitFor();
+  assert.equal(await copyStart.isEnabled(),true);
+  const copyLength=await p.evaluate(()=>history.length);
+  await copyStart.scrollIntoViewIfNeeded();
+  if(width===390)await copyStart.tap();else await copyStart.press('Enter');
+  const groupQuery='existing unique copies';
+  const group=[
+   ['unique:bloodbarrier:regular','Bloodbarrier','1.0: Existing copies get the new Corrupted Blood on Block. Only new copies deal extra damage when you inflict Parried.',
+    'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Bloodbarrier',
+    ['This change also applies to older copies.','Only new copies gain the separate modifier']],
+   ['unique:igniferis:regular','Igniferis','1.0.0c: Recovery correction applies to existing copies.',
+    'https://pathofexile2.com/community/post/12865',['This affects existing copies.']],
+   ['unique:thunderstep:regular','Thunderstep','1.0: Older copies do not gain Thunderous Impact; you need a new copy for that skill.',
+    'https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Thunderstep',
+    ['Existing copies are unaffected by this rework.','Thunderous Impact requires a new copy.']]
+  ];
+  const groupIds=group.map(row=>row[0]);
+  const assertGroup=async expectedVersion=>{
+   await status.getByText('Showing 1–3 of 3 matching items.',{exact:true}).waitFor();
+   assert.deepEqual(await p.locator('[data-item-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.itemId)),groupIds);
+   assert.equal(await q.inputValue(),groupQuery);
+   assert.equal(await version.inputValue(),expectedVersion);
+   assert.equal(new URL(p.url()).hash,'#items');
+   assert.equal(await p.evaluate(()=>history.length),copyLength);
+  };
+  const focusedHit=id=>p.waitForFunction(id=>{
+   const el=document.querySelector('button[data-item-id="'+id+'"]');
+   if(el!==document.activeElement||!el)return false;
+   const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+    .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return r.top>=edge-1&&r.bottom<=innerHeight+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  },id);
+  await assertGroup('current');await focusedHit(groupIds[0]);
+  for(const [id,name,copy,href,claims] of group){
+   const cue=card(id).locator(':scope > [data-item-existing-copy-cue]');
+   await cue.scrollIntoViewIfNeeded();
+   assert.equal(await cue.count(),1);assert.equal(await cue.getAttribute('data-item-existing-copy-cue'),id);
+   assert.equal(await cue.innerText(),copy);assert.ok(await cue.isVisible());
+   assert.equal(await detail(id).getAttribute('aria-expanded'),'false');
+   assert.equal(requested.filter(u=>u.includes('/'+id.replaceAll(':','--')+'.')).length,0,id+' no eager detail fetch');
+   await detail(id).press('Enter');
+   const pane=card(id).getByRole('region',{name:name+' item details',exact:true});
+   const link=pane.locator('a[href='+JSON.stringify(href)+']').first();
+   await link.waitFor();await link.scrollIntoViewIfNeeded();
+   await p.waitForFunction(({id,claims})=>{
+    const box=document.querySelector('button[data-item-id="'+id+'"]')?.parentElement?.querySelector('[role=region]');
+    return !!box&&claims.every(claim=>box.innerText.includes(claim));
+   },{id,claims});
+   assert.equal(await link.getAttribute('href'),href);
+   for(const claim of claims)assert.ok((await pane.innerText()).includes(claim));
+   assert.equal(decodeURIComponent(new URL(p.url()).hash.slice(6)),id);
+   await p.goBack();await focusedHit(id);
+   assert.equal(await q.inputValue(),groupQuery);assert.equal(await version.inputValue(),'current');
+   assert.equal(new URL(p.url()).hash,'#items');
+   assert.equal(await detail(id).getAttribute('aria-expanded'),'false');
+   assert.deepEqual(await p.locator('[data-item-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.itemId)),groupIds);
+   // A Back restores the same group; native forward entries outlive a Back.
+   if(id===groupIds[0]){
+    await p.goForward();await pane.waitFor();await link.waitFor();
+    assert.equal(decodeURIComponent(new URL(p.url()).hash.slice(6)),id);
+    await p.goBack();await focusedHit(id);
+   }
+  }
+  const groupHistoryLength=await p.evaluate(()=>history.length);
+  await version.selectOption('historic');await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  assert.equal(await p.locator('[data-item-existing-copy-cue]').count(),0);
+  await version.selectOption('all');await status.getByText('Showing 1–3 of 3 matching items.',{exact:true}).waitFor();
+  assert.deepEqual(await p.locator('[data-item-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.itemId)),groupIds);
+  assert.equal(await p.locator('[data-item-existing-copy-cue]').count(),3);
+  await version.selectOption('current');
+  for(const [name,id] of [['Runemastered Bloodbarrier','unique:bloodbarrier:runemastered'],
+    ['Runemastered Thunderstep','unique:thunderstep:runemastered'],['Goldrim','unique:goldrim:regular']]){
+   await q.fill(name);await detail(id).waitFor();
+   assert.equal(await p.locator('[data-item-existing-copy-cue]').count(),0);
+  }
+  await q.fill(groupQuery+' invented');
+  await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  assert.equal(await p.locator('[data-item-existing-copy-cue]').count(),0);
+  assert.equal(await p.evaluate(()=>history.length),groupHistoryLength);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   console.log('PASS',engine,width,'current/history scope, distinct old evidence, exact citation, keyboard and direct links; twelve exact closed-card effects, selected effect search and no eager detail request');
   await p.close();
  }}finally{await b.close();}
