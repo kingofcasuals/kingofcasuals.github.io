@@ -59,6 +59,26 @@ async function assertHomeOpener(page) {
         await home.locator('.home-avatar img').evaluate(img=>img.decode());
         const initial = await actions.evaluateAll(items=>items.map(item=>item.getBoundingClientRect().bottom));
         assert.equal(initial.length,2); assert.ok(initial.every(y=>y<=height),JSON.stringify(initial));
+        const firstScreen=await home.evaluate(root=>{
+          const v=window.visualViewport,edge=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+            .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+          const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+          const links=[...root.querySelectorAll('.home-entry-tagline a')].map(el=>({
+            id:el.id,href:el.getAttribute('href'),rects:[...el.getClientRects()].filter(r=>r.width>0&&r.height>0).map(r=>({
+              top:r.top,bottom:r.bottom,left:r.left,right:r.right,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+            }))
+          }));
+          const controls=[...root.querySelectorAll('#home-build-search .home-build-row > :is(input,button)')].map(el=>{
+            const r=el.getBoundingClientRect();return {height:r.height,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+          });
+          return {edge,bottom,width:innerWidth,links,controls};
+        });
+        assert.deepEqual(firstScreen.links.map(({id,href})=>[id,href]),[
+          ['home-short-session','#short-session-tip'],['home-short-session-30','#short-session-tip-30'],
+          ['home-short-session-60','#short-session-tip-60'],['home-short-session-120','#short-session-tip-120']
+        ]);
+        assert.ok(firstScreen.links.every(({rects})=>rects.length&&rects.every(r=>r.top>=firstScreen.edge-.5&&r.bottom<=firstScreen.bottom+.5&&r.left>=0&&r.right<=firstScreen.width+.5&&r.hit)),JSON.stringify(firstScreen));
+        assert.ok(firstScreen.controls.length===2&&firstScreen.controls.every(c=>c.height>=44&&c.hit),JSON.stringify(firstScreen));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         assert.equal(viewRequests.length,1); assert.match(viewRequests[0], /\/views\/overview\./);
         const startLength = await page.evaluate(()=>history.length);
