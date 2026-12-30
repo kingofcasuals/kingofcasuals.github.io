@@ -128,9 +128,31 @@ const cases=[
    const hotfix8Records=[["Sevira, Sovereign of Silas level", "p101-hf8-sevira-first-kill-level"], ["Oriana and Eldra fight damage", "p101-hf8-oriana-eldra-fight-damage"], ["Augment Stash Tab search", "p101-hf8-augment-stash-search"], ["Dreamer's Wrath controller weapon set", "p101-hf8-dreamers-wrath-controller-set"], ["Controller gemcutting skill gem popups", "p101-hf8-controller-gemcutting-popups"], ["Disabled skills in all weapon sets", "p101-hf8-disabled-skills-weapon-sets"]];
    for(const [name,id] of hotfix8Records){
     await search.fill(name+' 1.0.1');
-    const row=results.locator('[data-eid="'+id+'"]');await row.waitFor();
+    const row=results.locator('[data-eid="'+id+'"]'),opener=row.locator('.toggle-label');
+    const expectedDelta={"p101-hf8-sevira-first-kill-level": "Sevira’s level now correctly increases by 1 after your first kill.", "p101-hf8-oriana-eldra-fight-damage": "GGG adjusted the damage in the Oriana, the Fractured and Eldra, Warlord of Rathmire fights.", "p101-hf8-augment-stash-search": "The stash search bar works on items in the Augment Stash Tab again.", "p101-hf8-dreamers-wrath-controller-set": "On a controller, you can now assign Dreamer’s Wrath to a specific weapon set.", "p101-hf8-controller-gemcutting-popups": "Skill gem popups in the gemcutting interface no longer appear partially offscreen when playing with a controller.", "p101-hf8-disabled-skills-weapon-sets": "GGG fixed an issue where disabling certain skills in all weapon sets left no option in the Skills panel to re-enable them, permanently losing access."}[id];
+    // The outer card can be visible before content-visibility:auto paints its
+    // descendants (especially after the previous, unrelated query).
+    try{
+     await row.waitFor();await row.scrollIntoViewIfNeeded();
+     await opener.waitFor();await opener.focus();
+     await p.waitForFunction(({id,name,delta})=>{
+      const row=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
+      const entity=row?.querySelector('.entry-main .e-ent'),tag=entity?.querySelector(':scope > .source-tag.checked'),opener=row?.querySelector('.toggle-label');
+      if(!opener||opener!==document.activeElement||!entity?.innerText.includes(name)||tag?.innerText!=='Patch record'||row.querySelector('.e-delta')?.innerText!==delta)return false;
+      const r=opener.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&opener.contains(hit);
+     },{id,name,delta:expectedDelta});
+    }catch(err){
+     const state=await Promise.race([p.evaluate(id=>{
+      const row=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]'),tag=row?.querySelector('.entry-main .e-ent > .source-tag.checked'),opener=row?.querySelector('.toggle-label'),delta=row?.querySelector('.e-delta');
+      const rect=e=>e?Array.from([e.getBoundingClientRect().x,e.getBoundingClientRect().y,e.getBoundingClientRect().width,e.getBoundingClientRect().height]):null;
+      const r=opener?.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return {id,row:rect(row),tag:rect(tag),opener:rect(opener),tagInner:tag?.innerText,tagText:tag?.textContent,deltaInner:delta?.innerText,deltaText:delta?.textContent,contentVisibility:row?getComputedStyle(row).contentVisibility:null,focused:document.activeElement===opener,hit:!!(opener&&hit&&opener.contains(hit)),viewport:[innerWidth,innerHeight],scrollY};
+     },id).catch(()=>({id,unavailable:true})),new Promise(resolve=>setTimeout(()=>resolve({id,unavailable:true}),1000))]);
+     console.error('Hotfix 8 exact rendered source readiness',JSON.stringify(state));throw err;
+    }
     A.match(await row.locator('.source-tag').innerText(),/Patch record/);
-    A.equal(await row.locator('.e-delta').innerText(),{"p101-hf8-sevira-first-kill-level": "Sevira’s level now correctly increases by 1 after your first kill.", "p101-hf8-oriana-eldra-fight-damage": "GGG adjusted the damage in the Oriana, the Fractured and Eldra, Warlord of Rathmire fights.", "p101-hf8-augment-stash-search": "The stash search bar works on items in the Augment Stash Tab again.", "p101-hf8-dreamers-wrath-controller-set": "On a controller, you can now assign Dreamer’s Wrath to a specific weapon set.", "p101-hf8-controller-gemcutting-popups": "Skill gem popups in the gemcutting interface no longer appear partially offscreen when playing with a controller.", "p101-hf8-disabled-skills-weapon-sets": "GGG fixed an issue where disabling certain skills in all weapon sets left no option in the Skills panel to re-enable them, permanently losing access."}[id]);
+    A.equal(await row.locator('.e-delta').innerText(),expectedDelta);
     await search.fill(name+' 1.0.0');await row.waitFor({state:'detached'});
    }
    await p.goto(base+'#item-filter-1-0');
