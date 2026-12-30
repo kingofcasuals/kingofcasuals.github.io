@@ -1,0 +1,53 @@
+name: Experimental WebKit signed APT archive probe (no cache writes)
+on:
+  push:
+    branches: [experimental/koc-webkit-apt-no-write]
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.event_name == 'push' && github.repository == 'kingofcasuals/kingofcasuals.github.io' && github.ref == 'refs/heads/experimental/koc-webkit-apt-no-write'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    cache-mode: none
+    steps:
+      - name: Check out exact reviewed isolated probe
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up pinned Node
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Offline verifier model
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --self-test
+      - name: Observe installed pinned registry, authenticate APT plan, measure cold and no-download reuse
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/koc-webkit-apt-probe.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts playwright@1.64.1
+          core="$test_dir/node_modules/playwright-core"
+          proof="$test_dir/registry.json"
+          node - "$core" > "$proof" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const p=process.argv[2],bundle=path.join(p,'lib/coreBundle.js');
+          const pkg=JSON.parse(fs.readFileSync(path.join(p,'package.json'),'utf8'));
+          const r=require(bundle).registry.registry;
+          const groups=r.resolveBrowsers(['webkit'],{}); // observation only, no installer invocation
+          process.stdout.write(JSON.stringify({version:pkg.version,bundle_sha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),names:groups.map(x=>x.name),groups:groups.map(x=>x._dependencyGroup),installDepsSource:String(r.installDeps)}));
+          JS
+          sudo -n /usr/bin/python3 -B tools/probe_webkit_signed_apt_archives.py --execute-probe --pw-core "$core" --registry-proof "$proof" --image-version "$ImageVersion"
+          # Only after actual authenticated stock APT plan install succeeded.
+          # Preserve the same pinned WebKit browser selection, no replacement engine.
+          node "$test_dir/node_modules/playwright/cli.js" install webkit
+          node - "$test_dir/node_modules/playwright" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const {webkit}=require(process.argv[2]);
+          (async()=>{const exe=fs.realpathSync(webkit.executablePath());assert.ok(exe.includes(path.sep+'webkit-2370'+path.sep));const b=await webkit.launch();try{assert.equal(b.version(),'27.2');const p=await b.newPage();await p.goto('about:blank');assert.equal(await p.evaluate(()=>document.readyState),'complete');console.log('KOC_APT_PROBE_ENGINE '+JSON.stringify({engine:'webkit',revision:'2370',executable_sha256:crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),browserVersion:b.version(),nativeSmoke:true,fullQualification:false,freshRunnerRestore:false,cacheWrite:false}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS

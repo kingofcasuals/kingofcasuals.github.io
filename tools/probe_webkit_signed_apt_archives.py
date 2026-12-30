@@ -1,0 +1,443 @@
+#!/usr/bin/env python3
+"""Isolated WebKit 1.64.1 signed APT archive probe. No persistent cache.
+--self-test is offline. --execute-probe is ONLY for a reviewed trusted public runner.
+No stock source/keyring/config mutations, package trust bypass, retry, or release gates.
+"""
+import argparse, datetime, email.utils, hashlib, json, os, pwd, re, resource, stat, subprocess, tempfile, time
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+
+VERSION="1.64.1"; REV="2370"; WEBKIT="27.2"
+KEYS={"F6ECB3762474EDA9D21B7022871920D1991BC93C","790BC7277767219C42C86F933B4FE6ACC0B21F32"}
+POCKETS={"noble","noble-updates","noble-backports","noble-security"}
+COMPONENTS={"main","universe","restricted","multiverse"}
+HOSTS={"azure.archive.ubuntu.com","us-east-2.ec2.archive.ubuntu.com","us-west-2.ec2.archive.ubuntu.com","archive.ubuntu.com","security.ubuntu.com"}
+APT="/usr/bin/apt-get"; DPKG="/usr/bin/dpkg-query"; HELPER="/usr/lib/apt/apt-helper"
+LISTS=Path("/var/lib/apt/lists"); STOCK=Path("/etc/apt/sources.list.d/ubuntu.sources")
+MIRRORS=Path("/etc/apt/apt-mirrors.txt"); KEY=Path("/usr/share/keyrings/ubuntu-archive-keyring.gpg")
+PKG=re.compile(r"[a-z0-9][a-z0-9+.-]*\Z"); VER=re.compile(r"[0-9][A-Za-z0-9.+:~\-]*\Z")
+HEX=re.compile(r"[0-9a-f]{64}\Z"); ARCHS={"amd64","all"}
+CAP=512*1024*1024; INDEX_CAP=256*1024*1024; META_CAP=16*1024*1024
+TOKEN=re.compile(r"[A-Za-z0-9._+~%\-]+\Z"); POOL=re.compile(r"pool/[A-Za-z0-9._+~/-]+\.deb\Z")
+class Hold(RuntimeError): pass
+def require(ok,msg):
+    if not ok: raise Hold(msg)
+def sha(b): return hashlib.sha256(b).hexdigest()
+def canonical(v): return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()
+def emit(kind,**fields): print("KOC_APT_PROBE "+json.dumps(dict(kind=kind,**fields),sort_keys=True,separators=(",",":")),flush=True)
+def strict_json(raw):
+    def unique(pairs):
+        out={}
+        for k,v in pairs:
+            require(k not in out,"duplicate JSON field");out[k]=v
+        return out
+    return json.loads(raw,object_pairs_hook=unique,parse_constant=lambda _:(_ for _ in ()).throw(Hold("JSON constant")))
+def regular(mode,uid,nlink,size,cap,root=True,allow_empty=False,allow_writable=False,owners=None):
+    return stat.S_ISREG(mode) and nlink==1 and (0 if allow_empty else 1)<=size<=cap and (not root or uid==0) and (owners is None or uid in owners) and (allow_writable or not mode&0o022)
+def read_regular(p,cap,root=True,hash_only=False,allow_empty=False,allow_writable=False,owners=None):
+    fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as f:
+        s=os.fstat(f.fileno());require(regular(s.st_mode,s.st_uid,s.st_nlink,s.st_size,cap,root,allow_empty,allow_writable,owners),"unsafe input file")
+        if hash_only:
+            h=hashlib.sha256();n=0
+            while c:=f.read(1<<20):n+=len(c);require(n<=cap,"oversized input");h.update(c)
+            out=(n,h.hexdigest())
+        else:
+            out=f.read(cap+1);n=len(out)
+        e=os.fstat(f.fileno())
+        require(n==s.st_size<=cap and (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)==(e.st_dev,e.st_ino,e.st_size,e.st_mtime_ns,e.st_ctime_ns),"input changed during read")
+        return out
+def paragraphs(lines,comments=False):
+    rec={};seen=set();key=None;length=0
+    for raw in lines:
+        line=raw.rstrip("\r\n");require("\x00" not in line and "\r" not in line and len(line)<=1048576,"unsafe control line")
+        if comments and line.lstrip().startswith("#"):continue
+        if not line.strip():
+            if rec:yield rec
+            rec={};seen=set();key=None;length=0;continue
+        length+=len(line);require(length<=2097152,"oversized control paragraph")
+        if line[0].isspace():
+            require(key is not None,"orphan continuation");rec[key]+="\n"+line.lstrip();continue
+        m=re.fullmatch(r"([A-Za-z0-9-]+):[ \t]*(.*)",line);require(m is not None,"malformed control field")
+        key,val=m.groups();require(key.lower() not in seen,"duplicate control field");seen.add(key.lower());rec[key]=val
+    if rec:yield rec
+def one_control(text):
+    r=list(paragraphs(text.splitlines()));require(len(r)==1,"not one control stanza");return r[0]
+def pool(s):
+    require(POOL.fullmatch(s) and all(x not in ("",".","..") for x in s.split("/")),"unsafe package record filename");return s
+def archive_name(pkg,ver,arch):
+    require(PKG.fullmatch(pkg) and VER.fullmatch(ver) and arch in ARCHS,"invalid package identity")
+    name=f"{pkg}_{ver.replace(':','%3a')}_{arch}.deb"
+    require(TOKEN.fullmatch(name) and len(name)<=240,"unsafe archive basename");return name
+def words(v):return set(v.split())
+def check_stock(sources,mirrors,cfg):
+    rows=list(paragraphs(sources.splitlines(),comments=True));require(len(rows)==2,"unsupported Ubuntu stanza count");suites=set()
+    for r in rows:
+        require(set(r)=={"Types","URIs","Suites","Components","Signed-By"},"unsupported Ubuntu source fields")
+        require(r["Types"]=="deb" and r["URIs"]=="mirror+file:/etc/apt/apt-mirrors.txt" and r["Signed-By"]==str(KEY) and words(r["Components"])==COMPONENTS,"unsupported Ubuntu source")
+        s=words(r["Suites"]);require(s in ({"noble","noble-updates","noble-backports"},{"noble-security"}) and not suites&s,"unsupported Ubuntu suites");suites|=s
+    require(suites==POCKETS,"Ubuntu pockets incomplete")
+    rows=[x.split() for x in mirrors.splitlines() if x.strip() and not x.lstrip().startswith("#")]
+    require(len(rows)==3 and all(len(x)==2 for x in rows),"unsupported mirror layout")
+    for i,(uri,attr) in enumerate(rows,1):
+        u=urlsplit(uri);require(u.scheme in ("http","https") and u.hostname in HOSTS and not(u.username or u.password or u.port or u.query or u.fragment) and u.path=="/ubuntu/" and attr==f"priority:{i}","unknown mirror")
+    require(rows[1]==["https://archive.ubuntu.com/ubuntu/","priority:2"] and rows[2]==["https://security.ubuntu.com/ubuntu/","priority:3"],"unknown stock fallback")
+    check_policy(cfg)
+def check_policy(cfg):
+    bad={"acquire::allowinsecurerepositories","acquire::allowweakrepositories","acquire::allowdowngradetoinsecurerepositories","apt::get::allowunauthenticated"}
+    good={"acquire::check-date","acquire::check-valid-until"}
+    for l in cfg.splitlines():
+        m=re.fullmatch(r'([^ ]+) "([^"]*)";',l)
+        if not m:continue
+        k,v=m.groups();k=k.lower();v=v.lower()
+        if k in bad:require(v in ("false","no","0"),"unsafe APT authentication")
+        if k in good:require(v in ("true","yes","1"),"unsafe freshness")
+        if any(k.startswith(x+"::") for x in bad|good):raise Hold("unsupported scoped trust override")
+def key_fprs(colon):
+    found=[];pending=False
+    for l in colon.splitlines():
+        f=l.split(":")
+        if f[0]=="pub":
+            require(not pending and len(f)>1 and f[1] not in ("r","e","d","i"),"invalid primary key");pending=True
+        elif f[0]=="fpr" and pending:
+            require(len(f)>9 and re.fullmatch(r"[0-9A-F]{40}",f[9]),"malformed fingerprint");found.append(f[9]);pending=False
+    require(not pending and found and len(found)==len(set(found)) and set(found)<=KEYS,"unapproved primary key")
+    return tuple(sorted(found))
+def sig_status(text):
+    bad={"BADSIG","ERRSIG","EXPSIG","EXPKEYSIG","REVKEYSIG","KEYEXPIRED","SIGEXPIRED","KEYREVOKED","NO_PUBKEY","NODATA","FAILURE","ERROR"}
+    valid=[]
+    for l in text.splitlines():
+        if not l.startswith("[GNUPG:] "):continue
+        f=l[9:].split();require(f and f[0] not in bad,"bad/expired/revoked signature")
+        if f[0]=="VALIDSIG":
+            require(len(f) in (10,11) and f[1] in KEYS and re.fullmatch(r"\d{4}-\d{2}-\d{2}",f[2]) and all(v.isdigit() for v in f[3:8]) and int(f[3])>0 and f[8] in ("8","9","10") and f[9]=="01" and (len(f)==10 or f[10]==f[1]),"unapproved/weak/malformed Release signature")
+            valid.append(f[1])
+    require(valid,"missing valid signature");return tuple(sorted(set(valid)))
+def timestamp(v):
+    t=email.utils.parsedate_to_datetime(v);require(t.tzinfo is not None,"Release timezone missing");return t.timestamp()
+def release_index(text,pocket,component,arch,now):
+    r=one_control(text)
+    require(r.get("Origin")==r.get("Label")=="Ubuntu" and r.get("Suite")==pocket and r.get("Codename")=="noble","wrong signed Release identity")
+    require(component in words(r.get("Components","")) and arch in words(r.get("Architectures","")),"wrong signed component/arch")
+    require("Date" in r and timestamp(r["Date"])<=now+10,"future Release date")
+    if "Valid-Until" in r:require(now<timestamp(r["Valid-Until"]),"expired Release")
+    # Missing Valid-Until is not an invented expiry: require current successful stock update and date policy.
+    checks={}
+    for l in r.get("SHA256","").splitlines():
+        if not l.strip():continue
+        f=l.split();require(len(f)==3 and HEX.fullmatch(f[0]) and f[1].isdigit() and int(f[1])>=0 and re.fullmatch(r"[A-Za-z0-9+._/-]+",f[2]) and all(x not in ("",".","..") for x in f[2].split("/")),"malformed signed SHA256 record")
+        require(f[2] not in checks,"duplicate signed index");checks[f[2]]=(int(f[1]),f[0])
+    key=f"{component}/binary-{arch}/Packages"
+    require(key in checks and 0<=checks[key][0]<=INDEX_CAP,"missing/beyond bound signed uncompressed Packages")
+    return checks[key]
+def parse_sim(text):
+    plan={}
+    for l in text.splitlines():
+        if l.startswith(("Remv ","Purg ")):raise Hold("solver removal/purge unsupported")
+        if not l.startswith("Inst "):continue
+        m=re.fullmatch(r"Inst ([a-z0-9+.-]+(?::[a-z0-9-]+)?)(?: \[([^\]]+)\])? \((\S+) .+ \[([a-z0-9-]+)\]\)(?: \[.*\])?",l)
+        require(m is not None,"unsupported APT Inst syntax")
+        package,old,ver,arch=m.groups();a=package.split(":")
+        require(len(a) in (1,2) and (len(a)==1 or a[1]==arch),"solver arch mismatch")
+        name=a[0];dest=archive_name(name,ver,arch);k=(name,arch);require(k not in plan,"duplicate solver item")
+        plan[k]={"package":name,"arch":arch,"version":ver,"old_version":old,"filename":dest}
+    require(plan,"empty solver");return plan
+def parse_uris(text,plan):
+    names={x["filename"] for x in plan.values()};require(len(names)==len(plan),"duplicate solver filename")
+    rows={}
+    for l in text.splitlines():
+        if not l.startswith("'"):continue
+        m=re.fullmatch(r"'([^']+)' ([^ ]+) ([0-9]+)(?: ([^ ]+))?",l);require(m is not None,"unsupported print-uris")
+        uri,name,n,reported=m.groups();require(name in names and name not in rows and 0<int(n)<=CAP,"unexpected/duplicate/oversized acquisition")
+        u=urlsplit(uri);require(not(u.username or u.password or u.port or u.query or u.fragment),"unsafe acquisition URI")
+        if u.scheme=="mirror+file":require(u.path.startswith("/etc/apt/apt-mirrors.txt/"),"unknown mirror list URI")
+        else:require(u.scheme in ("http","https") and u.hostname in HOSTS,"unapproved acquisition host")
+        p=unquote(u.path,errors="strict");require(p.count("/pool/")==1,"unknown acquisition pool")
+        rows[name]={"filename":name,"path":pool("pool/"+p.split("/pool/",1)[1]),"size":int(n)}
+        # Printed APT hash is not trust authority.
+    require(set(rows)==names and sum(x["size"] for x in rows.values())<=CAP,"incomplete/oversized acquisition")
+    return rows
+def package_record(r):
+    name,ver,arch=(r.get(x,"") for x in ("Package","Version","Architecture"));filename=archive_name(name,ver,arch)
+    size=r.get("Size","");h=r.get("SHA256","");require(size.isdigit() and 0<int(size)<=CAP and HEX.fullmatch(h),"invalid strong package integrity")
+    return {"package":name,"version":ver,"arch":arch,"filename":filename,"path":pool(r.get("Filename","")),"size":int(size),"sha256":h}
+def merge(rows,r):
+    n=r["filename"];require(n not in rows or rows[n]==r,"conflicting signed duplicate");rows[n]=r
+def bind(plan,uris,records):
+    out=[]
+    for x in plan.values():
+        n=x["filename"];r=records.get(n);u=uris.get(n);require(r and u,"missing signed selected record")
+        require(all(r[k]==x[k] for k in ("package","arch","version","filename")) and all(r[k]==u[k] for k in ("path","size","filename")),"signed record differs from solver/acquisition")
+        out.append(dict(r,old_version=x["old_version"]))
+    require(len(out)==len(plan) and sum(x["size"] for x in out)<=CAP,"plan bound");return sorted(out,key=lambda x:x["filename"])
+def bytes_ok(row,b):
+    require(type(b) is bytes and len(b)==row["size"] and sha(b)==row["sha256"],"archive size/digest mismatch")
+def names_ok(names,rows):
+    require(len(names)==len(set(names)) and all(TOKEN.fullmatch(n) and n.endswith(".deb") for n in names) and set(names)=={r["filename"] for r in rows},"unsafe/extra/missing/duplicate archives")
+def index_ok(actual,expected):
+    require(actual==expected,"Packages bytes do not match signed Release")
+def inventory(text):
+    out={}
+    for l in text.splitlines():
+        f=l.split("\t");require(len(f)==4,"unexpected dpkg inventory")
+        name,ver,status,arch=f
+        if status.strip()!="ii":continue
+        name=name.split(":")[0];require(PKG.fullmatch(name) and VER.fullmatch(ver) and re.fullmatch(r"[a-z0-9-]+",arch),"invalid installed package")
+        k=(name,arch);require(k not in out,"duplicate installed identity");out[k]=ver
+    return out
+def parity(before,after,rows):
+    expected=before.copy()
+    for r in rows:expected[(r["package"],r["arch"])]=r["version"]
+    require(expected==after,"dpkg delta differs from authenticated plan")
+
+def extract_pw(bundle,browsers,version,proof):
+    require(version==VERSION and proof.get("version")==VERSION and proof.get("bundle_sha256")==sha(bundle.encode()),"wrong pinned package or source witness")
+    require(proof.get("names")==["webkit","ffmpeg"] and proof.get("groups")==["webkit","tools"],"unexpected actual WebKit dependency groups")
+    rows=[x for x in browsers.get("browsers",[]) if x.get("name")=="webkit"]
+    require(len(rows)==1 and rows[0].get("revision")==REV and rows[0].get("browserVersion")==WEBKIT and "ubuntu24.04-x64" not in rows[0].get("revisionOverrides",{}),"wrong/overridden WebKit descriptor")
+    tag='"ubuntu24.04-x64": {'
+    require(bundle.count(tag)==1,"unsupported source dependency table")
+    block=bundle.split(tag,1)[1].split("lib2package:",1)[0];arrays={}
+    for name in ("webkit","tools"):
+        a=re.findall(r"\b"+name+r":\s*(\[[\s\S]*?\])",block)
+        require(len(a)==1,"ambiguous dependency group");v=strict_json(a[0])
+        require(isinstance(v,list) and v and all(isinstance(x,str) and PKG.fullmatch(x) for x in v) and len(v)==len(set(v)),"unsupported dependency array");arrays[name]=v
+    marker="async function installDependenciesLinux(targets, dryRun) {"
+    require(bundle.count(marker)==1,"unsupported native dependency function")
+    fn=bundle.split(marker,1)[1].split("async function reportMissingDependenciesLinux",1)[0]
+    for exact in ('const libraries = [];','const platform = hostPlatform;','for (const target of targets) {','const info = deps[platform];','libraries.push(...info[target]);','const uniqueLibraries = Array.from(new Set(libraries));','"apt-get update"','"apt-get",','"install",','"-y",','"--no-install-recommends",','...uniqueLibraries','await transformCommandsForRoot('):
+        require(fn.count(exact)==1,"unsupported actual dependency install shape")
+    reg=proof.get("installDepsSource","")
+    for exact in ('this._dedupe(executablesToInstallDeps)','targets.add(executable._dependencyGroup)','targets.add("tools")','installDependenciesLinux(targets, dryRun)'):
+        require(reg.count(exact)==1,"unsupported actual registry target selection")
+    # Independently read complete known-good native and registry function shapes from
+    # installed 1.62.1. Only proceed on exact understood body parity of installed 1.64.1.
+    # A new body is an observation/HOLD, never guessed equivalent. Strip indentation
+    # but preserve internal string spaces, order, all statements and line boundaries.
+    shape=lambda x:sha("\n".join(z.strip() for z in x.strip().splitlines()).encode())
+    native_shape=shape(fn);registry_shape=shape(reg)
+    emit("pw_function_shape",native_sha256=native_shape,registry_sha256=registry_shape)
+    require(native_shape=="4370b7c618ec3650e11fa4e2ad4980b609ab568d382abcffd71d2ad149d34e9d" and registry_shape=="fd5472e7763659ad32604f37080fac7817a1d9af2a242f51713966d404144567","unknown complete native dependency function shape")
+    # Proof is observation of actual pinned package; no dry-run-as-command, eval or installer interception.
+    request=list(dict.fromkeys(arrays["webkit"]+arrays["tools"]))
+    require(0<len(request)<=160,"dependency request bound");return request
+def run(argv,timeout=60,output=None,output_cap=None):
+    env={"PATH":"/usr/sbin:/usr/bin:/sbin:/bin","LC_ALL":"C","DEBIAN_FRONTEND":"noninteractive","HOME":"/root"}
+    t=time.monotonic()
+    def bounded_output():resource.setrlimit(resource.RLIMIT_FSIZE,(output_cap,output_cap))
+    p=subprocess.run(argv,stdin=subprocess.DEVNULL,stdout=output if output is not None else subprocess.PIPE,stderr=subprocess.PIPE,env=env,timeout=timeout,check=False,preexec_fn=bounded_output if output_cap is not None else None)
+    sec=round(time.monotonic()-t,3)
+    require(p.returncode==0,"failed tool "+Path(argv[0]).name+" rc="+str(p.returncode))
+    return p.stdout.decode("utf-8","strict") if output is None else "",p.stderr.decode("utf-8","strict"),sec
+def installed():
+    fmt=r"${binary:Package}\t${Version}\t${db:Status-Abbrev}\t${Architecture}\n"
+    return inventory(run([DPKG,"-W","-f="+fmt])[0])
+def apt_args(request,stage=None,flags=()):
+    args=[APT,*flags,"install","-y","--no-install-recommends"]
+    if stage is not None:args+=["-o","Dir::Cache::archives="+str(stage)]
+    return args+request
+def stage_mode_ok(mode,uid,owners=(0,)):
+    return stat.S_ISDIR(mode) and uid in owners and not mode&0o022
+def lock_mode_ok(mode,uid,nlink):
+    return stat.S_ISREG(mode) and uid==0 and nlink==1 and not mode&0o022
+def safe_stage(path,owners=(0,)):
+    s=path.lstat();require(stage_mode_ok(s.st_mode,s.st_uid,owners) and not path.is_symlink(),"unsafe APT staging directory")
+def stage(root,name):
+    safe_stage(root);p=root/name;p.mkdir(mode=0o755);safe_stage(p);return p
+def solve(request,empty):
+    p=parse_sim(run(apt_args(request,flags=("-s",)))[0])
+    return p,parse_uris(run(apt_args(request,empty,flags=("--print-uris","--download-only")))[0],p)
+def verify_files(directory,rows,warm=None):
+    safe_stage(directory);apt_uid=pwd.getpwnam("_apt").pw_uid;require(apt_uid>0,"missing ordinary apt sandbox identity")
+    if warm is not None:safe_stage(warm)
+    known={r["filename"]:r for r in rows};files=[]
+    for p in directory.iterdir():
+        if p.name=="partial":
+            safe_stage(p,(0,apt_uid));require(not any(p.iterdir()),"nonempty APT partial");continue
+        if p.name=="lock":
+            s=p.lstat();require(lock_mode_ok(s.st_mode,s.st_uid,s.st_nlink),"unsafe APT lock");continue
+        files.append(p.name)
+    names_ok(files,rows)
+    for name in sorted(files):
+        r=known[name];p=directory/name
+        b=read_regular(p,r["size"],root=warm is None,owners=(0,) if warm is None else (0,apt_uid));bytes_ok(r,b)
+        if warm is not None:
+            dest=warm/name;fd=os.open(dest,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)
+            with os.fdopen(fd,"wb") as f:f.write(b)
+            bytes_ok(r,read_regular(dest,r["size"]));p=dest
+        # Hash before parsing archive metadata; never unpack/install preflight bytes.
+        out=one_control(run(["/usr/bin/dpkg-deb","-f",str(p),"Package","Version","Architecture"])[0])
+        require(tuple(out.get(k) for k in ("Package","Version","Architecture"))==(r["package"],r["version"],r["arch"]),"verified archive internal identity mismatch")
+def tampered_release_rejected(raw,private,home,ring):
+    require(raw.count(b"Origin: Ubuntu")==1,"no unique signed Release origin for negative control")
+    bad=private/"negative-inrelease";bad.write_bytes(raw.replace(b"Origin: Ubuntu",b"Origin: Xbuntu",1))
+    clear=private/"negative-cleartext"
+    argv=["/usr/bin/gpgv","--homedir",str(home),"--keyring",str(ring),"--status-fd","1","--output",str(clear),str(bad)]
+    p=subprocess.run(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={"PATH":"/usr/bin:/bin","LC_ALL":"C","HOME":"/root"},timeout=60,check=False)
+    require(p.returncode!=0 and b"[GNUPG:] VALIDSIG " not in p.stdout,"tampered Release unexpectedly authenticated")
+    # Neither output nor modified metadata enters the real plan.
+    emit("actual_negative_tampered_release_rejected")
+def index_binding(r):
+    require(r.get("Identifier")=="Packages" and r.get("Origin")==r.get("Label")=="Ubuntu" and r.get("Trusted")=="yes" and r.get("Codename")=="noble","untrusted/unsupported stock index mapping")
+    pocket,component,arch=(r.get(x) for x in ("Suite","Component","Architecture"))
+    require(pocket in POCKETS and component in COMPONENTS and arch in ARCHS and r.get("MetaKey")==f"{component}/binary-{arch}/Packages","unsupported APT target")
+    path=Path(r.get("Filename",""));require(path.parent==LISTS and path.name,"unsupported APT lists path")
+    pat=r"(.+)_"+re.escape(component)+r"_binary-"+re.escape(arch)+r"_Packages(?:\.(?:lz4|gz|xz|zst))?"
+    m=re.fullmatch(pat,path.name);require(m is not None and m[1].endswith("_dists_"+pocket),"unsupported index/Release pairing")
+    inrelease=LISTS/(m[1]+"_InRelease")
+    # A detached Release.gpg is intentionally unsupported here, not assumed equivalent.
+    return pocket,component,arch,path,inrelease
+def actual(pw,proofpath,image):
+    require(os.geteuid()==0 and re.fullmatch(r"[0-9.]{8,40}",image),"not explicit root Ubuntu image probe")
+    osr=Path("/etc/os-release").read_text()
+    require(all(x in osr.splitlines() for x in ('ID=ubuntu','VERSION_ID="24.04"','VERSION_CODENAME=noble')),"unsupported runner OS")
+    require(run(["/usr/bin/dpkg","--print-architecture"])[0].strip()=="amd64","unsupported architecture")
+    pkg=strict_json(read_regular(pw/"package.json",META_CAP,False));bundle=read_regular(pw/"lib/coreBundle.js",32*1024*1024,False)
+    browsers=read_regular(pw/"browsers.json",META_CAP,False);proof=strict_json(read_regular(proofpath,META_CAP,False))
+    require(set(proof)=={"version","bundle_sha256","names","groups","installDepsSource"},"unsupported registry receipt fields")
+    emit("pw_input",version=VERSION if pkg.get("version")==VERSION else "<unsupported>",bundle_sha256=sha(bundle),browsers_sha256=sha(browsers))
+    request=extract_pw(bundle.decode(),strict_json(browsers),pkg.get("version"),proof)
+    emit("pw_source",version=VERSION,webkit_revision=REV,webkit_version=WEBKIT,image=image,bundle_sha256=sha(bundle),browsers_sha256=sha(browsers),request_sha256=sha(canonical(request)),request=request)
+    sr=read_regular(STOCK,META_CAP);mir=read_regular(MIRRORS,META_CAP);rawkey=read_regular(KEY,META_CAP,allow_writable=True)
+    cfg=run(["/usr/bin/apt-config","dump"])[0];check_stock(sr.decode(),mir.decode(),cfg)
+    status_path=Path("/var/lib/dpkg/status");status_before=read_regular(status_path,META_CAP,hash_only=True);original=installed()
+    emit("stock",source_sha256=sha(sr),mirror_sha256=sha(mir),keyring_candidate_sha256=sha(rawkey),keyring_mode=oct(stat.S_IMODE(KEY.lstat().st_mode)),policy_sha256=sha(cfg.encode()),apt_version=run([APT,"--version"])[0].splitlines()[0],dpkg_inventory_sha256=sha(canonical(sorted((k[0],k[1],v) for k,v in original.items()))))
+    with tempfile.TemporaryDirectory(prefix="koc-webkit-probe-",dir="/var/tmp") as td:
+        root=Path(td);root.chmod(0o711);private=root/"private";private.mkdir(mode=0o700);home=private/"gpg";home.mkdir(mode=0o700)
+        candidate=private/"stock-public-key-copy.gpg";candidate.write_bytes(rawkey);candidate.chmod(0o600)
+        gpg=["/usr/bin/gpg","--no-options","--batch","--no-tty","--homedir",str(home)]
+        fprs=key_fprs(run([*gpg,"--with-colons","--show-keys",str(candidate)])[0])
+        run([*gpg,"--import",str(candidate)])
+        ring=private/"approved-archive-public.gpg"
+        with ring.open("xb") as f:run([*gpg,"--export",*fprs],output=f,output_cap=META_CAP)
+        ring.chmod(0o600)
+        require(key_fprs(run([*gpg,"--with-colons","--show-keys",str(ring)])[0])==fprs,"filtered key set mismatch")
+        # One stock update, with stricter probe-only error mode. No stale fallback.
+        _,_,sec=run([APT,"-o","APT::Update::Error-Mode=any","update"],timeout=1800);emit("metadata_update",seconds=sec,stock_apt_retry_policy_inherited=True,probe_retry=False)
+        require(read_regular(status_path,META_CAP,hash_only=True)==status_before,"dpkg changed before plan")
+        plan,uris=solve(request,stage(root,"plan-empty"))
+        for k,row in plan.items():
+            prev=original.get(k)
+            require(prev==row["old_version"],"solver old-version witness differs from installed inventory")
+            if prev is not None:run(["/usr/bin/dpkg","--compare-versions",row["version"],"ge",prev])
+        targets=list(paragraphs(run([APT,"indextargets"])[0].splitlines()))
+        records={};snapshots={};releases={};bindings=[];n=0;ids={(x["package"],x["version"],x["arch"]) for x in plan.values()}
+        found={r["filename"] for r in plan.values()}
+        for r in targets:
+            if r.get("Identifier")!="Packages" or r.get("Origin")!="Ubuntu":continue
+            pocket,component,arch,fn,release=index_binding(r)
+            if release not in releases:
+                raw=read_regular(release,META_CAP);signed=private/("inrelease-"+str(len(releases)));signed.write_bytes(raw)
+                clear=private/("release-"+str(len(releases)))
+                status,_,_=run(["/usr/bin/gpgv","--homedir",str(home),"--keyring",str(ring),"--status-fd","1","--output",str(clear),str(signed)])
+                signers=sig_status(status);require(set(signers)<=set(fprs),"signature key not in independently filtered keyring")
+                if not releases:tampered_release_rejected(raw,private,home,ring)
+                releases[release]=(read_regular(clear,META_CAP).decode(),signers);snapshots[release]=(len(raw),sha(raw))
+            text,signers=releases[release];expected=release_index(text,pocket,component,arch,time.time());bindings.append((text,pocket,component,arch,expected))
+            snapshots[fn]=read_regular(fn,INDEX_CAP,hash_only=True)
+            decoded=private/("packages-"+str(n));n+=1
+            # APT's transparent decompressor, writing a private temp file. A signed uncompressed size+SHA is required.
+            with decoded.open("xb") as o:run([HELPER,"cat-file",str(fn)],output=o,output_cap=max(1,expected[0]),timeout=180)
+            index_ok(read_regular(decoded,INDEX_CAP,hash_only=True,allow_empty=True),expected)
+            with decoded.open(encoding="utf-8",errors="strict") as f:
+                for row in paragraphs(f):
+                    if (row.get("Package"),row.get("Version"),row.get("Architecture")) not in ids:continue
+                    selected=package_record(row);require(selected["filename"] in found,"record not in solver");merge(records,selected)
+            decoded.unlink();emit("verified_index",pocket=pocket,component=component,arch=arch,sha256=expected[1],size=expected[0],signers=signers)
+        require(n and releases,"no independently authenticated Ubuntu indices")
+        rows=bind(plan,uris,records);digest=sha(canonical(rows))
+        # Bind plan only to fresh independently authenticated records. Cache/plan never supplied by untrusted files.
+        emit("authenticated_plan",count=len(rows),bytes=sum(r["size"] for r in rows),plan_sha256=digest,metadata_sha256=sha(canonical(sorted((p.name,*s) for p,s in snapshots.items()))),filtered_key_sha256=sha(read_regular(ring,META_CAP)),key_fingerprints=fprs)
+        def no_drift():
+            require(read_regular(status_path,META_CAP,hash_only=True)==status_before,"dpkg status drift")
+            require(read_regular(STOCK,META_CAP)==sr and read_regular(MIRRORS,META_CAP)==mir and read_regular(KEY,META_CAP,allow_writable=True)==rawkey and run(["/usr/bin/apt-config","dump"])[0]==cfg,"APT trust/config drift")
+            require(all(read_regular(p,INDEX_CAP,hash_only=True)==s for p,s in snapshots.items()),"signed metadata/index drift")
+            require(all(release_index(text,pocket,component,arch,time.time())==expected for text,pocket,component,arch,expected in bindings),"signed metadata expired before installation")
+        no_drift();cold=stage(root,"cold");warm=stage(root,"warm")
+        coldlog,_,sec=run(apt_args(request,cold,flags=("--download-only",)),timeout=3000)
+        metrics=[l for l in coldlog.splitlines() if re.fullmatch(r"(?:Need to get|Fetched) [0-9., /KMGTBkmsin()]+(?: of archives\.)?",l)]
+        emit("cold_acquisition",seconds=sec,verified_plan_bytes=sum(r["size"] for r in rows),native_transfer_summary=metrics[:4])
+        no_drift();t=time.monotonic();verify_files(cold,rows,warm);verify_files(warm,rows)
+        emit("verified_copy",seconds=round(time.monotonic()-t,3),plan_sha256=digest)
+        no_drift();p,u=solve(request,stage(root,"plan-empty-again"))
+        require(p==plan and u==uris,"native solver changed before install")
+        no_drift();verify_files(warm,rows);no_drift()
+        # Only actual dpkg transaction; native no-download, no --ignore-missing, no retry.
+        log,_,sec=run(apt_args(request,warm,flags=("--no-download",)),timeout=900)
+        require(not re.search(r"(?m)^Get:\d+",log),"unexpected package download")
+        parity(original,installed(),rows)
+        emit("PASS_NO_DOWNLOAD_SAME_HOST",seconds=sec,plan_sha256=digest,count=len(rows),actual_install=True,apt_no_download=True,package_get_lines=0,fresh_runner_restore=False,cache_write=False)
+
+def self_test():
+    pos=0;neg=0
+    def yes(f):
+        nonlocal pos
+        f();pos+=1
+    def no(f):
+        nonlocal neg
+        try:f()
+        except (Hold,ValueError,TypeError,KeyError,AttributeError,UnicodeError,OverflowError):neg+=1;return
+        raise AssertionError("invalid synthetic input accepted")
+    fpr=sorted(KEYS)[0];sig="[GNUPG:] VALIDSIG "+fpr+" 2026-12-30 1760000000 0 4 0 1 10 01 "+fpr+"\n"
+    yes(lambda:sig_status(sig));no(lambda:sig_status(""));no(lambda:sig_status(sig.replace(fpr,"F"*40)));no(lambda:sig_status(sig+"[GNUPG:] REVKEYSIG x\n"));no(lambda:sig_status(sig+"[GNUPG:] BADSIG x\n"));no(lambda:sig_status(sig+"[GNUPG:] EXPKEYSIG x\n"))
+    for h in ("8","9"):yes(lambda h=h:sig_status(sig.replace(" 1 10 01 "," 1 "+h+" 01 ")))
+    for h in ("1","2","11","99","bogus"):no(lambda h=h:sig_status(sig.replace(" 1 10 01 "," 1 "+h+" 01 ")))
+    no(lambda:sig_status("[GNUPG:] VALIDSIG "+fpr+"\n"));no(lambda:sig_status(sig.replace(" 1 10 01 "," 1 10 00 ")));no(lambda:sig_status(sig.rsplit(" ",1)[0]+" "+"F"*40+"\n"))
+    colon="pub:u:4096:1:k:::::::\nfpr:::::::::"+fpr+":\n"
+    yes(lambda:key_fprs(colon));no(lambda:key_fprs(colon.replace("pub:u","pub:r")));no(lambda:key_fprs(colon.replace(fpr,"F"*40)));no(lambda:key_fprs(colon+colon))
+    sample=b"Package: demo\nVersion: 1.2-1\nArchitecture: amd64\n"
+    date="Wed, 30 Dec 2026 00:00:00 +0000";until="Fri, 01 Jan 2027 00:00:00 +0000";now=timestamp(date)+60
+    rel=f"Origin: Ubuntu\nLabel: Ubuntu\nSuite: noble-updates\nCodename: noble\nDate: {date}\nValid-Until: {until}\nComponents: main universe\nArchitectures: amd64\nSHA256:\n {sha(sample)} {len(sample)} main/binary-amd64/Packages\n"
+    checksum=release_index(rel,"noble-updates","main","amd64",now)
+    yes(lambda:index_ok((len(sample),sha(sample)),checksum))
+    emptyrel=rel.replace(f"{sha(sample)} {len(sample)} main",f"{sha(b'')} 0 main")
+    yes(lambda:index_ok((0,sha(b"")),release_index(emptyrel,"noble-updates","main","amd64",now)))
+    yes(lambda:require(regular(stat.S_IFREG|0o644,0,1,0,512,allow_empty=True),"signed empty index"))
+    no(lambda:index_ok((len(sample)+1,sha(sample+b"x")),checksum));no(lambda:index_ok((len(sample),sha(b"X"+sample[1:])),checksum))
+    for changed,pocket,comp,arch,when in ((rel.replace("Origin: Ubuntu","Origin: Evil"),"noble-updates","main","amd64",now),(rel,"noble","main","amd64",now),(rel,"noble-updates","restricted","amd64",now),(rel,"noble-updates","main","arm64",now),(rel,"noble-updates","main","amd64",now-1000),(rel,"noble-updates","main","amd64",timestamp(until)),(rel.replace("SHA256:","SHA1:"),"noble-updates","main","amd64",now),(rel+f" {sha(sample)} {len(sample)} main/binary-amd64/Packages\n","noble-updates","main","amd64",now),(rel.replace("main/binary-amd64/Packages","../Packages"),"noble-updates","main","amd64",now)):
+        no(lambda changed=changed,pocket=pocket,comp=comp,arch=arch,when=when:release_index(changed,pocket,comp,arch,when))
+    sampletarget={"Identifier":"Packages","Origin":"Ubuntu","Label":"Ubuntu","Trusted":"yes","Codename":"noble","Suite":"noble-updates","Component":"main","Architecture":"amd64","MetaKey":"main/binary-amd64/Packages","Filename":"/var/lib/apt/lists/example_dists_noble-updates_main_binary-amd64_Packages.lz4"}
+    yes(lambda:index_binding(sampletarget))
+    for change in ({"Origin":"Evil"},{"Trusted":"no"},{"Filename":"../x"},{"Filename":"/var/lib/apt/lists/some-other-index"},{"Suite":"jammy"},{"MetaKey":"main/source/Sources"}):
+        no(lambda change=change:index_binding(dict(sampletarget,**change)))
+    raw=b"synthetic deb contents"
+    r=package_record({"Package":"demo","Version":"1.2-1","Architecture":"amd64","Filename":"pool/main/d/demo/demo_1.2-1_amd64.deb","Size":str(len(raw)),"SHA256":sha(raw)})
+    sim="Inst demo (1.2-1 Ubuntu:24.04/noble-updates [amd64])\nConf demo (1.2-1 Ubuntu:24.04/noble-updates [amd64])\n";plan=parse_sim(sim)
+    uri=f"'http://azure.archive.ubuntu.com/ubuntu/{r['path']}' {r['filename']} {len(raw)} MD5Sum:00000000000000000000000000000000\n";uris=parse_uris(uri,plan);rows=bind(plan,uris,{r["filename"]:r})
+    yes(lambda:bytes_ok(rows[0],raw));yes(lambda:names_ok([r["filename"]],rows));yes(lambda:parity({}, {("demo","amd64"):"1.2-1"},rows))
+    for bad in ("Remv demo [1.0]\n"+sim,sim+sim,sim.replace("[amd64]","[arm64]"),sim.replace("1.2-1","invalid!")):no(lambda bad=bad:parse_sim(bad))
+    for bad in ("",uri+uri,uri.replace("azure.archive.ubuntu.com","evil.example"),uri.replace(r["filename"],"../x.deb"),uri.replace("/pool/","/bad/"),uri.replace(str(len(raw))+" MD5",str(CAP+1)+" MD5")):no(lambda bad=bad:parse_uris(bad,plan))
+    no(lambda:bind(plan,uris,{}));no(lambda:bind(plan,uris,{r["filename"]:dict(r,size=len(raw)+1)}))
+    no(lambda:merge({r["filename"]:r},dict(r,sha256="0"*64)))
+    no(lambda:package_record({"Package":"demo","Version":"1.2-1","Architecture":"amd64","Filename":"pool/../root.deb","Size":str(len(raw)),"SHA256":sha(raw)}))
+    no(lambda:package_record({"Package":"demo","Version":"1.2-1","Architecture":"amd64","Filename":r["path"],"Size":str(len(raw)),"SHA256":"x"*64}))
+    no(lambda:bytes_ok(r,raw[:-1]));no(lambda:bytes_ok(r,b"X"+raw[1:]))
+    for names in ([],[r["filename"],r["filename"]],[r["filename"],"evil.deb"],["../"+r["filename"]],["x/y.deb"]):no(lambda names=names:names_ok(names,rows))
+    yes(lambda:require(regular(stat.S_IFREG|0o644,0,1,100,512),"valid synthetic regular file"))
+    for mode,uid,nlink,size in ((stat.S_IFLNK,0,1,100),(stat.S_IFDIR,0,1,100),(stat.S_IFREG,1000,1,100),(stat.S_IFREG,0,2,100),(stat.S_IFREG,0,1,513),(stat.S_IFREG,0,1,0),(stat.S_IFREG|0o666,0,1,100),(stat.S_IFREG|0o664,0,1,100),(stat.S_IFREG|0o777,0,1,100)):
+        no(lambda mode=mode,uid=uid,nlink=nlink,size=size:require(regular(mode,uid,nlink,size,512),"invalid archive observation"))
+    yes(lambda:require(regular(stat.S_IFREG|0o777,0,1,100,512,allow_writable=True),"explicit stock key observation exception"))
+    yes(lambda:require(stage_mode_ok(stat.S_IFDIR|0o755,0),"root staging"))
+    yes(lambda:require(lock_mode_ok(stat.S_IFREG|0o644,0,1),"root lock"))
+    for mode,uid in ((stat.S_IFDIR|0o777,0),(stat.S_IFDIR|0o775,0),(stat.S_IFDIR|0o755,1000),(stat.S_IFLNK|0o777,0),(stat.S_IFREG|0o644,0)):
+        no(lambda mode=mode,uid=uid:require(stage_mode_ok(mode,uid),"unsafe synthetic stage"))
+    for mode,uid,links in ((stat.S_IFREG|0o666,0,1),(stat.S_IFREG|0o664,0,1),(stat.S_IFREG|0o644,1000,1),(stat.S_IFREG|0o644,0,2),(stat.S_IFLNK|0o777,0,1)):
+        no(lambda mode=mode,uid=uid,links=links:require(lock_mode_ok(mode,uid,links),"unsafe synthetic lock"))
+    no(lambda:require(regular(stat.S_IFREG|0o644,1234,1,100,512,root=False,owners=(0,42)),"wrong cold archive owner"))
+    no(lambda:parity({}, {("demo","amd64"):"1.3"},rows));no(lambda:parity({}, {("demo","amd64"):"1.2-1",("extra","amd64"):"1"},rows))
+    no(lambda:one_control("A: test\nA: duplicate\n"));no(lambda:strict_json('{"a":1,"a":2}'));no(lambda:check_policy('Acquire::AllowInsecureRepositories "true";'));no(lambda:check_policy('Acquire::Check-Valid-Until "false";'))
+    yes(lambda:check_policy('Acquire::AllowInsecureRepositories "0";\nAcquire::Check-Valid-Until "1";'))
+    # Valid fingerprint / status tests are parser model only, not actual gpgv signature evidence.
+    emit("SYNTHETIC_PASS",positive=pos,negative=neg,actual_apt=False,actual_gpg=False,cache_write=False)
+if __name__=="__main__":
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--execute-probe",action="store_true");ap.add_argument("--pw-core",type=Path);ap.add_argument("--registry-proof",type=Path);ap.add_argument("--image-version")
+    opts=ap.parse_args()
+    try:
+        require(opts.self_test!=opts.execute_probe,"choose exactly one mode")
+        if opts.self_test:self_test()
+        else:
+            require(opts.pw_core and opts.registry_proof and opts.image_version,"explicit probe inputs required")
+            actual(opts.pw_core,opts.registry_proof,opts.image_version)
+    except (Hold,OSError,subprocess.SubprocessError,ValueError,TypeError,KeyError,UnicodeError,OverflowError) as e:
+        emit("HOLD",reason=str(e) if isinstance(e,Hold) else type(e).__name__)
+        raise SystemExit(1)
