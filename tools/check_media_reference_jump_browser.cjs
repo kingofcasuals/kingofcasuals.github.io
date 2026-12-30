@@ -16,6 +16,69 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    window.referenceJumps=[];
    window.latePointerRailScrolls=0;
    window.mediaActivation=null;
+   // Failure-only route ownership witness. No layout/style reads beyond the
+   // original marker observer, no navigation, scheduling or product mutation.
+   const mediaRoutePinTrail=[];let mediaRoutePinInstalled=false,mediaRoutePinInstallInfo=null;
+   const mediaRoutePinNum=value=>Number.isFinite(value)?value:null;
+   const mediaRoutePinHash=value=>['#page=media','#items','#page=p100'].includes(value)?value:null;
+   const mediaRoutePinPage=value=>['media','p100','search-roadmap'].includes(value)?value:null;
+   const mediaRoutePinStage=stage=>['activation','init-capture','original-marker-bubble','late-capture','late-bubble','destination-ready','state-read'].includes(stage);
+   const mediaRoutePinSnapshot=(stage,event=null,sampleY=null)=>{
+    try{
+     if(!window.mediaActivation||!mediaRoutePinStage(stage)||!mediaRoutePinHash(location.hash))return;
+     const from=new URL('#page=media',location.href).href,to=new URL('#page=p100',location.href).href;
+     const targets=[...document.querySelectorAll('#page-media .media-foot-links a[href="#page=p100"]')];
+     const activeTargets=[...document.querySelectorAll('#page-media.active .media-foot-links a[href="#page=p100"]')];
+     const historyMarker=history.state?.mediaVisit||null,eventMarker=event?.type==='popstate'?event.state?.mediaVisit||null:null;
+     const original=window.mediaNativeReturnMotion?.at(-1);
+     const row={stage,t:mediaRoutePinNum(performance.now()),hash:mediaRoutePinHash(location.hash),originY:mediaRoutePinNum(window.mediaActivation.y),sampleY:mediaRoutePinNum(sampleY),
+      event:event&&['pointerdown','keydown','popstate','hashchange'].includes(event.type)?event.type:null,
+      phase:mediaRoutePinNum(event?.eventPhase),trusted:event?event.isTrusted===true:null,
+      oldMedia:event?.type==='hashchange'?event.oldURL===from:null,oldHistory:event?.type==='hashchange'?event.oldURL===to:null,
+      newMedia:event?.type==='hashchange'?event.newURL===from:null,newHistory:event?.type==='hashchange'?event.newURL===to:null,
+      historyPresent:!!historyMarker,historyKey:mediaRoutePinNum(historyMarker?.key),
+      eventStatePresent:event?.type==='popstate'?event.state!==null&&event.state!==undefined:null,
+      eventMarkerPresent:event?.type==='popstate'?!!eventMarker:null,eventKey:mediaRoutePinNum(eventMarker?.key),
+      eventHistorySame:event?.type==='popstate'?Number.isInteger(eventMarker?.key)&&typeof eventMarker?.documentId==='string'&&eventMarker.key===historyMarker?.key&&eventMarker.documentId===historyMarker?.documentId:null,
+      targetCount:targets.length,activeTargetCount:activeTargets.length,targetConnected:targets.length===1&&targets[0].isConnected,
+      marker:document.documentElement.hasAttribute('data-media-patch-native-return'),
+      originalCount:window.mediaNativeReturnMotion?.length||0,
+      originalMarker:typeof original?.marker==='boolean'?original.marker:null,
+      originalBehavior:['auto','smooth'].includes(original?.behavior)?original.behavior:null,lateInstalled:mediaRoutePinInstalled,lateInstall:mediaRoutePinInstallInfo,lexical:false};
+     // Init scripts execute before the classic guide's lexical declarations.
+     // A TDZ or absent binding must not affect native dispatch or the fixture.
+     try{
+      const pending=mediaPatchReturnDeparture,motion=mediaPatchReturnMotion,seq=guideViewSequence;
+      const key=activeMediaVisit??pending?.visit??motion?.visit??historyMarker?.key;
+      const saved=mediaVisits.get(key);
+      const owner=value=>value?{visit:mediaRoutePinNum(value.visit),sequence:mediaRoutePinNum(value.sequence),
+       fromExact:value.from===from,toExact:value.to===to,atFrom:location.href===value.from,atTo:location.href===value.to,
+       targetExact:targets.length===1&&value.target===targets[0],targetConnected:value.target?.isConnected===true,
+       claimed:value.claimed===true,restoring:value.restoring===true,sequenceExact:value.sequence===seq,
+       markerExact:historyMarker?.key===value.visit,eventKeyExact:eventMarker?.key===value.visit}:null;
+      Object.assign(row,{lexical:true,page:mediaRoutePinPage(currentPage),sequence:mediaRoutePinNum(seq),
+       activeVisit:mediaRoutePinNum(activeMediaVisit),activeRoute:mediaRoutePinHash(activeMediaRouteHash),
+       historyDocExact:historyMarker?.documentId===mediaDocumentId,eventDocExact:event?.type==='popstate'?eventMarker?.documentId===mediaDocumentId:null,
+       savedKey:mediaRoutePinNum(key),savedPresent:!!saved,savedYFinite:Number.isFinite(saved?.y),savedY:mediaRoutePinNum(saved?.y),
+       savedPointerTarget:targets.length===1&&saved?.referencePointerOpener===targets[0],savedKeyboardTarget:targets.length===1&&saved?.referenceOpener===targets[0],
+       pending:owner(pending),motion:owner(motion)});
+     }catch{}
+     mediaRoutePinTrail.push(row);if(mediaRoutePinTrail.length>28)mediaRoutePinTrail.shift();
+    }catch{}
+   };
+   window.mediaRoutePinTrace=mediaRoutePinTrail;
+   window.mediaRoutePinSnapshot=mediaRoutePinSnapshot;
+   window.mediaRoutePinInstall=()=>{
+    if(mediaRoutePinInstalled)return;
+    mediaRoutePinInstalled=true;
+    try{mediaRoutePinInstallInfo={t:mediaRoutePinNum(performance.now()),sequence:mediaRoutePinNum(guideViewSequence),page:mediaRoutePinPage(currentPage)};}catch{}
+    for(const type of ['popstate','hashchange']){
+     window.addEventListener(type,event=>mediaRoutePinSnapshot('late-capture',event),{capture:true,passive:true});
+     window.addEventListener(type,event=>mediaRoutePinSnapshot('late-bubble',event),{passive:true});
+    }
+   };
+   for(const type of ['popstate','hashchange'])
+    window.addEventListener(type,event=>mediaRoutePinSnapshot('init-capture',event),{capture:true,passive:true});
    const captureActivation=event=>{
     if(location.hash!=='#page=media'||!event.isTrusted||
       (event.type==='keydown'&&event.key!=='Enter'))return;
@@ -23,6 +86,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
     const hash=link?.getAttribute('href');
     if(!['#items','#page=p100'].includes(hash))return;
     window.mediaActivation={hash,y:scrollY,rails:[...document.querySelectorAll('#page-media.active .media-strip')].map(r=>r.scrollLeft)};
+    mediaRoutePinTrail.length=0;mediaRoutePinSnapshot('activation',event,window.mediaActivation.y);
    };
    window.addEventListener('pointerdown',captureActivation,true);
    window.addEventListener('keydown',captureActivation,true);
@@ -34,6 +98,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
      marker:document.documentElement.hasAttribute('data-media-patch-native-return'),
      behavior:getComputedStyle(document.documentElement).scrollBehavior
     });
+    mediaRoutePinSnapshot('original-marker-bubble',event);
    },{passive:true});
 
    const original=Element.prototype.scrollIntoView;
@@ -125,8 +190,13 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const heading=media.getByRole('heading',{name:'Developer panels & reference links',exact:true});
   const counts=()=>media.locator('.media-strip').evaluateAll(rr=>rr.map(r=>r.querySelectorAll(':scope > .media-card').length));
   const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-  const state=()=>p.evaluate(()=>({hash:location.hash,length:history.length,documentId:window.mediaTestDocumentId,y:scrollY,t:performance.now(),
-   rails:[...document.querySelectorAll('#page-media .media-strip')].map(r=>r.scrollLeft),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
+  const state=()=>p.evaluate(()=>{
+   const sample={hash:location.hash,length:history.length,documentId:window.mediaTestDocumentId,y:scrollY,t:performance.now(),
+   rails:[...document.querySelectorAll('#page-media .media-strip')].map(r=>r.scrollLeft),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
+   // First existing state read is after the guide Media view is ready.
+   try{window.mediaRoutePinInstall();window.mediaRoutePinSnapshot('state-read',null,sample.y);}catch{}
+   return sample;
+  });
   async function exactExternal(container,name,url){
    const link=container.getByRole('link',{name,exact:true});
    assert.equal(await link.getAttribute('href'),url);
@@ -244,7 +314,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    assert.equal((await state()).hash,hash);
    // Playwright's trusted tap/Enter can scroll before dispatch. Compare with the
    // reader's exact departure position, not the earlier automation sample.
-   const position=await p.evaluate(()=>window.mediaActivation);
+   const position=await p.evaluate(()=>{const sample=window.mediaActivation;try{window.mediaRoutePinSnapshot('destination-ready');}catch{}return sample;});
    assert.equal(position?.hash,hash,'capture the exact activating trusted event');
    if(width===390&&hash==='#page=p100'){
     // The exact pointer departure must not start a smooth trip to the top
@@ -284,6 +354,13 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
     if(hash==='#page=p100')assert.equal(motion.returns.at(-1).behavior,'auto');
     if(hash==='#items')assert.equal(motion.marker,false);
    }catch(error){
+    let mediaRoutePinTimer;
+    try{
+     const trail=await Promise.race([p.evaluate(()=>window.mediaRoutePinTrace?.slice()||null),
+      new Promise(done=>{mediaRoutePinTimer=setTimeout(()=>done(null),1000);})]);
+     console.error('Media route ownership failure',JSON.stringify({engine,width,route:hash,trail}));
+    }catch{console.error('Media route ownership diagnostic unavailable');}
+    finally{if(mediaRoutePinTimer!==undefined)clearTimeout(mediaRoutePinTimer);}
     if(width===390)try{
      const diagnostic=await p.evaluate(async hash=>{
       const rect=e=>e?.getBoundingClientRect().toJSON()||null;
