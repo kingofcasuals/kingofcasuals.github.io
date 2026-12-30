@@ -49,7 +49,23 @@ async function verifyLanes(page){
   await summary.press('Enter');
   assert.equal(await lane.getAttribute('open'),'',id);
   assert.equal(await summary.locator('span').innerText(),expectedTag[id],id);
-  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),['minions','ranged','sword-stances'].includes(id)?['SUMMARY','UL','P']:['SUMMARY','UL'],id+' exact lane structure');
+  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),id==='minions'?['SUMMARY','H3','UL','H3','UL','P']:['ranged','sword-stances'].includes(id)?['SUMMARY','UL','P']:['SUMMARY','UL'],id+' exact lane structure');
+  if(id==='minions'){
+   const groups=lane.locator(':scope > ul');
+   assert.deepEqual(await groups.evaluateAll(uls=>uls.map(ul=>({
+    heading:ul.previousElementSibling.textContent,
+    labelled:ul.getAttribute('aria-labelledby')===ul.previousElementSibling.id,
+    names:[...ul.children].map(li=>li.firstElementChild.textContent)
+   }))),[
+    {heading:'1.0 campaign guides',labelled:true,names:expected.slice(0,2).map(row=>row[0])},
+    {heading:'Older reference guides',labelled:true,names:expected.slice(2).map(row=>row[0])}
+   ]);
+   for(const title of ['1.0 campaign guides','Older reference guides']){
+    const heading=lane.getByRole('heading',{name:title,level:3,exact:true});
+    assert.equal(await heading.count(),1);assert.ok(await heading.isVisible());
+    assert.equal(await heading.getAttribute('tabindex'),null);
+   }
+  }
   const lists=await lane.locator('li').evaluateAll(rows=>rows.map(li=>({
    parts:[...li.children].map(e=>e.tagName),
    extra:[...li.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).filter(Boolean),
