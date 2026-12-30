@@ -275,6 +275,19 @@ const cases=[
    A.equal(await castle.innerText(),'If you couldn’t start a castle attack even though you had enough troops, try again. GGG: 1.0.1 Hotfix 3 ↗ fixed that bug.');
    A.equal(await castle.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/25208');
    const tip2=p.locator('#page-tips.active #tip-100b-hotfix-2');
+   // Its existing Gear disclosure is now the correct native parent, not Atlas.
+   const gear=p.locator('#page-tips.active #tips-gear-passive-checks');
+   A.equal(await gear.locator('#tip-100b-hotfix-2').count(),1);
+   A.equal(await tip2.count(),1);
+   A.equal(await gear.evaluate(el=>el.open),false);
+   await gear.locator(':scope > summary').press('Enter');
+   A.equal(await gear.evaluate(el=>el.open),true);
+   await tip2.waitFor();
+   await tip2.scrollIntoViewIfNeeded();
+   await p.waitForFunction(()=>{
+    const card=document.querySelector('#page-tips.active #tips-gear-passive-checks #tip-100b-hotfix-2');
+    return !!card&&card.getBoundingClientRect().height>0&&/third weapon set.*Restart the game/s.test(card.innerText);
+   });
    A.match(await tip2.innerText(),/third weapon set.*Restart the game/s);
    A.equal(await tip2.getByRole('link').getAttribute('href'),hotfix2Source);
    for(const id of ['p100-lg-1','p100-end-1','p100-sup-new-skitterbots','p100-uni-2-the-hallowed-monarch']){

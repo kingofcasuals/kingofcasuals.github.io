@@ -18,7 +18,7 @@ const focusIsReachable=locator=>locator.evaluate(el=>el===document.activeElement
     await p.goto(base+'#page='+pageName);
     const view=p.locator('#page-'+pageName+'.active');await view.waitFor();
     if(pageName==='tips'){
-     const combat=view.locator('summary').filter({hasText:'Combat and controller controls'});
+     const combat=view.locator('summary').filter({hasText:'Combat, controls and travel shortcuts'});
      const closed=await combat.locator('xpath=parent::details').getAttribute('open')===null;
      if(closed)await combat.press('Enter');
      const topic=view.getByRole('heading',{name:'Cast on Self with a controller? Face your target.',exact:true});

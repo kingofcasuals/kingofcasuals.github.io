@@ -99,7 +99,50 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    assert.match(new URL(page.url()).hash,/^#updates=/);
    await page.goBack();await page.locator(home).waitFor();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS '+engine+' '+width+'×'+height+': keyboard-only footer focus, no focus theft while loading, native Ascendancy expanded state, exact Home patch and separate amendments Back/Forward');
+   // Media has no disclosures/rows for the global bulk actions. The existing
+   // group remains available on other routes, with no hidden focus or Tab target.
+   const bulk=page.locator('#sidebar-page-bulk');
+   const sidebar=page.locator('#sidebar'),menu=page.locator('#mobile-pages-toggle');
+   const mediaNav=sidebar.locator('.nav-link[data-page="media"]');
+   const homeNav=sidebar.locator('.nav-link[data-page="overview"]');
+   const topMedia=page.locator('.page-tabs-bar .page-tab[data-page="media"]');
+   const topHome=page.locator('.page-tabs-bar .page-tab[data-page="overview"]');
+   const bulkState=async hidden=>{
+    assert.equal(await bulk.evaluate(n=>n.hidden),hidden);
+    if(hidden)assert.deepEqual(await bulk.locator('button').evaluateAll(es=>es.map(n=>n.getClientRects().length)),[0,0]);
+    else assert.deepEqual(await bulk.locator('button').allTextContents(),['Open all sections','Close all sections']);
+   };
+   await bulkState(false);
+   if(width===390){
+    await menu.press('Enter');await active('#sidebar .nav-link[data-page="overview"]');
+    await mediaNav.press('Enter');await active('#page-media.active h2');
+   }else await topMedia.press('Enter');
+   await view('media').waitFor();
+   assert.equal(new URL(page.url()).hash,'#page=media');
+   await bulkState(true);
+   assert.equal(await view('media').locator('.entry-row,.asc-box,details').count(),0,'no Media target for existing bulk controls');
+   if(width===390){
+    await menu.press('Enter');await active('#sidebar .nav-link[data-page="media"]');
+    await page.keyboard.press('Tab');await active('#mobile-pages-toggle');
+    assert.equal(await menu.getAttribute('aria-expanded'),'true');
+    await page.keyboard.press('Shift+Tab');await active('#sidebar .nav-link[data-page="media"]');
+    await homeNav.press('Enter');await active(home+' .home-start-header h2');
+    await menu.press('Enter');await active('#sidebar .nav-link[data-page="overview"]');
+   }else{
+    await mediaNav.press('Tab');
+    assert.equal(await page.evaluate(()=>{const n=document.activeElement;return n!==document.body&&!document.getElementById('sidebar-page-bulk').contains(n)&&n.getClientRects().length>0;}),true);
+    await topHome.press('Enter');await view('overview').waitFor();
+   }
+   await bulkState(false);
+   const oldClose=bulk.getByRole('button',{name:'Close all sections',exact:true});
+   await oldClose.focus();assert.equal(await oldClose.evaluate(n=>document.activeElement===n),true);
+   await page.goBack();await view('media').waitFor();
+   assert.equal(new URL(page.url()).hash,'#page=media');
+   await bulkState(true);
+   assert.equal(await bulk.evaluate(n=>n.contains(document.activeElement)),false,'native Back cannot strand focus in hidden bulk actions');
+   await page.keyboard.press('Tab');
+   assert.equal(await page.evaluate(()=>{const n=document.activeElement;return n!==document.body&&!document.getElementById('sidebar-page-bulk').contains(n)&&n.getClientRects().length>0;}),true);
+   console.log('PASS '+engine+' '+width+'×'+height+': keyboard-only footer focus, no focus theft while loading, native Ascendancy expanded state, exact Home patch and separate amendments Back/Forward; Media bulk controls absent, native return and Tab safe');
   }finally{await ctx.close();}
  }
 }finally{await browserInstance.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
