@@ -1,19 +1,19 @@
 name: Isolated WebKit immutable OCI layer identity
 on:
   push:
-    branches: [experimental/koc-webkit-container-oci-layer-identity-20261230-a01]
+    branches: [experimental/koc-webkit-container-oci-layer-identity-redirect-20261230-a01]
     paths: [.github/workflows/webkit-container-oci-layer-identity.yml, tools/webkit_container_oci_layer_identity.py]
 permissions:
   contents: read
 concurrency:
-  group: isolated-webkit-container-oci-layer-identity-20261230-a01
+  group: isolated-webkit-container-oci-layer-identity-redirect-20261230-a01
   cancel-in-progress: false
 jobs:
   observe:
     if: >-
       ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
-      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-webkit-container-oci-layer-identity-20261230-a01' &&
-      github.event.before == 'd8995bfb8a24f8ea76af07c11391484aaab587d8' && github.event.after == github.sha &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-webkit-container-oci-layer-identity-redirect-20261230-a01' &&
+      github.event.before == '085e6de8471287baad9599ceb727033a261df911' && github.event.after == github.sha &&
       github.event.created == false && github.event.deleted == false && github.event.forced == false &&
       github.run_attempt == 1 && github.actor == 'EMP1241' && github.actor_id == '64876321' &&
       github.triggering_actor == 'EMP1241' && github.event.sender.id == 64876321 }}
@@ -21,8 +21,8 @@ jobs:
     cache-mode: none
     timeout-minutes: 20
     env:
-      FROZEN_SOURCE: d8995bfb8a24f8ea76af07c11391484aaab587d8
-      FROZEN_TREE: 037538d3a574c97970226fb934d446cf17d6f0db
+      FROZEN_SOURCE: 085e6de8471287baad9599ceb727033a261df911
+      FROZEN_TREE: bc6c2dc14158785c62d1c1762f8aa7e1d025bc1b
       IMAGE: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -36,11 +36,11 @@ jobs:
           set -euo pipefail
           [[ "$FROZEN_SOURCE" =~ ^[a-f0-9]{40}$ ]]
           [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
-          [[ "$GITHUB_REF" = refs/heads/experimental/koc-webkit-container-oci-layer-identity-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-webkit-container-oci-layer-identity-redirect-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
           [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
           [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
-          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/webkit-container-oci-layer-identity.yml\nA\ttools/webkit_container_oci_layer_identity.py')" ]]
-          [[ "$(sha256sum tools/webkit_container_oci_layer_identity.py | cut -d ' ' -f1)" = 6e424c944408f29c2cc56e15c3623ff59a0952a8a800d20f5e93cc95d606b564 ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'M\t.github/workflows/webkit-container-oci-layer-identity.yml\nM\ttools/webkit_container_oci_layer_identity.py')" ]]
+          [[ "$(sha256sum tools/webkit_container_oci_layer_identity.py | cut -d ' ' -f1)" = 240ec5a60f2e528cc7c2859e6acf611d4668940d3455d546d70320ff8b06fc07 ]]
           python3 -B - <<'PY'
           import json,os
           from pathlib import Path
@@ -75,19 +75,8 @@ jobs:
           python3 -B "$helper" index "$temp/official-index.raw"
           stage official-child docker buildx imagetools inspect --raw 'mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0'
           python3 -B "$helper" child "$temp/official-index.raw" "$temp/official-child.raw"
-          # OCI Distribution GET /v2/<name>/blobs/<digest>, same official MCR repository.
-          # One request, no redirect/auth challenge retry, no alternate host, no proxy override.
-          # Preserve normal runner network/proxy policy; disable inherited curl config.
-          rc=0
-          begin="$(clock)"
-          http_status="$(curl --disable --silent --show-error --fail --proto '=https' \
-            --retry 0 --connect-timeout 15 --max-time 30 --max-filesize 6716 \
-            --header 'Accept-Encoding: identity' --output "$temp/official-config.raw" --write-out '%{http_code}' \
-            'https://mcr.microsoft.com/v2/playwright/blobs/sha256:a0d7b2b49ffa0e99787a00b7ec2af46eca58020082713f002ca9f0f1cfd1a017' \
-            2>"$temp/official-config.stderr")" || rc=$?
-          end="$(clock)"
-          [[ "$http_status" =~ ^[0-9]{3}$ ]] || http_status=000
-          printf 'PHASE official-config elapsed_ms=%s status=%s http=%s\n' "$(( (end-begin)/1000000 ))" "$rc" "$http_status"
-          [[ "$rc" = 0 && "$http_status" = 200 ]]
-          python3 -B "$helper" config "$temp/official-index.raw" "$temp/official-child.raw" "$temp/official-config.raw"
+          # One initial official config GET, at most one exact Microsoft-documented
+          # official data-endpoint 307 follow. No credentials or alternate routing.
+          # The helper never prints a Location, signed query, or raw error.
+          timeout --signal=TERM --kill-after=3s 45s python3 -B "$helper" config "$temp/official-index.raw" "$temp/official-child.raw"
           [[ -z "$(git status --porcelain --untracked-files=all)" ]]
