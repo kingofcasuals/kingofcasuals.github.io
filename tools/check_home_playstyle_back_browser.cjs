@@ -39,9 +39,9 @@ const opener='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]
    const r=e.getBoundingClientRect(),y=Math.max(0,r.top+scrollY-0.53*innerHeight);
    scrollTo({top:y,behavior:'instant'});e.focus({preventScroll:true});
   });
-  await visible(click);
-  // The product captures the scroll position at the trusted keydown, not an earlier test sample.
-  const observed=await click.evaluate(e=>{
+  // Reuse the original visibility wait budget for a settled origin; do not assume
+  // the first two rendered samples after text enlargement have stopped moving.
+  await click.evaluate(e=>{
    const sample=()=>{
     const r=e.getBoundingClientRect(),chrome=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
      .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
@@ -53,22 +53,28 @@ const opener='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]
      home:location.hash==='',playstyle:location.hash==='#home-playstyle-paths',
      markerY:Number.isFinite(marker?.y)?marker.y:null,markerKey:Number.isInteger(marker?.key)?marker.key:null};
    };
-   const witness={sample,key:null};
+   const witness={sample,key:null,samples:[],last:[]};
    window.__testHomePlaystyleOrigin=witness;
    e.addEventListener('keydown',ev=>{
     if(ev.isTrusted&&ev.key==='Enter'&&!ev.repeat)witness.key=sample();
    },{capture:true,passive:true,once:true});
-   return new Promise(done=>requestAnimationFrame(()=>{
-    const first=sample();
-    requestAnimationFrame(()=>done({first,second:sample()}));
-   }));
   });
-  const origin=await measure();
-  let key=null,arrival=null,returned=null;
+  let observed=null,origin=null,key=null,arrival=null,returned=null;
   try{
+   await p.waitForFunction(()=>{
+    const witness=window.__testHomePlaystyleOrigin;
+    const s=witness.sample();
+    witness.last=[...witness.last,s].slice(-3);
+    if(!s.home||!s.focused||!s.visible){witness.samples=[];return false;}
+    witness.samples=[...witness.samples,s].slice(-3);
+    const span=field=>Math.max(...witness.samples.map(v=>v[field]))-Math.min(...witness.samples.map(v=>v[field]));
+    return witness.samples.length===3&&span('y')<=2&&span('chrome')<=2;
+   },null,{polling:'raf'});
+   observed=await p.evaluate(()=>__testHomePlaystyleOrigin.samples);
+   origin=await measure();
    assert.equal(origin.content,origin.w);
    if(zoom===200&&width<400)assert.ok(origin.y>30,'enlarged text exercises a nonzero Home return');
-   assert.ok([observed.first,observed.second].every(s=>s.home&&s.focused&&s.visible&&Math.abs(s.y-origin.y)<=2),'settled visible Home origin before Enter');
+   assert.ok(observed.length===3&&observed.every(s=>s.home&&s.focused&&s.visible&&Math.abs(s.y-origin.y)<=2),'settled visible Home origin before Enter');
    await p.keyboard.press('Enter');
    await playstyle.waitFor();
    await visible(heading);
@@ -85,8 +91,8 @@ const opener='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]
    assert.ok(Math.abs(returned.y-origin.y)<=2,'Back restores the previous Home viewport');
   }catch(error){
    let final=null;
-   try{final=await Promise.race([p.evaluate(()=>({key:window.__testHomePlaystyleOrigin?.key??null,now:window.__testHomePlaystyleOrigin?.sample()??null})),new Promise(resolve=>setTimeout(()=>resolve(null),1000))]);}catch{}
-   console.error('HOME_PLAYSTYLE_RETURN_WITNESS',JSON.stringify({engine,width,zoom,observed,originY:origin.y,key,arrival,returnedY:returned?.y??null,final}));
+   try{final=await Promise.race([p.evaluate(()=>({key:window.__testHomePlaystyleOrigin?.key??null,last:window.__testHomePlaystyleOrigin?.last??null,now:window.__testHomePlaystyleOrigin?.sample()??null})),new Promise(resolve=>setTimeout(()=>resolve(null),1000))]);}catch{}
+   console.error('HOME_PLAYSTYLE_RETURN_WITNESS',JSON.stringify({engine,width,zoom,observed,originY:origin?.y??null,key,arrival,returnedY:returned?.y??null,final}));
    throw error;
   }
   await p.goForward({waitUntil:'commit'});await playstyle.waitFor();await visible(heading);
