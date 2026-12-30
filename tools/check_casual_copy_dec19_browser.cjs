@@ -701,6 +701,126 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
    }else assert.equal(await p.evaluate(()=>location.hash),'#page=tips');
    assert.equal(await p.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
   }
+  // A normal-motion desktop journey differs from the direct, reduced-motion
+  // keyboard arms above: both CTAs share the same real Home→Tips history entry.
+  if(width===1920){
+   const sequentialContext=await b.newContext({viewport:{width:1363,height:936},reducedMotion:'no-preference'});
+   try{
+    const journey=await sequentialContext.newPage();
+    await journey.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await installStandaloneTrace(journey);
+    const ring='koc-test-standalone-return-trace-v1',witness='koc-test-standalone-sequential-origin-v1';
+    const read=async id=>journey.evaluate(id=>{
+     const e=document.getElementById(id),r=e?.getBoundingClientRect(),n=window.navigation,entry=n?.currentEntry;
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+     return {id,hash:location.hash,y:scrollY,top:r?.top??null,bottom:r?.bottom??null,docTop:r?r.top+scrollY:null,edge,
+      focus:document.activeElement===e,active:document.activeElement?.tagName||null,activeId:document.activeElement?.id||null,
+      hit:!!r&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),key:entry?.key,index:entry?.index,
+      url:location.href,entryURL:entry?.url??null,activation:n?.activation?.navigationType??null,
+      next:n?.entries()[entry?.index+1]?.key??null,from:n?.activation?.from?.key??null,
+      marker:entry?.getState()?.tipsStandaloneOrigin?.id??null,
+      markerDestination:entry?.getState()?.tipsStandaloneOrigin?.destinationKey??null};
+    },id);
+    const settle=async id=>{
+     // Read-only geometry; the fixture's own sample is never an application receipt.
+     await journey.evaluate(()=>{delete window.kocSequentialGeometry;});
+     await journey.waitForFunction(id=>{
+      const el=document.getElementById(id),r=el?.getBoundingClientRect();
+      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+      if(!r||document.activeElement!==el||r.top<edge-.5||r.bottom>innerHeight||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))){delete window.kocSequentialGeometry;return false;}
+      const old=window.kocSequentialGeometry,stable=old&&Math.abs(scrollY-old.y)<=.25&&Math.abs(r.top-old.top)<=.25;
+      const sample={y:scrollY,top:r.top,frames:stable?old.frames+1:1};
+      window.kocSequentialGeometry=sample;
+      return sample.frames>=4;
+     },id,{polling:'raf'});
+     const sample=await read(id);
+     await journey.evaluate(()=>{delete window.kocSequentialGeometry;});
+     assert.ok(sample.focus&&sample.hit&&sample.top>=sample.edge-.5,JSON.stringify(sample));
+     return sample;
+    };
+    let stage='Home',origin=null,entered=null,arrived=null,back=null,originKey=null;
+    try{
+     await journey.goto(base);await journey.locator('#page-overview.active').waitFor({state:'visible'});
+     await journey.evaluate(key=>sessionStorage.setItem(key,'[]'),ring);
+     await journey.mouse.move(950,750);await journey.mouse.wheel(0,1400);
+     await journey.waitForFunction(()=>scrollY>100);
+     await journey.getByRole('button',{name:'P5 Tips',exact:true}).press('Enter');
+     await journey.waitForURL(base+'#page=tips');
+     await journey.locator('#page-tips.active').waitFor({state:'visible'});
+     const atlas=journey.locator('#page-tips.active summary').filter({hasText:'Atlas maps and league bosses'});
+     await atlas.press('Enter');
+     await journey.locator('#tip-conquerors-retry').waitFor({state:'visible'});
+     for(const [id,destination,heading,canonical] of [
+      ['campaign-rewards-page',landing,'PoE 2 permanent campaign rewards','https://kingofcasuals.github.io/campaign-rewards/'],
+      ['crafting-basics-page',craftingLanding,'PoE 2 crafting basics','https://kingofcasuals.github.io/crafting-basics/']
+     ]){
+      stage=id;origin=entered=arrived=back=null;
+      const link=journey.locator('#page-tips.active #'+id);
+      await link.waitFor({state:'visible'});
+      await link.press('Tab');await journey.keyboard.press('Shift+Tab');
+      if(id==='crafting-basics-page'){
+       const pre=await settle(id);
+       // One ordinary wheel movement toward the centre, never a forced scroll.
+       // Start from a settled focused link so browser focus scrolling cannot
+       // masquerade as the wheel witness or leave the input racing motion.
+       await journey.evaluate(key=>sessionStorage.setItem(key,'[]'),ring);
+       const delta=pre.top>=pre.edge+160?120:-120;
+       await journey.mouse.move(600,700);await journey.mouse.wheel(0,delta);
+       await journey.waitForFunction(y=>Math.abs(scrollY-y)>=40,pre.y);
+       const moved=await settle(id);assert.ok(Math.abs(moved.y-pre.y)>=40,JSON.stringify({pre,moved}));
+       assert.ok(await journey.evaluate(key=>JSON.parse(sessionStorage.getItem(key)||'[]').some(e=>e.type==='wheel'&&e.trusted===true),ring),'trusted wheel');
+      }
+      origin=await settle(id);
+      assert.equal(origin.hash,'#page=tips');assert.equal(origin.url,base+'#page=tips');
+      assert.ok(origin.key&&Number.isInteger(origin.index));
+      if(originKey===null)originKey=origin.key;else assert.equal(origin.key,originKey,'both native links start at the same Tips entry');
+      await link.evaluate((el,key)=>{
+       sessionStorage.setItem(key,'[]');
+       const measure=e=>{
+        const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+        const rows=JSON.parse(sessionStorage.getItem(key)||'[]');
+        rows.push({type:e.type,trusted:e.isTrusted,exact:e.target===el&&document.activeElement===el,detail:e.detail??null,
+         prevented:e.defaultPrevented,y:scrollY,top:r.top,hit:r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+        sessionStorage.setItem(key,JSON.stringify(rows.slice(-2)));
+       };
+       el.addEventListener('keydown',e=>{if(e.key==='Enter')measure(e);},{capture:true});
+       el.addEventListener('click',measure,{capture:true,once:true});
+      },witness);
+      await journey.keyboard.press('Enter');
+      await journey.waitForURL(destination);
+      await journey.getByRole('heading',{level:1,name:heading,exact:true}).waitFor({state:'visible'});
+      assert.equal(await journey.locator('link[rel=canonical]').getAttribute('href'),canonical);
+      assert.equal(await journey.locator('script').count(),0);
+      entered=await journey.evaluate(key=>JSON.parse(sessionStorage.getItem(key)||'[]'),witness);
+      assert.deepEqual(entered.map(e=>[e.type,e.trusted,e.exact,e.prevented,e.hit]),[['keydown',true,true,false,true],['click',true,true,false,true]]);
+      // Firefox may report detail 1 for an exact trusted keyboard Enter click.
+      assert.ok(entered[1].detail===0||(engine==='firefox'&&entered[1].detail===1),JSON.stringify({engine,entered}));
+      assert.ok(entered.every(e=>Math.abs(e.y-origin.y)<=8&&Math.abs(e.top-origin.top)<=8),JSON.stringify({origin,entered}));
+      arrived=await journey.evaluate(()=>{const e=navigation.currentEntry;return {key:e.key,index:e.index,previous:navigation.entries()[e.index-1]?.key,href:location.href};});
+      assert.ok(arrived.key);assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);assert.equal(arrived.href,destination);
+      await journey.goBack({waitUntil:'domcontentloaded'});await journey.waitForURL(base+'#page=tips');
+      await link.waitFor({state:'visible'});
+      await journey.waitForFunction(({id,origin,arrived})=>{
+       const el=document.getElementById(id),r=el?.getBoundingClientRect(),entry=navigation.currentEntry,m=entry.getState()?.tipsStandaloneOrigin;
+       const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+       return r&&entry.key===origin.key&&entry.index===origin.index&&m?.id===id&&m.key===origin.key&&m.destinationKey===arrived.key&&
+        navigation.entries()[entry.index+1]?.key===arrived.key&&document.activeElement===el&&Math.abs(scrollY-origin.y)<=8&&Math.abs(r.top-origin.top)<=8&&
+        r.top>=edge-.5&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      },{id,origin,arrived});
+      back=await read(id);
+     }
+     await journey.keyboard.press('Tab');
+     assert.equal(await journey.evaluate(()=>document.activeElement?.textContent.trim()),'New to PoE? A few terms that will help');
+     assert.equal(await journey.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+    }catch(error){
+     try{
+      const final=await Promise.race([Promise.all([read(stage),journey.evaluate(key=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').slice(-24);}catch{return []; }},ring)]),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'Sequential trace unavailable after 1000ms'}),1000))]);
+      console.error('Standalone normal-motion same-entry journey failure',JSON.stringify({engine,stage,origin,entered,arrived,back,final}));
+     }catch(diagnosticError){console.error('Standalone sequential diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+     throw error;
+    }
+   }finally{await sequentialContext.close();}
+  }
   await p.close(); console.log('PASS',engine,width,'standalone crafting basics, exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
  }finally{await b.close();}

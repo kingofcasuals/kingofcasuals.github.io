@@ -137,6 +137,27 @@ if(require.main===module)(async()=>{
     const chapter=page.locator('#page-classes.active');
     const first=chapter.locator('#class-grid-container .class-card .class-name').first();
     await first.waitFor();
+    // The chooser and base-attribute disclosures must leave the full authored class coaching intact.
+    const playable=require('../docs/poe2/ledger.json').classes.filter(cls=>cls.casual);
+    assert.equal(playable.length,10);
+    const detailRows=await chapter.locator('#class-grid-container > .class-card').evaluateAll(cards=>cards.map(card=>{
+     const properties=card.querySelector(':scope > details[data-reviewed-properties]');
+     const plain=el=>{
+      const copy=el.cloneNode(true);
+      for(const a of copy.querySelectorAll('a.entity-link')){
+       a.querySelector(':scope > span[aria-hidden=true]')?.remove();
+       a.replaceWith(a.textContent.trimEnd());
+      }
+      return copy.textContent;
+     };
+     const coach=[...card.querySelectorAll(':scope > .class-guide > div')].filter(el=>['First night:','What to watch for:'].includes(el.querySelector(':scope > strong')?.textContent)).map(plain);
+     return {id:card.id,open:properties.open,heading:properties.querySelector(':scope > summary').textContent,
+      children:[...properties.children].map(el=>el.tagName),
+      attributes:[...properties.querySelectorAll(':scope > ul > li')].map(el=>el.textContent),coach};
+    }));
+    assert.deepEqual(detailRows,playable.map(cls=>({id:cls.id,open:false,heading:'From the 1.0 game files',
+     children:['SUMMARY','UL'],attributes:cls.reviewed.map(([label,value])=>label+' — '+value),
+     coach:['First night: '+cls.casual.first_session,'What to watch for: '+cls.casual.watch]})),'all ten exact base attributes and full detailed coaching, without a gem caveat');
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],
@@ -177,6 +198,28 @@ if(require.main===module)(async()=>{
     await page.waitForFunction(()=>document.activeElement.id==='home-playstyle-paths');
     assert.ok(await chapter.locator('#starter-filters').isVisible());
     assert.equal(await chapter.locator('#starter-playstyles [data-starter-lane]').count(),7);
+    const assertShortChooser=async ids=>{
+     const rows=await chapter.locator('#starter-grid .starter-card').evaluateAll(cards=>cards.map(card=>{
+      const plain=el=>{
+       const copy=el.cloneNode(true);
+       for(const a of copy.querySelectorAll('a.entity-link')){
+        a.querySelector(':scope > span[aria-hidden=true]')?.remove();
+        a.replaceWith(a.textContent.trimEnd());
+       }
+       return copy.textContent;
+      };
+      const a=card.querySelector(':scope > a[data-starter-class]'),save=card.querySelector(':scope > button');
+      return {id:a.dataset.starterClass,href:a.getAttribute('href'),explore:a.textContent,save:save.textContent,
+       paragraphs:[...card.querySelectorAll(':scope > p:not([data-sorceress-starter-combo])')].map(plain),
+       caster:card.querySelectorAll(':scope > [data-sorceress-starter-combo]').length};
+     }));
+     assert.deepEqual(rows,ids.map(id=>{
+      const cls=playable.find(c=>c.id===id);
+      return {id,href:'#'+id,explore:'Explore '+cls.name+' →',save:'Save as my starter',
+       paragraphs:[cls.casual.overview],caster:id==='cls-sorceress'?1:0};
+     }),'short chooser overview and exact actions, not duplicated coaching');
+    };
+    await assertShortChooser(['cls-witch','cls-warrior','cls-ranger']);
     const witch=chapter.locator('#starter-grid .starter-card').filter({has:page.locator('a[data-starter-class="cls-witch"]')});
     const explore=witch.getByRole('link',{name:'Explore Witch →',exact:true});
     const save=witch.getByRole('button',{name:'Save as my starter',exact:true});
@@ -310,6 +353,20 @@ if(require.main===module)(async()=>{
      ['Explore something new','Explore something new',['cls-duelist','cls-shadow']]
     ];
     assert.deepEqual(await starterFilters.locator('button').evaluateAll(bs=>bs.map(b=>[b.textContent,b.dataset.goal])),starterCases.map(([label,goal])=>[label,goal]));
+    if(width<600){
+     const geometry=await starterFilters.evaluate(group=>{
+      const row=group.getBoundingClientRect();
+      const chips=[...group.querySelectorAll('button.chip')].map(chip=>{
+       const {left,right,top,bottom,width,height}=chip.getBoundingClientRect();
+       return {goal:chip.dataset.goal,left,right,top,bottom,width,height};
+      });
+      return {row:{left:row.left,right:row.right,top:row.top,bottom:row.bottom},clientWidth:document.documentElement.clientWidth,chips};
+     });
+     const {row,chips,clientWidth}=geometry;
+     assert.equal(chips.length,starterCases.length);
+     assert.ok(chips.every(c=>c.width>=44&&c.height>=44&&c.left>=Math.max(0,row.left)-1&&c.right<=Math.min(clientWidth,row.right)+1&&c.top>=row.top-1&&c.bottom<=row.bottom+1),JSON.stringify(geometry));
+     assert.ok(chips.every((c,i)=>chips.slice(i+1).every(d=>c.right<=d.left+0.5||d.right<=c.left+0.5||c.bottom<=d.top+0.5||d.bottom<=c.top+0.5)),JSON.stringify(geometry));
+    }
     const assertStarter=async([label,goal,ids])=>{
      assert.deepEqual(await starterFilters.locator('button[aria-pressed=true]').evaluateAll(bs=>bs.map(b=>[b.textContent,b.dataset.goal])),[[label,goal]]);
      const cards=await chapter.locator('#starter-grid .starter-card').evaluateAll(cs=>cs.map(c=>{
@@ -322,13 +379,28 @@ if(require.main===module)(async()=>{
     const selectStarter=async row=>{
      const chip=starterFilters.getByRole('button',{name:row[0],exact:true});
      if(width===320&&row[1]==='Active melee'){
-      await chip.scrollIntoViewIfNeeded();await chip.tap();
+      await chip.scrollIntoViewIfNeeded();
+      await chip.evaluate(el=>{
+       el.__starterTapReceipt=null;
+       el.addEventListener('pointerdown',event=>{
+        const {width,height}=el.getBoundingClientRect();
+        el.__starterTapReceipt={trusted:event.isTrusted,width,height,hit:el.contains(document.elementFromPoint(event.clientX,event.clientY)),target:el.contains(event.target)};
+       },{once:true,capture:true,passive:true});
+      });
+      await chip.tap();
+      const target=await chip.evaluate(el=>{
+       const receipt=el.__starterTapReceipt;delete el.__starterTapReceipt;return receipt;
+      });
+      assert.ok(target&&target.trusted&&target.width>=44&&target.height>=44&&target.hit&&target.target,JSON.stringify(target));
      }else await chip.press('Enter');
      await assertStarter(row);
     };
     const beforeStarterFilters=await page.evaluate(()=>history.length);
     await assertStarter(starterCases[0]);
-    for(const row of starterCases)await selectStarter(row);
+    for(const row of starterCases){
+     await selectStarter(row);
+     if(row[1]==='All')await assertShortChooser(row[2]);
+    }
     assert.equal(page.url(),base+'#home-playstyle-paths');
     assert.equal(await page.evaluate(()=>history.length),beforeStarterFilters,'playstyle filters do not add History entries');
     // Reuse the existing keyboard Explore and native return behavior on the

@@ -429,8 +429,19 @@ const playable = data.classes.filter(c=>c.casual);
 assert.equal(playable.length,10);
 assert.equal(new Set(playable.map(c=>c.casual.first_session)).size,10);
 assert.ok(playable.every(c=>c.casual.first_session && c.casual.first_session.length<180));
-assert.match(code,/linkedNames\(c\.casual\.first_session\)/);
+assert.match(code,/linkedNames\(c\.casual\.overview\)/);
+assert.doesNotMatch(code,/linkedNames\(c\.casual\.(?:first_session|watch)\)/);
 assert.match(code,/linkedNames\(cls\.casual\.first_session\)/);
+assert.match(code,/linkedNames\(cls\.casual\.watch\)/);
+const gemAvailabilityNote='<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>';
+for(const cls of playable){
+ const normal=call('renderReviewedProperties',cls),attributes=call('renderReviewedProperties',cls,false,true);
+ assert.ok(normal.includes(gemAvailabilityNote),cls.id+' caveat retained outside explicit class context');
+ assert.equal(attributes,normal.replace(gemAvailabilityNote,''),cls.id+' only the irrelevant note is removed');
+ assert.equal(call('renderReviewedProperties',cls,true,true),call('renderReviewedProperties',cls,true),cls.id+' list-only evidence unchanged');
+ const mixed={...cls,reviewed:[[...cls.reviewed[0]],[...cls.reviewed[1]],['Gem level','1','steam-27351993']]};
+ assert.ok(call('renderReviewedProperties',mixed,false,true).includes(gemAvailabilityNote),'non-attribute evidence keeps the caveat');
+}
 const choices={stats:[
  {level:5,quality:0,condition:''},
  {level:5,quality:20,condition:'Infused'},
