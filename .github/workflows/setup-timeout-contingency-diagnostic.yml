@@ -1,0 +1,188 @@
+name: Isolated setup timeout contingency diagnostic
+on:
+  push:
+    branches: [experimental/koc-setup-timeout-contingency-20261230-a01]
+    paths: [.github/workflows/setup-timeout-contingency-diagnostic.yml]
+permissions:
+  contents: read
+concurrency:
+  group: isolated-setup-timeout-contingency-20261230-a01
+  cancel-in-progress: false
+env:
+  FROZEN_SOURCE: d8995bfb8a24f8ea76af07c11391484aaab587d8
+  FROZEN_TREE: 037538d3a574c97970226fb934d446cf17d6f0db
+jobs:
+  control:
+    name: Setup diagnostic control
+    if: >-
+      ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-setup-timeout-contingency-20261230-a01' &&
+      github.event.before == 'd8995bfb8a24f8ea76af07c11391484aaab587d8' && github.event.after == github.sha &&
+      github.event.created == false && github.event.deleted == false && github.event.forced == false &&
+      github.actor == 'EMP1241' && github.actor_id == '64876321' && github.triggering_actor == 'EMP1241' &&
+      github.event.sender.id == 64876321 && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 5
+    outputs:
+      witness: ${{ steps.control_marker.outputs.witness }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact isolated source and event
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 || "$GITHUB_RUN_ATTEMPT" = 2 ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-setup-timeout-contingency-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
+          [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/setup-timeout-contingency-diagnostic.yml')" ]]
+          python3 -B - <<'PY'
+          import json,os
+          from pathlib import Path
+          event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          assert event['repository']['full_name']=='kingofcasuals/kingofcasuals.github.io'
+          assert event['repository']['private'] is False and event['repository']['visibility']=='public'
+          assert event['before']==os.environ['FROZEN_SOURCE'] and event['after']==os.environ['GITHUB_SHA']
+          assert event['ref']==os.environ['GITHUB_REF'] and all(event[k] is False for k in ('created','deleted','forced'))
+          assert event['sender']['id']==64876321 and event['sender']['login']=='EMP1241'
+          PY
+      - name: Record control green witness
+        id: control_marker
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 ]]
+          value="control:$GITHUB_RUN_ID:1:$GITHUB_SHA"
+          printf 'SETUP_DIAG_CONTROL %s\n' "$value"
+          printf 'witness=%s\n' "$value" >> "$GITHUB_OUTPUT"
+  setup:
+    name: Setup diagnostic candidate
+    if: >-
+      ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-setup-timeout-contingency-20261230-a01' &&
+      github.event.before == 'd8995bfb8a24f8ea76af07c11391484aaab587d8' && github.event.after == github.sha &&
+      github.event.created == false && github.event.deleted == false && github.event.forced == false &&
+      github.actor == 'EMP1241' && github.actor_id == '64876321' && github.triggering_actor == 'EMP1241' &&
+      github.event.sender.id == 64876321 &&
+      (github.run_attempt == 1 || github.run_attempt == 2) }}
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 5
+    outputs:
+      sentinel: ${{ steps.synthetic_native.outputs.sentinel }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact isolated source and event
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 || "$GITHUB_RUN_ATTEMPT" = 2 ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-setup-timeout-contingency-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
+          [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/setup-timeout-contingency-diagnostic.yml')" ]]
+          python3 -B - <<'PY'
+          import json,os
+          from pathlib import Path
+          event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          assert event['repository']['full_name']=='kingofcasuals/kingofcasuals.github.io'
+          assert event['repository']['private'] is False and event['repository']['visibility']=='public'
+          assert event['before']==os.environ['FROZEN_SOURCE'] and event['after']==os.environ['GITHUB_SHA']
+          assert event['ref']==os.environ['GITHUB_REF'] and all(event[k] is False for k in ('created','deleted','forced'))
+          assert event['sender']['id']==64876321 and event['sender']['login']=='EMP1241'
+          PY
+      - name: Harmless setup step with platform timeout
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SETUP_DIAG_BEGIN run=%s attempt=%s head=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
+          if [[ "$GITHUB_RUN_ATTEMPT" = 1 ]]; then
+            # No native command and no self-issued cancellation; platform owns timeout.
+            sleep 90
+          elif [[ "$GITHUB_RUN_ATTEMPT" = 2 ]]; then
+            sleep 1
+          else
+            exit 2
+          fi
+          printf 'SETUP_DIAG_SETUP_COMPLETE run=%s attempt=%s head=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
+      - name: Synthetic native sentinel (no browser execution)
+        id: synthetic_native
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ATTEMPT" = 2 ]]
+          value="synthetic-native:$GITHUB_RUN_ID:2:$GITHUB_SHA"
+          printf 'SETUP_DIAG_SYNTHETIC_NATIVE %s\n' "$value"
+          printf 'sentinel=%s\n' "$value" >> "$GITHUB_OUTPUT"
+  proof:
+    name: Setup diagnostic dependent proof
+    needs: [control, setup]
+    if: >-
+      ${{ always() && github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-setup-timeout-contingency-20261230-a01' &&
+      github.event.before == 'd8995bfb8a24f8ea76af07c11391484aaab587d8' && github.event.after == github.sha &&
+      github.event.created == false && github.event.deleted == false && github.event.forced == false &&
+      github.actor == 'EMP1241' && github.actor_id == '64876321' && github.triggering_actor == 'EMP1241' &&
+      github.event.sender.id == 64876321 &&
+      (github.run_attempt == 1 || github.run_attempt == 2) }}
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact isolated source and event
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 || "$GITHUB_RUN_ATTEMPT" = 2 ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-setup-timeout-contingency-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
+          [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/setup-timeout-contingency-diagnostic.yml')" ]]
+          python3 -B - <<'PY'
+          import json,os
+          from pathlib import Path
+          event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          assert event['repository']['full_name']=='kingofcasuals/kingofcasuals.github.io'
+          assert event['repository']['private'] is False and event['repository']['visibility']=='public'
+          assert event['before']==os.environ['FROZEN_SOURCE'] and event['after']==os.environ['GITHUB_SHA']
+          assert event['ref']==os.environ['GITHUB_REF'] and all(event[k] is False for k in ('created','deleted','forced'))
+          assert event['sender']['id']==64876321 and event['sender']['login']=='EMP1241'
+          PY
+      - name: Check exact dependent job outputs
+        shell: bash
+        env:
+          CONTROL_RESULT: ${{ needs.control.result }}
+          SETUP_RESULT: ${{ needs.setup.result }}
+          CONTROL_WITNESS: ${{ needs.control.outputs.witness }}
+          SETUP_SENTINEL: ${{ needs.setup.outputs.sentinel }}
+        run: |
+          set -euo pipefail
+          [[ "$CONTROL_RESULT" = success && "$CONTROL_WITNESS" = "control:$GITHUB_RUN_ID:1:$GITHUB_SHA" ]]
+          if [[ "$GITHUB_RUN_ATTEMPT" = 1 ]]; then
+            [[ "$SETUP_RESULT" = failure || "$SETUP_RESULT" = cancelled ]]
+            [[ -z "$SETUP_SENTINEL" ]]
+            printf 'SETUP_DIAG_DEPENDENT_EXPECTED_RED run=%s attempt=1 setup=%s head=%s\n' "$GITHUB_RUN_ID" "$SETUP_RESULT" "$GITHUB_SHA"
+            # A deliberate red dependency; not proof of classification by itself.
+            exit 1
+          fi
+          [[ "$GITHUB_RUN_ATTEMPT" = 2 && "$SETUP_RESULT" = success ]]
+          [[ "$SETUP_SENTINEL" = "synthetic-native:$GITHUB_RUN_ID:2:$GITHUB_SHA" ]]
+          printf 'SETUP_DIAG_DEPENDENT_GREEN run=%s attempt=2 head=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA"
