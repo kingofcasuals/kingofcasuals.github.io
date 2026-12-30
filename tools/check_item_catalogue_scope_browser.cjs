@@ -17,16 +17,48 @@ function assertBlankCatalogueParity(index,source){
  // part of the pre-optimization matcher. Strip only that exact fallback.
  const selectedEffect='||matchesSelectedItemEffect(r,normalized)';
  assert.equal(match.split(selectedEffect).length,2,'one selected-effect fallback');
- const legacy=match.replace(fast,'').replace(browseSlot,'').replace(browseRank,'').replace(selectedEffect,'');
+ // The existing-copy lookup is one exact additional query, not a rewrite
+ // of general matching or rank. Recover and pin the complete previous
+ // matcher before applying the original pre-optimization inverse.
+ const existingCopyBranch='   if(literal===EXISTING_UNIQUE_COPY_QUERY)return !!exactExistingUniqueCopyCue(r);\n';
+ assert.equal(match.split(existingCopyBranch).length,2,'one exact existing-copy query branch');
+ const priorMatch=match.replace(existingCopyBranch,'');
+ const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
+ assert.equal(hash(priorMatch),'e05d4c9b7c4e6d0d1a378f48c4b76d1c60f2a93e06bd76e1c69b63c87e1cfa2f','complete prior catalogue matcher/rank source');
+ // Extract just the pinned query/predicate, never the DOM click listener.
+ const copyHelper=slice(' const EXISTING_UNIQUE_COPY_QUERY=',' existingCopyButton?.addEventListener');
+ assert.equal(hash(copyHelper),'e44bd0a5e155fb4aa1c6cc6fc31a3e16959b707fb1518d6657af7592b4a6d803','exact finite existing-copy predicate');
+ const legacy=priorMatch.replace(fast,'').replace(browseSlot,'').replace(browseRank,'').replace(selectedEffect,'');
  assert.equal(require('node:crypto').createHash('sha256').update(legacy).digest('hex'),'78bcbad7649d19d62b3b328711e81d730b4b6ae509619f58e94990584be6ef16','pre-optimization matching/rank source');
  const normalization=slice(' const trim =',' const create =').replace('const trim = x =>','const normalizeText = x =>')
   .replace(' // Only normalize slot spellings',' const trim=x=>{trimCalls++;return normalizeText(x);};\n // Only normalize slot spellings');
  const order=block=>new Function('index','committedQuery','committedVersion',
   'let trimCalls=0;\n'+slice(' const kindLabels=',' const status =')+normalization+
-  slice(' const patch100cCurrencyNames=',' function exactCurrentAtsak')+
+  copyHelper+slice(' const patch100cCurrencyNames=',' function exactCurrentAtsak')+
   slice(' function exactCardEffectHint(row){','function renderNamedUpgrade(')+block+
   'return {ordered,trimCalls};');
- const old=order(legacy),current=order(match);
+ const old=order(legacy),current=order(match),priorCopy=order(priorMatch);
+ const copyQuery='existing unique copies';
+ const copyIds=['unique:bloodbarrier:regular','unique:igniferis:regular','unique:thunderstep:regular'];
+ const ids=result=>result.ordered.map(r=>r.id);
+ for(const version of ['current','historic','all']){
+  assert.deepEqual(ids(priorCopy(index,copyQuery,version)),[],'previous exact group was absent');
+  assert.deepEqual(ids(current(index,copyQuery,version)),version==='historic'?[]:copyIds,'finite exact existing-copy scope '+version);
+  for(const query of ['existing','unique copies','existing copy changes','existing unique copies?','existing unique copies x','Bloodbarrier','Igniferis','Thunderstep','Runemastered Bloodbarrier','Runemastered Thunderstep']){
+   const before=priorCopy(index,query,version),after=current(index,query,version);
+   assert.deepEqual(ids(after),ids(before),'ordinary/near-match query preserved '+version+' '+query);
+   assert.equal(after.trimCalls,before.trimCalls,'normalization unchanged '+query);
+  }
+ }
+ const copyRows=copyIds.map(id=>index.find(r=>r.id===id));
+ assert.ok(copyRows.every(Boolean));
+ const copyMutations=[
+  {name:'Wrong identity'},{slot:'Wrong slot'},{kind:'base'},{variant:'runemastered'},{change_evidence:'unknown'},
+  {ledger_ids:[]},{ledger_ids:['wrong']},{detail:{sha256:'0'.repeat(64)}},{historical_identity:true},
+  {archive_variant_qualifier:'older'},{named_upgrade_of:'other'},{renamed_to:'other'},{withdrawn_filter_notice:true},{filter_statuses:['removed']}
+ ];
+ for(const row of copyRows)for(const mutation of copyMutations)
+  assert.deepEqual(ids(current([{...row,...mutation}],copyQuery,'all')),[],'no copy cue inherited '+row.id+' '+Object.keys(mutation)[0]);
  const routeBlock=slice('  const exact=openId','  if(!results.length');
  const hiddenRule="  const crossbowBrowse=committedVersion==='current'&&['crossbow','crossbows'].includes(literal);\n"+
   "  const browseOrdered=crossbowBrowse?ordered.filter(r=>!r.filter_statuses?.includes('removed')):ordered;\n";
