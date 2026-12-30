@@ -34,9 +34,10 @@ async function verifySearch(p,c){
  const q=p.locator('#home-build-query'),view=p.locator(global),target=view.locator('#search-global');
  await q.fill('   ');await q.press('Enter');assert.equal(new URL(p.url()).hash,'');assert.ok(await q.evaluate(el=>el===document.activeElement));
  await q.fill('  Feeding Frenzy II  ');await q.press('Enter');await view.locator(gem).waitFor();assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
+ assert.equal(await p.title(),'Global Search | King of Casuals | PoE 2 Companion');
  assert.equal(await target.inputValue(),'Feeding Frenzy II');assert.ok(await target.evaluate(el=>el===document.activeElement));
  assert.equal(await view.locator('[data-eid]').first().getAttribute('data-eid'),id);
- await p.goBack();await p.locator(home).waitFor();assert.equal(new URL(p.url()).hash,'');await p.goForward();await view.locator(gem).waitFor();assert.equal(await target.inputValue(),'Feeding Frenzy II');
+ await p.goBack();await p.locator(home).waitFor();assert.equal(new URL(p.url()).hash,'');assert.equal(await p.title(),'King of Casuals | PoE 2 Companion');await p.goForward();await view.locator(gem).waitFor();assert.equal(await target.inputValue(),'Feeding Frenzy II');assert.equal(await p.title(),'Global Search | King of Casuals | PoE 2 Companion');
  const incoming=await c.newPage();
  try{
    await incoming.goto(base+'#'+id,{waitUntil:'domcontentloaded'});await incoming.locator(patch+' '+gem+'.highlight').waitFor();

@@ -81,7 +81,9 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    await next.press('Enter');await view('analytics').waitFor();
    await next.press('Enter');await view('classes').waitFor();
    await next.press('Enter');await request;
+   assert.equal(await page.title(),'Classes & Ascendancies | King of Casuals | PoE 2 Companion');
    await previous.focus();release();await view('p100').waitFor();
+   assert.equal(await page.title(),'1.x Patch History | King of Casuals | PoE 2 Companion');
    assert.equal(await notActive('#page-p100.active h2'),true,'moving focus while view loads cancels focus transfer');
    await active('#btnPrevPage');
    await page.goto(base);await page.locator(home).waitFor();
@@ -137,6 +139,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    const oldClose=bulk.getByRole('button',{name:'Close all sections',exact:true});
    await oldClose.focus();assert.equal(await oldClose.evaluate(n=>document.activeElement===n),true);
    await page.goBack();await view('media').waitFor();
+   assert.equal(await page.title(),'Media | King of Casuals | PoE 2 Companion');
    assert.equal(new URL(page.url()).hash,'#page=media');
    await bulkState(true);
    assert.equal(await bulk.evaluate(n=>n.contains(document.activeElement)),false,'native Back cannot strand focus in hidden bulk actions');

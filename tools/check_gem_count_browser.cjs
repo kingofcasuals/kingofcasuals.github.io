@@ -18,6 +18,8 @@ const length=coverage.length,complete=coverage.filter(v=>v==='complete').length;
   const rows=page.locator('#container-p100 [data-eid]');
   const search=page.locator('#search-p100');
   const csv=page.locator('#export-checked-p100');
+  assert.equal(await page.locator('#patch-export-options').getAttribute('open'),null);
+  assert.equal(await csv.isVisible(),false);
   assert.equal(await status.isVisible(),false);
   await checkbox.check();
   const total='Patch 1.0.0: '+length+(length===1?' gem':' gems')+' with numbers from patch notes ('+(length-complete)+' partial, '+complete+' complete) in this patch.';

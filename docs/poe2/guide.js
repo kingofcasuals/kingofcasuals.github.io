@@ -28,6 +28,17 @@ const PAGES = [
 ];
 
 
+const GUIDE_SITE_TITLE='King of Casuals | PoE 2 Companion';
+function setGuideTaskTitle(task=''){document.title=task?task+' | '+GUIDE_SITE_TITLE:GUIDE_SITE_TITLE;}
+function guideRouteTitle(pageId,updateHash){
+ if(pageId==='overview')return '';
+ if(pageId==='search-roadmap'&&!updateHash){
+  if(itemCatalogueHash())return 'Item catalogue';
+  if(filterRecordHash())return 'Loot-filter changes';
+ }
+ return PAGES.find(page=>page.id===pageId)?.label||'';
+}
+
 function isFullReleaseVersion(v){return /^1\.\d+\.\d+(?:[a-z]+(?:\d+)?)?$/i.test(String(v));}
 function versionParts(v){const m=String(v).match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);return m?[Number(m[1]),Number(m[2]),Number(m[3]),m[4].toLowerCase()]:[0,0,0,String(v)];}
 function comparePatchVersions(a,b){const x=versionParts(a.ver),y=versionParts(b.ver);for(let i=0;i<3;i++){if(x[i]!==y[i])return y[i]-x[i];}return y[3].localeCompare(x[3],undefined,{numeric:true});}
@@ -3442,6 +3453,7 @@ function reportItemCatalogueHistoryError(request){
  if(!list||!status)return false;
  const hash=location.hash,sequence=itemCatalogueSequence,wasInert=list.inert,wasHidden=list.hidden,wasStatusHidden=status.hidden,wasStatusInert=status.inert;
  const resume=itemCatalogueController?.suspendHistoryUpdate?.();
+ setGuideTaskTitle('Item catalogue');
  const notice=document.createElement('div');
  notice.dataset.itemHistoryError='';
  const message=document.createElement('p');
@@ -3736,6 +3748,10 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
      },
      navigate:changeItemCatalogue,attachArt,attachThumbnail,pruneCardArt,iconReferences,
      itemShareLink:id=>PUBLIC_GUIDE_URL+'#item='+encodeURIComponent(id),
+     onVerifiedDetailTitle:(id,name)=>{
+      if(currentPage==='search-roadmap'&&catalogueItemFromHash(location.hash)===id&&!pendingItemCatalogueHistory)
+       setGuideTaskTitle(name+' · Item catalogue');
+     },
      rememberItemLink:(id,hash,y)=>{
       if(itemCatalogueHash())history.replaceState({...lookupSearchState(),itemPatchOrigin:{id,hash,y}},'');
      },
@@ -6779,6 +6795,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   }
 
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
+  setGuideTaskTitle(guideRouteTitle(pageId,updateHash));
   document.documentElement.removeAttribute('data-guide-boot-home');
   if(pageId==='p100')openGearRecipeArt();
   document.querySelectorAll('.nav-link[data-page], .page-tab[data-page]').forEach(btn => {

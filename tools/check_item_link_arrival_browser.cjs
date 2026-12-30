@@ -30,6 +30,7 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
    await panel.locator('[data-reviewed-properties]').getByText('Block Chance',{exact:true}).waitFor();
    assert.equal(new URL(page.url()).hash,hash);
    assert.equal(await opener.getAttribute('data-item-id'),id);
+   assert.equal(await page.title(),'Ornate Buckler · Item catalogue | King of Casuals | PoE 2 Companion');
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   };
   const checkReveal=async()=>{
@@ -64,6 +65,7 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
   await page.goBack();
   await page.waitForFunction(h=>location.hash==='#filter-records'&&document.activeElement?.getAttribute('href')===h,hash);
   assert.equal(await query.inputValue(),'Ornate Buckler');
+  assert.equal(await page.title(),'Loot-filter changes | King of Casuals | PoE 2 Companion');
   await page.goForward();await ready();
   assert.equal(await page.evaluate(()=>window.itemReveals),reveals,'Forward does not replay the link activation');
 
@@ -91,6 +93,7 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
   }
   await page.goto('about:blank');await page.goto(base+'#item=base%3Anot-an-item%3Aregular');
   await page.locator('[data-item-status]').getByText(/Item link not found/).waitFor();
+  assert.equal(await page.title(),'Item catalogue | King of Casuals | PoE 2 Companion');
   assert.equal(await page.locator('[data-item-id][aria-expanded=true]').count(),0);
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.itemId),undefined);
   console.log('PASS',engine,'cold no-art item, exact filter target and Back, reload/forward, deferred focus ownership, invalid ID');
