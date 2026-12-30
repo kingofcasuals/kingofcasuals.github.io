@@ -123,6 +123,23 @@ const base=new URL('/',process.argv[2]).href;
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await planSummary.press('Enter');a.equal(await plan.getAttribute('open'),null);
 
+    // Attack vs Spell: the exact 1.0 examples remain in the existing optional glossary.
+    const glossary=p.locator('#page-tips.active details:has(> .glossary)'),glossarySummary=glossary.locator(':scope > summary');
+    const attackOrSpell=glossary.locator('#tip-attack-or-spell');
+    a.equal(await glossary.count(),1);a.equal(await glossary.getAttribute('open'),null);
+    a.equal(await glossarySummary.locator('span').first().innerText(),'New to PoE? A few terms that will help');
+    a.ok(!(await attackOrSpell.isVisible()));
+    await glossarySummary.press('Enter');a.equal(await glossary.getAttribute('open'),'');
+    a.ok(await attackOrSpell.isVisible());
+    a.equal(await attackOrSpell.innerText(),'Attack or Spell? Check the skill’s tags before spending points. In 1.0, Invoker’s Elemental Expression became an Attack with physical damage converted to elemental damage. Scale the attack and weapon, not Spell Damage. Arc is tagged Spell in the 1.0 game data, so don’t choose Attack Damage just because both look elemental.');
+    a.deepEqual(await attackOrSpell.locator('a').evaluateAll(as=>as.map(x=>[x.innerText,x.getAttribute('href'),x.target,x.rel])),[
+     ['Invoker’s Elemental Expression','https://poe2db.tw/us/Version_1.0.0','_blank','noopener noreferrer'],
+     ['Arc','https://poe2db.tw/us/Arc','_blank','noopener noreferrer']
+    ]);
+    a.deepEqual(await glossary.locator('.glossary > p').evaluateAll(xs=>xs.map(x=>x.querySelector('strong').innerText)),['Ascendancy:','Skill / support gem:','Attack or Spell?','Buff / nerf / rework:','Increased vs. more:','DoT:','Unique:']);
+    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await glossarySummary.press('Enter');a.equal(await glossary.getAttribute('open'),null);a.ok(!(await attackOrSpell.isVisible()));
+
     await rollout.press('Enter');await p.waitForFunction(()=>document.activeElement?.id==='history-upcoming-11223');
     await p.goBack();await p.waitForFunction(()=>document.activeElement?.matches('#page-tips [aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]'));
 

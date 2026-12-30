@@ -670,6 +670,17 @@ def check(artifact, authored):
             'currency:arcanist-s-etcher:regular': {'kind': 'currency_use', 'operation': 'improve_caster_weapon_quality', 'version': '1.0.1'},
             'currency:armourer-s-scrap:regular': {'kind': 'currency_use', 'operation': 'improve_armour_quality', 'version': '1.0.1'},
             'currency:glassblower-s-bauble:regular': {'kind': 'currency_use', 'operation': 'improve_flask_quality', 'version': '1.0.1'},
+            'currency:orb-of-alchemy:regular': {'kind': 'currency_use', 'operation': 'reroll_to_rare', 'version': '1.0.1'},
+            'currency:regal-orb:regular': {'kind': 'currency_use', 'operation': 'upgrade_to_rare', 'version': '1.0.1'},
+            'currency:orb-of-transmutation:regular': {'kind': 'currency_use', 'operation': 'upgrade_to_magic', 'version': '1.0.1'},
+            'currency:orb-of-augmentation:regular': {'kind': 'currency_use', 'operation': 'augment_magic', 'version': '1.0.1'},
+            'currency:exalted-orb:regular': {'kind': 'currency_use', 'operation': 'augment_rare', 'version': '1.0.1'},
+            'currency:chaos-orb:regular': {'kind': 'currency_use', 'operation': 'replace_random_modifier', 'version': '1.0.1'},
+            'currency:divine-orb:regular': {'kind': 'currency_use', 'operation': 'reroll_numeric_values', 'version': '1.0.1'},
+            'currency:vaal-orb:regular': {'kind': 'currency_use', 'operation': 'corrupt_unpredictably', 'version': '1.0.1'},
+            'currency:lesser-jeweller-s-orb:regular': {'kind': 'currency_use', 'operation': 'set_skill_support_sockets', 'version': '1.0.1'},
+            'currency:greater-jeweller-s-orb:regular': {'kind': 'currency_use', 'operation': 'set_skill_support_sockets', 'version': '1.0.1'},
+            'currency:perfect-jeweller-s-orb:regular': {'kind': 'currency_use', 'operation': 'set_skill_support_sockets', 'version': '1.0.1'},
         }, 'Exact reviewed closed-card effect hint scope changed')
         for row in compiled_index['items']:
             if row['id'] not in effect_hints:continue
@@ -692,7 +703,18 @@ def check(artifact, authored):
                  'currency:blacksmith-s-whetstone:regular':'a1fd43128a804b4723a1bb30ab3568eca4974b4d9ed45ade8272e5bd2e90600d',
                  'currency:arcanist-s-etcher:regular':'05985603c94bad9e4843b771ce71e4a373fafd2799abaa6315325b3132492e76',
                  'currency:armourer-s-scrap:regular':'960051b9e1fea11708146778abd7b3bb9891e2532ee7c5b7bc36b86ec569621e',
-                 'currency:glassblower-s-bauble:regular':'e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99'}[row['id']]
+                 'currency:glassblower-s-bauble:regular':'e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99',
+                 'currency:orb-of-alchemy:regular':'ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd',
+                 'currency:regal-orb:regular':'31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63',
+                 'currency:orb-of-transmutation:regular':'8ff7db6983b2590d22c99c9a27f96444f1fe35d2dd08f7d984e93765f7596154',
+                 'currency:orb-of-augmentation:regular':'449aacf9a81c99d41ee8536b959828b6cac0b4958bac7094b71a8244ba4cfc96',
+                 'currency:exalted-orb:regular':'58eecb4c45acc128dacf0990d7fa66d069634f29e85150f4e78dd9c7698c3dcd',
+                 'currency:chaos-orb:regular':'ccd7202de7dc17ca24c5cc1ee87a95ceb8e3134d511361668555ea612ba24d78',
+                 'currency:divine-orb:regular':'87b8e8913165036b7779e85df8fb64b95c3abf49f3c8d45cb6960d8f02e18081',
+                 'currency:vaal-orb:regular':'cd45ec2dc9ada0192932c2edde8d72c2cf8c24c05ee8847f74e44ec12ce8028a',
+                 'currency:lesser-jeweller-s-orb:regular':'b6fd9e21e2a3e72af9b3eb54905e20b77221bc8eb8256058ee45fffa63d69f45',
+                 'currency:greater-jeweller-s-orb:regular':'c83e2d390e545611e0226578c78f73e749415bc7516314ca1c956ca6fa33252d',
+                 'currency:perfect-jeweller-s-orb:regular':'a6d489567d42d34c8533a489f7e738e317dea7d04975bafaf6b95ff46afd2041'}[row['id']]
             require(row['detail']['sha256']==pin and hashlib.sha256((artifact/row['detail']['url']).read_bytes()).hexdigest()==pin and
                     row['variant']=='regular' and not row.get('historical_identity') and not row.get('named_upgrade_of') and
                     not row.get('renamed_to') and not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),

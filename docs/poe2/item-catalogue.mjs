@@ -7176,6 +7176,17 @@ function listedNamedUpgradeModifiers(g,o){
     "currency:arcanist-s-etcher:regular":["Arcanist's Etcher","Stackable Currency","05985603c94bad9e4843b771ce71e4a373fafd2799abaa6315325b3132492e76","improve_caster_weapon_quality","Improves quality of wands, staves or sceptres."],
     "currency:armourer-s-scrap:regular":["Armourer's Scrap","Stackable Currency","960051b9e1fea11708146778abd7b3bb9891e2532ee7c5b7bc36b86ec569621e","improve_armour_quality","Improves armour quality."],
     "currency:glassblower-s-bauble:regular":["Glassblower's Bauble","Stackable Currency","e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99","improve_flask_quality","Improves flask quality."],
+    "currency:orb-of-alchemy:regular":["Orb of Alchemy","Orb","ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd","reroll_to_rare","White or blue → Rare; replaces existing rolls with four random modifiers."],
+    "currency:regal-orb:regular":["Regal Orb","Orb","31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63","upgrade_to_rare","Blue → Rare; keeps existing rolls and adds one."],
+    "currency:orb-of-transmutation:regular":["Orb of Transmutation","Orb","8ff7db6983b2590d22c99c9a27f96444f1fe35d2dd08f7d984e93765f7596154","upgrade_to_magic","White → Magic; adds one modifier."],
+    "currency:orb-of-augmentation:regular":["Orb of Augmentation","Orb","449aacf9a81c99d41ee8536b959828b6cac0b4958bac7094b71a8244ba4cfc96","augment_magic","Adds one random modifier to Magic item with room (max 2)."],
+    "currency:exalted-orb:regular":["Exalted Orb","Orb","58eecb4c45acc128dacf0990d7fa66d069634f29e85150f4e78dd9c7698c3dcd","augment_rare","Adds one random modifier to Rare item with room (max 6)."],
+    "currency:chaos-orb:regular":["Chaos Orb","Orb","ccd7202de7dc17ca24c5cc1ee87a95ceb8e3134d511361668555ea612ba24d78","replace_random_modifier","Replaces one random Rare modifier; you may lose a good roll."],
+    "currency:divine-orb:regular":["Divine Orb","Orb","87b8e8913165036b7779e85df8fb64b95c3abf49f3c8d45cb6960d8f02e18081","reroll_numeric_values","Rerolls existing modifier values; they may improve or worsen."],
+    "currency:vaal-orb:regular":["Vaal Orb","Orb","cd45ec2dc9ada0192932c2edde8d72c2cf8c24c05ee8847f74e44ec12ce8028a","corrupt_unpredictably","Corrupts an item unpredictably; finish crafting first."],
+    "currency:lesser-jeweller-s-orb:regular":["Lesser Jeweller's Orb","Orb","b6fd9e21e2a3e72af9b3eb54905e20b77221bc8eb8256058ee45fffa63d69f45","set_skill_support_sockets","Sets a Skill Gem to 3 support sockets if it has fewer."],
+    "currency:greater-jeweller-s-orb:regular":["Greater Jeweller's Orb","Orb","c83e2d390e545611e0226578c78f73e749415bc7516314ca1c956ca6fa33252d","set_skill_support_sockets","Sets a Skill Gem to 4 support sockets if it has fewer."],
+    "currency:perfect-jeweller-s-orb:regular":["Perfect Jeweller's Orb","Orb","a6d489567d42d34c8533a489f7e738e317dea7d04975bafaf6b95ff46afd2041","set_skill_support_sockets","Sets a Skill Gem to 5 support sockets if it has fewer."],
    };
    const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
    if(pin&&row.name===pin[0]&&row.slot===pin[1]&&row.detail?.sha256===pin[2]&&hint.operation===pin[3])return pin[4];

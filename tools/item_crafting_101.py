@@ -44,15 +44,35 @@ CURRENT_CURRENCY_USE_HINTS_101 = {
     'currency:glassblower-s-bauble:regular': ("Glassblower's Bauble", 'Stackable Currency', 'e10275d682c29ff76ead19d6d6e31a2aaaca2ad240ac5642ddea9389934e7f99', 'improve_flask_quality'),
 }
 
+# Independently pinned exact item-tooltip witnesses, not shared-table rows.
+CURRENT_CURRENCY_TOOLTIP_USE_HINTS_101 = {
+    'currency:orb-of-alchemy:regular': ('Orb of Alchemy', 'Orb', 'ecf55f65626993249a0c430f57f35539126d3e297e39ef75f308d2a202f724dd', 'reroll_to_rare'),
+    'currency:regal-orb:regular': ('Regal Orb', 'Orb', '31c95f13522fb4318bc5f0bf18c855c650b3c96dddbf2b8e86ccaa6b96aadd63', 'upgrade_to_rare'),
+    'currency:orb-of-transmutation:regular': ('Orb of Transmutation', 'Orb', '8ff7db6983b2590d22c99c9a27f96444f1fe35d2dd08f7d984e93765f7596154', 'upgrade_to_magic'),
+    'currency:orb-of-augmentation:regular': ('Orb of Augmentation', 'Orb', '449aacf9a81c99d41ee8536b959828b6cac0b4958bac7094b71a8244ba4cfc96', 'augment_magic'),
+    'currency:exalted-orb:regular': ('Exalted Orb', 'Orb', '58eecb4c45acc128dacf0990d7fa66d069634f29e85150f4e78dd9c7698c3dcd', 'augment_rare'),
+    'currency:chaos-orb:regular': ('Chaos Orb', 'Orb', 'ccd7202de7dc17ca24c5cc1ee87a95ceb8e3134d511361668555ea612ba24d78', 'replace_random_modifier'),
+    'currency:divine-orb:regular': ('Divine Orb', 'Orb', '87b8e8913165036b7779e85df8fb64b95c3abf49f3c8d45cb6960d8f02e18081', 'reroll_numeric_values'),
+    'currency:vaal-orb:regular': ('Vaal Orb', 'Orb', 'cd45ec2dc9ada0192932c2edde8d72c2cf8c24c05ee8847f74e44ec12ce8028a', 'corrupt_unpredictably'),
+    'currency:lesser-jeweller-s-orb:regular': ("Lesser Jeweller's Orb", 'Orb', 'b6fd9e21e2a3e72af9b3eb54905e20b77221bc8eb8256058ee45fffa63d69f45', 'set_skill_support_sockets'),
+    'currency:greater-jeweller-s-orb:regular': ("Greater Jeweller's Orb", 'Orb', 'c83e2d390e545611e0226578c78f73e749415bc7516314ca1c956ca6fa33252d', 'set_skill_support_sockets'),
+    'currency:perfect-jeweller-s-orb:regular': ("Perfect Jeweller's Orb", 'Orb', 'a6d489567d42d34c8533a489f7e738e317dea7d04975bafaf6b95ff46afd2041', 'set_skill_support_sockets'),
+}
+
 def confirmed_current_currency_use_hint_101(row, proof, digest):
-    pin = CURRENT_CURRENCY_USE_HINTS_101.get(row.get('id'))
+    id_ = row.get('id')
+    tooltip_pin = CURRENT_CURRENCY_TOOLTIP_USE_HINTS_101.get(id_)
+    pin = tooltip_pin or CURRENT_CURRENCY_USE_HINTS_101.get(id_)
+    scope = 'rendered_exact_item_tooltips' if tooltip_pin else 'rendered_exact_currency_table_rows'
+    if tooltip_pin and proof != BASIC_CURRENCY_101[id_]:
+        return {}
     if not pin or (row.get('name'), row.get('slot'), digest, proof.get('operation')) != pin:
         return {}
     if (row.get('kind') != 'currency' or row.get('variant') != 'regular' or
             row.get('current_basic_currency_101') is not True or row.get('detail', {}).get('sha256') != digest or
             any(row.get(k) for k in ('historical_identity', 'renamed_to', 'withdrawn_filter_notice', 'named_upgrade_of')) or
             'removed' in row.get('filter_statuses', []) or proof.get('version') != '1.0.1' or
-            proof.get('evidence_scope') != 'rendered_exact_currency_table_rows'):
+            proof.get('evidence_scope') != scope):
         return {}
     return {'card_effect_hint': {'kind': 'currency_use', 'operation': pin[3], 'version': '1.0.1'}}
 

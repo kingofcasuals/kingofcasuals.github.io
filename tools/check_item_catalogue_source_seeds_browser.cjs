@@ -125,6 +125,7 @@ const base=new URL('/',process.argv[2]).href;
  await p.goto(base+'#items');
  const ver=global.getByRole('combobox',{name:'Version',exact:true});
  await ver.selectOption('current');
+ const basicCurrencyUses={"currency:orb-of-alchemy:regular":"White or blue → Rare; replaces existing rolls with four random modifiers.","currency:regal-orb:regular":"Blue → Rare; keeps existing rolls and adds one.","currency:orb-of-transmutation:regular":"White → Magic; adds one modifier.","currency:orb-of-augmentation:regular":"Adds one random modifier to Magic item with room (max 2).","currency:exalted-orb:regular":"Adds one random modifier to Rare item with room (max 6).","currency:chaos-orb:regular":"Replaces one random Rare modifier; you may lose a good roll.","currency:divine-orb:regular":"Rerolls existing modifier values; they may improve or worsen.","currency:vaal-orb:regular":"Corrupts an item unpredictably; finish crafting first.","currency:lesser-jeweller-s-orb:regular":"Sets a Skill Gem to 3 support sockets if it has fewer.","currency:greater-jeweller-s-orb:regular":"Sets a Skill Gem to 4 support sockets if it has fewer.","currency:perfect-jeweller-s-orb:regular":"Sets a Skill Gem to 5 support sockets if it has fewer."};
  for(const [name,id,copy,vaal,db,stack] of [
   ['Orb of Alchemy','currency:orb-of-alchemy:regular','Turn a Normal (white) or Magic (blue) item into a Rare (yellow) item with four random modifiers. It replaces the item’s existing rolls, so use it only if you are willing to reroll them.','orb_of_alchemy','Orb_of_Alchemy',20],
   ['Regal Orb','currency:regal-orb:regular','Turn a Magic (blue) item into a Rare (yellow) item, keeping its existing modifiers and adding one. Use it when you want to keep a Magic item’s existing rolls.','regal_orb','Regal_Orb',20],
@@ -142,6 +143,14 @@ const base=new URL('/',process.argv[2]).href;
   const opener=global.getByRole('button',{name:'Details for '+name,exact:true});
   await opener.waitFor();assert.equal(await opener.getAttribute('data-item-id'),id);
   assert.equal(await opener.evaluate(e=>e.closest('article').querySelector('.item-result-meta').innerText),'Currency · Orb · 1.0.1');
+  assert.equal(await opener.getAttribute('aria-expanded'),'false');
+  const use=opener.locator('..').locator(':scope > [data-item-effect-hint]');
+  assert.equal(await use.count(),1,id+' exactly one closed practical use');
+  assert.equal(await use.innerText(),basicCurrencyUses[id]);assert.equal(await use.isVisible(),true);
+  assert.ok(await use.evaluate(e=>{const b=e.getBoundingClientRect(),c=e.closest('article').getBoundingClientRect();return b.width>0&&b.height>0&&b.left>=c.left-.5&&b.right<=c.right+.5&&e.scrollWidth<=e.clientWidth+1;}),id+' closed-use text fits its card');
+  const entry=index.find(r=>r.id===id);
+  assert.equal(entry.card_effect_hint.kind,'currency_use');assert.equal(entry.card_effect_hint.version,'1.0.1');
+  assert.equal(net.filter(url=>url.includes(entry.detail.url)).length,0,id+' no detail fetch to show effect');
   const slug=id.split(':')[1],matches=guideArt.filter(n=>n.startsWith(slug+'.')&&/\.[a-f0-9]{64}\.svg$/.test(n));
   assert.equal(matches.length,1,'exact authored illustration for '+id);
   const illustration=opener.locator('..').locator('[data-currency-guide-illustration="'+id+'"]');
