@@ -34,6 +34,25 @@ const state=(p,selector)=>p.evaluate(async selector=>{
    const group=tips.locator('summary').filter({hasText:'Gear and passive tree checks'});
    await group.press('Enter');
    await opener.waitFor();
+   const filter=tips.locator('#tip-custom-shield-filters');
+   assert.equal(await filter.getByRole('heading',{name:'Set up or update your loot filter',exact:true}).count(),1);
+   assert.equal(await filter.locator(':scope > p').first().innerText(),'On PC or console, sign in to the official PoE 2 Item Filters list with the account you play on, choose a filter marked for your game version, and subscribe to it. Restart the game if needed, then open Options → Game and select the filter from the item-filter dropdown.');
+   assert.equal(await filter.locator(':scope > p').nth(2).innerText(),'If you edit your own filter, check any rule that only matches the old Shield class. 1.0 uses Tower Shields, Crest Shields, and Targes. If you match exact names, check renamed bases like Ancient Greatblade (now Chieftain Sword) and Sword Spear (now Bladed Spear). GGG’s full list also covers new items, including Stackable Currency and Skill Gems.');
+   assert.deepEqual(await filter.locator('a').evaluateAll(xs=>xs.map(x=>[x.textContent,x.getAttribute('href'),x.target,x.rel])),[
+     ['official PoE 2 Item Filters list','https://pathofexile2.com/item-filter/ladder','_blank','noopener noreferrer'],
+     ['GGG: console filters ↗','https://www.pathofexile.com/forum/view-thread/3695606','_blank','noopener noreferrer'],
+     ['Filter maintainer: setup steps ↗','https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2#how-to-install','_blank','noopener noreferrer'],
+     ['GGG’s item filter changes ↗','https://pathofexile2.com/news/1420','_blank','noopener noreferrer'],
+     ['Browse 1.0 loot-filter names and classes →','#item-filter-1-0','','']
+   ]);
+   const filterOrigin=await p.evaluate(()=>[location.hash,history.length]);
+   // Real keyboard order through each non-mutating external anchor, without opening it.
+   await group.focus();
+   for(const link of await filter.locator('a').all()){
+    await p.keyboard.press('Tab');
+    assert.equal(await link.evaluate(e=>document.activeElement===e),true);
+    assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),filterOrigin);
+   }
    assert.equal(await opener.innerText(),'Browse 1.0 loot-filter names and classes →');
    await opener.focus();
    const before=await state(p,anchor);
