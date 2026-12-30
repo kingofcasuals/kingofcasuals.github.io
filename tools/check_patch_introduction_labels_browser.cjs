@@ -102,13 +102,49 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
     assert.equal(members.length,family==='Jiquani'?13:4);
     for(const [id,name,effect,metadata] of members){
      const card=archive.locator('[data-eid="'+id+'"]');
-     await card.waitFor();
-     // Bring the content-visibility row into view before checking its rendered text.
-     await card.scrollIntoViewIfNeeded();
-     await page.waitForFunction(({id,text})=>{
-      const delta=document.querySelector('#page-archive.active [data-eid="'+id+'"] .entry-main .e-delta');
-      return delta?.getBoundingClientRect().height>0&&delta.innerText===text;
-     },{id,text:'Older 0.5.5.10: '+effect});
+     const opener=card.locator('.toggle-label'),text='Older 0.5.5.10: '+effect;
+     try{
+      // Bring the content-visibility row into view, then reveal its existing
+      // real keyboard target before checking the descendant's rendered text.
+      await card.waitFor();
+      await card.scrollIntoViewIfNeeded();
+      await opener.waitFor();await opener.focus();
+      await page.waitForFunction(({id,text})=>{
+       const row=document.querySelector('#page-archive.active [data-eid="'+id+'"]');
+       const button=row?.querySelector('.toggle-label'),delta=row?.querySelector('.entry-main .e-delta');
+       return !!button&&button===document.activeElement&&button.getAttribute('aria-expanded')==='false'&&
+        delta?.getBoundingClientRect().height>0&&delta.innerText===text;
+      },{id,text});
+     }catch(error){
+      // Failure-only bounded observation. No further reveal, focus, or retry.
+      try{
+       let timer;
+       try{
+        const actual=await Promise.race([page.evaluate(({id,text})=>{
+         const row=document.querySelector('#page-archive.active [data-eid="'+id+'"]');
+         const button=row?.querySelector('.toggle-label'),delta=row?.querySelector('.entry-main .e-delta'),list=row?.closest('.entry-list');
+         const num=n=>Number.isFinite(n)&&Math.abs(n)<=1e8?n:null;
+         const measure=el=>{
+          if(!el)return null;
+          const r=el.getBoundingClientRect(),style=getComputedStyle(el),cv=style.contentVisibility;
+          let visibility=null;
+          try{if(typeof el.checkVisibility==='function')visibility=el.checkVisibility({contentVisibilityAuto:true})===true;}catch{}
+          return {rect:[r.x,r.y,r.width,r.height].map(num),contentVisibility:['auto','visible','hidden'].includes(cv)?cv:null,checkVisibility:visibility,
+           hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),focused:el===document.activeElement};
+         };
+         const root=document.scrollingElement,v=window.visualViewport;
+         return {row:measure(row),delta:measure(delta),list:measure(list),opener:measure(button),
+          semanticExact:delta?.textContent===text,renderedExact:delta?.innerText===text,
+          closed:button?.getAttribute('aria-expanded')==='false',exactFocus:!!button&&button===document.activeElement,
+          scrollY:num(window.scrollY),rootScroll:num(root?.scrollTop),rootHeight:num(root?.scrollHeight),rootClient:num(root?.clientHeight),
+          viewport:[window.innerWidth,window.innerHeight].map(num),
+          visual:[v?.offsetTop,v?.height,v?.scale].map(num)};
+        },{id,text}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('historical core geometry deadline')),1000);})]);
+        console.error('HISTORICAL_CORE_RENDER_FAILURE '+JSON.stringify({width,family,id,actual}));
+       }finally{clearTimeout(timer);}
+      }catch{console.error('HISTORICAL_CORE_RENDER_DIAGNOSTIC_UNAVAILABLE');}
+      throw error;
+     }
      assert.equal(await card.locator('.entry-main .badge').textContent(),'Introduced in 0.5.5');
      assert.equal(await card.locator('.entry-main .e-delta').innerText(),'Older 0.5.5.10: '+effect);
      assert.equal(await card.locator('.toggle-label').getAttribute('aria-expanded'),'false');
