@@ -561,7 +561,9 @@ const rally='Allies in your Presence gain added Attack damage equal to 10–12% 
    });
    assert.ok(origin,id);assert.equal(origin.url,base+'#page=tips');assert.equal(origin.duplicates,1);await pointerPage.mouse.click(origin.x,origin.cy);await pointerPage.waitForURL(destination);
    const arrived=await pointerPage.evaluate(()=>({key:navigation.currentEntry.key,index:navigation.currentEntry.index,previous:navigation.entries()[navigation.currentEntry.index-1]?.key,url:navigation.currentEntry.url,previousURL:navigation.entries()[navigation.currentEntry.index-1]?.url}));
-   assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);assert.equal(arrived.url,destination);assert.equal(arrived.previousURL,origin.url);
+   assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);assert.equal(arrived.url,destination);
+   // Inactive entries may redact the URL under the guide's no-referrer policy.
+   assert.ok(arrived.previousURL===null||arrived.previousURL===origin.url,JSON.stringify({origin,arrived}));
    for(let visit=0;visit<2;visit++){
     await pointerPage.goBack({waitUntil:'domcontentloaded'});await pointerPage.waitForURL(base+'#page=tips');
     await link.waitFor({state:'visible'});
