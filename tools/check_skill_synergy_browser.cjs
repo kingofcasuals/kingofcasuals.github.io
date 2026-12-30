@@ -36,6 +36,8 @@ async function checkFissureRule(card){
    'Pick your weapons. These examples match your gear, not your class. These ideas were reviewed against patch notes and game data, not tested in-game.');
   A.equal((await tool.innerText()).match(/not tested in-game/g)?.length,1,'one Picker evidence note');
   A.match(await tool.locator('#synergy-scope').innerText(),/The picker matches weapons, not attributes\./);
+  A.equal(await tool.locator('#synergy-scope > p').first().innerText(),'The picker matches weapons, not attributes. It doesn’t check gem level or engraving requirements. Master at Arms with Manifold Master can use a third set; this picker checks sets 1 and 2.');
+  A.deepEqual(await tool.locator('fieldset.synergy-controls select').evaluateAll(xs=>xs.map(x=>x.id)),['synergy-weapon','synergy-swap','synergy-skill']);
   A.equal(await tool.getByRole('link',{name:'Browse classes',exact:true}).getAttribute('href'),'#page=classes');
   const options=()=>skill.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean));
   const currentPatch=r.locator('[data-picker-skill-101]');
