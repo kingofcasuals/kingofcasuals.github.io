@@ -397,9 +397,10 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
       await p.waitForFunction(({id,label})=>{
        const card=document.querySelector('#page-p100.active #container-p100 [data-eid="'+id+'"]');
        const button=card?.querySelector('.toggle-label'),badge=card?.querySelector('.entry-main .badge.b-REWORK');
-       return button===document.activeElement&&badge?.innerText===label;
+       // The shared badge CSS renders uppercase; retain both semantic and painted text.
+       return button===document.activeElement&&badge?.textContent===label&&badge.innerText===label.toUpperCase()&&getComputedStyle(badge).textTransform==='uppercase';
       },{id,label:fixLabel});
-      assert.equal(await badge.innerText(),fixLabel);
+      assert.equal(await badge.textContent(),fixLabel);assert.equal(await badge.innerText(),fixLabel.toUpperCase());
      };
      await revealFixBadge();
      const chip=history.getByRole('button',{name:'Reworks & fixes',exact:true});
@@ -408,10 +409,10 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
      await revealFixBadge();
      assert.deepEqual(await ids(),[id]);
      assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–1 of 1 matches');
-     assert.equal(await badge.innerText(),fixLabel);
+     assert.equal(await badge.textContent(),fixLabel);assert.equal(await badge.innerText(),fixLabel.toUpperCase());
      const all=history.locator('[data-vgroup="p100"] [data-v="ALL"]');
      await all.click();assert.equal(await all.getAttribute('aria-pressed'),'true');
-     await revealFixBadge();assert.equal(await badge.innerText(),fixLabel);
+     await revealFixBadge();assert.equal(await badge.textContent(),fixLabel);assert.equal(await badge.innerText(),fixLabel.toUpperCase());
      assert.deepEqual(await ids(),[id]);
     }
     await toggle.press('Enter');
