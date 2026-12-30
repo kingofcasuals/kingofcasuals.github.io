@@ -256,8 +256,59 @@ async function check(b,width,[cat,name,current,version,past],variant){
    await row(current).locator('.toggle-label:focus').waitFor();
   }
   const before=await p.evaluate(()=>history.length);
-  await source.selectOption('NUMERIC');
-  await tap(q);
+  // The reader must be able to reach Record scope before selecting it. An
+  // expanded inline numeric table can leave the toolbar thousands of pixels
+  // above the viewport; selectOption alone does not prove a visible control.
+  let scopeStage='before-scope',scopeBefore=null,scopeReady=null;
+  const scopeGeometry=()=>p.evaluate(id=>{
+   const source=document.getElementById(id),query=document.getElementById('search-global'),root=document.scrollingElement;
+   const allowedId=id=>id===null||id===undefined||id===''?null:['source-global','search-global','cat-global','global-reset','global-results-jump','container-global','guide-content','page-search-roadmap','sidebar','mobile-pages-toggle','global-scope-summary','global-scope-hint','global-coverage-details'].includes(id)?id:'other';
+   const allowedTag=tag=>tag==null?null:['A','BUTTON','INPUT','SELECT','OPTION','SPAN','DIV','LABEL','SUMMARY','DETAILS','NAV','MAIN','HEADER','ASIDE','BODY','HTML','P','H2','H3'].includes(tag)?tag:'other';
+   const allowedScope=value=>value==null?null:['ALL','CHECKED','ALL_NUMBERS','NUMERIC','DRAFT','PENDING'].includes(value)?value:'other';
+   const measure=el=>{
+    if(!el)return null;
+    const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,hit:el.contains(hit),focus:el===document.activeElement,
+     hitTag:allowedTag(hit?.tagName),hitId:allowedId(hit?.id)};
+   };
+   return {searchHash:location.hash==='#page=search-roadmap',length:history.length,scrollY,rootTop:root?.scrollTop,rootHeight:root?.scrollHeight,rootClient:root?.clientHeight,
+    viewport:[innerWidth,innerHeight],visual:[visualViewport?.offsetTop,visualViewport?.height,visualViewport?.scale],
+    bar:document.querySelector('.mobile-bar')?.getBoundingClientRect().bottom,
+    source:measure(source),query:measure(query),scope:allowedScope(source?.value),activeId:allowedId(document.activeElement?.id),activeTag:allowedTag(document.activeElement?.tagName)};
+  },'source-global');
+  try{
+   assert.ok((await values()).every((v,i)=>v===['1.0 '+name,cat,'ALL_NUMBERS'][i]),'Expected unchanged current search query/category/scope');
+   assert.ok(new URL(p.url()).hash==='#page=search-roadmap','Expected exact Search route');
+   assert.equal(before,start+1);
+   assert.equal(await row(current).count(),1);
+   if(variant==='editing')assert.equal(await drawer.evaluate(el=>el instanceof HTMLDetailsElement&&el.open),true);
+   scopeBefore=await settled(source);
+   // One standard arrangement before the selection, never after a failed
+   // tap. No focus, forced click, repeated wheel or changed return receipt.
+   if(!scopeBefore.hit||scopeBefore.top<scopeBefore.bar||scopeBefore.bottom>scopeBefore.height)
+    await source.scrollIntoViewIfNeeded({timeout:15000});
+   scopeReady=await settled(source);
+   assert(scopeReady.hit&&scopeReady.top>=scopeReady.bar&&scopeReady.bottom<=scopeReady.height,JSON.stringify(scopeReady));
+   assert.equal(await p.evaluate(()=>history.length),before);
+   assert.ok(new URL(p.url()).hash==='#page=search-roadmap','Expected exact Search route');
+   assert.ok((await values()).every((v,i)=>v===['1.0 '+name,cat,'ALL_NUMBERS'][i]),'Expected unchanged current search query/category/scope');
+   scopeStage='select-scope';
+   await source.selectOption('NUMERIC');
+   assert.ok((await values()).every((v,i)=>v===['1.0 '+name,cat,'NUMERIC'][i]),'Expected exact query/category/numeric scope');
+   assert.equal(await p.evaluate(()=>history.length),before);
+   assert.ok(new URL(p.url()).hash==='#page=search-roadmap','Expected exact Search route');
+   scopeStage='query-tap';
+   await tap(q);
+  }catch(error){
+   try{
+    let timer;
+    try{
+     const actual=await Promise.race([scopeGeometry(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('scope geometry deadline')),1000);})]);
+     console.error('SEARCH_SCOPE_VISIBLE_FAILURE '+JSON.stringify({engine,width,name,variant,stage:scopeStage,before:scopeBefore,ready:scopeReady,actual}));
+    }finally{clearTimeout(timer);}
+   }catch{console.error('SEARCH_SCOPE_VISIBLE_DIAGNOSTIC_UNAVAILABLE');}
+   throw error;
+  }
   await p.keyboard.press('ControlOrMeta+a');
   await p.keyboard.type(version+' '+name);
   await row(past).waitFor();

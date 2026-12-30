@@ -1,19 +1,19 @@
-name: Isolated WebKit container command425 evidence
+name: Isolated WebKit container command425 corrected evidence
 on:
   push:
-    branches: [experimental/koc-webkit-container-cmd425-evidence-20261230-a01]
-    paths: [.github/workflows/webkit-container-cmd425-evidence.yml, tools/webkit_container_cmd425_evidence.py]
+    branches: [experimental/koc-webkit-container-cmd425-corrected-20261230-a01]
+    paths: [.github/workflows/webkit-container-cmd425-evidence.yml, tools/check_search_version_return_browser.cjs, tools/webkit_container_cmd425_evidence.py]
 permissions:
   contents: read
 concurrency:
-  group: isolated-webkit-container-cmd425-evidence-20261230-a01
+  group: isolated-webkit-container-cmd425-corrected-20261230-a01
   cancel-in-progress: false
 jobs:
   observe:
     if: >-
       ${{ github.repository == 'kingofcasuals/kingofcasuals.github.io' &&
-      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-webkit-container-cmd425-evidence-20261230-a01' &&
-      github.event.before == '475d419ab287b65a09bb5d228264eb1c7a40c515' && github.event.after == github.sha &&
+      github.event_name == 'push' && github.ref == 'refs/heads/experimental/koc-webkit-container-cmd425-corrected-20261230-a01' &&
+      github.event.before == '4bc48195193308550f80a0352a3fd670c4ee2f90' && github.event.after == github.sha &&
       github.event.created == false && github.event.deleted == false && github.event.forced == false &&
       github.run_attempt == 1 && github.actor == 'EMP1241' && github.actor_id == '64876321' &&
       github.triggering_actor == 'EMP1241' && github.event.sender.id == 64876321 }}
@@ -21,8 +21,8 @@ jobs:
     cache-mode: none
     timeout-minutes: 25
     env:
-      FROZEN_SOURCE: 475d419ab287b65a09bb5d228264eb1c7a40c515
-      FROZEN_TREE: d60f39d9bdcf02010ee3d2316dae629411ed98bb
+      FROZEN_SOURCE: 4bc48195193308550f80a0352a3fd670c4ee2f90
+      FROZEN_TREE: 0d58113e5a76acfdc65bf867b0e9965f404b76d1
       ORIGINAL_BASE: d8995bfb8a24f8ea76af07c11391484aaab587d8
       FROZEN_PRODUCT: 9951340adcb10385d5db196132a90ff470776c9a68788805d72e3fcc055dc75d
       PLAYWRIGHT_VERSION: '1.64.1'
@@ -39,13 +39,13 @@ jobs:
           set -euo pipefail
           [[ "$FROZEN_SOURCE" =~ ^[a-f0-9]{40}$ ]]
           [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_ACTOR" = EMP1241 && "$GITHUB_ACTOR_ID" = 64876321 && "$GITHUB_TRIGGERING_ACTOR" = EMP1241 ]]
-          [[ "$GITHUB_REF" = refs/heads/experimental/koc-webkit-container-cmd425-evidence-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
+          [[ "$GITHUB_REF" = refs/heads/experimental/koc-webkit-container-cmd425-corrected-20261230-a01 && "$GITHUB_EVENT_NAME" = push ]]
           [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" && "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $FROZEN_SOURCE" ]]
           [[ "$(git rev-parse "$FROZEN_SOURCE^{tree}")" = "$FROZEN_TREE" && -z "$(git status --porcelain --untracked-files=all)" ]]
-          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/webkit-container-cmd425-evidence.yml\nA\ttools/webkit_container_cmd425_evidence.py')" ]]
+          [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'M\t.github/workflows/webkit-container-cmd425-evidence.yml\nM\ttools/check_search_version_return_browser.cjs\nM\ttools/webkit_container_cmd425_evidence.py')" ]]
           [[ "$(sha256sum tools/webkit_container_full_pilot.py | cut -d ' ' -f1)" = 49609fcb65002be5dc781d60dda570630d59b2ed10e542e432711a9f6c4cec7e ]]
           [[ "$(sha256sum tools/webkit_container_identity_diagnostic.py | cut -d ' ' -f1)" = 4d5cbfd013fd0655f6a9d01fc77e09bff39f57052f56dce154482706c230379c ]]
-          [[ "$(sha256sum tools/webkit_container_cmd425_evidence.py | cut -d ' ' -f1)" = cdb3dfd05e4eb7c46a8f65995a658632dee3dbe613665044cebee895aedd5d6f ]]
+          [[ "$(sha256sum tools/webkit_container_cmd425_evidence.py | cut -d ' ' -f1)" = 42dced542c558bed4db2cea083739338d756d3b730f4bb3d3bf0b642380c2245 ]]
           python3 -B - <<'PY'
           import json,os
           from pathlib import Path
@@ -63,7 +63,7 @@ jobs:
         with:
           node-version: '24.22.3'
           package-manager-cache: false
-      - name: Observe only original native command425 in immutable container
+      - name: Observe only corrected native command425 in immutable container
         shell: bash
         run: |
           set -euo pipefail
@@ -116,7 +116,7 @@ jobs:
           printf 'LOCAL_IMAGE_INSPECT status=%s\n' "$inspect_rc"
           [[ "$inspect_rc" = 0 ]]
           python -B "$helper" image "$temp/image.json"
-          # Exactly one original command425, all existing internal cases.
+          # Exactly one corrected command425, all existing internal cases.
           # No full-suite rerun or mapped qualification.
           started="$(clock)"
           rc=0

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One original command425 container evidence diagnostic, no release qualification."""
+"""One corrected command425 container evidence diagnostic, no release qualification."""
 from __future__ import annotations
 import hashlib,json,math,os,re,subprocess,sys,tempfile,time
 from pathlib import Path
@@ -8,14 +8,14 @@ import webkit_container_full_pilot as p
 import webkit_container_identity_diagnostic as identity
 
 FIXTURE="tools/check_search_version_return_browser.cjs"
-FIXTURE_SHA="57a4d17c08cbb9805e8968c38d835f7bdce5b2de01e26e3a1aa4a35e3c5e5d32"
+FIXTURE_SHA="b3b127ec190fc5183161764e6e9f72b4d4b1b0b249a0725723af0be685c0d484"
 COMMAND='node '+FIXTURE+' "$base_url"'
 CASES=((320,"Arc","editing"),(390,"Withering Touch","backFirst"),(430,"Withering Touch","editing"),
  (320,"Arc","reload"),(390,"Withering Touch","backReload"),(390,"Arc","opener"),(390,"Arc","pager"),(390,"Withering Touch","budget"))
 CASE_RE=re.compile(r"^webkit (320|390|430) (Arc|Withering Touch) (editing|backFirst|reload|backReload|opener|pager|budget) (.*)$")
 FRAME_RE=re.compile(r"check_search_version_return_browser\.cjs:(\d{1,3}):(\d{1,4})")
 ERRORS={"assertion","timeout","unsettled","other"}
-LABELS={39:"control-not-settled",44:"same-search-entry",46:"visible-focused-field",47:"saved-scroll",50:"viewport-evidence",51:"layout-scroll-slot-transform",55:"chrome-field-offset",69:"tap-visible-hit",76:"archive-target-visible-focus",84:"archive-control-hit",85:"archive-origin-scroll",97:"archive-return-position",126:"trusted-input-count",127:"typing-cadence",128:"typing-no-pushstate",129:"typing-history-write-budget",138:"keyboard-opener-focus",149:"pager-page-two-focus",154:"pager-page-two",185:"reload-query",186:"reload-coverage",187:"reload-category",188:"reload-exact-row",189:"reload-other-row-absent",190:"reload-history-length",191:"reload-field-visible-focus",192:"reload-field-position",253:"number-drawer-history-depth",267:"current-row-absent",268:"edited-query-filters",271:"departure-history-depth",282:"back-query-filters",283:"back-historical-row",284:"back-current-row-absent",285:"back-no-open-row",286:"departure-visible-focus",288:"query-position-back",289:"return-field-visible-focus",298:"historical-opener-visible",299:"historical-return-filters",300:"page-errors",316:"suite-failures"}
+LABELS={39:"control-not-settled",44:"same-search-entry",46:"visible-focused-field",47:"saved-scroll",50:"viewport-evidence",51:"layout-scroll-slot-transform",55:"chrome-field-offset",69:"tap-visible-hit",76:"archive-target-visible-focus",84:"archive-control-hit",85:"archive-origin-scroll",97:"archive-return-position",126:"trusted-input-count",127:"typing-cadence",128:"typing-no-pushstate",129:"typing-history-write-budget",138:"keyboard-opener-focus",149:"pager-page-two-focus",154:"pager-page-two",185:"reload-query",186:"reload-coverage",187:"reload-category",188:"reload-exact-row",189:"reload-other-row-absent",190:"reload-history-length",191:"reload-field-visible-focus",192:"reload-field-position",253:"number-drawer-history-depth",280:"scope-origin-values",281:"scope-origin-route",282:"scope-origin-history",283:"scope-origin-row",284:"scope-origin-drawer-open",285:"scope-origin-settle",289:"scope-arrangement",290:"scope-ready-settle",291:"scope-visible-hit",292:"scope-ready-history",293:"scope-ready-route",294:"scope-ready-values",296:"scope-selection",297:"scope-selected-values",298:"scope-selected-history",299:"scope-selected-route",301:"scope-query-tap",318:"current-row-absent",319:"edited-query-filters",322:"departure-history-depth",333:"back-query-filters",334:"back-historical-row",335:"back-current-row-absent",336:"back-no-open-row",337:"departure-visible-focus",339:"query-position-back",340:"return-field-visible-focus",349:"historical-opener-visible",350:"historical-return-filters",351:"page-errors",367:"suite-failures"}
 REASONS={"","command-timeout","surviving-process-group","cleanup-unverified","other"}
 GEOMETRY_NUM={"top","bottom","bar","height","barTop","barHeight","fieldHeight","clientHeight","viewportTop","viewportPageTop","viewportHeight","viewportScale","scrollY","rootScroll","savedY","documentAnchor","anchorMinusTransforms","traceDpr","historyLength"}
 GEOMETRY_BOOL={"focus","hit","active"}
@@ -50,6 +50,40 @@ def geometry_pair(v):
         a,b=v["departure"],v["end"]
         if "entry" in a and "entry" in b:out["sameEntry"]=bool(a["entry"]) and a["entry"]==b["entry"]
     return out
+SCOPE_STAGES={"before-scope","select-scope","query-tap"}
+SCOPE_IDS={"source-global","search-global","cat-global","global-reset","global-results-jump","container-global","guide-content","page-search-roadmap","sidebar","mobile-pages-toggle","global-scope-summary","global-scope-hint","global-coverage-details","other"}
+SCOPE_TAGS={"A","BUTTON","INPUT","SELECT","OPTION","SPAN","DIV","LABEL","SUMMARY","DETAILS","NAV","MAIN","HEADER","ASIDE","BODY","HTML","P","H2","H3","other"}
+SCOPE_VALUES={"ALL","CHECKED","ALL_NUMBERS","NUMERIC","DRAFT","PENDING","other"}
+def scope_safe(v):
+    if v is None:return None
+    need(type(v) is dict)
+    r={}
+    for k in ("length","scrollY","rootTop","rootHeight","rootClient","bar"):
+        if number(v.get(k)):r[k]=v[k]
+    if type(v.get("searchHash")) is bool:r["searchHash"]=v["searchHash"]
+    for k,n in (("viewport",2),("visual",3)):
+        x=v.get(k)
+        if type(x) is list and len(x)==n and all(y is None or number(y) for y in x):r[k]=x
+    for k in ("source","query"):
+        x=v.get(k)
+        if x is None:r[k]=None
+        elif type(x) is dict:
+            a={j:x[j] for j in ("top","bottom","left","right") if number(x.get(j))}
+            for j in ("hit","focus"):
+                if type(x.get(j)) is bool:a[j]=x[j]
+            for j,allowed in (("hitId",SCOPE_IDS),("hitTag",SCOPE_TAGS)):
+                y=x.get(j)
+                a[j]=y if y is None or type(y) is str and y in allowed else "other"
+            r[k]=a
+    for k,allowed in (("scope",SCOPE_VALUES),("activeId",SCOPE_IDS),("activeTag",SCOPE_TAGS)):
+        y=v.get(k)
+        r[k]=y if y is None or type(y) is str and y in allowed else "other"
+    return r
+def scope_record(d):
+    need(type(d) is dict and d.get("engine")=="webkit")
+    case=(d.get("width"),d.get("name"),d.get("variant"))
+    need(case in CASES[:3] and d.get("stage") in SCOPE_STAGES)
+    return {"case":list(case),"stage":d["stage"],"before":None if d.get("before") is None else geometry(d["before"]),"ready":None if d.get("ready") is None else geometry(d["ready"]),"actual":scope_safe(d.get("actual"))}
 def line_stage(n):
     if 11<=n<=41:return "stable-geometry"
     if 43<=n<=56:return "arc-phone-return"
@@ -60,10 +94,11 @@ def line_stage(n):
     if 158<=n<=193:return "reload-or-back-reload"
     if 195<=n<=231:return "immediate-reload-trace"
     if 239<=n<=258:return "launch-search-details"
-    if 259<=n<=271:return "version-edit"
-    if 272<=n<=289:return "direct-reload-back"
-    if 290<=n<=300:return "historical-details-back"
-    if 303<=n<=318:return "suite-aggregate"
+    if 259<=n<=311:return "visible-scope-precondition"
+    if 312<=n<=322:return "version-edit"
+    if 323<=n<=340:return "direct-reload-back"
+    if 341<=n<=351:return "historical-details-back"
+    if 354<=n<=369:return "suite-aggregate"
     return "other"
 def kind(s):
     if s.startswith("AssertionError"):return "assertion"
@@ -83,9 +118,16 @@ def blob_after(s):
         _,end=json.JSONDecoder().raw_decode(s,start);return geometry_pair(identity.strict_json(s[start:end]))
     except (ValueError,TypeError):return {}
 def parse_native(raw):
-    text=raw.decode("utf-8",errors="replace");failures=[];editing=[];reload=[];typing=[]
+    text=raw.decode("utf-8",errors="replace");failures=[];editing=[];reload=[];typing=[];scope=[];scopeUnavailable=0
     current=None
     for line in text.splitlines():
+        if line.startswith("SEARCH_SCOPE_VISIBLE_FAILURE "):
+            need(len(scope)<3)
+            r=scope_record(parse_object(line.split(" ",1)[1]))
+            need(r["case"] not in [x["case"] for x in scope])
+            scope.append(r);current=None;continue
+        if line=="SEARCH_SCOPE_VISIBLE_DIAGNOSTIC_UNAVAILABLE":
+            scopeUnavailable+=1;need(scopeUnavailable<=3);current=None;continue
         m=CASE_RE.match(line)
         if m:
             case=(int(m[1]),m[2],m[3])
@@ -133,7 +175,7 @@ def parse_native(raw):
         if current is not None:
             for f in FRAME_RE.finditer(line):
                 n,col=int(f[1]),int(f[2])
-                if 1<=n<=318 and 1<=col<=1000 and len(current["frames"])<5:
+                if 1<=n<=369 and 1<=col<=1000 and len(current["frames"])<5:
                     item={"line":n,"column":col,"stage":line_stage(n),"label":LABELS.get(n)}
                     if item not in current["frames"]:current["frames"].append(item)
     # Same console object may be printed on several lines by Node.
@@ -146,10 +188,10 @@ def parse_native(raw):
     if not failures:
         for f in FRAME_RE.finditer(text):
             n,col=int(f[1]),int(f[2])
-            if 1<=n<=318 and 1<=col<=1000 and len(outside)<5:
+            if 1<=n<=369 and 1<=col<=1000 and len(outside)<5:
                 item={"line":n,"column":col,"stage":line_stage(n),"label":LABELS.get(n)}
                 if item not in outside:outside.append(item)
-    return {"failures":failures,"editing":editing,"reload":reload,"typing":typing,"outsideCaseFrames":outside}
+    return {"failures":failures,"editing":editing,"reload":reload,"typing":typing,"outsideCaseFrames":outside,"scope":scope,"scopeUnavailable":[{"unavailable":True} for _ in range(scopeUnavailable)]}
 def run(src,preview,module,node,checkout,tree,jobrun):
     need(os.geteuid()!=0 and os.environ.get("PLAYWRIGHT_BROWSERS_PATH")=="/ms-playwright" and os.environ.get("HOME")=="/tmp/koc-home" and os.environ.get("XDG_RUNTIME_DIR")=="/tmp/koc-runtime")
     for d in (Path("/tmp/koc-home"),Path("/tmp/koc-runtime")):d.mkdir(mode=0o700,exist_ok=False)
@@ -215,8 +257,8 @@ def validate(r,context):
     p.validate_env(r["environment"]);need(type(r["exit"]) is int and -255<=r["exit"]<=255 and all(type(r[k]) is bool for k in ("timeout","cleanup","launchOK")) and r["reason"] in REASONS)
     need(r["budgetSeconds"]==300.0 and number(r["elapsedSeconds"]) and r["elapsedSeconds"]>0 and HEX.fullmatch(r["rawLogSHA256"]))
     need(type(r["launchCount"]) is int and 0<=r["launchCount"]<=1 and type(r["launchHashes"]) is list and len(r["launchHashes"])==r["launchCount"] and all(HEX.fullmatch(x) for x in r["launchHashes"]) and r["launchOK"]==(r["launchCount"]==1))
-    d=r["details"];need(set(d)=={"failures","editing","reload","typing","outsideCaseFrames"} and len(d["failures"])<=8 and len(d["editing"])<=8 and len(d["reload"])<=4 and len(d["typing"])<=4)
-    def validate_frame(a):need(set(a)=={"line","column","stage","label"} and type(a["line"]) is int and 1<=a["line"]<=318 and type(a["column"]) is int and 1<=a["column"]<=1000 and a["stage"]==line_stage(a["line"]) and a["label"]==LABELS.get(a["line"]))
+    d=r["details"];need(set(d)=={"failures","editing","reload","typing","outsideCaseFrames","scope","scopeUnavailable"} and len(d["failures"])<=8 and len(d["editing"])<=8 and len(d["reload"])<=4 and len(d["typing"])<=4)
+    def validate_frame(a):need(set(a)=={"line","column","stage","label"} and type(a["line"]) is int and 1<=a["line"]<=369 and type(a["column"]) is int and 1<=a["column"]<=1000 and a["stage"]==line_stage(a["line"]) and a["label"]==LABELS.get(a["line"]))
     need(type(d["outsideCaseFrames"]) is list and len(d["outsideCaseFrames"])<=5 and (not d["failures"] or not d["outsideCaseFrames"]))
     for a in d["outsideCaseFrames"]:validate_frame(a)
     seen=[]
@@ -235,13 +277,22 @@ def validate(r,context):
                 if k in ("trustedInput","entryPresent","markerPresent"):need(type(v) is bool)
                 elif k in ("historyY","navigationY","payloadY"):need(number(v))
                 elif k=="phase":need(v in ("beforeunload","before-unload"))
+    need(type(d["scope"]) is list and type(d["scopeUnavailable"]) is list and len(d["scope"])+len(d["scopeUnavailable"])<=3)
+    seen_scope=[]
+    for x in d["scope"]:
+        need(set(x)=={"case","stage","before","ready","actual"} and tuple(x["case"]) in CASES[:3] and x["case"] not in seen_scope and x["case"] in seen and x["stage"] in SCOPE_STAGES)
+        seen_scope.append(x["case"])
+        for k in ("before","ready"):
+            if x[k] is not None:validate_geom(x[k])
+        need(scope_safe(x["actual"])==x["actual"])
+    for x in d["scopeUnavailable"]:need(x=={"unavailable":True})
     for x in d["typing"]:need(set(x)=={"trusted","median","pushState","replaceState"} and all(number(y) for y in x.values()))
     return r
 def passed(r):
-    return r["exit"]==0 and r["timeout"] is False and r["cleanup"] is True and r["reason"]=="" and r["launchOK"] and r["launchCount"]==1 and not r["details"]["failures"]
+    return r["exit"]==0 and r["timeout"] is False and r["cleanup"] is True and r["reason"]=="" and r["launchOK"] and r["launchCount"]==1 and not r["details"]["failures"] and not r["details"]["scope"] and not r["details"]["scopeUnavailable"]
 def framed(r):
     header={k:v for k,v in r.items() if k!="details"}
-    order=("failures","editing","reload","typing","outsideCaseFrames")
+    order=("failures","editing","reload","typing","outsideCaseFrames","scope","scopeUnavailable")
     header["detailCounts"]={k:len(r["details"][k]) for k in order}
     lines=["CMD425_EVIDENCE "+compact(header)]
     for k in order:
@@ -253,7 +304,7 @@ def unframe(lines,expected):
     need(2<=len(lines)<=32 and all(len(x.encode())<=8192 for x in lines) and sum(len(x.encode())+1 for x in lines)<=65536)
     need(lines[0].startswith("CMD425_EVIDENCE ") and lines[-1].startswith("CMD425_END "))
     r=identity.strict_json(lines[0].split(" ",1)[1]);counts=r.pop("detailCounts")
-    order=("failures","editing","reload","typing","outsideCaseFrames")
+    order=("failures","editing","reload","typing","outsideCaseFrames","scope","scopeUnavailable")
     need(type(counts) is dict and set(counts)==set(order))
     r["details"]={};j=1
     for k in order:
