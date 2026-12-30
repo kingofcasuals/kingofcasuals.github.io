@@ -10,7 +10,8 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-33665','https://pathofexile2.com/community/post/33665',/^Latest notes:\s*1\.0\.1 Hotfix 7$/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-35082','https://pathofexile2.com/community/post/35082',/^Latest notes:\s*1\.0\.1 Hotfix 8$/i],
+ ['#home-101-hotfix7-link','#history-hotfix-101-33665','https://pathofexile2.com/community/post/33665',/Read Hotfix 7/],
  ['#home-101-hotfix6-link','#history-hotfix-101-33477','https://pathofexile2.com/community/post/33477',/Read Hotfix 6/],
  ['#home-101-hotfix5-link','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/Read Hotfix 5/],
  ['#home-101-hotfix4-link','#history-hotfix-101-25389','https://pathofexile2.com/community/post/25389',/Read Hotfix 4/],
@@ -47,7 +48,9 @@ const visible=loc=>loc.evaluate(n=>{
     const primary=home.locator(routes[0][0]);
     assert.equal(await p.evaluate(()=>scrollY),0);
     assert(await visible(primary),'current patch direct link on first screen, not only visible in DOM');
-    assert.equal(await home.locator('a[href="#history-hotfix-101-33665"]').count(),1,'one prominent current Hotfix 7 route');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-35082"]').count(),1,'one prominent current Hotfix 8 route');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-33665"]').count(),1,'one earlier Hotfix 7 route');
+    assert.equal(await home.locator('#home-101-hotfix7-link').count(),1,'Hotfix 7 remains separately available');
     assert.equal(await home.locator('a[href="#history-hotfix-101-33477"]').count(),1,'one earlier Hotfix 6 route');
     assert.equal(await home.locator('#home-101-hotfix6-link').count(),1,'Hotfix 6 remains separately available');
     assert.equal(await home.locator('a[href="#history-hotfix-101-26966"]').count(),1,'one earlier Hotfix 5 route');
@@ -60,8 +63,9 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
     const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
     assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
-    assert.match(await currentPanel.innerText(),/Dec 28 Hotfix 7:.*Fixed a login crash affecting characters with a corrupted Zalatl’s Ire/);
+    assert.match(await currentPanel.innerText(),/Dec 29 Hotfix 8:.*Boss, stash-search and skill\/weapon-set fixes/);
     const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
+    assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 7:.*Fixed a login crash affecting characters with a corrupted Zalatl’s Ire/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 6:.*Only the instance owner can reroll Ritual rewards in couch co-op/);
     assert.match(await earlierPanel.innerText(),/Dec 24 Hotfix 5:.*Secrets of the Ancients’ extra Restricted Room placement is temporarily disabled/);
     assert.match(await earlierPanel.innerText(),/Pale Sovereign’s Demand \(Conqueror’s Demand\) stats now work in every weapon set/);
@@ -100,7 +104,8 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
      if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
-     if(hash==='#history-hotfix-101-33665')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33665"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-35082')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-33665')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33665"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-33477')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33477"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-26966')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-25389')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-25389"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
@@ -150,6 +155,15 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);assert(await visible(old),'Back reveals the same clear Home Hotfix opener');
      assert.ok(Math.abs((await p.evaluate(()=>scrollY))-clearY)<=1,'already-clear saved Home scroll is preserved');
     }
+    await p.goto(base.href+'#history-hotfix-101-35082',{waitUntil:'commit'});
+    const hf8=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"]');await hf8.waitFor();
+    assert.equal(await hf8.locator('a').count(),1);
+    assert.equal(await hf8.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/35082');
+    assert.deepEqual(await hf8.locator('[data-hotfix8-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix8Entry)),["p101-hf8-sevira-first-kill-level","p101-hf8-oriana-eldra-fight-damage","p101-hf8-augment-stash-search","p101-hf8-dreamers-wrath-controller-set","p101-hf8-controller-gemcutting-popups","p101-hf8-disabled-skills-weapon-sets"]);
+    assert.deepEqual(await hf8.locator('[data-hotfix8-entry]').allTextContents(),["Sevira, Sovereign of Silas level: Sevira’s level now correctly increases by 1 after your first kill.", "Oriana and Eldra fight damage: GGG adjusted the damage in the Oriana, the Fractured and Eldra, Warlord of Rathmire fights.", "Augment Stash Tab search: The stash search bar works on items in the Augment Stash Tab again.", "Dreamer's Wrath controller weapon set: On a controller, you can now assign Dreamer’s Wrath to a specific weapon set.", "Controller gemcutting skill gem popups: Skill gem popups in the gemcutting interface no longer appear partially offscreen when playing with a controller.", "Disabled skills in all weapon sets: GGG fixed an issue where disabling certain skills in all weapon sets left no option in the Skills panel to re-enable them, permanently losing access."]);
+    assert.equal(await hf8.locator('.release-date').innerText(),'Posted Dec 29');
+    assert.equal(await hf8.locator('time').count(),0,'no inferred exact post or deployment time');
+    assert.equal(await hf8.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-33665');
     await p.goto(base.href+'#history-hotfix-101-33665',{waitUntil:'commit'});
     const hf7=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33665"]');await hf7.waitFor();
     assert.equal(await hf7.locator('a').count(),1);

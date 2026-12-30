@@ -152,9 +152,9 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(await open.getAttribute('href'),'#patch=1.0.1');
    await open.press('Enter');await p.waitForURL(base+'#patch=1.0.1');
    const history=p.locator('#page-p100.active');
-   await history.locator('[data-eid="p101-sup-new-toxic-residue"]').waitFor();
+   await history.locator('[data-eid="p101-hf8-sevira-first-kill-level"]').waitFor();
    assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
-   // Explicit partial version resets filters; 67 current rows span three pages.
+   // Explicit partial version resets filters; 73 current rows span three pages.
    // Check every row and direct citation, including all original 19, in exact order.
    const hotfixId='https://pathofexile2.com/community/post/25208';
    const releaseId='https://pathofexile2.com/community/post/24252';
@@ -166,6 +166,12 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    ];
    const currentSources=Object.fromEntries([
     ...hotfixRows.map(id=>[id,hotfixId]),
+    ['p101-hf8-sevira-first-kill-level','https://pathofexile2.com/community/post/35082'],
+    ['p101-hf8-oriana-eldra-fight-damage','https://pathofexile2.com/community/post/35082'],
+    ['p101-hf8-augment-stash-search','https://pathofexile2.com/community/post/35082'],
+    ['p101-hf8-dreamers-wrath-controller-set','https://pathofexile2.com/community/post/35082'],
+    ['p101-hf8-controller-gemcutting-popups','https://pathofexile2.com/community/post/35082'],
+    ['p101-hf8-disabled-skills-weapon-sets','https://pathofexile2.com/community/post/35082'],
     ['p101-hf7-zalatl-s-ire-login-crash','https://pathofexile2.com/community/post/33665'],
     ['p101-hf6-ritual-couch-coop-reroll','https://pathofexile2.com/community/post/33477'],
     ['p101-hf5-secrets-of-the-ancients-restricted-room','https://pathofexile2.com/community/post/26966'],
@@ -223,6 +229,12 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const allRows=ledger.locator('.entry-row[data-eid]');
    const ids=()=>allRows.evaluateAll(es=>es.map(e=>e.dataset.eid));
    const currentOrder=[
+    'p101-hf8-sevira-first-kill-level',
+    'p101-hf8-oriana-eldra-fight-damage',
+    'p101-hf8-augment-stash-search',
+    'p101-hf8-dreamers-wrath-controller-set',
+    'p101-hf8-controller-gemcutting-popups',
+    'p101-hf8-disabled-skills-weapon-sets',
     'p101-hf7-zalatl-s-ire-login-crash',
     'p101-hf6-ritual-couch-coop-reroll',
     'p101-hf5-secrets-of-the-ancients-restricted-room','p101-hf4-commander-waystone-removal','p101-hf4-client-crashes',
@@ -280,18 +292,18 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     ]));
     const pager=ledger.locator('.result-pager').first();
     assert.deepEqual(await ids(),currentOrder.slice(0,25));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 67 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 73 matches');
     assert.equal(await ledger.locator('.result-pager').count(),2);
     assert.equal(await pager.getByRole('button',{name:'← Previous',exact:true}).isDisabled(),true);
     const firstSources=await readSources();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(25,50));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 67 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 73 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),false);
     const secondSources=await readSources();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(50));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–67 of 67 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–73 of 73 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),true);
     const thirdSources=await readSources();
     assert.deepEqual(Object.fromEntries([...firstSources,...secondSources,...thirdSources]),Object.fromEntries(Object.entries(currentSources).map(([id,href])=>[id,[[href,'_blank','noopener']]])));
@@ -330,16 +342,14 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    };
    const manaPage1=Object.entries(currentMana).filter(([id])=>currentOrder.slice(0,25).includes(id));
    const manaPage2=Object.entries(currentMana).filter(([id])=>currentOrder.slice(25,50).includes(id));
-   assert.deepEqual(manaPage1.map(([id])=>id),['p101-index-sk-fragmentation-rounds','p101-index-sk-ice-shards','p101-index-sk-rapid-shot','p101-index-sk-galvanic-rounds']);
-   assert.deepEqual(manaPage2.map(([id])=>id),['p101-index-sk-armour-piercing-rounds']);
+   assert.deepEqual(manaPage1.map(([id])=>id),[]);
+   assert.deepEqual(manaPage2.map(([id])=>id),['p101-index-sk-fragmentation-rounds','p101-index-sk-ice-shards','p101-index-sk-rapid-shot','p101-index-sk-galvanic-rounds','p101-index-sk-armour-piercing-rounds']);
    await checkManaPage(manaPage1);
    const manaPager=ledger.locator('.result-pager').first();
    await manaPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
    assert.deepEqual(await ids(),currentOrder.slice(25,50));
-   assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 67 matches');
+   assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 73 matches');
    await checkManaPage(manaPage2);
-   await manaPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
-   assert.deepEqual(await ids(),currentOrder.slice(0,25));
    // One opened History detail witnesses the separate community and official source links.
    const manaRow=ledger.locator('[data-eid="p101-index-sk-galvanic-rounds"]'),manaToggle=manaRow.locator('.toggle-label');
    await manaToggle.press('Enter');
@@ -350,11 +360,19 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(await community.getAttribute('href'),'https://vaal.tools/skills/galvanic_rounds/');
    const official=manaRow.locator('.entry-detail .source-line a').filter({hasText:'Source for this change ↗'});
    await official.waitFor({state:'visible'});assert.equal(await official.getAttribute('href'),releaseId);
-   await manaToggle.press('Enter');assert.equal(await manaToggle.getAttribute('aria-expanded'),'false');
+   await manaToggle.press('Enter');
+   assert.equal(await manaToggle.getAttribute('aria-expanded'),'false');
+   await manaPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
    assert.deepEqual(await ids(),currentOrder.slice(0,25));
-   assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 67 matches');
+   assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 73 matches');
    // All closed cards' exact direct citations were checked across all three pages above.
    for(const [text,id,cat,copy] of [
+    ["Sevira, Sovereign of Silas level","p101-hf8-sevira-first-kill-level","Monsters & QoL",new RegExp("Sevira’s level now correctly increases by 1 after your first kill\\.")],
+    ["Oriana and Eldra fight damage","p101-hf8-oriana-eldra-fight-damage","Monsters & QoL",new RegExp("GGG adjusted the damage in the Oriana, the Fractured and Eldra, Warlord of Rathmire fights\\.")],
+    ["Augment Stash Tab search","p101-hf8-augment-stash-search","Monsters & QoL",new RegExp("The stash search bar works on items in the Augment Stash Tab again\\.")],
+    ["Dreamer's Wrath controller weapon set","p101-hf8-dreamers-wrath-controller-set","Skills",new RegExp("On a controller, you can now assign Dreamer’s Wrath to a specific weapon set\\.")],
+    ["Controller gemcutting skill gem popups","p101-hf8-controller-gemcutting-popups","Monsters & QoL",new RegExp("Skill gem popups in the gemcutting interface no longer appear partially offscreen when playing with a controller\\.")],
+    ["Disabled skills in all weapon sets","p101-hf8-disabled-skills-weapon-sets","Monsters & QoL",new RegExp("GGG fixed an issue where disabling certain skills in all weapon sets left no option in the Skills panel to re\\-enable them, permanently losing access\\.")],
     ['Zalatl’s Ire','p101-hf7-zalatl-s-ire-login-crash','Monsters & QoL',/could crash the game on login for characters with a corrupted Zalatl’s Ire/],
     ['Ritual reward rerolls in couch co-op','p101-hf6-ritual-couch-coop-reroll','Endgame & League',/doesn’t own the instance reroll Ritual rewards in couch co-op/],
     ['Mastered Domain Tablets','p101-hf3-mastered-domain-tablets','Endgame & League',/should no longer drop already identified/],
@@ -414,17 +432,26 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
    const secondPage=await visibleIds();
    assert.equal(secondPage.length,25);
-   assert.deepEqual(secondPage.slice(0,4),['p101-index-sk-armour-piercing-rounds','p101-index-sk-shockburst-shards','p101-index-sk-fire-trap','p101-index-active-trap-limit']);
+   assert.deepEqual(secondPage.slice(6,10),['p101-index-sk-armour-piercing-rounds','p101-index-sk-shockburst-shards','p101-index-sk-fire-trap','p101-index-active-trap-limit']);
    assert.deepEqual(secondPage,currentOrder.slice(25,50));
    assert.ok(secondPage.every(id=>id.startsWith('p101-')));
    assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
    await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
    const thirdPage=await visibleIds();
    assert.equal(thirdPage.length,25);
-   assert.deepEqual(thirdPage.slice(0,17),["p101-index-trap-throw-cooldown","p101-index-trap-rearm-sequence","p101-index-buried-blades-limit","p101-index-fix-swarm-support","p101-index-fix-archon-stealth","p101-index-fix-echo-boost","p101-index-fix-incinerate","p101-index-fix-maligaro-extraction","p101-index-fix-viper-bite","p101-index-fix-molten-fissure-cadence","p101-index-fix-feral-shapeshift","p101-index-fix-spell-totem","p101-index-fix-accelerated-growth","p101-index-fix-ice-fragments","p101-index-fix-triggered-movement","p101-index-fix-wolf-pack","p101-index-fix-banner-descriptions"]);
-   assert.ok(thirdPage.slice(17).every(id=>id.startsWith('p100-')));
-   assert.deepEqual(thirdPage.slice(17),["p100-gear-rune-bristleboar","p100-gear-rune-the-unleashed","p100-gear-rune-wanderlust","p100-gear-rune-hoghunt","p100-gear-rune-edyrns-tusks","p100-gear-rune-the-blood-thorn","p100-gear-rune-elevore","p100-gear-rune-spiteful-floret"]);
+   assert.deepEqual(thirdPage.slice(6,23),["p101-index-trap-throw-cooldown","p101-index-trap-rearm-sequence","p101-index-buried-blades-limit","p101-index-fix-swarm-support","p101-index-fix-archon-stealth","p101-index-fix-echo-boost","p101-index-fix-incinerate","p101-index-fix-maligaro-extraction","p101-index-fix-viper-bite","p101-index-fix-molten-fissure-cadence","p101-index-fix-feral-shapeshift","p101-index-fix-spell-totem","p101-index-fix-accelerated-growth","p101-index-fix-ice-fragments","p101-index-fix-triggered-movement","p101-index-fix-wolf-pack","p101-index-fix-banner-descriptions"]);
+   assert.deepEqual(thirdPage.slice(0,23),currentOrder.slice(50));
+   assert.ok(thirdPage.slice(23).every(id=>id.startsWith('p100-')));
+   assert.deepEqual(thirdPage.slice(23),["p100-gear-rune-bristleboar","p100-gear-rune-the-unleashed"]);
    assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1','1.0.0']);
+   await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
+   const fourthPage=await visibleIds();
+   assert.equal(fourthPage.length,25);
+   assert.ok(fourthPage.every(id=>id.startsWith('p100-')));
+   assert.deepEqual(fourthPage.slice(0,6),["p100-gear-rune-wanderlust","p100-gear-rune-hoghunt","p100-gear-rune-edyrns-tusks","p100-gear-rune-the-blood-thorn","p100-gear-rune-elevore","p100-gear-rune-spiteful-floret"]);
+   assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.0']);
+   await defaultPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
+   assert.deepEqual(await visibleIds(),thirdPage);
    await defaultPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
    assert.deepEqual(await visibleIds(),secondPage);
    await defaultPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
