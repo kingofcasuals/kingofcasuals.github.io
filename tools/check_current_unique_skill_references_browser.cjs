@@ -73,6 +73,49 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    await search.fill(query);
    await details(title).waitFor();
   }
+  // Qualified database spellings find the same current upgrade, never a regular or older copy.
+  const version=active.getByRole('combobox',{name:'Version'});
+  const itemStatus=active.locator('[data-item-status]');
+  const resultIds=()=>active.locator('#item-catalogue-list button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId).sort());
+  for(const [alias,title,id,regularIds] of [
+   ['Ancestral Arbalest','Ancestral Commander','unique:ancestral-commander:runeforged',['unique:ancestral-commander:regular','unique:ancestral-commander:runeforged']],
+   ['Bluetongue','Blue Tongue','unique:blue-tongue:runeforged',['socketable:legacy-of-bluetongue:regular','unique:blue-tongue:regular','unique:blue-tongue:runeforged']]
+  ]){
+   await search.fill(alias);
+   await itemStatus.getByText('Showing 1–'+regularIds.length+' of '+regularIds.length+' matching items.',{exact:true}).waitFor();
+   assert.deepEqual(await resultIds(),regularIds);
+   for(const query of ['Runeforged '+alias,'Runeforged '+title]){
+    await search.fill(query);await search.press('Enter');
+    await itemStatus.getByText('Showing 1–1 of 1 matching item.',{exact:true}).waitFor();
+    const opener=details('Runeforged '+title);
+    await opener.waitFor();
+    assert.deepEqual(await resultIds(),[id]);
+    const originHash=await page.evaluate(()=>location.hash);
+    await opener.press('Enter');
+    await panel('Runeforged '+title).locator('[data-current-named-upgrade]').waitFor();
+    assert.equal(await page.evaluate(()=>decodeURIComponent(location.hash)),'#item='+id);
+    await page.goBack({waitUntil:'commit'});
+    await page.waitForURL(url=>url.hash===originHash);
+    await page.waitForFunction(id=>document.activeElement?.dataset.itemId===id,id);
+    assert.equal(await search.inputValue(),query);
+    assert.equal(await version.inputValue(),'current');
+    assert.equal(await opener.getAttribute('aria-expanded'),'false');
+    assert.deepEqual(await resultIds(),[id]);
+   }
+   await version.selectOption('historic');
+   await itemStatus.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+   assert.deepEqual(await resultIds(),[]);
+   await version.selectOption('all');
+   await itemStatus.getByText('Showing 1–1 of 1 matching item.',{exact:true}).waitFor();
+   assert.deepEqual(await resultIds(),[id]);
+   await version.selectOption('current');
+   await search.fill('Runemastered '+alias);
+   await itemStatus.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+   assert.deepEqual(await resultIds(),[]);
+  }
+  await search.fill('Legacy of Bluetongue');
+  await itemStatus.getByText('Showing 1–1 of 1 matching item.',{exact:true}).waitFor();
+  assert.deepEqual(await resultIds(),['socketable:legacy-of-bluetongue:regular']);
   await search.fill("Seske's Spoon");
   await details("Seske's Spoon").waitFor();
   await details("Legacy of Seske's Spoon").waitFor();

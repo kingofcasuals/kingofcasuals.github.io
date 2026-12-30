@@ -13,6 +13,8 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   assert.equal(await extrasSummary.innerText(),'Roadmap & community');
   assert.ok(await extrasSummary.isVisible());
   assert.equal(await roadmap.isVisible(),false);assert.equal(await community.isVisible(),false);
+  const otherGames=community.locator('#community-other-games');
+  assert.equal(await otherGames.count(),1);assert.equal(await otherGames.isVisible(),false);
   assert.equal(await credits.count(),1);assert.equal(await credits.evaluate(el=>el.open),false);
  };
  await closedExtras();
@@ -131,6 +133,18 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  assert.equal(await official.innerText(),'Can’t sign in or missing a purchase? Open a ticket with GGG’s official support ↗.');
  assert.deepEqual(await support.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),['https://pathofexile2.com/en/support','_blank','noopener noreferrer']);
  assert.ok(await support.isVisible());
+ const otherGames=community.locator('#community-other-games');
+ assert.equal(await otherGames.count(),1);assert.ok(await otherGames.isVisible());
+ assert.equal(await otherGames.locator('strong').innerText(),'Other games:');
+ assert.equal(await otherGames.locator('small').innerText(),'Different game, same casual-first approach.');
+ assert.deepEqual(await otherGames.locator('a').evaluateAll(as=>as.map(a=>[a.textContent.trim(),a.getAttribute('href'),a.target,a.rel,a.tabIndex])),[
+  ['Icy Veins — my older Last Epoch work ↗','https://www.icy-veins.com/last-epoch/emp1241-last-epoch-guide-hub','_blank','noopener noreferrer',0],
+  ['Icy Veins — other gaming news ↗','https://www.icy-veins.com/','_blank','noopener noreferrer',0]
+ ]);
+ assert.deepEqual(await community.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[
+  'https://pathofexile2.com/en/support','https://www.twitch.tv/emp1241','https://www.youtube.com/@EMP1241onTTV','https://x.com/EMPTTV','https://discord.com/invite/ve6M6gVjzy',
+  'https://www.icy-veins.com/last-epoch/emp1241-last-epoch-guide-hub','https://www.icy-veins.com/'
+ ]);
  assert.ok(await extrasSummary.evaluate(e=>e===document.activeElement));
  await p.keyboard.press('Tab');
  assert.ok(await support.evaluate(e=>e===document.activeElement),'official support comes before community social links');

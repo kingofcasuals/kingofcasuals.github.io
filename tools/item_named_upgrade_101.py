@@ -162,6 +162,12 @@ def materialize_named_upgrades(items,files,version,pack,DIR,json_bytes,SUMMARY,*
         payload=json_bytes(envelope); digest=hashlib.sha256(payload).hexdigest(); path=DIR/(gid.replace(':','--')+'.'+digest+'.json')
         require(path not in files,('path collision',gid)); files[path]=payload
         refs={'ledger_ids':record['ledger_ids']} if change else {}
+        # These two database spellings already passed the exact alias, parent and
+        # frozen 1.0.1 recipe checks above. Index-only: keep detail/recipe bytes unchanged.
+        if gid in {'unique:blue-tongue:runeforged','unique:ancestral-commander:runeforged'}:
+            require(g['name']!=g['guide_name'] and g['variant']=='runeforged' and
+                    g['name'] in p.get('aliases',[]),('missing approved parent alias',gid))
+            refs['aliases']=[g['name']]
         items.append({'id':gid,**{k:record[k] for k in SUMMARY},**refs,'named_upgrade_of':g['regular_id'],'detail':{'url':path.as_posix(),'sha256':digest}})
     items.sort(key=lambda x:x['id'])
     require({x['id'] for x in items}==set(existing)|ids and all(x==existing[x['id']] for x in items if x['id'] in existing),'existing catalogue scope changed')

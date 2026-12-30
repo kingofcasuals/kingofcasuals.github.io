@@ -59,7 +59,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      assert.equal(await result.getAttribute('data-item-id'),id);
      const buttons=await page.locator('[data-item-list] button[data-item-id]').evaluateAll(els=>els.map(el=>el.dataset.itemId));
      const leftover=query===name&&key==='ervig-s-ruin'?[]:other;
-     const upgrade=query===name&&['ancestral-commander','blue-tongue'].includes(key)?[id.replace(/:regular$/,':runeforged')]:[];
+     const upgrade=['ancestral-commander','blue-tongue'].includes(key)?[id.replace(/:regular$/,':runeforged')]:[];
      assert.deepEqual(buttons,[id,...leftover,...upgrade],query+' keeps the regular Unique, Legacy Augments and exact upgrade separate');
      if(upgrade.length)assert.equal(await page.getByRole('button',{name:'Details for Runeforged '+name,exact:true}).getAttribute('data-item-id'),upgrade[0]);
      await result.press('Enter');

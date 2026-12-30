@@ -89,6 +89,10 @@ function ledgerVerdict(e){return e.steamOnly||e.currentSupportOnly?'Client':isCh
 function ledgerVerdictLabel(e){
  const kind=ledgerVerdict(e);
  if(kind==='DRAFT')return 'Draft';
+ if(kind==='REWORK'&&e.ver==='1.0.1'){
+  if(e.id==='p101-hf4-client-crashes'&&e.cat==='Monsters & QoL'&&e.entity==='Client crashes'&&e.source_url==='https://pathofexile2.com/community/post/25389')return 'Bug fix';
+  if(e.id==='p101-hf3-shadow-illusion-tooltip'&&e.cat==='Skills'&&e.entity==='Shadow Illusion tooltip'&&e.source_url==='https://pathofexile2.com/community/post/25208')return 'Tooltip fix';
+ }
  if(kind!=='NEW')return kind;
  return e.ver==='1.0.0'?'New in 1.0':'Introduced in '+e.ver;
 }
@@ -7868,14 +7872,14 @@ function jumpToNoteRevisionsReady(ver,moveFocus,returnEntry){
 }
 function renderCurrentHighlights(pm){
  const container=document.querySelector("#page-p100 .cheat-grid");if(!container||!pm)return;
- const labels={NEW:"New things to try",BUFF:"Changes that may help you",NERF:"Changes to watch out for",REWORK:"Things that work differently",MIXED:"Changes with tradeoffs",REMOVED:"Things no longer available"};
+ const labels={NEW:"New things to try",BUFF:"Changes that may help you",NERF:"Changes to watch out for",REWORK:"Reworks and fixes",MIXED:"Changes with tradeoffs",REMOVED:"Things no longer available"};
  const preferred={NEW:["Acts 5 & 6","Duelist","Shadow","Conquerors of Wraeclast League"],BUFF:["Poison duration","Bleeding magnitude","Gas Arrow","Charm slots"],NERF:["Muster Support","Witch Hunter — Obsessive Rituals","Critical Weakness","Totem skill costs"],REWORK:["Corrupted Blood","Passive skill tree","Infernalist — Pyromantic Pact","Channelled skill interruptions"]};
  const groups=Object.keys(labels).map(v=>{
   const rows=DATA.entries.filter(e=>e.ver===pm.ver&&e.verdict===v&&isChecked(e)),picked=[];
   if(pm.ver==="1.0.0")for(const name of preferred[v]||[]){const e=rows.find(r=>r.entity.startsWith(name));if(e&&!picked.includes(e))picked.push(e);}
   for(const e of [...rows].sort((a,b)=>Number(!!b.plain)-Number(!!a.plain))){if(picked.length>=2)break;if(!picked.includes(e))picked.push(e);}
   if(!picked.length)return "";
-  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${v==="NEW"&&pm.ver!=="1.0.0"?"Introductions in this patch":labels[v]} <span class="badge b-${v}">${esc(v==="NEW"?ledgerVerdictLabel(picked[0]):v)}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
+  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${v==="NEW"&&pm.ver!=="1.0.0"?"Introductions in this patch":labels[v]} <span class="badge b-${v}">${esc(v==="NEW"?ledgerVerdictLabel(picked[0]):v==="REWORK"?"Reworks & fixes":v)}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
  }).filter(Boolean).slice(0,4);
  container.innerHTML=groups.join("")||`<p class="release-notes">No checked highlights for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
 }
@@ -9163,7 +9167,7 @@ function renderPatchCoverageChart() {
     });
     if(visible!==bar.ver){
       visible=bar.ver;
-      popupBody.innerHTML=`<strong>Patch ${esc(bar.ver)} · ${fmt.format(bar.total)} checked</strong><div class="patch-plot-counts">${verdicts.map(v=>`<span><i style="background:${colors[v]}" aria-hidden="true"></i>${esc(v==="NEW"?(bar.ver==="1.0.0"?"New in 1.0":"Introduced"):v)} ${fmt.format(bar.counts[v]||0)}</span>`).join('')}</div>`;
+      popupBody.innerHTML=`<strong>Patch ${esc(bar.ver)} · ${fmt.format(bar.total)} checked</strong><div class="patch-plot-counts">${verdicts.map(v=>`<span><i style="background:${colors[v]}" aria-hidden="true"></i>${esc(v==="NEW"?(bar.ver==="1.0.0"?"New in 1.0":"Introduced"):v==="REWORK"?"Reworks & fixes":v)} ${fmt.format(bar.counts[v]||0)}</span>`).join('')}</div>`;
     }
     open.hidden=!pinned;
     open.href=`#patch=${esc(bar.ver)}`;

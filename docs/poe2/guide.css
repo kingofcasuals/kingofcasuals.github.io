@@ -243,6 +243,11 @@
   .cheat-card.c-nerf { border-top-color: var(--nerf); }
   .cheat-card.c-rework { border-top-color: var(--rework); }
   .cheat-card h3 { font-size: 14px; color: #fff; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; }
+  /* The full reworks label must fit the History highlight at enlarged text. */
+  #page-p100 .cheat-card.c-rework h3 { flex-wrap:wrap; }
+  #page-p100 .cheat-card.c-rework h3 > .badge.b-REWORK {
+    min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;
+  }
   .cheat-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
   .cheat-list li a {
     display: block; text-decoration: none; color: var(--text-secondary); font-size: 12.5px;

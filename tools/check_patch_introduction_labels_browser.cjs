@@ -26,7 +26,7 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
    await row(gate).waitFor();
    assert.equal(await row(gate).locator('.entry-main .badge').textContent(),'LISTED');
    assert.match(await row(gate).locator('.e-delta').textContent(),/First availability unconfirmed/);
-   for(const filter of ['New in 1.0','Introduced earlier','REWORK']){
+   for(const filter of ['New in 1.0','Introduced earlier','Reworks & fixes']){
     await chip(filter).click();await row(gate).waitFor({state:'detached'});
    }
    await chip('New in 1.0').click();await search.fill('Hand of Weeping Black');
@@ -34,6 +34,28 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
    await chip('Introduced earlier').click();await row('p100-uni-2-hand-of-weeping-black').waitFor({state:'detached'});
    await chip('ALL').click();await search.fill("Fairgraves' Curse");
    await badge('p100-rev1210-fairgraves-curse','BUFF');
+   for(const [query,id,label] of [
+    ['Client crashes 1.0.1','p101-hf4-client-crashes','Bug fix'],
+    ['Shadow Illusion tooltip 1.0.1','p101-hf3-shadow-illusion-tooltip','Tooltip fix']
+   ]){
+    const revealFixBadge=async()=>{
+     const card=row(id),opener=card.locator('.toggle-label');
+     await card.waitFor();await card.scrollIntoViewIfNeeded();await opener.waitFor();await opener.focus();
+     await page.waitForFunction(({id,label})=>{
+      const card=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
+      const button=card?.querySelector('.toggle-label'),badge=card?.querySelector('.entry-main .badge.b-REWORK');
+      // The shared badge CSS renders uppercase; retain both semantic and painted text.
+      return button===document.activeElement&&badge?.textContent===label&&badge.innerText===label.toUpperCase()&&getComputedStyle(badge).textTransform==='uppercase';
+     },{id,label});
+     await badge(id,label);assert.equal(await card.locator('.entry-main .badge.b-REWORK').innerText(),label.toUpperCase());
+    };
+    await chip('ALL').click();await search.fill(query);await revealFixBadge();
+    const reworks=chip('Reworks & fixes');
+    await reworks.click();assert.equal(await reworks.getAttribute('aria-pressed'),'true');
+    await revealFixBadge();
+    assert.equal(await row(id).locator('.entry-main .badge.b-REWORK').count(),1);
+    await chip('New in 1.0').click();await row(id).waitFor({state:'detached'});
+   }
    for(const [,id] of old){
     await page.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
     const archive=page.locator('#page-archive.active [data-eid="'+id+'"]');
