@@ -359,7 +359,7 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  const showMap=el('button','Show on map');showMap.type='button';showMap.id='planner-show-selected-map';
  showMap.setAttribute('aria-controls','map');showMap.onclick=revealSelectedPassive;
  $('planner-map-attribute').querySelector('#planner-attribute-chooser')?.remove();
- target.replaceChildren(heading,showMap,el('p',context+' · GGG 1.0.1 tree export'));
+ target.replaceChildren(heading,showMap,el('p',context+' · GGG 1.0.1 tree export · Node '+id));
  const effect=planEffect(id),stats=statsOf(id);
  if(isMastery(id))target.append(el('p',masteryText));
  if(!effect&&planVisible&&planState&&planner.attribute(id)){
@@ -463,6 +463,23 @@ function syncPlannerSearchScope(){
  if(select.options[1].text!==label)select.options[1].text=label;
  return select.value==='mine'?'mine:'+planState.classId+':'+(planState.ascendancyId||''):'all';
 }
+// Describe the verified map, not a spendable path or class-specific effect.
+function mapLandmark(id){
+ const origin=data.nodes[id];
+ if(!origin||!(origin[4]==='standard'&&!origin[5]||origin[4]==='ascendancy'&&origin[5]))return '';
+ const sameDomain=n=>n&&n[4]===origin[4]&&n[5]===origin[5];
+ const seen=new Set([id]),levels=[[],[]];
+ for(const next of lookup.get(id)||[]){if(seen.has(next)||!sameDomain(data.nodes[next]))continue;seen.add(next);levels[0].push(next);}
+ for(const next of levels[0])for(const other of lookup.get(next)||[]){if(seen.has(other)||!sameDomain(data.nodes[other]))continue;seen.add(other);levels[1].push(other);}
+ const valid=n=>n[2]&&n[2]!==origin[2]&&!n[8]&&!(n[7]&4);
+ const tiers=[n=>Boolean(n[7]&3),n=>n[2]!=='Attribute',n=>n[2]==='Attribute'];
+ for(const tier of tiers)for(const [depth,neighbors] of levels.entries()){
+  const names=[...new Set(neighbors.map(next=>data.nodes[next]).filter(n=>valid(n)&&tier(n)).map(n=>n[2]))].sort();
+  if(!names.length)continue;
+  return (depth===0?'Map neighbor: ':'2 map links: ')+names.slice(0,2).join(', ')+(names.length>2?' +'+(names.length-2)+' more':'');
+ }
+ return '';
+}
 function search({page,focus=false,query=$('query').value}={}){
  const str=query.trim().toLowerCase(),root=$('results'),status=$('planner-search-status');
  clearSearchComparison();
@@ -490,7 +507,8 @@ function search({page,focus=false,query=$('query').value}={}){
  items.slice(start,end).forEach(id=>{
   const n=data.nodes[id],b=el('button',nameOf(id));
   const region=n[5]||'Main tree',effect=statsOf(id).map(clean).join(' · ');
-  b.className='item';b.dataset.nodeId=id;b.append(el('small',region+' · Node '+id),el('small',effect||'No stat text in this export'));
+  const landmark=mapLandmark(id);
+  b.className='item';b.dataset.nodeId=id;b.append(el('small',region+(landmark?' · '+landmark:'')),el('small',effect||'No stat text in this export'));
   const eligibility=el('small',''),comparison=el('small','');
   eligibility.dataset.routeEligibility='';comparison.dataset.routeComparison='';
   eligibility.hidden=comparison.hidden=true;b.append(eligibility,comparison);

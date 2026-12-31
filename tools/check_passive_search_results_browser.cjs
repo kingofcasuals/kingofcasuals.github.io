@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   const seen=new Set();let first;
   for(;;){
    const ids=await rows.evaluateAll(es=>es.map(e=>e.dataset.nodeId));first??=ids[0];assert(ids.length<=10);
-   for(const id of ids){assert(!seen.has(id));seen.add(id);assert((await results.locator('[data-node-id="'+id+'"]').textContent()).includes('Node '+id));}
+   for(const id of ids){assert(!seen.has(id));seen.add(id);const row=results.locator('[data-node-id="'+id+'"]');assert.equal(await row.count(),1);assert.match(await row.locator('small').first().textContent(),/^(?:Main tree|[^·]+)(?: · (?:Map neighbor: |2 map links: ).+)?$/);assert(!(await row.textContent()).includes('Node '+id));}
    const next=results.getByRole('button',{name:'Next results'});
    if(await next.isDisabled())break;
    if(width===390)await next.tap();else await next.press('Enter');
@@ -21,6 +21,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   await submit(first);assert.equal(await rows.count(),1);assert.equal(await rows.first().getAttribute('data-node-id'),first);
   await p.keyboard.press('Tab');assert(await rows.first().evaluate(e=>e===document.activeElement));await p.keyboard.press('Enter');
   assert(await p.locator('#node').evaluate(e=>e.contains(document.activeElement)));
+  assert.match(await p.locator('#node > p').first().textContent(),new RegExp('GGG 1[.]0[.]1 tree export · Node '+first+'$'));
   await submit('sangui');assert((await rows.allTextContents()).some(s=>s.startsWith('Sanguimancy')));
   await submit('Attribute');assert.equal(await rows.first().getAttribute('data-node-id'),first);
   await q.fill('');
@@ -93,6 +94,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   assert.equal(await comparison.isVisible(),false);assert.equal(await compared().count(),0);
   await q.press('Enter');assert.deepEqual(await currentRows(),lifeAll);
   assert.equal(await results.locator('[data-node-id="3165"] [data-route-eligibility]').textContent(),'Different Ascendancy');
+  assert.equal(await results.locator('[data-node-id="3165"] small').first().textContent(),'Blood Mage · Map neighbor: Grasping Wounds, Sanguimancy');
   assert.equal(await results.locator('[data-route-comparison]:not([hidden])').count(),0);
   await results.getByRole('button',{name:'Next results'}).press('Enter');
   assert.equal(await heading.textContent(),'Matches: 479 · Showing 11–20');
@@ -102,6 +104,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   assert.deepEqual(await planWitness(),before);
   await change('ArrowDown','mine');
   await submit('Shaper of Storms');assert.deepEqual(await currentRows(),['39640']);
+  assert.equal(await rows.first().locator('small').first().textContent(),'Stormweaver · 2 map links: Heavy Snows, Strike Twice');
   await p.keyboard.press('Tab');assert.ok(await rows.first().evaluate(el=>el===document.activeElement));await p.keyboard.press('Enter');
   assert.equal(await p.locator('#node h2').innerText(),'Shaper of Storms');assert.ok(await p.locator('#node').evaluate(el=>el.contains(document.activeElement)));
   assert.equal(await p.locator('#planner-summary .planner-pick').count(),0);
@@ -132,6 +135,21 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   assert.equal(await results.locator('[data-route-comparison]').textContent(),'Already in your plan');
   await p.locator('#planner-refund').press('Enter');
   assert.equal(await p.locator('#planner-summary .planner-pick').count(),0);assert.equal(await compared().count(),0);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const landmarksBefore=await planWitness();
+  for(const [id,context] of [['13326','Main tree · 2 map links: Flamekeeper'],['11433','Main tree · Map neighbor: Fulmination, One With Flame +1 more'],['39515','Main tree · 2 map links: Attribute']]){
+   await submit(id);assert.deepEqual(await currentRows(),[id]);
+   assert.equal(await rows.first().locator('small').first().innerText(),context);
+   assert.match(await rows.first().locator('small').nth(1).innerText(),/12% increased Fire Damage/);
+   assert(!(await rows.first().innerText()).includes('Node '+id));
+   assert.deepEqual(await planWitness(),landmarksBefore);
+  }
+  await p.keyboard.press('Tab');assert.ok(await rows.first().evaluate(el=>el===document.activeElement));await p.keyboard.press('Enter');
+  assert.equal(await p.locator('#node h2').innerText(),'Fire Damage');
+  assert.match(await p.locator('#node > p').first().innerText(),/GGG 1[.]0[.]1 tree export · Node 39515$/);
+  assert.equal(await p.locator('#node a[title="1.0.1 text export"]').getAttribute('href'),'../#passive-node-101=39515');
+  assert.ok(await p.locator('#node').evaluate(el=>el.contains(document.activeElement)));
+  assert.deepEqual(await planWitness(),landmarksBefore);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   console.log('PASS',width,total,'unique reachable results; numeric ID, partial search, focus, reset, exact optional scope');await p.close();
  }
