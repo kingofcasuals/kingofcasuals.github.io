@@ -63,7 +63,8 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
   await p.locator('#query').fill('Shaper of Storms');await p.locator('#query').press('Enter');
   const match=p.locator('#results button[data-node-id="39640"]');
   A.equal(await p.locator('#results button[data-node-id]').count(),1);
-  A.match(await match.innerText(),/Shaper of Storms[\s\S]*Stormweaver · Node 39640/);
+  A.match(await match.innerText(),/Shaper of Storms[\s\S]*Stormweaver · 2 map links: Heavy Snows, Strike Twice/);
+  A.equal(await match.getAttribute('data-node-id'),'39640');
   try{await match.press('Enter');}
   catch(error){
    try{
@@ -77,6 +78,7 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
    throw error;
   }
   A.equal(await p.locator('#node h2').innerText(),'Shaper of Storms');
+  A.match(await p.locator('#node > p').first().innerText(),/GGG 1[.]0[.]1 tree export · Node 39640$/);
   A.ok(!await p.locator('#planner-summary').isVisible(),'browsing does not start a plan');
   A.ok(!await p.locator('#planner-actions').isVisible(),'browsing does not enable allocation');
   A.equal(await draft(),null,'browsing does not save an empty draft');
