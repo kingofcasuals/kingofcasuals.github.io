@@ -88,6 +88,55 @@ async function exactRow(p,id){
    assert.equal(await coOpFix.getByRole('link',{name:/GGG/}).getAttribute('href'),'https://pathofexile2.com/en/community/post/12865#:~:text=Reenabled%20the%20ability');
    await p.goBack({waitUntil:'commit'});
    await active(p,coop);
+   const checklist=p.locator(media+' #media-challenge-checklist');
+   const summary=checklist.locator(':scope > summary');
+   assert.equal(await checklist.count(),1);
+   assert.equal(await checklist.getAttribute('open'),null);
+   await p.evaluate(()=>toggleCurrentPageRolls(true));
+   assert.equal(await checklist.getAttribute('open'),null);
+   assert.equal(await summary.locator('span').first().textContent(),'Challenge checklist');
+   assert.ok(await checklist.evaluate(d=>d.previousElementSibling.matches('.media-strip')&&
+     !!d.previousElementSibling.querySelector('#media-conquerors-challenge-rewards')&&
+     d.parentElement.getAttribute('aria-labelledby')==='media-gallery-title'));
+   assert.equal(await checklist.locator('a:visible').count(),0);
+   await summary.press('Enter');
+   assert.equal(await checklist.getAttribute('open'),'');
+   await p.evaluate(()=>toggleCurrentPageRolls(false));
+   assert.equal(await checklist.getAttribute('open'),'');
+   assert.ok(await summary.evaluate(e=>document.activeElement===e&&e.getBoundingClientRect().height>=44));
+   assert.deepEqual(await checklist.locator('.roll-body > p > strong').allTextContents(),[
+     'The General:','The Collector:','The Ascendent:','The Master:','The Wayfarer:','The Commander:','The Forgemaster:','The Reaper:']);
+   assert.equal(await checklist.locator('.roll-body > p').first().innerText(),'Still in the story? Start with The General and The Collector.');
+   assert.deepEqual(await checklist.locator('ul').first().locator('li').allTextContents(),[
+     'Act 1 (3): Beira, King in the Mists, Candlemass.','Act 2 (2): Valley of the Titans medallion, Sisters of Garukhan.',
+     'Act 3 (3): Ignagduk, Venom Draught, Blackjaw.','Act 4 (4): Great White One, Goddess of Justice, Navali’s Rest, Ancestral Tattoos.',
+     'Act 5 (2): Waterwheel, Source of the Blight (Blighted Crypt).','Act 6 (0): No Collector objective.']);
+   assert.deepEqual(await checklist.locator('ul').nth(1).locator('li').allTextContents(),[
+     'Finish 5 maps during a Rite of the Nameless (one objective).','Finish a Simulacrum.','Finish a Hive Fortress.',
+     'Defeat an Abyssal Depths boss.','Finish a Grand Expedition.','Defeat Xipocado in Atziri’s Temple.']);
+   assert.match(await checklist.innerText(),/Ogham Prison.*Arid Reservoir.*Azak Village.*Raider Village.*Heretical Temple/s);
+   assert.match(await checklist.innerText(),/Earn all 8 Ascendancy points.*Reach level 90.*Fully upgrade your castle/s);
+   assert.match(await checklist.innerText(),/Use 12 of these 17 eligible currency types\. Check your in-game Challenges panel before spending another copy\./);
+   assert.equal(await checklist.locator('.roll-body > p').filter({hasText:'Sanguar Resin, Sanguine Iron'}).innerText(),
+     'Sanguar Resin, Sanguine Iron, Sanguar Thread, Incurable Hide, Sanguar Oil, Auric Gold, Raw Bloodstone, Bloodvial of Eldra, Bloodvial of Sevira, Crimson Iron, Sovereign Iron, Scarlet Hide, Undying Hide, Vermilion Gold, Eternal Gold, Bloodvial of Komaki, Bloodvial of Rithva.');
+   assert.match(await checklist.innerText(),/Defeat Sevira, Eldra, Rithva and Laukoto\. Since 1\.0\.1, the Warlords can only be Beckoned in tier 15\+ maps; that restriction does not apply to Sevira\./);
+   assert.deepEqual(await checklist.locator('a').evaluateAll(es=>es.map(e=>[e.getAttribute('href'),e.target,e.getAttribute('rel')||''])),[
+     ['./campaign-rewards/','',''],['https://pathofexile2.com/community/post/24252','_blank','noopener noreferrer'],
+     ['https://poe2db.tw/us/Conquerors_of_Wraeclast_challenges','_blank','noopener noreferrer']]);
+   assert.equal(await checklist.locator('input,select,button').count(),0);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await summary.press('Enter');
+   assert.equal(await checklist.getAttribute('open'),null);
+   assert.equal(await checklist.locator('a:visible').count(),0);
+   await summary.press('Enter');
+   const rewardGuide=checklist.getByRole('link',{name:'Campaign Rewards checklist →',exact:true});
+   await rewardGuide.press('Enter');
+   await p.waitForURL(new URL('campaign-rewards/',base).href);
+   assert.match(await p.locator('h1').innerText(),/campaign rewards/i);
+   await p.goBack({waitUntil:'commit'});
+   await p.locator(media).waitFor();
+   assert.equal(new URL(p.url()).hash,'#page=media');
+   assert.equal(await checklist.count(),1);
    console.log(engine,width,height,'League exact Back/Forward, focus, scroll, rail, Tab, pointer, campaign and Co-op passed');
   }finally{await p.close();}
  }
