@@ -18,10 +18,13 @@ function readPins(){
  const m=JSON.parse(readRegular(oldPrefix,'manifest.json').toString('utf8'));
  A.equal(m.version,'638-v2-public');A.equal(m.product,'017fa9192160f4cc742b766031fa961b142c812f6d94fbe35f8e0c098983fca8');
  A.equal(m.main,'e83561c9457300e258e49f3a56a676d06bcce31e');
- A.deepEqual(Object.keys(m.files),['index.html','assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js','views/tips.a713b697130f99ebbe406ac907f2a43bb6cec9e42294a5a1d7eda9b7f92f3330.html']);
- A.deepEqual(Array.from(fs.readdirSync(oldPrefix)).sort(),['guide.js.gz','index.html.gz','manifest.json','tips.html.gz']);
+ A.deepEqual(Object.keys(m.files),['index.html','assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js','views/tips.a713b697130f99ebbe406ac907f2a43bb6cec9e42294a5a1d7eda9b7f92f3330.html','assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css']);
+ A.deepEqual(Array.from(fs.readdirSync(oldPrefix)).sort(),['guide.css.gz','guide.js.gz','index.html.gz','manifest.json','tips.html.gz']);
  A.equal(m.files['index.html'].sha,'4b4d2dc5ce90bc4e3ce84e062a83a4d9455eab87980e2e024fd3414e92ca1489');
  A.equal(m.files['index.html'].bytes,14455);
+ const oldCss=m.files['assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css'];
+ A.equal(oldCss.compressed,'guide.css.gz');A.equal(oldCss.compressedSize,30172);A.equal(oldCss.compressedSha,'97ed6cdfdc2843a3e346ba619e7a97e74cc37176a03354c1fa462e9551229db5');
+ A.equal(oldCss.bytes,144486);A.equal(oldCss.sha,'2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e');
  A.equal(m.closure.length,69);A.equal(new Set(m.closure.map(r=>r.path)).size,69);
  const data=new Map();
  for(const [rel,f] of Object.entries(m.files)){
@@ -33,6 +36,15 @@ function readPins(){
  }
  return {m,data};
 }
+function rootStyle(text,bytesFor){
+ const tags=Array.from(text.matchAll(/<link\b[^>]*>/g),m=>m[0]).filter(t=>/\bhref="\.\/assets\/guide\.[0-9a-f]{64}\.css"/.test(t));
+ A.equal(tags.length,1,'exact hashed guide stylesheet link');
+ const t=tags[0],href=Array.from(t.matchAll(/\bhref="([^"]+)"/g),m=>m[1]),integrity=Array.from(t.matchAll(/\bintegrity="([^"]+)"/g),m=>m[1]);
+ A.equal(href.length,1);A.equal(integrity.length,1);A.match(t,/\brel="stylesheet"/);
+ const match=/^\.\/assets\/guide\.([0-9a-f]{64})\.css$/.exec(href[0]);A.ok(match);
+ const b=bytesFor(href[0].slice(2));A.equal(digest(b),match[1]);A.equal(sri(b),integrity[0]);
+ return {path:'/'+href[0].slice(2),sri:integrity[0]};
+}
 function loadCurrent(old){
  const raw=process.env.GUIDE_PREVIEW_DIR;A.ok(raw,'exact immutable preview directory required');
  A.equal(fs.lstatSync(raw).isDirectory(),true);const root=fs.realpathSync(raw);
@@ -42,6 +54,9 @@ function loadCurrent(old){
  const map=JSON.parse(marker[1]);A.equal(JSON.stringify(map),marker[1]);A.deepEqual(Object.keys(map),['app','sri','views']);
  A.deepEqual(Object.keys(map.views),VIEW_NAMES);A.ok(/^\.\/assets\/guide\.[0-9a-f]{64}\.js$/.test(map.app));
 
+ const oldStyle=rootStyle(old.data.get('index.html').toString('utf8'),rel=>{const b=old.data.get(rel);A.ok(b);return b;});
+ const style=rootStyle(text,rel=>readRegular(root,rel));
+ A.notEqual(style.path,oldStyle.path,'actual new stylesheet required for this extension');
  const app=readRegular(root,map.app.slice(2));A.equal(sri(app),map.sri);A.ok(map.app.includes(digest(app)));
  // Unlike response interception, these are local reads of the actual immutable preview.
  const startup=Array.from(text.matchAll(/<script defer src="(\.\/assets\/(?:guide|ledger)\.[0-9a-f]{64}\.js)" integrity="(sha256-[A-Za-z0-9+/=]+)"><\/script>/g),m=>[m[1],m[2]]);
@@ -60,7 +75,7 @@ function loadCurrent(old){
  A.equal(startup[0][0],old.m.ledger);
  for(const rel of ['tools/root_view_native_acceptance.cjs','tools/fixtures/root-view-prior-638/manifest.json',...Object.values(old.m.files).map(f=>'tools/fixtures/root-view-prior-638/'+f.compressed)])
   A.equal(fs.existsSync(path.join(root,rel)),false,'test-only file in compiled Pages output');
- return {text,bytes,map,marker,root,startup,overview:viewPath('overview',map.views.overview),tips:viewPath('tips',map.views.tips)};
+ return {text,bytes,map,marker,root,startup,oldStyle,style,overview:viewPath('overview',map.views.overview),tips:viewPath('tips',map.views.tips)};
 }
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 async function bounded(p,label){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),5000);})]);}finally{clearTimeout(timer);}}
@@ -161,11 +176,23 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
  for(const [name,body,hinted,reachable,blockedScript] of cases){
   const c=await contextFor(390),p=await c.newPage();p.setDefaultTimeout(11000);
   const t=tracker(p,base),appSeen=deferred(),earlySeen=deferred(),releaseApp=deferred(),releaseHint=deferred();
-  let first=true,hold=true,controller;
+  let first=true,hold=true,controller,legacyCssServed=0;
+  async function legacyStyle(expected,paths){
+   A.deepEqual(t.rows.filter(r=>r.type==='stylesheet'||/^\/(?:assets\/)?guide(?:\.[^/]*)?\.css$/.test(r.path)),paths.map(path=>({path,type:'stylesheet'})));
+   A.equal(await p.evaluate(({path,sri})=>{
+    const links=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/^\/assets\/guide\.[0-9a-f]{64}\.css$/.test(new URL(l.href).pathname));
+    if(links.length!==1)return false;
+    const l=links[0];return new URL(l.href).pathname===path&&l.getAttribute('integrity')===sri&&!!l.sheet&&new URL(l.sheet.href).pathname===path&&l.sheet.cssRules.length>0;
+   },expected),true,'exact legacy rejection/reload stylesheet applied');
+  }
   try{
    await allow(c,async r=>{
     const req=r.request(),k=requestPath(req);
     if(exactRoot(req,base)&&first){first=false;return sendRoot(r,body);}
+    if(name==='legacy-root-new-app'&&hold&&k===cur.oldStyle.path){
+     const b=old.data.get(k.slice(1));A.ok(b);legacyCssServed++;
+     return r.fulfill({status:200,contentType:'text/css; charset=utf-8',body:b});
+    }
     if(hold&&k===appURL){appSeen.resolve();await releaseApp.promise;try{return await r.continue();}catch{return;}}
     if(hold&&k===cur.overview){earlySeen.resolve();await releaseHint.promise;try{return await r.continue();}catch{return;}}
     return r.continue();
@@ -192,12 +219,19 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
    A.equal(await p.evaluate(()=>Object.hasOwn(window,'guideColdHome')),false);
    if(reachable)A.equal(await controller.evaluate(c=>c.signal.aborted),true);
    A.deepEqual(t.views(),hinted?[cur.overview]:[]);A.deepEqual(t.reads(),hinted?[cur.overview]:[]);A.equal(t.roots(),1);scripts(t);
+   if(name==='legacy-root-new-app'){
+    A.equal(legacyCssServed,1);await legacyStyle(cur.oldStyle,[cur.oldStyle.path]);
+   }
    await fullHit(p,'#guide-view-retry');
    // Let the held request finish/cancel before a genuine native same-URL Retry.
    hold=false;releaseHint.resolve();
    const nav=p.waitForEvent('domcontentloaded');await retry.tap();await nav;await ready(p,activeHome);
    A.equal(p.url(),base);A.equal(t.roots(),2);A.deepEqual(t.views(),hinted?[cur.overview,cur.overview]:[cur.overview]);
    A.deepEqual(t.errors,[]);A.equal(await p.locator('.pager-bar').evaluate(e=>e.inert),false);scripts(t);
+   if(name==='legacy-root-new-app'){
+    A.equal(legacyCssServed,1);await legacyStyle(cur.style,[cur.oldStyle.path,cur.style.path]);
+    console.log('PASS',engine,'root binding legacy rejection exact old CSS, same-root Retry exact new CSS');
+   }
    console.log('PASS',engine,'root binding',name,'exact native rejection and same-root Retry');
   }finally{hold=false;releaseApp.resolve();releaseHint.resolve();if(controller)await controller.dispose();await c.close();}
  }
@@ -229,19 +263,30 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
  // generation. Both tabs stay open and perform ordinary native Back/Forward.
  const c=await contextFor(390);let generation='old';
  const oldIndex=old.data.get('index.html');
- const oldMime={['/'+old.m.oldApp.slice(2)]:'application/javascript; charset=utf-8',[oldTips]:'text/html; charset=utf-8'};
+ const oldMime={['/'+old.m.oldApp.slice(2)]:'application/javascript; charset=utf-8',[oldTips]:'text/html; charset=utf-8',[cur.oldStyle.path]:'text/css; charset=utf-8'};
  try{
   await allow(c,async r=>{
    const req=r.request(),k=requestPath(req);
    if(exactRoot(req,base)&&generation==='old')return sendRoot(r,oldIndex);
-   if(k===oldApp||k===oldTips){const b=old.data.get(k.slice(1));A.ok(b);return r.fulfill({status:200,contentType:oldMime[k],body:b});}
+   if(Object.hasOwn(oldMime,k)){const b=old.data.get(k.slice(1));A.ok(b);return r.fulfill({status:200,contentType:oldMime[k],body:b});}
    return r.continue();
   });
+  async function exactStyle(p,t,isOld){
+   const expected=isOld?cur.oldStyle:cur.style;
+   const requests=t.rows.filter(r=>r.type==='stylesheet'||/^\/(?:assets\/)?guide(?:\.[^/]*)?\.css$/.test(r.path));
+   A.deepEqual(requests,[{path:expected.path,type:'stylesheet'}],'exact generation CSS request without fallback');
+   A.equal(await p.evaluate(({path,sri})=>{
+    const links=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/^\/assets\/guide\.[0-9a-f]{64}\.css$/.test(new URL(l.href).pathname));
+    if(links.length!==1)return false;
+    const l=links[0];return new URL(l.href).pathname===path&&l.getAttribute('integrity')===sri&&!!l.sheet&&new URL(l.sheet.href).pathname===path&&l.sheet.cssRules.length>0;
+   },expected),true,'actual matching stylesheet applied');
+  }
   async function openHome(isOld){
    const p=await c.newPage();p.setDefaultTimeout(11000);const t=tracker(p,base);
    await p.goto(base);await ready(p,activeHome);
    A.deepEqual(t.views(),[cur.overview]);scripts(t,isOld?oldApp:appURL);
    A.equal(await p.locator('#guide-view-bootstrap').count(),isOld?0:1);
+   await exactStyle(p,t,isOld);
    return {p,t,isOld};
   }
   const existing=await openHome(true);generation='new';
@@ -264,10 +309,11 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
    A.equal(new URL(p.url()).hash,'#short-session-tip-30');A.equal(await p.evaluate(()=>history.length),depth+1);
    A.deepEqual(t.views(),[cur.overview,isOld?oldTips:cur.tips]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);scripts(t,isOld?oldApp:appURL,true);
   }
-  await journey(existing);
+  await journey(existing);await exactStyle(existing.p,existing.t,true);
   generation='old'; // rollback shell, immutable routes remain available
-  await journey(newcomer);
-  const rollback=await openHome(true);await journey(rollback);
+  await journey(newcomer);await exactStyle(newcomer.p,newcomer.t,false);
+  const rollback=await openHome(true);await journey(rollback);await exactStyle(rollback.p,rollback.t,true);
+  console.log('PASS',engine,'root binding exact old/new/rollback stylesheet request and applied SRI');
  }finally{await c.close();}
  console.log('PASS',engine,'root binding: native exact startup, rejected mismatches and reload, old/new open tabs and immutable rollback');
 };

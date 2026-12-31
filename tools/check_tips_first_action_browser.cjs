@@ -127,9 +127,11 @@ const base=new URL('/',process.argv[2]).href;
     // Attack vs Spell: the exact 1.0 examples remain in the existing optional glossary.
     const glossary=p.locator('#page-tips.active details:has(> .glossary)'),glossarySummary=glossary.locator(':scope > summary');
     const attackOrSpell=glossary.locator('#tip-attack-or-spell');
+    const spiritExample=glossary.locator('#tip-witch-spirit-example');
     a.equal(await glossary.count(),1);a.equal(await glossary.getAttribute('open'),null);
     a.equal(await glossarySummary.locator('span').first().innerText(),'New to PoE? A few terms that will help');
     a.ok(!(await attackOrSpell.isVisible()));
+    a.equal(await spiritExample.count(),1);a.ok(!(await spiritExample.isVisible()));
     await glossarySummary.press('Enter');a.equal(await glossary.getAttribute('open'),'');
     a.ok(await attackOrSpell.isVisible());
     a.equal(await attackOrSpell.innerText(),'Attack or Spell? Check the skill’s tags before spending points. In 1.0, Invoker’s Elemental Expression became an Attack with physical damage converted to elemental damage. Scale the attack and weapon, not Spell Damage. Arc is tagged Spell in the 1.0 game data, so don’t choose Attack Damage just because both look elemental.');
@@ -141,7 +143,7 @@ const base=new URL('/',process.argv[2]).href;
     a.equal(await mana.count(),1);a.equal(await mana.evaluate(el=>el.previousElementSibling?.id),'tip-attack-or-spell');
     a.equal(await mana.innerText(),'Running out of Mana? Check what the skill costs and how you recover Mana. For leech, check that something grants Mana Leech, whether your skill hits, and what damage type the leech uses. Lifetap spends Life instead of Mana; it cannot support a Spirit-reserving skill, so check that you can afford the Life cost. Oisín’s Oath is a Lineage support that changes Mana Leech from Physical to Elemental damage for supported hitting skills; it does not grant leech by itself.');
     a.deepEqual(await mana.locator('a').evaluateAll(as=>as.map(x=>[x.innerText,x.getAttribute('href'),x.target])),[['Lifetap','#cs101-lifetap',''],['Oisín’s Oath','#cs101-ois-n-s-oath','']]);
-    a.deepEqual(await glossary.locator('.glossary > p').evaluateAll(xs=>xs.map(x=>x.querySelector('strong').innerText)),['Ascendancy:','Skill / support gem:','Attack or Spell?','Running out of Mana?','Buff / nerf / rework:','Increased vs. more:','DoT:','Unique:']);
+    a.deepEqual(await glossary.locator('.glossary > p').evaluateAll(xs=>xs.map(x=>x.querySelector('strong').innerText)),['Ascendancy:','Skill / support gem:','Attack or Spell?','Running out of Mana?','Buff / nerf / rework:','Increased vs. more:','DoT:','Witch Spirit example (1.0.1):','Unique:']);
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     // Diagnostic only: exact synthetic native Mana links, no product ownership.
     // Event samples read DOM/entry state without geometry; geometry is sampled
@@ -319,7 +321,19 @@ const base=new URL('/',process.argv[2]).href;
      const timingUsable=manaObservationCalls.length===8&&manaObservationCalls.every(call=>call.status==='completed');
      console.log('MANA-NATIVE-OBSERVATION',JSON.stringify({engine:name,width,timingUsable,calls:manaObservationCalls,trace}));
     }
+    // Only the new worked example: reveal the actual text after the existing Mana return checks.
+    await spiritExample.scrollIntoViewIfNeeded();
+    await p.waitForFunction(text=>{const el=document.querySelector("#page-tips.active details[open]:has(> .glossary) #tip-witch-spirit-example");return !!el&&el.getBoundingClientRect().height>0&&el.innerText===text;},"Witch Spirit example (1.0.1): Suppose you have 100 Spirit available in your active weapon set, with no reservation modifiers or other active reservations. Once both skills are unlocked and at gem level 3, one Skeletal Sniper (tier 1) and one Skeletal Arsonist (tier 3) reserve 50 Spirit each: 100/100, with no room for another. Short on Spirit? Free up another reservation or reduce active summons. Recheck Skills after changing gear, gems, supports or weapon sets. Spirit reference ↗");
+    a.ok(await spiritExample.isVisible());a.equal(await spiritExample.innerText(),"Witch Spirit example (1.0.1): Suppose you have 100 Spirit available in your active weapon set, with no reservation modifiers or other active reservations. Once both skills are unlocked and at gem level 3, one Skeletal Sniper (tier 1) and one Skeletal Arsonist (tier 3) reserve 50 Spirit each: 100/100, with no room for another. Short on Spirit? Free up another reservation or reduce active summons. Recheck Skills after changing gear, gems, supports or weapon sets. Spirit reference ↗");
+    a.equal(await spiritExample.evaluate(el=>[...el.previousElementSibling.querySelectorAll('strong')].at(-1)?.innerText),'Spirit:');
+    a.deepEqual(await spiritExample.locator('a').evaluateAll(as=>as.map(x=>[x.innerText,x.getAttribute('href'),x.target,x.rel])),[
+     ['Skeletal Sniper','https://pathofmuffins.com/gems/skeletal-sniper','_blank','noopener noreferrer'],
+     ['Skeletal Arsonist','https://pathofmuffins.com/gems/skeletal-arsonist','_blank','noopener noreferrer'],
+     ['Spirit reference ↗','https://pathofmuffins.com/mechanics/spirit','_blank','noopener noreferrer']
+    ]);
+    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await glossarySummary.press('Enter');a.equal(await glossary.getAttribute('open'),null);a.ok(!(await attackOrSpell.isVisible()));
+    a.ok(!(await spiritExample.isVisible()));
 
     await rollout.press('Enter');await p.waitForFunction(()=>document.activeElement?.id==='history-upcoming-11223');
     await p.goBack();await p.waitForFunction(()=>document.activeElement?.matches('#page-tips [aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]'));
@@ -335,7 +349,7 @@ const base=new URL('/',process.argv[2]).href;
     a.deepEqual(await risks.locator(':scope > strong').allInnerTexts(),['White or blue, willing to replace the rolls?','Yellow, willing to lose a modifier?','Want different numbers?']);
     a.match((await steps.allInnerTexts()).join(' '),/white \(Normal\) weapon.*blue \(Magic\) with one modifier.*adds one random modifier if there’s room.*yellow \(Rare\) and keeps them, adding one more.*adds one random modifier to a Rare item if there’s room\./s);
     a.match((await risks.allInnerTexts()).join(' '),/four random modifiers, replacing the existing rolls.*replaces one random Rare modifier, so you could lose a good roll.*rerolls the numbers on existing modifiers, which can make them worse\./s);
-    a.deepEqual(await crafting.locator(':scope > p').allInnerTexts(),["Before spending an orb, compare the weapons you own. Trade league? Check for a ready-made upgrade. Solo Self-Found (no player trade)? Check a town vendor for a weapon you can equip and afford with gold. Save your orbs for a base worth improving.",'Think before you reroll: You could lose a good roll.']);
+    a.deepEqual(await crafting.locator(':scope > p').allInnerTexts(),["Before spending an orb, compare the weapons you own. Trade league? Open the in-game Market and search for a ready-made upgrade. Check the league, exact item, requirements and total price before confirming. Solo Self-Found (no player trade)? Check a town vendor for a weapon you can equip and afford with gold. Save your orbs for a base worth improving.",'Think before you reroll: You could lose a good roll.']);
     a.deepEqual(await crafting.evaluate(n=>[...n.children].map(x=>x.tagName)),['H3','P','OL','P','UL']);
     a.deepEqual(await crafting.locator('a').evaluateAll(anchors=>anchors.map(e=>[e.innerText,e.getAttribute('href'),e.target])),[["Orb of Transmutation","#item=currency%3Aorb-of-transmutation%3Aregular",""],["Orb of Augmentation","#item=currency%3Aorb-of-augmentation%3Aregular",""],["Regal Orb","#item=currency%3Aregal-orb%3Aregular",""],["Exalted Orb","#item=currency%3Aexalted-orb%3Aregular",""],["Orb of Alchemy","#item=currency%3Aorb-of-alchemy%3Aregular",""],["Chaos Orb","#item=currency%3Achaos-orb%3Aregular",""],["Divine Orb","#item=currency%3Adivine-orb%3Aregular",""]]);
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
