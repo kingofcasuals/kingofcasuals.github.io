@@ -490,6 +490,7 @@ try{
   }
   await amended.waitFor();
   await visibleAmendmentSummary(nav);
+  assert.equal(await amended.locator(':scope > summary').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Hide ▴');
   assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
   assert.equal(await nav.evaluate(()=>history.length),count+1);
   await nav.goBack();

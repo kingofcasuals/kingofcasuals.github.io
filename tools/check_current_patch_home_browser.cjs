@@ -327,6 +327,30 @@ const visible=loc=>loc.evaluate(n=>{
     assert.match(await coin.locator('tr').filter({hasText:'Hulking Form'}).innerText(),/Automatically updates existing coins/);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'coin table does not expand viewport');
     assert.match(await release.locator('#history-101-items').innerText(),/187 → 340 Evasion/);
+    const gearSection=release.locator('#history-101-items');
+    assert.equal(await gearSection.evaluate(n=>n.open),true);
+    const ringRolls=gearSection.locator(':scope > .roll-body > h5 + p').first();
+    const example="These are rolled modifiers, not the built-in effects of ring bases. GGG says a Divine Orb can update existing items to the new 1.0.1 ranges. For an eligible old ring, a Searing roll at 10% increased Fire Damage could become 12–14%. A Cauterising roll at 28% could become 24–28%, so you might lose damage. Check your other numerical rolls too, because a Divine Orb rerolls them.";
+    await ringRolls.scrollIntoViewIfNeeded();
+    await p.waitForFunction(copy=>{
+     const n=document.querySelector('#page-p100.active #history-101-items[open] > .roll-body > h5 + p'),r=n?.getBoundingClientRect();
+     return n?.innerText===copy&&r?.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
+    },example);
+    assert.equal(await ringRolls.innerText(),example);
+    const ringRanges=gearSection.locator(':scope > .roll-body > ul').first();
+    assert.deepEqual(await ringRanges.locator(':scope > li').evaluateAll(rows=>rows.map(n=>n.innerText.trim())),[
+     'Fire damage: Searing 8–12% → 12–14%; Sizzling 13–17% → 15–18%; Blistering 18–22% → 19–23%; Cauterising 23–28% → 24–28%.',
+     'Cold damage: Bitter 8–12% → 12–14%; Biting 13–17% → 15–18%; Alpine 18–22% → 19–23%; Snowy 23–28% → 24–28%.',
+     'Lightning damage: Charged 8–12% → 12–14%; Hissing 13–17% → 15–18%; Bolting 18–22% → 19–23%; Coursing 23–28% → 24–28%.',
+     'Chaos damage: Impure 8–12% → 12–14%; Tainted 13–17% → 15–18%; Clouded 18–22% → 19–23%; Darkened 23–28% → 24–28%.'
+    ]);
+    const amuletRanges=gearSection.locator(':scope > .roll-body > ul').nth(1);
+    assert.deepEqual(await amuletRanges.locator(':scope > li').evaluateAll(rows=>rows.map(n=>n.innerText.trim())),[
+     "Apprentice's: 9–14% → 14–18%.","Adept's: 15–20% → 19–23%.","Scholar's: 21–26% → 24–28%.",
+     "Professor's: 27–32% → 29–34%.","Occultist's: 33–38% → 35–41%.","Incanter's: 39–45% → 42–48%."
+    ]);
+    assert.equal(await gearSection.locator('input,select,button').count(),0,'worked example adds no controls');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'worked roll example does not expand viewport');
     assert.equal(await p.locator('#history-patch-100c-12865').count(),1);
     console.log(engine,width,height,'first-screen patch + exact History + disclosures + trusted Back passed');
    }finally{await p.close();}

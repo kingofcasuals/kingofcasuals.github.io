@@ -616,6 +616,8 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
     return {id,heading:title.textContent,paragraphs,choices,links:[...n.querySelectorAll('a')].map(a=>[a.id,a.textContent,a.getAttribute('href').replace(/^#item=/,'../#item='),a.target,a.rel])};
    });
   },craftingIds);
+  assert.equal(authoredCrafting[0].id,'tip-first-weapon-crafting');
+  assert.deepEqual(authoredCrafting[0].paragraphs,["Before spending an orb, compare the weapons you own. Trade league? Check for a ready-made upgrade. Solo Self-Found (no player trade)? Check a town vendor for a weapon you can equip and afford with gold. Save your orbs for a base worth improving.",'Think before you reroll: You could lose a good roll.']);
   assert.deepEqual(authoredCrafting.map(x=>x.links.length),[7,4,4,2]);
   assert.deepEqual(authoredCrafting.map(x=>x.choices.map(([type,items])=>[type,items.length])),[[['OL',4],['UL',3]],[],[],[]]);
   assert.equal(await craftingPage.getAttribute('href'),'./crafting-basics/');
