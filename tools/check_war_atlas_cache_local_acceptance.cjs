@@ -647,6 +647,22 @@ async function fitPoint(p,bx,by){
     A.match(await p.locator('#stats').innerText(),/32 \/ 99.*32 \/ 99.*35 \/ 99.*1 destroyed/s);
     A.equal(await p.locator('#event-status').innerText(),'No weapon-related flag supplied in this snapshot.');
     const findDestroyed=p.locator('#find-destroyed'),destroyedChoice=p.locator('#destroyed-choice');
+    const assertDestroyedPointerReveal=async(id,at)=>{
+     const state=await p.evaluate(async ({id,at})=>{
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      const heading=document.getElementById('detail-title'),facts=document.getElementById('details');
+      const source=facts.firstElementChild,name=facts.querySelector('h3');
+      const inspect=e=>{
+       if(!e)return {visible:false};
+       const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+       return {visible:r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&e.contains(document.elementFromPoint(x,y)),rect:[r.left,r.top,r.right,r.bottom]};
+      };
+      return {focused:document.activeElement===heading,heading:inspect(heading),source:inspect(source),name:inspect(name),
+       exactIdentity:name?.textContent==='Castle #'+id+' · Destroyed — no longer in play',exactObservation:source?.querySelector('time')?.dateTime===at};
+     },{id,at});
+     A.ok(state.focused&&state.heading.visible&&state.source.visible&&state.name.visible&&state.exactIdentity&&state.exactObservation,
+      'trusted pointer opens exact visible destroyed detail and observation: '+JSON.stringify({width,id,state}));
+    };
     A.equal(await findDestroyed.innerText(),'View destroyed castle #43');A.ok(await findDestroyed.isVisible());A.ok(await destroyedChoice.isHidden());
     const about=p.locator('#about-data'),result=p.locator('#event-official-result');
     A.equal(await about.getAttribute('open'),null);await eventResultBeforeMap(p,width);
@@ -704,6 +720,20 @@ async function fitPoint(p,bx,by){
     const selectedRuins=await fitPoint(p,1,16);A.ok(selectedRuins.hit&&selectedRuins.selected>=4,JSON.stringify(selectedRuins));
     await p.locator('#castle-select').selectOption('');
     A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[0,70,92]);
+    // The same current single-ruin control must reveal its exact detail from a real tap or pointer, not just keyboard.
+    if(width<400)await findDestroyed.tap();else await findDestroyed.click();
+    await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
+    await assertDestroyedPointerReveal(43,newest);
+    A.equal(await p.locator('#castle-select').inputValue(),'43');
+    A.equal(await p.locator('#history-select').inputValue(),newest);
+    A.equal(await p.locator('#owner-query').inputValue(),'#0');A.ok(await attack.isChecked());
+    A.equal(await p.locator('#filters [data-faction="Maraketh"]').getAttribute('aria-pressed'),'true');
+    A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[0,43,70,92]);
+    A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play) · Shown outside filters');
+    A.doesNotMatch(await p.locator('#details').innerText(),/Reported owner|Relative strength|Commanders|Reported under attack|Source flag/);
+    A.equal(await p.locator('#details dl').count(),0);A.equal(h.rawCalls(),0);
+    await p.locator('#castle-select').selectOption('');
+    A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[0,70,92]);
     await p.locator('#owner-clear').click();await p.locator('#filters [data-faction="all"]').click();
     await p.locator('#history-select').selectOption('2026-01-01T10:00:00Z');await waitText(p,'status','2026-01-01T10:00:00Z');
     A.ok(await destroyedChoice.isVisible());A.equal(await p.locator('#destroyed-count').textContent(),'2 destroyed castles');
@@ -711,8 +741,13 @@ async function fitPoint(p,bx,by){
     A.equal(await destroyedChoice.inputValue(),'');A.ok(await findDestroyed.isDisabled());
     await destroyedChoice.selectOption('44');await findDestroyed.click();
     await waitText(p,'details','Castle #44 · Destroyed — no longer in play');A.equal(await p.locator('#castle-select').inputValue(),'44');
-    A.ok(await p.locator('#castle-select').evaluate(e=>e===document.activeElement));
+    await assertDestroyedPointerReveal(44,'2026-01-01T10:00:00Z');
     A.equal(await p.locator('#history-select').inputValue(),'2026-01-01T10:00:00Z');
+    A.equal(await p.locator('#owner-query').inputValue(),'');
+    A.equal(await p.locator('#filters [data-faction="all"]').getAttribute('aria-pressed'),'true');
+    A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
+    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#leaderboard-owners').isEnabled(),false);
+    A.equal(h.rawCalls(),0);
     await noOverflow(p);const enlarged=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     const controls=await p.evaluate(()=>['destroyed-choice','find-destroyed'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {id,height:r.height,width:r.width,left:r.left,right:r.right,viewport:innerWidth};}));
     A.ok(controls.every(r=>r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=r.viewport+1),'enlarged destroyed shortcut controls retain their hit area: '+JSON.stringify(controls));
