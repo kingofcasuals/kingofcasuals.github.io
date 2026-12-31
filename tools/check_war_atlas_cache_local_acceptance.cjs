@@ -422,11 +422,40 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
     await p.locator('#castle-select').selectOption('');A.equal(await p.locator('#castle-selected-label').textContent(),'');A.ok(await p.locator('#castle-selected-label').isHidden());
     await p.locator('#owner-clear').click();
-    const lookup=p.locator('#show-owners'),rankButton=p.locator('#leaderboard-owners'),rankList=p.locator('#leaderboard-list'),rankScroll=p.getByRole('region',{name:'Player rankings'});
-    A.ok(await rankButton.isEnabled());A.equal(await rankButton.innerText(),'Show owners in leaderboard');
+    const lookup=p.locator('#show-owners'),rankJump=p.locator('#leaderboard-owner-controls'),rankList=p.locator('#leaderboard-list'),rankScroll=p.getByRole('region',{name:'Player rankings'});
+    A.equal(await p.locator('#leaderboard-owners').count(),0);A.equal(await lookup.count(),1);
+    A.equal(await rankJump.getAttribute('href'),'#owner-title');A.equal(await rankJump.innerText(),'Owner controls ↑');
+    A.equal(await rankJump.getAttribute('target'),null);A.ok(await lookup.isEnabled());A.equal(await lookup.innerText(),'Show owners');
+    const jumpTarget=p.locator('#owner-title');
+    const visibleHit=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));};
+    let jumped=false;
+    const jump=async(pointer=false)=>{
+     const before=p.url(),requests=h.requests.length,calls=h.rawCalls(),length=await p.evaluate(()=>history.length);
+     A.equal(before,target);
+     await rankJump.scrollIntoViewIfNeeded();A.ok(await rankJump.evaluate(visibleHit));
+     if(pointer){if(width<400)await rankJump.tap();else await rankJump.click();}
+     else await rankJump.press('Enter');
+     await p.waitForURL(target+'#owner-title');
+     // After native Back the next fragment navigation replaces the forward branch.
+     A.equal(await p.evaluate(()=>history.length),length+(jumped?0:1));jumped=true;
+     A.ok(await jumpTarget.evaluate(visibleHit));
+     if(!pointer){
+      A.ok(await jumpTarget.evaluate(e=>document.activeElement===e));
+      if(await lookup.isEnabled()){
+       await p.keyboard.press('Tab');
+       A.ok(await lookup.evaluate(e=>document.activeElement===e));A.ok(await lookup.evaluate(visibleHit));
+      }
+     }
+     A.equal(h.rawCalls(),calls);A.equal(h.requests.length,requests);
+    };
+    const jumpBack=async()=>{
+     const requests=h.requests.length,calls=h.rawCalls();
+     await p.goBack();await p.waitForURL(target);
+     A.equal(h.rawCalls(),calls);A.equal(h.requests.length,requests);
+    };
     A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),0);
     A.ok(await p.evaluate(()=>document.querySelector('.map-layout').compareDocumentPosition(document.querySelector('.leaderboard'))&Node.DOCUMENT_POSITION_FOLLOWING));
-    await rankButton.press('Enter');
+    await jump();await p.keyboard.press('Enter');
     await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),1);
     A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'loaded');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'false');
     await waitText(p,'leaderboard-status','2 reported owners · 3 of 100 castles in play');
@@ -436,14 +465,20 @@ async function fitPoint(p,bx,by){
     ]);
     A.equal(await rankList.locator('img').count(),0);A.equal(await rankScroll.count(),1);A.ok(await rankScroll.isVisible());
     await recordOwnerColumn(p,true);A.equal(h.rawCalls(),1);
-    A.equal(await lookup.innerText(),'Hide owners');A.equal(await rankButton.innerText(),'Hide leaderboard owners');
-    A.ok(await rankButton.evaluate(e=>e===document.activeElement));
+    A.equal(await lookup.innerText(),'Hide owners');
+    A.ok(await lookup.evaluate(e=>e===document.activeElement));
+    await jumpBack();
+    // Arrange the same ranking keyboard origin, now a navigation link.
+    await rankJump.focus();A.ok(await rankJump.evaluate(e=>e===document.activeElement));A.ok(await rankJump.evaluate(visibleHit));
     await p.keyboard.press('Tab');A.ok(await rankScroll.evaluate(e=>e===document.activeElement));
     const rankZoom=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     A.ok(await rankScroll.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&e.clientWidth>0&&e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).overflowY==='auto';}));
+    await rankJump.scrollIntoViewIfNeeded();A.ok(await rankJump.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.width>=44;}));
+    A.ok(await rankJump.evaluate(visibleHit));
     await rankZoom.evaluate(e=>e.remove());A.equal(h.rawCalls(),1);
-    // Both controls manage the same verified overlay. Hiding clears every rank without refetching.
-    await rankButton.press('Enter');A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),1);
+    // The ranking link merely navigates; the sole opt-in clears every rank without refetching.
+    await jump(true);await lookup.press('Enter');A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),1);
+    await jumpBack();
     await recordOwnerColumn(p,false);
     A.equal(await lookup.innerText(),'Show owners');
     A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'idle');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'true');
@@ -463,16 +498,17 @@ async function fitPoint(p,bx,by){
     await p.locator('#history-select').selectOption(older);await waitText(p,'status',older);
     A.equal(await p.locator('#status time').getAttribute('datetime'),older);A.match(await p.locator('#status').innerText(),/Viewing .*older snapshot/);
     A.equal(await lookup.isEnabled(),false);A.equal(await newestAttack.isEnabled(),false);A.equal(await newestAttack.isChecked(),false);await waitText(p,'attack-status','No attack flags supplied');A.equal(await owner.inputValue(),'');A.equal(await p.locator('#owner-results button').count(),0);
-    A.equal(await rankButton.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
+    A.equal(await lookup.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
     A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img/);
     A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),2);
+    await jump();A.equal(await lookup.isEnabled(),false);await jumpBack();A.equal(h.rawCalls(),2);
     await owner.fill('#95');A.equal(await p.locator('#owner-results button').count(),1);
     await openKeyboardCastleResult(p,width,95,older,'#95');A.equal(h.rawCalls(),2);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh');
     await p.locator('#owner-clear').click();await p.locator('#replay').press('End');await waitText(p,'status',newest);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
     A.equal(await lookup.isEnabled(),true);A.equal(await p.locator('#owner-results button').count(),0);A.equal(h.rawCalls(),2);
-    A.ok(await rankButton.isEnabled());A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
+    A.ok(await lookup.isEnabled());A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
     await p.locator('#history-disclosure summary').press('Enter');A.ok(await p.locator('#changes').isVisible());
     A.match(await p.locator('#changes').innerText(),/#1: Karui → Maraketh/);
     A.doesNotMatch(await p.evaluate(()=>JSON.stringify({local:Object.entries(localStorage),session:Object.entries(sessionStorage)})),/Fictional-Café|Fictional-<img/);
@@ -504,7 +540,7 @@ async function fitPoint(p,bx,by){
     await p.waitForFunction(()=>{const e=document.getElementById('changes-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
     A.ok(await p.locator('#changes').isVisible());A.equal(await p.locator('#history-select').inputValue(),newest);
     A.equal(await lookup.isEnabled(),false);A.equal(await newestAttack.isEnabled(),false);A.equal(await newestAttack.isChecked(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
-    A.equal(await rankButton.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
+    A.equal(await lookup.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
     A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img/);
     await recordOwnerColumn(p,false);
     A.equal(h.requests.length,noPoll,'expiry must make no requests');
@@ -589,7 +625,7 @@ async function fitPoint(p,bx,by){
     await recordOwnerColumn(p,false);A.equal(h.rawCalls(),0);
     A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
     A.equal(await p.locator('#attack-status').innerText(),'1 castle reported under attack; 2 of 100 have an explicit attack flag. Saved observation only. Missing flags do not mean castles were safe. Search matches and weapon flags remain visible when filtering.');
-    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#leaderboard-owners').isEnabled(),false);
+    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#leaderboard-owners').count(),0);
     A.equal(await p.locator('#owner-exact').isEnabled(),false);
     await attack.press('Space');A.ok(await attack.isChecked());A.deepEqual(await visible(),[33,94]);
     A.deepEqual(await p.locator('#castle-select option').evaluateAll(es=>es.map(e=>e.value)),['','33','94']);
@@ -772,7 +808,7 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#owner-query').inputValue(),'');
     A.equal(await p.locator('#filters [data-faction="all"]').getAttribute('aria-pressed'),'true');
     A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
-    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#leaderboard-owners').isEnabled(),false);
+    A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#leaderboard-owners').count(),0);
     A.equal(h.rawCalls(),0);
     await noOverflow(p);const enlarged=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     const controls=await p.evaluate(()=>['destroyed-choice','find-destroyed'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {id,height:r.height,width:r.width,left:r.left,right:r.right,viewport:innerWidth};}));

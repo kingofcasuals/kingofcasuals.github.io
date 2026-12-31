@@ -143,6 +143,114 @@ const base=new URL('/',process.argv[2]).href;
     a.deepEqual(await mana.locator('a').evaluateAll(as=>as.map(x=>[x.innerText,x.getAttribute('href'),x.target])),[['Lifetap','#cs101-lifetap',''],['Oisín’s Oath','#cs101-ois-n-s-oath','']]);
     a.deepEqual(await glossary.locator('.glossary > p').evaluateAll(xs=>xs.map(x=>x.querySelector('strong').innerText)),['Ascendancy:','Skill / support gem:','Attack or Spell?','Running out of Mana?','Buff / nerf / rework:','Increased vs. more:','DoT:','Unique:']);
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    // Diagnostic only: exact synthetic native Mana links, no product ownership.
+    // Event samples read DOM/entry state without geometry; geometry is sampled
+    // only at the three already-established fixture milestones per link.
+    const manaObservationCalls=[];
+    const observeMana=async(action,id=null)=>{
+     let timer,status='error';
+     try{
+      const out=await Promise.race([
+       p.evaluate(({action,id})=>{
+        if(action!=='install')return window.__kocManaTrace?.(action,id)||null;
+        const channels=['cs101-lifetap','cs101-ois-n-s-oath'];
+        const records=Object.fromEntries(channels.map(id=>[id,[]])),dropped=Object.fromEntries(channels.map(id=>[id,0]));
+        const anchor=id=>document.querySelector('#page-tips #tip-mana-sustain a[href="#'+id+'"]');
+        const anchorId=node=>node?channels.find(id=>anchor(id)===node)||null:null;
+        const route=value=>{
+         if(typeof value!=='string'||!value)return 'unavailable';
+         try{const u=new URL(value,location.href);return u.origin===location.origin&&u.pathname===location.pathname&&u.search===location.search?
+          (u.hash==='#page=tips'?'tips':channels.find(id=>u.hash==='#'+id)||'other'):'other';}catch{return 'unavailable';}
+        };
+        const keys=new Map();let issue=null,intent=null,sequence=0;
+        const key=value=>{
+         if(typeof value!=='string'||!value)return null;
+         if(!keys.has(value)){if(keys.size>=24)return null;keys.set(value,keys.size+1);}
+         return keys.get(value);
+        };
+        const entry=e=>e?[route(e.url),Number.isInteger(e.index)?e.index:null,key(e.key),typeof e.sameDocument==='boolean'?e.sameDocument:null]:null;
+        const nav=window.navigation,available=Boolean(nav&&typeof nav.entries==='function');
+        const row=()=>document.querySelector('#page-search-roadmap.active [data-eid="'+intent+'"]');
+        const detail=()=>row()?.querySelector('[data-current-support-roster-detail="1.0.1"]');
+        const focus=node=>node===document.body?'body':anchorId(node)|| (node&&row()?.querySelector('.toggle-label')===node?'support-toggle':'other');
+        const snapshot=()=>{
+         let entries=null;
+         if(available){
+          try{const current=nav.currentEntry,all=nav.entries();entries=current?[entry(current),entry(all[current.index-1]),entry(all[current.index+1])]:null;}
+          catch{issue='entry-read-unavailable';}
+         }
+         return {route:route(location.href),focus:focus(document.activeElement),entries,
+          tips:!!document.querySelector('#page-tips.active'),search:!!document.querySelector('#page-search-roadmap.active'),
+          glossary:!!document.querySelector('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain'),
+          row:!!row(),open:!!row()?.classList.contains('open'),detail:!!detail()};
+        };
+        const record=(phase,event,extra={})=>{
+         if(!intent)return;
+         if(records[intent].length>=40){dropped[intent]=Math.min(1000,dropped[intent]+1);return;}
+         try{records[intent].push({sequence:++sequence,phase,trusted:event?.isTrusted===true,...snapshot(),extra});}
+         catch{issue='event-read-unavailable';}
+        };
+        const geometry=()=>{
+         const el=anchor(intent),d=detail(),r=row(),active=document.activeElement;
+         const sticky=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+         const boxes=node=>node?[...node.getClientRects()].slice(0,8).map(b=>({
+          x:b.x,y:b.y,w:b.width,h:b.height,docTop:b.top+scrollY,
+          hit:!!(b.width&&b.height&&b.top>=sticky-.5&&b.bottom<=innerHeight+.5&&b.left>=0&&b.right<=innerWidth&&node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))
+         })):[];
+         return {scrollY,sticky,width:innerWidth,height:innerHeight,anchor:boxes(el),detail:boxes(d),toggle:boxes(r?.querySelector('.toggle-label')),active:active===el||active===r?.querySelector('.toggle-label')};
+        };
+        const guard=new AbortController(),options={capture:true,passive:true,signal:guard.signal};
+        window.addEventListener('keydown',event=>{
+         const id=anchorId(event.target);
+         if(event.key==='Enter'&&id){intent=id;record('keydown',event,{exactAnchor:document.activeElement===anchor(id),prevented:event.defaultPrevented});}
+        },options);
+        window.addEventListener('click',event=>{
+         if(!intent)return;
+         record('click',event,{exactAnchor:event.target===anchor(intent),detail:Number.isInteger(event.detail)?event.detail:null,prevented:event.defaultPrevented});
+        },options);
+        if(available){
+         nav.addEventListener('navigate',event=>{
+          const type=['push','replace','reload','traverse'].includes(event.navigationType)?event.navigationType:'unavailable';
+          record('navigate',event,{type,sameDocument:typeof event.destination?.sameDocument==='boolean'?event.destination.sameDocument:null,
+           hashChange:typeof event.hashChange==='boolean'?event.hashChange:null,exactSource:!!event.sourceElement&&event.sourceElement===anchor(intent),
+           source:event.sourceElement==null?'none':anchorId(event.sourceElement)||'other',target:route(event.destination?.url),
+           prevented:event.defaultPrevented,destinationKey:key(event.destination?.key),destinationIndex:Number.isInteger(event.destination?.index)?event.destination.index:null});
+         },options);
+         nav.addEventListener('currententrychange',event=>record('currententrychange',event,{
+          type:['push','replace','reload','traverse'].includes(event.navigationType)?event.navigationType:'unavailable',from:entry(event.from)}),options);
+        }
+        for(const type of ['popstate','hashchange']){
+         const extra=event=>type==='hashchange'?{oldRoute:route(event.oldURL),newRoute:route(event.newURL)}:{};
+         window.addEventListener(type,event=>record(type+'-capture',event,extra(event)),options);
+         window.addEventListener(type,event=>record(type+'-bubble',event,extra(event)),{...options,capture:false});
+        }
+        for(const type of ['focusin','focusout'])window.addEventListener(type,event=>record(type,event,{target:focus(event.target)}),options);
+        window.__kocManaTrace=(phase,id)=>{
+         if(phase==='finish'){
+          guard.abort();delete window.__kocManaTrace;return {available,issue,records,dropped};
+         }
+         if(!channels.includes(id)||!['before-enter','detail-ready','tips-returned'].includes(phase))return null;
+         if(phase==='before-enter')intent=id;
+         if(intent!==id){issue='intent-mismatch';return null;}
+         try{record(phase,null,geometry());}catch{issue='geometry-unavailable';}
+         if(phase==='tips-returned')intent=null;
+         return true;
+        };
+        return true;
+       },{action,id}).then(value=>({status:value==null?'unavailable':'completed',value}),()=>({status:'error',value:null})),
+       new Promise(resolve=>{timer=setTimeout(()=>resolve({status:'timeout',value:null}),1000);})
+      ]);
+      status=out.status;
+      return out.value;
+     }catch{return null;}finally{
+      clearTimeout(timer);
+      // A timed-out evaluate is not canceled by the race and may still finish.
+      // Keep host-call provenance separate from the page's eventual trace.
+      if(manaObservationCalls.length<8)manaObservationCalls.push({action,id,status});
+     }
+    };
+    await observeMana('install');
+    try{
     for(const [id,entity,slug,detailPattern] of [
      ['cs101-lifetap','Lifetap','lifetap',/Spend Life instead of Mana.*Spirit-reserving/s],
      ['cs101-ois-n-s-oath',"Oisín's Oath",'ois_n_s_oath',/Mana Leech on Elemental rather than Physical damage/]
@@ -155,6 +263,7 @@ const base=new URL('/',process.argv[2]).href;
       const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
       return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
      },id);
+     await observeMana('before-enter',id);
      await link.press('Enter');
      await p.waitForFunction(id=>location.hash==='#'+id&&!!document.querySelector('#page-search-roadmap.active [data-eid="'+id+'"] [data-current-support-roster-detail="1.0.1"]'),id);
      const row=p.locator('#page-search-roadmap.active [data-eid="'+id+'"]'),detail=row.locator('[data-current-support-roster-detail="1.0.1"]');
@@ -167,9 +276,16 @@ const base=new URL('/',process.argv[2]).href;
      a.equal(await p.locator('#search-global').inputValue(),entity+' 1.0.1');
      a.equal(await p.locator('#cat-global').inputValue(),'Support Gems');
      a.equal(await detail.locator('a[href="https://vaal.tools/gems/'+slug+'/"]').count(),1);
+     await observeMana('detail-ready',id);
      await p.goBack();
      await p.waitForFunction(()=>location.hash==='#page=tips'&&!!document.querySelector('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain'));
      a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     await observeMana('tips-returned',id);
+    }
+    }finally{
+     const trace=await observeMana('finish');
+     const timingUsable=manaObservationCalls.length===8&&manaObservationCalls.every(call=>call.status==='completed');
+     console.log('MANA-NATIVE-OBSERVATION',JSON.stringify({engine:name,width,timingUsable,calls:manaObservationCalls,trace}));
     }
     await glossarySummary.press('Enter');a.equal(await glossary.getAttribute('open'),null);a.ok(!(await attackOrSpell.isVisible()));
 

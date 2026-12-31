@@ -142,7 +142,7 @@ summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 }
 
 #background-mode{min-inline-size:0;max-inline-size:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.leaderboard #leaderboard-owners{justify-self:start;border-color:#a48750;color:#ffe09a;background:#302819;font-weight:700}
+.leaderboard #leaderboard-owner-controls{justify-self:start;display:flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;overflow-wrap:anywhere}
 .leaderboard-scroll{min-inline-size:0;max-inline-size:100%;max-block-size:28rem;overflow:auto;overscroll-behavior:contain}
 .leaderboard-scroll[hidden]{display:none}
 .leaderboard-scroll:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}

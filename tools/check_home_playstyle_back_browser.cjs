@@ -166,7 +166,10 @@ const opener='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]
   assert.equal(await click.evaluate(e=>e===document.activeElement),true);
   const held=(await measure()).count;
   if(width<400)await click.tap();else await click.click();
-  await playstyle.waitFor();
+  await playstyle.waitFor();await visible(heading);
+  assert.equal(hash(),'#home-playstyle-paths');
+  assert.equal((await measure()).active,'home-playstyle-paths','pointer landing focuses the same fully visible section');
+  assert.equal(await p.evaluate(()=>history.state?.homePlaystyleVisit??null),null,'pointer arrival does not mint a keyboard history marker');
   await p.goBack({waitUntil:'commit'});await home.waitFor();await settle();
   assert.equal((await measure()).count,held,'pointer Back does not replay the prior keyboard focus marker');
   await p.goto(base+'?cold=1#home-playstyle-paths',{waitUntil:'domcontentloaded'});
