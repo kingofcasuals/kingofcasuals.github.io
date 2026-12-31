@@ -18,6 +18,28 @@ async function exactStaticShell(){
 const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache-v4/'+s+'.json',target).href,s]));
 const now=new Date(Date.parse(newest)+60000);
 const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>{const e=document.getElementById(id);return e&&(e.innerText.includes(text)||(id==='status'&&e.querySelector('time')?.dateTime===text));},[id,text],{timeout:10000});
+// Native single-select accessible name must match its visible label exactly.
+// On failure, report only finite structural facts; do not expose option values or page text.
+async function assertNamedNativeSelect(p,roleLocator,id,name){
+ const count=await roleLocator.count();
+ if(count!==1){
+  const native=p.locator('#'+id);
+  const state=await p.evaluate(({id,name})=>{
+   const es=[...document.querySelectorAll('#'+id)],e=es[0];
+   if(!e)return {ids:0};
+   const box=e.getBoundingClientRect(),labels=[...(e.labels||[])],cs=getComputedStyle(e);
+   return {ids:es.length,isSelect:e instanceof HTMLSelectElement,multiple:e.multiple===true,size:e.size||0,
+    connected:e.isConnected,disabled:e.disabled===true,hidden:e.hidden===true,detailsOpen:e.closest('details')?.open===true,
+    visibleBox:box.width>0&&box.height>0,displayNone:cs.display==='none',visibilityHidden:cs.visibility==='hidden',
+    hasExplicitRole:e.hasAttribute('role'),explicitNameMatches:e.getAttribute('aria-label')===name,
+    labelCount:labels.length,visibleLabelMatches:labels.some(l=>[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()===name)};
+  },{id,name});
+  state.roleAnyName=await p.getByRole('combobox').and(native).count();
+  state.roleIncludingHidden=await p.getByRole('combobox',{includeHidden:true}).and(native).count();
+  state.labelExact=await p.getByLabel(name,{exact:true}).and(native).count();
+  A.equal(count,1,'native named select: '+JSON.stringify(state));
+ }
+}
 async function recordOwnerColumn(p,shown){
  const state=await p.evaluate(()=>{
   const table=document.querySelector('#records-disclosure .records-scroll table'),heading=document.getElementById('record-owner-heading');
@@ -607,6 +629,7 @@ async function fitPoint(p,bx,by){
     // Same snapshot is not a new selection; both distinct historical frames
     // start unchecked. Earlier flags are saved evidence, never current safety.
     const refreshSort=p.getByRole('combobox',{name:'Sort list',exact:true}),sortRequests=h.requests.length;
+    await assertNamedNativeSelect(p,refreshSort,'records-sort','Sort list');
     await refreshSort.selectOption('commanders-low');A.deepEqual(await visible(),[33,67,95]);A.equal(h.requests.length,sortRequests);
     const sameFrameRequests=h.requests.length;
     await p.locator('#refresh').press('Enter');
@@ -758,7 +781,7 @@ async function fitPoint(p,bx,by){
     const sortedHeader=()=>p.locator('#records-disclosure th[aria-sort]').evaluateAll(es=>es.map(e=>[e.textContent,e.getAttribute('aria-sort')]));
     const allIds=Array.from({length:100},(_,id)=>id),activeIds=allIds.filter(id=>id!==43);
     const strengthAsc=[97,98,99,...allIds.slice(0,97)].filter(id=>id!==43);
-    A.equal(await recordsSort.count(),1);A.equal(await recordsSort.inputValue(),'castle');
+    await assertNamedNativeSelect(p,recordsSort,'records-sort','Sort list');A.equal(await recordsSort.inputValue(),'castle');
     A.deepEqual(await recordsSort.locator('option').evaluateAll(es=>es.map(e=>[e.value,e.textContent])),
      [['castle','Castle number'],['commanders-high','Most commanders'],['commanders-low','Fewest commanders'],['strength-high','Highest strength'],['strength-low','Lowest strength']]);
     A.deepEqual(await listIds(),allIds);A.deepEqual(await sortedHeader(),[['Castle','ascending']]);
@@ -971,6 +994,7 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#history-disclosure').getAttribute('open'),null);A.ok(await selector.isHidden());
     await openChanges(p,older,newest,2);
     A.equal(await selector.inputValue(),'');A.ok(await selector.isEnabled());A.ok(await notice.isHidden());
+    await assertNamedNativeSelect(p,p.getByRole('combobox',{name:'Compare with an earlier saved time',exact:true}),'comparison-select','Compare with an earlier saved time');
     const exactOptions=await p.locator('#history-select option').evaluateAll(es=>es.slice(0,-2).map(e=>[e.value,e.textContent,e.title,e.getAttribute('aria-label')]));
     A.deepEqual((await opts()).slice(1),exactOptions);
     A.deepEqual(await rows(),[['1','#1: Karui → Maraketh'],['43','#43: Destroyed · recorded faction: Maraketh']]);
