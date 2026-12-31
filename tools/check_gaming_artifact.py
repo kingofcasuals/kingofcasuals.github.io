@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
+from archived_pick_review import REVIEW_DIGEST, OLD_GRAPH, CURRENT_GRAPH, SHARED_AFFECTED
 from campaign_rewards_page import OUTPUT as CAMPAIGN_REWARDS_OUTPUT, CANONICAL as CAMPAIGN_REWARDS_CANONICAL, render_campaign_rewards
 from crafting_basics_page import OUTPUT as CRAFTING_BASICS_OUTPUT, CANONICAL as CRAFTING_BASICS_CANONICAL, render_crafting_basics
 from war_atlas_static import payloads as war_atlas_payloads, retained as war_atlas_retained
@@ -144,10 +145,22 @@ def passive_map_files(authored):
         planned = json.loads((root / planner_graph).read_bytes())
         require(planned.get("schemaVersion") == 1 and planned.get("source", {}).get("commit") == commit and planned.get("source", {}).get("sha256") == raw_sha, "Visual planner graph source changed")
         require(planner_graph.split(".")[1] in (root / planner_loader).read_text(encoding="utf-8"), "Planner loader and graph differ")
+        review_asset = re.findall(r"const archivedReviewFile='\./(archived-pick-review\.[a-f0-9]{64}\.json)';", source_js)
+        if shell_name != "index.html":
+            require(review_asset == [f"archived-pick-review.{REVIEW_DIGEST}.json"]
+                    and html.count('id="archived-pick-review"') == 1, "Missing exact archived selected-pick comparison")
+            review_bytes = immutable(review_asset[0]).read_bytes()
+            require(0 < len(review_bytes) <= 25 * 1024, "Archived comparison exceeds its size ceiling")
+            review = json.loads(review_bytes)
+            require(review.get("schema") == 1 and review.get("old") == OLD_GRAPH and review.get("current") == CURRENT_GRAPH
+                    and [r["id"] for r in review.get("records", [])] == sorted(SHARED_AFFECTED | {"18849"}, key=int)
+                    and [r["id"] for r in review["records"] if r["removed"]] == ["18849"], "Archived comparison identity or coverage differs")
+        else:
+            require(not review_asset and 'id="archived-pick-review"' not in html, "Current planner must not load archived comparison")
         if shell_name != "index.html":
             archived = (data, set(deps), atlas)
     require('href="./passive-map/"' in (authored / "views/classes.html").read_text(encoding="utf-8"), "Visual map Classes link missing")
-    for legacy_name in ("map.d37560479afc2973853556d08e3ff118d9baf7d42c098ca28b3c5e7c0e63eb6d.js", "map.e2e33689b033beaed1c786edd7084d45ea13837c6b60ff14f3a53eb95f82c8d7.js"):
+    for legacy_name in ("map.d37560479afc2973853556d08e3ff118d9baf7d42c098ca28b3c5e7c0e63eb6d.js", "map.e2e33689b033beaed1c786edd7084d45ea13837c6b60ff14f3a53eb95f82c8d7.js", "map.672fd35402c2211d4de8069d51ae3a27d55ee917d86609db734a074d2b5e513b.js"):
         legacy_data, legacy_deps, legacy_atlas = closure(immutable(legacy_name).read_text(encoding="utf-8"))
         require(archived == (legacy_data, set(legacy_deps), legacy_atlas), "Deployed planner has distinct historical dependency closure")
     closure(immutable("map.648b36fd18c0718a76f3ce12a2c1e9740203e14fdf9f51d5aa014e19fc7495c9.js").read_text(encoding="utf-8"))

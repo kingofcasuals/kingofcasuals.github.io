@@ -8,6 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
+from archived_pick_review import archived_review_outputs
 
 TOOLS = Path(__file__).resolve().parent
 SOURCE = TOOLS / "passive_planner"
@@ -148,6 +149,16 @@ def main():
         elif not path.is_file() or path.read_bytes() != content:
             raise SystemExit(f"Planner bundle drift: {path.relative_to(TOOLS.parent)} (run {Path(__file__).name} --write)")
     print(f"PASS {len(outputs)} exact generated planner assets")
+    archived_outputs = archived_review_outputs(PUBLIC, SOURCE)
+    for name, content in archived_outputs.items():
+        path = PUBLIC / name
+        if args.write:
+            if name != "preview-1.0.0.html" and path.exists() and path.read_bytes() != content:
+                raise SystemExit(f"Refusing to replace immutable archive asset: {name}")
+            path.write_bytes(content)
+        elif not path.is_file() or path.read_bytes() != content:
+            raise SystemExit(f"Archived planner bundle drift: {path.relative_to(TOOLS.parent)} (run {Path(__file__).name} --write)")
+    print(f"PASS {len(archived_outputs)} exact generated archived comparison assets")
 
 
 if __name__ == "__main__":
