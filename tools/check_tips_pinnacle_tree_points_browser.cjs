@@ -4,6 +4,7 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
 const leagueCopy='Plan on three points for that league’s Atlas tree from a League Pinnacle Boss. The 1.0 change reduced the reward from six; it does not apply to Expedition.';
 const coreCopy='It takes 75 points to fill the Core Atlas tree in 1.0. Get them from marked Fortress maps or Atlas quest objectives. There are more points available than you need, so you can leave most Fortress maps for later. The old automatic Fortress completion mechanic is gone.';
 const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20League%20Pinnacle%20Bosses%20now%20award';
+const firstMap="After Act 6, use the World Map to reach the Ziggurat Refuge and speak to Doryani. Follow Legacy of the Precursors: test the Map Device, then take his Waystone reward when prompted. Select a reachable ordinary Atlas map, insert the Waystone, activate the device and enter a portal. Defeat its boss to complete the map, then speak to Doryani again. Run this map yourself, not through the Commander queue. Don’t count on unlimited revivals; the six maps above can fail on death.";
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const [width,height] of [[320,568],[390,780],[1920,1080]]){
   const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
@@ -34,7 +35,21 @@ const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20Leagu
    const waystone=commander.locator('xpath=preceding-sibling::article[1]');
    A.equal(await waystone.getAttribute('id'),'tip-atlas-waystone-level');
    A.equal(await waystone.locator('p').first().innerText(),'Look at the Waystone tooltip. It now shows the monster level of the area the Waystone will open.');
-   A.equal(await waystone.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=Waystone%20item%20popups');
+   const oldWaystoneSource=waystone.getByRole('link',{name:'GGG: Waystone tooltip changes ↗',exact:true});
+   A.equal(await oldWaystoneSource.getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=Waystone%20item%20popups');
+   const walkthrough=waystone.locator('#tip-first-atlas-map');
+   A.equal(await walkthrough.count(),1);
+   await walkthrough.waitFor({state:'visible'});
+   A.equal(await walkthrough.innerText(),firstMap);
+   A.equal(await waystone.locator(':scope > p').count(),3);
+   A.deepEqual(await waystone.locator('a').evaluateAll(es=>es.map(e=>[e.innerText,e.getAttribute('href'),e.target,e.rel])),[
+    ['GGG: Waystone tooltip changes ↗','https://pathofexile2.com/community/post/683#:~:text=Waystone%20item%20popups','_blank','noopener noreferrer'],
+    ['Quest steps ↗','https://poe2db.tw/us/Legacy_of_the_Precursors','_blank','noopener noreferrer'],
+    ['Waystones and map rules ↗','https://poe2db.tw/us/Waystones','_blank','noopener noreferrer']
+   ]);
+   const failure=waystone.locator('xpath=preceding-sibling::article[1]');
+   A.equal(await failure.getAttribute('id'),'tip-atlas-map-failures');
+   A.equal(await failure.locator('p').first().innerText(),'The Jade Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch Halls, and The Matriarch Halls can no longer be repeated after you die in that attempt.');
    const hideout=p.locator('#tip-101-hideout-restart');
    await hideout.waitFor();
    A.match(await hideout.innerText(),/Can’t load into your hideout after 1[.]0[.]1[?] Restart the game[.] GGG confirmed the fix on Dec[.] 23[.]/);
@@ -43,20 +58,25 @@ const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20Leagu
    A.equal(await support.getAttribute('target'),'_blank');
    A.equal(await support.getAttribute('rel'),'noopener noreferrer');
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   // Native Tab from the preceding card reaches both distinct current sources.
+   // Native Tab from the original Waystone source reaches both new exact sources,
+   // then both original Commander sources in order.
+   const additions=[
+    waystone.getByRole('link',{name:'Quest steps ↗',exact:true}),
+    waystone.getByRole('link',{name:'Waystones and map rules ↗',exact:true})
+   ];
    const sources=await commander.getByRole('link').all();
    A.equal(sources.length,2);
-   await waystone.getByRole('link').press('Tab');
-   for(const [i,source] of sources.entries()){
+   await oldWaystoneSource.press('Tab');
+   for(const [i,source] of [...additions,...sources].entries()){
     if(i)await p.keyboard.press('Tab');
-    A.ok(await source.evaluate(e=>document.activeElement===e),'native Commander source focus');
+    A.ok(await source.evaluate(e=>document.activeElement===e),i<2?'native first-map source focus':'native Commander source focus');
     // Independent geometry check after normal scrolling; focus must not move.
     A.ok(await source.evaluate(async e=>{
      e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
      const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
      return document.activeElement===e&&[...e.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
-    }),'focused Commander source has a reachable line');
+    }),i<2?'focused first-map source has a reachable line':'focused Commander source has a reachable line');
    }
    A.deepEqual(await p.evaluate(()=>[location.hash,history.length]),initial);
    await summary.press('Space');
