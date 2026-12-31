@@ -26,6 +26,45 @@ try{for(const [width,height] of [[320,568],[390,844],[667,375],[1280,900]]){
   await input.press('Enter');assert.deepEqual(await resultIds(),['5162'],'Explicit Search submits the draft');
  }
  }
+ // Keep the existing class-start, query and geometry checks above. A
+ // shared location does not switch the actual selected class or saved draft.
+ await q('planner-choose').press('Enter');
+ await q('planner-class').selectOption('7');await q('planner-ascendancy').selectOption('Sorceress1');
+ await q('planner-apply').press('Enter');
+ const pane=q('node'),rootLink=pane.locator('a[href="../#passive-node-101=54447"]');
+ assert.equal(await pane.locator('h2').textContent(),'Sorceress starting point');
+ assert.equal(await rootLink.count(),1);
+ await input.fill('4739');await input.press('Enter');
+ assert.deepEqual(await resultIds(),['4739']);
+ await q('results').locator('button').first().press('Enter');
+ assert.equal(await pane.locator('h2').textContent(),'Spell Damage');
+ await q('planner-allocate').press('Enter');
+ const picks=q('planner-summary').locator('.planner-pick');
+ assert.equal(await picks.count(),1);
+ assert.equal(await picks.getByText('10% increased Spell Damage',{exact:true}).count(),1);
+ await q('planner-class-start').press('Enter');
+ assert.equal(await pane.locator('h2').textContent(),'Sorceress starting point');assert.equal(await rootLink.count(),1);
+ const draftWitness=()=>p.evaluate(()=>{
+  const draft=history.state?.kocPlannerDraft;
+  return {hash:location.hash,length:history.length,draft,stored:localStorage.getItem('kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a')};
+ });
+ const beforeInspect=await draftWitness(),facts=await q('planner-summary').locator('.planner-facts').innerText();
+ assert.ok(typeof beforeInspect.draft==='string'&&beforeInspect.draft.length>0&&beforeInspect.stored===beforeInspect.draft);
+ await q('planner-inspect').press('Enter');
+ assert.equal(await pane.locator('h2').textContent(),'Sorceress & Witch shared starting point');
+ assert.equal(await rootLink.count(),1);assert.equal(await q('map').getAttribute('data-mode'),'inspect');
+ assert.equal(await q('planner-summary').isVisible(),false);
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'enable-planner');
+ assert.ok(JSON.stringify(await draftWitness())===JSON.stringify(beforeInspect),'Inspect must preserve the exact saved plan and visit');
+ await q('enable-planner').press('Enter');
+ await q('planner-summary').waitFor({state:'visible'});
+ assert.equal(await pane.locator('h2').textContent(),'Sorceress starting point');
+ assert.equal(await rootLink.count(),1);
+ assert.equal(await q('planner-class').inputValue(),'7');assert.equal(await q('planner-ascendancy').inputValue(),'Sorceress1');
+ assert.equal(await picks.count(),1);
+ assert.equal(await picks.getByText('10% increased Spell Damage',{exact:true}).count(),1);
+ assert.equal(await q('planner-summary').locator('.planner-facts').innerText(),facts);
+ assert.ok(JSON.stringify(await draftWitness())===JSON.stringify(beforeInspect),'Return must preserve the exact saved plan and visit');
  console.log('PASS',engine,width,height,'Class and Ascendancy Start preserve the submitted query');
  }finally{await p.close();}
 }}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

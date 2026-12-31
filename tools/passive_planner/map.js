@@ -331,6 +331,19 @@ let resumeAttribute=null;
 function attributeStart(id){
  return resumeAttribute?.id===id&&resumeAttribute.state===planState?'s':planState.lastAttribute;
 }
+// Explain a shared playable start only from the already validated graph.
+function sharedClassStartName(raw,graph,id,chosenClassId){
+ if(raw?.nodes?.[id]?.kind!=='class-start')return null;
+ const rows=Object.entries(graph?.classes||{}).filter(([key,entry])=>{
+  const c=raw.classes?.[key];
+  return entry.root===id&&c?.startId===id&&c.previewStatus==='normal'&&typeof c.name==='string'&&c.name.length>0;
+ });
+ if(rows.length!==2)return null;
+ const names=rows.map(([key])=>[key,raw.classes[key].name]);
+ if(names[0][1]===names[1][1])return null;
+ names.sort((a,b)=>Number(b[0]===chosenClassId)-Number(a[0]===chosenClassId)||a[1].localeCompare(b[1]));
+ return names.map(x=>x[1]).join(' & ')+' shared starting point';
+}
 function show(id,{center=false,focus=false,keyboardAction=false}={}){
  if(id!==node)resumeAttribute=null;
  if(center||focus||id!==node)$("planner-passive-details").open=true;
@@ -339,7 +352,9 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  if(routePreview?.target!==id)clearRoute();
  if(node!==id)jewelRadiusIndex=-1;
  node=id;
- const n=data.nodes[id], target=$('node'), heading=el('h2',nameOf(id));heading.tabIndex=-1;
+ const n=data.nodes[id], target=$('node');
+ const inspectStart=!planVisible&&planner?.sharedClassStartName(id,planState?.classId);
+ const heading=el('h2',inspectStart||nameOf(id));heading.tabIndex=-1;
  const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
  const showMap=el('button','Show on map');showMap.type='button';showMap.id='planner-show-selected-map';
  showMap.setAttribute('aria-controls','map');showMap.onclick=revealSelectedPassive;
@@ -1455,6 +1470,7 @@ async function loadPlannerController(){
    const projected=engine.projectNode(s,id);
    return projected?{...projected,supported:true,sprite:null}:{supported:false};
   },
+  sharedClassStartName(id,chosenClassId){return sharedClassStartName(raw,graph,id,chosenClassId)},
   rootName(s,id){return id===graph.classes[s.classId].root?raw.classes[s.classId].name+' starting point':s.ascendancyId&&id===graph.ascendancies[s.ascendancyId].root?raw.ascendancies[s.ascendancyId].name+' starting point':null},
   changeAscendancy:engine.changeAscendancy,
   start({classId,ascendancyId}){
