@@ -69,8 +69,10 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     const row=archiveRow(id),toggle=row.locator('.toggle-label'),link=archiveLink(id);
     await row.waitFor();await row.scrollIntoViewIfNeeded();
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    assert.equal(await toggle.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Show ▾');
     if(keyboard)await toggle.press('Enter');else await toggle.click();
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.equal(await toggle.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Hide ▴');
     await link.scrollIntoViewIfNeeded();
     if(keyboard)await link.focus();
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

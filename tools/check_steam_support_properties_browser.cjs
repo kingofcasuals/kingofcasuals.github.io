@@ -221,7 +221,9 @@ const base=new URL('/',process.argv[2]).href;
             const sub=steam.locator('details.core-roll').filter({hasText:label+' by effect level'});
             assert.equal(await sub.count(),1,id);assert.equal(await sub.locator(':scope > summary').innerText(),label+' by effect level',id);
             mark(p,'projectile Steam level drawer '+id+' '+label);
+            assert.equal(await sub.locator(':scope > summary').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'▾',id);
             await sub.locator(':scope > summary').press('Enter');
+            assert.equal(await sub.locator(':scope > summary').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'▴',id);
             assert.deepEqual(await sub.locator('li').allTextContents(),Object.entries(value).map(([lv,v])=>'Lv '+lv+' — '+v),id);
           }
         }

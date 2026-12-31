@@ -65,11 +65,11 @@ try{
   a.equal(await sources.count(),1);a.equal(await sources.evaluate(e=>e.open),false);
   a.equal(await sourceSummary.innerText(),'Sources');
   const sourceBox=await sourceSummary.boundingBox();a.ok(sourceBox&&sourceBox.height>=44&&sourceBox.width>=44);
-  a.equal(await sourceSummary.locator('.roll-cue').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Expand ▾');
+  a.equal(await sourceSummary.locator('.roll-cue').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Show ▾');
   a.equal(await sourceLinks.count(),4);a.equal(await sourceLinks.and(p.locator(':visible')).count(),0);
   const sourceOrigin=await p.evaluate(()=>[location.hash,history.length]);
   await sourceSummary.press('Enter');a.equal(await sources.evaluate(e=>e.open),true);
-  a.equal(await sourceSummary.locator('.roll-cue').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Roll Up ▴');
+  a.equal(await sourceSummary.locator('.roll-cue').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Hide ▴');
   a.ok(await sourceSummary.evaluate(e=>document.activeElement===e));
   a.deepEqual(await sourceLinks.evaluateAll(es=>es.map(e=>[e.textContent,e.getAttribute('href'),e.target,e.rel])),[
    ['GGG 1.0 notes ↗','https://pathofexile2.com/community/post/683#:~:text=Fixed%20a%20bug%20where%20the%20Twisted%20Empyrean%20unique%20Mace','_blank','noopener noreferrer'],
@@ -82,6 +82,7 @@ try{
   await p.keyboard.press('Shift+Tab');a.ok(await sourceSummary.evaluate(e=>document.activeElement===e));
   a.equal(await gear.getByRole('link',{name:/GGG 1.0 notes/}).count(),15);
   await sourceSummary.press('Enter');a.equal(await sources.evaluate(e=>e.open),false);
+  a.equal(await sourceSummary.locator('.roll-cue').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Show ▾');
   a.ok(await sourceSummary.evaluate(e=>document.activeElement===e));
   a.equal(await sourceLinks.and(p.locator(':visible')).count(),0);
   a.deepEqual(await p.evaluate(()=>[location.hash,history.length]),sourceOrigin);

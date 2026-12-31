@@ -53,8 +53,11 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
         assert.ok(info.fits,JSON.stringify(info));
        }
        const roll=results.locator('.patch-summary-roll > summary').first();
+       assert.equal(await roll.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Show ▾');
        await roll.press('Enter');assert.ok(await roll.evaluate(e=>e.parentElement.open));
+       assert.equal(await roll.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Hide ▴');
        await roll.press('Enter');assert.ok(!(await roll.evaluate(e=>e.parentElement.open)));
+       assert.equal(await roll.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Show ▾');
       }
      }
      if(width>680){
@@ -106,8 +109,11 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
         assert.deepEqual([await header.locator('.ver-pill').innerText(),await header.locator('.tier-pill').innerText(),await header.locator('.release-date').innerText(),await header.locator('a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')))],expected);
         for(const part of await header.locator('.ver-pill,.tier-pill,.release-date,a').all())assert.ok(await part.isVisible());
         const roll=block.locator('.patch-summary-roll > summary');
+        assert.equal(await roll.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Show ▾');
         await roll.press('Enter');assert.ok(await roll.evaluate(el=>el.parentElement.open));
+        assert.equal(await roll.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Hide ▴');
         await roll.press('Space');assert.equal(await roll.evaluate(el=>el.parentElement.open),false);
+        assert.equal(await roll.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Show ▾');
        }
       }
       if(check){

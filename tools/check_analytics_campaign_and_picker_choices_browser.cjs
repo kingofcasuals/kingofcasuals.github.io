@@ -11,6 +11,8 @@ for(const width of [320,390,1920]){
   await draw.waitFor();
   A.equal(await draw.getAttribute('open'),null);
   A.equal(await draw.locator(':scope > summary').innerText(),'Find what changed');
+  const closedCue=await draw.locator(':scope > summary > .roll-cue').evaluate(e=>{const s=getComputedStyle(e,'::after');return [s.content.replace(/^"|"$/g,''),e.closest('details').open,s.transform];});
+  A.deepEqual(closedCue.slice(0,2),['',false]);A.notEqual(closedCue[2],'none');
   A.ok(await ana.evaluate(root=>{
    const head=root.querySelector(':scope > .sec-head'),drawer=root.querySelector(':scope > .coverage-drawer'),label=root.querySelector(':scope > #analytics-retrospective-title'),grid=root.querySelector(':scope > .charts-grid'),changes=root.querySelector(':scope > .momentum-changes');
    return head?.nextElementSibling===drawer&&drawer?.nextElementSibling===changes&&changes?.nextElementSibling===label&&label?.nextElementSibling===grid
@@ -39,6 +41,8 @@ for(const width of [320,390,1920]){
   await growth.locator(':scope > summary').press('Enter');
   await draw.locator(':scope > summary').press('Enter');
   A.notEqual(await draw.getAttribute('open'),null);
+  const openCue=await draw.locator(':scope > summary > .roll-cue').evaluate(e=>{const s=getComputedStyle(e,'::after');return [s.content.replace(/^"|"$/g,''),e.closest('details').open,s.transform];});
+  A.deepEqual(openCue.slice(0,2),['',true]);A.notEqual(openCue[2],'none');A.notEqual(openCue[2],closedCue[2]);
   A.equal(await draw.locator('.kpi,.kpi-grid').count(),0);
   A.doesNotMatch(await draw.innerText(),/Checked entries|Draft records|Campaign Scope|Patches Tracked/i);
   const lookup=[
