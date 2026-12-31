@@ -51,6 +51,31 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await q.fill('Temporalis');await patch.selectOption('0.1.0b');await empty.waitFor();
   await a.locator('.toolbar').getByRole('button',{name:'Reset',exact:true}).press('Enter');
   assert.equal(await q.inputValue(),'');assert.equal(await patch.inputValue(),'ALL');
+  // Exact former-event boundary: current comparisons do not relabel the archive.
+  await patch.selectOption('0.5.5');await q.fill('Viridian Wildwood');
+  const former=list.locator('.entry-row[data-eid="p055-lg-1"]'),formerToggle=former.getByRole('button',{name:'Details for Forbidden Rites Event League & Viridian Wildwood',exact:true});
+  await former.waitFor();assert.equal(await former.count(),1);
+  await former.scrollIntoViewIfNeeded();await formerToggle.focus();
+  const formerCopy="Ritual reward rerolls are still in 1.0.1. Don’t plan around the old Forbidden Rites Boss Ritual chains, Sacred Blooms or Viridian Wildwood: their return isn’t confirmed. Current Crimson Wildwood has Sanguar monsters.";
+  await p.waitForFunction(({copy})=>{
+   const row=document.querySelector('#page-archive.active #container-archive [data-eid="p055-lg-1"]'),d=row?.querySelector('.e-delta');
+   const r=d?.getBoundingClientRect();return r&&r.width>0&&r.height>0&&d.innerText===copy;
+  },{copy:formerCopy});
+  assert.equal(await former.locator('.e-delta').innerText(),formerCopy);
+  assert.equal(await formerToggle.getAttribute('aria-expanded'),'false');
+  const origin=await state();await p.keyboard.press('Enter');
+  const formerDetail=former.locator('.entry-detail');
+  assert.equal(await formerToggle.getAttribute('aria-expanded'),'true');
+  assert.match(await formerDetail.innerText(),/Boss Rituals stacked bosses across a chain of campaign encounters/);
+  assert.match(await formerDetail.innerText(),/The old Viridian Wildwood Unique Map was disabled/);
+  const refs=await formerDetail.locator('.entity-refs a').evaluateAll(as=>as.map(a=>[a.getAttribute('href'),a.innerText.trim(),a.target,a.rel]));
+  assert.deepEqual(refs,[["https://www.pathofexile.com/forum/view-thread/4000864#:~:text=The%20Viridian%20Wildwood%20Unique%20Map%20has%20been%20disabled", "Forbidden Rites Event League & Viridian Wildwood ↗", "_blank", "noopener noreferrer"], ["https://pathofexile2.com/community/post/33477", "GGG 1.0.1 Hotfix 6 — Ritual reward rerolls ↗", "_blank", "noopener noreferrer"], ["https://pathofexile2.com/community/post/24252", "GGG 1.0.1 — Crimson Wildwood ↗", "_blank", "noopener noreferrer"]]);
+  assert.equal(await formerDetail.locator('.source-line a').getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/4000864');
+  assert.match(await formerDetail.innerText(),/Patch 0\.5\.5/);
+  assert.equal(await formerToggle.evaluate(x=>document.activeElement===x),true);
+  await p.keyboard.press('Enter');assert.equal(await formerToggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await q.inputValue(),'Viridian Wildwood');assert.equal(await patch.inputValue(),'0.5.5');assert.deepEqual(await state(),origin);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await open('#patch=0.1.0b');await p.waitForFunction(()=>document.querySelector('#ver-archive').value==='0.1.0b');
   await q.fill('Temporalis');await reset.waitFor();assert.equal(await p.evaluate(()=>location.hash),'#patch=0.1.0b');
   await p.close();console.log('PASS',e,width,'Archive no-match clears filters without erasing query, bookmarks and full Reset unchanged');

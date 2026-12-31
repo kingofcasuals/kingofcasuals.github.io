@@ -1256,7 +1256,16 @@ function renderCurrentSupportRosterDetails(row){
   row.familyTier?'Support family rank '+row.familyTier:null,row.attribute?'Socketing adds 5 '+row.attribute+' to your total Support Gem requirement':null].filter(Boolean);
  const sources=[link('https://vaal.tools/gems/'+row.slug+'/','Vaal Tools 1.0.1'),link('https://poe2db.tw/us/'+row.db,'PoE2DB')];
  if(row.muffins)sources.push(link('https://pathofmuffins.com/gems/'+row.muffins,'Path of Muffins 1.0.1'));
- return '<section class="plain-take" data-current-support-roster-detail="1.0.1"><p><strong>Current game data · 1.0.1</strong></p><p>'+esc(row.delta)+'</p><p>'+esc(facts.join(' · '))+'</p><p>'+sources.join(' · ')+'</p><p><a class="entity-link" href="#'+esc(row.id)+'">Direct gem link ↗</a></p></section>';
+ const keywordNotes={
+  "cs101-concussive-spells":"Daze: The affected enemy takes 50% more Stun Buildup for 8 seconds by default.",
+  "cs101-culling-strike-i":"Cull finishes low-Life enemies. Default thresholds: 10% of maximum Life for Rare enemies, 5% for Unique enemies. These are checked before the hit’s damage; modifiers can change them.",
+  "cs101-defy-i":"Lucky hit damage is rolled twice and uses the higher result, not double damage. Normally, you are Surrounded with at least 5 enemies within 3 metres; modifiers can reduce the required count.",
+  "cs101-defy-ii":"Lucky hit damage is rolled twice and uses the higher result, not double damage. Normally, you are Surrounded with at least 5 enemies within 3 metres; modifiers can reduce the required count.",
+  "cs101-maim":"Maim applies 30% slower Movement Speed and 15% reduced Evasion Rating, lasting 4 seconds by default.",
+  "cs101-opening-move":"Daze: The affected enemy takes 50% more Stun Buildup for 8 seconds by default.",
+ };
+ const keyword=Object.hasOwn(keywordNotes,row.id)?'<p data-current-support-keyword>'+esc(keywordNotes[row.id])+'</p>':'';
+ return '<section class="plain-take" data-current-support-roster-detail="1.0.1"><p><strong>Current game data · 1.0.1</strong></p><p>'+esc(row.delta)+'</p>'+keyword+'<p>'+esc(facts.join(' · '))+'</p><p>'+sources.join(' · ')+'</p><p><a class="entity-link" href="#'+esc(row.id)+'">Direct gem link ↗</a></p></section>';
 }
 function hasLazyClientNumbers(entry){return CLIENT_NUMERIC_ROUTES.has(entry.id);}
 const CLIENT_NUMERIC_REQUESTS=new Map();
@@ -5421,6 +5430,11 @@ function showHomeFromHash(event){
  const nativeInstant=Boolean(pagesOrigin&&nativeOwner?.visit===activeMediaVisit&&nativeOwner.receipt===pagesOrigin);
  const restore=['p100','search-roadmap'].includes(currentPage)&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
+ const searchOrigin=restore&&!restoreSynergy&&currentPage==='search-roadmap'&&
+  event?.isTrusted===true&&event.type==='hashchange'&&event.oldURL&&event.newURL===location.href&&
+  event.oldURL.split('#')[0]===location.href.split('#')[0]&&new URL(event.oldURL).hash==='#page=search-roadmap'&&
+  ['','#page=overview'].includes(location.hash)&&document.getElementById('page-overview')
+  ?{token:homeSearchReturnToken,hash:location.hash,entryKey:window.navigation?.currentEntry?.key||null}:null;
  const savedSynergy=skillSynergyReturnPosition;
  const synergyOrigin=restoreSynergy&&savedSynergy?.token===skillSynergyReturnToken&&
   event?.isTrusted&&event.oldURL&&new URL(event.oldURL).hash==='#skill-synergy'&&savedSynergy.from===location.hash&&
@@ -5432,7 +5446,7 @@ function showHomeFromHash(event){
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentId===watchlistDocumentId?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
   // Preserve the native Home reading position for this exact paired return.
-  const keepPosition=restoreSynergy;
+  const keepPosition=restoreSynergy||!!searchOrigin;
   goPageReady('overview',false,keepPosition);
   if(pagesOrigin&&document.activeElement===pagesToggle){
    const displaced=scrollY!==pagesOrigin.y;
@@ -5476,6 +5490,29 @@ function showHomeFromHash(event){
    if(animations.length)Promise.allSettled(animations.map(a=>a.finished)).then(()=>requestAnimationFrame(finish));
    else requestAnimationFrame(finish);
   }else if(restoreSynergy)revealGuideFocus(target);
+  else if(searchOrigin&&target){
+   // Only this paired Home search return owns the field's sticky-safe reveal.
+   const seq=guideViewSequence;
+   const owns=()=>seq===guideViewSequence&&currentPage==='overview'&&location.hash===searchOrigin.hash&&
+    history.state?.homeSearchOrigin===searchOrigin.token&&
+    (!searchOrigin.entryKey||window.navigation?.currentEntry?.key===searchOrigin.entryKey)&&
+    target.isConnected&&document.activeElement===target&&target.matches('#page-overview.active #home-build-query');
+   const align=()=>{
+    if(!owns())return;
+    const v=window.visualViewport,top=Math.max(v?.offsetTop||0,globalSearchViewportTop());
+    const bottom=(v?.offsetTop||0)+(v?.height||innerHeight),r=target.getBoundingClientRect();
+    if(r.height&&bottom>top&&(r.top<top||r.bottom>bottom)){
+     const dy=r.height<=bottom-top?(r.top+r.bottom-top-bottom)/2:r.top-top;
+     window.scrollBy({top:dy,behavior:'instant'});
+    }
+   };
+   align();
+   const allowed=itemArrival(searchOrigin.hash,true);
+   const finish=()=>{if(allowed())align();};
+   const animations=target.closest('.page-view.active')?.getAnimations().filter(a=>a.pending||a.playState==='running')||[];
+   if(animations.length)Promise.allSettled(animations.map(a=>a.finished)).then(()=>requestAnimationFrame(finish));
+   else requestAnimationFrame(finish);
+  }
   else target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
  });
 }

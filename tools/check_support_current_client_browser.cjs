@@ -146,6 +146,21 @@ const base=new URL('/',process.argv[2]).href;
     const detail=row.locator('[data-current-support-roster-detail="1.0.1"]');
     const text=await paintedDetail('cs101-'+slug,name,'#page=search-roadmap',content);
     assert.match(text,content);
+    const keywordNotes={
+     "concussive-spells":"Daze: The affected enemy takes 50% more Stun Buildup for 8 seconds by default.",
+     "culling-strike-i":"Cull finishes low-Life enemies. Default thresholds: 10% of maximum Life for Rare enemies, 5% for Unique enemies. These are checked before the hit’s damage; modifiers can change them.",
+     "defy-i":"Lucky hit damage is rolled twice and uses the higher result, not double damage. Normally, you are Surrounded with at least 5 enemies within 3 metres; modifiers can reduce the required count.",
+     "defy-ii":"Lucky hit damage is rolled twice and uses the higher result, not double damage. Normally, you are Surrounded with at least 5 enemies within 3 metres; modifiers can reduce the required count.",
+     "maim":"Maim applies 30% slower Movement Speed and 15% reduced Evasion Rating, lasting 4 seconds by default.",
+     "opening-move":"Daze: The affected enemy takes 50% more Stun Buildup for 8 seconds by default.",
+    };
+    const keyword=detail.locator(':scope > p[data-current-support-keyword]');
+    assert.equal(await keyword.count(),Object.hasOwn(keywordNotes,slug)?1:0);
+    if(Object.hasOwn(keywordNotes,slug)){
+     assert.equal(await keyword.innerText(),keywordNotes[slug]);
+     assert.ok(await keyword.isVisible());
+     assert.equal(await keyword.evaluate(e=>e===e.parentElement.children[2]&&e.previousElementSibling?.tagName==='P'&&!e.querySelector('a,button,input,select,[tabindex]')),true);
+    }
     if(craft!==null)assert.ok(text.includes('Uncut Support Gem (Level '+craft+')'));
     else {assert.match(text,/Lineage support; requires Level 65/);assert.ok(text.includes(drop));assert.doesNotMatch(text,/Uncut Support Gem/);}
     assert.equal(text.includes('Support family rank'),rank!==null);
