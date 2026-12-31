@@ -422,40 +422,32 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh · Weapon flag');
     await p.locator('#castle-select').selectOption('');A.equal(await p.locator('#castle-selected-label').textContent(),'');A.ok(await p.locator('#castle-selected-label').isHidden());
     await p.locator('#owner-clear').click();
-    const lookup=p.locator('#show-owners'),rankJump=p.locator('#leaderboard-owner-controls'),rankList=p.locator('#leaderboard-list'),rankScroll=p.getByRole('region',{name:'Player rankings'});
-    A.equal(await p.locator('#leaderboard-owners').count(),0);A.equal(await lookup.count(),1);
-    A.equal(await rankJump.getAttribute('href'),'#owner-title');A.equal(await rankJump.innerText(),'Owner controls ↑');
-    A.equal(await rankJump.getAttribute('target'),null);A.ok(await lookup.isEnabled());A.equal(await lookup.innerText(),'Show owners');
-    const jumpTarget=p.locator('#owner-title');
+    const lookup=p.locator('#show-owners'),rankList=p.locator('#leaderboard-list'),rankScroll=p.getByRole('region',{name:'Player rankings'});
+    const rankPrior=p.locator('#background-settings > summary'),rankNext=p.locator('#records-disclosure > summary');
+    A.equal(await p.locator('#leaderboard-owners,#leaderboard-owner-controls,a[href="#owner-title"]').count(),0);
+    A.equal(await p.locator('.leaderboard button,.leaderboard a').count(),0);A.equal(await lookup.count(),1);
+    A.equal(await p.locator('#owner-title').getAttribute('tabindex'),null);
+    A.ok(await lookup.isEnabled());A.equal(await lookup.innerText(),'Show owners');
     const visibleHit=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));};
-    let jumped=false;
-    const jump=async(pointer=false)=>{
-     const before=p.url(),requests=h.requests.length,calls=h.rawCalls(),length=await p.evaluate(()=>history.length);
-     A.equal(before,target);
-     await rankJump.scrollIntoViewIfNeeded();A.ok(await rankJump.evaluate(visibleHit));
-     if(pointer){if(width<400)await rankJump.tap();else await rankJump.click();}
-     else await rankJump.press('Enter');
-     await p.waitForURL(target+'#owner-title');
-     // After native Back the next fragment navigation replaces the forward branch.
-     A.equal(await p.evaluate(()=>history.length),length+(jumped?0:1));jumped=true;
-     A.ok(await jumpTarget.evaluate(visibleHit));
-     if(!pointer){
-      A.ok(await jumpTarget.evaluate(e=>document.activeElement===e));
-      if(await lookup.isEnabled()){
-       await p.keyboard.press('Tab');
-       A.ok(await lookup.evaluate(e=>document.activeElement===e));A.ok(await lookup.evaluate(visibleHit));
-      }
-     }
-     A.equal(h.rawCalls(),calls);A.equal(h.requests.length,requests);
-    };
-    const jumpBack=async()=>{
+    const ownerDepth=await p.evaluate(()=>history.length);
+    const sameOwnerEntry=async()=>{A.equal(p.url(),target);A.equal(await p.evaluate(()=>history.length),ownerDepth);};
+    const rankTab=async(expected)=>{
      const requests=h.requests.length,calls=h.rawCalls();
-     await p.goBack();await p.waitForURL(target);
-     A.equal(h.rawCalls(),calls);A.equal(h.requests.length,requests);
+     A.equal(await p.locator('#background-settings').getAttribute('open'),null);
+     // Arrange the actual preceding control; only a genuine Tab reaches the ranking.
+     await rankPrior.scrollIntoViewIfNeeded();await rankPrior.focus();
+     A.ok(await rankPrior.evaluate(e=>e===document.activeElement));A.ok(await rankPrior.evaluate(visibleHit));
+     await p.keyboard.press('Tab');
+     A.ok(await expected.evaluate(e=>e===document.activeElement));A.ok(await expected.evaluate(visibleHit));
+     A.equal(h.rawCalls(),calls);A.equal(h.requests.length,requests);await sameOwnerEntry();
     };
     A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),0);
+    A.equal(await p.locator('#leaderboard-status').innerText(),'Select Show owners in Castle details to see the rankings.');
     A.ok(await p.evaluate(()=>document.querySelector('.map-layout').compareDocumentPosition(document.querySelector('.leaderboard'))&Node.DOCUMENT_POSITION_FOLLOWING));
-    await jump();await p.keyboard.press('Enter');
+    await rankTab(rankNext); // Hidden rankings have no duplicate opt-in or tab stop.
+    await lookup.scrollIntoViewIfNeeded();await lookup.focus();
+    A.ok(await lookup.evaluate(e=>e===document.activeElement));A.ok(await lookup.evaluate(visibleHit));
+    await p.keyboard.press('Enter');
     await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),1);
     A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'loaded');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'false');
     await waitText(p,'leaderboard-status','2 reported owners · 3 of 100 castles in play');
@@ -466,21 +458,21 @@ async function fitPoint(p,bx,by){
     A.equal(await rankList.locator('img').count(),0);A.equal(await rankScroll.count(),1);A.ok(await rankScroll.isVisible());
     await recordOwnerColumn(p,true);A.equal(h.rawCalls(),1);
     A.equal(await lookup.innerText(),'Hide owners');
-    A.ok(await lookup.evaluate(e=>e===document.activeElement));
-    await jumpBack();
-    // Arrange the same ranking keyboard origin, now a navigation link.
-    await rankJump.focus();A.ok(await rankJump.evaluate(e=>e===document.activeElement));A.ok(await rankJump.evaluate(visibleHit));
-    await p.keyboard.press('Tab');A.ok(await rankScroll.evaluate(e=>e===document.activeElement));
+    A.ok(await lookup.evaluate(e=>e===document.activeElement));await sameOwnerEntry();
+    await rankTab(rankScroll);
     const rankZoom=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     A.ok(await rankScroll.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&e.clientWidth>0&&e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).overflowY==='auto';}));
-    await rankJump.scrollIntoViewIfNeeded();A.ok(await rankJump.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.width>=44;}));
-    A.ok(await rankJump.evaluate(visibleHit));
+    await lookup.scrollIntoViewIfNeeded();A.ok(await lookup.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.width>=44;}));
+    A.ok(await lookup.evaluate(visibleHit));
     await rankZoom.evaluate(e=>e.remove());A.equal(h.rawCalls(),1);
-    // The ranking link merely navigates; the sole opt-in clears every rank without refetching.
-    await jump(true);await lookup.press('Enter');A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),1);
-    await jumpBack();
+    // The sole actual opt-in clears every rank without refetching.
+    await lookup.scrollIntoViewIfNeeded();A.ok(await lookup.evaluate(visibleHit));
+    if(width<400)await lookup.tap();else await lookup.click();
+    A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),1);
+    await sameOwnerEntry();
     await recordOwnerColumn(p,false);
     A.equal(await lookup.innerText(),'Show owners');
+    A.equal(await p.locator('#leaderboard-status').innerText(),'Select Show owners in Castle details to see the rankings.');
     A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'idle');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'true');
     await lookup.press('Enter');await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),2);
     await waitText(p,'leaderboard-status','2 reported owners');
@@ -501,7 +493,8 @@ async function fitPoint(p,bx,by){
     A.equal(await lookup.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
     A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img/);
     A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);A.equal(h.rawCalls(),2);
-    await jump();A.equal(await lookup.isEnabled(),false);await jumpBack();A.equal(h.rawCalls(),2);
+    A.equal(await p.locator('#leaderboard-status').innerText(),'Rankings are available for the latest update only.');
+    await rankTab(rankNext);A.equal(await lookup.isEnabled(),false);A.equal(h.rawCalls(),2);
     await owner.fill('#95');A.equal(await p.locator('#owner-results button').count(),1);
     await openKeyboardCastleResult(p,width,95,older,'#95');A.equal(h.rawCalls(),2);
     A.equal(await p.locator('#castle-selected-label').innerText(),'#95 · Maraketh');

@@ -71,7 +71,7 @@ function renderLeaderboard(){
   return li;
  }));
  scroll.hidden=!rows.length;
- setText('leaderboard-status',!ownerFrame()?'Rankings are available for the latest update only.':ownerController?'Loading owners…':!ownersAvailable()?($('owner-fetch-status').dataset.state==='error'?'Couldn’t load owners. Try again.':'Select Show owners to see the rankings.'):!rows.length?'No reported owners of castles in play.':rows.length+(rows.length===1?' reported owner':' reported owners')+' · '+rows.reduce((n,r)=>n+r.castles,0)+' of '+view.data.filter(inPlay).length+' castles in play have reported owners.');
+ setText('leaderboard-status',!ownerFrame()?'Rankings are available for the latest update only.':ownerController?'Loading owners…':!ownersAvailable()?($('owner-fetch-status').dataset.state==='error'?'Couldn’t load owners. Try again.':'Select Show owners in Castle details to see the rankings.'):!rows.length?'No reported owners of castles in play.':rows.length+(rows.length===1?' reported owner':' reported owners')+' · '+rows.reduce((n,r)=>n+r.castles,0)+' of '+view.data.filter(inPlay).length+' castles in play have reported owners.');
 }
 function syncOwnerButton(){
  const b=$('show-owners');
