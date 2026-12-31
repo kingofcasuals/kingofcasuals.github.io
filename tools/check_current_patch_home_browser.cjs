@@ -66,7 +66,7 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
     const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
     assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
-    assert.match(await currentPanel.innerText(),/Dec 30 Hotfix 9:.*Two Conquerors troop changes, a minion impale fix and one instance crash fixed/);
+    assert.match(await currentPanel.innerText(),/Dec 30 Hotfix 9:.*Troop nerfs, minion impale and crash fixes/);
     const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
     assert.match(await earlierPanel.innerText(),/Dec 29 Hotfix 8:.*Boss, stash-search and skill\/weapon-set fixes/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 7:.*Fixed a login crash affecting characters with a corrupted Zalatl’s Ire/);
