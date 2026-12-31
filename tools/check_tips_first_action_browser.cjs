@@ -676,7 +676,7 @@ const base=new URL('/',process.argv[2]).href;
     await sessionHome.waitFor();
     a.equal(await sessionHome.innerText(),'For that hour after the kids go to bed. Plan tonight →');
     a.equal(await sessionHome.getAttribute('href'),'#short-session-tip');
-    const sessionChoices=[['30','30 min','30 minutes: get to the next checkpoint or town, check your weapon and flasks, and call it a night when you need to.'],['60','1 hour','One hour: try one new skill or support, finish a quest, and upgrade something that is actually holding you back.'],['120','2 hours',"Two hours: push the campaign or explore a league encounter; don't feel obligated to keep pace with streamers."]];
+    const sessionChoices=[['30','30 min','30 minutes: pick up your loot, unlock a waypoint or return to town, and check your weapon and flasks.'],['60','1 hour','One hour: try one new skill or support, finish a quest, and upgrade something that is actually holding you back.'],['120','2 hours',"Two hours: push the campaign or explore a league encounter; don't feel obligated to keep pace with streamers."]];
     a.deepEqual(await p.locator('#page-overview.active .home-entry-tagline a').evaluateAll(nodes=>nodes.map(n=>[n.id,n.getAttribute('href'),n.textContent])),[
      ['home-short-session','#short-session-tip','For that hour after the kids go to bed. Plan tonight →'],
      ...sessionChoices.map(([n,label])=>['home-short-session-'+n,'#short-session-tip-'+n,label])]);
@@ -704,12 +704,18 @@ const base=new URL('/',process.argv[2]).href;
      a.equal(await section.locator('#tips-first-session').getAttribute('open'),null);
      a.equal(await returning.getAttribute('open'),null);
      const advice=p.locator('#page-tips.active #tips-short-session[open] > .roll-body > p');
-     a.deepEqual((await advice.allTextContents()).slice(0,3),[
-      '30 minutes: get to the next checkpoint or town, check your weapon and flasks, and call it a night when you need to.',
+     a.deepEqual((await advice.allTextContents()).slice(0,4),[
+      '30 minutes: pick up your loot, unlock a waypoint or return to town, and check your weapon and flasks.',
+      'Checkpoints are local. Portals, cleared areas and active Waystone maps can expire.',
       'One hour: try one new skill or support, finish a quest, and upgrade something that is actually holding you back.',
       "Two hours: push the campaign or explore a league encounter; don't feel obligated to keep pace with streamers."
      ]);
-     for(let i=0;i<3;i++)a.ok(await advice.nth(i).isVisible());
+     a.deepEqual(await advice.evaluateAll(nodes=>nodes.slice(0,4).map(n=>n.id)),
+      ['short-session-choice-30','short-session-stop-note','short-session-choice-60','short-session-choice-120']);
+     for(let i=0;i<4;i++)a.ok(await advice.nth(i).isVisible());
+     const stopNote=advice.nth(1);
+     a.equal(await stopNote.getAttribute('tabindex'),null);
+     a.equal(await stopNote.locator('a,button,input,select,textarea,[tabindex],[contenteditable]').count(),0);
     };
     const exactSessionReturn=async()=>{
      await sessionHome.waitFor();
@@ -748,6 +754,12 @@ const base=new URL('/',process.argv[2]).href;
      const checkChoice=async()=>{
       await choiceFocusHit(target);a.equal(await p.evaluate(()=>location.hash),to);
       a.equal(await p.locator(target).innerText(),advice);
+      if(n==='30'){
+       const note=p.locator('#page-tips.active #tips-short-session[open] #short-session-stop-note');
+       a.equal(await note.innerText(),'Checkpoints are local. Portals, cleared areas and active Waystone maps can expire.');
+       a.ok(await note.isVisible());
+       a.equal(await note.evaluate(el=>el.previousElementSibling?.id),'short-session-choice-30');
+      }
       a.equal(await section.locator('#tips-first-session').getAttribute('open'),null);
       a.equal(await returning.getAttribute('open'),null);
      };

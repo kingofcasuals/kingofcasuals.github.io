@@ -6,6 +6,7 @@ import json
 import re
 import unicodedata
 from urllib.parse import urlsplit
+from html.parser import HTMLParser
 
 from client_numeric_assets import EMPTY as CLIENT_NUMERIC_EMPTY, DECL as CLIENT_NUMERIC_DECL, assemble_client_numeric, validate_client_numeric_output
 from render_guide import VIEWS, render_view
@@ -809,6 +810,96 @@ def cold_home_boot(digest):
             'signal:controller.signal}).catch(()=>null);return {path,controller,response};})();</script>\n')
 
 
+
+ROOT_VIEW_SCHEMA = "guide-view-bootstrap"
+ROOT_VIEW_MARKER = re.compile(r'<script id="guide-view-bootstrap" data-guide-view-v1=\'([^\']*)\'>[\s\S]*?</script>\n')
+ROOT_VIEW_PARSE = r"""(raw=>{
+ try{
+  const keys=['overview','analytics','classes','p100','tips','archive','search-roadmap','media'];
+  const b=JSON.parse(raw);
+  if(!b||Object.keys(b).join(',')!=='app,sri,views'||!b.views||
+     Object.keys(b.views).join(',')!==keys.join(',')||
+     keys.some(k=>typeof b.views[k]!=='string'||!/^[0-9a-f]{64}$/.test(b.views[k]))||
+     JSON.stringify(b)!==raw||typeof b.app!=='string'||typeof b.sri!=='string')return null;
+  const match=/^\.\/assets\/guide\.([0-9a-f]{64})\.js$/.exec(b.app);
+  if(!match||b.sri!=='sha256-'+btoa(String.fromCharCode(...match[1].match(/../g).map(x=>parseInt(x,16)))))return null;
+  const home='./views/overview.'+b.views.overview+'.html';
+  const safe=path=>{const url=new URL(path,location.href);return url.origin===location.origin&&new URL(path,document.baseURI).href===url.href;};
+  if(document.querySelectorAll('base').length||!safe(b.app)||!safe(home))return null;
+  return {app:b.app,sri:b.sri,views:b.views,home,appURL:new URL(b.app,location.href).href};
+ }catch(_){return null;}
+})"""
+ROOT_VIEW_READER = """const GUIDE_VIEW_ASSETS=(()=>{
+ const parse="""+ROOT_VIEW_PARSE+""";
+ try{
+  const markers=document.querySelectorAll('[id="guide-view-bootstrap"],[data-guide-view-v1]');
+  const node=markers.length===1?markers[0]:null;
+  const raw=node?.getAttribute('data-guide-view-v1'),b=parse(raw),receipt=window.guideViewBoot;
+  const src=document.currentScript,scripts=[...document.querySelectorAll('script')];
+  if(!b||node.tagName!=='SCRIPT'||node.id!=='guide-view-bootstrap'||!receipt||
+     receipt.raw!==raw||receipt.home!==b.home||scripts.length!==3||scripts[0]!==node||scripts[2]!==src||
+     !/^\\.\\/assets\\/ledger\\.[0-9a-f]{64}\\.js$/.test(scripts[1].getAttribute('src'))||
+     src.getAttribute('src')!==b.app||src.getAttribute('integrity')!==b.sri||src.src!==b.appURL)return null;
+  const early=window.guideColdHome;
+  if(early!==null&&(!early||early.path!==b.home||!(early.controller instanceof AbortController)||!(early.response instanceof Promise)))return null;
+  return Object.freeze(Object.assign(Object.create(null),b.views));
+ }catch(_){return null;}
+})();"""
+
+
+def root_view_map(value):
+    if (not isinstance(value,dict) or list(value)!=list(VIEWS) or
+            any(not isinstance(v,str) or not re.fullmatch(DIGEST,v) for v in value.values())):
+        raise ValueError("View manifest does not match the eight supported digests")
+    return value
+
+
+def root_view_binding(raw):
+    value = json.loads(raw, object_pairs_hook=unique_records)
+    if not isinstance(value,dict) or list(value)!=["app","sri","views"]:
+        raise ValueError("Incorrect root view binding fields")
+    app, sri = value["app"],value["sri"]
+    match = re.fullmatch(r"\./"+PATH["app"],app) if isinstance(app,str) else None
+    if (not match or sri != "sha256-"+base64.b64encode(bytes.fromhex(match[1])).decode("ascii") or
+            raw != json.dumps(value,separators=(",",":"))):
+        raise ValueError("Incorrect root app path/SRI binding")
+    root_view_map(value["views"])
+    return value
+
+
+def root_view_boot(binding):
+    raw = json.dumps(binding,separators=(",",":"))
+    root_view_binding(raw)
+    return ('<script id="guide-view-bootstrap" data-guide-view-v1=\''+raw+'\'>(()=>{'
+            'window.guideViewBoot=null;window.guideColdHome=null;'
+            'if(!location.hash||location.hash==="#page=overview")document.documentElement.setAttribute("data-guide-boot-home","");'
+            'const parse='+ROOT_VIEW_PARSE+';'
+            'const node=document.currentScript,markers=document.querySelectorAll(\'[id="guide-view-bootstrap"],[data-guide-view-v1]\');'
+            'if(markers.length!==1||markers[0]!==node||node.id!=="guide-view-bootstrap")return;'
+            'const raw=node.getAttribute("data-guide-view-v1"),b=parse(raw);if(!b)return;'
+            'window.guideViewBoot=Object.freeze({raw,home:b.home});'
+            'if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return;'
+            'const path=b.home,controller=new AbortController(),response=fetch(path,{mode:"same-origin",'
+            'signal:controller.signal}).catch(()=>null);window.guideColdHome={path,controller,response};'
+            '})();</script>\n')
+
+
+class GuideScriptLayout(HTMLParser):
+    """Whole-root duplicate/mixed marker and script checks before any publication."""
+    def __init__(self,text):
+        super().__init__()
+        self.scripts,self.markers,self.bases=[],[],0
+        self.feed(text)
+        self.close()
+    def handle_starttag(self,tag,attrs):
+        if tag=="base":self.bases+=1
+        if tag=="script":self.scripts.append(attrs)
+        if any((k=="id" and v==ROOT_VIEW_SCHEMA) or k=="data-guide-view-v1" for k,v in attrs):
+            self.markers.append((tag,attrs))
+    def handle_startendtag(self,tag,attrs):
+        self.handle_starttag(tag,attrs)
+
+
 def externalize(root, source):
     index = root / "index.html"
     text = index.read_text(encoding="utf-8")
@@ -827,7 +918,7 @@ def externalize(root, source):
     match = only(VIEW_MANIFEST, text)
     if match[1] != "{}":
         raise ValueError("View manifest must be generated from this build")
-    text = text[:match.start(1)] + json.dumps(manifest, separators=(",",":")) + text[match.end(1):]
+    text = text[:match.start()] + ROOT_VIEW_READER + text[match.end():]
     style = only(STYLE, text)
     script = only(SCRIPT, text)
     ledger = only(LEDGER, script[1])
@@ -938,13 +1029,31 @@ def externalize(root, source):
     if COLD_HOME_APP_MARKER in assets["app"]:
         if linked.count("</head>") != 1:
             raise ValueError("Guide needs a unique document head")
-        linked = linked.replace("</head>", cold_home_boot(manifest["overview"]) + "</head>", 1)
+        app_digest, app_sri = integrity(assets["app"].encode("utf-8"))
+        binding = {"app":f"./assets/guide.{app_digest}.js","sri":app_sri,"views":manifest}
+        linked = linked.replace("</head>", root_view_boot(binding) + "</head>", 1)
+    else:
+        raise ValueError("Root view manifest requires the existing cold Home loader")
     index.write_text(linked, encoding="utf-8", newline="\n")
 
 
 def reassemble(root, text):
     """Verify the exact files loaded by the browser; return inline form for shared gates."""
+    layout = GuideScriptLayout(text)
+    markers = list(ROOT_VIEW_MARKER.finditer(text))
     boots = list(COLD_HOME.finditer(text))
+    if layout.bases or len(markers)!=len(layout.markers) or len(markers)>1 or (markers and boots):
+        raise ValueError("Duplicate, malformed or mixed root view marker")
+    if len(layout.scripts)!=2+len(markers)+len(boots):
+        raise ValueError("Unexpected duplicate or additional guide script")
+    binding = None
+    if markers:
+        marker = markers[0]
+        binding = root_view_binding(marker[1])
+        if (layout.markers!=[("script",[("id",ROOT_VIEW_SCHEMA),("data-guide-view-v1",marker[1])])] or
+                marker[0]!=root_view_boot(binding) or not text.startswith("</head>",marker.end())):
+            raise ValueError("Root view bootstrap differs from the canonical head marker")
+        text = text[:marker.start()]+text[marker.end():]
     if len(boots) > 1:
         raise ValueError("Duplicate Home request hints")
     cold_home = boots[0] if boots else None
@@ -972,6 +1081,14 @@ def reassemble(root, text):
         files.add(rel)
         return payload.decode("utf-8")
     style_css, data_js, app_js = map(verified, (style, ledger, app))
+    if binding is not None:
+        if (binding["app"]!="./"+app[1] or binding["sri"]!=app[3] or
+                app_js.count(ROOT_VIEW_READER)!=1 or VIEW_MANIFEST.search(app_js)):
+            raise ValueError("Root view marker and actual application binding differ")
+        app_js = app_js.replace(ROOT_VIEW_READER,
+            "const GUIDE_VIEW_ASSETS="+json.dumps(binding["views"],separators=(",",":"))+";",1)
+    elif ROOT_VIEW_READER in app_js or not VIEW_MANIFEST.search(app_js):
+        raise ValueError("Published app requires its own matching root view marker")
     if ENTRY_ART_DECL.search(app_js):
         marker = only(ENTRY_ART_DECL, app_js)
         match = ENTRY_ART_PATH.fullmatch(marker[0])
@@ -1046,16 +1163,16 @@ def reassemble(root, text):
             raise ValueError("Missing item catalogue module or invalid digest")
         files.add(rel)
         app_js = app_js[:item_module.start()] + ITEM_CATALOGUE_EMPTY + app_js[item_module.end():]
-    if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None):
+    if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None or binding is not None):
         raise ValueError("Home request hint doesn’t match the application schema")
     if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:ledger.start()]:
         raise ValueError("Unexpected external guide script layout")
     inline = text[:style.start()] + "<style>" + style_css + "</style>" + text[style.end():ledger.start()] + (
         "<script>\n" + data_js + app_js[1:] + "</script>") + text[app.end():]
     manifest = only(VIEW_MANIFEST, inline)
-    assets = json.loads(manifest[1])
-    if set(assets) != set(VIEWS) or len(assets) != len(VIEWS):
-        raise ValueError("View manifest does not match the supported views")
+    assets = root_view_map(json.loads(manifest[1],object_pairs_hook=unique_records))
+    if manifest[1]!=json.dumps(assets,separators=(",",":")):
+        raise ValueError("Noncanonical published view manifest")
     if cold_home is not None and cold_home[0] != cold_home_boot(assets["overview"]):
         raise ValueError("Home request hint doesn’t match the verified overview")
     inline = inline[:manifest.start(1)] + "{}" + inline[manifest.end(1):]

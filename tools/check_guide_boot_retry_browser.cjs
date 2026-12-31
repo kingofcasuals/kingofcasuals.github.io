@@ -83,5 +83,6 @@ const ledger=/\/assets\/ledger\.[a-f0-9]{64}\.js$/;
    console.log('PASS',engine,width,hash||'Home',kind,'visible Retry, pinned same-URL startup, no page errors');
    await page.close();
   }
+  await require("./root_view_native_acceptance.cjs")(browser,engine,base);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
