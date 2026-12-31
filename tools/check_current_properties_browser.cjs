@@ -103,9 +103,24 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await search.fill('');
    }
    const leagueSearch=p.locator('#search-global');await leagueSearch.fill('League Pinnacle Boss Atlas Points');
-   const leagueRow=p.locator('#container-global [data-eid="p100-end-2"]');await leagueRow.waitFor();
-   assert.equal(await leagueRow.count(),1);assert.equal(await leagueRow.locator('.e-delta').innerText(),"Planning your Atlas points around league bosses? Budget three per clear, not six. Expedition is exempt. This change doesn’t list Expedition’s reward amount.");
+   const leagueRow=p.locator('#page-search-roadmap.active #container-global [data-eid="p100-end-2"]');await leagueRow.waitFor();
+   assert.equal(await leagueRow.count(),1);
    const leagueToggle=leagueRow.getByRole('button',{name:'Details for League Pinnacle Boss Atlas Points',exact:true});
+   const leagueDelta=leagueRow.locator('.e-delta');
+   assert.equal(await leagueToggle.count(),1);assert.equal(await leagueDelta.count(),1);
+   // Like the preceding Spectre check, bring the exact virtualized row
+   // into rendering before reading innerText, without activating Details.
+   await leagueToggle.focus();await leagueRow.scrollIntoViewIfNeeded();
+   const leagueMainRendered=({el,text})=>{
+    if(!el?.isConnected||!el.matches('.e-delta'))return false;
+    const row=el.closest('.entry-row[data-eid="p100-end-2"]');
+    if(!row?.closest('#page-search-roadmap.active #container-global')||
+       document.activeElement!==row.querySelector('.toggle-label'))return false;
+    const r=el.getBoundingClientRect();
+    return r.width>0&&r.height>0&&el.getClientRects().length>0&&el.innerText===text;
+   };
+   await p.waitForFunction(leagueMainRendered,{el:await leagueDelta.elementHandle(),text:"Planning your Atlas points around league bosses? Budget three per clear, not six. Expedition is exempt. This change doesn’t list Expedition’s reward amount."});
+   assert.equal(await leagueRow.locator('.e-delta').innerText(),"Planning your Atlas points around league bosses? Budget three per clear, not six. Expedition is exempt. This change doesn’t list Expedition’s reward amount.");
    const leagueRoute=await p.evaluate(()=>[location.hash,history.length]);
    await leagueToggle.press('Enter');
    const leagueDetail=leagueRow.locator('.entry-detail');await leagueDetail.waitFor({state:'visible'});
