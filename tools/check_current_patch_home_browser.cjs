@@ -81,6 +81,19 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-skill-synergy').getAttribute('href'),'#skill-synergy');
     assert.equal(await home.locator('#home-returning-player').getAttribute('href'),'#returning-player-tips');
     assert.equal(await home.locator('.home-guide-planner a').getAttribute('href'),'https://www.poe-vault.com/poe2/tools/build-planner');
+    const localPlanner=home.locator('.home-entry-actions a[href="./passive-map/"]'),externalPlanner=home.locator('.home-guide-planner a');
+    assert.equal(await localPlanner.count(),1);assert.equal(await externalPlanner.count(),1);
+    assert.equal(await localPlanner.innerText(),'Plan passives →');
+    assert.equal(await localPlanner.getAttribute('href'),'./passive-map/');
+    assert.equal(await localPlanner.getAttribute('target'),null);
+    assert.ok(await localPlanner.isVisible());
+    assert.equal(await home.locator('.home-guide-planner strong').innerText(),'Full build planner');
+    assert.equal(await home.locator('.home-guide-planner small').innerText(),'PoE Vault · external site');
+    assert.equal(await externalPlanner.innerText(),'Open on PoE Vault ↗');
+    assert.equal(await externalPlanner.getAttribute('target'),'_blank');
+    assert.equal(await externalPlanner.getAttribute('rel'),'noopener noreferrer');
+    assert.ok(await externalPlanner.isVisible());
+    assert.ok(await home.evaluate(root=>Boolean(root.querySelector('.home-entry-actions a[href="./passive-map/"]').compareDocumentPosition(root.querySelector('.home-guide-planner a'))&Node.DOCUMENT_POSITION_FOLLOWING)));
     assert.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
     assert.ok(await home.locator('#home-latest-amendments').evaluate(el=>{
      const previous=el.hidden;el.hidden=true;

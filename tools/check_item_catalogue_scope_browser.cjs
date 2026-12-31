@@ -5,6 +5,26 @@ const {CURRENT,HISTORICAL,TOTAL,assertFixedUpgradeIndex}=require('./named_upgrad
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 // Compare the exact production matcher with its pre-optimization baseline.
 function assertBlankCatalogueParity(index,source){
+ const guideSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/poe2/guide.js'),'utf8');
+ const extract=(s,a,b)=>{const start=s.indexOf(a),end=s.indexOf(b,start+a.length);assert.ok(start>=0&&end>start);return s.slice(start,end);};
+ const context=new Function(extract(guideSource,'function directCurrentItemContext(','function routeItemCatalogue(')+'return directCurrentItemContext;')();
+ const display=new Function(extract(source,' function displayRequestedCurrentItem(',' async function render(')+'return displayRequestedCurrentItem;')();
+ const hashFor=id=>'#item='+encodeURIComponent(id);
+ for(const row of index){
+  const eligible=row.variant==='regular'&&!row.historical_identity&&!row.archive_variant_qualifier&&!row.named_upgrade_of&&!row.renamed_to&&!row.withdrawn_filter_notice&&!row.filter_statuses?.includes('removed');
+  assert.equal(display(context(hashFor(row.id),row.id,{}),row,0,'','current'),eligible,row.id+' direct display');
+  assert.equal(display(context(hashFor(row.id),row.id,{itemCatalogueQuery:'',itemCataloguePage:1}),row,0,'','current'),false,row.id+' saved browse');
+  for(const version of ['historic','all'])assert.equal(display(true,row,0,'',version),false);
+  assert.equal(display(true,row,-1,'','current'),false);
+  assert.equal(display(true,row,0,row.name,'current'),false);
+ }
+ for(const id of ['unclassified:chieftain-sword:regular','base:bladed-spear:regular','unique:lifesprig:regular']){
+  const row=index.find(r=>r.id===id);assert.ok(row);
+  assert.equal(display(context(hashFor(id),id,{itemCatalogueOpen:false,itemCatalogueVersion:'current'}),row,0,'','current'),true);
+  for(const state of [{itemCataloguePage:0},{itemCatalogueQuery:undefined},{itemCatalogueVersion:'historic'},{itemCatalogueVersion:'all'}])assert.equal(context(hashFor(id),id,state),false);
+  for(const hash of ['#items','#item='+id,hashFor(id)+'&q=x',hashFor(id).toLowerCase()])assert.equal(context(hash,id,{}),false);
+ }
+ assert.equal(display(true,null,-1,'','current'),false);
  const slice=(a,b)=>{const l=source.indexOf(a),r=source.indexOf(b,l+a.length);assert.ok(l>=0&&r>l,[a,b]);return source.slice(l,r);};
  const match=slice('  const literal=','  const exact=openId');
  const fast='   if(!tokens.length)return true; // An empty query matches every row in scope.\n';
@@ -70,6 +90,11 @@ function assertBlankCatalogueParity(index,source){
   literalDeclaration+block+slice('  const pageCount=','  refreshItemCount=')+
   'return {exactIndex,unfiltered,pageCount,page,shown:shown.map(r=>r.id)};');
  const route=routeFor(routeBlock),oldRoute=routeFor(originalRouteBlock);
+ for(const [id,page] of [['unclassified:chieftain-sword:regular',12],['base:bladed-spear:regular',7],['unique:lifesprig:regular',40]]){
+  const ordered=current(index,'','current').ordered;
+  const original=oldRoute(index,ordered,id,1,'','current'),now=route(index,ordered,id,1,'','current');
+  assert.deepEqual(now,original);assert.equal(now.page,page);assert.equal(now.pageCount,90);assert.equal(now.shown.length,25);
+ }
  assert.equal(index.length,TOTAL);
  const hiddenIds=['base:bleak-crossbow:regular','unclassified:cannonade-crossbow:regular','unclassified:twin-crossbow:regular'];
  const returned=(ordered,q,version,test=route)=>Array.from({length:test(index,ordered,null,1,q,version).pageCount},(_,i)=>test(index,ordered,null,i+1,q,version).shown).flat();

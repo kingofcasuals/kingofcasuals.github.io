@@ -8746,7 +8746,12 @@ function renderNamedUpgrade(envelope,row){
   return event.isTrusted&&!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
    owned&&button.isConnected&&!button.disabled;
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy=false,initialSpellingFocus=null} = {}) {
+ function displayRequestedCurrentItem(direct,exact,exactIndex,query,version){
+  return direct===true&&!!exact&&exactIndex>=0&&query===''&&version==='current'&&
+   exact.variant==='regular'&&!exact.historical_identity&&!exact.archive_variant_qualifier&&
+   !exact.named_upgrade_of&&!exact.renamed_to&&!exact.withdrawn_filter_notice&&!exact.filter_statuses?.includes('removed');
+ }
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy=false,initialSpellingFocus=null,directCurrentItem=false} = {}) {
   if (!mode) return;
   const generation = ++ticket;
   // A pending index response may only publish the controls committed at render start.
@@ -8765,7 +8770,7 @@ function renderNamedUpgrade(envelope,row){
    retry.onclick=event=>{
     preserveRetryFocus(event,retry,status);
     // Keep the status focus from the retry rather than replaying an older pager/detail action.
-    render(openId,requestedPage);
+    render(openId,requestedPage,{directCurrentItem});
    };
    refreshItemCount=()=>{};disclosure.set(true); list.replaceChildren(retry); return;
   }
@@ -8853,13 +8858,15 @@ function renderNamedUpgrade(envelope,row){
   const linkedPage=exactIndex<0?1:Math.floor(exactIndex/PAGE_SIZE)+1;
   const page=exact?linkedPage:Math.min(pageCount,Math.max(1,requestedPage||1));
   const start=(page-1)*PAGE_SIZE, shown=results.slice(start,start+PAGE_SIZE);
-  refreshItemCount=()=>{status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(committedVersion!=='all'&&!!exact.historical_identity!==(committedVersion==='historic')?'This link opened an item from a different version. Your filter hasn’t changed.':'This link opened an item outside your search. Your search hasn’t changed.'):
+  refreshItemCount=()=>{status.textContent=singleton?(disclosure.results.hidden?'1 requested item.':'Showing the requested item. Close details to browse the catalogue.'):!results.length?'No match in the item catalogue.':unfiltered?(committedVersion!=='all'&&!!exact.historical_identity!==(committedVersion==='historic')?'This link opened an item from a different version. Your filter hasn’t changed.':'This link opened an item outside your search. Your search hasn’t changed.'):
    disclosure.results.hidden?results.length+(results.length===1?' matching item.':' matching items.'):
    'Showing '+(start+1)+'–'+(start+shown.length)+' of '+results.length+(results.length===1?' matching item.':' matching items.');
   if(openId&&!exact)status.textContent+=' Item link not found.';};
+  const singleton=displayRequestedCurrentItem(directCurrentItem,exact,exactIndex,committedQuery,committedVersion);
+  const displayed=singleton?[exact]:shown;
   refreshItemCount();
   removedCrossbowNote.hidden=unfiltered||browseOrdered.length===ordered.length;
-  pager.hidden=pageCount===1;
+  pager.hidden=singleton||pageCount===1;
   if(!openId&&crossbowBrowse){
    const bases=ordered.filter(r=>r.kind==='base'&&r.slot==='Crossbow'&&r.variant==='regular'&&!r.historical_identity);
    const known=bases.filter(r=>!r.renamed_to&&!r.withdrawn_filter_notice&&!r.filter_statuses?.includes('removed')&&
@@ -8888,7 +8895,7 @@ function renderNamedUpgrade(envelope,row){
   pager.replaceChildren(button('Previous results',page-1,page<=1),
    create('span','Page '+page+' of '+pageCount),button('Next results',page+1,page>=pageCount));
   const thumbnailSlots=[];
-  list.replaceChildren(...shown.map(row=>{
+  list.replaceChildren(...displayed.map(row=>{
    const article = document.createElement('article');
    const name=displayName(row);
    const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
@@ -9978,7 +9985,7 @@ function renderNamedUpgrade(envelope,row){
    for(const {node,hidden,inert} of saved){node.hidden=hidden;node.inert=inert;}
   };
  }
- function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, namedUpgradeReturn, phoneReveal, olderComparison, open, version} = {}) {
+ function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, namedUpgradeReturn, phoneReveal, olderComparison, open, version, directCurrentItem=false} = {}) {
   const initialExistingCopy=takeInitialExistingCopyArrival(target,id,q,page,focusId,open,version);
   const initialSpellingFocus=spellingFocusArrival&&target==='items'&&!id&&q===spellingFocusArrival&&page===1&&
    focusPager===true&&open===true&&version==='current'?spellingFocusArrival:null;
@@ -9997,7 +10004,7 @@ function renderNamedUpgrade(envelope,row){
    const searching=search.value.trim().length>0;
    disclosure.toggle.hidden=searching;
    disclosure.set(searching||(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current')));
-   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy,initialSpellingFocus});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy,initialSpellingFocus,directCurrentItem});
   }
   else { olderDisclosureObserver?.disconnect(); pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }
