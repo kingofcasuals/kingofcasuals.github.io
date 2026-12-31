@@ -249,7 +249,9 @@ async function archivedReview(browser,width,height){
    },{expectedOpen,frames});
    const openChoice=async(stage,pointer=false,expectedOpen=false)=>{
     const before=(await reviewPoints(expectedOpen))[0];
-    await toggle.scrollIntoViewIfNeeded();
+    // A nearest reveal can leave a fractional edge clipped (actual Chrome390 bottom 844.421875).
+    // Arrange the same summary once in the available viewport, then keep the exact native witness.
+    await toggle.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
     const arranged=(await reviewPoints(expectedOpen))[0];
     if(!pointer)await toggle.evaluate(el=>el.focus({preventScroll:true}));
     await settle(page);
