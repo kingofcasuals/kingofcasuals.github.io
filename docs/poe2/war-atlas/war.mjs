@@ -347,7 +347,7 @@ $('find-destroyed').onclick=e=>{
  const chosen=$('destroyed-choice').value,c=matches.length===1?matches[0]:matches.find(c=>String(c.index)===chosen);
  if(!c)return;
  selectCastle(c.index,{center:true,keepOutsideFilters:true});
- if(e.isTrusted&&e.detail===0)revealCastleDetails(c.index,view,$('owner-query').value.trim());
+ if(e.isTrusted)revealCastleDetails(c.index,view,$('owner-query').value.trim());
  else $('castle-select').focus();
 };
 $('find-weapon').onclick=e=>{
