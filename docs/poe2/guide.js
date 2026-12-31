@@ -7805,6 +7805,44 @@ function classRosterPresentation(filtered,all,q){
  const roadmap=filtered.some(c=>c.id==='cls-unreleased');
  return {count:'Showing '+playable+' / '+total+' playable classes'+(q&&roadmap?' · Future roadmap match':''),roadmapOpen:roadmap&&classRoadmapSearch(q)};
 }
+function classHiddenSearchMatch(cls,tokens){
+  if(!tokens.length||cls.id==='cls-unreleased')return '';
+  const matches=(text,token)=>{
+    const normalized=normalizeLedgerSearch(text);
+    return searchTokenMatches(ledgerWords(normalized),normalized,token);
+  };
+  // These are the existing visible class-card fields. Only explain words
+  // which are not already apparent there, without changing the result predicate.
+  const visible=[cls.name,cls.weapons,cls.overview,cls.casual?.style,cls.casual?.effort,
+    cls.casual?.choices,cls.casual?.first_session,cls.casual?.watch,
+    ...cls.ascendancies.map(asc=>asc.name)].join(' ');
+  const missing=tokens.filter(token=>!matches(visible,token));
+  if(!missing.length)return '';
+  const evidence=[['Mechanics & patch changes',cls.core_mechanics],
+    ...cls.ascendancies.flatMap(asc=>asc.timeline.map(step=>[asc.name+' · '+step[0],step[2]]))];
+  for(const [label,body] of evidence){
+    if(typeof body!=='string')continue;
+    for(const sentence of body.split(/(?<=[.!?])\s+/u)){
+      // Keep one complete short authored sentence. Do not invent a snippet
+      // or point to a field that fails to account for every hidden query word.
+      if(!sentence||sentence.length>220||!missing.every(token=>matches(sentence,token)))continue;
+      const highlighted=new Set();let marked='',at=0;
+      for(const word of sentence.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)){
+        const hit=missing.filter(token=>matches(word[0],token));
+        if(!hit.length)continue;
+        hit.forEach(token=>highlighted.add(token));
+        marked+=esc(sentence.slice(at,word.index))+'<mark>'+esc(word[0])+'</mark>';
+        at=word.index+word[0].length;
+      }
+      // An abbreviation may match a phrase rather than a word; do not
+      // claim a highlight we cannot locate unambiguously in the source.
+      if(!missing.every(token=>highlighted.has(token)))continue;
+      marked+=esc(sentence.slice(at));
+      return '<p class="class-overview class-search-match"><strong>Matches:</strong> '+esc(label)+' · '+marked+'</p>';
+    }
+  }
+  return '';
+}
 function renderClasses() {
   initPassiveExportViewer(true);
   initPassiveExportViewer();
@@ -7908,7 +7946,7 @@ function renderClasses() {
           </div>
         </div>
         ${CLASS_BACKGROUNDS[cls.id]?`<p class="class-art-credit"><a href="https://pathofexile2.com/about">Class artwork: Grinding Gear Games</a> · <a href="${esc(CLASS_BACKGROUNDS[cls.id])}" class="class-art-source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Image source for ${esc(cls.name)}">Image source</a></p>`:''}
-        <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}${renderReviewedProperties(cls,false,true)}
+        <p class="class-overview">${linkedNames(cls.overview)}</p>${classHiddenSearchMatch(cls,tokens)}${renderEntityReferences(cls.weapon_refs)}${renderReviewedProperties(cls,false,true)}
         ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div>${sorceressStarterCombo(cls,true)}</div>`:''}
         ${ascHtml}
         <details class="core-roll" data-class-core-kit>
