@@ -134,6 +134,81 @@ async function check(browser, width, height, example) {
   }
 }
 
+async function checkNormalHomeReturn(browser, width, height) {
+  const phone=width<700,query='Cobra Lash';
+  const ids=['p101-index-sk-cobra-lash','p100-sk-new-cobra-lash'];
+  const context=await browser.newContext({viewport:{width,height},isMobile:phone&&engine!=='firefox',hasTouch:phone,reducedMotion:'no-preference'});
+  try{
+    const errors=[];
+    await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+    const page=await context.newPage();
+    page.setDefaultTimeout(8000);
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(base);
+    const home=page.locator('#page-overview.active #home-build-query');
+    await home.fill(query);
+    await page.waitForFunction(()=>document.activeElement.id==='home-build-query');
+    const origin=await page.evaluate(()=>({query:document.activeElement.value,scroll:scrollY,history:history.length,hash:location.hash}));
+    assert.equal(origin.query,query);
+    assert.equal(origin.hash,'');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(base+'#page=search-roadmap');
+    await page.waitForFunction(()=>document.activeElement.id==='search-global');
+    const before=await state(page);
+    assert.deepEqual(before.rows,ids);
+    assert.equal(before.history,origin.history+1);
+    const row=page.locator('#container-global [data-eid="'+ids[0]+'"]'),opener=row.locator('.toggle-label');
+    await opener.press('Enter');
+    await row.locator('.entry-detail').waitFor();
+    assert.equal(await opener.getAttribute('aria-expanded'),'true');
+    assert.equal(await page.evaluate(()=>history.length),origin.history+2);
+    await page.goBack();
+    await page.waitForURL(base+'#page=search-roadmap');
+    await page.waitForFunction(el=>document.activeElement===el,await opener.elementHandle());
+    const back=await state(page);
+    assert.deepEqual(back.rows,ids);
+    assert.equal(await page.locator('#search-global').inputValue(),query);
+    assert.equal(await opener.getAttribute('aria-expanded'),'false');
+    await page.goBack();
+    await page.waitForURL(base);
+    await page.waitForFunction(async()=>{
+      const home=document.querySelector('#page-overview.active #home-build-query');
+      if(!home||document.activeElement!==home||home.value!=='Cobra Lash')return false;
+      if(home.closest('.page-view.active').getAnimations().some(a=>a.pending||a.playState==='running'))return false;
+      const measure=()=>{
+        const r=home.getBoundingClientRect(),v=window.visualViewport;
+        const edge=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+          .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+        const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+        const left=v?.offsetLeft||0,right=left+(v?.width||innerWidth);
+        return {y:scrollY,top:r.top,bottom:r.bottom,left:r.left,right:r.right,hit:document.activeElement===home&&r.height>0&&r.width>0&&
+          r.top>=edge&&r.bottom<=bottom&&r.left>=left&&r.right<=right&&
+          document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&
+          home.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+      };
+      const first=measure();
+      if(!first.hit)return false;
+      for(let i=0;i<4;i++){
+        await new Promise(requestAnimationFrame);
+        const next=measure();
+        if(!next.hit||next.y!==first.y||next.top!==first.top||next.bottom!==first.bottom||next.left!==first.left||next.right!==first.right)return false;
+      }
+      return true;
+    });
+    assert.equal(await home.inputValue(),query);
+    assert.equal(await page.evaluate(()=>history.length),origin.history+2);
+    await page.goForward();
+    await page.waitForURL(base+'#page=search-roadmap');
+    const forward=await state(page);
+    assert.deepEqual(forward.rows,ids);
+    assert.equal(await page.locator('#search-global').inputValue(),query);
+    assert.equal(await opener.getAttribute('aria-expanded'),'false');
+    assert.equal(forward.history,origin.history+2);
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({engine,width,height,normalHomeReturn:true,origin,rows:ids}));
+  }finally{await context.close();}
+}
+
 (async () => {
   const browser = await browserType.launch({ executablePath });
   let failed = false;
@@ -151,6 +226,10 @@ async function check(browser, width, height, example) {
         }
       }
       console.log(JSON.stringify({ engine, version: browser.version(), width, height, layouts }));
+    }
+    for(const [width,height] of [[320,568],[390,844],[1363,936]]){
+      try{await checkNormalHomeReturn(browser,width,height);}
+      catch(error){console.error('FAIL',engine,width,'normal Home return',error);failed=true;}
     }
   } finally {
     await browser.close();
