@@ -10697,7 +10697,29 @@ function revealTipsCraftingRolloutLink(link){
   window.scrollBy({top:-target,behavior:'instant'});
  }
 }
+// Native focus can leave a History shortcut fractionally outside the viewport.
+// Only the exact visible shortcut navigation owns this conditional reveal.
+function topHistoryRolloutLink(link){
+ if(!link?.matches?.('#page-p100.active > nav.history-upcoming-actions > a[href],#page-p100.active > #history-earlier-101-hotfixes[open] > nav.history-upcoming-actions > a[href]'))return false;
+ const hash=link.getAttribute('href');
+ return hash===link.hash&&Object.hasOwn(topHistoryShortcuts,hash)&&topHistoryShortcuts[hash]===link.id;
+}
+function revealTopHistoryRolloutLink(link){
+ if(currentPage!=='p100'||document.activeElement!==link||!link?.isConnected||!topHistoryRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=Math.min(innerHeight,(v?.offsetTop||0)+(v?.height||innerHeight));
+ const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(!fragments.length||bottom<=top)return;
+ const first=Math.min(...fragments.map(r=>r.top)),last=Math.max(...fragments.map(r=>r.bottom));
+ if(first<top||last>bottom){
+  const dy=last-first<=bottom-top?(first+last-top-bottom)/2:first-top;
+  window.scrollBy({top:dy,behavior:'instant'});
+ }
+}
 function revealExactRolloutLink(link){
+ revealTopHistoryRolloutLink(link);
  revealTipsCraftingRolloutLink(link);
  revealClassCurrentTreeRolloutLink(link);
  revealHomeRolloutLink(link);
@@ -10705,7 +10727,7 @@ function revealExactRolloutLink(link){
 }
 document.addEventListener('focusin',event=>{
  const link=event.target;
- if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link)||tipsCraftingRolloutLink(link))||!link.matches(':focus-visible'))return;
+ if(!event.isTrusted||!(topHistoryRolloutLink(link)||homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link)||tipsCraftingRolloutLink(link))||!link.matches(':focus-visible'))return;
  const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
  const cancel=e=>{if(e.isTrusted)guard.abort();};
  for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
