@@ -7,12 +7,13 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.goto(base+'#page=p100');
   const page=p.locator('#page-p100.active'),start=page.locator('#history-search-jump');
-  const latest=page.locator('#history-101-hotfix8-jump'),prior7=page.locator('#history-101-hotfix7-jump'),prior6=page.locator('#history-101-hotfix6-jump'),prior5=page.locator('#history-101-hotfix5-jump'),prior4=page.locator('#history-101-hotfix4-jump'),prior3=page.locator('#history-101-hotfix3-jump'),prior2=page.locator('#history-101-hotfix2-jump'),prior101=page.locator('#history-101-hotfix-jump'),patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
+  const latest=page.locator('#history-101-hotfix9-jump'),prior8=page.locator('#history-101-hotfix8-jump'),prior7=page.locator('#history-101-hotfix7-jump'),prior6=page.locator('#history-101-hotfix6-jump'),prior5=page.locator('#history-101-hotfix5-jump'),prior4=page.locator('#history-101-hotfix4-jump'),prior3=page.locator('#history-101-hotfix3-jump'),prior2=page.locator('#history-101-hotfix2-jump'),prior101=page.locator('#history-101-hotfix-jump'),patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
   const focus=locator=>locator.evaluate(el=>el===document.activeElement);
   const hit=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
   await start.waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(latest),true);
   assert.ok(await latest.evaluate(el=>el.getBoundingClientRect().height>=44));
+  assert.ok(await prior8.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior7.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior6.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior5.evaluate(el=>el.getBoundingClientRect().height>=44));
@@ -22,7 +23,7 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   assert.ok(await prior101.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await patch.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await hotfix.evaluate(el=>el.getBoundingClientRect().height>=44));
-  for(const [link,hash] of [[latest,'#history-hotfix-101-35082'],[prior7,'#history-hotfix-101-33665'],[prior6,'#history-hotfix-101-33477'],[prior5,'#history-hotfix-101-26966'],[prior4,'#history-hotfix-101-25389'],[prior3,'#history-hotfix-101-25208'],[prior2,'#history-hotfix-101-24659'],[prior101,'#history-hotfix-101-24401'],[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
+  for(const [link,hash] of [[latest,'#history-hotfix-101-36526'],[prior8,'#history-hotfix-101-35082'],[prior7,'#history-hotfix-101-33665'],[prior6,'#history-hotfix-101-33477'],[prior5,'#history-hotfix-101-26966'],[prior4,'#history-hotfix-101-25389'],[prior3,'#history-hotfix-101-25208'],[prior2,'#history-hotfix-101-24659'],[prior101,'#history-hotfix-101-24401'],[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
    const dest=page.locator(hash);
    assert.equal(await link.getAttribute('href'),hash);
    const openerId=await link.getAttribute('id');
@@ -80,6 +81,10 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+  await p.goto(base+'#history-hotfix-101-36526');
+  await p.locator('#history-hotfix-101-36526').waitFor();
+  assert.equal(await p.locator('#history-hotfix-101-36526').innerText(),'1.0.1 Hotfix 9');
+  assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-36526"] a[href="https://pathofexile2.com/community/post/36526"]').count(),1);
   await p.goto(base+'#history-hotfix-101-35082');
   await p.locator('#history-hotfix-101-35082').waitFor();
   assert.equal(await p.locator('#history-hotfix-101-35082').innerText(),'1.0.1 Hotfix 8');

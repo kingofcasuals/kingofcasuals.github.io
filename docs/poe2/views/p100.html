@@ -8,7 +8,8 @@
       </div>
 
       <nav class="history-upcoming-actions" aria-label="Jump to patch or hotfix">
-        <a id="history-101-hotfix8-jump" class="btn" href="#history-hotfix-101-35082">Latest hotfix</a>
+        <a id="history-101-hotfix9-jump" class="btn" href="#history-hotfix-101-36526">Latest hotfix</a>
+        <a id="history-101-hotfix8-jump" class="btn" href="#history-hotfix-101-35082">Previous hotfix (8)</a>
         <a id="history-101-hotfix7-jump" class="btn" href="#history-hotfix-101-33665">Previous hotfix (7)</a>
         <a id="history-101-hotfix6-jump" class="btn" href="#history-hotfix-101-33477">Previous hotfix (6)</a>
         <a id="history-101-hotfix5-jump" class="btn" href="#history-hotfix-101-26966">Previous hotfix (5)</a>
@@ -20,9 +21,22 @@
         <a id="history-latest-hotfix-jump" class="btn" href="#history-hotfix-100c-15409">Last 1.0.0c hotfix</a>
         <a id="history-100c-patch-jump" class="btn" href="#history-patch-100c-12865">1.0.0c notes</a>
       </nav>
+      <section class="release-panel" aria-labelledby="history-hotfix-101-36526">
+        <div class="release-current">
+          <div><span class="release-eyebrow">LATEST HOTFIX</span><h3 id="history-hotfix-101-36526" tabindex="-1">1.0.1 Hotfix 9</h3></div>
+          <div class="release-date">Posted Dec 30</div>
+        </div>
+        <p><a class="btn" href="https://pathofexile2.com/community/post/36526" target="_blank" rel="noopener noreferrer">Read GGG’s Hotfix 9 notes ↗</a></p>
+        <ul class="cheat-list">
+          <li data-hotfix9-entry="p101-hf9-execratus-poleaxe-revive"><strong>Execratus Poleaxe troop revive:</strong> The Execratus Poleaxe troop now has an 80% chance to revive if slain in battle (was 100%). GGG announced more changes to this troop and Conquerors balance in an upcoming patch.</li>
+          <li data-hotfix9-entry="p101-hf9-bloodbound-archer-siphoning-shot"><strong>Bloodbound Archer Siphoning Shot:</strong> A single Bloodbound Archer can no longer apply Siphoning Shot to all aligned enemy units in a battle.</li>
+          <li data-hotfix9-entry="p101-hf9-minion-impale-extraction"><strong>Minion impale extraction:</strong> Fixed a bug where the owner could fail to extract impales applied by minions if those minions died.</li>
+          <li data-hotfix9-entry="p101-hf9-instance-crash"><strong>Hotfix 9 instance crash:</strong> GGG fixed one instance crash.</li>
+        </ul>
+      </section>
       <section class="release-panel" aria-labelledby="history-hotfix-101-35082">
         <div class="release-current">
-          <div><span class="release-eyebrow">LATEST HOTFIX</span><h3 id="history-hotfix-101-35082" tabindex="-1">1.0.1 Hotfix 8</h3></div>
+          <div><span class="release-eyebrow">PREVIOUS HOTFIX</span><h3 id="history-hotfix-101-35082" tabindex="-1">1.0.1 Hotfix 8</h3></div>
           <div class="release-date">Posted Dec 29</div>
         </div>
         <p><a class="btn" href="https://pathofexile2.com/community/post/35082" target="_blank" rel="noopener noreferrer">Read GGG’s Hotfix 8 notes ↗</a></p>
@@ -419,14 +433,23 @@
       </section>
 
       <section class="release-panel" aria-labelledby="history-known-issues-11087">
-        <h3 id="history-known-issues-11087" tabindex="-1">Previously reported known issues</h3>
+        <h3 id="history-known-issues-11087" tabindex="-1">Known issues: earlier reports and current list</h3>
         <p>GGG flagged these five issues as high priority on <time datetime="2026-12-16T03:03:08Z">Dec 15 at 9:03 p.m. Central</time>. That was an investigation update, not a patch or hotfix.</p>
-        <ul class="cheat-list">
+        <ul class="cheat-list" data-known-issues-original>
           <li id="history-known-sevira-reaper" tabindex="-1"><strong>Sevira, Sovereign of Silas:</strong> GGG originally reported that defeating her didn’t give credit for The Reaper. <a id="history-known-sevira-current" href="#history-patch-100c-12865">1.0.0c includes the fix and how to recover missing credit</a>.</li>
-          <li id="history-known-flotsam" tabindex="-1"><strong>Flotsam Map:</strong> Some areas can be unreachable, leaving the map impossible to finish.</li>
-          <li id="history-known-logbooks" tabindex="-1"><strong>Logbooks:</strong> Maps opened by consuming a Logbook can rarely have disconnected sections.</li>
+          <li id="history-known-flotsam" tabindex="-1"><strong>Flotsam Map:</strong> GGG reported unreachable areas that could prevent map completion.</li>
+          <li id="history-known-logbooks" tabindex="-1"><strong>Logbooks:</strong> GGG reported rare disconnected sections in maps opened from Logbooks.</li>
           <li id="history-known-demon-magus" tabindex="-1"><strong>Demon Magus:</strong> At launch, its fire spells couldn’t create Raging Spirits. <a href="#history-100c-demon-magus">See the 1.0.0c fix for Raging Spirits and Spirits of Solerai</a>.</li>
-          <li id="history-known-natural-order" tabindex="-1"><strong>The Natural Order:</strong> Characters with it can’t tame unique beasts in Act 5.</li>
+          <li id="history-known-natural-order" tabindex="-1"><strong>The Natural Order:</strong> GGG reported that some Act 5 Unique Beasts could not be tamed by characters with The Natural Order. Still listed on Dec 31.</li>
+        </ul>
+        <p>Flotsam and Logbooks are absent from the Dec 31 list; no specific later fix is listed here. GGG says an issue being left off its list does not mean it has stopped investigating it.</p>
+        <h4>GGG’s list checked <time datetime="2026-12-31T04:05:01.538Z">Dec 31 UTC</time></h4>
+        <ul class="cheat-list" data-known-issues-current>
+          <li><strong>Simulacrum:</strong> Reported unable to portal back to hideout.</li>
+          <li><strong>The Natural Order:</strong> Some Act 5 Unique Beasts cannot be tamed by characters with The Natural Order.</li>
+          <li><strong>Endgame map:</strong> Some nodes can very rarely be disconnected and inaccessible.</li>
+          <li><strong>Hive Colony:</strong> Tul and Esh can become immune to damage and fail to switch phases.</li>
+          <li><strong>Gamepad skill sets:</strong> Disabling both weapon sets for a skill can leave no way to re-enable it. Hotfix 8 fixed a similar issue for certain skills; GGG still lists the issue.</li>
         </ul>
         <p class="release-notes"><a href="https://pathofexile2.com/community/post/11087" target="_blank" rel="noopener noreferrer">GGG’s official Known Issues post ↗</a></p>
       </section>

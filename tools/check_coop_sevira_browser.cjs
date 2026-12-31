@@ -151,11 +151,18 @@ const base=new URL('/',process.argv[2]).href;
     assert.equal(await searchQuery.inputValue(),query);
     await p.waitForFunction(()=>document.activeElement?.id==='search-global');
    }
-   for(const [query,hash] of [['Upcoming changes','#history-upcoming-11223'],['Flotsam','#history-known-flotsam'],['Logbooks','#history-known-logbooks']]){
+   for(const [query,hash,label] of [
+    ['Upcoming changes','#history-upcoming-11223','Announced, not confirmed live: Upcoming changes →'],
+    ['Flotsam','#history-known-flotsam','Reported Dec 15; no fix listed here: Flotsam Map →'],
+    ['Logbooks','#history-known-logbooks','Reported Dec 15; no fix listed here: Logbooks →'],
+    ['The Natural Order','#history-known-natural-order','Reported Dec 15; still listed Dec 31: The Natural Order →'],
+    ['Known issues','#history-known-issues-11087','Known issues: Dec 15 and Dec 31 →']
+   ]){
     await searchQuery.fill(query);
     await result.waitFor();
     assert.equal(await result.getAttribute('href'),hash);
     assert.doesNotMatch(await result.innerText(),/^Fixed/);
+    assert.equal(await result.innerText(),label);
    }
    for(const [query,hash] of [['1.0.0 Demon Magus','#history-known-demon-magus'],['1.0.0c Demon Magus','#history-100c-demon-magus']]){
     await searchQuery.fill(query);
