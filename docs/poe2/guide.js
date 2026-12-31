@@ -4166,6 +4166,20 @@ const SYNERGY_SKILLS={
  "p100-sk-new-rain-of-steel":{"name":"Rain of Steel","weapon":"sword","role":"Build Glory and plant Buried Blades","action":"Heavy Stun enemies to build Glory. At full Glory, cast Rain of Steel near enemies to leave Buried Blades.","db":"Rain_of_Steel"},
  "p100-sk-new-blade-plunge":{"name":"Blade Plunge","weapon":"sword-twohand-single","role":"Release the channel to explode Buried Blades","action":"While the blades are still there, channel Blade Plunge on the same single two-handed sword, then release to explode them.","db":"Blade_Plunge"}
 };
+// Only these two reviewed route identities need a spatial sketch. The original steps remain the text equivalent.
+function renderSynergySpatialSketch(steps){
+ const spear=steps.length===2&&steps[0]==='picker-whirling-slash'&&steps[1]==='picker-twister';
+ const grenade=steps.length===2&&steps[0]==='p100-sk-2'&&steps[1]==='p100-sk-18-explosive-grenade';
+ if(!spear&&!grenade)return '';
+ const area='<path d="M39 28 Q52 12 69 22 Q88 14 101 29 Q122 39 110 55 Q118 72 95 75 Q76 86 60 75 Q39 81 31 65 Q14 52 26 40 Z" stroke="currentColor" fill="none" stroke-width="3" stroke-dasharray="6 5"/>';
+ const player='<circle cx="72" cy="48" r="5" fill="currentColor"/>';
+ const through='<path d="M18 65 L122 31 M112 29 L122 31 L116 41" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+ const blast='<path d="M128 48 L105 48 M113 40 L105 48 L113 56 M119 31 L119 39 M119 57 L119 65" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+ const panel=(graphic,caption)=>'<div data-synergy-frame><svg viewBox="0 0 144 96" aria-hidden="true" focusable="false">'+graphic+'</svg><span>'+caption+'</span></div>';
+ const body=spear?panel(area+player,'1. Whirling Slash: create a Whirlwind.')+panel(area+through+player,'2. Stay inside; send Twister through the Whirlwind.')
+  :panel(area,'1. Gas Grenade: wait for the cloud.')+panel(area+blast,'2. Explosive Grenade: blast reaches the cloud.');
+ return '<figure class="synergy-spatial-sketch" data-synergy-sketch="'+(spear?'spear':'grenade')+'" aria-hidden="true"><div class="synergy-spatial-panels">'+body+'</div><figcaption>Illustration, not to scale.</figcaption></figure>';
+}
 const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
   title:"Poison → Impale → extract",style:"Dagger setup and payoff.",
@@ -4523,7 +4537,7 @@ function initSkillSynergy(){
    }).join("");
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
    const comparison=grenadeComparisonRoute(route.steps,select.value)?'<div data-synergy-grenade-compare><p>Long Fuse trades a longer fuse for more detonation damage. I: 50% increased time, 30% more damage. II: 70% increased time, 35% more damage. Grenades detonated early still get the bonus.</p><a class="btn" id="synergy-compare-long-fuse" href="#current-support-catalogue-long-fuse">Compare Long Fuse →</a></div>':'';
-   return {condition,html:`<section><h4>${esc(route.title)}</h4>${compact?"":"<p data-weapon-result><strong>"+esc(condition)+"</strong></p>"}<p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p>${comparison}</section>`};
+   return {condition,html:`<section><h4>${esc(route.title)}</h4>${compact?"":"<p data-weapon-result><strong>"+esc(condition)+"</strong></p>"}<p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol>${renderSynergySpatialSketch(route.steps)}<p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p>${comparison}</section>`};
   });
   showIndependentChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)));
   const weapon=stepWeaponLabel(select.value);
