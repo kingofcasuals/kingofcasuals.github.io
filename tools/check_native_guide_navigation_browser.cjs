@@ -28,6 +28,13 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    assert.equal(await view('analytics').locator('h2').first().evaluate(n=>{const r=n.getBoundingClientRect(),m=document.querySelector('.mobile-bar');return r.top>=Math.floor(m?.offsetHeight?m.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;}),true);
    await page.keyboard.press('Tab');
    assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#page-analytics.active')),'after heading, Tab enters the destination view, not the footer');
+   await active('#page-analytics.active .coverage-drawer > summary');
+   assert.ok(await page.evaluate(()=>{
+    const summary=document.querySelector('#page-analytics.active .coverage-drawer > summary'),r=summary?.getBoundingClientRect();
+    const sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky');
+    const edge=Math.max(0,...sticky.map(e=>e.getBoundingClientRect().bottom));
+    return document.activeElement===summary&&!!r&&r.width>0&&r.height>0&&r.top>=Math.floor(edge)&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&summary.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }),'first native Tab reaches the actual visible answer disclosure');
    await previous.press('Space');await active(home+' .home-start-header h2');
    // The Home disclosure includes an earlier h2, but it is not the page heading.
    const stream=page.locator(home+' .home-stream-details');

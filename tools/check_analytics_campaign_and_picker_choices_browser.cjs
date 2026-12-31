@@ -11,6 +11,15 @@ for(const width of [320,390,1920]){
   await draw.waitFor();
   A.equal(await draw.getAttribute('open'),null);
   A.equal(await draw.locator(':scope > summary').innerText(),'Find what changed');
+  A.ok(await ana.evaluate(root=>{
+   const head=root.querySelector(':scope > .sec-head'),drawer=root.querySelector(':scope > .coverage-drawer'),label=root.querySelector(':scope > #analytics-retrospective-title'),grid=root.querySelector(':scope > .charts-grid'),changes=root.querySelector(':scope > .momentum-changes');
+   return head?.nextElementSibling===drawer&&drawer?.nextElementSibling===changes&&changes?.nextElementSibling===label&&label?.nextElementSibling===grid
+    &&drawer instanceof HTMLDetailsElement&&!drawer.open&&label.tagName==='H3'&&label.innerText==='Retrospective charts'&&label.tabIndex===-1
+    &&grid.getAttribute('role')==='group'&&grid.getAttribute('aria-labelledby')===label.id
+    &&grid.children.length===2&&[...grid.children].every(c=>c.classList.contains('chart-card'))
+    &&grid.children[0].contains(root.querySelector('#chart-volatility'))&&grid.children[1].contains(root.querySelector('#chart-growth'))
+    &&root.querySelectorAll('.coverage-drawer').length===1&&root.querySelectorAll('#analytics-retrospective-title').length===1;
+  }),'current answer links precede historical charts; original group and default state retained');
   // Keep the old inventory and campaign endpoints as data checks, and the
   // actual player-facing expansion graph/table as the rendered witness.
   A.deepEqual(await p.evaluate(()=>{
