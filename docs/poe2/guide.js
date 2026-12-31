@@ -3405,7 +3405,9 @@ const searchTips=Object.freeze([
  {id:'global-reset-instance-tip',hash:'#fresh-instance-tip',heading:'#tip-fresh-campaign-instance > h3',
   terms:['how to reset an instance','how to reset instance','reset instance','instance manager'],prompt:'Need a fresh campaign area?',label:'Reset a campaign instance →'},
  {id:'global-conquerors-troop-tip',hash:'#conquerors-troop-tip',heading:'#tip-conquerors-troops > h3',
-  terms:['goblin drummer','wardrum kin','jade spearwoman'],prompt:'Not sure what this troop does?',label:'See troop roles and recruitment →'}
+  terms:['goblin drummer','wardrum kin','jade spearwoman'],prompt:'Not sure what this troop does?',label:'See troop roles and recruitment →'},
+ {id:'global-stash-affinity-tip',hash:'#stash-affinity-tip',heading:'#tips-stash-affinity',
+  terms:['stash affinity','stash affinities','stash tab affinity','stash tab affinities'],prompt:'Want to sort loot faster?',label:'Set up stash affinities →'}
 ]);
 const searchTipOwners=new WeakMap();
 function exactSearchTip(query){

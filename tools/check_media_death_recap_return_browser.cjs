@@ -22,6 +22,13 @@ const opener='#media-death-recap .media-foot-links a', target='#tips-death-recap
     const r=el.getBoundingClientRect();
     return el.closest('details').open&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
    }));
+   const card=heading.locator('..');
+   const inspection=card.locator(':scope > p').first();
+   A.equal(await inspection.innerText(),"Open Death Recap after the next death. Look at the damage types you took and what percentage your defenses prevented for each one. If a damage type is hitting you hard and you barely reduced it, start by improving that defense before you rebuild. If most of the damage was Lightning and little of it was mitigated, check your Lightning Resistance first.");
+   A.deepEqual(await card.locator('a').evaluateAll(links=>links.map(a=>[a.href,a.target,a.rel])),[
+    ['https://pathofexile2.com/community/post/2941#:~:text=Fixed%20a%20bug%20where%20some%20skills%20in%20the%20Lumerius','_blank','noopener noreferrer'],
+    ['https://www.pathofexile.com/forum/view-thread/4021629','_blank','noopener noreferrer']
+   ]);
    await p.keyboard.press('Tab');
    A.ok(await p.evaluate(()=>document.activeElement.closest('.starter-card')?.contains(document.querySelector('#tips-death-recap'))));
    await p.goBack();

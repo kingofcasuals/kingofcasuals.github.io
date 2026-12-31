@@ -279,9 +279,10 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
      // The other exact practical questions are help, not ledger records.
      const intents=[
       {question:'I keep dying',aliases:['I KEEP DYING?','“I keep dying”'],negatives:['death','Death Recap','I keep dyin','I keep dying to Poison','I keep dying 0.5.0','I keep dying 1.0','I keep dying 1.0.1'],id:'global-death-recap-tip',hash:'#death-recap-tip',heading:'#tips-death-recap',title:'Same boss keeps killing you?',summary:'Combat, controls and travel shortcuts',text:/Look at the damage types you took/,urls:['https://pathofexile2.com/community/post/2941#:~:text=Fixed%20a%20bug%20where%20some%20skills%20in%20the%20Lumerius','https://www.pathofexile.com/forum/view-thread/4021629']},
-      {question:'English item names',aliases:['ENGLISH ITEM NAMES?',"English item name's?",'English item name’s?'],negatives:['English','English item name','English skill names','English item names 0.5.0','English item names 1.0','English item names 1.0.1'],id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',summary:'New player? First session',text:/without switching the rest of the game to English/,urls:['https://www.youtube.com/watch?v=QMb8xzK6GP0']},
+      {question:'English item names',aliases:['ENGLISH ITEM NAMES?',"English item name's?",'English item name’s?'],negatives:['English','English item name','English skill names','English item names 0.5.0','English item names 1.0','English item names 1.0.1'],id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',summary:'New player? First session',text:/On PC with mouse and keyboard, go to Options → UI → Items\. Tick the English item-name option and save; its label may be translated\. This works in 1\.0 without switching the rest of the game to English\. In Global Search, choose Item catalogue and type the English name you see in-game\./,urls:['https://www.youtube.com/watch?v=QMb8xzK6GP0','https://pixeltwelve.com/guides/path-of-exile-2-english-item-names']},
       {question:'How to reset an instance',aliases:['HOW TO RESET AN INSTANCE?','How to reset instance','Reset instance','Instance Manager'],negatives:['instance','reset','fresh campaign area','reset instance manager','how to reset an instanc','reset instance 0.5.0','reset instance 1.0','reset instance 1.0.1'],id:'global-reset-instance-tip',hash:'#fresh-instance-tip',heading:'#tip-fresh-campaign-instance > h3',title:'Need a fresh campaign area?',summary:'New player? First session',text:/On mouse and keyboard, Ctrl-click the area on the waypoint map or Ctrl-click its entrance\. In Instance Manager, choose NEW for a fresh area with new layout and monsters\. ENTER returns to an existing copy if it’s still available\./,urls:['https://allthings.how/path-of-exile-2-how-to-reset-instance/']},
-      {question:'Goblin Drummer',aliases:['GOBLIN DRUMMER?','Wardrum Kin','Jade Spearwoman'],negatives:['troops','Wardrum','Goblin Drummers','Wardrum Kinn','Jade Spearwoman 1.0','Goblin Drummer 1.0.1','Wardrum Kin 0.5.0'],id:'global-conquerors-troop-tip',hash:'#conquerors-troop-tip',heading:'#tip-conquerors-troops > h3',title:'Which troops should I bring?',summary:'Atlas maps and league bosses',text:/Wardrum Kin \(Goblin Drummer in the patch notes\) helps aligned allies deal more damage\. In Act 4, finish The Blind Beast on the Isle of Kin to unlock Drums of Valour recruitment\. Look for Wardrum Kin\.[\s\S]*Jade Spearwoman: She throws spears from a distance but still counts as melee\./,urls:['https://pathofexile2.com/community/post/24252','https://pathofexile2.th.gl/db/troops/troop_factionless_goblindrummerconqueors','https://pathofexile2.th.gl/db/troops/recruitment_g4_conquerors_quest_recruit2','https://pathofexile2.th.gl/db/troops/troop_karui_karuijadespearspiritfemale']}
+      {question:'Goblin Drummer',aliases:['GOBLIN DRUMMER?','Wardrum Kin','Jade Spearwoman'],negatives:['troops','Wardrum','Goblin Drummers','Wardrum Kinn','Jade Spearwoman 1.0','Goblin Drummer 1.0.1','Wardrum Kin 0.5.0'],id:'global-conquerors-troop-tip',hash:'#conquerors-troop-tip',heading:'#tip-conquerors-troops > h3',title:'Which troops should I bring?',summary:'Atlas maps and league bosses',text:/Wardrum Kin \(Goblin Drummer in the patch notes\) helps aligned allies deal more damage\. In Act 4, finish The Blind Beast on the Isle of Kin to unlock Drums of Valour recruitment\. Look for Wardrum Kin\.[\s\S]*Jade Spearwoman: She throws spears from a distance but still counts as melee\./,urls:['https://pathofexile2.com/community/post/24252','https://pathofexile2.th.gl/db/troops/troop_factionless_goblindrummerconqueors','https://pathofexile2.th.gl/db/troops/recruitment_g4_conquerors_quest_recruit2','https://pathofexile2.th.gl/db/troops/troop_karui_karuijadespearspiritfemale']},
+      {question:'stash affinity',aliases:['STASH AFFINITY?','stash affinities','stash tab affinity','stash tab affinities'],negatives:['stash','affinity','stash affinit','guild stash affinity','waystone stash affinity','stash affinity 0.5.0','stash tab affinity 1.0','stash affinity 1.0.1'],id:'global-stash-affinity-tip',hash:'#stash-affinity-tip',heading:'#tips-stash-affinity',title:'Fight on controller, sort loot with the mouse',summary:'Combat, controls and travel shortcuts',text:/Stash affinity: With your personal stash open on PC, right-click the tab you want to use, tick an item type offered under Affinity and confirm\. Ctrl\+left-click matching items from inventory to send them there\. Not sorting\? Open the stash’s gear menu and check Enable Tab Affinities\./,urls:['https://www.youtube.com/watch?v=DIvu2oVc7jY','https://exiletown.com/stash-tabs#how-to-set-up-affinities--folders-for-stash-tabs','https://mobalytics.gg/poe-2/guides/stash-tabs']}
      ];
      const exerciseIntent=async(p,intent,fresh=false)=>{
       const home=p.locator('#page-overview.active #home-build-query');
@@ -340,6 +341,10 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
         const rows=await search.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid));
         assert.deepEqual(rows,['p101-hf3-castle-attacks','p100-lg-1']);
        }
+       if(value==='stash'){
+        const rows=await search.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid));
+        assert.deepEqual(rows,['p101-hf8-augment-stash-search','p050-qol-1']);
+       }
        if(value==='Death Recap'){
         const real=search.locator('#container-global .entry-row[data-eid="p100-qol-death-recap"]');await real.waitFor();assert.equal(await real.count(),1);
        }
@@ -367,23 +372,25 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
       await p.goto('about:blank');await p.goto(base+intent.hash,{waitUntil:'domcontentloaded'});
       await assertAnswer(true);assert.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
      };
-     assert.equal(intents.length,4);assert.equal(intents[3].id,'global-conquerors-troop-tip');
+     assert.equal(intents.length,5);assert.equal(intents[3].id,'global-conquerors-troop-tip');assert.equal(intents[4].id,'global-stash-affinity-tip');
      for(const intent of intents.slice(0,3))await exerciseIntent(p,intent);
-     // The new independent player task must not inherit the prior long fixture's
-     // session history. Do not waive a single-entry assertion at any history size.
-     const isolated=await b.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:motion});
-     isolated.setDefaultTimeout(11000);
-     isolated.on('pageerror',e=>errors.push(e.message));
-     try{
-      assert.notEqual(isolated.context(),p.context());
-      assert.equal(isolated.url(),'about:blank');
-      assert.equal(await isolated.evaluate(()=>history.length),1);
-      await isolated.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-      await exerciseIntent(isolated,intents[3],true);
-     }catch(error){
-      console.error('SEARCH_FRESH_PRACTICAL_INTENT '+JSON.stringify({engine,width,height,motion,id:intents[3].id}));
-      throw error;
-     }finally{await isolated.close();}
+     // Each independent player task must start in its own history context.
+     // Do not waive a single-entry assertion at any history size.
+     for(const intent of intents.slice(3)){
+      const isolated=await b.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:motion});
+      isolated.setDefaultTimeout(11000);
+      isolated.on('pageerror',e=>errors.push(e.message));
+      try{
+       assert.notEqual(isolated.context(),p.context());
+       assert.equal(isolated.url(),'about:blank');
+       assert.equal(await isolated.evaluate(()=>history.length),1);
+       await isolated.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+       await exerciseIntent(isolated,intent,true);
+      }catch(error){
+       console.error('SEARCH_FRESH_PRACTICAL_INTENT '+JSON.stringify({engine,width,height,motion,id:intent.id}));
+       throw error;
+      }finally{await isolated.close();}
+     }
     }
     assert.deepEqual(errors,[]);
     console.log('PASS',engine,width,motion,'2 official preview links, visible mobile stats, exact visible Back, unaltered motion outside the preview');
