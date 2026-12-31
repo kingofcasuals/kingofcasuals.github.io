@@ -4578,6 +4578,10 @@ function routeToGuideView(id,action,pagerTrigger){
  if(id!=='overview')clearHomePagesNativeReturn();
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
+ if(mediaPatchReturnDeparture&&mediaPatchReturnDeparture.sequence!==seq)mediaPatchReturnDeparture=null;
+ const mediaPatchMotion=mediaPatchReturnMotion;
+ if(mediaPatchMotion&&(!mediaPatchMotion.claimed||id!=='media'||seq!==mediaPatchMotion.sequence+1||location.href!==mediaPatchMotion.from))
+  clearMediaPatchReturnMotion(mediaPatchMotion);
  if(homeEventPointerArrival&&(homeEventPointerArrival.seq!==seq||id!=='media'||location.hash!=='#media-castle-event-24689'))clearHomeEventPointerArrival();
  guideViewAbort?.abort();
  guideViewAbort=null;
@@ -6079,7 +6083,10 @@ function goPage(pageId,updateHash=true,mediaPatchDeparture=null){
     history.replaceState({...history.state,...lookupSearchState(),itemCatalogueQuery:document.getElementById('search-global').value,cataloguePagesReturn:origin},'');
   }
   const instantMediaPatch=exactMediaPatchRouteCommit(mediaPatchDeparture,pageId,updateHash);
+  const pairedMediaPatch=instantMediaPatch?mediaPatchReturnOrigin(mediaPatchDeparture):null;
   goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch);
+  if(pairedMediaPatch&&currentPage==='p100'&&location.href===pairedMediaPatch.to&&guideViewSequence===pairedMediaPatch.sequence)
+   mediaPatchReturnDeparture=pairedMediaPatch;
  });
 }
 
@@ -6524,6 +6531,61 @@ function exactMediaPatchRouteCommit(receipt,pageId,updateHash){
   mediaVisits.has(receipt.visit)&&location.href===receipt.to&&location.hash==='#page=p100'&&
   guideViewSequence===receipt.sequence+1);
 }
+let mediaPatchReturnDeparture=null,mediaPatchReturnMotion=null;
+// Own this specific committed route, not a pointer or keyboard heuristic.
+// The existing visit and exact native history entry remain the authority.
+function mediaPatchReturnTarget(active=false){
+ const targets=document.querySelectorAll((active?'#page-media.active':'#page-media')+' .media-foot-links a[href="#page=p100"]');
+ return targets.length===1&&targets[0].isConnected?targets[0]:null;
+}
+function mediaPatchReturnOrigin(receipt){
+ const visit=mediaVisits.get(receipt.visit),target=mediaPatchReturnTarget(true);
+ if(!Number.isFinite(visit?.y)||!target)return null;
+ return Object.freeze({visit:receipt.visit,sequence:guideViewSequence,target,to:receipt.to,from:new URL('#page=media',receipt.to).href});
+}
+function clearMediaPatchReturnMotion(owner){
+ if(!owner||mediaPatchReturnMotion!==owner)return;
+ mediaPatchReturnMotion=null;
+ document.documentElement.removeAttribute('data-media-patch-native-return');
+}
+function exactMediaPatchReturn(owner){
+ const marker=mediaVisitMarker(),saved=owner&&mediaVisits.get(owner.visit);
+ return Boolean(owner&&currentPage==='p100'&&guideViewSequence===owner.sequence&&
+  location.href===owner.from&&location.hash==='#page=media'&&marker?.key===owner.visit&&
+  Number.isFinite(saved?.y)&&owner.target===mediaPatchReturnTarget());
+}
+function claimMediaPatchReturn(event){
+ const owner=mediaPatchReturnMotion;
+ if(!owner)return;
+ if(!(event instanceof HashChangeEvent)||!event.isTrusted||event.type!=='hashchange'||
+    event.oldURL!==owner.to||event.newURL!==owner.from||!exactMediaPatchReturn(owner)){
+  clearMediaPatchReturnMotion(owner);return;
+ }
+ owner.claimed=true;
+}
+// Native Back may start restoration before the hash route switches views.
+// Suppress smooth motion only for the exact paired Media route, and only
+// while its existing finite return is still settling.
+window.addEventListener('popstate',event=>{
+ clearMediaPatchReturnMotion(mediaPatchReturnMotion);
+ const departure=mediaPatchReturnDeparture;mediaPatchReturnDeparture=null;
+ if(!event.isTrusted||!exactMediaPatchReturn(departure)||
+    event.state?.mediaVisit?.documentId!==mediaDocumentId||event.state.mediaVisit.key!==departure.visit)return;
+ const owner={...departure,claimed:false,restoring:false};
+ mediaPatchReturnMotion=owner;
+ document.documentElement.setAttribute('data-media-patch-native-return','');
+ // Match the existing native-return fail-safe: a missing hashchange must
+ // never leave the marker set. No additional scroll/correction callback.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!owner.restoring)clearMediaPatchReturnMotion(owner);
+ }));
+},{capture:true});
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','click','pointercancel','touchcancel','contextmenu','pagehide'])
+ window.addEventListener(type,event=>{
+  if(!event.isTrusted)return;
+  clearMediaPatchReturnMotion(mediaPatchReturnMotion);
+  if(type==='pagehide')mediaPatchReturnDeparture=null;
+ },{capture:true,passive:true});
 let homePagesNativeReturn=null;
 function clearHomePagesNativeReturn(owner=homePagesNativeReturn){
  if(!owner||homePagesNativeReturn!==owner)return;
@@ -6699,12 +6761,17 @@ window.addEventListener('scroll',event=>{
 function restoreMediaVisit(event){
  const marker=mediaVisitMarker(),state=marker&&mediaVisits.get(marker.key);
  if(!state)return false;
+ const candidate=mediaPatchReturnMotion;
+ const motion=candidate?.claimed&&candidate.visit===marker.key&&candidate.target===mediaPatchReturnTarget()?candidate:null;
  routeToGuideView('media',()=>{
+  if(motion&&mediaPatchReturnMotion===motion)motion.restoring=true;
+  try{
   goPageReady('media',false,true);
   const seq=guideViewSequence;
   requestAnimationFrame(()=>{
+   try{
    if(seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||
-     mediaVisitMarker()?.key!==marker.key)return;
+     mediaVisitMarker()?.key!==marker.key){clearMediaPatchReturnMotion(motion);return;}
    const departure=event.oldURL?new URL(event.oldURL).hash:'';
    if(departure==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
    if(departure==='#history-100c-ps5-coop'&&state.coopOpener?.hash===departure)state.coopOpener.focus({preventScroll:true});
@@ -6723,7 +6790,7 @@ function restoreMediaVisit(event){
    rememberMediaVisit();
    const index=rails.indexOf((reference||pointerReference)?.closest('.media-strip')),savedLeft=state.rails[index];
    const keyboardReference=reference&&index>=0&&Number.isFinite(savedLeft)&&document.activeElement===reference;
-   if(!keyboardReference&&!pointerReference)return;
+   if(!keyboardReference&&!pointerReference){clearMediaPatchReturnMotion(motion);return;}
    const cancel=new AbortController(),rail=rails[index];
    const newerIntent=input=>{if(input.isTrusted)cancel.abort();};
    for(const type of ['wheel','pointerdown','touchstart','keydown'])
@@ -6733,14 +6800,15 @@ function restoreMediaVisit(event){
    // position while this exact return still owns the entry.
    let frames=2;
    const settleReference=()=>{
+    try{
     if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||mediaVisitMarker()?.key!==marker.key){
-     cancel.abort();return;
+     cancel.abort();clearMediaPatchReturnMotion(motion);return;
     }
     if(pointerReference){
      // WebKit can refocus the last pointer-activated link on native Back.
      // A pointer visit must not replay the keyboard handoff.
      if(document.activeElement===pointerReference)pointerReference.blur();
-    }else if(document.activeElement!==reference||!rail?.isConnected){cancel.abort();return;}
+    }else if(document.activeElement!==reference||!rail?.isConnected){cancel.abort();clearMediaPatchReturnMotion(motion);return;}
     // Pointer history can perform a native rail scroll after its focus is blurred.
     // Use the saved position only on the activating rail for this short return.
     if(rail?.isConnected&&Number.isFinite(savedLeft)&&Math.abs(rail.scrollLeft-savedLeft)>1)
@@ -6762,12 +6830,15 @@ function restoreMediaVisit(event){
       if(card&&(r.left<left||r.right>right))
        rail.scrollBy({left:card.getBoundingClientRect().left-left,top:0,behavior:'instant'});
      }
-     cancel.abort();rememberMediaVisit();
+     cancel.abort();rememberMediaVisit();clearMediaPatchReturnMotion(motion);
     }
+    }catch(error){cancel.abort();clearMediaPatchReturnMotion(motion);throw error;}
    };
    if(pointerReference&&document.activeElement===pointerReference)pointerReference.blur();
    requestAnimationFrame(settleReference);
+   }catch(error){clearMediaPatchReturnMotion(motion);throw error;}
   });
+  }catch(error){clearMediaPatchReturnMotion(motion);throw error;}
  });
  return true;
 }
@@ -10007,7 +10078,21 @@ function tipsCraftingRolloutSelector(openerId,to){
  const sockets=['lesser-jeweller-s-orb','greater-jeweller-s-orb','perfect-jeweller-s-orb'].find(slug=>openerId==='tip-crafting-'+slug&&to==='#item='+encodeURIComponent('currency:'+slug+':regular'));
  return sockets?'#page-tips #gem-reshaping-details[open] #tip-gem-sockets #'+openerId+'[href="'+to+'"]':null;
 }
+const shortSessionChoices=Object.freeze({
+ '#short-session-tip-30':Object.freeze(['home-short-session-30','short-session-choice-30']),
+ '#short-session-tip-60':Object.freeze(['home-short-session-60','short-session-choice-60']),
+ '#short-session-tip-120':Object.freeze(['home-short-session-120','short-session-choice-120'])
+});
+function shortSessionChoice(to,openerId){
+ const choice=Object.hasOwn(shortSessionChoices,to)?shortSessionChoices[to]:null;
+ return choice&&(arguments.length===1||openerId===choice[0])?choice:null;
+}
+function shortSessionChoiceLink(link){
+ return !!link&&link.getAttribute('href')===link.hash&&!!shortSessionChoice(link.hash,link.id);
+}
 function rolloutSelector(page,to,openerId){
+ if(page==='overview'&&shortSessionChoice(to))
+  return shortSessionChoice(to,openerId)?'#page-overview #'+openerId+'[href="'+to+'"]':null;
  if(page==='overview'&&to==='#returning-player-tips'&&openerId==='home-returning-player')
   return '#page-overview #home-returning-player[href="#returning-player-tips"]';
  if(page==='overview'&&to==='#short-session-tip'&&openerId==='home-short-session')
@@ -10293,7 +10378,10 @@ document.addEventListener('click',event=>{
  const exactPointer=event.detail>0&&event.target.closest?.('#global-stormweaver-overview,[data-global-search-tip]');
  const searchShortcutPointer=currentStormweaverShortcut(exactPointer)||currentSearchTip(exactPointer)?exactPointer:null;
  const homeReturningPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-returning-player[href="#returning-player-tips"]');
- const homeShortSessionPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-short-session[href="#short-session-tip"]');
+ const generalShortSessionPointer=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active #home-short-session[href="#short-session-tip"]');
+ const shortSessionCandidate=event.detail>0&&currentPage==='overview'&&event.target.closest?.('#page-overview.active .home-entry-tagline a[href]');
+ const homeShortSessionPointer=generalShortSessionPointer||
+  (shortSessionChoiceLink(shortSessionCandidate)&&shortSessionCandidate);
  const craftingCandidate=event.detail>0&&currentPage==='tips'&&location.hash==='#page=tips'&&
   event.target.closest?.('#page-tips.active #tip-first-weapon-crafting a[href]');
  const craftingSelector=craftingCandidate&&tipsCraftingRolloutSelector(craftingCandidate.id,craftingCandidate.hash);
@@ -10357,6 +10445,7 @@ function restoreRolloutOrigin(event,treeVisit){
  if(!departed||!origin||departed.document!==rolloutDocument||origin.document!==rolloutDocument||
   departed.key!==origin.key||from!==origin.to||departed.to!==origin.to||
   location.hash!==origin.from||!Number.isFinite(origin.y)||(!Object.hasOwn(rolloutOriginSelectors,origin.page)&&origin.page!=='search-roadmap'))return false;
+ if(origin.page==='overview'&&shortSessionChoice(origin.to)&&!shortSessionChoice(origin.to,origin.openerId))return false;
  if(origin.page==='tips'&&origin.openerId?.startsWith('tip-crafting-')&&
     !tipsCraftingRolloutSelector(origin.openerId,origin.to))return false;
  if(origin.pointerCrafting||departed.pointerCrafting){
@@ -10399,6 +10488,8 @@ function restoreRolloutOrigin(event,treeVisit){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ mediaPatchReturnDeparture=null;
+ claimMediaPatchReturn(event);
  const mediaPatchDeparture=mediaPatchRouteOrigin(event);
  const treeVisit=currentTreeTraversal(event);
  const closing=patchShortcutClosePending,rearming=patchShortcutRearmPending;
@@ -10633,23 +10724,25 @@ function handleHashRoute(event) {
     }));
    });
   }
-  else if(h==='short-session-tip'){
+  else if(h==='short-session-tip'||shortSessionChoice(location.hash)){
+   const to=location.hash,choice=shortSessionChoice(to);
    // The exact Home link opens just the existing session advice in its plan.
    // A cold virtual bookmark does not create a fictitious Home receipt.
    routeToGuideView('tips',()=>{
-    if(location.hash!=='#short-session-tip')return;
+    if(location.hash!==to)return;
     goPageReady('tips',false,true);
     const plan=document.querySelector('#page-tips.active #launch-plan');
     const box=plan?.querySelector('#tips-short-session'),summary=box?.querySelector(':scope > summary');
-    if(!summary)return;
+    const target=choice?box?.querySelector(':scope > .roll-body > #'+choice[1]):summary;
+    if(!target)return;
     plan.open=true;box.open=true;
-    summary.focus({preventScroll:true});
-    const align=()=>window.scrollBy({top:summary.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    target.focus({preventScroll:true});
+    const align=()=>window.scrollBy({top:target.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
     align();
-    const seq=guideViewSequence,allowed=itemArrival('#short-session-tip');
+    const seq=guideViewSequence,allowed=itemArrival(to);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     if(!allowed()||seq!==guideViewSequence||document.activeElement!==summary)return;
-     const r=summary.getBoundingClientRect(),bottom=(visualViewport?.height||innerHeight);
+     if(!allowed()||seq!==guideViewSequence||document.activeElement!==target)return;
+     const r=target.getBoundingClientRect(),bottom=(visualViewport?.height||innerHeight);
      if(r.top<globalSearchViewportTop()+4||r.bottom>bottom-4)align();
     }));
    });

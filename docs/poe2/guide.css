@@ -657,7 +657,8 @@
 html[data-analytics-patch-return],
 html:has(#page-search-roadmap.active),
 html[data-archive-search-opener-return],
-html[data-home-pages-native-return],html[data-home-event-native-forward],html[data-home-event-pointer-arrival]{scroll-behavior:auto}
+html[data-home-pages-native-return],html[data-home-event-native-forward],html[data-home-event-pointer-arrival],
+html[data-media-patch-native-return]{scroll-behavior:auto}
 /* Firefox can start a smooth scroll from an open phone preview before Back activates Search. */
 @supports(-moz-appearance:none){
  @media(max-width:680px){
@@ -892,6 +893,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  #page-overview.active .home-stream-details summary{font-size:10px;line-height:1.2}
  #page-overview.active .home-launch-clock--stream > .clock-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #page-overview.active .home-start-header{margin-bottom:2px}
+ /* Fit the two primary choices after the short-session links without shrinking any target. */
+ #page-overview.active .home-guide-search{padding-block:4px;margin-block-end:2px}
  #page-overview.active .home-entry-grid{gap:3px}
  #page-overview.active .home-entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #page-overview.active .home-current-patch{padding-block:6px;gap:2px}
@@ -1649,3 +1652,20 @@ html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
 #tip-first-weapon-crafting > :is(ol,ul){padding-inline-start:1.35em;color:var(--text-secondary);font-size:13px;line-height:1.5}
 #tip-first-weapon-crafting > :is(ol,ul) li + li{margin-block-start:6px}
 #tip-first-weapon-crafting > :is(ol,ul) a[href]{color:var(--gold);text-decoration:underline;text-underline-offset:.15em}
+
+/* Tips only: open the disclosures needed before using the browser's Print menu. */
+@media print {
+ html:has(#page-tips.active) {color-scheme:light;background:#fff;color:#111;scroll-behavior:auto}
+ html:has(#page-tips.active) body {display:block;min-height:0;background:#fff}
+ html:has(#page-tips.active) :is(.sidebar,.mobile-bar,.top-chrome,.guide-end,#guide-backdrop,.guide-skip-link,.toast) {display:none !important}
+ html:has(#page-tips.active) .page-wrap {display:block;margin:0;width:100%;min-width:0}
+ html:has(#page-tips.active) #guide-content {display:block;width:100%;max-width:none;padding:0;overflow:visible}
+ #page-tips.active {display:block;animation:none}
+ #page-tips.active :is(#tips-print-cue,.roll-cue,details:not([open]),button,input,select,textarea) {display:none !important}
+ #page-tips.active :is(.starter-grid,.campaign-reward-acts,.plan-grid,.launch-strip,.reading-grid) {display:block}
+ #page-tips.active :is(.starter-panel,.starter-card,.release-panel,.roll-box,.roll-body,.launch-strip,.plan-grid) {max-width:100%;min-width:0;background:none;color:#111;border-color:#aaa;box-shadow:none;overflow:visible}
+ #page-tips.active :is(h2,h3,h4,p,li,summary,span,small,strong,code,a) {color:#111 !important;overflow-wrap:anywhere}
+ #page-tips.active a[href] {text-decoration:underline}
+ #page-tips.active .release-notes a[href^="https://"]::after {font-size:.85em;overflow-wrap:anywhere}
+ #page-tips.active img {max-width:100%;height:auto}
+}

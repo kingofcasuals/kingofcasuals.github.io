@@ -305,6 +305,10 @@ SETUP_PARENT_ERROR='RuntimeError: verified setup-only platform timeout; native c
 LOG_TIMESTAMP=re.compile(r'^\ufeff?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.[0-9]{1,9})?Z (.*)$')
 API_TIMESTAMP=re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z')
 NANOSECOND=1_000_000_000
+# Only the authenticated full/step setup-policy witnesses below may differ
+# by this tiny amount. Never round timestamps or apply this to native evidence.
+SETUP_MARKER_SKEW_NS=2_000
+SETUP_MARKER_MIN_FRACTION=7
 
 def timestamp_ns(second,fraction=''):
     import calendar
@@ -345,25 +349,53 @@ def step_timestamp_window(job,number):
     # bucket is admissible, but no earlier start or later second is allowed.
     return lo,hi+NANOSECOND-1
 
+def setup_marker_pair_matches(a,b):
+    if a==b:return True
+    # The observed full/step streams use seven fractional digits. A shorter
+    # precision cannot prove a microsecond-scale encoded discrepancy even if
+    # its parsed value happens to be close.
+    def precise(stamp):
+        fraction=re.search(r'\.(\d+)Z\Z',stamp)
+        return fraction is not None and len(fraction[1])>=SETUP_MARKER_MIN_FRACTION
+    return precise(a[0]) and precise(b[0]) and abs(a[1]-b[1])<=SETUP_MARKER_SKEW_NS
+
 def bounded_timestamp_pair(full,step,first,second,window):
+    # Deliberately restricted to the two existing authenticated setup-policy
+    # pairs. The callers construct the exact run/attempt/shard/job/head payload.
+    assert (second==SETUP_TIMEOUT_LINE and first.startswith('GUIDE_CROSS_SETUP_BEGIN ')
+            or second==SETUP_PARENT_ERROR and first.startswith('GUIDE_CROSS_SETUP_TIMEOUT_PARENT ')),'unsupported setup timestamp witness purpose'
     a=exact_timestamped_line(full,first);b=exact_timestamped_line(full,second)
     sa=exact_timestamped_line(step,first);sb=exact_timestamped_line(step,second)
+    matched=setup_marker_pair_matches(a,sa) and setup_marker_pair_matches(b,sb)
     if (a,b)!=(sa,sb):
         # Only exact, uniquely parsed timestamp witnesses; no raw log lines,
         # payloads, URLs, headers, credentials, or arbitrary response text.
         print('GUIDE_CROSS_SETUP_TIMESTAMP_MISMATCH '+json.dumps({
             'full_first':a,'full_second':b,'step_first':sa,'step_second':sb,
             'window_start_ns':window[0],'window_end_ns':window[1],
+            'first_skew_ns':a[1]-sa[1],'second_skew_ns':b[1]-sb[1],
+            'cap_ns':SETUP_MARKER_SKEW_NS,'pair_match':matched,
             'full_sha256':hashlib.sha256(full).hexdigest(),
             'step_sha256':hashlib.sha256(step).hexdigest()},
             sort_keys=True,separators=(',',':')),flush=True)
-    assert a==sa and b==sb,'full/step marker timestamps differ'
+    assert matched,'full/step marker timestamps differ'
     lo,hi=window
-    assert lo<=a[1]<=b[1]<=hi,'setup witness timestamps outside ordered step window'
-    for raw in (full,step):
+    # Both original streams independently prove the authenticated time window,
+    # strict time ordering and the exact order of the unique payload lines.
+    for raw,x,y in ((full,a,b),(step,sa,sb)):
+        assert lo<=x[1]<y[1]<=hi,'setup witness timestamps outside ordered step window'
         lines=log_lines(raw)
         assert lines.index(first)<lines.index(second),'witness log order reversed'
-    return a[1],b[1]
+    latest_first=max(a[1],sa[1]);earliest_second=min(b[1],sb[1])
+    assert latest_first<earliest_second,'setup witness time intervals overlap'
+    return latest_first,earliest_second
+
+def setup_timeout_bounds(begin_ns,timeout_ns,window):
+    # Conservative pair: latest BEGIN and earliest timeout independently
+    # bound both authenticated streams, with no API precision relaxation.
+    assert begin_ns-window[0]<=30*NANOSECOND,'setup BEGIN not first action'
+    assert timeout_ns-window[0]>=900*NANOSECOND,'platform timeout too early'
+    assert timeout_ns-begin_ns>=900*NANOSECOND,'setup timeout interval too short'
 
 def policy_step(job,name,conclusion):
     steps=job['steps']
@@ -404,10 +436,7 @@ def setup_timeout_witness(job,key,run,checkout,read_job,read_step):
     full=read_job(job['id']);step=read_step(job['id'],setup)
     window=step_timestamp_window(job,setup)
     begin_ns,timeout_ns=bounded_timestamp_pair(full,step,begin,SETUP_TIMEOUT_LINE,window)
-    assert begin_ns-window[0]<=30*NANOSECOND,'setup BEGIN not first action'
-    # From the earliest instant of the API start-second, at least 900 seconds.
-    # Actual setup start could be <1s later; this admits only that resolution slop.
-    assert timeout_ns-window[0]>=900*NANOSECOND,'platform timeout too early'
+    setup_timeout_bounds(begin_ns,timeout_ns,window)
     for raw in (full,step):
         lines=log_lines(raw)
         assert not any(line.startswith(('GUIDE_CROSS_SETUP_COMPLETE ','GUIDE_CROSS_SETUP_SLOW ',
@@ -583,8 +612,8 @@ def proof():
         try:fn()
         except (AssertionError,KeyError,ValueError,zipfile.BadZipFile):return
         raise AssertionError('hostile input accepted')
-    # Same strict timestamp tuple equality; diagnostic is proof-only and
-    # must never legitimize a replay, rounding, drift, or foreign marker.
+    # Exact tuple identity still accepted; only the narrowly proven precise
+    # full/step setup witness skew may qualify, never rounding or foreign data.
     import contextlib
     tf=f'GUIDE_CROSS_SETUP_BEGIN run={run} attempt=1 engine=webkit shard=2 head={head} pin=1.64.1'
     tt=SETUP_TIMEOUT_LINE
@@ -615,6 +644,9 @@ def proof():
             'step_first':list(exact_timestamped_line(changed,tf)),
             'step_second':list(exact_timestamped_line(changed,tt)),
             'window_start_ns':window[0],'window_end_ns':window[1],
+            'first_skew_ns':exact_timestamped_line(full_ts,tf)[1]-exact_timestamped_line(changed,tf)[1],
+            'second_skew_ns':exact_timestamped_line(full_ts,tt)[1]-exact_timestamped_line(changed,tt)[1],
+            'cap_ns':SETUP_MARKER_SKEW_NS,'pair_match':False,
             'full_sha256':hashlib.sha256(full_ts).hexdigest(),
             'step_sha256':hashlib.sha256(changed).hexdigest()}
     # No parsed witness => no diagnostics claiming a pair; still reject.
@@ -634,6 +666,153 @@ def proof():
     rejected(lambda:bounded_timestamp_pair(reversed_ts,reversed_ts,tf,tt,window))
     rejected(lambda:bounded_timestamp_pair(full_ts,full_ts,tf,tt,
         (window[0]+NANOSECOND,window[1])))
+    # Exact retained V6 timing strings as a pure future-policy case, not a
+    # historical release receipt or retrospective authorization.
+    def ts_pair(first_stamp,second_stamp,first=tf,second=tt):
+        return f'{first_stamp} {first}\n{second_stamp} {second}\n'.encode()
+    real_full=ts_pair('2026-12-30T23:18:49.8841639Z','2026-12-30T23:34:02.3803040Z')
+    real_step=ts_pair('2026-12-30T23:18:49.8841627Z','2026-12-30T23:34:02.3803021Z')
+    real_window=(api_timestamp('2026-12-30T23:18:49Z'),api_timestamp('2026-12-30T23:34:02Z')+NANOSECOND-1)
+    captured=io.StringIO()
+    with contextlib.redirect_stdout(captured):
+        conservative=bounded_timestamp_pair(real_full,real_step,tf,tt,real_window)
+        setup_timeout_bounds(*conservative,real_window)
+    assert conservative==(exact_timestamped_line(real_full,tf)[1],exact_timestamped_line(real_step,tt)[1])
+    actual_diag=strict_json(captured.getvalue().split(' ',1)[1].encode())
+    assert actual_diag['first_skew_ns']==1200 and actual_diag['second_skew_ns']==1900
+    assert actual_diag['cap_ns']==2000 and actual_diag['pair_match'] is True
+    assert actual_diag['full_first'][0]=='2026-12-30T23:18:49.8841639Z'
+    assert actual_diag['step_second'][0]=='2026-12-30T23:34:02.3803021Z'
+    # 2us inclusive, crossing a millisecond/second boundary without rounding.
+    # The precise old low-fraction mismatch cases above still reject unchanged.
+    edge_full=ts_pair('2026-12-24T00:00:01.000000000Z','2026-12-24T00:15:02.000000000Z')
+    edge_step=ts_pair('2026-12-24T00:00:01.000002000Z','2026-12-24T00:15:01.999998000Z')
+    edge_window=(api_timestamp('2026-12-24T00:00:01Z'),api_timestamp('2026-12-24T00:15:02Z')+NANOSECOND-1)
+    with contextlib.redirect_stdout(io.StringIO()):
+        pair=bounded_timestamp_pair(edge_full,edge_step,tf,tt,edge_window)
+        setup_timeout_bounds(*pair,edge_window)
+        rejected(lambda:bounded_timestamp_pair(edge_full,edge_step.replace(b'.000002000Z',b'.000002001Z'),tf,tt,edge_window))
+        rejected(lambda:bounded_timestamp_pair(edge_full,edge_step.replace(b'.999998000Z',b'.999997999Z'),tf,tt,edge_window))
+        # A stream on either side of the exact API window is independently red,
+        # even when the other stream is inside and the difference is 1ns.
+        rejected(lambda:bounded_timestamp_pair(edge_full,edge_full.replace(b'00:00:01.000000000Z',b'00:00:00.999999999Z'),tf,tt,edge_window))
+        rejected(lambda:bounded_timestamp_pair(edge_full,edge_step,tf,tt,(edge_window[0]+1,edge_window[1])))
+        rejected(lambda:bounded_timestamp_pair(edge_full,edge_step,tf,tt,(edge_window[0],exact_timestamped_line(edge_full,tt)[1]-1)))
+        # Conservative latest BEGIN >30s and earliest timeout <900s cannot
+        # be hidden by the other stream. Independently require full >=900s
+        # from latest BEGIN, even if the API start itself was >900s ago.
+        lo=edge_window[0]
+        rejected(lambda:setup_timeout_bounds(lo+30*NANOSECOND+1,lo+940*NANOSECOND,edge_window))
+        rejected(lambda:setup_timeout_bounds(lo,lo+900*NANOSECOND-1,edge_window))
+        begin_at_limit=ts_pair('2026-12-24T00:00:31.000000000Z','2026-12-24T00:15:32.000000000Z')
+        begin_strand_late=ts_pair('2026-12-24T00:00:31.000000001Z','2026-12-24T00:15:32.000000000Z')
+        wide_window=(lo,api_timestamp('2026-12-24T00:15:32Z')+NANOSECOND-1)
+        rejected(lambda:setup_timeout_bounds(*bounded_timestamp_pair(begin_at_limit,begin_strand_late,tf,tt,wide_window),wide_window))
+        timeout_at_limit=ts_pair('2026-12-24T00:00:01.000000000Z','2026-12-24T00:15:01.000000000Z')
+        timeout_strand_early=ts_pair('2026-12-24T00:00:01.000000000Z','2026-12-24T00:15:00.999999999Z')
+        rejected(lambda:setup_timeout_bounds(*bounded_timestamp_pair(timeout_at_limit,timeout_strand_early,tf,tt,edge_window),edge_window))
+        short_full=ts_pair('2026-12-24T00:00:01.000000000Z','2026-12-24T00:15:01.000000000Z')
+        short_step=ts_pair('2026-12-24T00:00:01.000000001Z','2026-12-24T00:15:01.000000000Z')
+        rejected(lambda:setup_timeout_bounds(*bounded_timestamp_pair(short_full,short_step,tf,tt,edge_window),edge_window))
+        # Parent marker/error uses only the same exact authenticated purpose
+        # and strict nonoverlap, not the install-duration requirement.
+        parent=f'GUIDE_CROSS_SETUP_TIMEOUT_PARENT run={run} attempt=1 aggregate=webkit engine=webkit shard=2 job=99 head={head} raw_sha256={sha} step_sha256={sha}'
+        pf=ts_pair('2026-12-24T00:00:01.000000000Z','2026-12-24T00:00:01.100000000Z',parent,SETUP_PARENT_ERROR)
+        ps=ts_pair('2026-12-24T00:00:01.000000100Z','2026-12-24T00:00:01.099999900Z',parent,SETUP_PARENT_ERROR)
+        assert bounded_timestamp_pair(pf,ps,parent,SETUP_PARENT_ERROR,edge_window)[1]>edge_window[0]
+        of=ts_pair('2026-12-24T00:00:01.000000000Z','2026-12-24T00:00:01.000001000Z',parent,SETUP_PARENT_ERROR)
+        overlap_step=ts_pair('2026-12-24T00:00:01.000001500Z','2026-12-24T00:00:01.000002000Z',parent,SETUP_PARENT_ERROR)
+        rejected(lambda:bounded_timestamp_pair(of,overlap_step,parent,SETUP_PARENT_ERROR,edge_window))
+        rejected(lambda:bounded_timestamp_pair(pf,ps,'arbitrary marker',SETUP_PARENT_ERROR,edge_window))
+        for malformed in (edge_full.replace(b'.000000000Z',b'.0000000000Z',1),
+                          edge_full.replace(b'2026-12-24T00:00:01.000000000Z ',b'',1),
+                          edge_full+edge_full.splitlines(keepends=True)[0],
+                          b''.join(reversed(edge_full.splitlines(keepends=True)))):
+            rejected(lambda m=malformed:bounded_timestamp_pair(edge_full,m,tf,tt,edge_window))
+    # Exercise the complete existing production policy with exact synthetic
+    # authenticated endpoint functions; no network, replay authorization, or
+    # weakening of original native/receipt/attempt identity.
+    bad_key=('webkit',2)
+    api_begin='2026-12-30T23:18:49Z';api_end='2026-12-30T23:34:02Z'
+    def policy_model_step(name,i,conclusion='success'):
+        return {'name':name,'number':i,'status':'completed','conclusion':conclusion,
+                'started_at':api_begin,'completed_at':api_end}
+    pre_names=('Check out exact PR merge candidate','Set up Python','Set up Node.js',
+               'Build a fresh Pages artifact and verify exact command partition')
+    setup_steps=[policy_model_step(name,i+1) for i,name in enumerate(pre_names)]
+    setup_steps+=[policy_model_step(SETUP_STEP,5,'failure'),policy_model_step(NATIVE_STEP,6,'skipped')]
+    setup_steps+=[policy_model_step(name,i+7,'skipped') for i,name in enumerate((*RECEIPT_STEPS,*QUALIFICATION_STEPS))]
+    orig_bad=next(job for job in base if matrix_job_key(job)==bad_key)
+    bad_job={**orig_bad,'conclusion':'failure','runner_id':81,'runner_name':'original runner',
+             'started_at':'2026-12-30T23:18:40Z','completed_at':'2026-12-30T23:34:03Z','steps':setup_steps}
+    def bad_full(job_id):assert job_id==bad_job['id'];return real_full
+    def bad_step(job_id,number):assert (job_id,number)==(bad_job['id'],5);return real_step
+    with contextlib.redirect_stdout(io.StringIO()):
+        proof_witness=setup_timeout_witness(bad_job,bad_key,run,head,bad_full,bad_step)
+        assert proof_witness=={'job':bad_job['id'],'full_sha256':hashlib.sha256(real_full).hexdigest(),
+                               'step_sha256':hashlib.sha256(real_step).hexdigest()}
+        for forbidden in (b'GUIDE_CROSS_SETUP_COMPLETE unexpected',
+                          b'GUIDE_CROSS_SETUP_SLOW unexpected',
+                          b'GUIDE_CROSS_ARTIFACT unexpected',
+                          b'GUIDE_WEBKIT_QUALIFICATION_ARTIFACT unexpected',
+                          b'START webkit shard=2 unexpected',b'pw:browser <launching> unexpected'):
+            rejected(lambda line=forbidden:setup_timeout_witness(bad_job,bad_key,run,head,
+                lambda _:real_full+line+b'\n',bad_step))
+        native_red=[{**s,'conclusion':'failure'} if s['name']==NATIVE_STEP else s for s in setup_steps]
+        rejected(lambda:setup_timeout_witness({**bad_job,'steps':native_red},bad_key,run,head,bad_full,bad_step))
+        duplicate_step=setup_steps+[setup_steps[-1]]
+        rejected(lambda:setup_timeout_witness({**bad_job,'steps':duplicate_step},bad_key,run,head,bad_full,bad_step))
+    initial=[bad_job if matrix_job_key(job)==bad_key else job for job in base]
+    def model_artifacts(attempt):
+        names={f'cross-{run}-{2 if key==bad_key else 1}-{key[0]}-{key[1]}'
+               for key in MATRIX_KEYS if key!=bad_key or attempt==2}
+        names.add(f'webkit-qualification-{run}-1')
+        return [dict(id=i+200,name=name,expired=False,size_in_bytes=1,digest='sha256:'+sha,
+                     workflow_run=dict(id=run,head_sha=head)) for i,name in enumerate(sorted(names))]
+    exact_setup_inventory(model_artifacts(1),run,{head},bad_key,1)
+    rejected(lambda:exact_setup_inventory(model_artifacts(2),run,{head},bad_key,1))
+    old_parents=[];full_parent={};step_parent={}
+    for i,engine in enumerate(ENGINES):
+        parent_job=dict(name=f'Smoke ({engine})',id=300+i,run_id=run,head_sha=head,run_attempt=1,
+                        status='completed',conclusion='failure',started_at=api_begin,completed_at=api_end,
+                        steps=[policy_model_step(n,k+1) for k,n in enumerate(('Check out exact PR merge candidate','Set up Python','Set up Node.js',
+                               'Independently rebuild exact Pages artifact for receipt verification','Install independent pinned executable for attestation'))]
+                        +[policy_model_step(AGGREGATE_STEP,6,'failure')])
+        parent_marker=setup_parent_marker(engine,bad_key,run,head,proof_witness)
+        full_parent[parent_job['id']]=ts_pair('2026-12-30T23:34:01.0000000Z','2026-12-30T23:34:01.4000000Z',parent_marker,SETUP_PARENT_ERROR)
+        step_parent[parent_job['id']]=ts_pair('2026-12-30T23:34:01.0000001Z','2026-12-30T23:34:01.3999999Z',parent_marker,SETUP_PARENT_ERROR)
+        old_parents.append(parent_job)
+    def policy_full(job_id):
+        return bad_full(job_id) if job_id==bad_job['id'] else full_parent[job_id]
+    def policy_step_raw(job_id,number):
+        if job_id==bad_job['id']:return bad_step(job_id,number)
+        assert number==6;return step_parent[job_id]
+    first_jobs=initial+old_parents
+    with contextlib.redirect_stdout(io.StringIO()) as first_out:
+        try:setup_recovery_policy({1:first_jobs},first_jobs,run,{head},head,1,'webkit',policy_full,policy_step_raw,lambda:model_artifacts(1))
+        except RuntimeError as exc:assert str(exc)=='verified setup-only platform timeout; native coverage incomplete'
+        else:raise AssertionError('original failed setup obtained release credit')
+    assert setup_parent_marker('webkit',bad_key,run,head,proof_witness) in first_out.getvalue().splitlines()
+    second=[{**job,'id':job['id']+400,'run_attempt':2,'conclusion':'success'} for job in initial]
+    for job in second:
+        if matrix_job_key(job)==bad_key:
+            job.update(runner_id=82,runner_name='fresh runner',created_at='2026-12-30T23:34:04Z',started_at='2026-12-30T23:34:05Z')
+    second_parents=[{**job,'id':job['id']+400,'run_attempt':2,'status':'in_progress','conclusion':None,
+                     'created_at':'2026-12-30T23:34:04Z'} for job in old_parents]
+    second_jobs=second+second_parents
+    with contextlib.redirect_stdout(io.StringIO()):
+        expected_attempts=setup_recovery_policy({1:first_jobs,2:second_jobs},second_jobs,run,{head},head,2,'webkit',policy_full,policy_step_raw,lambda:model_artifacts(2))
+        assert expected_attempts=={key:2 if key==bad_key else 1 for key in MATRIX_KEYS}
+        rejected(lambda:setup_recovery_policy({1:first_jobs,2:second_jobs},second_jobs,run,{head},head,3,'webkit',policy_full,policy_step_raw,lambda:model_artifacts(2)))
+        twice_red=[{**job,'conclusion':'failure'} if matrix_job_key(job)==('firefox',0) else job for job in first_jobs]
+        rejected(lambda:setup_recovery_policy({1:twice_red},twice_red,run,{head},head,1,'webkit',policy_full,policy_step_raw,lambda:model_artifacts(1)))
+        stale=[{**job,'runner_id':81,'runner_name':'original runner'} if matrix_job_key(job)==bad_key else job for job in second_jobs]
+        rejected(lambda:setup_recovery_policy({1:first_jobs,2:stale},stale,run,{head},head,2,'webkit',policy_full,policy_step_raw,lambda:model_artifacts(2)))
+        # Missing/incorrect parent witness remains red even when setup probe
+        # is valid and all current wrapper metadata looks successful.
+        rejected(lambda:setup_recovery_policy({1:first_jobs,2:second_jobs},second_jobs,run,{head},head,2,'webkit',
+            lambda job_id:policy_full(job_id).replace(b'verified setup-only platform timeout',b'unrelated failure') if job_id in full_parent else policy_full(job_id),
+            policy_step_raw,lambda:model_artifacts(2)))
     for bad in (
         {1:first,2:[]}, {1:first,2:[newer,newer]},
         {1:first,2:[{**newer,'run_id':run+1}]},

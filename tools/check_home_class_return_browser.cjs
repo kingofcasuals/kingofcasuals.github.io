@@ -13,6 +13,99 @@ const witchHistories=['Infernalist','Blood Mage','Lich'], mercenaryHistories=['W
   try{
    await c.route('**/*',r=>r.request().url()===base+'__qa_origin__'?r.fulfill({contentType:'text/html',body:'<h1>Previous page</h1>'}):r.request().url().startsWith(base)?r.continue():r.abort());
    await c.addInitScript(()=>{const scroll=Element.prototype.scrollIntoView;window.guideScrollChecks=[];Element.prototype.scrollIntoView=function(opts){window.guideScrollChecks.push([this.id||this.className,opts?.behavior]);return scroll.call(this,opts);};});
+   // Passive, failure-only observer witness for this exact native journey.
+   if(engine==='webkit')await c.addInitScript(()=>{
+    'use strict';
+    if(window!==window.top||typeof window.ResizeObserver!=='function')return;
+    const trail=[];let serial=0,inside=null,reported=0,rafSerial=0;
+    const hashes=new Set(['','#home-playstyle-paths','#cls-witch','#cls-mercenary']);
+    const views=new Set(['page-overview','page-classes','page-tips','page-p100','page-media','page-archive','page-search-roadmap','page-analytics']);
+    const finite=n=>Number.isFinite(n)?n:null;
+    const route=(includeView=false)=>{
+     const kind=location.pathname==='/passive-map/'?'planner':location.pathname==='/'?'guide':location.pathname==='/__qa_origin__'?'origin':'other';
+     const active=includeView?document.querySelector('.page-view.active')?.id:null;
+     return {doc:kind,hash:hashes.has(location.hash)?location.hash:'other',view:views.has(active)?active:null};
+    };
+    const targetKind=node=>{
+     if(!node)return 'other';
+     if(node.classList?.contains('mobile-bar'))return 'mobile-bar';
+     if(node.classList?.contains('nav-group'))return 'sidebar-nav-group';
+     if(node.classList?.contains('top-chrome'))return 'top-chrome';
+     if(node.id==='twitch-watch-panel')return 'twitch-dock';
+     if(node.tagName==='CANVAS')return 'canvas';
+     if(node.classList?.contains('page-view'))return 'view';
+     if(node.id==='advanced-gear-setups')return 'gear-setups';
+     if(node===document.body)return 'body';
+     return 'other';
+    };
+    const note=(kind,extra={})=>{
+     try{trail.push({kind,t:finite(performance.now()),...route(),...extra});if(trail.length>64)trail.shift();}catch{}
+    };
+    const wrapMethod=(owner,name,handler)=>{
+     let at=owner,d;while(at&&!d){d=Object.getOwnPropertyDescriptor(at,name);if(!d)at=Object.getPrototypeOf(at);}
+     if(typeof d?.value!=='function'){note('hook-unavailable',{hook:name});return;}
+     const original=d.value;
+     Object.defineProperty(at,name,{...d,value:function(...args){return handler(original,this,args);}});
+    };
+    const Native=window.ResizeObserver;
+    try{
+     window.ResizeObserver=new Proxy(Native,{construct(Target,args,NewTarget){
+      if(typeof args[0]!=='function')return Reflect.construct(Target,args,NewTarget);
+      const [callback,...rest]=args,id=++serial;
+      const wrapped=function(...delivery){
+       const prior=inside;inside=id;
+       try{
+        try{note('deliver',{id,targets:Array.from(delivery[0]||[]).slice(0,8).map(entry=>({
+         target:targetKind(entry.target),w:finite(entry.contentRect?.width),h:finite(entry.contentRect?.height),
+         inline:finite(entry.borderBoxSize?.[0]?.inlineSize),block:finite(entry.borderBoxSize?.[0]?.blockSize)
+        }))});}catch{}
+        return Reflect.apply(callback,this,delivery);
+       }finally{inside=prior;}
+      };
+      const observer=Reflect.construct(Target,[wrapped,...rest],NewTarget);
+      // Restrict method instrumentation to this constructed observer rather
+      // than modifying ResizeObserver.prototype for the document.
+      for(const name of ['observe','unobserve','disconnect'])try{
+       const original=observer[name];
+       if(typeof original!=='function'){note('hook-unavailable',{hook:name});continue;}
+       Object.defineProperty(observer,name,{configurable:true,writable:true,value:function(...args){
+        const result=Reflect.apply(original,this,args);
+        try{if(this===observer)note(name,{id,target:name==='disconnect'?null:targetKind(args[0])});}catch{}
+        return result;
+       }});
+      }catch{note('hook-unavailable',{hook:name});}
+      note('construct',{id});return observer;
+     }});
+     wrapMethod(window,'requestAnimationFrame',(original,receiver,args)=>{
+      const id=inside;
+      if(id===null||typeof args[0]!=='function')return Reflect.apply(original,receiver,args);
+      const [callback,...rest]=args,token=++rafSerial;
+      const wrapped=function(...frame){note('observer-raf-run',{id,token,stamp:finite(frame[0])});return Reflect.apply(callback,this,frame);};
+      const result=Reflect.apply(original,receiver,[wrapped,...rest]);note('observer-raf-queued',{id,token});return result;
+     });
+     const properties=new Set(['--mobile-bar-height','--entry-rail-header-height','--twitch-dock-height']);
+     wrapMethod(CSSStyleDeclaration.prototype,'setProperty',(original,receiver,args)=>{
+      const result=Reflect.apply(original,receiver,args);
+      try{if(properties.has(args[0]))note('style-set',{id:inside,property:args[0],
+       requested:typeof args[1]==='string'&&/^[0-9]+(?:\.[0-9]+)?px$/.test(args[1])?args[1]:null});}catch{}
+      return result;
+     });
+    }catch{note('instrumentation-incomplete');}
+    for(const type of ['pageshow','pagehide','popstate','hashchange','pointerdown','click','keydown'])
+     window.addEventListener(type,event=>{
+      if(!event.isTrusted)return;
+      if(type==='keydown'&&!['Enter',' ','Tab','Escape'].includes(event.key))return;
+      note(type,{key:type==='keydown'?event.key:null});
+     },{capture:true,passive:true});
+    // ErrorEvent may be a native skipped-delivery report, not a thrown JS
+    // callback. Preserve normal propagation and the original pageerror gate.
+    window.addEventListener('error',event=>{
+     if(event.message!=='ResizeObserver loop completed with undelivered notifications.'||reported>=2)return;
+     reported++;
+     note('resize-observer-loop');
+     try{console.error('HOME_CLASS_RO_DIAG '+JSON.stringify({documentTimeOrigin:finite(performance.timeOrigin),...route(true),trail:trail.slice()}));}catch{}
+    });
+   });
    const p=await c.newPage();p.setDefaultTimeout(7000);
    const active=async(selector,page=p)=>{
     try{await page.waitForFunction(s=>document.activeElement.matches(s),selector);}
@@ -52,6 +145,33 @@ const witchHistories=['Infernalist','Blood Mage','Lich'], mercenaryHistories=['W
       true,opened.includes(name)?'block':'none'])},id+' practical first, exact history and optional mechanics state');
    };
    const routeErrors=[];p.on('pageerror',error=>routeErrors.push(error.message));
+   let roReported=0;
+   if(engine==='webkit')p.on('console',message=>{
+    if(roReported>=4||message.type()!=='error')return;
+    const line=message.text(),prefix='HOME_CLASS_RO_DIAG ';
+    if(!line.startsWith(prefix)||line.length>24000)return;
+    try{
+     const raw=JSON.parse(line.slice(prefix.length));
+     const docs=new Set(['guide','planner','origin','other']),hashes=new Set(['','#home-playstyle-paths','#cls-witch','#cls-mercenary','other']);
+     const views=new Set(['page-overview','page-classes','page-tips','page-p100','page-media','page-archive','page-search-roadmap','page-analytics']);
+     const kinds=new Set(['construct','observe','unobserve','disconnect','deliver','observer-raf-run','observer-raf-queued','style-set','hook-unavailable','instrumentation-incomplete','pageshow','pagehide','popstate','hashchange','pointerdown','click','keydown','resize-observer-loop']);
+     const targets=new Set(['mobile-bar','sidebar-nav-group','top-chrome','twitch-dock','canvas','view','gear-setups','body','other']);
+     const props=new Set(['--mobile-bar-height','--entry-rail-header-height','--twitch-dock-height']);
+     const hooks=new Set(['observe','unobserve','disconnect','requestAnimationFrame','setProperty']);
+     const choose=(set,x)=>set.has(x)?x:null,num=x=>Number.isFinite(x)?x:null;
+     const route=x=>({doc:choose(docs,x?.doc),hash:choose(hashes,x?.hash),view:choose(views,x?.view)});
+     if(!Array.isArray(raw.trail)||raw.trail.length>64)return;
+     const trail=raw.trail.map(x=>({
+      kind:choose(kinds,x?.kind),t:num(x?.t),...route(x),id:num(x?.id),token:num(x?.token),
+      stamp:num(x?.stamp),target:choose(targets,x?.target),property:choose(props,x?.property),
+      requested:typeof x?.requested==='string'&&/^[0-9]+(?:\.[0-9]+)?px$/.test(x.requested)?x.requested:null,
+      key:choose(new Set(['Enter',' ','Tab','Escape']),x?.key),hook:choose(hooks,x?.hook),
+      targets:Array.isArray(x?.targets)?x.targets.slice(0,8).map(t=>({target:choose(targets,t?.target),w:num(t?.w),h:num(t?.h),inline:num(t?.inline),block:num(t?.block)})):null
+     }));
+     roReported++;
+     console.error('HOME_CLASS_RO_DIAG_FIXTURE '+JSON.stringify({engine,width,height,documentTimeOrigin:num(raw.documentTimeOrigin),...route(raw),trail}));
+    }catch{}
+   });
    await p.goto(base+'__qa_origin__');await p.goto(base);
    const playstyle=p.locator('#page-overview.active [href="#home-playstyle-paths"]');
    // An ordinary Home anchor has a truthy rollout fallback selector but

@@ -5,6 +5,8 @@ import json
 import re
 import sys
 from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
 
 SOURCE = Path(__file__).resolve().parents[1] / "docs" / "poe2"
 VIEWS = ("overview", "analytics", "classes", "p100", "tips", "archive", "search-roadmap", "media")
@@ -294,6 +296,78 @@ def current_gem_typed_observations_101(source):
     return escape_json(payload["records"])
 
 
+
+def tips_print_source_links(fragment):
+    """Only the exact authored HTTPS anchors under Tips release-notes."""
+    class SourceLinks(HTMLParser):
+        void = frozenset(("area", "base", "br", "col", "embed", "hr", "img",
+                          "input", "link", "meta", "param", "source", "track", "wbr"))
+
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.stack = []
+            self.links = []
+
+        def handle_starttag(self, tag, attrs):
+            classes = [v for k, v in attrs if k == "class"]
+            if len(classes) > 1 or any(v is None for v in classes):
+                raise ValueError("Ambiguous Tips class attribute")
+            inside = bool(self.stack and self.stack[-1][1])
+            if tag == "a" and inside:
+                hrefs = [v for k, v in attrs if k == "href"]
+                if len(hrefs) != 1 or not hrefs[0]:
+                    raise ValueError("Ambiguous Tips source href")
+                href = hrefs[0]
+                if href != href.strip() or any(ord(c) < 32 or ord(c) == 127 for c in href):
+                    raise ValueError("Unsupported Tips print source whitespace")
+                if href.lower().startswith(("https:", "http:", "//")):
+                    # Keep only printable, directly representable HTTPS literals.
+                    # Reject ambiguous characters instead of interpreting HTML/CSS escapes.
+                    if (not href.startswith("https://") or
+                        not re.fullmatch(r"https://[A-Za-z0-9%&#./:=?_~\-]+", href) or
+                        re.search(r"%(?![0-9a-fA-F]{2})", href)):
+                        raise ValueError("Unsupported Tips print source href")
+                    parts = urlsplit(href)
+                    if (parts.scheme != "https" or not parts.hostname or
+                        parts.username is not None or parts.password is not None or
+                        not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?", parts.hostname) or
+                        parts.netloc.lower() != parts.hostname.lower()):
+                        raise ValueError("Unsupported Tips print source origin")
+                    self.links.append(href)
+                elif re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", href):
+                    raise ValueError("Unsupported Tips print source scheme")
+            release = inside or bool(classes and "release-notes" in classes[0].split())
+            if tag not in self.void:
+                self.stack.append((tag, release))
+
+        def handle_startendtag(self, tag, attrs):
+            if tag not in self.void:
+                raise ValueError("Unexpected self-closing Tips markup")
+            self.handle_starttag(tag, attrs)
+
+        def handle_endtag(self, tag):
+            if not self.stack or self.stack[-1][0] != tag:
+                raise ValueError("Unbalanced Tips markup")
+            self.stack.pop()
+
+    parser = SourceLinks()
+    parser.feed(fragment)
+    parser.close()
+    if parser.stack or not parser.links:
+        raise ValueError("Missing or unbalanced Tips print sources")
+    return parser.links
+
+
+def tips_print_source_css(fragment):
+    links = tips_print_source_links(fragment)
+    # CSS strings here are printable ASCII; quotes and backslashes were rejected,
+    # so JSON's double-quoted literals are also exact CSS literals.
+    rules = ["@media print {"]
+    for href in dict.fromkeys(links):
+        rules.append(" #page-tips.active .release-notes a[href=" + json.dumps(href) +
+                     "]::after {content:" + json.dumps(" (" + href + ")") + "}")
+    return "\n".join(rules + ["}", ""])
+
 def render(source=SOURCE):
     source = Path(source)
     for filename in SOURCE_FILES:
@@ -301,6 +375,7 @@ def render(source=SOURCE):
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"Missing or unexpected link: {path}")
     css = (source / "guide.css").read_text(encoding="utf-8")
+    css += "\n" + tips_print_source_css(render_view(source, "tips"))
     js = (source / "guide.js").read_text(encoding="utf-8")
     css += "\n" + (source / "twitch-player.css").read_text(encoding="utf-8")
     js += "\n;\n" + (source / "twitch-player.js").read_text(encoding="utf-8")
