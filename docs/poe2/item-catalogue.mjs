@@ -70,6 +70,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const openState=()=>({open:!disclosure.results.hidden,version:evidenceFilter.value});
 
  let mode=false,ticket=0,index,indexPromise,selection,olderDisclosureObserver;
+ let spellingFocusArrival=null;
  const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[‘’]/g,"'").replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
  // Only normalize slot spellings for a whole Unique category query.
  const slotKey = value=>trim(value).replace(/[-\s]+/g,' ')
@@ -6061,6 +6062,18 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   for(const link of [raw,db]){link.target='_blank';link.rel='noopener noreferrer';}
   note.append(raw,' · ',db);return note;
  }
+ function exactThunderstepSourceLabels(envelope,row,profile){
+  return row?.id==='unique:thunderstep:regular'&&envelope?.id===row.id&&
+   envelope.schema_version===1&&envelope.version==='1.0.0'&&
+   row.detail?.sha256==='5bf9d148728f38d3c024443111080d4900b4b0a103fc11e6adf0b8f2b03d9a1a'&&
+   profile===envelope.current_armour_variant&&
+   [row,envelope.record,profile].every(x=>x?.name==='Thunderstep'&&x.kind==='unique'&&x.slot==='Boots'&&x.variant==='regular'&&
+    !x.historical_identity&&!x.renamed_to&&!x.withdrawn_filter_notice&&!x.archive_variant_qualifier&&!x.named_upgrade_of&&!x.filter_statuses?.includes('removed'))&&
+   profile.source_build==='1.0.0b'&&profile.variant_key==='regular-current-observation'&&profile.mode==='current_equip_only'&&
+   profile.equipment?.base==='Studded Boots'&&profile.sources?.length===4&&
+   profile.sources[0]==='https://pathofexile2.com/community/post/683'&&profile.sources[1]==='https://vaal.tools/uniques/thunderstep/'&&
+   profile.sources[2]==='https://poe2db.tw/us/Boots'&&profile.sources[3]==='https://poe2db.tw/us/Thunderstep';
+ }
  function renderNamedArmourVariant(envelope,row){
   const profile=envelope.current_armour_variant;
   if(!profile||envelope.id!==row.id||profile.name!==row.name||profile.slot!==row.slot||
@@ -6305,8 +6318,12 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    section.append(out);
   }
   const refs=create('p');refs.className='entity-refs';
+  const exactSourceLabels=exactThunderstepSourceLabels(envelope,row,profile);
   for(const url of profile.sources.filter(url=>/^https:\/\/(vaal\.tools\/uniques\/[a-z0-9_]+\/|poe2db\.tw\/us\/[A-Za-z0-9_-]+)$/.test(url))){
-   const a=create('a',url.startsWith('https://vaal.tools/')?'Vaal item data ↗':'PoE2DB ↗');
+   const label=exactSourceLabels&&url===profile.sources[2]?'PoE2DB: Boots bases ↗':
+    exactSourceLabels&&url===profile.sources[3]?'PoE2DB: Thunderstep ↗':
+    url.startsWith('https://vaal.tools/')?'Vaal item data ↗':'PoE2DB ↗';
+   const a=create('a',label);
    a.href=url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a);
   }
   if(refs.children.length)section.append(refs);
@@ -8700,7 +8717,36 @@ function renderNamedUpgrade(envelope,row){
   const nearest=move<=available?move:visibleMove<=available?available:headingMove<=available?headingMove:0;
   if(nearest)window.scrollBy({top:nearest,behavior:'instant'});
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy=false} = {}) {
+ // Offer one explicitly chosen spelling only for a committed empty current
+ // search. The existing matcher, ranking and original zero count stay intact.
+ function catalogueSpellingChoice(rows,query,version,empty,openId,otherVersionMatch){
+  if(version!=='current'||!empty||openId||otherVersionMatch||typeof query!=='string')return null;
+  const q=trim(query);
+  if(q.length<5||q.length>48||!/^[a-z]+(?: [a-z]+)*$/.test(q)||
+     /(?:^| )(?:runeforged|runemastered|legacy|older|historic|unique|uniques)(?: |$)/.test(q))return null;
+  const oneEdit=(a,b)=>{
+   if(a===b||Math.abs(a.length-b.length)>1)return false;
+   if(a.length===b.length){let changes=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++changes>1)return false;return changes===1;}
+   if(a.length>b.length)[a,b]=[b,a];
+   let i=0;while(i<a.length&&a[i]===b[i])i++;
+   return a.slice(i)===b.slice(i+1);
+  };
+  const names=new Set();
+  for(const row of rows){
+   if(row.variant!=='regular'||row.historical_identity||row.archive_variant_qualifier||row.named_upgrade_of||row.renamed_to||
+      row.withdrawn_filter_notice||row.filter_statuses?.includes('removed')||typeof row.name!=='string'||
+      !/^[a-f0-9]{64}$/.test(row.detail?.sha256||''))continue;
+   const name=trim(row.name);
+   if(!/^[a-z]+(?: [a-z]+)*$/.test(name)||!oneEdit(q,name))continue;
+   names.add(row.name);if(names.size>1)return null;
+  }
+  return names.size===1?[...names][0]:null;
+ }
+ function catalogueSpellingActivation(event,button,owned){
+  return event.isTrusted&&!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
+   owned&&button.isConnected&&!button.disabled;
+ }
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy=false,initialSpellingFocus=null} = {}) {
   if (!mode) return;
   const generation = ++ticket;
   // A pending index response may only publish the controls committed at render start.
@@ -9836,6 +9882,29 @@ function renderNamedUpgrade(envelope,row){
    }
    return article;
   }));
+  const spelling=location.hash==='#items'?catalogueSpellingChoice(index,committedQuery,committedVersion,!results.length,openId,!otherVersion.hidden):null;
+  if(spelling){
+   const choice=create('button','Search '+spelling+' instead');
+   choice.type='button';choice.className='btn';choice.dataset.itemSpellingChoice='';
+   choice.style.minBlockSize='44px';choice.style.maxInlineSize='100%';choice.style.whiteSpace='normal';choice.style.overflowWrap='anywhere';
+   let pointerOrigin=false;
+   choice.addEventListener('pointerdown',event=>{if(event.isTrusted)pointerOrigin=true;});
+   choice.addEventListener('pointercancel',event=>{if(event.isTrusted)pointerOrigin=false;});
+   choice.addEventListener('keydown',event=>{if(event.isTrusted&&(event.key==='Enter'||event.key===' '))pointerOrigin=false;});
+   choice.addEventListener('click',event=>{
+    const owned=generation===ticket&&mode&&!selection&&!home.hidden&&!home.inert&&!disclosure.results.hidden&&!disclosure.results.inert&&
+     root.classList.contains('active')&&choice.parentElement===list&&location.hash==='#items'&&
+     search.value===committedQuery&&evidenceFilter.value===committedVersion&&otherVersion.hidden&&!results.length;
+    if(!catalogueSpellingActivation(event,choice,owned))return;
+    const focusOwned=document.activeElement===choice&&!pointerOrigin;
+    pointerOrigin=false;
+    spellingFocusArrival=focusOwned?spelling:null;
+    try{
+     navigate({scope:'items',q:spelling,page:1,replace:true,open:true,version:committedVersion,focusPager:focusOwned});
+    }finally{spellingFocusArrival=null;}
+   });
+   list.append(choice);
+  }
   pruneCardArt();
   artCredit.hidden=!thumbnailSlots.length;
   for(const [thumb,row] of thumbnailSlots)attachThumbnail(thumb,row,()=>generation===ticket&&thumb.isConnected);
@@ -9876,6 +9945,19 @@ function renderNamedUpgrade(envelope,row){
     }
     atOpen=scrollY;
    }
+   else if(initialSpellingFocus){
+    if(!(mode&&root.classList.contains('active')&&!home.hidden&&!home.inert&&
+     !disclosure.results.hidden&&!disclosure.results.inert&&!selection&&location.hash==='#items'&&
+     search.value===initialSpellingFocus&&evidenceFilter.value==='current'&&search.isConnected&&search.getClientRects().length))return;
+    search.focus({preventScroll:true});
+    if(document.activeElement===search){
+     const edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+      .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
+     const r=search.getBoundingClientRect();
+     if(r.width>0&&r.height>0&&(r.top<edge||r.bottom>(window.visualViewport?.height||window.innerHeight)))
+      search.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    }
+   }
    else if(!pager.hidden&&!disclosure.results.hidden)pager.focus({preventScroll:true});
    else search.focus({preventScroll:true});
   });
@@ -9898,6 +9980,9 @@ function renderNamedUpgrade(envelope,row){
  }
  function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, namedUpgradeReturn, phoneReveal, olderComparison, open, version} = {}) {
   const initialExistingCopy=takeInitialExistingCopyArrival(target,id,q,page,focusId,open,version);
+  const initialSpellingFocus=spellingFocusArrival&&target==='items'&&!id&&q===spellingFocusArrival&&page===1&&
+   focusPager===true&&open===true&&version==='current'?spellingFocusArrival:null;
+  spellingFocusArrival=null;
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -9912,7 +9997,7 @@ function renderNamedUpgrade(envelope,row){
    const searching=search.value.trim().length>0;
    disclosure.toggle.hidden=searching;
    disclosure.set(searching||(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current')));
-   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,initialExistingCopy,initialSpellingFocus});
   }
   else { olderDisclosureObserver?.disconnect(); pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }

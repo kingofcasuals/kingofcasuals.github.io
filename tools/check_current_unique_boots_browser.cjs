@@ -703,6 +703,15 @@ try{
    }
    const details=await body.innerText();
    if(item.name==='Thunderstep'){A.equal(shown.length,0);A.match(details,/\+10–15 Dexterity/);A.doesNotMatch(details,/\+3–5% to Maximum Lightning Resistance/);}
+   const sourceRefs=body.locator('[data-current-armour-variant] > .entity-refs > a');
+   if(!before&&item.id==='unique:thunderstep:regular'){
+    await sourceRefs.filter({hasText:'PoE2DB: Thunderstep ↗'}).waitFor();
+    A.deepEqual(await sourceRefs.evaluateAll(es=>es.map(e=>[e.textContent,e.href,e.target,e.rel])),[
+     ['Vaal item data ↗','https://vaal.tools/uniques/thunderstep/','_blank','noopener noreferrer'],
+     ['PoE2DB: Boots bases ↗','https://poe2db.tw/us/Boots','_blank','noopener noreferrer'],
+     ['PoE2DB: Thunderstep ↗','https://poe2db.tw/us/Thunderstep','_blank','noopener noreferrer']
+    ]);
+   }else A.equal(await sourceRefs.filter({hasText:/PoE2DB: (?:Boots bases|Thunderstep) ↗/}).count(),0,item.id);
    if(item.name==='Seven-League Step'){A.equal(shown.length,0);A.match(details,/40% increased Movement Speed/);A.equal(await body.locator('[data-item-featherweight-defence]').count(),0);}
    if(item.name==='Beetlebite'){A.match(details,/low endpoint 5–7 · high endpoint 10–14/);A.doesNotMatch(shown.join(' '),/Runemastered|5–7|15–25/);}
    if(item.name==='The Infinite Pursuit'){A.match(details,/10–20% increased Hazard Critical Hit Chance/);A.doesNotMatch(shown.join(' '),/Hazard|ailment/i);}
