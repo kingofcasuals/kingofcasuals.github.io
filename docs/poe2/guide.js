@@ -6534,6 +6534,39 @@ document.addEventListener('click',event=>{
   if(old)history.replaceState(state,'');
  }
 },true);
+// Only the paired keyboard Search -> current tree -> native Back owns its saved position.
+function sameSearchTreeReturn(origin,marker,state){
+ const saved=history.state?.rolloutOrigin;
+ return location.hash==='#page=search-roadmap'&&history.state?.globalSearchVisit?.key===marker?.key&&
+  globalSearchVisits.get(marker?.key)===state&&saved?.document===rolloutDocument&&saved.document===origin?.document&&
+  saved.key===origin.key&&Number.isInteger(saved.key)&&saved.page===origin.page&&saved.from===origin.from&&
+  saved.to===origin.to&&saved.openerId===origin.openerId&&saved.y===origin.y;
+}
+function pairedSearchTreeReturn(event,origin,marker,state){
+ if(!origin||!marker||!state||currentPage!=='classes'||!event?.isTrusted||!event.oldURL||!event.newURL||
+    origin.page!=='search-roadmap'||origin.from!=='#page=search-roadmap'||
+    origin.to!=='#passive-export-viewer-101'||origin.openerId!=='global-current-tree-link'||
+    !Number.isFinite(origin.y)||state.id||state.opener||state.pager||
+    !sameSearchTreeReturn(origin,marker,state))return false;
+ const from=new URL(event.oldURL),to=new URL(event.newURL),href=new URL(location.href);
+ return from.origin===href.origin&&from.pathname===href.pathname&&from.search===href.search&&
+  from.hash===origin.to&&to.href===href.href;
+}
+function revealSearchTreeReturn(target){
+ if(document.activeElement!==target||!target?.isConnected)return;
+ const v=window.visualViewport,top=Math.max(v?.offsetTop||0,globalSearchViewportTop());
+ const bottom=Math.min(innerHeight,(v?.offsetTop||0)+(v?.height||innerHeight));
+ const left=v?.offsetLeft||0,right=Math.min(innerWidth,left+(v?.width||innerWidth));
+ const r=target.getBoundingClientRect();
+ if(!r.width||!r.height||bottom<=top||right<=left)return;
+ const hit=target.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ if(r.top>=top&&r.bottom<=bottom&&r.left>=left&&r.right<=right&&hit)return;
+ // Keep the saved position if bounds are already clear. An unrelated hit
+ // obstruction does not identify a safe direction to move the viewport.
+ if(r.top>=top&&r.bottom<=bottom)return;
+ const dy=r.height>bottom-top||r.top<top?r.top-top:r.bottom-bottom;
+ window.scrollBy({top:dy,behavior:'instant'});
+}
 function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,shortcutCloseReturn=false,shortcutRearm=null){
  const marker=history.state?.globalSearchVisit;
  const origin=history.state?.patchStatsOrigin;
@@ -6542,6 +6575,7 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
  const local=marker&&globalSearchVisits.get(marker.key);
  const state=local||savedSearchVisit(marker);
  if(!state)return false;
+ const treeReturn=!!local&&pairedSearchTreeReturn(event,skill101Origin,marker,state);
  const keyboardSidebarField=!!(sidebarArrival?.documentId===entryAnalyticsDocumentId&&
   Number.isInteger(sidebarArrival.key)&&sidebarArrival.visitKey===marker.key&&
   currentPage==='analytics'&&location.hash==='#page=search-roadmap'&&
@@ -6561,8 +6595,11 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
   // Closing the selected detail leaves the rendered list and its measured rows intact.
   const selected=state.opener&&document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
   if(selected&&selected.dataset.eid===state.opener)setEntryOpen(selected,false);
+  else if(treeReturn)goPageReady('search-roadmap',false,true);
   else goPageReady('search-roadmap',false);
   rearmPatchShortcutHome(shortcutRearm,state);
+  const treeTarget=treeReturn&&sameSearchTreeReturn(skill101Origin,marker,state)&&
+   document.querySelector('#page-search-roadmap.active #container-global .search-miss #global-current-tree-link[href="#passive-export-viewer-101"]');
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
   let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null;
   if(row){
@@ -6589,8 +6626,10 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
     pagerTarget=nav?.querySelector(state.pager==='next'?'button:last-child:enabled':'button:first-child:enabled')||nav?.querySelector('button:enabled');
    }
    const target=opener?.querySelector('.toggle-label,.asc-point a')||pagerTarget||document.getElementById('search-global');
-   target.focus({preventScroll:true});
-   if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
+   if(!treeTarget){
+    target.focus({preventScroll:true});
+    if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
+   }
   }
   if(skill101Origin){
    const selector=rolloutSelector('search-roadmap',skill101Origin.to,skill101Origin.openerId);
@@ -6605,11 +6644,16 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
     const stop=()=>repair.abort();
     for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
      window.addEventListener(type,stop,{capture:true,passive:true,signal});
+    const exactTreeTarget=target===treeTarget;
     const place=()=>{
      if(signal.aborted||seq!==guideViewSequence||location.hash!==skill101Origin.from||document.activeElement!==target){stop();return;}
+     if(exactTreeTarget&&(!target.isConnected||currentPage!=='search-roadmap'||
+        !target.matches('#page-search-roadmap.active #container-global .search-miss #global-current-tree-link[href="#passive-export-viewer-101"]')||
+        !sameSearchTreeReturn(skill101Origin,marker,state)||document.getElementById('search-global').value!==state.values[0])){stop();return;}
      scroll();
      if(detail&&Number.isFinite(state.railScroll))detail.scrollTop=state.railScroll;
-     revealGuideFocus(target);
+     if(exactTreeTarget)revealSearchTreeReturn(target);
+     else revealGuideFocus(target);
     };
     place();requestAnimationFrame(()=>requestAnimationFrame(place));
     setTimeout(place,75);setTimeout(()=>{place();stop();},180);

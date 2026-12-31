@@ -20,13 +20,31 @@ const startTreeTrace=p=>p.evaluate(()=>{
   const v=window.visualViewport,header=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
    .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
   const active=document.activeElement;
+  // Read only on the existing event/checkpoint trace. projectedSavedY is the
+  // saved-y arithmetic estimate from this frame, not a second scroll or a hit witness.
+  const visualTop=v?.offsetTop??0,visualBottom=visualTop+(v?.height||innerHeight),visualLeft=v?.offsetLeft??0,visualRight=visualLeft+(v?.width||innerWidth);
+  const safeTop=Math.max(header,visualTop),safeBottom=Math.min(innerHeight,visualBottom),safeLeft=Math.max(0,visualLeft),safeRight=Math.min(innerWidth,visualRight);
+  const fragments=link?[...link.getClientRects()].filter(box=>box.width>0&&box.height>0):[];
+  const hitFragment=box=>{const x=box.left+box.width/2,y=box.top+box.height/2;
+   return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&link.contains(document.elementFromPoint(x,y));};
+  const savedY=Number.isFinite(origin?.y)?origin.y:null;
+  const projected=box=>savedY===null?null:[box.top+scrollY-savedY,box.bottom+scrollY-savedY];
+  const geometry=r?{docTop:r.top+scrollY,docBottom:r.bottom+scrollY,visualBounds:[visualLeft,visualTop,visualRight,visualBottom],
+   safeBounds:[safeLeft,safeTop,safeRight,safeBottom],genericCenter:r.top<header+8||r.bottom>(v?.height||innerHeight)-8,
+   fragmentCount:fragments.length,fragments:fragments.slice(0,8).map(box=>({rect:[box.left,box.top,box.right,box.bottom],
+    hit:hitFragment(box),full:box.left>=safeLeft&&box.right<=safeRight&&box.top>=safeTop&&box.bottom<=safeBottom,
+    projectedSavedY:projected(box)}))}:null;
+  const owner={originDocument:origin?.document===performance.timeOrigin,arrivalDocument:arrival?.document===performance.timeOrigin,
+   sameKey:!!origin&&!!arrival&&origin.key===arrival.key,searchTree:origin?.page==='search-roadmap'&&origin?.from==='#page=search-roadmap'&&origin?.to==='#passive-export-viewer-101'&&origin?.openerId==='global-current-tree-link',
+   activeLink:!!link&&link===active&&!!link.closest('#page-search-roadmap.active')};
+  const routeTag=value=>{if(typeof value!=='string')return null;try{const u=new URL(value,location.href);return u.origin===location.origin&&['#page=search-roadmap','#passive-export-viewer-101'].includes(u.hash)?u.hash:'other';}catch{return 'invalid';}};
   trace.push({stage,t:Math.round(performance.now()*10)/10,hash:location.hash,y:scrollY,viewport:[innerWidth,innerHeight],visual:v?[v.offsetTop,v.height,v.scale]:null,
    behavior:getComputedStyle(document.documentElement).scrollBehavior,header,link:r?[r.top,r.bottom,r.width,link.getClientRects().length]:null,
    focus:active?.id||active?.tagName||null,activeView:document.querySelector('.page-view.active')?.id||null,
    origin:origin?{key:origin.key,from:origin.from,to:origin.to,openerId:origin.openerId,y:origin.y}:null,
    arrival:arrival?{key:arrival.key,to:arrival.to}:null,
    visit:state?.globalSearchVisit?.key||null,
-   event:e?{trusted:e.isTrusted,target:e.target?.id||e.target?.tagName||null,key:e.type==='keydown'?e.key:undefined,prevented:e.defaultPrevented}:null});
+   geometry,owner,event:e?{trusted:e.isTrusted,target:e.target?.id||e.target?.tagName||null,key:e.type==='keydown'?e.key:undefined,prevented:e.defaultPrevented,oldRoute:routeTag(e.oldURL),newRoute:routeTag(e.newURL)}:null});
   if(trace.length>192)trace.shift();
  }
  for(const type of ['keydown','click','focusin','focusout','popstate','hashchange','scroll','resize']){

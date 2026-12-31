@@ -226,15 +226,39 @@ async function archivedReview(browser,width,height){
     const actual=[...document.querySelectorAll('#planner-summary [data-planner-focus^="node:"]')].map(el=>el.dataset.plannerFocus.slice(5)).sort();
     return JSON.stringify(actual)===JSON.stringify(expected);
    },ids.slice().sort());
-   const openChoice=async(pointer=false)=>{
-    await toggle.scrollIntoViewIfNeeded();
-    if(!pointer)await toggle.focus();
-    await settle(page);
-    const point=await toggle.evaluate(el=>{
+   const reviewPoints=(expectedOpen,frames=0)=>toggle.evaluate(async(el,{expectedOpen,frames})=>{
+    const details=el.parentElement;
+    const sample=()=>{
      const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
-     return {x,y,focus:document.activeElement===el,hit:r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(x,y))};
-    });
-    assert.ok(point.hit&&(pointer||point.focus),'actual review summary hit/focus');
+     const root=document.scrollingElement,v=window.visualViewport,active=document.activeElement;
+     const hitEl=document.elementFromPoint(x,y);
+     const hit=r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(hitEl);
+     return {x,y,focus:active===el,hit,
+      rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],docTop:r.top+scrollY,yScroll:scrollY,
+      viewport:[innerWidth,innerHeight],visual:v?[v.offsetLeft,v.offsetTop,v.width,v.height,v.scale]:null,
+      maxScroll:root.scrollHeight-root.clientHeight,docWidth:root.scrollWidth,
+      connected:el.isConnected&&document.getElementById('archived-pick-review-toggle')===el&&el.parentElement===details&&details===document.getElementById('archived-pick-review'),
+      open:details.open,hidden:details.hidden,state:details.open===expectedOpen&&!details.hidden,
+      active:active===el?'summary':active===document.body?'body':active===document.getElementById('query')?'query':active===document.getElementById('planner-refund')?'refund':active===document.getElementById('map')?'map':'other',
+      hitTarget:hitEl&&el.contains(hitEl)?'summary':hitEl?.closest('#planner-summary')?'sticky-summary':hitEl?.closest('#archived-pick-review')?'review':hitEl?'other':'none'};
+    };
+    const points=[];
+    if(!frames)points.push(sample());
+    else for(let i=0;i<frames;i++){await new Promise(requestAnimationFrame);points.push(sample());}
+    return points;
+   },{expectedOpen,frames});
+   const openChoice=async(stage,pointer=false,expectedOpen=false)=>{
+    const before=(await reviewPoints(expectedOpen))[0];
+    await toggle.scrollIntoViewIfNeeded();
+    const arranged=(await reviewPoints(expectedOpen))[0];
+    if(!pointer)await toggle.evaluate(el=>el.focus({preventScroll:true}));
+    await settle(page);
+    // Observe a bounded three native-frame window without another scroll, focus,
+    // retry, widened viewport threshold or additional action.
+    const frames=await reviewPoints(expectedOpen,3),point=frames.at(-1);
+    const key=p=>JSON.stringify([p.rect,p.yScroll,p.viewport,p.visual]);
+    const stable=frames.length===3&&frames.every(p=>p.connected&&p.state&&p.hit&&(pointer||p.focus)&&key(p)===key(point));
+    assert.ok(point.hit&&(pointer||point.focus)&&stable,'actual review summary hit/focus: '+JSON.stringify({stage,pointer,expectedOpen,before,arranged,frames}));
     if(pointer)await page.mouse.click(point.x,point.y);else await page.keyboard.press('Enter');
     await settle(page);
    };
@@ -288,16 +312,16 @@ async function archivedReview(browser,width,height){
    if(width===390){
     // Fail closed twice using the exact immutable URL; no auto retry.
     for(const failure of ['503','tamper']){
-     mode=failure;const before=count();await openChoice(failure==='503');
+     mode=failure;const before=count();await openChoice(failure+'-open',failure==='503');
      await status.getByText('Couldn’t load the comparison. Close and reopen to try again.',{exact:true}).waitFor();
      expectPaths(before+1);assert.equal(await list.locator('[data-review-node]').count(),0);
      assert.deepEqual(await snap(),original);
-     await openChoice();await clear();expectPaths(before+1);
+     await openChoice(failure+'-close',false,true);await clear();expectPaths(before+1);
     }
     // An actual refund changes the plan while the request is pending; never paint the old owner.
     mode='hold';let before=count();const pending=page.waitForRequest(reviewURL);
     const heldReady=new Promise(resolve=>{ackHeld=resolve;}),heldDone=new Promise(resolve=>{doneHeld=resolve;});
-    await openChoice();await Promise.all([pending,heldReady]);
+    await openChoice('held-open');await Promise.all([pending,heldReady]);
     assert.ok(held&&unblock);expectPaths(before+1);
     await q('query').fill('21560');await q('query').press('Enter');await q('results').locator('[data-node-id="21560"]').press('Enter');
     const aborted=page.waitForEvent('requestfailed',{predicate:request=>request.url()===reviewURL});
@@ -315,14 +339,14 @@ async function archivedReview(browser,width,height){
     await page.goForward();await waitPicks(item.fields[3].filter(id=>id!=='21560'));assert.equal((await snap()).hash,'');await clear();expectPaths(before+1);
     await page.reload();await waitPicks(item.fields[3].filter(id=>id!=='21560'));await clear();expectPaths(before+1);
     const draft=await snap();assert.equal(draft.old,edited.old);assert.equal(draft.current,edited.current);
-    const draftRequests=count();await openChoice();await exactReport({rows:[['57710','connections uncertainty']],status:'1 of 11 selected picks have recorded differences. 10 selected picks need separate rule or effect checking. No raw record or connection differences listed for the other selected picks. This is not a migration or mechanics check.'});expectPaths(draftRequests+1);assert.deepEqual(await snap(),draft);await openChoice();await clear();expectPaths(draftRequests+1);
+    const draftRequests=count();await openChoice('draft-open');await exactReport({rows:[['57710','connections uncertainty']],status:'1 of 11 selected picks have recorded differences. 10 selected picks need separate rule or effect checking. No raw record or connection differences listed for the other selected picks. This is not a migration or mechanics check.'});expectPaths(draftRequests+1);assert.deepEqual(await snap(),draft);await openChoice('draft-close',false,true);await clear();expectPaths(draftRequests+1);
     // Return to exact old share, then test the successful report on that old plan.
     await page.goto(base.href+hash);await waitPicks(item.fields[3]);await clear();await settle(page);
    }
    const before=await snap(),priorRequests=count();
-   await openChoice(width===390);await exactReport();expectPaths(priorRequests+1);noWrongGraph();
+   await openChoice('share-open',width===390);await exactReport();expectPaths(priorRequests+1);noWrongGraph();
    assert.deepEqual(await snap(),before);
-   await openChoice();await clear();expectPaths(priorRequests+1);assert.deepEqual(await snap(),before);
+   await openChoice('share-close',false,true);await clear();expectPaths(priorRequests+1);assert.deepEqual(await snap(),before);
    await q('planner-inspect').press('Enter');await settle(page);
    assert.ok(!(await review.isVisible()));expectPaths(priorRequests+1);noWrongGraph();
    console.log(JSON.stringify({case:'archived-pick-review',engine,width,plan:item.name,result:'pass'}));
