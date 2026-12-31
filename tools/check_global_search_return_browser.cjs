@@ -256,12 +256,42 @@ function installArcBackDiagnostic(){
    await p.goForward();await focusedAndVisible(parryButton);
    await search.locator('#search-global').fill('');
    await search.locator('#cat-global').selectOption('ALL');
-   await search.locator('#container-global [data-entry-rail] .toggle-label').first().press('Enter');
+   const assertFilters=async category=>assert.deepEqual(
+    await search.locator('#search-global,#cat-global,#source-global').evaluateAll(nodes=>Object.fromEntries(nodes.map(n=>[n.id,n.value]))),
+    {'search-global':'','cat-global':category,'source-global':'CHECKED'});
    const pager=search.locator('#container-global .result-pager').first();
+   const rows=search.locator('#container-global .entry-row[data-eid]');
+   await assertFilters('ALL');
+   assert.equal(await rows.count(),25);
+   assert.equal(await rows.first().getAttribute('data-eid'),'p101-hf9-execratus-poleaxe-revive');
+   assert.equal(await rows.last().getAttribute('data-eid'),'p101-hf3-instance-crash');
+   assert.equal(await search.locator('#container-global [data-entry-rail]').count(),0,'latest checked mechanics occupy the first unfiltered page');
+   assert.equal(await pager.locator('span').innerText(),'Page 1 of 63 · 1567 matches');
+   // Select the same exact history-opening rail as the earlier dataset's first
+   // unfiltered page, without moving non-rail Hotfix records out of their order.
+   await search.locator('#cat-global').selectOption('Unique Items');
+   await assertFilters('Unique Items');
+   assert.equal(await rows.count(),25);
+   assert.equal(await rows.first().getAttribute('data-eid'),'p101-hf3-pale-sovereign-affinities');
+   assert.equal(await pager.locator('span').innerText(),'Page 1 of 9 · 207 matches');
+   const namedRail=search.locator('#container-global [data-eid="p101-hf3-pale-sovereign-affinities"][data-entry-rail] .toggle-label');
+   assert.equal(await namedRail.count(),1);
+   assert.equal(await namedRail.getAttribute('aria-expanded'),'false');
+   const listKey=await p.evaluate(()=>history.state?.globalSearchVisit?.key);
+   assert.equal(typeof listKey,'string');assert.ok(listKey);
+   await namedRail.press('Enter');
+   assert.equal(await namedRail.getAttribute('aria-expanded'),'true');
+   assert.equal(await p.evaluate(()=>history.state?.globalSearchVisit?.parent),listKey);
    await pager.getByRole('button',{name:/Next/}).press('Enter');
    await p.goBack();await search.locator('#container-global .result-pager').first().getByText(/^Page 1 of /).waitFor();
+   await assertFilters('Unique Items');
+   assert.equal(await pager.locator('span').innerText(),'Page 1 of 9 · 207 matches');
+   assert.equal(await p.evaluate(()=>history.state?.globalSearchVisit?.key),listKey);
    await p.goForward();await focusedAndVisible('#container-global .result-pager button:last-child');
    assert.match(await pager.innerText(),/Page 2 of /);
+   await assertFilters('Unique Items');
+   assert.equal(await pager.locator('span').innerText(),'Page 2 of 9 · 207 matches');
+   assert.equal(await p.evaluate(()=>history.state?.globalSearchVisit?.parent),listKey);
    console.log('PASS '+engine+' '+width+'px: Back restores exact Search visit and scroll, new tab visit and direct Arc link unchanged');
   } finally{await c.close();}
  }

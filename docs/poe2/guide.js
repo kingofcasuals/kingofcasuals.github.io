@@ -8895,7 +8895,7 @@ const HISTORY_KNOWN_ISSUES=Object.freeze({
  'ps5 couch co op':['history-upcoming-11223','PS5 couch co-op'],
  'ps5 couch coop':['history-upcoming-11223','PS5 couch co-op'],
  'ps5 dual account couch co op':['history-upcoming-11223','PS5 couch co-op'],
- 'known issues':['history-known-issues-11087','all five issues'],
+ 'known issues':['history-known-issues-11087','Dec 15 and Dec 31'],
  'sevira':['history-known-sevira-reaper','Sevira and The Reaper'],
  'sevira sovereign of silas':['history-known-sevira-reaper','Sevira and The Reaper'],
  'the reaper':['history-known-sevira-reaper','Sevira and The Reaper'],
@@ -9239,7 +9239,10 @@ function renderPatchPage(viewKey,opts={}) {
   if(knownIssue){
    const [id,name]=knownIssue;
    const current=(!noteVersion||noteVersion==='1.0.0c')?currentIssueTarget:null;
-   const label=current?'Fixed in 1.0.0c: ':id==='history-upcoming-11223'?'Announced, not confirmed live: ':'Known issue: ';
+   const label=current?'Fixed in 1.0.0c: ':id==='history-upcoming-11223'?'Announced, not confirmed live: ':
+    id==='history-known-issues-11087'?'Known issues: ':
+    id==='history-known-natural-order'?'Reported Dec 15; still listed Dec 31: ':
+    ['history-known-flotsam','history-known-logbooks'].includes(id)?'Reported Dec 15; no fix listed here: ':'Reported Dec 15: ';
    container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-known-issue><a class="entity-link" href="#'+esc(current||id)+'">'+label+esc(name)+' →</a></p>');
   }
   const catalogueLink=container.querySelector('[data-search-items]');
@@ -10097,6 +10100,7 @@ const rolloutOriginSelectors={
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
 const topHistoryShortcuts={
+ '#history-hotfix-101-36526':'history-101-hotfix9-jump',
  '#history-hotfix-101-35082':'history-101-hotfix8-jump',
  '#history-hotfix-101-33665':'history-101-hotfix7-jump',
  '#history-hotfix-101-33477':'history-101-hotfix6-jump',
@@ -10158,8 +10162,10 @@ function rolloutSelector(page,to,openerId){
   return '#page-classes #classes-101-tree-notice #classes-101-tree-link[href="#history-patch-101-24252"]';
  if(page==='classes'&&to==='#history-patch-101-24252'&&openerId==='classes-101-text-history-link')
   return '#page-classes #passive-export-viewer-101[open] #classes-101-text-history-link[href="#history-patch-101-24252"]';
- if(page==='overview'&&to==='#history-hotfix-101-35082'&&openerId==='home-latest-patch-notes')
-  return '#page-overview #home-latest-patch-notes[href="#history-hotfix-101-35082"]';
+ if(page==='overview'&&to==='#history-hotfix-101-36526'&&openerId==='home-latest-patch-notes')
+  return '#page-overview #home-latest-patch-notes[href="#history-hotfix-101-36526"]';
+ if(page==='overview'&&to==='#history-hotfix-101-35082'&&openerId==='home-101-hotfix8-link')
+  return '#page-overview #home-101-hotfix8-link[href="#history-hotfix-101-35082"]';
  if(page==='overview'&&to==='#history-hotfix-101-33665'&&openerId==='home-101-hotfix7-link')
   return '#page-overview #home-101-hotfix7-link[href="#history-hotfix-101-33665"]';
  if(page==='overview'&&to==='#history-hotfix-101-33477'&&openerId==='home-101-hotfix6-link')
@@ -10898,7 +10904,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-101-35082'||h==='history-hotfix-101-33665'||h==='history-hotfix-101-33477'||h==='history-hotfix-101-26966'||h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-101-36526'||h==='history-hotfix-101-35082'||h==='history-hotfix-101-33665'||h==='history-hotfix-101-33477'||h==='history-hotfix-101-26966'||h==='history-hotfix-101-25389'||h==='history-hotfix-101-25208'||h==='history-hotfix-101-24659'||h==='history-hotfix-101-24401'||h==='history-patch-101-24252'||h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

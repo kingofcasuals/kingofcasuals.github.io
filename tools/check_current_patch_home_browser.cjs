@@ -10,7 +10,8 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-35082','https://pathofexile2.com/community/post/35082',/^Latest notes:\s*1\.0\.1 Hotfix 8$/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-36526','https://pathofexile2.com/community/post/36526',/^Latest notes:\s*1\.0\.1 Hotfix 9$/i],
+ ['#home-101-hotfix8-link','#history-hotfix-101-35082','https://pathofexile2.com/community/post/35082',/Read Hotfix 8/],
  ['#home-101-hotfix7-link','#history-hotfix-101-33665','https://pathofexile2.com/community/post/33665',/Read Hotfix 7/],
  ['#home-101-hotfix6-link','#history-hotfix-101-33477','https://pathofexile2.com/community/post/33477',/Read Hotfix 6/],
  ['#home-101-hotfix5-link','#history-hotfix-101-26966','https://pathofexile2.com/community/post/26966',/Read Hotfix 5/],
@@ -48,7 +49,9 @@ const visible=loc=>loc.evaluate(n=>{
     const primary=home.locator(routes[0][0]);
     assert.equal(await p.evaluate(()=>scrollY),0);
     assert(await visible(primary),'current patch direct link on first screen, not only visible in DOM');
-    assert.equal(await home.locator('a[href="#history-hotfix-101-35082"]').count(),1,'one prominent current Hotfix 8 route');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-36526"]').count(),1,'one prominent current Hotfix 9 route');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-35082"]').count(),1,'one earlier Hotfix 8 route');
+    assert.equal(await home.locator('#home-101-hotfix8-link').count(),1);
     assert.equal(await home.locator('a[href="#history-hotfix-101-33665"]').count(),1,'one earlier Hotfix 7 route');
     assert.equal(await home.locator('#home-101-hotfix7-link').count(),1,'Hotfix 7 remains separately available');
     assert.equal(await home.locator('a[href="#history-hotfix-101-33477"]').count(),1,'one earlier Hotfix 6 route');
@@ -63,8 +66,9 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
     const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
     assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
-    assert.match(await currentPanel.innerText(),/Dec 29 Hotfix 8:.*Boss, stash-search and skill\/weapon-set fixes/);
+    assert.match(await currentPanel.innerText(),/Dec 30 Hotfix 9:.*Troop nerfs, minion impale and crash fixes/);
     const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
+    assert.match(await earlierPanel.innerText(),/Dec 29 Hotfix 8:.*Boss, stash-search and skill\/weapon-set fixes/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 7:.*Fixed a login crash affecting characters with a corrupted Zalatl’s Ire/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 6:.*Only the instance owner can reroll Ritual rewards in couch co-op/);
     assert.match(await earlierPanel.innerText(),/Dec 24 Hotfix 5:.*Secrets of the Ancients’ extra Restricted Room placement is temporarily disabled/);
@@ -104,7 +108,8 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
      if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
-     if(hash==='#history-hotfix-101-35082')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-36526')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-36526"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-35082')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-33665')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33665"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-33477')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33477"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-26966')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-26966"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
@@ -155,6 +160,15 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);assert(await visible(old),'Back reveals the same clear Home Hotfix opener');
      assert.ok(Math.abs((await p.evaluate(()=>scrollY))-clearY)<=1,'already-clear saved Home scroll is preserved');
     }
+    await p.goto(base.href+'#history-hotfix-101-36526',{waitUntil:'commit'});
+    const hf9=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-36526"]');await hf9.waitFor();
+    assert.equal(await hf9.locator('a').count(),1);
+    assert.equal(await hf9.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/36526');
+    assert.deepEqual(await hf9.locator('[data-hotfix9-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix9Entry)),["p101-hf9-execratus-poleaxe-revive","p101-hf9-bloodbound-archer-siphoning-shot","p101-hf9-minion-impale-extraction","p101-hf9-instance-crash"]);
+    assert.deepEqual(await hf9.locator('[data-hotfix9-entry]').allTextContents(),["Execratus Poleaxe troop revive: The Execratus Poleaxe troop now has an 80% chance to revive if slain in battle (was 100%). GGG announced more changes to this troop and Conquerors balance in an upcoming patch.","Bloodbound Archer Siphoning Shot: A single Bloodbound Archer can no longer apply Siphoning Shot to all aligned enemy units in a battle.","Minion impale extraction: Fixed a bug where the owner could fail to extract impales applied by minions if those minions died.","Hotfix 9 instance crash: GGG fixed one instance crash."]);
+    assert.equal(await hf9.locator('.release-date').innerText(),'Posted Dec 30');
+    assert.equal(await hf9.locator('time').count(),0,'no inferred exact post or deployment time');
+    assert.equal(await hf9.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-35082');
     await p.goto(base.href+'#history-hotfix-101-35082',{waitUntil:'commit'});
     const hf8=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"]');await hf8.waitFor();
     assert.equal(await hf8.locator('a').count(),1);
