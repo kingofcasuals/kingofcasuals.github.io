@@ -285,9 +285,29 @@ async function exactVisibleLink(link,context){
    }
    await p.goto(base+'passive-map/?inspect=65535');
    await p.locator('#planner-identity[open] #planner-class').waitFor();
-   a.equal(await p.locator('#node h2').innerText(),'Read a passive');
+   // Unknown numeric inspection follows the ordinary chooser. The detail is
+   // deliberately closed; its authored idle heading must not become a node.
+   const idleDetails=p.locator('#planner-passive-details'),idleHeading=idleDetails.locator('#node h2');
+   a.equal(await idleDetails.evaluate(el=>el.open),false);
+   a.equal(await idleHeading.textContent(),'Read a passive');
+   a.equal(await idleDetails.locator('#planner-show-selected-map').count(),0);
    a.equal(await p.evaluate(k=>localStorage.getItem(k),key),null);
    await p.locator('#planner-choose-cancel').press('Enter');
+   a.equal(await p.locator('#planner-identity').evaluate(el=>el.open),false);
+   const idleSummary=idleDetails.locator(':scope > summary');
+   await idleSummary.scrollIntoViewIfNeeded();
+   await idleSummary.focus();
+   await p.waitForFunction(()=>{
+    const el=document.querySelector('#planner-passive-details:not([open]) > summary'),r=el?.getBoundingClientRect();
+    return !!r&&el===document.activeElement&&r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&
+     el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+   await p.keyboard.press('Enter');
+   a.equal(await idleDetails.evaluate(el=>el.open),true);
+   await idleHeading.waitFor();
+   a.equal(await p.locator('#node h2').innerText(),'Read a passive');
+   a.equal(await idleDetails.locator('#planner-show-selected-map').count(),0);
+   a.equal(await p.evaluate(k=>localStorage.getItem(k),key),null);
    console.log('PASS',engine,w,'visible preview scope, exact current correction, pinned source in optional details and working search');
   }finally{await p.close();}
  }
