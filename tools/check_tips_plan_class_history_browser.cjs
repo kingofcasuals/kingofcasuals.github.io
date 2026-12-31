@@ -60,6 +60,33 @@ const base=new URL('/',process.argv[2]);
   await witch.getByRole('button').first().focus();
   await p.goBack();await classLink.waitFor();
   assert.notEqual(await classLink.evaluate(el=>el===document.activeElement),true,'pointer route cannot restore keyboard focus');
+  // The optional randomizer stays a native button, in the original Tab order.
+  assert.equal(await starter.inputValue(),'cls-witch');
+  assert.equal(await checkbox.isChecked(),true);
+  assert.equal(await plan.locator('#check-progress').innerText(),'1 / 6');
+  const random=plan.getByRole('button',{name:'Random class (just for fun)',exact:true});
+  assert.equal(await random.getAttribute('id'),'starter-surprise');
+  await classLink.focus();
+  await p.keyboard.press('Tab');
+  await random.scrollIntoViewIfNeeded();
+  await p.waitForFunction(()=>{
+   const el=document.querySelector('#page-tips.active #launch-plan[open] #starter-surprise');
+   if(!el||document.activeElement!==el)return false;
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el),copy=getComputedStyle(document.getElementById('starter-copy'));
+   const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=top&&r.bottom<=innerHeight&&
+    el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&
+    s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.borderTopColor==='rgba(0, 0, 0, 0)'&&
+    s.textDecorationLine.includes('underline')&&Number(s.fontWeight)<Number(copy.fontWeight)&&
+    s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2;
+  });
+  const allowed=await starter.locator('option').evaluateAll(es=>es.map(e=>e.value).filter(v=>v&&v!=='cls-witch'));
+  await random.press('Enter');
+  assert.ok(allowed.includes(await starter.inputValue()),'Random class selects another existing class');
+  assert.equal(await plan.locator('#plan-status').innerText(),'Random pick — not a power ranking.');
+  assert.equal(await checkbox.isChecked(),true);
+  assert.equal(await plan.locator('#check-progress').innerText(),'1 / 6');
+  assert.equal(new URL(p.url()).hash,'#launch-plan');
   console.log('PASS',engine,width,'Tips launch plan native Back, Forward, saved choice and checkbox, modifier click');
   await p.close();
  }

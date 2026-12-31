@@ -264,6 +264,16 @@ const base=new URL('/',process.argv[2]).href;
       return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
      },id);
      await observeMana('before-enter',id);
+     await link.evaluate((el,id)=>{
+      el.addEventListener('click',event=>{
+       const entry=window.navigation?.currentEntry;
+       const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+       const fragments=[...el.getClientRects()],fragment=fragments.findIndex(r=>r.width>0&&r.height>0&&r.top>=top-.5&&r.bottom<=(visualViewport?.height||innerHeight)+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+       el.kocManaOrigin=entry?.key&&entry.url===location.href&&Number.isInteger(entry.index)&&fragment>=0?
+        {trusted:event.isTrusted,exact:event.target===el&&document.activeElement===el&&el.getAttribute('href')==='#'+id,
+         key:entry.key,index:entry.index,from:entry.url,to:el.href,y:scrollY,fragment,docTop:fragments[fragment].top+scrollY}:null;
+      },{capture:true,once:true});
+     },id);
      await link.press('Enter');
      await p.waitForFunction(id=>location.hash==='#'+id&&!!document.querySelector('#page-search-roadmap.active [data-eid="'+id+'"] [data-current-support-roster-detail="1.0.1"]'),id);
      const row=p.locator('#page-search-roadmap.active [data-eid="'+id+'"]'),detail=row.locator('[data-current-support-roster-detail="1.0.1"]');
@@ -277,8 +287,27 @@ const base=new URL('/',process.argv[2]).href;
      a.equal(await p.locator('#cat-global').inputValue(),'Support Gems');
      a.equal(await detail.locator('a[href="https://vaal.tools/gems/'+slug+'/"]').count(),1);
      await observeMana('detail-ready',id);
+     const origin=await link.evaluate(el=>el.kocManaOrigin);
+     a.ok(origin?.trusted&&origin.exact&&origin.key&&Number.isInteger(origin.index),'Exact native visible source entry at Enter');
+     const destination=await p.evaluate(({origin,id})=>{
+      const nav=window.navigation,entry=nav?.currentEntry,previous=entry&&nav.entries()[entry.index-1];
+      const row=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]'),button=row?.querySelector('.toggle-label');
+      return entry?.url===origin.to&&entry.key!==origin.key&&entry.index===origin.index+1&&
+       previous?.key===origin.key&&previous.index===origin.index&&previous.url===origin.from&&
+       row?.classList.contains('open')&&button?.getAttribute('aria-expanded')==='true'&&document.activeElement===button?entry.key:null;
+     },{origin,id});
+     a.ok(destination,'Exact adjacent native support entry and focused open row');
      await p.goBack();
-     await p.waitForFunction(()=>location.hash==='#page=tips'&&!!document.querySelector('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain'));
+     await p.waitForFunction(({id,origin,destination})=>{
+      if(location.hash!=='#page=tips'||!document.querySelector('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain'))return false;
+      const nav=window.navigation,entry=nav?.currentEntry,next=entry&&nav.entries()[entry.index+1];
+      const el=document.querySelector('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain a[href="#'+id+'"]');
+      if(!el||document.activeElement!==el||entry?.key!==origin.key||entry.index!==origin.index||entry.url!==origin.from||
+       next?.key!==destination||next.index!==origin.index+1||next.url!==origin.to||Math.abs(scrollY-origin.y)>8)return false;
+      const r=el.getClientRects()[origin.fragment],top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      return !!r&&r.width>0&&r.height>0&&r.top>=top-.5&&r.bottom<=(visualViewport?.height||innerHeight)+.5&&r.left>=0&&r.right<=innerWidth&&
+       Math.abs(r.top+scrollY-origin.docTop)<=8&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+     },{id,origin,destination});
      a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
      await observeMana('tips-returned',id);
     }

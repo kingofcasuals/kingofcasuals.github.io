@@ -168,7 +168,10 @@ const visible=loc=>loc.evaluate(n=>{
     assert.deepEqual(await hf9.locator('[data-hotfix9-entry]').allTextContents(),["Execratus Poleaxe troop revive: The Execratus Poleaxe troop now has an 80% chance to revive if slain in battle (was 100%). GGG announced more changes to this troop and Conquerors balance in an upcoming patch.","Bloodbound Archer Siphoning Shot: A single Bloodbound Archer can no longer apply Siphoning Shot to all aligned enemy units in a battle.","Minion impale extraction: Fixed a bug where the owner could fail to extract impales applied by minions if those minions died.","Hotfix 9 instance crash: GGG fixed one instance crash."]);
     assert.equal(await hf9.locator('.release-date').innerText(),'Posted Dec 30');
     assert.equal(await hf9.locator('time').count(),0,'no inferred exact post or deployment time');
-    assert.equal(await hf9.evaluate(el=>el.nextElementSibling?.getAttribute('aria-labelledby')),'history-hotfix-101-35082');
+    assert.deepEqual(await hf9.evaluate(el=>{
+     const group=el.nextElementSibling;
+     return [group?.tagName,group?.id,[...group.querySelectorAll(':scope > section')].map(section=>section.getAttribute('aria-labelledby')),group.nextElementSibling?.getAttribute('aria-labelledby')];
+    }),['DETAILS','history-earlier-101-hotfixes',['history-hotfix-101-35082','history-hotfix-101-33665','history-hotfix-101-33477','history-hotfix-101-26966','history-hotfix-101-25389','history-hotfix-101-25208','history-hotfix-101-24659','history-hotfix-101-24401'],'history-patch-101-24252']);
     await p.goto(base.href+'#history-hotfix-101-35082',{waitUntil:'commit'});
     const hf8=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"]');await hf8.waitFor();
     assert.equal(await hf8.locator('a').count(),1);
