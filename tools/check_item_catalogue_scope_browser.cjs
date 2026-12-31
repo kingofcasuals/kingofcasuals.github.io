@@ -256,6 +256,50 @@ for(const width of [320,390,1280,1920]){
   assert.equal((await rendered.evaluateAll(es=>es.map(e=>e.dataset.itemId))).every(id=>rowSlots.get(id)==='Ring'),true);
   await scope.selectOption('current');
  }
+ // A spelling recovery is a separate explicit query action, not a match
+ // or automatic substitution. It uses the existing same-entry edit route.
+ const spelling=itemResults.locator('button[data-item-spelling-choice]');
+ await search.fill('Golderim');
+ await itemResults.getByRole('button',{name:'Search Goldrim instead',exact:true}).waitFor();
+ assert.equal(await spelling.count(),1);assert.equal(await search.inputValue(),'Golderim');
+ assert.equal(await status.innerText(),'No match in the item catalogue.');
+ assert.equal(await itemResults.locator('button[data-item-id]').count(),0);await activeLookup(false);
+ const spellEntry=await p.evaluate(()=>[location.hash,history.length]);
+ await spelling.scrollIntoViewIfNeeded();
+ assert.ok(await spelling.evaluate(el=>el.getBoundingClientRect().height>=44),'spelling recovery native hit target');
+ if(width===320||width===1920)await spelling.press('Enter');else await spelling.click();
+ await counts(2);await details('Goldrim').waitFor();
+ if(width===320||width===1920)await p.waitForFunction(()=>{
+  const el=document.querySelector('#search-global');if(document.activeElement!==el)return false;
+  const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+   .filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+  return r.width>0&&r.height>0&&r.top>=edge&&r.bottom<=(window.visualViewport?.height||innerHeight)&&
+   el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ });
+ assert.equal(await search.inputValue(),'Goldrim');assert.equal(await scope.inputValue(),'current');
+ assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),spellEntry);
+ assert.equal(await spelling.count(),0);
+ assert.deepEqual(await itemResults.locator('button[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId)),['unique:goldrim:regular','unique:goldrim:runemastered']);
+ await details('Goldrim').press('Enter');await p.waitForURL(/#item=/);await panel('Goldrim').waitFor();
+ await p.goBack({waitUntil:'commit'});await p.waitForURL(/#items$/);await counts(2);await details('Goldrim').waitFor();
+ assert.equal(await search.inputValue(),'Goldrim');assert.equal(await scope.inputValue(),'current');assert.equal(await spelling.count(),0);
+ await p.waitForFunction(()=>document.activeElement?.dataset.itemId==='unique:goldrim:regular');
+ await p.goForward({waitUntil:'commit'});await p.waitForURL(/#item=/);await panel('Goldrim').waitFor();
+ assert.equal(await search.inputValue(),'Goldrim');assert.equal(await scope.inputValue(),'current');
+ await p.goBack({waitUntil:'commit'});await p.waitForURL(/#items$/);await counts(2);await details('Goldrim').waitFor();
+ await search.fill('Golderim');await spelling.waitFor();
+ await scope.selectOption('historic');await spelling.waitFor({state:'detached'});
+ assert.equal(await search.inputValue(),'Golderim');assert.equal(await scope.inputValue(),'historic');
+ await scope.selectOption('all');await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+ assert.equal(await spelling.count(),0);assert.equal(await scope.inputValue(),'all');
+ await scope.selectOption('current');await spelling.waitFor();
+ for(const q of ['riged buckler','zzzz-no-match','Runemastered Golderim','Golderim 1.0.1','gld']){
+  await search.fill(q);await spelling.waitFor({state:'detached'});await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+  await p.waitForFunction(q=>lookupSearchState().itemCatalogueQuery===q&&lookupSearchState().itemCatalogueVersion==='current',q);
+  assert.equal(await spelling.count(),0,q);assert.equal(await search.inputValue(),q);
+ }
+ await search.fill('');await counts(CURRENT);
+ assert.equal(await spelling.count(),0);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  const lesser=details("Lesser Jeweller's Orb");
  await search.fill("Lesser Jeweller's Orb");await lesser.waitFor();
  assert.equal(await lesser.getAttribute('data-item-id'),'currency:lesser-jeweller-s-orb:regular');
