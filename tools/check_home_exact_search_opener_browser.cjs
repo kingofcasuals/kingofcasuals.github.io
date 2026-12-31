@@ -157,7 +157,17 @@ async function checkNormalHomeReturn(browser, width, height) {
     const before=await state(page);
     assert.deepEqual(before.rows,ids);
     assert.equal(before.history,origin.history+1);
-    const row=page.locator('#container-global [data-eid="'+ids[0]+'"]'),opener=row.locator('.toggle-label');
+    // The first 1.0.1 patch-only result is inline; the second is the
+    // checked 1.0 detail rail which owns the separate native history visit.
+    const first=page.locator('#container-global [data-eid="'+ids[0]+'"]');
+    const row=page.locator('#container-global [data-eid="'+ids[1]+'"]'),opener=row.locator('.toggle-label');
+    assert.equal(await first.count(),1);
+    assert.equal(await row.count(),1);
+    assert.equal(await first.getAttribute('data-entry-rail'),null);
+    assert.equal(await row.getAttribute('data-entry-rail'),'');
+    assert.equal(await first.locator('.source-tag.checked').count(),1);
+    assert.equal(await row.locator('.source-tag.checked').count(),1);
+    assert.equal(await opener.getAttribute('aria-expanded'),'false');
     await opener.press('Enter');
     await row.locator('.entry-detail').waitFor();
     assert.equal(await opener.getAttribute('aria-expanded'),'true');
