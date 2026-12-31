@@ -52,6 +52,23 @@ const {[e]:engine}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    a.match(await mods.innerText(),/50% increased Attack Speed/i);
   }
   a.equal(await pane.locator('[data-item-historical-source-block] [data-current-regular-weapon-base101]').count(),0,id);
+  a.equal(await pane.locator('[data-runeforge-anvil-cue]').count(),0,id);
+ }
+ const anvilRefs=[["GGG · core Anvil unlock ↗","https://www.pathofexile.com/forum/view-thread/4000864"],["PoE2DB · Act 4 quest ↗","https://poe2db.tw/us/The_Runeseeker"]];
+ const anvilCopy="Anvil locked? Start The Runeseeker with Farrow in Kingsmarch (Act 4). Check the result and its requirements in the Anvil before spending.";
+ async function checkAnvilRecipe(pane,id,outcome,ingredients,expectedCue){
+  const section=pane.locator('[data-current-named-upgrade]');await section.waitFor();
+  const entry=section.locator('[data-outcome-id="'+outcome+'"]');await entry.waitFor();
+  a.deepEqual(await entry.locator(':scope > ul').first().locator('li').allTextContents(),ingredients,id);
+  const cue=entry.locator('[data-runeforge-anvil-cue]');
+  if(expectedCue){
+   await cue.waitFor();
+   a.equal(await cue.getAttribute('data-runeforge-anvil-cue'),id);
+   a.equal(await cue.evaluate(el=>el.childNodes[0].textContent),anvilCopy);
+   a.deepEqual(await cue.locator('a').evaluateAll(es=>es.map(x=>[x.innerText,x.href,x.target,x.rel])),anvilRefs.map(([label,href])=>[label,href,'_blank','noopener noreferrer']));
+   a.equal(await section.locator('[data-runeforge-anvil-cue]').count(),1,id);
+  }else a.equal(await section.locator('[data-runeforge-anvil-cue]').count(),0,id);
+  a.ok(await w.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
  }
  for(const [id,selector,facts] of [
   ['base:crumbling-maul:regular','[data-reviewed-properties]',['56–69','8%','1.1']],
@@ -68,6 +85,18 @@ const {[e]:engine}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    a.equal(await recipe.count(),1,id);
    a.equal(await recipe.getAttribute('href'),'https://vaal.tools/uniques/'+id.split(':')[1]+'/',id);
   }
+  if(id==='unique:quecholli:runeforged')await checkAnvilRecipe(pane,id,'FourTwoHandMaceVerisium8',['435 × Verisium',"1 × Medved's Crest of the Circle"],true);
+  else a.equal(await pane.locator('[data-runeforge-anvil-cue]').count(),0,id);
  }
+ for(const [id,outcome,ingredients,show] of [
+  ['unique:double-vision:runeforged','FourCrossbowVerisium5a',['605 × Verisium',"1 × Vorana's Crest of the Scythe"],true],
+  ['unique:double-vision:runemastered','FourCrossbowVerisium5b',['2000 × Verisium',"1 × Uhtred's Crest of the Chalice"],false]
+ ]){
+  const pane=await paneFor(id);await checkAnvilRecipe(pane,id,outcome,ingredients,show);
+  a.equal(await pane.locator('[data-current-named-upgrade]').getByRole('link',{name:'Game-file recipe ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/double_vision/');
+ }
+ const ordinaryDouble=await paneFor('unique:double-vision:regular');
+ await ordinaryDouble.locator('[data-double-vision-forge-outcomes]').waitFor();
+ a.equal(await ordinaryDouble.locator('[data-runeforge-anvil-cue]').count(),0);
  await w.close();console.log('PASS',e,'three exact mace outcomes and existing forged card link; two exact regular 1.0.1 mace bases');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

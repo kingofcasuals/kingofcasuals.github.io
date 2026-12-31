@@ -46,6 +46,7 @@ const expected=[
     const conflict={'base:gemini-crossbow:regular':['Reload time','0.8 s','1.1 s'],
      'base:enlightened-robe:regular':['Required level','73','67']}[id];
     const notes=pane.getByText('GGG notes',{exact:true});
+    const advice=pane.locator('[data-base-conflict-advice]');
     if(conflict){
      const [label,current,official]=conflict;
      const data=pane.getByText(label,{exact:true}).locator('+ dd');
@@ -54,7 +55,14 @@ const expected=[
      const patch=notes.locator('+ dd');
      assert.equal(await patch.innerText(),official+' Read official source ↗');
      assert.match(await patch.locator('a').getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/683[\/#]/);
-    }else assert.equal(await notes.count(),0,id);
+     const exactAdvice=id==='base:enlightened-robe:regular'?'Check the required level shown on the actual item before buying it or spending crafting currency on it.':
+      'Check the reload time shown on the actual item before buying it or spending crafting currency on it.';
+     assert.equal(await advice.count(),1,id);
+     assert.equal(await advice.getAttribute('data-base-conflict-advice'),id);
+     assert.equal(await advice.innerText(),exactAdvice);
+     assert.equal(await advice.locator('a,button,input').count(),0);
+     assert.equal(await pane.getByText('Before spending',{exact:true}).locator('+ dd').getAttribute('data-base-conflict-advice'),id);
+    }else {assert.equal(await notes.count(),0,id);assert.equal(await advice.count(),0,id);}
     if(id==='base:stratified-targe:regular')assert.match(await pane.innerText(),/Required level\s+45/);
     if(lines.length)assert.equal(await pane.getByText('Required level',{exact:true}).locator('+ dd').filter({hasText:'Not verified'}).count(),0,id);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);

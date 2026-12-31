@@ -7332,6 +7332,26 @@ function listedNamedUpgradeModifiers(g,o){
   }
  }
 
+const runeforgeAnvilCuePins=Object.freeze({"unique:double-vision:runeforged":{"name":"Double Vision","slot":"Crossbow","parent":"unique:double-vision:regular","detail":"bcfca205d5d18aea09f6f6878d0bac916b359e8e0ee16a02db0ed9856466853a","source_url":"https://vaal.tools/uniques/double_vision/","source_sha":"7668822918688889a23eca3d471f4b4bf61f64b96d9d4abd74a7cc87d2194f85","unique_id":388,"craft_id":529,"input_id":2236,"input_name":"Dyad Crossbow","output_id":3625,"output_name":"Runeforged Dyad Crossbow","outcome":"FourCrossbowVerisium5a","ingredients":[[5193,"Verisium",605],[5199,"Vorana's Crest of the Scythe",1]]},"unique:quecholli:runeforged":{"name":"Quecholli","slot":"Mace","parent":"unique:quecholli:regular","detail":"77fdcc33727bae052c3143a86d849b8a4f5f2935a6e75b0eab5b16b0e6dc1089","source_url":"https://vaal.tools/uniques/quecholli/","source_sha":"d15715cfaf0da486da76356e6961679cdedc81ecb188002cc98efba31b5a077b","unique_id":201,"craft_id":500,"input_id":2092,"input_name":"Crumbling Maul","output_id":3596,"output_name":"Runeforged Crumbling Maul","outcome":"FourTwoHandMaceVerisium8","ingredients":[[5193,"Verisium",435],[5198,"Medved's Crest of the Circle",1]]}});
+function exactRuneforgeAnvilCue(envelope,row){
+ const pin=row&&Object.hasOwn(runeforgeAnvilCuePins,row.id)?runeforgeAnvilCuePins[row.id]:null;
+ const g=envelope?.current_named_upgrade_101,r=envelope?.record;
+ if(!pin||!g||!r||envelope.id!==row.id||g.id!==row.id||row.detail?.sha256!==pin.detail||
+    row.named_upgrade_of!==pin.parent||g.regular_id!==pin.parent||
+    row.historical_identity||row.renamed_to||g.variant!=='runeforged'||g.guide_name!==pin.name||g.name!==pin.name||
+    g.slot!==pin.slot||g.unique_id!==pin.unique_id||
+    ![row,r].every(x=>x.kind==='unique'&&x.variant==='runeforged'&&x.name===pin.name&&x.slot===pin.slot&&!x.historical_identity&&!x.renamed_to)||
+    g.source?.version!=='1.0.1'||g.source.url!==pin.source_url||g.source.sha256!==pin.source_sha||
+    !Array.isArray(g.outcomes)||g.outcomes.length!==1)return false;
+ const o=g.outcomes[0],c=o?.craft;
+ if(!c||c.id!==pin.craft_id||c.variant!=='runeforged'||c.unique_item_id!==pin.unique_id||c.ordinal!==0||
+    c.plain_base_id!==pin.input_id||o.input_base?.id!==pin.input_id||o.input_base.name!==pin.input_name||
+    c.new_base_id!==pin.output_id||o.output_base?.id!==pin.output_id||o.output_base.name!==pin.output_name||
+    o.outcome_id!==pin.outcome||o.output_base.internal_id?.split('/').at(-1)!==pin.outcome||
+    !Array.isArray(o.ingredients)||o.ingredients.length!==pin.ingredients.length)return false;
+ return o.ingredients.every((x,i)=>x&&x.craft_id===pin.craft_id&&x.ordinal===i&&
+  x.item_base_id===pin.ingredients[i][0]&&x.name===pin.ingredients[i][1]&&x.qty===pin.ingredients[i][2]);
+}
 function renderNamedUpgrade(envelope,row){
  const g=envelope?.current_named_upgrade_101,r=envelope?.record;
  if(!g||!r||envelope.id!==row.id||g.id!==row.id||g.regular_id!==row.named_upgrade_of||
@@ -7351,6 +7371,14 @@ function renderNamedUpgrade(envelope,row){
   const recipe=create('ul');
   for(const x of o.ingredients){if(!Number.isInteger(x.qty)||x.qty<=0||x.craft_id!==o.craft.id)return null;recipe.append(create('li',String(x.qty)+' × '+x.name));}
   entry.append(recipe);
+  if(exactRuneforgeAnvilCue(envelope,row)){
+   const cue=create('p',"Anvil locked? Start The Runeseeker with Farrow in Kingsmarch (Act 4). Check the result and its requirements in the Anvil before spending.");
+   cue.dataset.runeforgeAnvilCue=row.id;
+   for(const [label,href] of [["GGG · core Anvil unlock ↗","https://www.pathofexile.com/forum/view-thread/4000864"],["PoE2DB · Act 4 quest ↗","https://poe2db.tw/us/The_Runeseeker"]]){
+    const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';cue.append(' · ',a);
+   }
+   entry.append(cue);
+  }
   const facts=create('ul');let defences=0;
   for(const n of o.native||[]){
    if(n?.base_item_id!==b.id)continue;
@@ -7451,6 +7479,16 @@ function renderNamedUpgrade(envelope,row){
    if(i)refs.append(' · ');const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a);
   }
   section.append(refs);return section;
+ }
+ const baseConflictAdvicePins=Object.freeze({"base:enlightened-robe:regular":["Enlightened Robe","Body armour","required_level",67,"73","ggg-1-0-armour-equip-67","https://pathofexile2.com/community/post/683#:~:text=The%20Conqueror%20Plate%2C%20Corvus%20Mantle","18622a9a2199a7017ad28f3276a7a03a763a8b69433cbdd79b1d8917313c8290","Check the required level shown on the actual item before buying it or spending crafting currency on it."],"base:gemini-crossbow:regular":["Gemini Crossbow","Crossbow","reload_time_seconds",1.1,"0.8 s","ggg-1-0-equipment:base:gemini-crossbow:regular","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gemini%20Crossbow%20now%20has","f9c34b202054b48800b70b82fa8889dd3b20f63a31535f2346e678faf5407b11","Check the reload time shown on the actual item before buying it or spending crafting currency on it."]});
+ function exactBaseConflictAdvice(row,record,key,value,listed,field,source,envelope){
+  const pin=row&&Object.hasOwn(baseConflictAdvicePins,row.id)?baseConflictAdvicePins[row.id]:null;
+  if(!pin||envelope?.id!==row.id||row.detail?.sha256!==pin[7]||key!==pin[2]||value!==pin[3]||listed!==pin[4]||
+     ![row,record].every(x=>x?.name===pin[0]&&x.slot===pin[1]&&x.kind==='base'&&x.variant==='regular'&&!x.historical_identity&&!x.renamed_to)||
+     record.change_source!==pin[5]||field?.source!==pin[5]||field.status!=='official'||field.value!==pin[3]||
+     source?.kind!=='official'||source.version!=='1.0.0'||source.url!==pin[6]||
+     !Array.isArray(source.item_keys)||!source.item_keys.includes(row.id))return null;
+  return pin[8];
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null, mountedSocketStats=false, named101Stats=false) {
   const ordinaryCurrency=currentBasicCurrency101(envelope,row);
@@ -7766,6 +7804,11 @@ function renderNamedUpgrade(envelope,row){
      dataLink.href='https://pathofmuffins.com/items/'+row.id.split(':')[1];
      dataLink.target='_blank';dataLink.rel='noopener noreferrer';current.append(dataLink);
      wrap.append(create('dt',label),current,create('dt','GGG notes'),dd);
+     const advice=exactBaseConflictAdvice(row,record,key,value,listed,field,source,envelope);
+     if(advice){
+      const next=create('dd',advice);next.dataset.baseConflictAdvice=row.id;
+      wrap.append(create('dt','Before spending'),next);
+     }
     }
     const link=create('a','Read official source ↗'); link.href=source.url;
     link.target='_blank';link.rel='noopener noreferrer';dd.append(' ',link);
