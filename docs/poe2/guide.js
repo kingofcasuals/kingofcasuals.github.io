@@ -4689,13 +4689,13 @@ function routeToGuideView(id,action,pagerTrigger){
    const heading=guidePageHeading(id);if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
   }
  };
- if(document.getElementById('page-'+id)){ready();return;}
- const digest=GUIDE_VIEW_ASSETS[id];
+ if(GUIDE_VIEW_ASSETS!==null&&document.getElementById('page-'+id)){ready();return;}
+ const digest=GUIDE_VIEW_ASSETS?.[id];
  const url='./views/'+id+'.'+digest+'.html';
  const early=window.guideColdHome;
  delete window.guideColdHome;
- const reuse=!!early&&early.path===url;
- if(early&&!reuse)early.controller.abort();
+ const reuse=!!early&&early.path===url&&early.controller instanceof AbortController&&early.response instanceof Promise;
+ if(early&&!reuse){try{early.controller?.abort();}catch(_){}}
  const marker=document.querySelector('template[data-guide-view="'+id+'"]');
  const label=PAGES.find(p=>p.id===id).label;
  const failed=()=>{
@@ -4712,7 +4712,7 @@ function routeToGuideView(id,action,pagerTrigger){
    box.scrollIntoView({block:'center',behavior:'instant'});
   }
  };
- if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();return;}
+ if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();if(GUIDE_VIEW_ASSETS===null)retry.onclick=()=>location.reload();return;}
  box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…';
  const controller=reuse?early.controller:new AbortController();guideViewAbort=controller;
  const timeout=setTimeout(()=>controller.abort(),10000);
@@ -10188,16 +10188,17 @@ function initLaunchPlan(){
 }
 
 // Keep the shell honest if the pinned startup data failed to load.
-if(guideDataReady){
+if(guideDataReady&&GUIDE_VIEW_ASSETS!==null){
  cleanIncomingLocation();
  initMobilePages();
  loadWatchlist();
  refreshDerivedData();
 }else{
- window.guideColdHome?.controller.abort();
+ try{window.guideColdHome?.controller?.abort();}catch(_){}
+ delete window.guideColdHome;
  const status=document.getElementById('guide-view-status');
  const retry=document.getElementById('guide-view-retry');
- document.getElementById('guide-view-message').textContent='The archive didn’t load.';
+ document.getElementById('guide-view-message').textContent=GUIDE_VIEW_ASSETS===null?'The guide files didn’t match. Try again to reload.':'The archive didn’t load.';
  for(const node of document.querySelectorAll('#sidebar, #mobile-pages-toggle, .top-chrome, .pager-bar'))node.inert=true;
  status.hidden=false;
  retry.hidden=false;
@@ -11573,7 +11574,7 @@ function handleHashRoute(event) {
     showHomeFromHash();
   }
 }
-if(guideDataReady){
+if(guideDataReady&&GUIDE_VIEW_ASSETS!==null){
  handleHashRoute();
  window.addEventListener('hashchange', handleHashRoute);
 }

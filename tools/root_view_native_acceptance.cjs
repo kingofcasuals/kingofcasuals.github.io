@@ -1,0 +1,273 @@
+'use strict';
+// Supplemental root-bound acceptance on the existing same-origin native preview.
+// Fixture contains exact previously published bytes, never a simulated app.
+const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib');
+const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+const sri=b=>'sha256-'+crypto.createHash('sha256').update(b).digest('base64');
+const VIEW_NAMES=['overview','analytics','classes','p100','tips','archive','search-roadmap','media'];
+const viewPath=(name,hex)=>'/views/'+name+'.'+hex+'.html';
+const assetPath=/^\/assets\/(?:guide|ledger)\.[0-9a-f]{64}\.js$/;
+const exactOnce=(s,a,b)=>{A.equal(s.split(a).length,2);return s.replace(a,b);};
+const oldPrefix=path.join(__dirname,'fixtures','root-view-prior-638');
+function readRegular(root,rel){
+ A.ok(typeof rel==='string'&&!rel.startsWith('/')&&!rel.includes('\\')&&!rel.split('/').some(x=>!x||x==='.'||x==='..'));
+ let p=root;for(const k of rel.split('/')){p=path.join(p,k);A.equal(fs.lstatSync(p).isSymbolicLink(),false);}
+ A.ok(fs.lstatSync(p).isFile());return fs.readFileSync(p);
+}
+function readPins(){
+ const m=JSON.parse(readRegular(oldPrefix,'manifest.json').toString('utf8'));
+ A.equal(m.version,'638-v2-public');A.equal(m.product,'017fa9192160f4cc742b766031fa961b142c812f6d94fbe35f8e0c098983fca8');
+ A.equal(m.main,'e83561c9457300e258e49f3a56a676d06bcce31e');
+ A.deepEqual(Object.keys(m.files),['index.html','assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js','views/tips.a713b697130f99ebbe406ac907f2a43bb6cec9e42294a5a1d7eda9b7f92f3330.html']);
+ A.deepEqual(Array.from(fs.readdirSync(oldPrefix)).sort(),['guide.js.gz','index.html.gz','manifest.json','tips.html.gz']);
+ A.equal(m.files['index.html'].sha,'4b4d2dc5ce90bc4e3ce84e062a83a4d9455eab87980e2e024fd3414e92ca1489');
+ A.equal(m.files['index.html'].bytes,14455);
+ A.equal(m.closure.length,69);A.equal(new Set(m.closure.map(r=>r.path)).size,69);
+ const data=new Map();
+ for(const [rel,f] of Object.entries(m.files)){
+  const bz=readRegular(oldPrefix,f.compressed);
+  A.equal(bz.length,f.compressedSize);A.equal(digest(bz),f.compressedSha);
+  const b=zlib.gunzipSync(bz,{maxOutputLength:f.bytes});A.equal(b.length,f.bytes);A.equal(digest(b),f.sha);
+  if(rel!=='index.html')A.ok(rel.includes(f.sha));
+  data.set(rel,b);
+ }
+ return {m,data};
+}
+function loadCurrent(old){
+ const raw=process.env.GUIDE_PREVIEW_DIR;A.ok(raw,'exact immutable preview directory required');
+ A.equal(fs.lstatSync(raw).isDirectory(),true);const root=fs.realpathSync(raw);
+ const bytes=readRegular(root,'index.html'),text=bytes.toString('utf8');
+ const marker=/\<script id="guide-view-bootstrap" data-guide-view-v1='([^']+)'>[\s\S]*?<\/script>\n/.exec(text);
+ A.ok(marker);A.equal(text.split(marker[0]).length,2);
+ const map=JSON.parse(marker[1]);A.equal(JSON.stringify(map),marker[1]);A.deepEqual(Object.keys(map),['app','sri','views']);
+ A.deepEqual(Object.keys(map.views),VIEW_NAMES);A.ok(/^\.\/assets\/guide\.[0-9a-f]{64}\.js$/.test(map.app));
+
+ const app=readRegular(root,map.app.slice(2));A.equal(sri(app),map.sri);A.ok(map.app.includes(digest(app)));
+ // Unlike response interception, these are local reads of the actual immutable preview.
+ const startup=Array.from(text.matchAll(/<script defer src="(\.\/assets\/(?:guide|ledger)\.[0-9a-f]{64}\.js)" integrity="(sha256-[A-Za-z0-9+/=]+)"><\/script>/g),m=>[m[1],m[2]]);
+ A.equal(startup.length,2);A.equal(startup[1][0],map.app);A.equal(startup[1][1],map.sri);
+ for(const [url,i] of startup){const b=readRegular(root,url.slice(2));A.equal(sri(b),i);A.ok(url.includes(digest(b)));}
+ for(const [name,hex] of Object.entries(map.views)){A.match(hex,/^[a-f0-9]{64}$/);A.equal(digest(readRegular(root,viewPath(name,hex).slice(1))),hex);}
+ const missing=[];
+ for(const r of old.m.closure){
+  const fixture=old.data.get(r.path);
+  if(fixture){A.equal(digest(fixture),r.sha);A.equal(fixture.length,r.bytes);missing.push(r.path);continue;}
+  const b=readRegular(root,r.path);A.equal(digest(b),r.sha,'old shared immutable dependency '+r.path);A.equal(b.length,r.bytes);
+ }
+ A.deepEqual(missing.sort(),[...old.data.keys()].filter(k=>k!=='index.html').sort());
+ A.notEqual(old.m.oldApp,map.app);A.notEqual(old.m.views.tips,map.views.tips);
+ for(const name of VIEW_NAMES.filter(n=>n!=='tips'))A.equal(map.views[name],old.m.views[name]);
+ A.equal(startup[0][0],old.m.ledger);
+ for(const rel of ['tools/root_view_native_acceptance.cjs','tools/fixtures/root-view-prior-638/manifest.json',...Object.values(old.m.files).map(f=>'tools/fixtures/root-view-prior-638/'+f.compressed)])
+  A.equal(fs.existsSync(path.join(root,rel)),false,'test-only file in compiled Pages output');
+ return {text,bytes,map,marker,root,startup,overview:viewPath('overview',map.views.overview),tips:viewPath('tips',map.views.tips)};
+}
+const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
+async function bounded(p,label){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),5000);})]);}finally{clearTimeout(timer);}}
+const requestPath=r=>new URL(r.url()).pathname;
+const exactRoot=(r,base)=>r.isNavigationRequest()&&new URL(r.url()).origin===new URL(base).origin&&new URL(r.url()).pathname==='/'&&!new URL(r.url()).search;
+function tracker(page,base){
+ const rows=[],errors=[];let unsafeAppAttempts=0;
+ page.on('request',r=>{
+  const u=new URL(r.url());
+  if(u.hostname==='invalid.example')unsafeAppAttempts++;
+  if(u.origin===new URL(base).origin)rows.push({path:u.pathname,type:r.resourceType()});
+ });
+ page.on('pageerror',e=>errors.push(e.message));
+ return {rows,errors,views:()=>rows.filter(r=>r.path.startsWith('/views/')).map(r=>r.path),
+  scripts:()=>rows.filter(r=>assetPath.test(r.path)||r.type==='script'||/\.m?js$/i.test(r.path)).map(r=>r.path),
+  reads:()=>rows.filter(r=>r.path.startsWith('/views/')||r.type==='fetch'||r.type==='xhr').map(r=>r.path),
+  unsafe:()=>unsafeAppAttempts,roots:()=>rows.filter(r=>r.path==='/'&&r.type==='document').length};
+}
+const activeHome='#page-overview.active #home-build-query',activeSearch='#page-search-roadmap.active #search-global';
+async function ready(page,target){await page.locator(target).waitFor();A.equal(await page.locator('#guide-view-retry').isVisible(),false);}
+async function fullHit(page,selector){await page.waitForFunction(sel=>{
+ const t=document.querySelector(sel),r=t?.getBoundingClientRect(),v=window.visualViewport;
+ if(!r||!r.width||!r.height||document.activeElement!==t)return false;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=(v?.offsetTop||0)+(v?.height||innerHeight),left=v?.offsetLeft||0,right=left+(v?.width||innerWidth);
+ return r.top>=top&&r.bottom<=bottom&&r.left>=left&&r.right<=right&&t.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ },selector);}
+module.exports=async function rootViewAcceptance(browser,engine,base){
+ const old=readPins(),cur=loadCurrent(old);
+ const origin=new URL(base).origin,appURL=new URL(cur.map.app,base).pathname,ledgerURL=new URL(cur.startup[0][0],base).pathname;
+ const oldApp=new URL(old.m.oldApp,base).pathname,oldTips=viewPath('tips',old.m.views.tips);
+ // Search can render exact lazy entry art after mount; only existing verified
+ // immutable entry-art modules are legitimate extras, never arbitrary scripts.
+ const sharedArt=old.m.closure.filter(r=>/^assets\/entry-art\.[0-9a-f]{64}\.js$/.test(r.path)).map(r=>'/'+r.path);
+ function scripts(t,application=appURL,allowArt=false){
+  const seen=[...new Set(t.scripts())],required=[application,ledgerURL];
+  A.ok(required.every(k=>seen.includes(k)));
+  A.ok(seen.every(k=>required.includes(k)||(allowArt&&sharedArt.includes(k))),'unexpected same-origin script request');
+  A.equal(t.unsafe(),0,'unsafe external application URL attempted');
+ }
+ const contextFor=width=>browser.newContext({viewport:{width,height:844},isMobile:width<500&&engine!=='firefox',hasTouch:width<500,reducedMotion:'reduce'});
+ async function allow(context,handle){
+  await context.route('**/*',async r=>{
+   if(new URL(r.request().url()).origin!==origin)return r.abort();
+   return handle(r);
+  });
+ }
+ const sendRoot=(r,body)=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body});
+ // Valid native early timing in all three engines; phone hint during ledger block,
+ // desktop and direct-hash no hint. All exact paths, no synthetic app/data.
+ for(const [width,hash,wantsEarly,target,view] of [[390,'',true,activeHome,cur.overview],[1280,'',false,activeHome,cur.overview],[390,'#page=search-roadmap',false,activeSearch,viewPath('search-roadmap',cur.map.views['search-roadmap'])]]){
+  const c=await contextFor(width),p=await c.newPage();p.setDefaultTimeout(11000);
+  const t=tracker(p,base),ledgerSeen=deferred(),released=deferred(),earlySeen=deferred();let hold=true;
+  try{
+   await allow(c,async r=>{
+    const k=requestPath(r.request());
+    if(k===ledgerURL&&hold){ledgerSeen.resolve();await released.promise;try{return await r.continue();}catch{return;}}
+    if(k===cur.overview)earlySeen.resolve();
+    return r.continue();
+   });
+   await p.goto(base+hash,{waitUntil:'commit'});await bounded(ledgerSeen.promise,'ledger did not start');
+   await p.waitForFunction(()=>!!window.guideViewBoot);
+   A.equal(await p.evaluate(()=>window.isSecureContext),true);
+   if(wantsEarly)await bounded(earlySeen.promise,'one early overview must overlap blocked ledger');
+   A.equal(await p.evaluate(()=>!!window.guideColdHome),wantsEarly);
+   A.deepEqual(t.views(),wantsEarly?[cur.overview]:[]);A.deepEqual(t.reads(),wantsEarly?[cur.overview]:[]);
+   A.ok(t.scripts().every(k=>k===appURL||k===ledgerURL));A.equal(t.unsafe(),0);
+   hold=false;released.resolve();await ready(p,target);
+   A.deepEqual(t.views(),[view]);scripts(t,appURL,hash==='#page=search-roadmap');
+   A.equal(t.roots(),1);A.deepEqual(t.errors,[]);
+   A.equal(await p.locator('script').count(),3);
+   console.log('PASS',engine,width,hash||'Home','root binding native hint',wantsEarly?1:0);
+  }finally{hold=false;released.resolve();await c.close();}
+ }
+ const setMap=fn=>exactOnce(cur.text,cur.marker[1],fn(cur.marker[1]));
+ const alter=fn=>setMap(raw=>JSON.stringify(fn(JSON.parse(raw))));
+ const badHex='0'.repeat(64);
+ const differentApp={app:old.m.oldApp,sri:old.m.oldSri};
+ A.notEqual(differentApp.app,cur.map.app);
+ const cases=[
+  ['malformed',setMap(()=>'{'),false,false,false],
+  ['duplicate-key',setMap(raw=>raw.replace('{"app":','{"app":null,"app":')),false,false,false],
+  ['missing-view',alter(b=>{delete b.views.overview;return b;}),false,false,false],
+  ['extra-view',alter(b=>{b.views.extra=badHex;return b;}),false,false,false],
+  ['invalid-digest',alter(b=>{b.views.overview='not-a-digest';return b;}),false,false,false],
+  ['unsafe-app-path',alter(b=>{b.app='//invalid.example/guide.js';return b;}),false,false,false],
+  ['binding-sri',alter(b=>{b.sri=old.m.oldSri;return b;}),false,false,false],
+  ['missing-marker',exactOnce(cur.text,cur.marker[0],''),false,false,false],
+  ['late-app-binding',alter(b=>({...b,...differentApp})),true,true,false],
+  ['late-marker',exactOnce(cur.text,'</body>','<div data-guide-view-v1="invalid"></div></body>'),true,true,false],
+  ['late-early-path',exactOnce(cur.text,'window.guideColdHome={path,controller,response};','window.guideColdHome={path:"invalid",controller,response};'),true,true,false],
+  ['missing-early-object',exactOnce(cur.text,'window.guideColdHome={path,controller,response};','window.guideColdHome={path,controller,response};delete window.guideColdHome;'),true,false,false],
+  ['legacy-root-new-app',exactOnce(exactOnce(old.data.get('index.html').toString('utf8'),old.m.oldApp,cur.map.app),old.m.oldSri,cur.map.sri),true,true,false],
+  ['wrong-actual-app-sri',exactOnce(cur.text,'src="'+cur.map.app+'" integrity="'+cur.map.sri+'"','src="'+cur.map.app+'" integrity="'+old.m.oldSri+'"'),true,false,true]
+ ];
+ // Each mutation is applied only to the first root response, never the app or
+ // immutable bytes. The old-style root/new app arm uses the real old root.
+ for(const [name,body,hinted,reachable,blockedScript] of cases){
+  const c=await contextFor(390),p=await c.newPage();p.setDefaultTimeout(11000);
+  const t=tracker(p,base),appSeen=deferred(),earlySeen=deferred(),releaseApp=deferred(),releaseHint=deferred();
+  let first=true,hold=true,controller;
+  try{
+   await allow(c,async r=>{
+    const req=r.request(),k=requestPath(req);
+    if(exactRoot(req,base)&&first){first=false;return sendRoot(r,body);}
+    if(hold&&k===appURL){appSeen.resolve();await releaseApp.promise;try{return await r.continue();}catch{return;}}
+    if(hold&&k===cur.overview){earlySeen.resolve();await releaseHint.promise;try{return await r.continue();}catch{return;}}
+    return r.continue();
+   });
+   await p.goto(base,{waitUntil:'commit'});await bounded(appSeen.promise,name+' executing app request did not start');
+   if(hinted)await bounded(earlySeen.promise,name+' original safe hint must precede deferred reader');
+   if(reachable){
+    await p.waitForFunction(()=>window.guideColdHome?.controller instanceof AbortController);
+    controller=await p.evaluateHandle(()=>window.guideColdHome.controller);
+    A.equal(await controller.evaluate(c=>c.signal.aborted),false);
+   }
+   releaseApp.resolve();await p.waitForLoadState('domcontentloaded');
+   if(blockedScript){
+    // Browser SRI prevented execution. No app-generated Retry promise.
+    A.equal(await p.evaluate(()=>typeof GUIDE_VIEW_ASSETS),'undefined');
+    A.equal(await p.locator('.page-view.active').count(),0);
+    A.deepEqual(t.views(),[cur.overview]);A.deepEqual(t.reads(),[cur.overview]);A.equal(t.roots(),1);scripts(t);
+    releaseHint.resolve();console.log('PASS',engine,'root binding',name,'SRI blocked reader; no route mounted');continue;
+   }
+   const retry=p.getByRole('button',{name:'Try again',exact:true});await retry.waitFor();
+   A.equal(await p.locator('#guide-view-message[role=status]').innerText(),'The guide files didn’t match. Try again to reload.');
+   A.equal(await p.locator('.page-view.active').count(),0);A.equal(await p.locator('#home-build-query').count(),0);
+   A.ok(await p.locator('#mobile-pages-toggle').evaluate(e=>e.inert));A.ok(await p.locator('.pager-bar').evaluate(e=>e.inert));
+   A.equal(await p.evaluate(()=>Object.hasOwn(window,'guideColdHome')),false);
+   if(reachable)A.equal(await controller.evaluate(c=>c.signal.aborted),true);
+   A.deepEqual(t.views(),hinted?[cur.overview]:[]);A.deepEqual(t.reads(),hinted?[cur.overview]:[]);A.equal(t.roots(),1);scripts(t);
+   await fullHit(p,'#guide-view-retry');
+   // Let the held request finish/cancel before a genuine native same-URL Retry.
+   hold=false;releaseHint.resolve();
+   const nav=p.waitForEvent('domcontentloaded');await retry.tap();await nav;await ready(p,activeHome);
+   A.equal(p.url(),base);A.equal(t.roots(),2);A.deepEqual(t.views(),hinted?[cur.overview,cur.overview]:[cur.overview]);
+   A.deepEqual(t.errors,[]);A.equal(await p.locator('.pager-bar').evaluate(e=>e.inert),false);scripts(t);
+   console.log('PASS',engine,'root binding',name,'exact native rejection and same-root Retry');
+  }finally{hold=false;releaseApp.resolve();releaseHint.resolve();if(controller)await controller.dispose();await c.close();}
+ }
+ // A syntactically coherent but absent digest is a safe immutable path,
+ // not a handshake error. Ordinary Retry repeats only that pinned path.
+ {
+  const c=await contextFor(390),p=await c.newPage();p.setDefaultTimeout(11000);
+  const t=tracker(p,base),wrongView=viewPath('overview',badHex);
+  let first=true;
+  const wrong=alter(b=>{b.views.overview=badHex;return b;});
+  A.notEqual(wrongView,cur.overview);A.equal(fs.existsSync(path.join(cur.root,wrongView.slice(1))),false);
+  try{
+   await allow(c,r=>{if(exactRoot(r.request(),base)&&first){first=false;return sendRoot(r,wrong);}return r.continue();});
+   await p.goto(base,{waitUntil:'domcontentloaded'});
+   const retry=p.getByRole('button',{name:'Try again',exact:true});
+   await retry.waitFor();A.match(await p.locator('#guide-view-message[role=status]').innerText(),/^Couldn’t load Home\./);
+   A.deepEqual(t.views(),[wrongView]);A.deepEqual(t.reads(),[wrongView]);scripts(t);A.equal(await p.locator('#home-build-query').count(),0);
+   await retry.tap();await p.waitForFunction(()=>document.getElementById('guide-view-message')?.innerText.startsWith('Couldn’t load Home.'));
+   A.deepEqual(t.views(),[wrongView,wrongView]);A.deepEqual(t.reads(),[wrongView,wrongView]);scripts(t);A.equal(t.roots(),1);A.equal(await p.locator('#home-build-query').count(),0);
+   // Explicit ordinary reload receives the legitimate root; there is no fallback
+   // to current aliases while the coherent old map is still in use.
+   await p.reload();await ready(p,activeHome);A.deepEqual(t.views(),[wrongView,wrongView,cur.overview]);
+   A.equal(t.roots(),2);A.deepEqual(t.errors,[]);scripts(t);
+   console.log('PASS',engine,'root binding coherent absent digest: safe exact path and ordinary route Retry, no fallback');
+  }finally{await c.close();}
+ }
+ // Actual old pinned root + app + lazily mounted old view under their original
+ // paths; the root selector changes only document bytes, not either immutable
+ // generation. Both tabs stay open and perform ordinary native Back/Forward.
+ const c=await contextFor(390);let generation='old';
+ const oldIndex=old.data.get('index.html');
+ const oldMime={['/'+old.m.oldApp.slice(2)]:'application/javascript; charset=utf-8',[oldTips]:'text/html; charset=utf-8'};
+ try{
+  await allow(c,async r=>{
+   const req=r.request(),k=requestPath(req);
+   if(exactRoot(req,base)&&generation==='old')return sendRoot(r,oldIndex);
+   if(k===oldApp||k===oldTips){const b=old.data.get(k.slice(1));A.ok(b);return r.fulfill({status:200,contentType:oldMime[k],body:b});}
+   return r.continue();
+  });
+  async function openHome(isOld){
+   const p=await c.newPage();p.setDefaultTimeout(11000);const t=tracker(p,base);
+   await p.goto(base);await ready(p,activeHome);
+   A.deepEqual(t.views(),[cur.overview]);scripts(t,isOld?oldApp:appURL);
+   A.equal(await p.locator('#guide-view-bootstrap').count(),isOld?0:1);
+   return {p,t,isOld};
+  }
+  const existing=await openHome(true);generation='new';
+  const newcomer=await openHome(false);
+  async function journey({p,t,isOld}){
+   const link=p.locator('#page-overview.active #home-short-session-30');
+   await link.scrollIntoViewIfNeeded();await link.focus();await fullHit(p,'#page-overview.active #home-short-session-30');
+   const depth=await p.evaluate(()=>history.length);await p.keyboard.press('Enter');
+   const choice='#page-tips.active #short-session-choice-30';
+   await p.locator(choice).waitFor();
+   A.equal(new URL(p.url()).hash,'#short-session-tip-30');
+   A.equal(await p.locator(choice).innerText(),isOld?'30 minutes: get to the next checkpoint or town, check your weapon and flasks, and call it a night when you need to.':'30 minutes: pick up your loot, unlock a waypoint or return to town, and check your weapon and flasks.');
+   if(isOld)A.equal(await p.locator('#short-session-stop-note').count(),0);
+   else A.equal(await p.locator('#short-session-stop-note').innerText(),'Checkpoints are local. Portals, cleared areas and active Waystone maps can expire.');
+   await fullHit(p,choice);A.equal(await p.evaluate(()=>history.length),depth+1);
+   A.deepEqual(t.views(),[cur.overview,isOld?oldTips:cur.tips]);
+   await p.goBack();await ready(p,activeHome);await fullHit(p,'#page-overview.active #home-short-session-30');
+   A.equal(p.url(),base);
+   await p.goForward();await p.locator(choice).waitFor();await fullHit(p,choice);
+   A.equal(new URL(p.url()).hash,'#short-session-tip-30');A.equal(await p.evaluate(()=>history.length),depth+1);
+   A.deepEqual(t.views(),[cur.overview,isOld?oldTips:cur.tips]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);scripts(t,isOld?oldApp:appURL,true);
+  }
+  await journey(existing);
+  generation='old'; // rollback shell, immutable routes remain available
+  await journey(newcomer);
+  const rollback=await openHome(true);await journey(rollback);
+ }finally{await c.close();}
+ console.log('PASS',engine,'root binding: native exact startup, rejected mismatches and reload, old/new open tabs and immutable rollback');
+};
