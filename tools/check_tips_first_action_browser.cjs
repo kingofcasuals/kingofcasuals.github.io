@@ -264,7 +264,10 @@ const base=new URL('/',process.argv[2]).href;
       return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
      },id);
      await observeMana('before-enter',id);
-     await link.evaluate((el,id)=>{
+     // Keep the actual source node through the same-document hash navigation.
+     // The Tips-active locator cannot resolve while Search owns the page.
+     const originLink=await link.elementHandle();a.ok(originLink);
+     await originLink.evaluate((el,id)=>{
       el.addEventListener('click',event=>{
        const entry=window.navigation?.currentEntry;
        const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
@@ -287,7 +290,7 @@ const base=new URL('/',process.argv[2]).href;
      a.equal(await p.locator('#cat-global').inputValue(),'Support Gems');
      a.equal(await detail.locator('a[href="https://vaal.tools/gems/'+slug+'/"]').count(),1);
      await observeMana('detail-ready',id);
-     const origin=await link.evaluate(el=>el.kocManaOrigin);
+     const origin=await originLink.evaluate(el=>el.kocManaOrigin);
      a.ok(origin?.trusted&&origin.exact&&origin.key&&Number.isInteger(origin.index),'Exact native visible source entry at Enter');
      const destination=await p.evaluate(({origin,id})=>{
       const nav=window.navigation,entry=nav?.currentEntry,previous=entry&&nav.entries()[entry.index-1];

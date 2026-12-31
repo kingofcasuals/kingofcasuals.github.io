@@ -19,15 +19,44 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   assert.equal(await page.locator(':scope > nav.history-upcoming-actions > a').count(),4);
   assert.equal(await page.locator('#history-hotfix-101-36526').isVisible(),true);
   assert.equal(await page.locator('#history-patch-101-24252').isVisible(),true);
+  // A closed native details can retain descendant ClientRects in Firefox.
+  // Require actual hidden/non-hittable descendants and compact occupied space.
+  const noClosedHit=el=>{
+   const group=el.closest('#history-earlier-101-hotfixes');
+   if(!group||group.open||el.closest('details')!==group)return false;
+   return [...el.getClientRects()].every(r=>{
+    const left=Math.max(0,r.left),right=Math.min(innerWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+    if(!(right>left&&bottom>top))return true;
+    return !el.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2));
+   });
+  };
   for(const link of olderLinks){
    assert.equal(await link.count(),1);assert.equal(await link.isVisible(),false);
-   assert.equal(await link.evaluate(el=>el.getClientRects().length),0);
+   assert.ok(await link.evaluate(el=>el.parentElement.matches('nav.history-upcoming-actions')&&el.parentElement.parentElement.id==='history-earlier-101-hotfixes'));
+   assert.ok(await link.evaluate(noClosedHit));
   }
-  assert.equal(await earlier.locator(':scope > section').count(),8);
-  assert.ok(await earlier.locator(':scope > section').evaluateAll(sections=>sections.every(section=>section.getClientRects().length===0)));
+  const sections=earlier.locator(':scope > section');
+  assert.equal(await sections.count(),8);
+  for(const section of await sections.all()){
+   assert.equal(await section.isVisible(),false);assert.ok(await section.evaluate(noClosedHit));
+  }
+  const collapsed=await earlier.evaluate(group=>{
+   const summary=group.querySelector(':scope > summary'),s=getComputedStyle(group),t=getComputedStyle(summary);
+   const px=x=>parseFloat(x)||0;
+   const expected=summary.getBoundingClientRect().height+px(s.borderTopWidth)+px(s.borderBottomWidth)+px(s.paddingTop)+px(s.paddingBottom)+px(t.marginTop)+px(t.marginBottom);
+   return {actual:group.getBoundingClientRect().height,expected,open:group.open};
+  });
+  assert.equal(collapsed.open,false);
+  assert.ok(collapsed.expected>=44&&Math.abs(collapsed.actual-collapsed.expected)<=1,JSON.stringify(collapsed));
   await p.keyboard.press('Tab');assert.equal(await focus(patch),true);
   await earlierSummary.scrollIntoViewIfNeeded();await earlierSummary.focus();
   assert.ok(await earlierSummary.evaluate(el=>el.getBoundingClientRect().height>=44));assert.ok(await hit(earlierSummary));
+  // A real Tab skips the entire closed group, not just a synthetic rect check.
+  const nextCurrentSource=page.locator(':scope > section[aria-labelledby="history-patch-101-24252"] a[href="https://pathofexile2.com/community/post/24252"]');
+  assert.equal(await nextCurrentSource.count(),1);assert.equal(await nextCurrentSource.isVisible(),true);
+  await p.keyboard.press('Tab');assert.equal(await focus(nextCurrentSource),true);
+  await p.keyboard.press('Shift+Tab');assert.equal(await focus(earlierSummary),true);
+  assert.equal(await earlier.evaluate(el=>el.open),false);assert.ok(await hit(earlierSummary));
   await p.keyboard.press('Enter');assert.equal(await earlier.evaluate(el=>el.open),true);
   await p.keyboard.press('Tab');assert.equal(await focus(prior8),true);assert.ok(await hit(prior8));
   assert.ok(await prior8.evaluate(el=>el.getBoundingClientRect().height>=44));
