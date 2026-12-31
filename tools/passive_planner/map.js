@@ -654,6 +654,27 @@ new ResizeObserver(()=>{
  canvasResizeFrame=requestAnimationFrame(()=>{canvasResizeFrame=0;if(data)resize();});
 }).observe(canvas);
 const focusToggle=$('planner-focus');
+// Only Focus moves the existing mode actions; the ordinary plan controls
+// retain their original order. Never replace a button or add a Tab stop.
+function placeModeActions(){
+ const go=$('planner-go-tree'),top=go.parentElement,choose=$('planner-choose'),inspect=$('planner-inspect'),enable=$('enable-planner');
+ const focus=$('app').classList.contains('tree-focus'),status=$('planner-launch-status'),toolbar=focusToggle.parentElement;
+ const moveBefore=(el,anchor)=>{
+  if(el.nextElementSibling===anchor&&el.parentElement===anchor.parentElement)return;
+  const owned=document.activeElement===el;
+  anchor.before(el);
+  if(owned&&!el.hidden&&el.isConnected)el.focus({preventScroll:true});
+ };
+ if(focus){
+  moveBefore(enable,focusToggle);moveBefore(inspect,enable);
+  if(planVisible&&!planState)moveBefore(choose,inspect);else moveBefore(choose,go);
+  if(status.previousElementSibling!==toolbar)toolbar.after(status);
+ }else{
+  if(enable.parentElement!==top){const owned=document.activeElement===enable;top.append(enable);if(owned&&!enable.hidden&&enable.isConnected)enable.focus({preventScroll:true});}
+  moveBefore(inspect,enable);moveBefore(choose,go);
+  if(status.previousElementSibling!==top)top.after(status);
+ }
+}
 let focusScroll=null;
 // Explicit navigation ends keyboard inspection. Never clear on blur:
 // pressing an action must not put the sticky summary over its click target.
@@ -667,6 +688,7 @@ function setTreeFocus(on){
  hideMapHover();
  if(on)focusScroll=window.scrollY;
  app.classList.toggle('tree-focus',on);
+ placeModeActions();
  focusToggle.setAttribute('aria-pressed',String(on));
  $('planner-focus-tools').hidden=!on;
  $('planner-focus-stats').hidden=!on;
@@ -723,6 +745,8 @@ const passiveModeText=()=>{
  const active=Boolean(planVisible&&planState&&planContext&&planner.hasBudget(planState));
  $('planner-map-mode').hidden=!active;
  canvas.dataset.mode=active?'allocate':'inspect';
+ const cue=$('planner-current-mode'),text=active?'Editing plan':'Inspect only';
+ if(cue.textContent!==text)cue.textContent=text;
  return active;
 };
 function canvasPick(e){
@@ -1104,6 +1128,7 @@ function syncPlanner(){
  $('planner-choose').hidden=!planVisible;
  $('planner-choose').textContent=planState?'Class / Ascendancy':'Choose class';
  $('planner-inspect').hidden=!planVisible||!planState;
+ placeModeActions();
  if(!planVisible||(copyState&&copyState!==planState)){
   resetCopiedLink();
   buildMessage('');
@@ -1405,7 +1430,10 @@ async function enablePlanner({focus=false,autoChoice}={}){
   syncPlanner();
   restorePassiveTextReturn();
   if(!planState&&!location.hash.startsWith('#build=')&&(!autoChoice||autoChoice.allowed()))openClassChooser();
-  else if(moveFocus)$('planner-choose').focus({preventScroll:true});
+  else if(moveFocus){
+   const nearby=$('app').classList.contains('tree-focus')&&!$('planner-inspect').hidden;
+   $(nearby?'planner-inspect':'planner-choose').focus({preventScroll:true});
+  }
  }catch{
   plannerText('The planner didn’t load. You can still look around the map.');
   button.textContent='Retry planner controls';button.hidden=false;

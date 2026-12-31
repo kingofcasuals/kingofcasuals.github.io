@@ -83,6 +83,26 @@ for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,f
   A.ok(!await p.locator('#planner-actions').isVisible(),'browsing does not enable allocation');
   A.equal(await draft(),null,'browsing does not save an empty draft');
   A.equal(await p.evaluate(()=>history.state?.kocPlannerDraft??null),null);
+  // Inspect-only no-plan Focus keeps the existing Choose class action nearby.
+  await toggle.press('Enter');
+  A.equal(await p.locator('#planner-current-mode').innerText(),'Inspect only');
+  await p.keyboard.press('Shift+Tab');
+  const choose=p.locator('#planner-choose');
+  await p.waitForFunction(()=>{
+   const el=document.querySelector('.tree-focus .screen .toolbar #planner-choose'),r=el?.getBoundingClientRect();
+   return !!r&&el===document.activeElement&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  });
+  await p.keyboard.press('Enter');
+  await p.locator('#planner-identity[open] #planner-class').waitFor();
+  await p.locator('#planner-choose-cancel').press('Enter');
+  await p.waitForFunction(()=>{const el=document.getElementById('planner-choose'),r=el.getBoundingClientRect();return !document.getElementById('planner-identity').open&&document.activeElement===el&&r.top>=0&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+  A.equal(await toggle.getAttribute('aria-pressed'),'true');
+  A.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');
+  A.equal(await draft(),null);A.equal(await p.evaluate(()=>history.state?.kocPlannerDraft??null),null);
+  A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.keyboard.press('Escape');
+  A.equal(await toggle.getAttribute('aria-pressed'),'false');
+  A.equal(await choose.evaluate(e=>e.parentElement===document.getElementById('planner-go-tree').parentElement&&e.nextElementSibling===document.getElementById('planner-go-tree')),true);
  }
  console.log('PASS',engine,w,loaded?'saved plan':'no plan','stats heading visible, next Tab, exact Escape return and unchanged draft');await p.close();
 }

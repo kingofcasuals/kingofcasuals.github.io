@@ -80,6 +80,26 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  await p.locator('#planner-inspect').press('Enter');a.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');
  await place(56651);await tap();a.equal(await count(),0);
  await p.locator('#enable-planner').press('Enter');await place(56651);await p.locator('#planner-allocate').press('Enter');a.equal(await count(),1);
+ // Same real map gesture in Focus, but explicit Browse must never spend.
+ const draftKey='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
+ const saved=()=>p.evaluate(k=>({draft:localStorage.getItem(k),entry:history.state?.kocPlannerDraft,hash:location.hash,length:history.length}),draftKey);
+ const oldPlan=await saved();a.ok(oldPlan.draft&&oldPlan.draft===oldPlan.entry);
+ await p.locator('#planner-focus').press('Enter');
+ a.equal(await p.locator('#planner-current-mode').innerText(),'Editing plan');
+ await p.keyboard.press('Shift+Tab');
+ const modeButton=p.locator('#planner-inspect');
+ const fullHit=id=>p.waitForFunction(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return el===document.activeElement&&!!el.closest('.tree-focus .screen .toolbar')&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));},id);
+ await fullHit('planner-inspect');await p.keyboard.press('Enter');
+ a.equal(await p.locator('#planner-current-mode').innerText(),'Inspect only');await fullHit('enable-planner');
+ await place(35234);await tap();
+ a.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');
+ a.deepEqual(await saved(),oldPlan);a.ok(!await p.locator('#planner-summary').isVisible());
+ const resume=p.locator('#enable-planner');await resume.press('Enter');
+ await p.locator('#planner-summary').waitFor();await fullHit('planner-inspect');
+ a.equal(await p.locator('#planner-current-mode').innerText(),'Editing plan');a.equal(await count(),1);
+ a.deepEqual(await saved(),oldPlan);a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await p.keyboard.press('Escape');a.equal(await p.locator('#planner-focus').getAttribute('aria-pressed'),'false');
+ a.equal(await modeButton.evaluate(el=>el.parentElement===document.getElementById('planner-go-tree').parentElement),true);
  a.deepEqual(errors,[]);console.log((touch?'touch':'desktop')+' PASS');await context.close();
  }catch(error){try{console.error('Native direct map event geometry',JSON.stringify(await p.evaluate(()=>window.__directGestureGeometry??[])));}catch{}await reportPlannerNativeTap(p,measured);throw error;}
  }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
