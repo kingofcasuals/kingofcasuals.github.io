@@ -7683,7 +7683,10 @@ function initPassiveExportViewer(current=false){
  });
  const pageSize=10;
  let started=false,hadError=false,data,searchIndex,structuralNames,offset=0,selected=null,pendingID=null;
- let scopedAsc=null,manualLookup=null,manualRevision=0,manualSerial=0,verifiedReady=false;
+ let scopedAsc=null,manualLookup=null,manualRevision=0,manualSerial=0,verifiedReady=false,browseAll=false;
+ // Only the current unfiltered, unscoped blank lookup waits for intent.
+ // The existing pager also offers the complete reference without a new control.
+ const idleLookup=()=>current&&!scopedAsc&&!browseAll&&!query.value.trim()&&category.value==='all';
  function paint(pict,id,compact){
   const index=mutedArtwork.checked?1:0;
   const [url,[atlasWidth,atlasHeight]]=PASSIVE_ICON_ATLASES[index];
@@ -7747,6 +7750,19 @@ function initPassiveExportViewer(current=false){
  }
  function list(){
   if(!searchIndex)return;
+  if(current){
+   const idle=idleLookup();
+   prev.hidden=idle;
+   next.textContent=idle?'Browse all':'Next results';
+   if(idle){
+    offset=0;
+    count.textContent='Search by name or effect, or browse all.';
+    layout.append(detail);
+    out.replaceChildren();
+    prev.disabled=true;next.disabled=false;
+    return;
+   }
+  }
   const term=normalized(query.value.trim()),words=term.split(/\s+/).filter(Boolean);
   const exact=term.replace(/^#/,''),exactRow=Object.hasOwn(data.rows,exact)?data.rows[exact]:null;
   let hits=exactRow?[{id:exact,name:exactRow[0]}]:searchIndex.filter(n=>(category.value==='all'||category.value===n.cat)&&words.every(word=>n.search.includes(word)));
@@ -7808,12 +7824,12 @@ function initPassiveExportViewer(current=false){
   }
  }
  const refine=(nextOffset=0)=>{status.textContent='';offset=nextOffset;selected=null;detail.hidden=true;detail.replaceChildren();list();};
- const manualRefine=event=>{if(current&&event?.isTrusted)manualRevision=++manualSerial;scopedAsc=null;manualLookup=null;refine();};
+ const manualRefine=event=>{if(current&&event?.isTrusted)manualRevision=++manualSerial;scopedAsc=null;manualLookup=null;browseAll=false;refine();};
  query.addEventListener('input',manualRefine);category.addEventListener('change',manualRefine);
  const generalLookup=()=>{
   if(!scopedAsc)return;
   const previous=manualLookup;scopedAsc=null;manualLookup=null;
-  query.value=previous.query;category.value=previous.category;manualRevision=previous.revision;
+  query.value=previous.query;category.value=previous.category;manualRevision=previous.revision;browseAll=previous.browseAll===true;
   refine(previous.offset);
   if(data&&previous.selected)show(previous.selected,false);
  };
@@ -7821,18 +7837,18 @@ function initPassiveExportViewer(current=false){
   panel.openGeneralLookup=generalLookup;
   // Keep actual viewer state, including released ownership, independent of the URL.
   const copyManual=s=>s?{...s}:null;
-  panel.captureCurrentTreeVisit=()=>!verifiedReady||!data||!searchIndex||!structuralNames||controls.hidden||!panel.open||document.getElementById('passive-export-viewer')?.open!==false||pendingID?null:{scopedAsc,manualLookup:copyManual(manualLookup),query:query.value,category:category.value,offset,selected,revision:manualRevision};
+  panel.captureCurrentTreeVisit=()=>!verifiedReady||!data||!searchIndex||!structuralNames||controls.hidden||!panel.open||document.getElementById('passive-export-viewer')?.open!==false||pendingID?null:{scopedAsc,manualLookup:copyManual(manualLookup),query:query.value,category:category.value,offset,selected,revision:manualRevision,browseAll};
   panel.restoreCurrentTreeVisit=s=>{
    if(!s)return false;
    scopedAsc=s.scopedAsc;manualLookup=copyManual(s.manualLookup);manualRevision=s.revision;
-   query.value=s.query;category.value=s.category;pendingID=null;refine(s.offset);
+   query.value=s.query;category.value=s.category;browseAll=s.browseAll===true;pendingID=null;refine(s.offset);
    if(data&&s.selected)show(s.selected,false);
    return true;
   };
   panel.openAscendancyLookup=name=>{
    if(!publishedAsc(name))return;
-   if(!scopedAsc)manualLookup={query:query.value,category:category.value,offset,selected,revision:manualRevision};
-   manualRevision=0;scopedAsc=name;query.value=name;category.value='ascendancy';pendingID=null;refine();
+   if(!scopedAsc)manualLookup={query:query.value,category:category.value,offset,selected,revision:manualRevision,browseAll};
+   manualRevision=0;scopedAsc=name;browseAll=false;query.value=name;category.value='ascendancy';pendingID=null;refine();
   };
  }
  panel.openPreviewRecord=id=>{generalLookup();document.getElementById(current?'passive-export-viewer':'passive-export-viewer-101').open=false;panel.open=true;if(data)show(id);else{pendingID={id,hash:prefix+encodeURIComponent(id)};load();}};
@@ -7860,7 +7876,13 @@ function initPassiveExportViewer(current=false){
   else if(rect.bottom>bottom)window.scrollBy({top:rect.bottom-bottom,behavior:'instant'});
  }
  prev.addEventListener('click',event=>changeResultPage(-pageSize,event));
- next.addEventListener('click',event=>changeResultPage(pageSize,event));
+ next.addEventListener('click',event=>{
+  if(idleLookup()){
+   browseAll=true;
+   if(event.isTrusted)manualRevision=++manualSerial;
+   changeResultPage(0,event);
+  }else changeResultPage(pageSize,event);
+ });
  retry.addEventListener('click',()=>{panel.querySelector('summary').focus();load();});
  panel.addEventListener('toggle',()=>{if(panel.open)load();});
 }

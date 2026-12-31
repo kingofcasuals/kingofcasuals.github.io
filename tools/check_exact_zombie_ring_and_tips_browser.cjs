@@ -36,7 +36,8 @@ try{for(const width of [320,390,1920]){
   await tip.locator('xpath=ancestor::summary[1]').press('Enter');
   A.equal(await disclosure.evaluate(d=>d.open),true);
   await disclosure.getByRole('heading',{name:'League Pinnacle Boss: three Atlas points',exact:true}).waitFor();
-  A.equal(await p.locator('#tip-100c-hotfix-4 a').getAttribute('href'),'https://pathofexile2.com/community/post/15301');
-  console.log('PASS',engine,width,'exact Raise Zombie skill scope, dated Dream Fragments notes, Atlas Tips disclosure and Hotfix 4 kept');
+  A.equal(await p.locator('#page-tips.active #tip-100c-hotfix-4').count(),0);
+  A.equal(await p.locator('#page-tips.active a[href="https://pathofexile2.com/community/post/15301"]').count(),0);
+  console.log('PASS',engine,width,'exact Raise Zombie skill scope, dated Dream Fragments notes, Atlas Tips disclosure without duplicate Cradle warning');
  }finally{await p.close();}
 }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

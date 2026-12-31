@@ -244,18 +244,7 @@ async function sources(section) {
    const tips=cold.locator('#page-tips.active');
    const start=tips.locator('summary').filter({hasText:'New player? First session'});
    await start.press('Enter');
-   const referral=tips.locator('#tip-refer-a-friend');
-   await referral.waitFor();
-   assert.equal(await referral.getByRole('heading',{name:'Refer a Friend',exact:true}).count(),1);
-   const rules=(await referral.innerText()).replace(/\s+/g,' ');
-   assert.match(rules,/level 10 in any league.*character created after Dec 11 \(PST\)/);
-   assert.match(rules,/Enter their referral code.*Descry Helmet Attachment.*already past level 10, level up once/);
-   assert.match(rules,/Share your unique link.*Twilight Order Cloak.*1 referred friend qualifies at level 10.*at 3.*at 5.*keep referring after 5/);
-   assert.deepEqual(await referral.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[
-    'https://pathofexile2.com/news/2204','https://pathofexile2.com/my-account/refer-a-friend'
-   ]);
-   assert.equal(await referral.locator('form,input,picture,img,video,iframe').count(),0);
-   assert.equal(await cold.locator('a[href*="/referral/"]').count(),0);
+   assert.equal(await tips.locator('#tip-refer-a-friend').count(),0,'referral promotions are separate from Tips');
    await start.press('Space');assert.equal(await start.locator('xpath=..').getAttribute('open'),null);
    const returning=tips.locator('#tips-returning-player > summary');
    assert.equal(await returning.locator('xpath=..').getAttribute('open'),null);
@@ -306,6 +295,28 @@ async function sources(section) {
    assert.match(await coin.innerText(),/Hotfix 7: Some higher-tier modifiers.*can now appear/);
    assert.match(await coin.innerText(),/did not list the affected modifiers or their roll ranges/);
    assert.equal(await coin.locator('a[href="https://pathofexile2.com/community/post/4505#:~:text=some%20higher%20tier%20modifiers"]').count(),1);
+   assert.ok(await overflow(cold));
+   await cold.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
+   const media=cold.locator('#page-media.active');
+   const referral=media.locator('#tip-refer-a-friend');
+   await referral.waitFor();await referral.scrollIntoViewIfNeeded();
+   assert.equal(await referral.count(),1);assert.equal(await cold.locator('#tip-refer-a-friend').count(),1);
+   assert.equal(await referral.locator('p').first().innerText(),'GGG’s Dec 11, 2026 referral announcement.');
+   assert.deepEqual(await media.locator(':scope > article#tip-refer-a-friend').evaluateAll(es=>es.map(el=>({
+    afterSoundtrack:el.previousElementSibling?.getAttribute('aria-labelledby')==='media-soundtrack-title',
+    rails:el.parentElement.querySelectorAll('.media-strip').length,outsideRail:!el.closest('.media-strip')
+   }))),[{afterSoundtrack:true,rails:3,outsideRail:true}]);
+   assert.equal(await referral.getByRole('heading',{name:'Refer a Friend',exact:true}).count(),1);
+   const rules=(await referral.innerText()).replace(/\s+/g,' ');
+   assert.match(rules,/level 10 in any league.*character created after Dec 11 \(PST\)/);
+   assert.match(rules,/Enter their referral code.*Descry Helmet Attachment.*already past level 10, level up once/);
+   assert.match(rules,/Share your unique link.*Twilight Order Cloak.*1 referred friend qualifies at level 10.*at 3.*at 5.*keep referring after 5/);
+   assert.deepEqual(await referral.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[
+    'https://pathofexile2.com/news/2204','https://pathofexile2.com/my-account/refer-a-friend'
+   ]);
+   assert.deepEqual(await referral.locator('a').evaluateAll(as=>as.map(a=>[a.target,a.rel])),[['_blank','noopener noreferrer'],['_blank','noopener noreferrer']]);
+   assert.equal(await referral.locator('form,input,picture,img,video,iframe').count(),0);
+   assert.equal(await cold.locator('a[href*="/referral/"]').count(),0);
    assert.ok(await overflow(cold));
    await context.close();
    console.log('PASS',engine,width,'Home links and separate hotfix dates/counts, History direct route, phantom-set scope, distinct amendments, no overflow');
