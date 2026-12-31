@@ -16,6 +16,9 @@ const at=Date.parse;
     await p.locator("#page-overview.active").waitFor();
     const state=()=>p.evaluate(()=>({
      game:Array.from(document.querySelectorAll("#game-countdown [data-part]"),n=>n.textContent).join(":"),
+     gameHidden:document.querySelector("#game-countdown").hidden,
+     gameDisplay:getComputedStyle(document.querySelector("#game-countdown")).display,
+     gameRects:document.querySelector("#game-countdown").getClientRects().length,
      stream:Array.from(document.querySelectorAll("#comeback-countdown [data-part]"),n=>n.textContent).join(":"),
      league:document.querySelector("#game-clock-label").textContent,
      gameStatus:document.querySelector("#game-clock-status").textContent,
@@ -30,6 +33,7 @@ const at=Date.parse;
     }));
     let a=await state();
     assert.equal(a.game,"00:00:00:01");
+    assert.equal(a.gameHidden,false);assert.equal(a.gameDisplay,"grid");assert.ok(a.gameRects>0);
     assert.equal(a.league,"PoE 2 · 1.0 Launch");
     assert.equal(a.gameStatus,"Until scheduled launch · free-to-play");
     assert.match(a.gameAria,/until the scheduled/i);
@@ -39,13 +43,16 @@ const at=Date.parse;
     assert.ok(a.bottom<=height&&a.pageWidth<=width+1,JSON.stringify(a));
     await p.clock.runFor(1000);
     a=await state();
-    assert.equal(a.game,"00:00:00:00");
+    assert.equal(a.game,"00:00:00:01",'elapsed clock does not advance at the launch boundary');
+    assert.equal(a.gameHidden,true);assert.equal(a.gameDisplay,"none");assert.equal(a.gameRects,0);
     assert.equal(a.league,"Conquerors of Wraeclast");
-    assert.equal(a.gameStatus,"Since launch");
+    assert.equal(a.gameStatus,"Launched");
     assert.equal(a.gameLocal,"Dec 11 · 1 p.m. CT");
-    assert.equal(a.gameAria,"Time since the start of the Conquerors of Wraeclast league");
+    assert.match(a.gameAria,/until the scheduled/i);
     await p.clock.runFor(1000);
-    assert.equal((await state()).game,"00:00:00:01");
+    a=await state();
+    assert.equal(a.game,"00:00:00:01");assert.equal(a.gameHidden,true);assert.equal(a.gameDisplay,"none");assert.equal(a.gameRects,0);
+    assert.equal(a.league,"Conquerors of Wraeclast");assert.equal(a.gameStatus,"Launched");assert.equal(a.gameLocal,"Dec 11 · 1 p.m. CT");
     const probes=[
      ["2026-12-15T00:59:59Z","2026-12-15T01:00:00Z","2026-12-15T09:00:00Z",false,true], // Monday opening night
      ["2026-12-15T01:00:00Z","2026-12-15T01:00:00Z","2026-12-15T09:00:00Z",true,true],
@@ -73,6 +80,8 @@ const at=Date.parse;
      assert.deepEqual(await p.evaluate(now=>scheduledStream(now),now),{start:at(start),end:at(end),inWindow,returnWeek},time);
      await p.evaluate(now=>renderClocks(now),now);
      const b=await state();
+     assert.equal(b.gameHidden,true,time);assert.equal(b.gameDisplay,"none",time);assert.equal(b.gameRects,0,time);assert.equal(b.game,"00:00:00:01",time);
+     assert.equal(b.gameStatus,"Launched",time);assert.equal(b.gameLocal,"Dec 11 · 1 p.m. CT",time);
      assert.equal(b.streamStatus,inWindow?"Scheduled window · check Twitch":returnWeek?"Return week · planned":"Next scheduled stream",time);
      assert.match(b.streamAria,inWindow?/approximate end/:/next scheduled/);
      if(time==="2026-12-26T02:51:00Z"){
@@ -87,6 +96,8 @@ const at=Date.parse;
      assert.deepEqual(await p.evaluate(now=>scheduledStream(now),now),{holiday:true,nextStart:at("2026-12-26T01:00:00Z"),until:at(until)});
      await p.evaluate(now=>renderClocks(now),now);
      const b=await state();
+     assert.equal(b.gameHidden,true,time);assert.equal(b.gameDisplay,"none",time);assert.equal(b.gameRects,0,time);assert.equal(b.game,"00:00:00:01",time);
+     assert.equal(b.gameStatus,"Launched",time);assert.equal(b.gameLocal,"Dec 11 · 1 p.m. CT",time);
      assert.equal(b.streamLabel,"Holiday hours TBD");
      assert.equal(b.stream,"--:--:--:--");
      assert.equal(b.streamStatus,"Next regular: Fri · 7 p.m. CT");

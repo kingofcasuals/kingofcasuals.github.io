@@ -9787,10 +9787,11 @@ function renderClocks(now=Date.now()){
  if(game){
   const elapsed=now>=LEAGUE_CLOCK.start;
   const launchConfirmed=DATA.patches.some(p=>p.ver==="1.0.0"&&p.release_status==="released"&&p.release_source_url);
-  paintClock(game,elapsed?Math.floor((now-LEAGUE_CLOCK.start)/1000):Math.ceil((LEAGUE_CLOCK.start-now)/1000),elapsed?(launchConfirmed?"Time since the start of the Conquerors of Wraeclast league":"Time since the scheduled start of the Conquerors of Wraeclast league"):"Time until the scheduled Path of Exile 2 launch");
+  if(game.hidden!==elapsed)game.hidden=elapsed;
+  if(!elapsed)paintClock(game,Math.ceil((LEAGUE_CLOCK.start-now)/1000),"Time until the scheduled Path of Exile 2 launch");
   clockText(document.getElementById("game-clock-label"),elapsed?LEAGUE_CLOCK.name:"PoE 2 · 1.0 Launch");
   clockText(document.getElementById("local-launch"),elapsed?LEAGUE_CLOCK.startLabel:LAUNCH_LOCAL.format(LEAGUE_CLOCK.start));
-  clockText(document.getElementById("game-clock-status"),elapsed?(launchConfirmed?"Since launch":"Since scheduled launch"):"Until scheduled launch · free-to-play");
+  clockText(document.getElementById("game-clock-status"),elapsed?(launchConfirmed?"Launched":"Scheduled launch"):"Until scheduled launch · free-to-play");
  }
  if(stream){
   if(!streamClockWindow||now<streamClockWindow.from||now>=streamClockWindow.until){

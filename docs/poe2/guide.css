@@ -777,6 +777,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .home-launch-clock>a.home-clock-label{text-underline-offset:3px}
 .home-launch-clock>strong{font-size:12px;line-height:1.25;font-weight:600;color:var(--text-secondary)}
 .home-launch-clock .clock-digits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:1px 0 0}
+#game-countdown[hidden]{display:none}
 .home-launch-clock .clock-digits>div{min-width:0;padding:4px 1px 3px;border-radius:6px;background:rgba(8,10,17,.88)}
 .home-launch-clock .clock-digits strong{color:var(--clock-accent);font-size:clamp(23px,3vw,34px);line-height:1}
 .home-launch-clock .clock-digits small{margin-top:2px;font-size:10px;line-height:1.1}
