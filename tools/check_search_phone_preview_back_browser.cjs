@@ -277,13 +277,21 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
      await p.goto('about:blank');await p.goto(base+'#first-ascendancy-tip',{waitUntil:'domcontentloaded'});
      await exactTip();assert.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
      // The other exact practical questions are help, not ledger records.
-     for(const intent of [
+     const intents=[
       {question:'I keep dying',aliases:['I KEEP DYING?','“I keep dying”'],negatives:['death','Death Recap','I keep dyin','I keep dying to Poison','I keep dying 0.5.0','I keep dying 1.0','I keep dying 1.0.1'],id:'global-death-recap-tip',hash:'#death-recap-tip',heading:'#tips-death-recap',title:'Same boss keeps killing you?',summary:'Combat, controls and travel shortcuts',text:/Look at the damage types you took/,urls:['https://pathofexile2.com/community/post/2941#:~:text=Fixed%20a%20bug%20where%20some%20skills%20in%20the%20Lumerius','https://www.pathofexile.com/forum/view-thread/4021629']},
       {question:'English item names',aliases:['ENGLISH ITEM NAMES?',"English item name's?",'English item name’s?'],negatives:['English','English item name','English skill names','English item names 0.5.0','English item names 1.0','English item names 1.0.1'],id:'global-english-item-names-tip',hash:'#english-item-names-tip',heading:'#tips-english-item-names',title:'Keep your language, use English item names',summary:'New player? First session',text:/without switching the rest of the game to English/,urls:['https://www.youtube.com/watch?v=QMb8xzK6GP0']},
       {question:'How to reset an instance',aliases:['HOW TO RESET AN INSTANCE?','How to reset instance','Reset instance','Instance Manager'],negatives:['instance','reset','fresh campaign area','reset instance manager','how to reset an instanc','reset instance 0.5.0','reset instance 1.0','reset instance 1.0.1'],id:'global-reset-instance-tip',hash:'#fresh-instance-tip',heading:'#tip-fresh-campaign-instance > h3',title:'Need a fresh campaign area?',summary:'New player? First session',text:/On mouse and keyboard, Ctrl-click the area on the waypoint map or Ctrl-click its entrance\. In Instance Manager, choose NEW for a fresh area with new layout and monsters\. ENTER returns to an existing copy if it’s still available\./,urls:['https://allthings.how/path-of-exile-2-how-to-reset-instance/']},
       {question:'Goblin Drummer',aliases:['GOBLIN DRUMMER?','Wardrum Kin','Jade Spearwoman'],negatives:['troops','Wardrum','Goblin Drummers','Wardrum Kinn','Jade Spearwoman 1.0','Goblin Drummer 1.0.1','Wardrum Kin 0.5.0'],id:'global-conquerors-troop-tip',hash:'#conquerors-troop-tip',heading:'#tip-conquerors-troops > h3',title:'Which troops should I bring?',summary:'Atlas maps and league bosses',text:/Wardrum Kin \(Goblin Drummer in the patch notes\) helps aligned allies deal more damage\. In Act 4, finish The Blind Beast on the Isle of Kin to unlock Drums of Valour recruitment\. Look for Wardrum Kin\.[\s\S]*Jade Spearwoman: She throws spears from a distance but still counts as melee\./,urls:['https://pathofexile2.com/community/post/24252','https://pathofexile2.th.gl/db/troops/troop_factionless_goblindrummerconqueors','https://pathofexile2.th.gl/db/troops/recruitment_g4_conquerors_quest_recruit2','https://pathofexile2.th.gl/db/troops/troop_karui_karuijadespearspiritfemale']}
-     ]){
-      await p.goto(base);await home.waitFor();await home.fill(intent.question);await home.press('Enter');
+     ];
+     const exerciseIntent=async(p,intent,fresh=false)=>{
+      const home=p.locator('#page-overview.active #home-build-query');
+      const search=p.locator('#page-search-roadmap.active'),q=search.locator('#search-global');
+      const category=search.locator('#cat-global'),scope=search.locator('#source-global');
+      const archive=p.locator('#page-archive.active'),current=p.locator('#page-p100.active');
+      await p.goto(base);await home.waitFor();
+      const homeDepth=fresh?await p.evaluate(()=>history.length):null;
+      if(fresh){assert.equal(p.url(),base);assert.ok(homeDepth===1||homeDepth===2,'fresh Home history must only contain its own initial navigation');}
+      await home.fill(intent.question);await home.press('Enter');
       const action=search.locator('#'+intent.id),target=p.locator('#page-tips.active '+intent.heading);
       const assertMiss=async(value=intent.question)=>{
        await action.waitFor();assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
@@ -299,6 +307,7 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
       await assertMiss();
       await action.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await settle(p);
       const before=await position(action),depth=await p.evaluate(()=>history.length);
+      if(fresh)assert.equal(depth,homeDepth+1,'fresh Home search adds one entry before opening the exact help');
       assert.ok(isVisible(before)&&before.bottom-before.top>=44,JSON.stringify(before));
       await action.click();
       const assertAnswer=async(cold=false)=>{
@@ -357,7 +366,24 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
       await current.locator('#search-p100').fill(intent.question);assert.equal(await current.locator('[data-global-search-tip]').count(),0);
       await p.goto('about:blank');await p.goto(base+intent.hash,{waitUntil:'domcontentloaded'});
       await assertAnswer(true);assert.ok(await p.evaluate(()=>history.state?.rolloutArrival==null&&history.state?.rolloutOrigin==null));
-     }
+     };
+     assert.equal(intents.length,4);assert.equal(intents[3].id,'global-conquerors-troop-tip');
+     for(const intent of intents.slice(0,3))await exerciseIntent(p,intent);
+     // The new independent player task must not inherit the prior long fixture's
+     // session history. Do not waive a single-entry assertion at any history size.
+     const isolated=await b.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:motion});
+     isolated.setDefaultTimeout(11000);
+     isolated.on('pageerror',e=>errors.push(e.message));
+     try{
+      assert.notEqual(isolated.context(),p.context());
+      assert.equal(isolated.url(),'about:blank');
+      assert.equal(await isolated.evaluate(()=>history.length),1);
+      await isolated.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+      await exerciseIntent(isolated,intents[3],true);
+     }catch(error){
+      console.error('SEARCH_FRESH_PRACTICAL_INTENT '+JSON.stringify({engine,width,height,motion,id:intents[3].id}));
+      throw error;
+     }finally{await isolated.close();}
     }
     assert.deepEqual(errors,[]);
     console.log('PASS',engine,width,motion,'2 official preview links, visible mobile stats, exact visible Back, unaltered motion outside the preview');
