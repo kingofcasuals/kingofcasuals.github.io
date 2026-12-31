@@ -21,7 +21,7 @@ const ggg='https://pathofexile2.com/community/post/683#:~:text=Defeating%20Leagu
    const initial=await p.evaluate(()=>[location.hash,history.length]);
    await summary.press('Enter');
    await card.locator('p').first().waitFor();
-   A.equal((await card.locator('p').first().innerText()).trim(),leagueCopy);
+   A.equal((await card.locator('p').first().innerText()).trim(),leagueCopy+' '+ "This change doesn’t list Expedition’s reward amount.");
    const previous=card.locator('xpath=preceding-sibling::article[1]');
    A.equal((await previous.locator('p').first().innerText()).trim(),coreCopy);
    A.equal(await card.getByRole('link').getAttribute('href'),ggg);

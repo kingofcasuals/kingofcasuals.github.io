@@ -15,14 +15,26 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   const list=a.locator('#container-archive'),empty=list.locator('.guide-empty-results');
   const exact=list.locator('.entry-row[data-eid="p011-mech-1-temporalis"]');
   await q.fill('Temporalis');await exact.waitFor();
+  const semanticList=list.getByRole('list',{name:'Patch 0.1.1 changes',exact:true,includeHidden:true});
+  const assertExactList=async()=>{
+   assert.equal(await semanticList.count(),1);
+   assert.equal(await semanticList.getByRole('listitem',{includeHidden:true}).count(),1);
+   assert.equal(await semanticList.getByRole('listitem',{includeHidden:true}).getAttribute('data-eid'),'p011-mech-1-temporalis');
+   assert.equal(await exact.locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   assert.equal(await exact.locator('.toggle-label').getAttribute('aria-controls'),'entry-details-archive-p011-mech-1-temporalis');
+   assert.equal(await exact.getByRole('button',{name:'Details for Temporalis',exact:true,includeHidden:true}).count(),1);
+  };
+  await assertExactList();
   const state=()=>p.evaluate(()=>[location.hash,history.length]);
   const old=await state();await patch.selectOption('0.1.0b');await empty.waitFor();
   assert.equal(await list.locator('.entry-row').count(),0);
+  assert.equal(await list.locator('.entry-list[role="list"]').count(),0);
   const clear=empty.getByRole('button',{name:'Clear filters',exact:true});
   if(width===667)await clear.tap();else{await clear.focus();await p.keyboard.press('Enter');}
   await exact.waitFor();
   assert.equal(await q.inputValue(),'Temporalis');assert.equal(await patch.inputValue(),'ALL');
   assert.deepEqual(await list.locator('.entry-row').evaluateAll(rs=>rs.map(x=>x.dataset.eid)),['p011-mech-1-temporalis']);
+  await assertExactList();
   assert.equal(await q.evaluate(x=>document.activeElement===x),true);assert.deepEqual(await state(),old);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await q.fill('Decree of Acuity');

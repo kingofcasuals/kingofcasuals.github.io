@@ -88,6 +88,21 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     const b=await hit(ver).boundingBox();assert.ok(b.width>=24&&b.height>=44,'Hit area is too small: '+JSON.stringify({engine,width,ver,b}));
     assert.ok(await hit(ver).evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),ver+' exact hit center must belong to its own patch');
    }
+   const assertArchiveList=async ver=>{
+    const results=p.locator('#page-archive.active #container-archive');
+    await results.locator('.patch-block > .entry-list').first().waitFor({state:'attached'});
+    const groups=await results.locator('.patch-block').evaluateAll(blocks=>blocks.map(block=>{
+     const list=block.querySelector(':scope > .entry-list'),children=list?[...list.children]:[];
+     return {version:block.querySelector('.patch-header .ver-pill')?.textContent,role:list?.getAttribute('role'),
+      name:list?.getAttribute('aria-label'),rows:children.length,
+      direct:children.every(row=>row.matches('.entry-row[data-eid][role="listitem"]'))};
+    }));
+    assert.ok(groups.length>0);
+    for(const group of groups){
+     assert.deepEqual([group.version,group.role,group.name,group.direct],[ver,'list','Patch '+ver+' changes',true]);
+     assert.ok(group.rows>0&&group.rows<=25);
+    }
+   };
    const early=hit('0.5.1'), numbered=chart.locator('[data-segment-version="0.5.1"]');
    const h=await numbered.evaluateAll(e=>e.reduce((n,seg)=>n+seg.getBoundingClientRect().height,0));
    if(broken)assert.ok(h>=4,'Early patch height is no longer under one pixel');
@@ -97,6 +112,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    await open.waitFor();
    assert.equal(await open.evaluate(el=>el===document.activeElement),true);
    await open.press('Enter');await p.waitForURL(base+'#patch=0.5.1');await expectFilters(p,'0.5.1','ALL');
+   await assertArchiveList('0.5.1');
    // The pointer is still at the last hovered bar. A stationary pointerenter
    // during Back must not hide the exact keyboard return link.
    await p.goBack();await chart.waitFor();await tip.waitFor();assert.match(await tip.textContent(),/Patch 0.5.1/);
@@ -133,9 +149,11 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const markerHistory=await p.evaluate(()=>history.length);
    await hit('0.5.5').click();await tip.getByRole('link',{name:'Open patch notes →'}).click();
    await p.waitForURL(base+'#patch=0.5.5');await expectFilters(p,'0.5.5','ALL');
+   await assertArchiveList('0.5.5');
    assert.equal(await p.evaluate(()=>history.length),markerHistory);
    await p.goBack();await chart.waitFor();assert.equal(p.url(),base+'#page=analytics');
    await p.goForward();await expectFilters(p,'0.5.5','ALL');
+   await assertArchiveList('0.5.5');
    await p.goBack();await chart.waitFor();
    await p.mouse.move(0,0);
    const trigger=hit('0.5.5');await trigger.focus();await tip.waitFor();

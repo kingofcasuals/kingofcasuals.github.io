@@ -56,6 +56,9 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.match(await charm.locator('[data-reviewed-properties]').innerText(),/Pragmatism[\s\S]*35% less damage over time while Poisoned/);
    await visit('page=p100');
    const notes=p.locator('#properties-1-0');await open(notes);
+   assert.equal(await notes.locator(':scope > summary > span').first().innerText(),"Selected 1.0 changes by topic");
+   const topicIntro=notes.locator(':scope > .roll-body > p').first();
+   assert.equal(await topicIntro.innerText(),"For other GGG 1.0 entries, use Search patch changes above. Values at named levels apply to those levels only. Where GGG gives a span without levels, the endpoints are shown as published.");assert.ok(await topicIntro.isVisible());
    const bowLine=notes.locator('[data-ggg-line="886"]');
    await open(bowLine.locator('..').locator('..'));
    assert.match(await bowLine.innerText(),/Stormcaller Arrow.*110% at gem level 3 and 367% at 20/);
@@ -99,6 +102,21 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     }
     await search.fill('');
    }
+   const leagueSearch=p.locator('#search-global');await leagueSearch.fill('League Pinnacle Boss Atlas Points');
+   const leagueRow=p.locator('#container-global [data-eid="p100-end-2"]');await leagueRow.waitFor();
+   assert.equal(await leagueRow.count(),1);assert.equal(await leagueRow.locator('.e-delta').innerText(),"Planning your Atlas points around league bosses? Budget three per clear, not six. Expedition is exempt. This change doesn’t list Expedition’s reward amount.");
+   const leagueToggle=leagueRow.getByRole('button',{name:'Details for League Pinnacle Boss Atlas Points',exact:true});
+   const leagueRoute=await p.evaluate(()=>[location.hash,history.length]);
+   await leagueToggle.press('Enter');
+   const leagueDetail=leagueRow.locator('.entry-detail');await leagueDetail.waitFor({state:'visible'});
+   assert.match(await leagueDetail.locator('.plain-take').innerText(),/6 → 3 points per boss defeat/);
+   assert.ok((await leagueDetail.innerText()).includes("Expedition is exempt."));
+   assert.equal((await leagueRow.innerText()).split("This change doesn’t list Expedition’s reward amount.").length,2,'the new unknown-amount cue appears once, not again in Details');
+   const leagueSource=leagueDetail.getByRole('link',{name:'Source for this change ↗',exact:true});
+   assert.equal(await leagueSource.getAttribute('href'),'https://poe2db.tw/us/Version_1.0.0');
+   assert.equal(await leagueSource.getAttribute('target'),'_blank');assert.equal(await leagueSource.getAttribute('rel'),'noopener');
+   await fit();await leagueToggle.press('Enter');await leagueDetail.waitFor({state:'hidden'});
+   assert.deepEqual(await p.evaluate(()=>[location.hash,history.length]),leagueRoute);await leagueSearch.fill('');
    const ascSearch=p.locator('#search-global');
    const ascResult=(id)=>p.locator('#container-global a[href="#passive-node-101='+id+'"]');
    for(const [query,id,example] of [
