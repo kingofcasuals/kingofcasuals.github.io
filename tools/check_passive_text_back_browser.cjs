@@ -71,6 +71,18 @@ if(!archive){
    a.equal(await child.locator('#planner-summary .planner-pick').count(),0);
    a.equal(await child.evaluate(k=>localStorage.getItem(k),key),draft);
    a.deepEqual(requests,[]);
+   a.equal(await child.locator('#planner-current-mode').innerText(),'Inspect only');
+   await child.locator('#planner-focus').press('Enter');
+   await child.keyboard.press('Shift+Tab');
+   await child.waitForFunction(()=>{
+    const el=document.querySelector('.tree-focus .screen .toolbar #enable-planner'),r=el?.getBoundingClientRect();
+    return !!r&&el===document.activeElement&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   });
+   a.equal(await child.locator('#planner-current-mode').innerText(),'Inspect only');
+   a.deepEqual(requests,[]);a.equal(await child.evaluate(k=>localStorage.getItem(k),key),draft);
+   await child.keyboard.press('Escape');
+   a.equal(await child.locator('#planner-focus').getAttribute('aria-pressed'),'false');
+   a.equal(await child.locator('#enable-planner').evaluate(el=>el.parentElement===document.getElementById('planner-go-tree').parentElement),true);
    await child.locator('#enable-planner').press('Enter');
    await child.locator('#planner-summary').getByText('Shadow',{exact:true}).waitFor();
    a.equal(await child.locator('#planner-summary .planner-pick').count(),16);

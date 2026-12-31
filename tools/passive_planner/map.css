@@ -302,3 +302,8 @@ canvas{height:clamp(555px,81dvh,1120px)}
 @media(max-width:840px){
  #planner-show-selected-map:not([hidden]){display:inline-flex;align-items:center;min-height:44px;margin-block:.25rem}
 }
+
+/* The mode cue is noninteractive; only the existing switch moves in Focus. */
+#planner-current-mode{font-size:.875rem;font-weight:650;color:#f0db9a;max-inline-size:100%;overflow-wrap:anywhere;align-self:center}
+.tree-focus .screen .toolbar > :is(#planner-choose,#planner-inspect,#enable-planner){min-inline-size:44px;min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.tree-focus .screen > #planner-launch-status{margin:.35rem 0 .5rem;font-size:.87rem;overflow-wrap:anywhere}
