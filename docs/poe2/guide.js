@@ -3479,6 +3479,11 @@ function reportItemCatalogueHistoryError(request){
  };
  return true;
 }
+function directCurrentItemContext(hash,id,saved){
+ return typeof id==='string'&&hash==='#item='+encodeURIComponent(id)&&
+  !Object.hasOwn(saved,'itemCatalogueQuery')&&!Object.hasOwn(saved,'itemCataloguePage')&&
+  (saved.itemCatalogueVersion===undefined||saved.itemCatalogueVersion==='current');
+}
 function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn,namedUpgradeReturn,phoneReveal,pagesReturn,focusSearch=false}={}){
  clearItemCatalogueHistoryError();
  const sequence=++itemCatalogueSequence;
@@ -3778,7 +3783,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
    }
    const older=saved.itemCatalogueOlderComparison;
    const olderComparison=older?.id===id&&older?.visit===ITEM_CATALOGUE_HISTORY_VISIT;
-   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,directCurrentItem:directCurrentItemContext(location.hash,id,saved),focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,namedUpgradeReturn,phoneReveal,olderComparison,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
    if(pagesReturn)requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const toggle=document.getElementById('mobile-pages-toggle');
     if(!pagesReturn.allowed()||sequence!==itemCatalogueSequence||!toggle.getClientRects().length)return;
@@ -9173,6 +9178,29 @@ function renderLedgerPatchExplanation(row,skillPatchScope){
  // The preview outside this panel remains intact for someone who never opens Details.
  return intro+(take.trim()&&take.trim()===detail.trim()?'':linkedNames(detail,row.entity));
 }
+// In the ordinary bare short-name lookup only, put actual exact skill records
+// before partial names and descriptions in newer patch groups. Keep each record's
+// original patch metadata; all other match/filter/ranking rules stay unchanged.
+function exactShortSkillResultSections(sections,eligible,scores,rawQuery,scope){
+ const name=normalizeLedgerSearch(rawQuery);
+ const unchanged={sections,exactIds:new Set()};
+ if(scope.viewKey!=='global'||scope.catSel!=='ALL'||scope.verSel!=='ALL'||scope.vFilter!=='ALL'||
+    scope.sourceFilter!=='ALL'||scope.onlyCheckedGems||scope.targetId||explicitLedgerSearchVersion(rawQuery)||!['arc','rend','snap','rake'].includes(name))return unchanged;
+ const exactIds=new Set(eligible.filter(e=>e.cat==='Skills'&&scores.get(e.id)===1000&&searchLedgerRecord(e).canonical===name).map(e=>e.id));
+ if(!exactIds.size)return unchanged;
+ const matches=pm=>eligible.filter(e=>e.ver===pm.ver&&Boolean(e.currentSupportOnly)===Boolean(pm.currentSupportRoster)&&scores.has(e.id));
+ let sawOther=false,needsReorder=false;
+ for(const pm of sections){
+  if(!pm){sawOther=true;continue;}
+  for(const row of matches(pm).sort((a,b)=>scores.get(b.id)-scores.get(a.id))){
+   if(!exactIds.has(row.id))sawOther=true;
+   else if(sawOther)needsReorder=true;
+  }
+ }
+ if(!needsReorder)return unchanged;
+ const exactSections=sections.filter(pm=>pm&&matches(pm).some(e=>exactIds.has(e.id))).map(pm=>({...pm,exactShortSkills:true}));
+ return {sections:[...exactSections,...sections],exactIds};
+}
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -9278,16 +9306,19 @@ function renderPatchPage(viewKey,opts={}) {
     if(exactPatch&&points[0].title!==q&&!points.some(p=>normalizeLedgerSearch(p.asc)===q||normalizeLedgerSearch(p.base)===q))sections.push(null);
     else sections.unshift(null);
   }
-  const blocksHtml = sections.map(pm => {
+  const shortSkillOrder=exactShortSkillResultSections(sections,eligible,scores,rawQuery,{viewKey,catSel,verSel,vFilter,sourceFilter,onlyCheckedGems,targetId:opts.targetId});
+  const pagePatchHeaders=new Set();
+  const blocksHtml = shortSkillOrder.sections.map(pm => {
     if(!pm){
       const page=points.slice(Math.max(0,offset-shown),Math.max(0,offset+ROW_LIMIT-shown));
       shown+=points.length;
       return page.length?pointResults(page):'';
     }
     const scopeRows = searchScope.filter(e => e.ver === pm.ver&&Boolean(e.currentSupportOnly)===Boolean(pm.currentSupportRoster));
-    totalInScope += scopeRows.length;
+    if(!pm.exactShortSkills)totalInScope += scopeRows.length;
 
-    const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id)));
+    const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id))&&
+     (pm.exactShortSkills?shortSkillOrder.exactIds.has(e.id):!shortSkillOrder.exactIds.has(e.id)));
     if(catSel==='Weapons'||catSel==='Unique Items')matched.sort((a,b)=>(Number(a.verdict==='NEW')-Number(b.verdict==='NEW'))||(catSel==='Weapons'?String(a.weapon_family?.[0]||'').localeCompare(String(b.weapon_family?.[0]||'')):0)||a.entity.localeCompare(b.entity));
     // A broad Rapid Attacks family lookup should lead with its established
     // records, not present the unresolved III removal/rename as the first answer.
@@ -9365,9 +9396,14 @@ function renderPatchPage(viewKey,opts={}) {
       `;
     }).join('');
 
+    // A patch can resume below an older exact skill on the same page. Keep
+    // its version visible without another set of the same links/disclosure.
+    const ordinaryPatchHeader=!pm.currentSupportRoster&&!rows.every(r=>r.steamOnly);
+    const continuation=ordinaryPatchHeader&&pagePatchHeaders.has(pm.ver);
+    if(ordinaryPatchHeader)pagePatchHeaders.add(pm.ver);
     return `
       <section class="patch-block">
-        ${pm.currentSupportRoster?'<div class="patch-header" data-current-support-roster-heading><h3>Support examples · 1.0.1</h3></div>':rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
+        ${continuation?`<div class="patch-header"><h3><span class="ver-pill">${esc(pm.ver)}</span> · More matches</h3></div>`:pm.currentSupportRoster?'<div class="patch-header" data-current-support-roster-heading><h3>Support examples · 1.0.1</h3></div>':rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
           <div class="patch-title-wrap">
             <h3>
               <span class="ver-pill">${esc(pm.ver)}</span>

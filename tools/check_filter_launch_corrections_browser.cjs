@@ -321,6 +321,52 @@ function compare(rows){
    await checkFilterPresentation();
    await p.setViewportSize({width,height:900});
   }
+  for(const [former,name,id,underlying,method] of [
+   ['Ancient Greatblade','Chieftain Sword','unclassified:chieftain-sword:regular',12,'pointer'],
+   ['Sword Spear','Bladed Spear','base:bladed-spear:regular',7,'keyboard']
+  ]){
+   // Independent fresh source entries avoid reusing or truncating the previous Forward branch.
+   await p.goto('about:blank');await p.goto(base+'#filter-records');await filter.waitFor();
+   await filter.fill(former);
+   const hash='#item='+encodeURIComponent(id),link=list.locator('a[href='+JSON.stringify(hash)+']');
+   await link.waitFor();assert.equal(await link.count(),1);assert.equal(await list.count(),1);
+   await link.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+   const visibleHit=e=>{const r=e.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));return r.width>0&&r.height>0&&r.top>=edge-.5&&r.bottom<=innerHeight+.5&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
+   await p.waitForFunction(visibleHit,await link.elementHandle());
+   if(method==='keyboard'){await link.focus();assert.ok(await link.evaluate(e=>document.activeElement===e));}
+   await p.waitForFunction(visibleHit,await link.elementHandle());
+   const origin=await p.evaluate(()=>({y:scrollY,length:history.length}));
+   if(method==='keyboard')await p.keyboard.press('Enter');else await link.click();
+   await p.waitForURL('**/'+hash);
+   const pane=p.getByRole('region',{name:name+' item details',exact:true});
+   const rows=p.locator('[data-item-list] button[data-item-id]'),pager=p.locator('.item-catalogue-pager');
+   const ready=async()=>{
+    await pane.locator('p').filter({hasText:new RegExp('Former filter name: '+former)}).first().waitFor();
+    assert.deepEqual(await rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.itemId)),[id]);
+    assert.equal(await pager.isVisible(),false);
+    assert.equal(await pager.getAttribute('aria-label'),'Item catalogue pages: Page '+underlying+' of 90');
+    assert.equal(await p.locator('[data-item-status]').innerText(),'Showing the requested item. Close details to browse the catalogue.');
+    assert.equal(await p.locator('#search-global').inputValue(),'');
+    assert.equal(await p.getByRole('combobox',{name:'Version',exact:true}).inputValue(),'current');
+   };
+   await ready();assert.equal(await p.evaluate(()=>history.length),origin.length+1);
+   await p.goBack();await p.waitForURL('**/#filter-records');
+   await p.waitForFunction(h=>document.activeElement?.getAttribute('href')===h,hash);
+   assert.equal(await filter.inputValue(),former);assert.equal(await list.count(),1);
+   await p.waitForFunction(visibleHit,await link.elementHandle());
+   await p.waitForFunction(y=>Math.abs(scrollY-y)<=8,origin.y);
+   assert.ok(await link.evaluate(visibleHit));assert.ok(Math.abs(await p.evaluate(()=>scrollY)-origin.y)<=8);
+   await p.goForward();await ready();
+   const close=pane.getByRole('button',{name:'Close item details',exact:true});
+   await close.press('Enter');await p.waitForURL('**/#items='+underlying);
+   await p.locator('[data-item-list] button[data-item-id='+JSON.stringify(id)+'][aria-expanded=false]').waitFor();
+   assert.equal(await rows.count(),25);assert.equal(await pager.isVisible(),true);
+   assert.equal(await pager.getAttribute('aria-label'),'Item catalogue pages: Page '+underlying+' of 90');
+   assert.equal(await p.evaluate(()=>history.length),origin.length+2);
+   await p.goBack();await ready();
+   await p.goBack();await p.waitForURL('**/#filter-records');await link.waitFor();
+   assert.equal(await filter.inputValue(),former);
+  }
   console.log('PASS',engine,width,'static and dynamic GGG list digests, ten exact searches in both scopes, old URLs, former-name priority, no dropped-status inference, scoped headings and selectable exact replacement names');
   await p.close();
   }finally{await browser.close();}

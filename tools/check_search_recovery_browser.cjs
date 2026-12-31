@@ -565,10 +565,16 @@ async function tabToClear(p,clear){
       // The cold direct item is on page 40 of the unfiltered pinned
       // catalogue, not page 1. Ordinary Close stays on its actual list page.
       assert.equal(coldBefore.pager,'Item catalogue pages: Page 40 of 90');
+      const coldRows=coldClose.locator('[data-item-list] button[data-item-id]');
+      const coldStatus=coldClose.locator('[data-item-status]');
+      assert.deepEqual(await coldRows.evaluateAll(rows=>rows.map(row=>row.dataset.itemId)),['unique:lifesprig:regular']);
+      assert.equal(await coldPager.isVisible(),false);
+      assert.equal(await coldStatus.innerText(),'Showing the requested item. Close details to browse the catalogue.');
       await coldPane.getByRole('button',{name:'Close item details',exact:true}).press('Enter');
       await coldClose.waitForURL('**/#items=40');await coldPane.waitFor({state:'detached'});
       const closedRow=coldClose.locator('[data-item-id="unique:lifesprig:regular"][aria-expanded="false"]');
       await closedRow.waitFor();assert.equal(await closedRow.count(),1);
+      assert.equal(await coldRows.count(),25);assert.equal(await coldPager.isVisible(),true);
       assert.equal(await coldPager.getAttribute('aria-label'),coldBefore.pager);
       assert.equal(await coldClose.evaluate(()=>history.length),coldBefore.length+1);
       assert.equal(await coldClose.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
@@ -580,6 +586,11 @@ async function tabToClear(p,clear){
       assert.equal(await coldClose.evaluate(()=>history.state?.patchShortcutCloseToken||null),null);
       assert.equal(await coldClose.locator('#search-global').inputValue(),coldBefore.q);
       assert.equal(await coldVersion.inputValue(),coldBefore.version);
+      assert.deepEqual(await coldRows.evaluateAll(rows=>rows.map(row=>row.dataset.itemId)),['unique:lifesprig:regular']);
+      assert.equal(await coldPager.isVisible(),false);
+      await coldClose.goForward();await coldClose.waitForURL('**/#items=40');await closedRow.waitFor();
+      assert.equal(await coldRows.count(),25);assert.equal(await coldPager.isVisible(),true);
+      assert.equal(await coldClose.evaluate(()=>history.length),coldBefore.length+1);
      }finally{await coldClose.close();}
      // A reloaded newly armed route has its stale destination token but no local owner.
      await enterHome();await life.waitFor();await life.press('Enter');await loadedLife();

@@ -38,6 +38,15 @@ try {
  const arcRow=p.locator('#container-global [data-eid="p100-checked-arc"]');
  const arcRows=await p.locator('#container-global .entry-row').evaluateAll(es=>es.map(el=>el.dataset.eid));
  const arcCount=await p.locator('#count-global').innerText();
+ assert.deepEqual(arcRows.slice(0,2),['p100-checked-arc','p030-sk-arc'],'whole skill names lead the ordinary Arc lookup across patch groups');
+ assert.equal(arcRows.length,25);assert.equal(new Set(arcRows).size,arcRows.length);
+ assert.match(arcCount,/^Showing 1–25 of \d+ matches$/);
+ const headerVersions=await p.locator('#container-global .entry-row').evaluateAll(rows=>rows.slice(0,2).map(row=>row.closest('.patch-block').querySelector('.patch-header .ver-pill')?.textContent));
+ assert.deepEqual(headerVersions,['1.0.0','0.3.0'],'exact historical and release records keep their own patch context');
+ assert.equal(await arcRow.locator('.toggle-label').getAttribute('aria-label'),'Details for Arc, Patch 1.0.0');
+ assert.equal(await p.locator('#container-global [data-eid="p030-sk-arc"] .toggle-label').getAttribute('aria-label'),'Details for Arc, Patch 0.3.0');
+ const patchHeaderControls=await p.locator('#container-global .patch-block').evaluateAll(sections=>sections.filter(s=>s.querySelector('.patch-header .ver-pill')?.textContent==='1.0.0').map(s=>[s.querySelectorAll('.patch-header a').length,s.querySelectorAll(':scope > .patch-summary-roll').length]));
+ assert.deepEqual(patchHeaderControls,[[2,1],[0,0]],'same-page continuation keeps the version but not duplicate patch links or summary');
  await arcShortcut.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
  await arcShortcut.focus();await p.keyboard.press('Enter');
  const arcToggle=arcRow.locator('.toggle-label');
@@ -56,6 +65,10 @@ try {
  await p.goBack();await arcRow.locator('.toggle-label[aria-expanded="false"]').waitFor();
  await p.locator('#container-global .result-pager').first().getByRole('button',{name:'Next results →',exact:true}).click();
  assert.equal(await p.locator('[data-patch-current-arc-shortcut]').count(),0);
+ const secondArcPage=await p.locator('#container-global .entry-row').evaluateAll(es=>es.map(el=>el.dataset.eid));
+ assert.equal(secondArcPage.length,25);assert.equal(new Set(secondArcPage).size,25);
+ assert.ok(secondArcPage.every(id=>!arcRows.includes(id)),'promoted exact names must not duplicate across pages');
+ assert.equal(await p.locator('#count-global').innerText(),arcCount.replace('1–25','26–50'));
  await p.locator('#container-global .result-pager').first().getByRole('button',{name:'← Previous results',exact:true}).click();
  await arcShortcut.waitFor();
  await p.locator('[data-vgroup="global"] [data-v="BUFF"]').click();
@@ -70,6 +83,12 @@ try {
  for(const q of ['Arcc','Arcane','Arc 0.3.0','1.0.0 Arc']){
   await global.fill(q);
   assert.equal(await p.locator('[data-patch-current-arc-shortcut]').count(),0);
+ }
+ for(const [query,id,version] of [['Rend','p050-sk-rend','0.5.0'],['Snap','p100-checked-snap','1.0.0'],['Rake','p100-sk-rake','1.0.0']]){
+  await global.fill(query);
+  await p.waitForFunction(({query,id})=>document.querySelector('#search-global')?.value===query&&document.querySelector('#container-global .entry-row')?.dataset.eid===id,{query,id});
+  const first=await p.locator('#container-global .entry-row').first().evaluate(row=>[row.dataset.eid,row.closest('.patch-block').querySelector('.patch-header .ver-pill')?.textContent]);
+  assert.deepEqual(first,[id,version],query+' exact skill name keeps its patch version');
  }
  await global.fill('1.0.0 Arc');
  const a=p.locator('#page-search-roadmap [data-eid]').first();
