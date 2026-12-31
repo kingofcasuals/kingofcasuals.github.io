@@ -255,6 +255,24 @@ const visible=loc=>loc.evaluate(n=>{
      assert.ok(layout.ok,id+' page width');
     }
     assert.match(await release.locator('#history-101-skill-changes #p101-sk-rapid-shot').innerText(),/approximately 50%/);
+    const manaSection=release.locator('#history-101-skill-changes');
+    const manaHeading=manaSection.locator('#history-101-crossbow-mana-title');
+    const manaComparison=manaSection.locator('ul[aria-labelledby="history-101-crossbow-mana-title"]');
+    assert.equal(await manaHeading.count(),1);assert.equal(await manaHeading.innerText(),'Crossbow Mana cost comparison');
+    assert.equal(await manaHeading.isVisible(),true);assert.equal(await manaComparison.count(),1);
+    const manaExpected=[["p101-sk-fragmentation-rounds","Fragmentation Rounds: Mana cost reduced by approximately 10%."],["p101-sk-ice-shards","Ice Shards: Mana cost reduced by approximately 33%."],["p101-sk-rapid-shot","Rapid Shot: Mana cost reduced by approximately 50%."],["p101-sk-galvanic-rounds","Galvanic Rounds: Mana cost reduced by approximately 62%."],["p101-sk-armour-piercing-rounds","Armour Piercing Rounds: Mana cost reduced by approximately 59%."],["p101-sk-shockburst-shards","Shockburst Shards: Mana cost reduced by approximately 20%."]];
+    assert.deepEqual(await manaComparison.locator(':scope > li').evaluateAll(rows=>rows.map(n=>[n.id,n.innerText.trim()])),manaExpected);
+    for(const [id] of manaExpected){
+     assert.equal(await release.locator('#'+id).count(),1);
+     assert.equal(await manaComparison.locator('#'+id).isVisible(),true);
+    }
+    assert.equal(await manaComparison.locator('a,button,input,select,[tabindex]').count(),0);
+    const otherSkills=manaSection.locator(':scope > .roll-body > ul').nth(1);
+    assert.equal(await manaSection.locator(':scope > .roll-body > ul').count(),2);
+    assert.equal(await otherSkills.locator(':scope > li').first().getAttribute('id'),'p101-sk-cyclone');
+    const manaSource=release.locator(':scope > p > a[href="https://pathofexile2.com/community/post/24252"]');
+    assert.equal(await manaSource.count(),1);assert.equal(await manaSource.getAttribute('target'),'_blank');
+    assert.equal(await manaSource.getAttribute('rel'),'noopener noreferrer');
     for(const [id,copy] of [
      ['p101-sk-contingency-plan','Contingency Plan: Additional traps thrown +1 → +2.'],
      ['p101-sk-freezing-trap','Freezing Trap: Creates an additional Ice Fragment per additional Impale extracted by the hit.']

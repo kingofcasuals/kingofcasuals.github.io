@@ -61,6 +61,26 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.match(await bowLine.innerText(),/Stormcaller Arrow.*110% at gem level 3 and 367% at 20/);
    assert.doesNotMatch(await p.locator('#pragmatism-charm-warning').innerText(),/Older copies keep/);
    await fit();await photo('official',bowLine);
+   const trigger=notes.locator('[data-ggg-line="857"]');assert.equal(await trigger.count(),1);
+   const triggerTopic=trigger.locator('..').locator('..'),triggerSummary=triggerTopic.locator(':scope > summary');
+   assert.equal(await triggerSummary.innerText(),'Skills');assert.equal(await triggerTopic.getAttribute('open'),null);
+   await open(triggerTopic);await trigger.waitFor({state:'visible'});
+   assert.equal(await trigger.locator(':scope > p').first().innerText(),'Triggered components with a former 0 Mana cost — These now have no cost. Added costs do not apply to the triggered component.');
+   assert.equal(await trigger.locator(':scope > p').nth(1).innerText(),'Affected components (55), alphabetical');
+   const triggerList=trigger.locator(':scope > ul[aria-label="Affected triggered components (55), alphabetical"]');
+   assert.equal(await triggerList.count(),1);assert.equal(await triggerList.isVisible(),true);
+   assert.deepEqual(await triggerList.locator(':scope > li').evaluateAll(rows=>rows.map(n=>[
+    n.querySelector(':scope > strong').textContent,n.querySelector(':scope > span').textContent.split(', ')
+   ])),[["A–C:",["Armour Explosion","Blood Explosion","Bone Shrapnel Explosion","Brambleslam","Burning Inscription","Bursting Fen Toads","Caltrops","Charged Mark Support","Corrupted Cry","Coursing Current","Crash Lightning","Crater","Creeping Chill"]],["D–F:",["Dark Consequences","Deadly Resolve","Decompose","Electromagnetism","Elemental Discharge","Elemental Surge","Embrace The Fall","Empowered Sparks","Fan the Flames","Fiery Death","Fiery Reclamation","Flame Pillar","Fortifying Cry","Fragment Self"]],["G–L:",["Gale Force","Grim Resurrection","Grisly Pyre","Haemocrystals","Hailstorm","Ice Fragments","Iron Ward","Living Lightning"]],["M–R:",["Mana Flare","Meteor","Molten Shower","Plague Bearer","Plague Burst","Profane Decay","Quill Burst","Righteous Descent"]],["S–V:",["Shattering Spite","Skittering Stone","Soaring Midnight","Starborn Onslaught","Starfall","Static Shocks","Summon Wolf","Tawhoa's Vengeance","Twisted Pact","Valako's Charge","Volcanic Eruption","Volcanic Steps"]]]);
+   assert.equal(await triggerList.locator('a,button,input,select,[tabindex]').count(),0);
+   const triggerSource=triggerTopic.locator(':scope > a[href="https://pathofexile2.com/community/post/683#skill-changes"]');
+   assert.equal(await triggerSource.count(),1);assert.equal(await triggerSource.isVisible(),true);
+   assert.equal(await triggerSource.getAttribute('target'),'_blank');assert.equal(await triggerSource.getAttribute('rel'),'noopener noreferrer');
+   await fit();
+   if(width<500)await triggerSummary.tap();else await triggerSummary.press('Enter');
+   await p.waitForFunction(el=>!el.open,await triggerTopic.elementHandle());
+   assert.equal(await trigger.isVisible(),false);assert.equal(await notes.evaluate(el=>el.open),true);
+   assert.equal(await bowLine.locator('..').locator('..').evaluate(el=>el.open),true);
    // This is the Spectre's Spark, not the Skill gem or an unnamed monster.
    assert.equal(await notes.locator('[data-ggg-line="1667"]').count(),0);
    for(const [view,scope] of [['p100','p100'],['search-roadmap','global']]){
