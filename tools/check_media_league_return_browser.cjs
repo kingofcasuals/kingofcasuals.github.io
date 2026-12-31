@@ -92,12 +92,16 @@ async function exactRow(p,id){
    const summary=checklist.locator(':scope > summary');
    assert.equal(await checklist.count(),1);
    assert.equal(await checklist.getAttribute('open'),null);
+   await p.evaluate(()=>toggleCurrentPageRolls(true));
+   assert.equal(await checklist.getAttribute('open'),null);
    assert.equal(await summary.locator('span').first().textContent(),'Challenge checklist');
    assert.ok(await checklist.evaluate(d=>d.previousElementSibling.matches('.media-strip')&&
      !!d.previousElementSibling.querySelector('#media-conquerors-challenge-rewards')&&
      d.parentElement.getAttribute('aria-labelledby')==='media-gallery-title'));
    assert.equal(await checklist.locator('a:visible').count(),0);
    await summary.press('Enter');
+   assert.equal(await checklist.getAttribute('open'),'');
+   await p.evaluate(()=>toggleCurrentPageRolls(false));
    assert.equal(await checklist.getAttribute('open'),'');
    assert.ok(await summary.evaluate(e=>document.activeElement===e&&e.getBoundingClientRect().height>=44));
    assert.deepEqual(await checklist.locator('.roll-body > p > strong').allTextContents(),[

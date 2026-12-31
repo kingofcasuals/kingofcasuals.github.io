@@ -108,7 +108,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    assert.match(new URL(page.url()).hash,/^#updates=/);
    await page.goBack();await page.locator(home).waitFor();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   // Media has no disclosures/rows for the global bulk actions. The existing
+   // Media has no bulk-owned disclosures/rows; its checklist is independent. The existing
    // group remains available on other routes, with no hidden focus or Tab target.
    const bulk=page.locator('#sidebar-page-bulk');
    const sidebar=page.locator('#sidebar'),menu=page.locator('#mobile-pages-toggle');
@@ -129,7 +129,15 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    await view('media').waitFor();
    assert.equal(new URL(page.url()).hash,'#page=media');
    await bulkState(true);
-   assert.equal(await view('media').locator('.entry-row,.asc-box,details').count(),0,'no Media target for existing bulk controls');
+   assert.equal(await view('media').locator('.entry-row,.asc-box,details:not(#media-challenge-checklist)').count(),0,'no Media target for existing bulk controls');
+   const challengeChecklist=view('media').locator('details#media-challenge-checklist');
+   assert.equal(await challengeChecklist.count(),1);
+   assert.equal(await view('media').locator('details').count(),1);
+   assert.equal(await challengeChecklist.getAttribute('open'),null);
+   assert.equal(await challengeChecklist.locator(':scope > summary > span').first().textContent(),'Challenge checklist');
+   assert.ok(await challengeChecklist.evaluate(d=>d.previousElementSibling.matches('.media-strip')&&
+     !!d.previousElementSibling.querySelector('#media-conquerors-challenge-rewards')&&
+     d.parentElement.getAttribute('aria-labelledby')==='media-gallery-title'));
    if(width===390){
     await menu.press('Enter');await active('#sidebar .nav-link[data-page="media"]');
     await page.keyboard.press('Tab');await active('#mobile-pages-toggle');

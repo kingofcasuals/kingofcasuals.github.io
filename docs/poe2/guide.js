@@ -2778,7 +2778,7 @@ function revealSidebarFocus(sidebar,target){
  if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
  else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
 }
-// Media has no rows or disclosures controlled by the sidebar bulk actions.
+// Media has no bulk-owned rows or disclosures; its challenge checklist is independent.
 function syncSidebarBulkControls(pageId,sidebar,pagesToggle,restoreFocus){
  const group=document.getElementById('sidebar-page-bulk');
  if(!group)return;
@@ -7312,6 +7312,7 @@ function setAscendancyOpen(box,open=!box.classList.contains('open')){
  toggle?.setAttribute('aria-expanded',String(open));
 }
 function toggleCurrentPageRolls(open) {
+  if(currentPage==='media')return; // Media disclosures are individually controlled.
   const pageEl = document.getElementById('page-' + currentPage);
   if (!pageEl) return;
   pageEl.querySelectorAll('.entry-row').forEach(r => setEntryOpen(r,open));
