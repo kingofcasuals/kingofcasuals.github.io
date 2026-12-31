@@ -4035,7 +4035,7 @@ function initGuideView(id){
    });
   }
  }else if(id==='tips'){
-  initLaunchPlan();initDiscordPlayQuestTip();initPagePatchHistory("tips");initTipsStandaloneBack();
+  initLaunchPlan();initDiscordPlayQuestTip();initPagePatchHistory("tips");initTipsStandaloneBack();initTipsManaBack();
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
   initAnalyticsDrawerBack();
@@ -10271,6 +10271,120 @@ function restoreAnalyticsDrawerOrigin(event){
  });
  return true;
 }
+// The two glossary support links use native hash entries, not a catalogue
+// browse or standalone navigation. Own only their exact committed keyboard pair.
+const TIPS_MANA_SUPPORTS=Object.freeze(['cs101-lifetap','cs101-ois-n-s-oath']);
+let tipsManaPending=null,tipsManaDeparture=null;
+function tipsManaLink(id){
+ return TIPS_MANA_SUPPORTS.includes(id)?document.querySelector('#page-tips #tip-mana-sustain a[href="#'+id+'"]'):null;
+}
+function tipsManaFragmentVisible(link,r){
+ const bottom=visualViewport?.height||innerHeight;
+ return !!r&&r.width>0&&r.height>0&&r.top>=globalSearchViewportTop()-.5&&r.bottom<=bottom+.5&&
+  r.left>=0&&r.right<=innerWidth&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+}
+function tipsManaPair(owner,entry,neighbor,forward){
+ if(!owner||!entry||!neighbor)return false;
+ return forward?entry.url===owner.to&&neighbor.url===owner.from&&neighbor.key===owner.sourceKey&&
+  neighbor.index===owner.sourceIndex&&entry.index===owner.sourceIndex+1&&!!entry.key&&entry.key!==owner.sourceKey:
+  entry.url===owner.from&&entry.key===owner.sourceKey&&entry.index===owner.sourceIndex&&
+  neighbor.url===owner.to&&neighbor.key===owner.destinationKey&&neighbor.index===owner.sourceIndex+1;
+}
+function initTipsManaBack(){
+ window.navigation?.addEventListener('navigate',event=>{
+  const owner=tipsManaPending;
+  if(!owner)return;
+  if(!event.isTrusted||event.defaultPrevented||event.navigationType!=='push'||event.hashChange!==true||
+     event.destination.sameDocument!==true||event.destination.url!==owner.to||event.sourceElement!==owner.link||
+     location.href!==owner.from||window.navigation.currentEntry?.key!==owner.sourceKey){
+   tipsManaPending=null;return;
+  }
+  owner.navigation=event;
+ });
+ for(const id of TIPS_MANA_SUPPORTS){
+  const link=tipsManaLink(id);if(!link)continue;
+  let enter=false;
+  link.addEventListener('keydown',e=>{
+   enter=e.isTrusted&&e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&
+    !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&document.activeElement===link;
+  });
+  for(const type of ['keyup','blur','pointerdown'])link.addEventListener(type,()=>{enter=false;});
+  link.addEventListener('click',e=>{
+   const keyboard=enter;enter=false;
+   tipsManaPending=tipsManaDeparture=null;
+   const entry=window.navigation?.currentEntry;
+   if(!e.isTrusted||!keyboard||!plainGemCatalogueClick(e)||currentPage!=='tips'||location.hash!=='#page=tips'||
+      e.target!==link||document.activeElement!==link||link.getAttribute('href')!=='#'+id||
+      !link.closest('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain')||
+      !entry?.key||entry.url!==location.href||!Number.isInteger(entry.index))return;
+   const fragments=[...link.getClientRects()],fragment=fragments.findIndex(r=>tipsManaFragmentVisible(link,r));
+   if(fragment<0)return;
+   tipsManaPending={id,link,from:location.href,to:link.href,sourceKey:entry.key,sourceIndex:entry.index,
+    sequence:guideViewSequence,y:scrollY,fragment,docTop:fragments[fragment].top+scrollY,click:e};
+  });
+ }
+}
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide'])
+ window.addEventListener(type,e=>{if(e.isTrusted){tipsManaPending=null;if(type==='pagehide')tipsManaDeparture=null;}},{capture:true,passive:true});
+function trackTipsManaDeparture(event){
+ const owner=tipsManaPending;
+ if(!owner)return;
+ const nav=window.navigation,entry=nav?.currentEntry;
+ if(event?.isTrusted!==true||event.type!=='hashchange'||event.oldURL!==owner.from||event.newURL!==owner.to||
+    location.href!==owner.to||currentPage!=='tips'||guideViewSequence!==owner.sequence||!owner.navigation||
+    owner.navigation.defaultPrevented||owner.click.defaultPrevented||
+    !tipsManaPair(owner,entry,entry&&nav?.entries()[entry.index-1],true)){
+  tipsManaPending=null;return;
+ }
+ owner.destinationKey=entry.key;
+}
+function commitTipsManaDeparture(id,row,button){
+ const owner=tipsManaPending;tipsManaPending=null;
+ if(!owner)return;
+ const nav=window.navigation,entry=nav?.currentEntry;
+ const detail=row?.querySelector('[data-current-support-roster-detail="1.0.1"]');
+ if(id!==owner.id||currentPage!=='search-roadmap'||guideViewSequence!==owner.sequence+1||location.href!==owner.to||
+    owner.click.defaultPrevented||entry?.key!==owner.destinationKey||
+    !tipsManaPair(owner,entry,entry&&nav?.entries()[entry.index-1],true)||
+    !row?.isConnected||row.dataset.eid!==id||!row.closest('#page-search-roadmap.active #container-global')||
+    !row.classList.contains('open')||!button||button!==row.querySelector('.toggle-label')||
+    document.activeElement!==button||button.getAttribute('aria-expanded')!=='true'||
+    !detail||![...detail.getClientRects()].some(r=>r.width>0&&r.height>0))return;
+ tipsManaDeparture={...owner,sequence:guideViewSequence};
+}
+function restoreTipsManaOrigin(event){
+ const owner=tipsManaDeparture;tipsManaDeparture=null;
+ if(!owner)return false;
+ const nav=window.navigation,entry=nav?.currentEntry,link=owner.link;
+ if(event?.isTrusted!==true||event.type!=='hashchange'||event.oldURL!==owner.to||event.newURL!==owner.from||
+    location.href!==owner.from||currentPage!=='search-roadmap'||guideViewSequence!==owner.sequence||
+    !tipsManaPair(owner,entry,entry&&nav?.entries()[entry.index+1],false)||
+    !link.isConnected||link!==tipsManaLink(owner.id)||link.href!==owner.to||
+    !link.closest('#page-tips details[open]:has(> .glossary) #tip-mana-sustain'))return false;
+ const departingFocus=document.activeElement,fromView=departingFocus?.closest('#page-search-roadmap.active');
+ const guard=new AbortController(),signal=guard.signal,stop=()=>guard.abort();
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+  window.addEventListener(type,e=>{if(e.isTrusted)stop();},{capture:true,passive:true,signal});
+ window.addEventListener('focusin',e=>{if(e.isTrusted&&e.target!==link)stop();},{capture:true,passive:true,signal});
+ routeToGuideView('tips',()=>{
+  goPageReady('tips',false,true);
+  const seq=guideViewSequence;
+  const place=()=>{
+   const entry=nav.currentEntry,active=document.activeElement,r=link.getClientRects()[owner.fragment];
+   if(signal.aborted||seq!==owner.sequence+1||seq!==guideViewSequence||location.href!==owner.from||
+      !tipsManaPair(owner,entry,entry&&nav.entries()[entry.index+1],false)||
+      !link.isConnected||link!==tipsManaLink(owner.id)||link.href!==owner.to||
+      !link.closest('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain')||
+      !(active===link||active===document.body||active===departingFocus&&fromView&&!active.getClientRects().length)||
+      !r||Math.abs(r.top+scrollY-owner.docTop)>8){stop();return;}
+   if(Math.abs(scrollY-owner.y)>1)window.scrollTo({top:owner.y,behavior:'instant'});
+   if(!tipsManaFragmentVisible(link,link.getClientRects()[owner.fragment])){stop();return;}
+   if(active!==link)link.focus({preventScroll:true});
+  };
+  place();requestAnimationFrame(()=>requestAnimationFrame(()=>{place();stop();}));
+ });
+ return true;
+}
 const MOMENTUM_CLASS_LINKS=[
  ['momentumClassOrigin','#chart-ascendancy a[data-momentum-ascendancy]','momentumAscendancy','#momentum-lab[open]'],
  ['momentumChangeOrigin','#momentum-changes-list a[data-momentum-change]','momentumChange','details[open]']
@@ -10583,7 +10697,29 @@ function revealTipsCraftingRolloutLink(link){
   window.scrollBy({top:-target,behavior:'instant'});
  }
 }
+// Native focus can leave a History shortcut fractionally outside the viewport.
+// Only the exact visible shortcut navigation owns this conditional reveal.
+function topHistoryRolloutLink(link){
+ if(!link?.matches?.('#page-p100.active > nav.history-upcoming-actions > a[href],#page-p100.active > #history-earlier-101-hotfixes[open] > nav.history-upcoming-actions > a[href]'))return false;
+ const hash=link.getAttribute('href');
+ return hash===link.hash&&Object.hasOwn(topHistoryShortcuts,hash)&&topHistoryShortcuts[hash]===link.id;
+}
+function revealTopHistoryRolloutLink(link){
+ if(currentPage!=='p100'||document.activeElement!==link||!link?.isConnected||!topHistoryRolloutLink(link))return;
+ const v=window.visualViewport;
+ const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+ const bottom=Math.min(innerHeight,(v?.offsetTop||0)+(v?.height||innerHeight));
+ const fragments=[...link.getClientRects()].filter(r=>r.height&&r.width);
+ if(!fragments.length||bottom<=top)return;
+ const first=Math.min(...fragments.map(r=>r.top)),last=Math.max(...fragments.map(r=>r.bottom));
+ if(first<top||last>bottom){
+  const dy=last-first<=bottom-top?(first+last-top-bottom)/2:first-top;
+  window.scrollBy({top:dy,behavior:'instant'});
+ }
+}
 function revealExactRolloutLink(link){
+ revealTopHistoryRolloutLink(link);
  revealTipsCraftingRolloutLink(link);
  revealClassCurrentTreeRolloutLink(link);
  revealHomeRolloutLink(link);
@@ -10591,7 +10727,7 @@ function revealExactRolloutLink(link){
 }
 document.addEventListener('focusin',event=>{
  const link=event.target;
- if(!event.isTrusted||!(homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link)||tipsCraftingRolloutLink(link))||!link.matches(':focus-visible'))return;
+ if(!event.isTrusted||!(topHistoryRolloutLink(link)||homeRolloutLink(link)||atlasHotfixRolloutLink(link)||classCurrentTreeRolloutLink(link)||classPatchChangeRolloutLink(link)||tipsCraftingRolloutLink(link))||!link.matches(':focus-visible'))return;
  const seq=guideViewSequence,hash=location.hash,guard=new AbortController();
  const cancel=e=>{if(e.isTrusted)guard.abort();};
  for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
@@ -10783,6 +10919,16 @@ document.addEventListener('click',event=>{
  history.pushState(destination,'',link.hash);
  handleHashRoute({oldURL});
 });
+// This single new History disclosure may hide the existing exact opener.
+// Only the already-authenticated paired History return may reopen it.
+function reopenEarlierHistoryShortcut(origin,link){
+ if(origin?.page!=='p100'||!link?.isConnected||!Object.hasOwn(topHistoryShortcuts,origin.to)||
+    topHistoryShortcuts[origin.to]!==origin.openerId||link.id!==origin.openerId||link.getAttribute('href')!==origin.to)return false;
+ const group=document.getElementById('history-earlier-101-hotfixes'),target=document.getElementById(origin.to.slice(1));
+ if(!group?.closest('#page-p100.active')||link.closest('details')!==group||target?.closest('details')!==group)return false;
+ group.open=true;
+ return true;
+}
 function restoreRolloutOrigin(event,treeVisit){
  const from=event?.oldURL?new URL(event.oldURL).hash:null;
  const departed=rolloutArrival,pending=rolloutPending;
@@ -10825,6 +10971,7 @@ function restoreRolloutOrigin(event,treeVisit){
    if(current&&archive){current.openGeneralLookup();archive.open=false;current.open=true;}
   }
   const link=document.querySelector(rolloutSelector(origin.page,origin.to,origin.openerId));
+  reopenEarlierHistoryShortcut(origin,link);
   if(!link?.getClientRects().length)return;
   link.focus({preventScroll:true});
   window.scrollTo({top:origin.y,behavior:'instant'});
@@ -10842,6 +10989,7 @@ function restoreRolloutOrigin(event,treeVisit){
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
  trackAnalyticsDrawerDeparture(event);
+ trackTipsManaDeparture(event);
  mediaPatchReturnDeparture=null;
  claimMediaPatchReturn(event);
  const mediaPatchDeparture=mediaPatchRouteOrigin(event);
@@ -10896,6 +11044,7 @@ function handleHashRoute(event) {
   const browseArrival=history.state?.currentSupportBrowseArrival;
   activeCurrentSupportBrowse=location.hash==='#page=search-roadmap'&&browseArrival?.document===CURRENT_SUPPORT_BROWSE_DOCUMENT?browseArrival:null;
   if(restoreAnalyticsDrawerOrigin(event))return;
+  if(restoreTipsManaOrigin(event))return;
   if(restoreSkillSynergyItemOrigin(event)||restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event)||restoreMomentumClassOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event)||restoreHomePatchOrigin(event)||restoreHomePlaystyleOrigin(event))return;
@@ -11341,6 +11490,7 @@ function handleHashRoute(event) {
         setEntryOpen(row,true,true);
         const button=row.querySelector('.toggle-label');
         button?.focus({preventScroll:true});revealGuideFocus(button);
+        commitTipsManaDeparture(h,row,button);
       });
     });
   } else if (DATA.entries.some(e => e.id === h)||DATA.entry_aliases?.[h]||DATA.withdrawn_entries?.[h]) {

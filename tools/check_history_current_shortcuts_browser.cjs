@@ -8,11 +8,57 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.goto(base+'#page=p100');
   const page=p.locator('#page-p100.active'),start=page.locator('#history-search-jump');
   const latest=page.locator('#history-101-hotfix9-jump'),prior8=page.locator('#history-101-hotfix8-jump'),prior7=page.locator('#history-101-hotfix7-jump'),prior6=page.locator('#history-101-hotfix6-jump'),prior5=page.locator('#history-101-hotfix5-jump'),prior4=page.locator('#history-101-hotfix4-jump'),prior3=page.locator('#history-101-hotfix3-jump'),prior2=page.locator('#history-101-hotfix2-jump'),prior101=page.locator('#history-101-hotfix-jump'),patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
+  const earlier=page.locator('#history-earlier-101-hotfixes'),earlierSummary=earlier.locator(':scope > summary');
+  const olderLinks=[prior8,prior7,prior6,prior5,prior4,prior3,prior2,prior101];
   const focus=locator=>locator.evaluate(el=>el===document.activeElement);
   const hit=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
   await start.waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(latest),true);
   assert.ok(await latest.evaluate(el=>el.getBoundingClientRect().height>=44));
+  assert.equal(await earlier.evaluate(el=>el.open),false);
+  assert.equal(await page.locator(':scope > nav.history-upcoming-actions > a').count(),4);
+  assert.equal(await page.locator('#history-hotfix-101-36526').isVisible(),true);
+  assert.equal(await page.locator('#history-patch-101-24252').isVisible(),true);
+  // A closed native details can retain descendant ClientRects in Firefox.
+  // Require actual hidden/non-hittable descendants and compact occupied space.
+  const noClosedHit=el=>{
+   const group=el.closest('#history-earlier-101-hotfixes');
+   if(!group||group.open||el.closest('details')!==group)return false;
+   return [...el.getClientRects()].every(r=>{
+    const left=Math.max(0,r.left),right=Math.min(innerWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+    if(!(right>left&&bottom>top))return true;
+    return !el.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2));
+   });
+  };
+  for(const link of olderLinks){
+   assert.equal(await link.count(),1);assert.equal(await link.isVisible(),false);
+   assert.ok(await link.evaluate(el=>el.parentElement.matches('nav.history-upcoming-actions')&&el.parentElement.parentElement.id==='history-earlier-101-hotfixes'));
+   assert.ok(await link.evaluate(noClosedHit));
+  }
+  const sections=earlier.locator(':scope > section');
+  assert.equal(await sections.count(),8);
+  for(const section of await sections.all()){
+   assert.equal(await section.isVisible(),false);assert.ok(await section.evaluate(noClosedHit));
+  }
+  const collapsed=await earlier.evaluate(group=>{
+   const summary=group.querySelector(':scope > summary'),s=getComputedStyle(group),t=getComputedStyle(summary);
+   const px=x=>parseFloat(x)||0;
+   const expected=summary.getBoundingClientRect().height+px(s.borderTopWidth)+px(s.borderBottomWidth)+px(s.paddingTop)+px(s.paddingBottom)+px(t.marginTop)+px(t.marginBottom);
+   return {actual:group.getBoundingClientRect().height,expected,open:group.open};
+  });
+  assert.equal(collapsed.open,false);
+  assert.ok(collapsed.expected>=44&&Math.abs(collapsed.actual-collapsed.expected)<=1,JSON.stringify(collapsed));
+  await p.keyboard.press('Tab');assert.equal(await focus(patch),true);
+  await earlierSummary.scrollIntoViewIfNeeded();await earlierSummary.focus();
+  assert.ok(await earlierSummary.evaluate(el=>el.getBoundingClientRect().height>=44));assert.ok(await hit(earlierSummary));
+  // A real Tab skips the entire closed group, not just a synthetic rect check.
+  const nextCurrentSource=page.locator(':scope > section[aria-labelledby="history-patch-101-24252"] a[href="https://pathofexile2.com/community/post/24252"]');
+  assert.equal(await nextCurrentSource.count(),1);assert.equal(await nextCurrentSource.isVisible(),true);
+  await p.keyboard.press('Tab');assert.equal(await focus(nextCurrentSource),true);
+  await p.keyboard.press('Shift+Tab');assert.equal(await focus(earlierSummary),true);
+  assert.equal(await earlier.evaluate(el=>el.open),false);assert.ok(await hit(earlierSummary));
+  await p.keyboard.press('Enter');assert.equal(await earlier.evaluate(el=>el.open),true);
+  await p.keyboard.press('Tab');assert.equal(await focus(prior8),true);assert.ok(await hit(prior8));
   assert.ok(await prior8.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior7.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await prior6.evaluate(el=>el.getBoundingClientRect().height>=44));
@@ -59,6 +105,10 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
     await p.waitForFunction(id=>document.activeElement?.id===id,hash.slice(1));
     assert.ok(await hit(dest),hash);
     assert.equal(new URL(p.url()).hash,hash);
+    if(link===prior8){
+     await earlierSummary.press('Enter');assert.equal(await earlier.evaluate(el=>el.open),false);
+     assert.equal(await link.isVisible(),false);
+    }
     stage='back';
     await p.goBack();
     // The original focus wait and the existing two-frame restore share one
@@ -72,6 +122,18 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
      return location.hash==='#page=p100'&&document.activeElement===el&&r&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     },openerId,{timeout:remaining(returnDeadline)});
     assert.ok(await hit(link),hash);
+    if(olderLinks.includes(link))assert.equal(await earlier.evaluate(el=>el.open),true);
+    if(link===prior8){
+     // Revisit the exact old heading and return to the same opener once more.
+     await p.goForward();await p.waitForFunction(id=>document.activeElement?.id===id,hash.slice(1));
+     assert.equal(new URL(p.url()).hash,hash);assert.ok(await hit(dest),hash);
+     await p.goBack();
+     const secondReturnDeadline=performance.now()+16000;
+     await p.waitForFunction(id=>document.activeElement?.id===id,openerId,{timeout:remaining(secondReturnDeadline)});
+     assert.equal(new URL(p.url()).hash,'#page=p100');await paintWithin(secondReturnDeadline);
+     await p.waitForFunction(id=>{const el=document.getElementById(id),r=el?.getBoundingClientRect();return location.hash==='#page=p100'&&document.activeElement===el&&r&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));},openerId,{timeout:remaining(secondReturnDeadline)});
+     assert.ok(await hit(link),hash);assert.equal(await earlier.evaluate(el=>el.open),true);
+    }
    }catch(error){
     try{
      const after=await bounded(geometry(),1000);
@@ -85,8 +147,21 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.locator('#history-hotfix-101-36526').waitFor();
   assert.equal(await p.locator('#history-hotfix-101-36526').innerText(),'1.0.1 Hotfix 9');
   assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-36526"] a[href="https://pathofexile2.com/community/post/36526"]').count(),1);
+  await earlierSummary.press('Enter');assert.equal(await earlier.evaluate(el=>el.open),false);
   await p.goto(base+'#history-hotfix-101-35082');
   await p.locator('#history-hotfix-101-35082').waitFor();
+  await p.waitForFunction(id=>document.activeElement?.id===id,'history-hotfix-101-35082');
+  assert.equal(await earlier.evaluate(el=>el.open),true);assert.ok(await hit(p.locator('#history-hotfix-101-35082')));
+  if(width===320){
+   // Same existing page, fresh document and deferred History at the exact old hash.
+   await p.addInitScript(()=>window.addEventListener('DOMContentLoaded',()=>{document.documentElement.style.fontSize='200%';},{once:true}));
+   await p.reload({waitUntil:'commit'});
+   await p.waitForFunction(id=>document.activeElement?.id===id,'history-hotfix-101-35082');
+   assert.equal(await p.evaluate(()=>document.documentElement.style.fontSize),'200%');
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.equal(new URL(p.url()).hash,'#history-hotfix-101-35082');
+   assert.equal(await earlier.evaluate(el=>el.open),true);assert.ok(await hit(p.locator('#history-hotfix-101-35082')));
+  }
   assert.equal(await p.locator('#history-hotfix-101-35082').innerText(),'1.0.1 Hotfix 8');
   assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-35082"] a[href="https://pathofexile2.com/community/post/35082"]').count(),1);
   assert.deepEqual(await p.locator('section[aria-labelledby="history-hotfix-101-35082"] [data-hotfix8-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix8Entry)),["p101-hf8-sevira-first-kill-level","p101-hf8-oriana-eldra-fight-damage","p101-hf8-augment-stash-search","p101-hf8-dreamers-wrath-controller-set","p101-hf8-controller-gemcutting-popups","p101-hf8-disabled-skills-weapon-sets"]);
@@ -119,8 +194,21 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.locator('#history-hotfix-101-24659').waitFor();
   assert.equal(await p.locator('#history-hotfix-101-24659').innerText(),'1.0.1 Hotfix 2');
   assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-24659"] a[href="https://pathofexile2.com/community/post/24659"]').count(),1);
+  await earlierSummary.press('Enter');assert.equal(await earlier.evaluate(el=>el.open),false);
   await p.goto(base+'#history-hotfix-101-24401');
   await p.locator('#history-hotfix-101-24401').waitFor();
+  await p.waitForFunction(id=>document.activeElement?.id===id,'history-hotfix-101-24401');
+  assert.equal(await earlier.evaluate(el=>el.open),true);assert.ok(await hit(p.locator('#history-hotfix-101-24401')));
+  if(width===1920){
+   // Same existing page, fresh document and deferred History at the exact old hash.
+   await p.addInitScript(()=>window.addEventListener('DOMContentLoaded',()=>{document.documentElement.style.fontSize='200%';},{once:true}));
+   await p.reload({waitUntil:'commit'});
+   await p.waitForFunction(id=>document.activeElement?.id===id,'history-hotfix-101-24401');
+   assert.equal(await p.evaluate(()=>document.documentElement.style.fontSize),'200%');
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.equal(new URL(p.url()).hash,'#history-hotfix-101-24401');
+   assert.equal(await earlier.evaluate(el=>el.open),true);assert.ok(await hit(p.locator('#history-hotfix-101-24401')));
+  }
   assert.equal(await p.locator('#history-hotfix-101-24401').innerText(),'1.0.1 Hotfix');
   assert.equal(await p.locator('section[aria-labelledby="history-hotfix-101-24401"] a[href="https://pathofexile2.com/community/post/24401"]').count(),1);
   await p.goto(base+'#history-patch-100c-12865');
