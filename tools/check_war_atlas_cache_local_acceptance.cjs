@@ -18,6 +18,26 @@ async function exactStaticShell(){
 const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache-v4/'+s+'.json',target).href,s]));
 const now=new Date(Date.parse(newest)+60000);
 const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>{const e=document.getElementById(id);return e&&(e.innerText.includes(text)||(id==='status'&&e.querySelector('time')?.dateTime===text));},[id,text],{timeout:10000});
+async function recordOwnerColumn(p,shown){
+ const state=await p.evaluate(()=>{
+  const table=document.querySelector('#records-disclosure .records-scroll table'),heading=document.getElementById('record-owner-heading');
+  const rows=[...document.querySelectorAll('#castle-records tr')],headers=[...table.querySelectorAll('thead th')];
+  const hidden=n=>n.hidden&&getComputedStyle(n).display==='none'&&n.getClientRects().length===0;
+  const visible=n=>!n.hidden&&getComputedStyle(n).display!=='none'&&n.getClientRects().length>0;
+  return {open:table.closest('details').open,headers:headers.map(n=>n.textContent),exactHeader:headers[3]===heading,
+   seven:rows.every(row=>row.children.length===7),count:rows.length,
+   ownerHidden:hidden(heading)&&rows.every(row=>hidden(row.children[3])),
+   ownerVisible:visible(heading)&&rows.every(row=>visible(row.children[3])),
+   othersVisible:headers.every((n,i)=>i===3||visible(n))&&rows.every(row=>[...row.children].every((n,i)=>i===3||visible(n))),
+   ownerValues:rows.filter(row=>row.children[3].textContent.startsWith('Fictional-')).map(row=>[row.children[0].textContent,row.children[3].textContent]),
+   ownerImages:rows.reduce((n,row)=>n+row.children[3].querySelectorAll('img').length,0)};
+ });
+ A.ok(state.open&&state.exactHeader&&state.seven&&state.count>0&&state.othersVisible,JSON.stringify({shown,state}));
+ A.deepEqual(state.headers,['Castle','Block','Faction','Recorded owner','Strength','Commanders','Flags']);
+ A.equal(state.ownerHidden,!shown);A.equal(state.ownerVisible,shown);A.equal(state.ownerImages,0);
+ if(shown)A.deepEqual(state.ownerValues,[['#0','Fictional-Café#0001'],['#1','Fictional-Café#0001'],['#2','Fictional-<img src=x onerror=alert(1)>#0002']]);
+ else A.deepEqual(state.ownerValues,[]);
+}
 async function noOverflow(p){
  const state=await p.evaluate(()=>{
   const doc=document.documentElement,table=document.querySelector('.records-scroll'),rect=table?.getBoundingClientRect();
@@ -278,6 +298,7 @@ async function fitPoint(p,bx,by){
     }
     await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     await p.locator('#about-data summary').press('Enter');A.ok(await p.locator('#source-line').isVisible());A.match(await p.locator('#source-times').innerText(),new RegExp(newest));
+    await recordOwnerColumn(p,false);A.equal(h.rawCalls(),0);
     // Missing flags are unknown, not a reason to disable the newest filter.
     const newestAttack=p.locator('#attacks-only');
     A.ok(await newestAttack.isEnabled());A.equal(await newestAttack.isChecked(),false);
@@ -414,6 +435,7 @@ async function fitPoint(p,bx,by){
      ['Fictional-<img src=x onerror=alert(1)>#0002','1 castle · 4 stationed commanders · Karui']
     ]);
     A.equal(await rankList.locator('img').count(),0);A.equal(await rankScroll.count(),1);A.ok(await rankScroll.isVisible());
+    await recordOwnerColumn(p,true);A.equal(h.rawCalls(),1);
     A.equal(await lookup.innerText(),'Hide owners');A.equal(await rankButton.innerText(),'Hide leaderboard owners');
     A.ok(await rankButton.evaluate(e=>e===document.activeElement));
     await p.keyboard.press('Tab');A.ok(await rankScroll.evaluate(e=>e===document.activeElement));
@@ -422,6 +444,7 @@ async function fitPoint(p,bx,by){
     await rankZoom.evaluate(e=>e.remove());A.equal(h.rawCalls(),1);
     // Both controls manage the same verified overlay. Hiding clears every rank without refetching.
     await rankButton.press('Enter');A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);A.equal(h.rawCalls(),1);
+    await recordOwnerColumn(p,false);
     A.equal(await lookup.innerText(),'Show owners');
     A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'idle');A.equal(await p.locator('#owner-fetch-status').getAttribute('data-idle'),'true');
     await lookup.press('Enter');await waitText(p,'owner-fetch-status','3 of 100 castles have a reported owner.');A.equal(h.rawCalls(),2);
@@ -483,6 +506,7 @@ async function fitPoint(p,bx,by){
     A.equal(await lookup.isEnabled(),false);A.equal(await newestAttack.isEnabled(),false);A.equal(await newestAttack.isChecked(),false);A.doesNotMatch(await p.locator('#castle-records').innerText(),/Fictional-Café|Fictional-<img/);
     A.equal(await rankButton.isEnabled(),false);A.equal(await rankList.locator('li').count(),0);A.equal(await rankScroll.count(),0);
     A.doesNotMatch(await p.locator('.leaderboard').innerText(),/Fictional-Café|Fictional-<img/);
+    await recordOwnerColumn(p,false);
     A.equal(h.requests.length,noPoll,'expiry must make no requests');
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     await p.locator('#background-mode').selectOption('decorative');await noOverflow(p);
@@ -562,6 +586,7 @@ async function fitPoint(p,bx,by){
     const historyChoice=p.locator('#history-select'),ownerInput=p.locator('#owner-query');
     await historyChoice.selectOption(firstOld);await waitText(p,'status',firstOld);
     A.equal(await p.locator('#status').getAttribute('data-state'),'historical');
+    await recordOwnerColumn(p,false);A.equal(h.rawCalls(),0);
     A.ok(await attack.isEnabled());A.equal(await attack.isChecked(),false);
     A.equal(await p.locator('#attack-status').innerText(),'1 castle reported under attack; 2 of 100 have an explicit attack flag. Saved observation only. Missing flags do not mean castles were safe. Search matches and weapon flags remain visible when filtering.');
     A.equal(await p.locator('#show-owners').isEnabled(),false);A.equal(await p.locator('#leaderboard-owners').isEnabled(),false);
@@ -685,6 +710,7 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);await noOverflow(p);
     await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     A.equal(await p.locator('#castle-records tr').count(),100);
+    await recordOwnerColumn(p,false);A.equal(h.rawCalls(),0);
     const row=p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="43"]')});
     A.deepEqual(await row.locator('td').allTextContents(),['#43','1, 16','Destroyed · recorded faction: Maraketh','Owner not shown','Not in play','Not in play','Destroyed (not in play)']);
     const opt=p.locator('#castle-select option[value="43"]');
@@ -893,6 +919,7 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#records-disclosure').getAttribute('open'),null);
     await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());
     A.equal(await p.locator('#castle-records tr').count(),100);
+    await recordOwnerColumn(p,false);
     const actualRecordText=await p.locator('#castle-records').innerText();A.ok(actualRecordText.trim().length>0);
     A.doesNotMatch(actualRecordText,/Fictional-Café|Fictional-<img|Synthetic public cache leak|Synthetic historical leak/);
     A.equal(await p.locator('#leaderboard-list li').count(),0);A.equal(await p.getByRole('region',{name:'Player rankings'}).count(),0);

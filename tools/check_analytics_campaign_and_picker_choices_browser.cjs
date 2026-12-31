@@ -126,6 +126,13 @@ for(const width of [320,390,1920]){
    A.equal(await link.getAttribute('href'),'#page='+id);
    await link.scrollIntoViewIfNeeded();
    A.ok(await link.evaluate(n=>{const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return r.height>=44&&r.width>=44&&r.left>=-.5&&r.right<=innerWidth+.5&&x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&n.contains(document.elementFromPoint(x,y));}),label+' is a visible touch target');
+   await link.evaluate(a=>{
+    a.addEventListener('click',event=>{
+     const r=a.getBoundingClientRect(),entry=navigation.currentEntry;
+     a.kocDrawerOrigin={trusted:event.isTrusted,focused:document.activeElement===a,y:scrollY,top:r.top,
+      visible:analyticsDrawerVisible(a),key:entry.key,index:entry.index};
+    },{capture:true,once:true});
+   });
    await link.press('Enter');
    await p.locator('#page-'+id+'.active').waitFor();
    A.equal(new URL(p.url()).hash,'#page='+id);
@@ -133,6 +140,15 @@ for(const width of [320,390,1920]){
    await draw.waitFor();
    A.equal(new URL(p.url()).hash,'#page=analytics');
    A.notEqual(await draw.getAttribute('open'),null);
+   const origin=await link.evaluate(a=>a.kocDrawerOrigin);
+   A.ok(origin?.trusted&&origin.focused&&origin.visible&&origin.key&&Number.isInteger(origin.index),label+' exact native keyboard departure');
+   await p.waitForFunction(({id,origin})=>{
+    const a=document.querySelector('#page-analytics.active .coverage-drawer[open] a[href="#page='+id+'"]'),entry=navigation.currentEntry;
+    if(!a)return false;
+    const r=a.getBoundingClientRect();
+    return entry.key===origin.key&&entry.index===origin.index&&document.activeElement===a&&analyticsDrawerVisible(a)&&
+     Math.abs(scrollY-origin.y)<=8&&Math.abs(r.top-origin.top)<=8;
+   },{id,origin});
   }
   try{
    const evidence=await p.evaluate(()=>window.__kocAnalyticsPassiveTrace?.()||null);

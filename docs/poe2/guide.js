@@ -4038,6 +4038,7 @@ function initGuideView(id){
   initLaunchPlan();initDiscordPlayQuestTip();initPagePatchHistory("tips");initTipsStandaloneBack();
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
+  initAnalyticsDrawerBack();
   document.getElementById('page-analytics').addEventListener('click',rememberMomentumClassOrigin);
   document.getElementById('chart-ascendancy').addEventListener('focusin',revealMomentumScoreFocus);
   document.getElementById('momentum-changes-list').addEventListener('focusin',revealMomentumChangeFocus);
@@ -4376,6 +4377,37 @@ function restoreCurrentSupportBrowseOrigin(event){
  return true;
 }
 let activeCurrentSupportBrowse=null;
+// A local receipt belongs only to the explicit Picker history entry. Do not read
+// it on normal navigation or traversal; mounted views already keep their choices.
+const SYNERGY_RELOAD_HASH='#skill-synergy',SYNERGY_RELOAD_KEY='synergyReloadSelection';
+const skillSynergyReloadBoot=location.hash===SYNERGY_RELOAD_HASH&&performance.getEntriesByType('navigation')[0]?.type==='reload';
+function synergyReloadValues(receipt){
+ if(!receipt||typeof receipt!=='object'||Array.isArray(receipt)||
+    Object.keys(receipt).length!==3||!Object.hasOwn(receipt,'version')||!Object.hasOwn(receipt,'hash')||!Object.hasOwn(receipt,'values')||
+    receipt.version!==1||receipt.hash!==SYNERGY_RELOAD_HASH||!Array.isArray(receipt.values)||receipt.values.length!==3||Object.keys(receipt.values).length!==3||
+    ![0,1,2].every(i=>Object.hasOwn(receipt.values,i))||
+    !receipt.values.every((v,i)=>typeof v==='string'&&v.length<=80&&/^[a-z0-9-]*$/.test(v)&&(i!==0||v!=='')))return null;
+ return receipt.values.slice();
+}
+function synergyReloadState(state,values){
+ if(state!==null&&(typeof state!=='object'||Array.isArray(state)))return null;
+ const next={...state};
+ if(values){
+  const receipt={version:1,hash:SYNERGY_RELOAD_HASH,values};
+  if(!synergyReloadValues(receipt))return null;
+  next[SYNERGY_RELOAD_KEY]=receipt;
+ }else{
+  if(!Object.hasOwn(next,SYNERGY_RELOAD_KEY))return null;
+  delete next[SYNERGY_RELOAD_KEY];
+ }
+ return next;
+}
+function synergyReloadEligible(boot,sequence,hash){
+ return boot===true&&sequence===1&&hash===SYNERGY_RELOAD_HASH;
+}
+function synergyReloadOwnsChange(trusted,page,hash,open,connected){
+ return trusted===true&&page==='p100'&&hash===SYNERGY_RELOAD_HASH&&open===true&&connected===true;
+}
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
  if(!picker)return;
@@ -4584,8 +4616,34 @@ function initSkillSynergy(){
   select.value=ids.includes(old)?old:"";
   render(old&&!select.value?old:"");
  }
- [primary,secondary].forEach(control=>control.addEventListener("change",refreshOptions));
- select.addEventListener("change",()=>render());
+ const hasOption=(control,value)=>[...control.options].some(o=>o.value===value&&!o.disabled);
+ function writeReloadSelection(values){
+  const next=synergyReloadState(history.state,values);
+  if(next===null)return;
+  try{history.replaceState(next,'',location.href);}catch{/* The Picker still works if local entry state cannot be saved. */}
+ }
+ function rememberReloadSelection(event){
+  if(!synergyReloadOwnsChange(event.isTrusted,currentPage,location.hash,picker.open,picker.isConnected))return;
+  const values=[primary.value,secondary.value,select.value];
+  if(values[0]&&values.every((v,i)=>hasOption([primary,secondary,select][i],v)))writeReloadSelection(values);
+  else writeReloadSelection(null);
+ }
+ [primary,secondary].forEach(control=>control.addEventListener("change",event=>{refreshOptions();rememberReloadSelection(event);}));
+ select.addEventListener("change",event=>{render();rememberReloadSelection(event);});
+ // The first lazy route of a genuine reload is the only restore owner.
+ // A later route, even on a document whose initial navigation was reload,
+ // cannot consume a receipt. Never mutate or delete another history owner.
+ const restoreOwner=synergyReloadEligible(skillSynergyReloadBoot,guideViewSequence,location.hash);
+ const ownerState=history.state;
+ const stored=restoreOwner&&ownerState&&Object.hasOwn(ownerState,SYNERGY_RELOAD_KEY)?ownerState[SYNERGY_RELOAD_KEY]:null;
+ const saved=synergyReloadValues(stored);
+ if(saved&&hasOption(primary,saved[0])&&hasOption(secondary,saved[1])){
+  primary.value=saved[0];secondary.value=saved[1];
+  refreshOptions();
+  if(hasOption(select,saved[2])){select.value=saved[2];render();return;}
+  primary.value='';secondary.value='';select.value='';
+ }
+ if(restoreOwner&&history.state&&Object.hasOwn(history.state,SYNERGY_RELOAD_KEY))writeReloadSelection(null);
  refreshOptions();
 }
 function guidePageHeading(id){
@@ -6991,6 +7049,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    visit.homePages=true;
    if(restoreFocus&&homePagesOrigin&&pagesToggle.getClientRects().length)visit.homePagesOrigin=homePagesOrigin;
   }
+  commitAnalyticsDrawerDeparture(pageId,updateHash);
 }
 
 // Use auto for ordinary scrolling so the CSS motion preference controls animation.
@@ -9981,6 +10040,110 @@ function restoreHistoryGemTipOrigin(event){
  });
  return true;
 }
+// A native keyboard departure from one of the four existing Analytics links
+// may return focus only to that exact, still-open drawer and adjacent entry.
+const ANALYTICS_DRAWER_PAGES=Object.freeze(['p100','classes','search-roadmap','archive']);
+let analyticsDrawerPending=null,analyticsDrawerDeparture=null;
+function analyticsDrawerPair(owner,entry,neighbor,forward){
+ if(!owner||!entry||!neighbor)return false;
+ return forward?entry.url===owner.to&&neighbor.url===owner.from&&neighbor.key===owner.sourceKey&&
+  neighbor.index===owner.sourceIndex&&entry.index===owner.sourceIndex+1&&!!entry.key&&entry.key!==owner.sourceKey:
+  entry.url===owner.from&&entry.key===owner.sourceKey&&entry.index===owner.sourceIndex&&
+  neighbor.url===owner.to&&neighbor.key===owner.destinationKey&&neighbor.index===owner.sourceIndex+1;
+}
+function analyticsDrawerVisible(link){
+ const r=link.getBoundingClientRect(),bottom=visualViewport?.height||innerHeight;
+ return r.width>0&&r.height>0&&r.top>=globalSearchViewportTop()-.5&&r.bottom<=bottom+.5&&
+  link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+}
+function initAnalyticsDrawerBack(){
+ const drawer=document.querySelector('#page-analytics .coverage-drawer');
+ if(!drawer)return;
+ window.navigation?.addEventListener('navigate',event=>{
+  const owner=analyticsDrawerPending;
+  if(!owner)return;
+  if(!event.isTrusted||event.defaultPrevented||event.navigationType!=='push'||event.hashChange!==true||
+     event.destination.sameDocument!==true||event.destination.url!==owner.to||event.sourceElement!==owner.link||
+     location.href!==owner.from||window.navigation.currentEntry?.key!==owner.sourceKey){
+   analyticsDrawerPending=null;return;
+  }
+  owner.navigation=event;
+ });
+ for(const page of ANALYTICS_DRAWER_PAGES){
+  const link=drawer.querySelector('a[href="#page='+page+'"]');
+  if(!link)continue;
+  let enter=false;
+  link.addEventListener('keydown',e=>{
+   enter=e.isTrusted&&e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&
+    !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&document.activeElement===link;
+  });
+  for(const type of ['keyup','blur','pointerdown'])link.addEventListener(type,()=>{enter=false;});
+  link.addEventListener('click',e=>{
+   const keyboard=enter||e.detail===0;enter=false;
+   analyticsDrawerPending=analyticsDrawerDeparture=null;
+   const entry=window.navigation?.currentEntry;
+   if(!e.isTrusted||!keyboard||!plainGemCatalogueClick(e)||!drawer.open||
+      currentPage!=='analytics'||location.hash!=='#page=analytics'||document.activeElement!==link||
+      !link.closest('#page-analytics.active')||!entry?.key||entry.url!==location.href||
+      !Number.isInteger(entry.index)||!analyticsDrawerVisible(link))return;
+   analyticsDrawerPending={link,page,from:location.href,to:link.href,sourceKey:entry.key,sourceIndex:entry.index,
+    sequence:guideViewSequence,y:scrollY,docTop:link.getBoundingClientRect().top+scrollY,click:e};
+  });
+ }
+}
+for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide'])
+ window.addEventListener(type,e=>{if(e.isTrusted)analyticsDrawerPending=null;},{capture:true,passive:true});
+function trackAnalyticsDrawerDeparture(event){
+ const owner=analyticsDrawerPending;
+ if(!owner)return;
+ const nav=window.navigation,entry=nav?.currentEntry;
+ if(event?.isTrusted!==true||event.type!=='hashchange'||event.oldURL!==owner.from||event.newURL!==owner.to||
+    location.href!==owner.to||currentPage!=='analytics'||guideViewSequence!==owner.sequence||!owner.navigation||owner.navigation.defaultPrevented||owner.click.defaultPrevented||
+    !analyticsDrawerPair(owner,entry,entry&&nav?.entries()[entry.index-1],true)){
+  analyticsDrawerPending=null;return;
+ }
+ owner.destinationKey=entry.key;
+}
+function commitAnalyticsDrawerDeparture(page,updateHash){
+ const owner=analyticsDrawerPending;analyticsDrawerPending=null;
+ if(!owner)return;
+ const nav=window.navigation,entry=nav?.currentEntry;
+ if(updateHash||page!==owner.page||currentPage!==page||guideViewSequence!==owner.sequence+1||
+    location.href!==owner.to||owner.click.defaultPrevented||entry?.key!==owner.destinationKey||
+    !analyticsDrawerPair(owner,entry,entry&&nav?.entries()[entry.index-1],true))return;
+ analyticsDrawerDeparture={...owner,sequence:guideViewSequence};
+}
+function restoreAnalyticsDrawerOrigin(event){
+ const owner=analyticsDrawerDeparture;analyticsDrawerDeparture=null;
+ if(!owner)return false;
+ const nav=window.navigation,entry=nav?.currentEntry;
+ if(event?.isTrusted!==true||event.type!=='hashchange'||event.oldURL!==owner.to||event.newURL!==owner.from||
+    location.href!==owner.from||currentPage!==owner.page||guideViewSequence!==owner.sequence||
+    !analyticsDrawerPair(owner,entry,entry&&nav?.entries()[entry.index+1],false))return false;
+ if(!owner.link.isConnected||!owner.link.closest('#page-analytics .coverage-drawer[open]'))return false;
+ const departingFocus=document.activeElement,fromView=departingFocus?.closest('#page-'+owner.page+'.active');
+ const guard=new AbortController(),signal=guard.signal,stop=()=>guard.abort();
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+  window.addEventListener(type,e=>{if(e.isTrusted)stop();},{capture:true,passive:true,signal});
+ window.addEventListener('focusin',e=>{if(e.isTrusted&&e.target!==owner.link)stop();},{capture:true,passive:true,signal});
+ routeToGuideView('analytics',()=>{
+  goPageReady('analytics',false,true);
+  const link=owner.link,seq=guideViewSequence;
+  const place=()=>{
+   const entry=nav.currentEntry,active=document.activeElement;
+   if(signal.aborted||seq!==owner.sequence+1||seq!==guideViewSequence||location.href!==owner.from||
+      !analyticsDrawerPair(owner,entry,entry&&nav.entries()[entry.index+1],false)||
+      !link.isConnected||link.href!==owner.to||!link.closest('#page-analytics.active .coverage-drawer[open]')||
+      !(active===link||active===document.body||active===departingFocus&&fromView&&!active.getClientRects().length)||
+      Math.abs(link.getBoundingClientRect().top+scrollY-owner.docTop)>8){stop();return;}
+   if(Math.abs(scrollY-owner.y)>1)window.scrollTo({top:owner.y,behavior:'instant'});
+   if(!analyticsDrawerVisible(link)){stop();return;}
+   if(active!==link)link.focus({preventScroll:true});
+  };
+  place();requestAnimationFrame(()=>requestAnimationFrame(()=>{place();stop();}));
+ });
+ return true;
+}
 const MOMENTUM_CLASS_LINKS=[
  ['momentumClassOrigin','#chart-ascendancy a[data-momentum-ascendancy]','momentumAscendancy','#momentum-lab[open]'],
  ['momentumChangeOrigin','#momentum-changes-list a[data-momentum-change]','momentumChange','details[open]']
@@ -10551,6 +10714,7 @@ function restoreRolloutOrigin(event,treeVisit){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ trackAnalyticsDrawerDeparture(event);
  mediaPatchReturnDeparture=null;
  claimMediaPatchReturn(event);
  const mediaPatchDeparture=mediaPatchRouteOrigin(event);
@@ -10603,6 +10767,7 @@ function handleHashRoute(event) {
   if(restoreCurrentSupportBrowseOrigin(event))return;
   const browseArrival=history.state?.currentSupportBrowseArrival;
   activeCurrentSupportBrowse=location.hash==='#page=search-roadmap'&&browseArrival?.document===CURRENT_SUPPORT_BROWSE_DOCUMENT?browseArrival:null;
+  if(restoreAnalyticsDrawerOrigin(event))return;
   if(restoreSkillSynergyItemOrigin(event)||restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event)||restoreMomentumClassOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event)||restoreHomePatchOrigin(event)||restoreHomePlaystyleOrigin(event))return;
