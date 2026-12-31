@@ -70,6 +70,11 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   const english=p.locator('#quick-1-0-tips .starter-card').filter({has:p.getByRole('heading',{name:'Keep your language, use English item names',exact:true})});
   a.match(await english.innerText(),/without switching the rest of the game to English.*Global Search, choose Item catalogue and type the English name/s);
   a.equal(await english.getByRole('link',{name:/GGG: English item names/}).getAttribute('href'),'https://www.youtube.com/watch?v=QMb8xzK6GP0');
+  a.equal(await english.locator(':scope > p').first().innerText(),"On PC with mouse and keyboard, go to Options → UI → Items. Tick the English item-name option and save; its label may be translated. This works in 1.0 without switching the rest of the game to English. In Global Search, choose Item catalogue and type the English name you see in-game.");
+  a.deepEqual(await english.locator(':scope > p.release-notes a').evaluateAll(links=>links.map(a=>[a.href,a.target,a.rel])),[
+   ['https://www.youtube.com/watch?v=QMb8xzK6GP0','_blank','noopener noreferrer'],
+   ['https://pixeltwelve.com/guides/path-of-exile-2-english-item-names','_blank','noopener noreferrer']
+  ]);
   await p.goto(home+'#items');
   const itemScope=p.getByRole('button',{name:'Item catalogue',exact:true});await itemScope.and(p.locator('[aria-pressed=true]')).waitFor();
   await p.goto(home+'#page=tips');
