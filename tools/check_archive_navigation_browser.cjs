@@ -24,6 +24,127 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    await p.goto(base+'#page=archive');await expectFilters(p,'ALL','ALL');await expectDefaultLabel();
    await p.goBack();await expectFilters(p,'LEGACY050','CHECKED');await expectLegacyLabel();
    await p.goForward();await expectFilters(p,'ALL','ALL');await expectDefaultLabel();
+   // Exact canonical Archive result to Classes: preserve the disclosure, filters,
+   // ordered paging and genuine pointer/keyboard opener, not just the route.
+   const archive=p.locator('#page-archive.active'),results=archive.locator('#container-archive');
+   const archiveQuery=archive.locator('#search-archive'),trialId='p055-toc-1';
+   const archiveRow=id=>results.locator('[data-eid="'+id+'"]');
+   const archiveLink=id=>archiveRow(id).locator('a[data-entry-classes-link][href="#page=classes"]');
+   const archiveState=()=>archive.evaluate(page=>({
+    query:page.querySelector('#search-archive').value,version:page.querySelector('#ver-archive').value,
+    category:page.querySelector('#cat-archive').value,source:page.querySelector('#source-archive').value,
+    numeric:page.querySelector('#checked-gems-archive').checked,
+    verdict:page.querySelector('[data-vgroup="archive"] [aria-pressed="true"]').dataset.v,
+    ids:[...page.querySelectorAll('#container-archive .entry-row[data-eid]')].map(row=>row.dataset.eid),
+    count:page.querySelector('#count-archive').innerText,pager:page.querySelector('.result-pager')?.innerText||null,
+    offset:rowPages.archive.offset,key:rowPages.archive.key
+   }));
+   const archiveLinkPosition=link=>link.evaluate(e=>{
+    const r=e.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+     .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return {focus:document.activeElement===e,visible:r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&
+     r.top>=top&&r.bottom<=(window.visualViewport?.height||innerHeight),
+     hit:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),y:scrollY};
+   });
+   const restoreArchiveLink=async(id,snapshot,before,receipt)=>{
+    await p.goBack();await archive.waitFor();
+    const link=archiveLink(id),toggle=archiveRow(id).locator('.toggle-label');
+    await p.waitForFunction(id=>{
+     const row=[...document.querySelectorAll('#page-archive.active #container-archive .entry-row.open[data-eid]')].find(e=>e.dataset.eid===id);
+     const a=row?.querySelector('a[data-entry-classes-link][href="#page=classes"]'),r=a?.getBoundingClientRect();
+     return r&&document.activeElement===a&&r.width>0&&r.height>0&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },id);
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(new URL(p.url()).hash,'#page=archive');assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.deepEqual(await archiveState(),snapshot);
+    const after=await archiveLinkPosition(link);
+    assert.ok(after.visible&&after.focus&&after.hit,JSON.stringify({width,id,before,after}));
+    assert.ok(Math.abs(after.y-before.y)<=8,JSON.stringify({width,id,before,after}));
+    const origin=await p.evaluate(()=>history.state?.entryClassesOrigin);
+    assert.equal(origin.id,id);assert.equal(origin.documentId,receipt.documentId);assert.equal(origin.serial,receipt.serial);
+    assert.equal(origin.from,'#page=archive');assert.equal(origin.to,'#page=classes');
+   };
+   let archiveTrips=0;
+   const departure=async(id,keyboard)=>{
+    const row=archiveRow(id),toggle=row.locator('.toggle-label'),link=archiveLink(id);
+    await row.waitFor();await row.scrollIntoViewIfNeeded();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    if(keyboard)await toggle.press('Enter');else await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await link.scrollIntoViewIfNeeded();
+    if(keyboard)await link.focus();
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const before=await archiveLinkPosition(link),snapshot=await archiveState(),depth=await p.evaluate(()=>history.length);
+    assert.ok(before.visible&&before.hit&&(!keyboard||before.focus),JSON.stringify({width,id,before}));
+    assert.equal(new URL(p.url()).hash,'#page=archive');
+    if(keyboard)await p.keyboard.press('Enter');else await link.click();
+    await p.locator('#page-classes.active').waitFor();
+    assert.equal(new URL(p.url()).hash,'#page=classes');
+    const receipt=await p.evaluate(()=>history.state?.entryClassesArrival);
+    assert.equal(receipt.id,id);assert.equal(receipt.from,'#page=archive');assert.equal(receipt.to,'#page=classes');
+    assert.equal(await p.evaluate(()=>history.state?.entryClassesOrigin),undefined);
+    // Previous/Forward originally left this canonical Archive at the tip.
+    // A second deliberate departure after Back replaces its old forward entry.
+    assert.equal(await p.evaluate(()=>history.length),depth+(archiveTrips++?0:1));
+    await restoreArchiveLink(id,snapshot,before,receipt);
+    await p.goForward();await p.locator('#page-classes.active').waitFor();
+    assert.deepEqual(await p.evaluate(()=>history.state?.entryClassesArrival),receipt);
+    await restoreArchiveLink(id,snapshot,before,receipt);
+    assert.equal(await p.evaluate(()=>history.length),depth+(archiveTrips===1?1:0));
+    return {receipt,snapshot};
+   };
+   assert.equal(await archive.locator('#count-archive').innerText(),'Showing 1–25 of 377 matches');
+   const firstArchive=await departure(trialId,false);
+   assert.equal(firstArchive.snapshot.offset,0);assert.equal(firstArchive.snapshot.query,'');
+   assert.equal(await archiveRow(trialId).locator('.entry-detail .source-line a').getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/4000864');
+   // A new query retaining the same row must not rearm the old owner on Forward.
+   await archiveQuery.fill('Trial of Chaos');await archiveRow(trialId).waitFor();
+   const edited=await archiveState();assert.notEqual(edited.key,firstArchive.snapshot.key);assert.ok(edited.ids.includes(trialId));
+   await p.goForward();await p.locator('#page-classes.active').waitFor();
+   assert.equal(await p.evaluate(()=>activeEntryClassesArrival),null);
+   await p.goBack();await archive.waitFor();await archiveRow(trialId).waitFor();
+   assert.deepEqual(await archiveState(),edited);
+   assert.equal(await archiveRow(trialId).locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   assert.equal(await archiveLink(trialId).evaluate(a=>document.activeElement===a),false);
+   // The new intentional query can own a fresh trip; no query is stored in history.
+   const queried=await departure(trialId,true);assert.equal(queried.snapshot.query,'Trial of Chaos');
+   assert.notEqual(queried.receipt.serial,firstArchive.receipt.serial);
+   assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(history.state)),/Trial of Chaos/i);
+   // Even restoring the same query and reopening this same row cannot revive
+   // an earlier receipt after a real intervening filter edit.
+   await archiveQuery.fill('Trial of Chaos overhaul');
+   assert.notEqual((await archiveState()).key,queried.snapshot.key);
+   await archiveQuery.fill('Trial of Chaos');await archiveRow(trialId).waitFor();
+   assert.deepEqual(await archiveState(),queried.snapshot);
+   await archiveRow(trialId).locator('.toggle-label').press('Enter');
+   assert.equal(await archiveRow(trialId).locator('.toggle-label').getAttribute('aria-expanded'),'true');
+   await p.goForward();await p.locator('#page-classes.active').waitFor();
+   assert.equal(await p.evaluate(()=>activeEntryClassesArrival),null);
+   await p.goBack();await archive.waitFor();await archiveRow(trialId).waitFor();
+   assert.deepEqual(await archiveState(),queried.snapshot);
+   assert.equal(await archiveRow(trialId).locator('.toggle-label').getAttribute('aria-expanded'),'false');
+   assert.equal(await archiveLink(trialId).evaluate(a=>document.activeElement===a),false);
+   // A second-page exact historical identity and explicit version are retained.
+   await archiveQuery.fill('');await version.selectOption('0.5.5');
+   await results.locator('.result-pager').first().getByRole('button',{name:'Next →',exact:true}).press('Enter');
+   const pageTwoId='p055-item-2-soul-core-of-opiloti';
+   await archiveRow(pageTwoId).waitFor();assert.equal(await archive.locator('#count-archive').innerText(),'Showing 26–38 of 38 matches');
+   const pageTwo=await departure(pageTwoId,true);assert.equal(pageTwo.snapshot.offset,25);assert.equal(pageTwo.snapshot.version,'0.5.5');
+   // Exact old direct hash keeps its independent open-row path and never owns a canonical return.
+   await p.goto(base+'#'+trialId);
+   const direct=results.locator('[data-eid="'+trialId+'"].highlight');await direct.locator('.toggle-label').waitFor();
+   assert.equal(await direct.locator('.toggle-label').getAttribute('aria-expanded'),'true');
+   await archiveLink(trialId).press('Enter');await p.locator('#page-classes.active').waitFor();
+   assert.equal(await p.evaluate(()=>history.state?.entryClassesArrival),undefined);
+   await p.goBack();await direct.locator('.toggle-label').waitFor();
+   assert.equal(new URL(p.url()).hash,'#'+trialId);
+   assert.equal(await direct.locator('.toggle-label').getAttribute('aria-expanded'),'true');
+   await p.goto(base+'#page=p050');await expectFilters(p,'LEGACY050','CHECKED');
+   await archiveRow(trialId).locator('.toggle-label').press('Enter');
+   await archiveLink(trialId).press('Enter');await p.locator('#page-classes.active').waitFor();
+   assert.equal(await p.evaluate(()=>history.state?.entryClassesArrival),undefined);
+   await p.goBack();await expectFilters(p,'LEGACY050','CHECKED');
+   assert.equal(await archiveRow(trialId).locator('.toggle-label').getAttribute('aria-expanded'),'false');
    await p.goto(base+'#page=analytics');
    const view=p.locator('#page-analytics.active'), chart=view.locator('#chart-volatility');
    const tip=chart.locator('#patch-plot-tooltip');
