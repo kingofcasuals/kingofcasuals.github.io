@@ -22,11 +22,21 @@ async function frameBackdrop(p,page){
    parent:[parent.left,parent.top,parent.width,parent.height],stage:[r.left,r.top,r.width,r.height],image:[i.left,i.top,i.width,i.height],
    positioning:css.position,pointer:css.pointerEvents,mask:css.maskImage||css.webkitMaskImage,aria:stage.getAttribute('aria-hidden'),
    count:stage.querySelectorAll('img[src]').length,src:image.getAttribute('src'),natural:[image.naturalWidth,image.naturalHeight],
-   fit:art.objectFit,position:art.objectPosition,opacity:art.opacity,crop:[(1-w)*x/100,(1-h)*y/100,w,h]};
+   fit:art.objectFit,position:art.objectPosition,opacity:art.opacity,crop:[(1-w)*x/100,(1-h)*y/100,w,h],
+   shade:getComputedStyle(stage,'::after').backgroundColor};
  });
  const near=(a,b)=>Math.abs(a-b)<=1.5;
  const info=JSON.stringify({page,s});
  assert.deepEqual([s.view,s.src,s.natural,s.fit,s.position,s.count,s.aria,s.pointer,s.opacity],[page,src,[1920,1080],'cover',position,1,'true','none','1'],info);
+ // The decorative tint is a separate layer; the image/crop/opacity
+ // and all prior per-view real-image geometry assertions stay exact.
+ const shade=s.shade.match(/^rgba\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)$/);
+ assert.ok(shade,info);
+ const [red,green,blue,alpha]=shade.slice(1).map(Number);
+ if(page==='search-roadmap'){
+  assert.deepEqual([red,green,blue],[14,17,23],info);
+  assert.ok(Math.abs(alpha-.65)<=.002,info);
+ }else assert.equal(alpha,0,info);
  assert.ok(s.stage.every((v,j)=>near(v,s.image[j])),info);
  assert.ok(s.crop.every(Number.isFinite)&&s.crop.every(v=>v>=-.00001&&v<=1.00001)&&s.crop[2]>0&&s.crop[3]>0,info);
  if(s.width<=740){
