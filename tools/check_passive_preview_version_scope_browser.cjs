@@ -259,6 +259,35 @@ async function exactVisibleLink(link,context){
     a.equal(await query.inputValue(),'27417');
     a.ok(Math.abs((await manual.evaluate(()=>scrollY))-y)<=1,'late hidden tree must not move archived reading position');
    }finally{releaseManual();await manual.close();}
+   // Additional exact current-only inspector arms, with no existing plan.
+   // The original saved-plan fixture separately proves real native new tabs.
+   await p.goto(base+'#passive-node=27417');await old.getByRole('heading',{name:"Prospero's Pact",exact:true}).waitFor();
+   a.equal(await old.getByRole('link',{name:'Show this passive on map (opens in a new tab)',exact:true}).count(),0);
+   await p.goto(base+'#passive-node-101=root');await now.getByRole('heading',{name:'Tree connector',exact:true}).waitFor();
+   a.equal(await now.getByRole('link',{name:'Show this passive on map (opens in a new tab)',exact:true}).count(),0);
+   const key='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
+   for(const [id,mode,stat] of [['38105','core','15% increased maximum Energy Shield'],['64223','whole','20% increased maximum Energy Shield']]){
+    await p.goto(base+'#passive-node-101='+id);await now.getByRole('heading',{name:'Energy Shield',exact:true}).waitFor();
+    const show=now.getByRole('link',{name:'Show this passive on map (opens in a new tab)',exact:true});
+    const dest=base+'passive-map/?inspect='+id;
+    await now.locator('a[href="./passive-map/?inspect='+id+'"]').waitFor();
+    a.deepEqual(await show.evaluate(el=>[el.href,el.target,el.rel]),[dest,'_blank','noopener']);
+    a.equal(await p.evaluate(k=>localStorage.getItem(k),key),null);
+    await p.goto(dest);await p.locator('#node').getByRole('heading',{name:'Energy Shield',exact:true}).waitFor();
+    a.equal(await p.locator('#view').inputValue(),mode);
+    a.match(await p.locator('#node > p').first().innerText(),new RegExp('GGG 1[.]0[.]1 tree export · Node '+id+'$'));
+    a.equal(await p.locator('#node ul').first().innerText(),stat);
+    a.equal(await p.locator('#enable-planner').innerText(),'Enable planner');
+    a.ok(!await p.locator('#planner-identity').evaluate(el=>el.open));
+    a.ok(!await p.locator('#planner-summary').isVisible());a.ok(!await p.locator('#planner-actions').isVisible());
+    a.equal(await p.evaluate(k=>localStorage.getItem(k),key),null);
+    await p.waitForFunction(()=>{const e=document.querySelector('#node h2'),r=e.getBoundingClientRect();return e===document.activeElement&&r.height>0&&r.top>=0&&r.bottom<=innerHeight+.5&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+   }
+   await p.goto(base+'passive-map/?inspect=65535');
+   await p.locator('#planner-identity[open] #planner-class').waitFor();
+   a.equal(await p.locator('#node h2').innerText(),'Read a passive');
+   a.equal(await p.evaluate(k=>localStorage.getItem(k),key),null);
+   await p.locator('#planner-choose-cancel').press('Enter');
    console.log('PASS',engine,w,'visible preview scope, exact current correction, pinned source in optional details and working search');
   }finally{await p.close();}
  }

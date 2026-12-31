@@ -529,11 +529,32 @@ function search({page,focus=false,query=$('query').value}={}){
  }
  if(focus)heading.focus();
 }
+// A current text record can open its exact map node without loading a saved plan.
+function passiveInspectionId(address,base){
+ const url=new URL(address);
+ if(url.origin!==base.origin||url.pathname!==base.pathname||url.hash)return null;
+ return /^\?inspect=([1-9][0-9]{0,4})$/.exec(url.search)?.[1]||null;
+}
+function watchPassiveInspection(address,base){
+ const id=passiveInspectionId(address,base);if(!id)return null;
+ const controller=new AbortController(),{signal}=controller;
+ let route=true,focus=[document.body,document.documentElement,$('load')].includes(document.activeElement);
+ const relinquish=event=>{if(event.isTrusted&&(event.type!=='focusin'||![document.body,document.documentElement,$('load')].includes(event.target)))focus=false;};
+ const departed=()=>{route=false;};
+ for(const type of ['pointerdown','keydown','touchstart','wheel','input','focusin'])
+  document.addEventListener(type,relinquish,{capture:true,passive:true,signal});
+ window.addEventListener('pagehide',relinquish,{signal});
+ for(const type of ['hashchange','popstate'])window.addEventListener(type,departed,{signal});
+ const ownsRoute=()=>route&&location.href===address;
+ return {id,ownsRoute,ownsFocus:()=>ownsRoute()&&focus&&[document.body,document.documentElement,$('load')].includes(document.activeElement),
+  stop:()=>controller.abort()};
+}
 let openingMap=false;
 async function open({focus=false}={}){
  if(openingMap||data)return;
  openingMap=true;
  const initiatedFromRetry=focus&&document.activeElement===$('load');
+ const inspect=watchPassiveInspection(location.href,new URL('./',import.meta.url));
  $('load').disabled=true;toggleStatus('Loading the 1.0.1 passive map…');
  try{
   const f=new URL(treeFile,import.meta.url),res=await fetch(f);if(!res.ok)throw Error('download');
@@ -548,6 +569,14 @@ async function open({focus=false}={}){
   atlas=new Image();atlas.onload=paint;atlas.src=new URL('../assets/passive-icons-normal.776d36e936e8b4fc2583b6a35376d24aeed3abc2dcc8b2c0dd7321b1d00d0e06.webp',import.meta.url);
   const moveFocus=initiatedFromRetry&&[document.body,$('load')].includes(document.activeElement);
   $('app').hidden=false;$('load').hidden=true;toggleStatus('');resize();fit();
+  if(inspect?.ownsRoute()&&Object.hasOwn(data.nodes,inspect.id)){
+   syncPlanner();
+   const enable=$('enable-planner');enable.textContent='Enable planner';enable.hidden=false;
+   plannerText('Inspect only. Enable the planner to work on a plan.');
+   const reveal=inspect.ownsFocus();inspect.stop();
+   show(inspect.id,{center:true,focus:reveal});
+   return;
+  }
   if(moveFocus)$('query').focus({preventScroll:true});
   // A slow planner bundle must not take over an already usable map or query.
   // Install before yielding; even a quickly focused query can precede the import.
@@ -557,7 +586,7 @@ async function open({focus=false}={}){
   data=null;
   toggleStatus('The 1.0.1 map didn’t load. Retry or see the official export under About this map and sources.');
   $('load').hidden=false;$('load').disabled=false;
- }finally{openingMap=false;}
+ }finally{inspect?.stop();openingMap=false;}
 }
 // Extra late desktop feedback placement is canceled by the next trusted input.
 let plannerRevealIntent=0,pendingPlannerLateReveal=null;

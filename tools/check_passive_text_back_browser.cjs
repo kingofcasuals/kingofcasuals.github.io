@@ -17,6 +17,77 @@ const back=async()=>{await p.goBack({waitUntil:'domcontentloaded'});await q('pla
 await leave();await back();await p.goForward({waitUntil:'domcontentloaded'});a.equal(new URL(p.url()).hash,hash);await back();await leave();await back();
 await p.reload();await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();a.equal(await q('node').locator('h2').textContent(),'Shadow starting point');a.ok(!await picked.evaluate(el=>el.open));a.equal(await count(),16);
 await p.goto(url);await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();a.equal(await q('node').locator('h2').textContent(),'Shadow starting point');a.equal(await count(),16);
+if(!archive){
+ // Open exact current map inspections from the real text viewer in ordinary
+ // new tabs, retaining the already-verified saved 16-point plan untouched.
+ const base=new URL('/',url).href,context=p.context();
+ const key='kingofcasuals.passive-planner.draft.v1.e002fcf0d038f349df7766c99dcfb82142abe0d90f67a0c80eb9b115540c598a';
+ const current=p.locator('#passive-export-viewer-101'),detail=current.locator('[data-export-detail]');
+ await p.goto(base+'#passive-node-101=38105');await detail.getByRole('heading',{name:'Energy Shield',exact:true}).waitFor();
+ for(const [id,mode,stat] of [['38105','core','15% increased maximum Energy Shield'],['64223','whole','20% increased maximum Energy Shield']]){
+  if(id==='64223'){
+   await current.locator('[data-export-query]').fill(id);
+   await current.locator('[data-export-choice="'+id+'"]').press('Enter');
+  }
+  const mapLink=detail.getByRole('link',{name:'Show this passive on map (opens in a new tab)',exact:true});
+  const dest=url+'?inspect='+id;
+  await detail.locator('a[href="./passive-map/?inspect='+id+'"]').waitFor();
+  a.deepEqual(await mapLink.evaluate(el=>[el.href,el.target,el.rel,el.textContent]),[dest,'_blank','noopener','Show this passive on map ↗']);
+  await p.bringToFront();await mapLink.scrollIntoViewIfNeeded();await mapLink.focus();
+  const before=await p.evaluate(()=>{
+   const d=document.querySelector('#passive-export-viewer-101');
+   return {hash:location.hash,length:history.length,y:scrollY,query:d.querySelector('[data-export-query]').value,
+    category:d.querySelector('[data-export-category]').value,count:d.querySelector('[data-export-count]').textContent,
+    selected:d.querySelector('[aria-current="true"]')?.dataset.exportChoice??null,detail:d.querySelector('[data-export-detail]').innerText,
+    active:document.activeElement.getAttribute('href')};
+  });
+  a.equal(before.active,'./passive-map/?inspect='+id);
+  const requests=[];const note=r=>{if(/\/passive-map\/planner-(?:graph|engine|loader|summary)[.]/.test(new URL(r.url()).pathname))requests.push(r.url());};
+  context.on('request',note);let child;
+  try{
+   [child]=await Promise.all([context.waitForEvent('page'),mapLink.press('Enter')]);
+   await child.waitForURL(dest);await child.bringToFront();
+   const h=child.locator('#node h2');await child.locator('#node').getByRole('heading',{name:'Energy Shield',exact:true}).waitFor();
+   const exact=()=>child.locator('#node > p').first().textContent();
+   a.match(await exact(),new RegExp('GGG 1[.]0[.]1 tree export · Node '+id+'$'));
+   a.equal(await child.locator('#node ul').first().innerText(),stat);
+   a.equal(await child.locator('#node a[title="1.0.1 text export"]').getAttribute('href'),'../#passive-node-101='+id);
+   a.equal(await child.locator('#view').inputValue(),mode);
+   a.deepEqual(await child.evaluate(()=>[window.opener===null,document.querySelector('#map').dataset.mode,document.querySelector('#planner-identity').open]),[true,'inspect',false]);
+   a.ok(!await child.locator('#planner-summary').isVisible());a.ok(!await child.locator('#planner-actions').isVisible());
+   a.equal(await child.locator('#planner-summary .planner-pick').count(),0);
+   await child.waitForFunction(()=>{const e=document.querySelector('#node h2'),r=e.getBoundingClientRect();return document.activeElement===e&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight+.5&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+   a.equal(await child.locator('#enable-planner').innerText(),'Enable planner');
+   a.deepEqual(requests,[],'inspection does not load planner modules/data');
+   a.equal(await child.evaluate(k=>localStorage.getItem(k),key),draft);
+   // Reveal the canvas without recentering the camera, then hit the unique
+   // exact node at its original centre using actual native pointer/touch.
+   await child.locator('#planner-go-tree').press('Enter');
+   const canvas=child.locator('#map'),box=await canvas.boundingBox();
+   a.ok(box&&box.width>0&&box.height>0);
+   const options={position:{x:box.width/2,y:box.height/2}};
+   if(phone)await canvas.tap(options);else await canvas.click(options);
+   a.match(await exact(),new RegExp('GGG 1[.]0[.]1 tree export · Node '+id+'$'));
+   a.equal(await child.locator('#planner-summary .planner-pick').count(),0);
+   a.equal(await child.evaluate(k=>localStorage.getItem(k),key),draft);
+   a.deepEqual(requests,[]);
+   await child.locator('#enable-planner').press('Enter');
+   await child.locator('#planner-summary').getByText('Shadow',{exact:true}).waitFor();
+   a.equal(await child.locator('#planner-summary .planner-pick').count(),16);
+   a.equal(await child.evaluate(k=>localStorage.getItem(k),key),draft);
+  }finally{context.off('request',note);if(child)await child.close();}
+  await p.bringToFront();
+  const after=await p.evaluate(()=>{
+   const d=document.querySelector('#passive-export-viewer-101');
+   return {hash:location.hash,length:history.length,y:scrollY,query:d.querySelector('[data-export-query]').value,
+    category:d.querySelector('[data-export-category]').value,count:d.querySelector('[data-export-count]').textContent,
+    selected:d.querySelector('[aria-current="true"]')?.dataset.exportChoice??null,detail:d.querySelector('[data-export-detail]').innerText,
+    active:document.activeElement.getAttribute('href')};
+  });
+  a.ok(Math.abs(before.y-after.y)<=1);
+  a.deepEqual({...after,y:before.y},before);
+ }
+}
 console.log('PASS',w,'cold text detail Back/Forward, repeated link, exact view and draft preservation, reload/fresh URL');
 await p.close();
 }
