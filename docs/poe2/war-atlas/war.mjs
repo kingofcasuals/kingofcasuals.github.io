@@ -168,9 +168,11 @@ function stats(){
 }
 function renderRecords(){
  const body=$('castle-records');const rows=view?.data.filter(visibleCastle)||[];
+ const showRecordOwners=Boolean(ownersAvailable()&&ownerOverlay.size);
+ $('record-owner-heading').hidden=!showRecordOwners;
  body.replaceChildren(...rows.map(c=>{const tr=make('tr'),cell=make('td'),button=make('button','#'+c.index);
  button.type='button';button.dataset.recordCastle=String(c.index);button.addEventListener('click',()=>{selectCastle(c.index,{center:true});$('castle-select').focus();});cell.append(button);tr.dataset.selected=String(c.index===selection);tr.append(cell);
- for(const v of [c.block_x+', '+c.block_y,inPlay(c)?c.faction:'Destroyed · recorded faction: '+c.faction,inPlay(c)?ownerName(c)||'Owner unavailable in saved data':'Owner not shown',inPlay(c)?(100*c.relative_strength).toFixed(1)+'%':'Not in play',inPlay(c)?String(c.commanders):'Not in play',inPlay(c)?Object.entries(c.flags).filter(([,v])=>v).map(([key])=>key==='UnderAttack'?'Reported under attack':key).join(', ')||'None recorded':'Destroyed (not in play)'])tr.append(make('td',v));return tr;}));
+ for(const v of [c.block_x+', '+c.block_y,inPlay(c)?c.faction:'Destroyed · recorded faction: '+c.faction,inPlay(c)?ownerName(c)||'Owner unavailable in saved data':'Owner not shown',inPlay(c)?(100*c.relative_strength).toFixed(1)+'%':'Not in play',inPlay(c)?String(c.commanders):'Not in play',inPlay(c)?Object.entries(c.flags).filter(([,v])=>v).map(([key])=>key==='UnderAttack'?'Reported under attack':key).join(', ')||'None recorded':'Destroyed (not in play)']){const cell=make('td',v);if(tr.children.length===3)cell.hidden=!showRecordOwners;tr.append(cell);}return tr;}));
  setText('records-count',rows.length+' of '+(view?.data.length||0)+' castles shown in selected observation.');
 }
 const compactCastleChoices=matchMedia('(max-width:1199px)');

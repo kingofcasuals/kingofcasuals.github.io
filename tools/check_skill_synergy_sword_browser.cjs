@@ -164,6 +164,78 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
 
     A.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     A.deepEqual(loaded,[],'no extra requests from changing gear');
+    if(width===390){
+    // Keep the original request window and all existing journeys above unchanged.
+    // Use a fresh native history entry: no synthetic fixture skill can be restored.
+    const resume=await ctx.newPage();
+    resume.setDefaultTimeout(12000);
+    await resume.goto(base+'#skill-synergy',{waitUntil:'domcontentloaded'});
+    await resume.locator('#skill-synergy-picker[open]').waitFor();
+    const rm=resume.locator('#synergy-weapon'),rs=resume.locator('#synergy-swap'),rk=resume.locator('#synergy-skill');
+    const choices=()=>Promise.all([rm.inputValue(),rs.inputValue(),rk.inputValue()]);
+    const receipt=()=>resume.evaluate(()=>history.state?.synergyReloadSelection??null);
+    const sentinel='fixture-other-history-owner';
+    await resume.evaluate(v=>history.replaceState({...history.state,fixtureOtherOwner:v},'',location.href),sentinel);
+    const startingDepth=await resume.evaluate(()=>history.length);
+    A.deepEqual(await choices(),['','',''],'independent ordinary entry starts with defaults');
+    // Synthetic changes cannot write a new reload receipt.
+    await rm.selectOption('sword-buckler');
+    A.equal(await receipt(),null);
+    await rm.selectOption('');
+    async function nativeChoice(control,value){
+     const index=await control.locator('option').evaluateAll((opts,v)=>opts.findIndex(o=>o.value===v),value);
+     A.ok(index>=0,'exact native selection option');
+     await control.focus();await resume.keyboard.press('Home');
+     for(let i=0;i<index;i++)await resume.keyboard.press('ArrowDown');
+     await resume.keyboard.press('Tab');
+     A.equal(await control.inputValue(),value,'trusted native select committed');
+    }
+    await nativeChoice(rm,'sword-buckler');await nativeChoice(rs,'sword-2h');await nativeChoice(rk,'picker-sand-scour');
+    const saved=['sword-buckler','sword-2h','picker-sand-scour'];
+    A.deepEqual(await choices(),saved);
+    A.deepEqual(await receipt(),{version:1,hash:'#skill-synergy',values:saved});
+    A.equal(await resume.evaluate(()=>history.state.fixtureOtherOwner),sentinel);
+    A.equal(await resume.evaluate(()=>history.length),startingDepth);
+    A.equal(new URL(resume.url()).hash,'#skill-synergy');
+    const browse=resume.locator('#synergy-browse-classes');
+    await browse.focus();await resume.keyboard.press('Enter');await resume.waitForURL('**/#page=classes');await resume.locator('#page-classes.active').waitFor();
+    A.equal(await resume.evaluate(()=>history.length),startingDepth+1);
+    await resume.goBack({waitUntil:'domcontentloaded'});await resume.waitForURL('**/#skill-synergy');await resume.locator('#page-p100.active #skill-synergy-picker[open]').waitFor();
+    A.deepEqual(await choices(),saved,'mounted Back retains the selections without reload restore');
+    await resume.goForward({waitUntil:'domcontentloaded'});await resume.waitForURL('**/#page=classes');await resume.locator('#page-classes.active').waitFor();
+    await resume.goBack({waitUntil:'domcontentloaded'});await resume.waitForURL('**/#skill-synergy');
+    A.deepEqual(await choices(),saved,'mounted Forward/Back keeps exact owner');
+    const beforeReload=await resume.evaluate(()=>history.length);
+    await resume.reload({waitUntil:'domcontentloaded'});
+    await resume.locator('#skill-synergy-picker[open]').waitFor();
+    A.equal(await resume.evaluate(()=>performance.getEntriesByType('navigation')[0]?.type),'reload');
+    A.deepEqual(await choices(),saved,'true same-entry reload restores both declared sets and skill');
+    A.equal(await resume.locator('#synergy-status').innerText(),'Sand Scour. Listed weapon requirement met: Sword (one- or two-handed). Both setup and payoff use Set 1.');
+    A.deepEqual(await resume.locator('#synergy-result li a').evaluateAll(list=>list.map(a=>a.href)),['https://poe2db.tw/us/Sand_Scour','https://poe2db.tw/us/Perforate']);
+    A.equal(await resume.evaluate(()=>history.length),beforeReload);
+    A.equal(await resume.evaluate(()=>history.state.fixtureOtherOwner),sentinel);
+    A.deepEqual(await receipt(),{version:1,hash:'#skill-synergy',values:saved});
+    // Gear changes genuinely clear the incompatible choice; do not resurrect it.
+    await nativeChoice(rs,'');await nativeChoice(rm,'crossbow');
+    const cleared=['crossbow','',''];
+    A.deepEqual(await choices(),cleared);A.deepEqual(await receipt(),{version:1,hash:'#skill-synergy',values:cleared});
+    await resume.reload({waitUntil:'domcontentloaded'});await resume.locator('#skill-synergy-picker[open]').waitFor();
+    A.deepEqual(await choices(),cleared);
+    A.doesNotMatch(await resume.locator('#synergy-result').innerText(),/Sand Scour/);
+    // A syntactically valid but incompatible saved skill is invalid as one exact receipt.
+    await resume.evaluate(()=>history.replaceState({...history.state,synergyReloadSelection:{version:1,hash:'#skill-synergy',values:['crossbow','','picker-sand-scour']}},'',location.href));
+    await resume.reload({waitUntil:'domcontentloaded'});await resume.locator('#skill-synergy-picker[open]').waitFor();
+    A.deepEqual(await choices(),['','','']);A.equal(await receipt(),null);
+    A.equal(await resume.evaluate(()=>history.state.fixtureOtherOwner),sentinel);
+    A.equal(await resume.evaluate(()=>history.length),beforeReload);
+    await resume.close();
+    const fresh=await ctx.newPage();
+    fresh.setDefaultTimeout(12000);
+    await fresh.goto(base+'#skill-synergy',{waitUntil:'domcontentloaded'});await fresh.locator('#skill-synergy-picker[open]').waitFor();
+    A.deepEqual(await fresh.evaluate(()=>['synergy-weapon','synergy-swap','synergy-skill'].map(id=>document.getElementById(id).value)),['','','']);
+    A.equal(await fresh.evaluate(()=>history.state?.synergyReloadSelection??null),null);
+    await fresh.close();
+    }
     console.log('PASS '+engine+' '+width+'px: sword/shield capabilities, Buckler and unknown offhand, exact source cards, Set 2, no extra fetch.');
    } finally { await ctx.close(); }
   }
