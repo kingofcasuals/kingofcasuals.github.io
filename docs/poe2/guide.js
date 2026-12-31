@@ -5230,7 +5230,8 @@ function initHomeResourceLinks(){
   const playstyle=ev.target.closest?.('#page-overview a[href="#home-playstyle-paths"], #classes-playstyle-ideas');
   if(!playstyle||!plainGemCatalogueClick(ev))return;
   const deliberate=playstyle===homePlaystyle&&ev.isTrusted&&ev.detail===0&&document.activeElement===playstyle;
-  ev.preventDefault();showClassesFromHash(true,true,deliberate?playstyleOrigin(playstyle):null);
+  const pointer=deliberate?null:homePlaystylePointerReceipt(ev,playstyle,homePlaystyle);
+  ev.preventDefault();showClassesFromHash(true,true,deliberate?playstyleOrigin(playstyle):null,pointer);
  });
 }
 function focusHomePatchHeading(){
@@ -5326,7 +5327,22 @@ function restoreWitchPlannerBookmark(){
   return true;
  }catch{return false;}
 }
-function showClassesFromHash(focusPlaystyle=false,push=false,homeTrigger=null){
+// An ordinary Home pointer click owns only this explicit in-page landing.
+// Keep the receipt local; native Back/Forward and cold fragments stay separate.
+function homePlaystylePointerReceipt(event,link,opener){
+ const type=event?.pointerType;
+ if(!event?.isTrusted||!plainGemCatalogueClick(event)||!Number.isInteger(event.detail)||event.detail<=0||
+    event.pointerId===-1||(type&&type!=='mouse'&&type!=='touch'&&type!=='pen')||
+    !link?.isConnected||link!==opener||currentPage!=='overview'||!['','#page=overview'].includes(location.hash)||
+    !link.closest('#page-overview.active'))return null;
+ return {link,from:location.hash};
+}
+function exactHomePlaystylePointerArrival(receipt,focusPlaystyle,push){
+ return !!(receipt&&focusPlaystyle&&push&&currentPage==='overview'&&
+  ['','#page=overview'].includes(receipt.from)&&receipt.from===location.hash&&receipt.link?.isConnected&&
+  receipt.link===document.querySelector(HOME_PLAYSTYLE_ACTION)&&receipt.link.closest('#page-overview.active'));
+}
+function showClassesFromHash(focusPlaystyle=false,push=false,homeTrigger=null,homePointer=null){
  // Browser Back can recreate Classes from scratch after a visit to the standalone planner.
  const saved=history.state?.classPlannerOrigin;
  const fromPlanner=!push&&!initializedGuideViews.has('classes')&&saved?.hash===location.hash&&
@@ -5334,6 +5350,7 @@ function showClassesFromHash(focusPlaystyle=false,push=false,homeTrigger=null){
  const origin=history.state?.homeStarterClassOrigin;
  const restore=currentPage==='classes'&&origin?.documentId===homeStarterClassDocumentId;
  routeToGuideView('classes',()=>{
+  const pointerPlaystyle=exactHomePlaystylePointerArrival(homePointer,focusPlaystyle,push);
   if(push&&location.hash!=='#home-playstyle-paths'){
    const visit=currentPage==='overview'&&homeTrigger?.from===location.hash&&homeTrigger.link===document.activeElement
     ?{documentTime:performance.timeOrigin,key:++homePlaystyleSequence,from:homeTrigger.from,y:homeTrigger.y}:null;
@@ -5355,7 +5372,7 @@ function showClassesFromHash(focusPlaystyle=false,push=false,homeTrigger=null){
   const paths=document.getElementById('home-playstyle-paths');
   const link=restore&&[...document.querySelectorAll('#starter-grid [data-starter-class]')].find(a=>a.dataset.starterClass===origin.id);
   if(link||focusPlaystyle||keyboardPlaystyle)(link||paths)?.focus({preventScroll:true});
-  if(keyboardPlaystyle&&paths&&!link){
+  if((keyboardPlaystyle||pointerPlaystyle)&&paths&&!link){
    // The desktop ribbon can be taller than the section's static scroll margin.
    window.scrollBy({top:paths.getBoundingClientRect().top-globalSearchViewportTop()-12,behavior:'instant'});
   }else if(link||focusPlaystyle||location.hash==='#home-playstyle-paths'){

@@ -12,6 +12,20 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
    const list=[];window.__recordedScroll=list;
    const originalWindowScroll=window.scrollTo,originalElementScroll=Element.prototype.scrollIntoView;
    window.scrollTo=function(...args){list.push({target:'window',behavior:args[0]?.behavior});return originalWindowScroll.apply(this,args);};
+   const originalWindowScrollBy=window.scrollBy;
+   window.scrollBy=function(...args){
+    const record={target:'window-by',behavior:args[0]?.behavior};
+    const paths=document.querySelector('#page-classes.active #home-playstyle-paths');
+    if(paths&&location.hash==='#home-playstyle-paths'&&document.activeElement===paths){
+     const chrome=[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky');
+     record.playstyle={top:paths.getBoundingClientRect().top,
+      header:Math.max(0,...chrome.map(el=>el.getBoundingClientRect().bottom)),
+      requestedTop:args[0]?.top};
+    }
+    list.push(record);
+    return Reflect.apply(originalWindowScrollBy,this,args);
+   };
    Element.prototype.scrollIntoView=function(...args){
     const record={target:this.id||this.closest('[data-eid]')?.dataset.eid||'',behavior:args[0]?.behavior};
     list.push(record);
@@ -42,7 +56,25 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
   await p.goto(base,{waitUntil:'domcontentloaded'});
   await p.locator('#page-overview.active').waitFor();
   await p.getByRole('link',{name:/Pick a playstyle/}).click();
-  await call('home-playstyle-paths','auto');
+  // The ordinary Home playstyle pointer landing now uses the same measured
+  // instant sticky-header correction as its keyboard landing, not a CSS-auto
+  // scrollIntoView. Require that precise call and actual complete heading.
+  await p.waitForFunction(()=>{
+   const call=window.__recordedScroll.filter(e=>e.target==='window-by'&&e.playstyle).at(-1);
+   const paths=document.querySelector('#page-classes.active #home-playstyle-paths'),title=paths?.querySelector('#starter-title');
+   if(!call||!title||location.hash!=='#home-playstyle-paths'||document.activeElement!==paths)return false;
+   const r=title.getBoundingClientRect(),chrome=[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+    .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky');
+   const header=Math.max(0,...chrome.map(el=>el.getBoundingClientRect().bottom));
+   return r.height>0&&r.width>0&&r.top>=header&&r.bottom<=innerHeight&&
+    title.contains(document.elementFromPoint(r.left+Math.min(12,r.width/2),r.top+r.height/2));
+  });
+  const correction=await p.evaluate(()=>window.__recordedScroll.filter(e=>e.target==='window-by'&&e.playstyle).at(-1));
+  assert.equal(correction.behavior,'instant','Home playstyle measured scroll behavior');
+  assert.ok(Object.values(correction.playstyle).every(Number.isFinite));
+  assert.equal(correction.playstyle.requestedTop,correction.playstyle.top-correction.playstyle.header-12);
+  assert.equal(new URL(p.url()).hash,'#home-playstyle-paths');
+  assert.equal(await p.evaluate(wanted=>getComputedStyle(document.documentElement).scrollBehavior===wanted,reducedMotion==='reduce'?'auto':'smooth'),true);
   assert.ok(await p.locator('#home-playstyle-paths').evaluate(el=>el===document.activeElement));
   const minions=p.locator('details[data-starter-lane="minions"]');
   await minions.locator('summary').click();assert.notEqual(await minions.getAttribute('open'),null);

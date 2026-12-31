@@ -71,14 +71,13 @@ function renderLeaderboard(){
   return li;
  }));
  scroll.hidden=!rows.length;
- setText('leaderboard-status',!ownerFrame()?'Rankings are available for the latest update only.':ownerController?'Loading owners…':!ownersAvailable()?($('owner-fetch-status').dataset.state==='error'?'Couldn’t load owners. Try again.':'Select Show owners to see the rankings.'):!rows.length?'No reported owners of castles in play.':rows.length+(rows.length===1?' reported owner':' reported owners')+' · '+rows.reduce((n,r)=>n+r.castles,0)+' of '+view.data.filter(inPlay).length+' castles in play have reported owners.');
+ setText('leaderboard-status',!ownerFrame()?'Rankings are available for the latest update only.':ownerController?'Loading owners…':!ownersAvailable()?($('owner-fetch-status').dataset.state==='error'?'Couldn’t load owners. Try again.':'Select Show owners in Castle details to see the rankings.'):!rows.length?'No reported owners of castles in play.':rows.length+(rows.length===1?' reported owner':' reported owners')+' · '+rows.reduce((n,r)=>n+r.castles,0)+' of '+view.data.filter(inPlay).length+' castles in play have reported owners.');
 }
 function syncOwnerButton(){
- const b=$('show-owners'),rank=$('leaderboard-owners');
+ const b=$('show-owners');
  const disabled=!ownerFrame()||loading,pending=!!ownerController;
- for(const control of [b,rank]){control.disabled=disabled;control.setAttribute('aria-disabled',String(pending||disabled));}
+ b.disabled=disabled;b.setAttribute('aria-disabled',String(pending||disabled));
  b.textContent=pending?'Loading owners…':ownersAvailable()?'Hide owners':'Show owners';
- rank.textContent=pending?'Loading owners…':ownersAvailable()?'Hide leaderboard owners':'Show owners in leaderboard';
  renderLeaderboard();
 }
 async function toggleOwners(){
@@ -97,7 +96,6 @@ async function toggleOwners(){
  }finally{clearTimeout(deadline);if(ownerEpoch===epoch){ownerController=null;syncOwnerButton();}}
 }
 $('show-owners').onclick=toggleOwners;
-$('leaderboard-owners').onclick=toggleOwners;
 function syncAttackFilter(){
  const active=view?.data.filter(inPlay)||[],control=$('attacks-only'),n=active.filter(c=>Object.hasOwn(c.flags,'UnderAttack')).length,attacked=active.filter(isAttacked).length;
  const historical=!!view&&cacheInfo.latestValid&&view!==cacheInfo.latest;
