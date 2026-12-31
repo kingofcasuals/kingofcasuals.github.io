@@ -21,7 +21,22 @@
 <meta name="twitter:image" content="https://clan.fastly.steamstatic.com/images/44770983/7d1c6b21cc6d27366c800813d0d8be294029177e.jpg">
 <title>King of Casuals | PoE 2 Companion</title>
 <link rel="stylesheet" href="./assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css" integrity="sha256-Ki1v6vZ+PLJrSccvTBYj7j0AaXHnSugB+5cr8Y/BpT4=">
-<script>window.guideColdHome=(()=>{if(!location.hash||location.hash==="#page=overview")document.documentElement.setAttribute("data-guide-boot-home","");if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return null;const path="./views/overview.deaaf9ca1e6f6ced6098b1578efe3c1360c4e39847345c9f1f000b2c47feb0c3.html",controller=new AbortController(),response=fetch(path,{mode:"same-origin",signal:controller.signal}).catch(()=>null);return {path,controller,response};})();</script>
+<script id="guide-view-bootstrap" data-guide-view-v1='{"app":"./assets/guide.ae2aba675e88577f797955bff2db73e6c505f263af2748328e009ec028d8b79b.js","sri":"sha256-riq6Z16IV395eVW/8ttz5sUF8mOvJ0gyjgCewCjYt5s=","views":{"overview":"deaaf9ca1e6f6ced6098b1578efe3c1360c4e39847345c9f1f000b2c47feb0c3","analytics":"d0b9fcda89091d30813c56ed84a2373ce07e2845403f6e21074f92ea22e11d0e","classes":"90c2c0b84c795d4dc55d96d6396d2f83d4d66e9592920c1e83326e20b627b6df","p100":"eb1174b36967d809d01c1ee08ce0d7d70948b8ae1a885bea2efc770db5494a72","tips":"b9f0e74ba657aed497033fd6c10a4e119c74a4744e0583395b237e81afca69db","archive":"1a7bb837806172acc9cd8fd16df97816c9cd0004ee2608e3793ae74b3afb4a0c","search-roadmap":"47fb6f2e73effe43a1e2a93c29f297711b2e79268b32ef522108ba23f15710a4","media":"ca7261a73dd458f14bb7b1664eb7b62d994b7d43aa6e78b903eb5dbd6aa8b882"}}'>(()=>{window.guideViewBoot=null;window.guideColdHome=null;if(!location.hash||location.hash==="#page=overview")document.documentElement.setAttribute("data-guide-boot-home","");const parse=(raw=>{
+ try{
+  const keys=['overview','analytics','classes','p100','tips','archive','search-roadmap','media'];
+  const b=JSON.parse(raw);
+  if(!b||Object.keys(b).join(',')!=='app,sri,views'||!b.views||
+     Object.keys(b.views).join(',')!==keys.join(',')||
+     keys.some(k=>typeof b.views[k]!=='string'||!/^[0-9a-f]{64}$/.test(b.views[k]))||
+     JSON.stringify(b)!==raw||typeof b.app!=='string'||typeof b.sri!=='string')return null;
+  const match=/^\.\/assets\/guide\.([0-9a-f]{64})\.js$/.exec(b.app);
+  if(!match||b.sri!=='sha256-'+btoa(String.fromCharCode(...match[1].match(/../g).map(x=>parseInt(x,16)))))return null;
+  const home='./views/overview.'+b.views.overview+'.html';
+  const safe=path=>{const url=new URL(path,location.href);return url.origin===location.origin&&new URL(path,document.baseURI).href===url.href;};
+  if(document.querySelectorAll('base').length||!safe(b.app)||!safe(home))return null;
+  return {app:b.app,sri:b.sri,views:b.views,home,appURL:new URL(b.app,location.href).href};
+ }catch(_){return null;}
+});const node=document.currentScript,markers=document.querySelectorAll('[id="guide-view-bootstrap"],[data-guide-view-v1]');if(markers.length!==1||markers[0]!==node||node.id!=="guide-view-bootstrap")return;const raw=node.getAttribute("data-guide-view-v1"),b=parse(raw);if(!b)return;window.guideViewBoot=Object.freeze({raw,home:b.home});if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return;const path=b.home,controller=new AbortController(),response=fetch(path,{mode:"same-origin",signal:controller.signal}).catch(()=>null);window.guideColdHome={path,controller,response};})();</script>
 </head>
 <body>
 
@@ -144,6 +159,6 @@
 <div class="toast" id="toast" aria-hidden="true"></div>
 
 <script defer src="./assets/ledger.a67b0b5e87c59dc276149c21604510479880f792b02889f6050868f29feb35f5.js" integrity="sha256-pnsLXofFncJ2FJwhYEUQR5iA95KwKIn2BQho8p/rNfU="></script>
-<script defer src="./assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js" integrity="sha256-rWujxMQpWryShATFnUEmSiaBuPbZHFd4Vvz8m+ZyjMM="></script>
+<script defer src="./assets/guide.ae2aba675e88577f797955bff2db73e6c505f263af2748328e009ec028d8b79b.js" integrity="sha256-riq6Z16IV395eVW/8ttz5sUF8mOvJ0gyjgCewCjYt5s="></script>
 </body>
 </html>
