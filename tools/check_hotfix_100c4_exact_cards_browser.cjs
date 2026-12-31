@@ -66,12 +66,15 @@ try{
    assert.equal(await p.locator('.page-view.active [data-hotfix-100c-4]').count(),1);
    assert.equal(await history.locator('[data-cradle-capacity101],[data-lavianga-base-recovery101]').count(),0);
    await p.goto(base+'#page=tips',{waitUntil:'commit'});
-   const tips=p.locator('#page-tips.active'),tip=tips.locator('#tip-100c-hotfix-4');
-   await tip.waitFor();assert.equal(await tip.locator('a').getAttribute('href'),link);
-   assert.equal((await tip.innerText()).trim(),'Using Cradle of Blood? You can use it at most once per second. GGG: 1.0.0c Hotfix 4 ↗');
-   assert.doesNotMatch(await tip.innerText(),/even before the in-game tooltip|next restart patch|will show the limit/);
+   const tips=p.locator('#page-tips.active');
+   await tips.waitFor();
+   // The named regular Cradle detail above keeps the exact fact and source.
+   // Ordinary Tips must not repeat that niche item warning.
+   assert.equal(await tips.locator('#tip-100c-hotfix-4').count(),0);
+   assert.equal(await tips.getByText(/Cradle of Blood.*once per second/).count(),0);
+   assert.equal(await tips.locator('a[href="'+link+'"]').count(),0);
    assert.equal(await tips.locator('#tip-100c-hotfix-3 a').getAttribute('href'),'https://pathofexile2.com/community/post/13854');
-   console.log('PASS',engine,width,'exact Cradle and Cyclone scope, ordinary Flask negative, separate earlier Tips note');
+   console.log('PASS',engine,width,'exact Cradle and Cyclone scope, ordinary Flask negative, no duplicate Tips warning');
   }finally{await p.close();}
  }
 }finally{await browser.close();}

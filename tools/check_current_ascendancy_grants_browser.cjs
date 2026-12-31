@@ -207,7 +207,33 @@ const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cl
      await cold.locator('#page-classes.active #passive-export-viewer-101[open] > summary').waitFor();
      assert.equal(await cold.evaluate(()=>history.state?.rolloutArrival||null),null);
      assert.equal(await cold.evaluate(()=>history.state?.rolloutOrigin||null),null);
+     const idleViewer=cold.locator('#passive-export-viewer-101[open]'),idleCount=idleViewer.locator('[data-export-count]'),browse=idleViewer.locator('[data-export-next]'),prior=idleViewer.locator('[data-export-prev]');
+     await idleCount.getByText('Search by name or effect, or browse all.',{exact:true}).waitFor();
+     assert.equal(await idleViewer.locator('[data-export-choice]').count(),0);
+     assert.equal(await idleViewer.locator('[data-export-detail]').isVisible(),false);
+     assert.equal(await prior.isHidden(),true);assert.equal(await prior.isDisabled(),true);
+     assert.equal(await browse.innerText(),'Browse all');assert.ok(await browse.isEnabled());
+     const browseDepth=await cold.evaluate(()=>history.length);
+     await browse.press('Enter');
      await cold.waitForFunction(()=>document.querySelector('#passive-export-viewer-101 [data-export-count]')?.textContent==='1–10 of 4909 matching passives.');
+     assert.equal(await browse.innerText(),'Next results');
+     assert.equal(await prior.isVisible(),true);assert.equal(await prior.isDisabled(),true);
+     const initial=await idleViewer.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(el=>el.dataset.exportChoice));
+     assert.equal(initial.length,10);
+     const focusedResult=()=>cold.waitForFunction(()=>{
+      const el=document.querySelector('#passive-export-viewer-101[open] [data-export-choice]');if(!el||document.activeElement!==el)return false;
+      const r=el.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      return r.top>=top-.5&&r.bottom<=innerHeight+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+     });
+     await focusedResult();
+     await browse.press('Enter');
+     await cold.waitForFunction(()=>document.querySelector('#passive-export-viewer-101 [data-export-count]')?.textContent==='11–20 of 4909 matching passives.');
+     assert.notEqual(await idleViewer.locator('[data-export-choice]').first().getAttribute('data-export-choice'),initial[0]);await focusedResult();
+     await prior.press('Enter');
+     await cold.waitForFunction(()=>document.querySelector('#passive-export-viewer-101 [data-export-count]')?.textContent==='1–10 of 4909 matching passives.');
+     assert.deepEqual(await idleViewer.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(el=>el.dataset.exportChoice)),initial);await focusedResult();
+     assert.equal(await cold.evaluate(()=>history.length),browseDepth);
+     assert.equal(new URL(cold.url()).hash,'#passive-export-viewer-101');
      assert.equal(await cold.locator('#passive-export-viewer-101 [data-export-query]').inputValue(),'');
      assert.equal(await cold.locator('#passive-export-viewer-101 [data-export-category]').inputValue(),'all');
      await cold.goto('about:blank');await cold.goto(base+currentGroupHash('Blood Mage'),{waitUntil:'domcontentloaded'});
@@ -462,12 +488,22 @@ const currentGroups={"Knight":["cls-duelist","Duelist",15],"Master at Arms":["cl
     // Establish the ordinary blank/all browse explicitly, rather than assume
     // that browser form restoration after the earlier reload chose it.
     await genericLink.press('Enter');await p.waitForURL('**/#passive-export-viewer-101');
-    await query.fill('');await category.selectOption('all');await waitCount('1–10 of 4909 matching passives.');
+    await query.fill('');await category.selectOption('all');
+    await waitCount('Search by name or effect, or browse all.');
+    assert.equal(await current.locator('[data-export-choice]').count(),0);
+    const browseAllButton=current.locator('[data-export-next]');
+    assert.equal(await browseAllButton.innerText(),'Browse all');
+    const browseDepth=await p.evaluate(()=>history.length);
+    await browseAllButton.press('Enter');await waitCount('1–10 of 4909 matching passives.');
+    assert.equal(await p.evaluate(()=>history.length),browseDepth);
+    const genericBrowseIds=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(el=>el.dataset.exportChoice));
     await historyGemling.press('Enter');await exactScope('Gemling Legionnaire');
     const scopedGemlingRows=await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.exportChoice));
     const scopedDepth=await p.evaluate(()=>history.length);
     const scopedToGeneric=async()=>{
      await p.waitForURL('**/#passive-export-viewer-101');await waitCount('1–10 of 4909 matching passives.');
+     assert.equal(await browseAllButton.innerText(),'Next results');
+     assert.deepEqual(await current.locator('[data-export-choice]').evaluateAll(nodes=>nodes.map(el=>el.dataset.exportChoice)),genericBrowseIds);
      assert.equal(await query.inputValue(),'');assert.equal(await category.inputValue(),'all');
      assert.equal(await current.locator('[data-export-detail]').isVisible(),false);
      await p.waitForFunction(()=>document.activeElement===document.querySelector('#passive-export-viewer-101[open] > summary'));
