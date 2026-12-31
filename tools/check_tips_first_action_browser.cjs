@@ -137,8 +137,40 @@ const base=new URL('/',process.argv[2]).href;
      ['Invoker’s Elemental Expression','https://poe2db.tw/us/Version_1.0.0','_blank','noopener noreferrer'],
      ['Arc','https://poe2db.tw/us/Arc','_blank','noopener noreferrer']
     ]);
-    a.deepEqual(await glossary.locator('.glossary > p').evaluateAll(xs=>xs.map(x=>x.querySelector('strong').innerText)),['Ascendancy:','Skill / support gem:','Attack or Spell?','Buff / nerf / rework:','Increased vs. more:','DoT:','Unique:']);
+    const mana=glossary.locator('#tip-mana-sustain');
+    a.equal(await mana.count(),1);a.equal(await mana.evaluate(el=>el.previousElementSibling?.id),'tip-attack-or-spell');
+    a.equal(await mana.innerText(),'Running out of Mana? Check what the skill costs and how you recover Mana. For leech, check that something grants Mana Leech, whether your skill hits, and what damage type the leech uses. Lifetap spends Life instead of Mana; it cannot support a Spirit-reserving skill, so check that you can afford the Life cost. Oisín’s Oath is a Lineage support that changes Mana Leech from Physical to Elemental damage for supported hitting skills; it does not grant leech by itself.');
+    a.deepEqual(await mana.locator('a').evaluateAll(as=>as.map(x=>[x.innerText,x.getAttribute('href'),x.target])),[['Lifetap','#cs101-lifetap',''],['Oisín’s Oath','#cs101-ois-n-s-oath','']]);
+    a.deepEqual(await glossary.locator('.glossary > p').evaluateAll(xs=>xs.map(x=>x.querySelector('strong').innerText)),['Ascendancy:','Skill / support gem:','Attack or Spell?','Running out of Mana?','Buff / nerf / rework:','Increased vs. more:','DoT:','Unique:']);
     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    for(const [id,entity,slug,detailPattern] of [
+     ['cs101-lifetap','Lifetap','lifetap',/Spend Life instead of Mana.*Spirit-reserving/s],
+     ['cs101-ois-n-s-oath',"Oisín's Oath",'ois_n_s_oath',/Mana Leech on Elemental rather than Physical damage/]
+    ]){
+     const link=mana.locator('a[href="#'+id+'"]');
+     await link.scrollIntoViewIfNeeded();await link.focus();
+     await p.waitForFunction(id=>{
+      const el=document.querySelector('#page-tips.active #tip-mana-sustain a[href="#'+id+'"]');
+      if(!el||el!==document.activeElement)return false;
+      const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      return [...el.getClientRects()].some(r=>r.width&&r.height&&r.top>=top-.5&&r.bottom<=innerHeight+.5&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+     },id);
+     await link.press('Enter');
+     await p.waitForFunction(id=>location.hash==='#'+id&&!!document.querySelector('#page-search-roadmap.active [data-eid="'+id+'"] [data-current-support-roster-detail="1.0.1"]'),id);
+     const row=p.locator('#page-search-roadmap.active [data-eid="'+id+'"]'),detail=row.locator('[data-current-support-roster-detail="1.0.1"]');
+     a.equal(await row.count(),1);await detail.scrollIntoViewIfNeeded();
+     await p.waitForFunction(({id,pattern})=>{
+      const el=document.querySelector('#page-search-roadmap.active [data-eid="'+id+'"] [data-current-support-roster-detail="1.0.1"]');
+      return !!el&&new RegExp(pattern,'s').test(el.innerText);
+     },{id,pattern:detailPattern.source});
+     a.match(await detail.innerText(),detailPattern);
+     a.equal(await p.locator('#search-global').inputValue(),entity+' 1.0.1');
+     a.equal(await p.locator('#cat-global').inputValue(),'Support Gems');
+     a.equal(await detail.locator('a[href="https://vaal.tools/gems/'+slug+'/"]').count(),1);
+     await p.goBack();
+     await p.waitForFunction(()=>location.hash==='#page=tips'&&!!document.querySelector('#page-tips.active details[open]:has(> .glossary) #tip-mana-sustain'));
+     a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
     await glossarySummary.press('Enter');a.equal(await glossary.getAttribute('open'),null);a.ok(!(await attackOrSpell.isVisible()));
 
     await rollout.press('Enter');await p.waitForFunction(()=>document.activeElement?.id==='history-upcoming-11223');

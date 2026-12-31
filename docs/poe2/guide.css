@@ -437,6 +437,12 @@
   #synergy-result .cheat-list > li { display: grid; gap: 4px; margin-bottom: 8px; }
   #synergy-result .cheat-list > li > div:first-of-type { color: var(--text-secondary); }
   #synergy-result .cheat-list > li > a { justify-self: start; }
+  #synergy-result .synergy-spatial-sketch{margin:8px 0;min-inline-size:0;max-inline-size:100%}
+  #synergy-result .synergy-spatial-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:6px}
+  #synergy-result [data-synergy-frame]{min-inline-size:0;padding:6px;border:1px solid var(--border-dim);border-radius:4px;color:var(--text-secondary);overflow-wrap:anywhere}
+  #synergy-result [data-synergy-frame] svg{display:block;inline-size:100%;max-inline-size:9rem;block-size:auto;margin-inline:auto;color:var(--gold)}
+  #synergy-result [data-synergy-frame] span{display:block;font-size:.8rem;line-height:1.4}
+  #synergy-result .synergy-spatial-sketch figcaption{color:var(--text-muted);font-size:.75rem;margin-block-start:4px}
   #patch-export-options > summary { cursor: pointer; width: fit-content; max-width: 100%; line-height: 1.5; padding-block: 6px; color: var(--text-secondary); }
   @media (max-width: 680px), (pointer: coarse) { #patch-export-options > summary { min-block-size: 44px; box-sizing: border-box; } }
   .patch-export { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-top: 8px; }

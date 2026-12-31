@@ -132,6 +132,39 @@ async function checkFissureRule(card){
   const comboRequests=[];
   const recordComboRequest=req=>comboRequests.push(req.url());
   p.on('request',recordComboRequest);
+  // Inspect only the diagrams in the two existing route journeys; the original text/source checks below stay exact.
+  async function checkSpatialSketch(combo){
+   const kind=combo.ids[0]==='p100-sk-2'?'grenade':combo.ids[0]==='picker-whirling-slash'?'spear':'';
+   const sketch=r.locator('[data-synergy-sketch]');
+   A.equal(await sketch.count(),kind?1:0,'exact selected spatial recipe only');
+   if(!kind)return;
+   A.equal(await sketch.getAttribute('data-synergy-sketch'),kind);
+   A.equal(await sketch.getAttribute('aria-hidden'),'true','existing written steps are the accessible equivalent');
+   const frames=sketch.locator('[data-synergy-frame]');
+   A.equal(await frames.count(),2);
+   A.deepEqual(await frames.locator('span').allTextContents(),kind==='grenade'
+    ?['1. Gas Grenade: wait for the cloud.','2. Explosive Grenade: blast reaches the cloud.']
+    :['1. Whirling Slash: create a Whirlwind.','2. Stay inside; send Twister through the Whirlwind.']);
+   A.equal(await sketch.locator('figcaption').innerText(),'Illustration, not to scale.');
+   A.equal(await sketch.locator('svg[aria-hidden="true"][focusable="false"]').count(),2);
+   A.equal(await sketch.locator('a,button,input,select,[tabindex],img,svg use,svg image').count(),0);
+   await sketch.scrollIntoViewIfNeeded();
+   A.ok(await sketch.evaluate(e=>{
+    const b=e.getBoundingClientRect(), frames=[...e.querySelectorAll('[data-synergy-frame]')];
+    return b.width>0&&b.left>=0&&b.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth&&
+     e.previousElementSibling?.matches('ol.cheat-list')&&e.nextElementSibling?.matches('p')&&
+     frames.every(f=>{const q=f.getBoundingClientRect(),g=f.querySelector('svg').getBoundingClientRect();
+      return q.width>0&&q.height>0&&g.width>0&&g.height>0&&q.left>=b.left&&q.right<=b.right&&f.scrollWidth<=f.clientWidth;})&&
+     Math.abs(frames[0].getBoundingClientRect().width-frames[1].getBoundingClientRect().width)<=1;
+   }),'two rendered equally sized frames, no horizontal overflow or extra focus stop');
+   const firstStep=sketch.locator('xpath=preceding-sibling::ol[1]/li[1]/a');
+   await firstStep.scrollIntoViewIfNeeded();
+   A.ok(await firstStep.evaluate(a=>{
+    const b=a.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+    return b.width>0&&b.height>0&&b.left>=0&&b.right<=innerWidth&&a.contains(hit);
+   }),'original skill source remains a real hit target');
+  }
+  A.equal(await r.locator('[data-synergy-sketch]').count(),0,'unrelated initial recipe has no sketch');
   const extraCombos=[
    {type:'crossbow',name:'Crossbow',ids:['p100-sk-2','p100-sk-18-explosive-grenade'],
     roles:['Gas Grenade · Make a Poison cloud','Explosive Grenade · Detonate the cloud'],
@@ -185,6 +218,7 @@ async function checkFissureRule(card){
    for(const id of combo.ids) A.ok(!(await options()).includes(id),'wrong weapon must hide '+id);
    await weapon.selectOption(''); await swap.selectOption(combo.type);
    A.deepEqual(await options(),[],'second set alone is not enough to show a route');
+   A.equal(await r.locator('[data-synergy-sketch]').count(),0,'no diagram without selected skill or first set');
    await weapon.selectOption('dagger');
    for(const id of combo.ids) A.ok((await options()).includes(id),'declared second set offers '+id);
    await skill.selectOption(combo.ids[0]);
@@ -193,6 +227,7 @@ async function checkFissureRule(card){
    A.equal(await r.getByText('Requires: '+combo.name+' · Stay on your second weapon set.',{exact:true}).count(),1);
    A.equal(await tool.locator('[data-synergy-equipment-advice]').isVisible(),true);
    if(combo.fissureRule)await checkFissureRule(r);
+   await checkSpatialSketch(combo);
    const compare=r.locator('#synergy-compare-long-fuse');
    const grenade=combo.ids[0]==='p100-sk-2';
    A.equal(await compare.count(),grenade?1:0);
@@ -233,6 +268,7 @@ async function checkFissureRule(card){
    const sources=await r.locator('.release-notes a').evaluateAll(list=>list.map(a=>a.href));
    A.deepEqual(sources,combo.patchSources || (combo.onePatchSource?[combo.onePatchSource]:[]));
    if(combo.fissureRule)await checkFissureRule(r);
+   await checkSpatialSketch(combo);
    if(combo.ids[0]==='picker-rolling-slam')A.doesNotMatch(await r.innerText(),/Molten Fissure|0\.5 s minimum|40% less damage|70% less damage/);
   }
   await weapon.selectOption('bow');await swap.selectOption('');await skill.selectOption('picker-tornado-shot');
