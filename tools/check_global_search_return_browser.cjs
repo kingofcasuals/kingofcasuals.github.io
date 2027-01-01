@@ -380,6 +380,67 @@ function installArcBackDiagnostic(){
     assert.deepEqual(await ids(),oldCurrent.slice(0,25));assert.equal(await heading.count(),0);
     assert.deepEqual(stabilityErrors,[]);
    }finally{await stability.close();}
+   // The ordinary first Home→Search visit must not require a preliminary
+   // trip to History before genuine pagination can own its native Back.
+   const firstPagerPage=await c.newPage();firstPagerPage.setDefaultTimeout(10000);
+   const firstPagerErrors=[];firstPagerPage.on('pageerror',e=>firstPagerErrors.push(e.message));
+   try{
+    await firstPagerPage.goto(base,{waitUntil:'domcontentloaded'});
+    await firstPagerPage.locator('#page-overview.active').waitFor();
+    const initialDepth=await firstPagerPage.evaluate(()=>history.length);
+    const menu=firstPagerPage.locator('#mobile-pages-toggle');
+    if(await menu.isVisible()){
+     await menu.click();await firstPagerPage.locator('#sidebar.open').waitFor();
+     await firstPagerPage.locator('#sidebar .nav-link[data-page="search-roadmap"]').click();
+    }else await firstPagerPage.locator('.page-tabs-bar a[data-page="search-roadmap"]').press('Enter');
+    const list=firstPagerPage.locator('#page-search-roadmap.active #container-global');
+    const nav=list.locator('.result-pager').first(),all=list.locator('.entry-row[data-eid]');
+    const ids=()=>all.evaluateAll(es=>es.map(e=>e.dataset.eid));
+    const pageReady=async n=>{await nav.getByText('Page '+n+' of 64 · 1577 matches',{exact:true}).waitFor();assert.equal(await all.count(),25);};
+    const snapshot=()=>firstPagerPage.evaluate(()=>({hash:location.hash,depth:history.length,q:document.getElementById('search-global').value,cat:document.getElementById('cat-global').value,source:document.getElementById('source-global').value,key:history.state?.globalSearchVisit?.key||null,pager:history.state?.globalSearchVisit?.saved?.pager||null,offset:history.state?.globalSearchVisit?.saved?.page?.offset??null}));
+    await pageReady(1);const initial=await snapshot();
+    assert.deepEqual(initial,{hash:'#page=search-roadmap',depth:initialDepth+1,q:'',cat:'ALL',source:'ALL',key:null,pager:null,offset:null});
+    const current=await firstPagerPage.evaluate(()=>DATA.entries.filter(e=>e.ver==='1.0.1').map(e=>e.id));
+    const crashes=['p101-hf9-instance-crash','p101-hf7-zalatl-s-ire-login-crash','p101-hf4-client-crashes','p101-hf3-instance-crash'];
+    const expected=current.filter(id=>!crashes.includes(id)).concat(crashes);
+    assert.deepEqual(await ids(),expected.slice(0,25));
+    const seen=[...(await ids())];let owner;
+    for(let n=2;n<=4;n++){
+     const next=nav.getByRole('button',{name:'Next results →',exact:true});
+     // A first ordinary pointer activation and a first native keyboard
+     // activation must both establish the same return owner.
+     if(n===2&&width===390)await next.click();else await next.press('Enter');
+     await pageReady(n);
+     const saved=await snapshot();
+     if(n===2){assert.equal(typeof saved.key,'string');assert.ok(saved.key);owner=saved.key;}
+     assert.deepEqual(saved,{...initial,key:owner,pager:'next',offset:(n-1)*25});
+     const actual=(await ids()).filter(id=>id.startsWith('p101-'));
+     assert.deepEqual(actual,expected.slice((n-1)*25,n*25));seen.push(...actual);
+    }
+    assert.deepEqual(seen,expected);const exactPage=await ids();
+    // A genuine Previous and Next on the now-owned visit retain the same key.
+    await nav.getByRole('button',{name:'← Previous results',exact:true}).press('Enter');await pageReady(3);
+    assert.deepEqual(await snapshot(),{...initial,key:owner,pager:'previous',offset:50});
+    await nav.getByRole('button',{name:'Next results →',exact:true}).press('Enter');await pageReady(4);
+    assert.deepEqual(await ids(),exactPage);
+    const before=await snapshot();assert.deepEqual(before,{...initial,key:owner,pager:'next',offset:75});
+    if(await menu.isVisible())await menu.click();
+    await firstPagerPage.locator('#sidebar .nav-link[data-page="archive"]').click();
+    await firstPagerPage.locator('#page-archive.active').waitFor();
+    assert.equal(await firstPagerPage.evaluate(()=>history.length),before.depth+1);
+    const returned=async()=>{
+     await firstPagerPage.goBack();await pageReady(4);
+     await firstPagerPage.waitForFunction(()=>{
+      const e=document.querySelector('#page-search-roadmap.active #container-global .result-pager button:last-child');if(!e||e.disabled||document.activeElement!==e)return false;
+      const r=e.getBoundingClientRect();
+      return r.width>0&&r.height>0&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+     });
+     assert.deepEqual(await ids(),exactPage);
+     assert.deepEqual(await snapshot(),{...before,depth:before.depth+1});
+    };
+    await returned();await firstPagerPage.goForward();await firstPagerPage.locator('#page-archive.active').waitFor();
+    await returned();assert.deepEqual(firstPagerErrors,[]);
+   }finally{await firstPagerPage.close();}
   } finally{await c.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
