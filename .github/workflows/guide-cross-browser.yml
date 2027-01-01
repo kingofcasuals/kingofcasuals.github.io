@@ -56,6 +56,11 @@ jobs:
           actual="$(PYTHONPATH=tools python -B -c 'import sys;from pathlib import Path;from guide_cross_manifest import artifact;print(artifact(Path(sys.argv[1])))' "$out_dir")"
           printf 'GUIDE_EXPECTED_ARTIFACT=%s\n' "$actual" >> "$GITHUB_ENV"
           printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+          if [[ "$GUIDE_BROWSER:$GUIDE_CROSS_SHARD" == webkit:3 ]]; then
+            if ! /usr/bin/timeout --signal=TERM --kill-after=1s 8s python -B tools/observe_noble_runtime.py pre "$actual"; then
+              printf '%s\n' 'NOBLE_RUNTIME_BASELINE_V1 {"phase":"pre","status":"unavailable","reason":"observer-shell-bound","elf_closure_complete":false,"equivalence":false,"release_credit":false}'
+            fi
+          fi
       - name: Observe stock Noble APT layout (read-only, WebKit shard 2)
         if: ${{ matrix.browser == 'webkit' && matrix.shard == 2 }}
         shell: bash
@@ -227,6 +232,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$GUIDE_BROWSER:$GUIDE_CROSS_SHARD" == webkit:3 ]]; then
+            if ! /usr/bin/timeout --signal=TERM --kill-after=1s 8s python -B tools/observe_noble_runtime.py post "$GUIDE_EXPECTED_ARTIFACT"; then
+              printf '%s\n' 'NOBLE_RUNTIME_BASELINE_V1 {"phase":"post","status":"unavailable","reason":"observer-shell-bound","elf_closure_complete":false,"equivalence":false,"release_credit":false}'
+            fi
+          fi
           python -B tools/guide_cross_runner.py run . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$RUNNER_TEMP/cross-receipt"
       - name: Freeze complete shard evidence
         id: cross_receipt_freeze
@@ -316,6 +326,11 @@ jobs:
         run: |
           set -euo pipefail
           python -B tools/guide_webkit_qualification.py . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$RUNNER_TEMP/webkit-qualification"
+          if [[ "$GUIDE_BROWSER:$GUIDE_CROSS_SHARD" == webkit:3 ]]; then
+            if ! /usr/bin/timeout --signal=TERM --kill-after=1s 8s python -B tools/observe_noble_runtime.py final "$GUIDE_EXPECTED_ARTIFACT"; then
+              printf '%s\n' 'NOBLE_RUNTIME_BASELINE_V1 {"phase":"final","status":"unavailable","reason":"observer-shell-bound","elf_closure_complete":false,"equivalence":false,"release_credit":false}'
+            fi
+          fi
       - name: Upload separate WebKit qualification evidence
         id: webkit_qualification_upload
         if: ${{ always() && matrix.browser == 'webkit' && matrix.shard == 3 && steps.webkit_qualification.outcome != 'skipped' }}

@@ -39,10 +39,17 @@ assert.deepEqual(pageIds,['overview','analytics','classes','p100','tips','archiv
 // The sidebar retains buttons; the top tabs are real destinations with the guarded ordinary click.
 const topPageTabs=html.match(/<nav class="page-tabs-bar" aria-label="Site pages">([\s\S]*?)<\/nav>/)[1];
 for(const id of pageIds){
- const sidebarButton='<button class="nav-link'+(id==='overview'?' active':'')+'" data-page="'+id+'" onclick="goPage(\''+id+'\')">';
- const topAnchor='<a class="page-tab'+(id==='overview'?' active':'')+'" data-page="'+id+'" href="#page='+id+'" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage(\''+id+'\')}">';
+ const shortcut=id==='search-roadmap'?' aria-keyshortcuts="/" title="Global Search (press /)"':'';
+ const sidebarButton='<button class="nav-link'+(id==='overview'?' active':'')+'" data-page="'+id+'"'+shortcut+' onclick="goPage(\''+id+'\')">';
+ const topAnchor='<a class="page-tab'+(id==='overview'?' active':'')+'" data-page="'+id+'"'+shortcut+' href="#page='+id+'" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage(\''+id+'\')}">';
  assert.equal(html.split(sidebarButton).length-1,1,id+' exact sidebar button');
  assert.equal(topPageTabs.split(topAnchor).length-1,1,id+' exact native top destination and guarded ordinary click');
+ if(id==='search-roadmap'){
+  assert.equal(html.split(sidebarButton+'<span>7. Global Search</span><kbd class="search-shortcut-hint" aria-hidden="true">/</kbd></button>').length-1,1,'exact optional nonfocusable sidebar Search hint');
+  assert.equal(topPageTabs.split(topAnchor+'<span class="pt-num">P7</span> Global Search</a>').length-1,1,'unchanged native top Search label');
+  assert.equal(html.split('<kbd class="search-shortcut-hint" aria-hidden="true">/</kbd>').length-1,1);
+  assert.equal((topPageTabs.match(/search-shortcut-hint/g)||[]).length,0,'no duplicate top Search hint');
+ }
  assert.equal([...html.matchAll(/<(?:a|button)\b[^>]*\bdata-page="([^"]+)"/g)].filter(m=>m[1]===id).length,2,id+' is present exactly once in sidebar and page tabs');
 }
 assert.equal([...topPageTabs.matchAll(/<a\b[^>]*\bdata-page="([^"]+)"/g)].map(m=>m[1]).join(','),pageIds.join(','),'native top page order');
