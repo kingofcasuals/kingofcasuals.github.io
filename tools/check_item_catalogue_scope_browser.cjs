@@ -82,8 +82,11 @@ function assertBlankCatalogueParity(index,source){
  const routeBlock=slice('  const exact=openId','  if(!results.length');
  const hiddenRule="  const crossbowBrowse=committedVersion==='current'&&['crossbow','crossbows'].includes(literal);\n"+
   "  const browseOrdered=crossbowBrowse?ordered.filter(r=>!r.filter_statuses?.includes('removed')):ordered;\n";
- assert.equal(routeBlock.split(hiddenRule).length,2,'one exact crossbow browse projection');
- const originalRouteBlock=routeBlock.replace(hiddenRule,'').replaceAll('browseOrdered','ordered');
+ const maceRule="  const crossbowBrowse=committedVersion==='current'&&['crossbow','crossbows'].includes(literal);\n  const maceBrowse=committedVersion==='current'&&['mace','maces','one hand mace','one hand maces'].includes(literal);\n  const removedMacePins={\n   'base:bandit-mace:regular':['Bandit Mace','6363f087fd097a4a3594737a92376861c683bde1854148d5788957e39dd896f7'],\n   'base:marching-mace:regular':['Marching Mace','917b5f4efde53bce766821e771f854a170474dadae9b79746ea4b28788d84634'],\n   'base:structured-hammer:regular':['Structured Hammer','5b84d22b6f121ad2ca82a7d39b3f46bcf7827ca47bd7159f7e7ba8d5a8756b6e']\n  };\n  const removedMace=r=>Object.hasOwn(removedMacePins,r.id)&&r.kind==='base'&&r.slot==='One Hand Mace'&&\n   r.variant==='regular'&&!r.historical_identity&&r.name===removedMacePins[r.id][0]&&r.detail?.sha256===removedMacePins[r.id][1]&&\n   r.filter_statuses?.includes('removed')===true;\n  const browseOrdered=crossbowBrowse?ordered.filter(r=>!r.filter_statuses?.includes('removed')):maceBrowse?ordered.filter(r=>!removedMace(r)):ordered;\n";
+ assert.equal(routeBlock.split(maceRule).length,2,'one exact combined broad projection');
+ const restoredCrossbow=routeBlock.replace(maceRule,hiddenRule);
+ assert.equal(restoredCrossbow.split(hiddenRule).length,2,'one exact crossbow browse projection');
+ const originalRouteBlock=restoredCrossbow.replace(hiddenRule,'').replaceAll('browseOrdered','ordered');
  const literalDeclaration=match.split(', loose=')[0]+';\n';
  const routeFor=block=>new Function('index','ordered','openId','requestedPage','committedQuery','committedVersion',
   "const PAGE_SIZE=25,arrival=false;let trimCalls=0,focusId,focusItemBlock='nearest';\n"+normalization+
@@ -116,6 +119,42 @@ function assertBlankCatalogueParity(index,source){
   const r=index.find(r=>r.id===id),a=current(index,r.name,'current').ordered;
   assert.deepEqual(returned(a,r.name,'current'),[id],'exact removed item search is retained');
  }
+ // Three exact regular current maces are only omitted for the four broad queries.
+ const maceHidden=['base:bandit-mace:regular','base:marching-mace:regular','base:structured-hammer:regular'];
+ const maceExpected={};
+ for(const [q,total] of [['mace',109],['maces',109],['one hand mace',34],['one hand maces',34]]){
+  maceExpected[q]={};
+  for(const version of ['current','historic','all']){
+   const ordered=current(index,q,version).ordered;
+   const prior=returned(ordered,q,version,oldRoute);
+   assert.deepEqual(prior,ordered.map(r=>r.id));
+   if(version==='current'){
+    assert.equal(prior.length,total);
+    assert.deepEqual(ordered.filter(r=>r.filter_statuses?.includes('removed')).map(r=>r.id).sort(),maceHidden.slice().sort());
+   }
+   const after=returned(ordered,q,version);
+   assert.deepEqual(after,version==='current'?prior.filter(id=>!maceHidden.includes(id)):prior);
+   if(version==='current'){
+    assert.equal(after.length,total-3);
+    assert.ok(after.includes('base:marching-mace:runeforged'));
+    for(const id of maceHidden){const direct=route(index,ordered,id,1,q,version);assert.equal(direct.unfiltered,true);assert.deepEqual(direct.shown,[id]);}
+   }
+   maceExpected[q][version]=after;
+  }
+ }
+ for(const version of ['current','historic','all'])for(const q of ['Bandit Mace','Marching Mace','Structured Hammer','Runeforged Marching Mace','unique maces','two hand mace','mace weapon','one-handed mace','maul','']){
+  const ordered=current(index,q,version).ordered;
+  assert.deepEqual(returned(ordered,q,version),returned(ordered,q,version,oldRoute),q+' '+version);
+ }
+ for(const id of maceHidden){
+  const row=index.find(r=>r.id===id);assert.ok(row);
+  const single=current(index,row.name,'current').ordered;
+  assert.ok(returned(single,row.name,'current').includes(id));
+  for(const bad of [{kind:'unique'},{slot:'Two Hand Mace'},{variant:'runeforged'},{historical_identity:true},{name:'other'},{detail:{sha256:'0'.repeat(64)}},{filter_statuses:[]},{id:'base:other:regular'}]){
+   const mutated={...row,...bad};
+   assert.deepEqual(returned([mutated],'mace','current'),[mutated.id],'unproven removed identity retained');
+  }
+ }
  const typeCases=[['Charm','Charm',26,0,25,0],['Life Flask','Life Flask',10,0,9,0],['Ring','Ring',104,3,65,3],['Rune','Rune',557,1,195,1],['Dagger','Dagger',30,0,29,0]];
  for(const version of ['current','historic','all']){
   for(const [q,slot,live,older,liveTyped,olderTyped] of typeCases){
@@ -141,8 +180,9 @@ function assertBlankCatalogueParity(index,source){
    }
   }
  }
+ return maceExpected;
 }
-(async()=>{const index=(await (await fetch(base+'data/item-catalogue/index.json')).json()).items;assertFixedUpgradeIndex(index);assertBlankCatalogueParity(index,require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/poe2/item-catalogue.mjs'),'utf8'));const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
+(async()=>{const index=(await (await fetch(base+'data/item-catalogue/index.json')).json()).items;assertFixedUpgradeIndex(index);const maceExpected=assertBlankCatalogueParity(index,require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/poe2/item-catalogue.mjs'),'utf8'));const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  p.setDefaultTimeout(7000);
@@ -861,5 +901,72 @@ for(const width of [320,390,1280,1920]){
  assert.ok(immutable>0);assert.equal(legacy,0,'pinned guide requested mutable index');
  console.log('PASS',engine,width,`current ${CURRENT}, historical ${HISTORICAL}, all ${TOTAL}, exact Rending Staff, version-scoped alias, Sceptre, held, exact provenance, direct link and overflow`);
  await p.close();
+}
+// Fresh pages in this same existing browser; no extra browser launch or shared history quota.
+for(const width of [390,1920]){
+ const macePage=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+ macePage.setDefaultTimeout(7000);
+ try{
+  await macePage.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await macePage.goto(base+'#items');
+  const field=macePage.getByRole('combobox',{name:'Search item catalogue'}),scope=macePage.getByRole('combobox',{name:'Version'});
+  const rows=macePage.locator('#item-catalogue-list button[data-item-id]'),status=macePage.locator('[data-item-status]');
+  const note=macePage.locator('[data-crossbow-removed-hidden]'),compare=macePage.locator('[data-crossbow-reload-comparison]');
+  const ids=()=>rows.evaluateAll(es=>es.map(e=>e.dataset.itemId));
+  const stage=async(q,version,expect,page)=>{
+   const first=(page-1)*25+1,last=Math.min(page*25,expect.length);
+   await macePage.waitForFunction(({q,version,page,first,last,n})=>{
+    const s=lookupSearchState(),t=document.querySelector('[data-item-status]')?.textContent;
+    return s.itemCatalogueQuery===q&&s.itemCatalogueVersion===version&&s.itemCataloguePage===page&&
+     t===(n?'Showing '+first+'–'+last+' of '+n+(n===1?' matching item.':' matching items.'):'No match in the item catalogue.');
+   },{q,version,page,first,last,n:expect.length});
+   assert.deepEqual(await ids(),expect.slice(first-1,last),q+' '+version+' page '+page);
+  };
+  for(const [q,versions] of Object.entries(maceExpected)){
+   // Exact all ordered pages in each literal current query and an All counterpart for each broad family.
+   for(const version of (q==='mace'||q==='one hand mace'?['historic','all','current']:['current'])){
+    await scope.selectOption(version);await field.fill(q);
+    const expect=versions[version];
+    await stage(q,version,expect,1);
+    assert.equal(await note.isVisible(),version==='current');
+    if(version==='current')assert.equal(await note.innerText(),'Removed items hidden. Choose All items to see them.');
+    assert.equal(await compare.isVisible(),false);
+    for(let page=2;page<=Math.ceil(expect.length/25);page++){
+     await macePage.getByRole('button',{name:'Next results',exact:true}).first().press('Enter');
+     await stage(q,version,expect,page);
+    }
+    if(expect.length>25)assert.equal(await macePage.getByRole('button',{name:'Next results',exact:true}).first().isEnabled(),false);
+    assert.equal(await field.inputValue(),q);assert.equal(await scope.inputValue(),version);
+   }
+  }
+  for(const [name,id] of [['Bandit Mace','base:bandit-mace:regular'],['Structured Hammer','base:structured-hammer:regular'],['Marching Mace','base:marching-mace:regular']]){
+   await field.fill(name);
+   await macePage.waitForFunction(q=>lookupSearchState().itemCatalogueQuery===q&&lookupSearchState().itemCataloguePage===1,name);
+   const item=macePage.locator('button[data-item-id='+JSON.stringify(id)+']');
+   await item.waitFor();assert.equal(await note.isVisible(),false);
+   if(name==='Marching Mace')await macePage.locator('button[data-item-id="base:marching-mace:runeforged"]').waitFor();
+   if(name!=='Marching Mace')continue;
+   const before=await macePage.evaluate(()=>[location.hash,history.length]);
+   const pane=macePage.getByRole('region',{name:name+' item details',exact:true});
+   await item.press('Enter');await macePage.waitForURL('**/#item='+encodeURIComponent(id));
+   await pane.locator('a[href="https://pathofexile2.com/news/1420#:~:text='+encodeURIComponent(name)+'"]').waitFor({state:'attached'});
+   const returned=async()=>{
+    await macePage.goBack();await macePage.waitForFunction(id=>document.activeElement?.dataset.itemId===id,id);
+    assert.deepEqual(await macePage.evaluate(()=>[location.hash,history.length]),[before[0],before[1]+1]);
+    assert.equal(await field.inputValue(),name);assert.equal(await scope.inputValue(),'current');assert.equal(await item.getAttribute('aria-expanded'),'false');
+    assert.ok(await item.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+   };
+   await returned();await macePage.goForward();await macePage.waitForURL('**/#item='+encodeURIComponent(id));await pane.waitFor();await returned();
+  }
+  await field.fill('one hand mace');await stage('one hand mace','current',maceExpected['one hand mace'].current,1);
+  const direct='base:marching-mace:regular';
+  await macePage.goto(base+'#item='+encodeURIComponent(direct));
+  await macePage.locator('button[data-item-id='+JSON.stringify(direct)+']').waitFor();
+  await macePage.getByRole('region',{name:'Marching Mace item details',exact:true}).waitFor();
+  await macePage.goBack();await stage('one hand mace','current',maceExpected['one hand mace'].current,1);
+  assert.ok(await note.isVisible());assert.equal(await compare.isVisible(),false);
+  await macePage.goForward();await macePage.getByRole('region',{name:'Marching Mace item details',exact:true}).waitFor();
+  assert.ok(await macePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }finally{await macePage.close();}
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

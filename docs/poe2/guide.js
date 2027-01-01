@@ -8469,7 +8469,7 @@ function gearSummary(view,cat,allowed){
 
 const ROW_LIMIT=25;
 const rowPages=Object.create(null);
-const amendmentDateLabel=date=>releaseDay({release_date:date})+(date==='2026-12-11'?' NZT':'');
+const amendmentDateLabel=date=>releaseDay({release_date:date})+(['2026-12-10','2026-12-11'].includes(date)?' NZT':'');
 function renderHomePatchStatus(){
  const pm=getFullReleasePatches().find(p=>p.ver===latestFullReleaseVersion()),panel=document.getElementById("home-patch-status");
  if(!pm)return;

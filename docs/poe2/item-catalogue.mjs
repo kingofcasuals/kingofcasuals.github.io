@@ -8841,9 +8841,18 @@ function renderNamedUpgrade(envelope,row){
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
   // Keep the source/filter records and full reload-comparison input intact.
-  // Only the broad current crossbow browse omits explicitly removed entries.
+  // Omit only explicitly removed entries in the reviewed broad current searches.
   const crossbowBrowse=committedVersion==='current'&&['crossbow','crossbows'].includes(literal);
-  const browseOrdered=crossbowBrowse?ordered.filter(r=>!r.filter_statuses?.includes('removed')):ordered;
+  const maceBrowse=committedVersion==='current'&&['mace','maces','one hand mace','one hand maces'].includes(literal);
+  const removedMacePins={
+   'base:bandit-mace:regular':['Bandit Mace','6363f087fd097a4a3594737a92376861c683bde1854148d5788957e39dd896f7'],
+   'base:marching-mace:regular':['Marching Mace','917b5f4efde53bce766821e771f854a170474dadae9b79746ea4b28788d84634'],
+   'base:structured-hammer:regular':['Structured Hammer','5b84d22b6f121ad2ca82a7d39b3f46bcf7827ca47bd7159f7e7ba8d5a8756b6e']
+  };
+  const removedMace=r=>Object.hasOwn(removedMacePins,r.id)&&r.kind==='base'&&r.slot==='One Hand Mace'&&
+   r.variant==='regular'&&!r.historical_identity&&r.name===removedMacePins[r.id][0]&&r.detail?.sha256===removedMacePins[r.id][1]&&
+   r.filter_statuses?.includes('removed')===true;
+  const browseOrdered=crossbowBrowse?ordered.filter(r=>!r.filter_statuses?.includes('removed')):maceBrowse?ordered.filter(r=>!removedMace(r)):ordered;
   if(arrival&&exact){focusId=exact.id;if(focusItemBlock==='nearest')focusItemBlock='center';}
   const exactIndex=exact?browseOrdered.findIndex(r=>r.id===exact.id):-1;
   // An explicit item link wins over an incompatible saved query without adding a 26th row.
