@@ -557,15 +557,23 @@ UPLOAD_ATTEST='Attest immutable receipt upload in job log'
 UPLOAD_ERROR='##[error]Failed to CreateArtifact: Unable to make request: ENOTFOUND'
 UPLOAD_MARK=re.compile(r'GUIDE_CROSS_UPLOAD_CHOICE run=(\d+) attempt=(\d+) engine=(firefox|webkit) shard=([0-3]) head=([a-f0-9]{40}) product=([a-f0-9]{64}) frozen=([a-f0-9]{64}) mode=(initial|recovered) first=(success|failure-empty)')
 
-def upload_line(full,step,payload,job,number):
+def upload_line(full,step,payload,job,number,mode,kind):
     window=step_timestamp_window(job,number)
     a=exact_timestamped_line(full,payload);b=exact_timestamped_line(step,payload)
-    assert a==b,'full and scoped upload timestamps differ'
-    assert window[0]<=a[1]<=window[1],'upload evidence outside exact step window'
-    return (log_lines(full).index(payload),a[1])
+    # Primary success uses authenticated unique payload identity, not literal
+    # timestamp serialization equality. Recovered error evidence remains strict.
+    assert mode in ('initial','recovered') and kind in ('choice','error','final','attest')
+    print('GUIDE_CROSS_UPLOAD_TIMESTAMP_PAIR '+json.dumps({
+        'job':job['id'],'step':number,'kind':kind,'mode':mode,
+        'full':a[0],'scoped':b[0],'full_ns':a[1],'scoped_ns':b[1],
+        'delta_ns':a[1]-b[1]},sort_keys=True,separators=(',',':')),flush=True)
+    assert window[0]<=a[1]<=window[1] and window[0]<=b[1]<=window[1],'upload evidence outside exact step window'
+    if mode=='recovered':
+        assert a==b,'full and scoped upload timestamps differ'
+    return (log_lines(full).index(payload),a[1],b[1])
 
 def upload_order(*records):
-    assert all(a[0]<b[0] and a[1]<b[1] for a,b in zip(records,records[1:])), 'upload evidence order differs'
+    assert all(a[0]<b[0] and a[1]<b[1] and a[2]<b[2] for a,b in zip(records,records[1:])), 'upload evidence order differs'
 
 def upload_binding(job,full,read_step,run,attempt,engine,shard,checkout,product,aid,sha,attest_raw):
     freeze=policy_step(job,UPLOAD_FREEZE,'success')
@@ -584,12 +592,12 @@ def upload_binding(job,full,read_step,run,attempt,engine,shard,checkout,product,
     cbytes=read_step(job['id'],choice)
     assert isinstance(cbytes,bytes)
     assert [line for line in log_lines(cbytes) if line.startswith('GUIDE_CROSS_UPLOAD_CHOICE ')]==choices
-    choice_record=upload_line(full,cbytes,choices[0],job,choice)
+    choice_record=upload_line(full,cbytes,choices[0],job,choice,mode,"choice")
     first_raw=read_step(job['id'],first)
     assert isinstance(first_raw,bytes)
     final=f'Artifact cross-{run}-{attempt}-{engine}-{shard}.zip successfully finalized. Artifact ID {aid}'
     if mode=='recovered':
-        first_record=upload_line(full,first_raw,UPLOAD_ERROR,job,first)
+        first_record=upload_line(full,first_raw,UPLOAD_ERROR,job,first,mode,"error")
         first_lines=log_lines(first_raw)
         assert [line for line in first_lines if '##[error]' in line]==[UPLOAD_ERROR]
         lo,hi=step_timestamp_window(job,first)
@@ -607,11 +615,11 @@ def upload_binding(job,full,read_step,run,attempt,engine,shard,checkout,product,
         assert UPLOAD_ERROR not in log_lines(first_raw)
         picked=first_raw
     number=recovery if mode=='recovered' else first
-    selected_record=upload_line(full,picked,final,job,number)
+    selected_record=upload_line(full,picked,final,job,number,mode,"final")
     assert [line for line in log_lines(picked) if 'successfully finalized' in line]==[final]
     assert [line for line in log_lines(full) if line.startswith(f'Artifact cross-{run}-{attempt}-{engine}-{shard}.zip successfully finalized.')]==[final]
     attestation=f'GUIDE_CROSS_ARTIFACT run={run} attempt={attempt} engine={engine} shard={shard} id={aid} sha256={sha}'
-    attest_record=upload_line(full,attest_raw,attestation,job,attest)
+    attest_record=upload_line(full,attest_raw,attestation,job,attest,mode,"attest")
     if mode=='recovered':
         upload_order(first_record,choice_record,selected_record,attest_record)
     else:
@@ -777,6 +785,31 @@ def upload_proof():
             reject(lambda:admit(job,full,{**scoped,6:scoped[6].replace(b'.0292267Z',b'.0292268Z')}))
         else:
             reject(lambda:admit(job,b''.join(reversed(list(scoped.values()))),scoped))
+    # Initial success can prove exact markers in independently serialized
+    # full/scoped step logs, but still rejects wrong windows and chronology.
+    job,full,scoped=scenario('initial')
+    independent={**scoped,3:scoped[3].replace(b'.0292267Z',b'.8000000Z'),
+                 4:scoped[4].replace(b'.0292267Z',b'.0000001Z'),
+                 6:scoped[6].replace(b'.0292267Z',b'.9999999Z')}
+    assert admit(job,full,independent)['mode']=='initial'
+    for i,bad_stamp in ((3,b'02.0292267Z'),(4,b'05.0292267Z'),(6,b'05.0292267Z')):
+        old_stamp=f'{i:02d}.0292267Z'.encode()
+        reject(lambda:admit(job,full,{**scoped,i:scoped[i].replace(old_stamp,bad_stamp)}))
+        reject(lambda:admit(job,full.replace(old_stamp,bad_stamp),scoped))
+    reject(lambda:admit(job,full,{**scoped,3:scoped[4],4:scoped[3]}))
+    reject(lambda:admit(job,full,{**scoped,4:scoped[4]+scoped[4]}))
+    # Overlapping API second buckets do not waive chronology of either stream.
+    overlap=copy.deepcopy(job)
+    overlap['steps'][2]['completed_at']='2027-01-01T07:26:04Z'
+    reverse_scoped={**scoped,3:scoped[3].replace(b'03.0292267Z',b'04.9000000Z')}
+    reject(lambda:admit(overlap,full,reverse_scoped))
+    reverse_full=full.replace(b'03.0292267Z',b'04.9000000Z')
+    reject(lambda:admit(overlap,reverse_full,scoped))
+    # Recovered branch retains exact equality for every marker, even if
+    # changed nanoseconds would be in the same authenticated step window.
+    job,full,scoped=scenario('recovered')
+    for i in (3,4,5,6):
+        reject(lambda:admit(job,full,{**scoped,i:scoped[i].replace(b'.0292267Z',b'.0292268Z')}))
     mapping={key:1 for key in MATRIX_KEYS}
     required={f'cross-{run}-1-{e}-{s}' for e,s in MATRIX_KEYS}|{f'webkit-qualification-{run}-1'}
     inventory=[{'name':name,'id':i+1,'expired':False,'size_in_bytes':1,'digest':'sha256:'+good,'workflow_run':{'id':run,'head_sha':h}}for i,name in enumerate(sorted(required))]
