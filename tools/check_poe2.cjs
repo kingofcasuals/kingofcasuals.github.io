@@ -1,5 +1,33 @@
 // Dependency-free guide-specific syntax and numerical regression checks.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+// Mirror the independent Shell job's exact fixed-file checksum gates locally before build.
+function verifyShellFixturePins(workflowText,readFixture){
+ const expected=['tools/check_classes_patch_history_focus_browser.cjs','tools/check_exact_patch_stats_handoff_browser.cjs','tools/native_popup_observer.cjs','tools/prepare_native_popup_preview.py'];
+ const strictChecks=workflowText.match(/sha256sum --check --strict/g)||[];
+ assert.equal(strictChecks.length,2,'Shell fixed fixture checksum gates');
+ const blocks=[...workflowText.matchAll(/^          printf '%s  %s\\n' ([\s\S]*?) \| sha256sum --check --strict$/gm)];
+ assert.equal(blocks.length,2,'Shell exact checksum declarations');
+ const pins=blocks.flatMap(block=>block[1].replace(/\\\n[ ]+/g,' ').trim().split(/\s+/));
+ assert.equal(pins.length,expected.length*2,'Shell exact pin count');
+ for(let i=0;i<expected.length;i++){
+  const [digest,file]=pins.slice(i*2,i*2+2);
+  assert.equal(file,expected[i],'Shell exact ordered fixture identity');
+  assert.match(digest,/^[a-f0-9]{64}$/,'Shell exact SHA256 syntax');
+  assert.equal(require('node:crypto').createHash('sha256').update(readFixture(file)).digest('hex'),digest,'Shell fixture checksum: '+file);
+ }
+}
+const shellWorkflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/guide-shell-diagnostic.yml'),'utf8');
+const shellRead=file=>fs.readFileSync(path.join(__dirname,'..',file));
+verifyShellFixturePins(shellWorkflow,shellRead);
+const shellFirst='tools/check_classes_patch_history_focus_browser.cjs';
+for(const bad of [
+ ()=>verifyShellFixturePins(shellWorkflow,file=>file===shellFirst?Buffer.concat([shellRead(file),Buffer.from('altered')]):shellRead(file)),
+ ()=>verifyShellFixturePins(shellWorkflow,file=>{if(file===shellFirst)throw new Error('missing fixture');return shellRead(file);}),
+ ()=>verifyShellFixturePins(shellWorkflow.replace(shellFirst,'tools/not-the-reviewed-fixture.cjs'),shellRead),
+ ()=>verifyShellFixturePins(shellWorkflow.replace(/([a-f0-9]{64})( tools\/check_classes_patch_history_focus_browser\.cjs)/,'0'.repeat(64)+'$2'),shellRead),
+ ()=>verifyShellFixturePins(shellWorkflow.replace('sha256sum --check --strict','sha256sum --check'),shellRead)
+]) assert.throws(bad,undefined,'Shell pin oracle must reject changed/missing/wrong fixture, digest or gate');
+console.log('PASS: exact four Shell fixture SHA256 gates; five negative cases rejected.');
 const root=path.join(__dirname,'../docs/poe2'),html=require('./read_guide.cjs')(process.argv[2]);
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length,1);

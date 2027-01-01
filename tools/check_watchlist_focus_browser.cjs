@@ -204,12 +204,19 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
      const choose=buffer=>file.setInputFiles({name:'backup.json',mimeType:'application/json',buffer});
      const encode=rows=>Buffer.from(JSON.stringify(['king-of-casuals-watchlist',1,rows]));
      const noWrite=async previous=>assert.equal(await raw(),previous);
+     const backupAddVisibility=async visible=>assert.deepEqual(await add.evaluate(el=>({
+      open:el.closest('#watchlist-backup')?.open===true,
+      hidden:el.hasAttribute('hidden'),disabled:el.disabled,displayNone:getComputedStyle(el).display==='none',
+      rects:el.getClientRects().length>0
+     })),{open:true,hidden:!visible,disabled:!visible,displayNone:!visible,rects:visible});
      await watchControls(fresh,false);assert.equal(await raw(),null);
      await freshSummary.press('Enter');assert.ok(await freshBackup.locator('#watchlist-backup-download').isDisabled());
+     await backupAddVisibility(false);
      await fresh.keyboard.press('Tab');await focusedBackupControl(file);
      const beforeLocalIO=[originRequests,offOrigin.length];await choose(bytes);
      await fresh.waitForFunction(()=>!document.getElementById('watchlist-backup-add').disabled);
      assert.equal(await add.innerText(),'Add 2 topics');assert.equal(await feedback.innerText(),'2 new · 0 already saved · 2 total. Existing topics stay. Add: '+one+', '+two+'.');await noWrite(null);
+     await backupAddVisibility(true);
      const fitBackup=()=>freshBackup.evaluate(panel=>{const controls=[panel.querySelector('summary'),panel.querySelector('#watchlist-backup-download'),panel.querySelector('#watchlist-backup-file'),panel.querySelector('#watchlist-backup-add')];return document.documentElement.scrollWidth<=innerWidth&&controls.every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1;});});
      assert.ok(await fitBackup());const enlarged=await fresh.addStyleTag({content:'html{font-size:200%!important}'});assert.ok(await fitBackup());await enlarged.evaluate(el=>el.remove());
      assert.ok(await file.evaluate(el=>el===document.activeElement),'choosing a backup retains the native file control');
@@ -240,7 +247,9 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
      assert.notEqual(await fresh.locator('#build-watchlist').getAttribute('open'),null);assert.equal(await freshBackup.getAttribute('open'),null);await noWrite(merged);
      await menu.press('Enter');assert.equal(await menu.getAttribute('aria-expanded'),'false');
      await freshSummary.press('Enter');assert.ok(await add.isDisabled());assert.ok(await add.isHidden());assert.equal(await feedback.innerText(),'');await noWrite(merged);
+     await backupAddVisibility(false);
      await choose(encode([['Future topic','future-second']]));await fresh.waitForFunction(()=>!document.getElementById('watchlist-backup-add').disabled);
+     await backupAddVisibility(true);
      // A second tab's saved write must not be replaced by staged data.
      const other=await freshCtx.newPage();try{
       await other.goto(base+'#watchlist',{waitUntil:'domcontentloaded'});await other.locator(summary).waitFor();

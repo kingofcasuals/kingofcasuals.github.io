@@ -69,7 +69,7 @@ function nativeDocument(cdp,sessionId,expression=renderedNote){
  try{
   for(const [gesture,options] of [['Ctrl/Meta-click',{modifiers:['ControlOrMeta']}],['middle-click',{button:'middle'}]]){
    const browser=await chromium.launch({executablePath,proxy});
-   let popup,last;
+   let popup,last,geometry;
    try{
     const ctx=await browser.newContext({viewport:{width:1280,height:850}});
     ctx.setDefaultTimeout(timeout);
@@ -114,14 +114,34 @@ function nativeDocument(cdp,sessionId,expression=renderedNote){
     const link=nav.getByRole('link',{name:'P'+pageNumber+' '+pageName,exact:true});
     assert.equal(await link.getAttribute('href'),'#page='+pageId);
     await link.scrollIntoViewIfNeeded();
-    // Arrange once before recording the origin, then require the full actual
-    // visible hit. The real modified click must not navigate or scroll it.
-    assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect(),rail=el.parentElement.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=Math.max(0,rail.left)&&r.right<=Math.min(innerWidth,rail.right)&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
-    const origin=await nav.evaluate(()=>({url:location.href,history:history.length,x:scrollX,y:scrollY,active:document.querySelector('.page-view.active')?.id}));
-    assert.equal(origin.url,new URL('#page=p100',base).href);assert.equal(origin.active,'page-p100');
+    // Arrange once. Wait for the actual visible, settled hit and record its
+    // coordinates and the opener in the same read. A locator click can scroll
+    // again during actionability checks; the already visible target needs only
+    // the native mouse gesture, without any second reveal.
     const only=await targets();assert.equal(only.length,1);assert.equal(only[0].targetId,first.targetId);
     const navDeadline=performance.now()+timeout;
-    await link.click(options);
+    const readHit=()=>link.evaluate(el=>{
+     const r=el.getBoundingClientRect(),rail=el.parentElement.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+     const hit=el.isConnected&&el.matches('.page-tabs-bar > a.page-tab[data-page]')&&el.getAttribute('href')==='#page='+el.dataset.page&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=Math.max(0,rail.left)&&r.right<=Math.min(innerWidth,rail.right)&&el.contains(document.elementFromPoint(x,y));
+     return {hit,href:el.getAttribute('href'),x,y,box:[r.left,r.top,r.right,r.bottom],rail:[rail.left,rail.top,rail.right,rail.bottom,el.parentElement.scrollLeft],viewport:[innerWidth,innerHeight],
+      origin:{url:location.href,history:history.length,x:scrollX,y:scrollY,active:document.querySelector('.page-view.active')?.id}};
+    });
+    let previous=null,stable=0;
+    const arranged=await until(async()=>{
+     const sample=await readHit();geometry=sample;
+     stable=sample.hit&&JSON.stringify(sample)===JSON.stringify(previous)?stable+1:sample.hit?1:0;previous=sample;
+     return stable===3?sample:null;
+    },navDeadline,'waiting for the fully visible settled native page link');
+    const {origin,x,y}=arranged;
+    assert.equal(arranged.href,'#page='+pageId);assert.equal(origin.url,new URL('#page=p100',base).href);assert.equal(origin.active,'page-p100');
+    const modifier=process.platform==='darwin'?'Meta':'Control';
+    if(gesture!=='middle-click')await bounded(()=>nav.keyboard.down(modifier),navDeadline,'pressing native page link modifier');
+    // A modifier or delayed layout must not move the target or opener before
+    // activation. Refuse a stale coordinate, never re-reveal or retry.
+    const pre=await bounded(readHit,navDeadline,'checking the same visible page link before native mouse input');geometry=pre;
+    assert.deepEqual(pre,arranged,'Native page link and opener must remain exactly settled before activation');
+    await bounded(()=>nav.mouse.click(x,y,{button:gesture==='middle-click'?'middle':'left'}),navDeadline,'activating the visible native page link');
+    if(gesture!=='middle-click')await bounded(()=>nav.keyboard.up(modifier),navDeadline,'releasing native page link modifier');
     popup=await until(async()=>{
      const fresh=(await targets()).filter(t=>t.browserContextId===first.browserContextId&&t.targetId!==first.targetId);
      assert.ok(fresh.length<=1,'One ordinary page gesture must open at most one native tab');return fresh[0];
@@ -142,7 +162,7 @@ function nativeDocument(cdp,sessionId,expression=renderedNote){
     console.log('PASS Chromium: '+gesture+' opens exact '+pageId+' page without changing the opener');
 
    }catch(error){
-    console.error('Amendment native tab diagnostics',JSON.stringify({gesture,target:popup?.url,last}));
+    console.error('Amendment native tab diagnostics',JSON.stringify({gesture,target:popup?.url,last,geometry}));
     throw error;
    }finally{await browser.close();}
   }
