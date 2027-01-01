@@ -321,7 +321,18 @@ function placeBuildControls(){
  }else{
   $('planner-focus-stats').after(status,fallback,copy,undo);
  }
+ placeEditSlot();
  if(active===copy||active===undo||fallback.contains(active))active.focus({preventScroll:true});
+}
+function placeEditSlot(){
+ if(!nearAttributeViewport.matches)return;
+ const undo=$('planner-undo-route'),rail=$('planner-map-route'),preview=$('planner-map-preview'),sharing=$('planner-map-sharing');
+ const near=!undo.hidden&&!rail.hidden&&!preview.hidden;
+ const target=near?rail:sharing;
+ if(undo.parentElement===target)return;
+ const focused=document.activeElement===undo;
+ if(near)$('planner-map-route-status').before(undo);else sharing.append(undo);
+ if(focused&&!undo.hidden&&undo.getClientRects().length)undo.focus({preventScroll:true});
 }
 nearAttributeViewport.addEventListener('change',()=>{
  placeAttributeChooser();placeBuildControls();
@@ -345,7 +356,7 @@ function sharedClassStartName(raw,graph,id,chosenClassId){
  return names.map(x=>x[1]).join(' & ')+' shared starting point';
 }
 function show(id,{center=false,focus=false,keyboardAction=false}={}){
- if(id!==node)resumeAttribute=null;
+ if(id!==node){resumeAttribute=null;if(editReceipt){editReceipt.beforeResume=null;editReceipt.afterResume=null;}}
  if(center||focus||id!==node)$("planner-passive-details").open=true;
  if(!data.nodes[id])return;
  hideMapHover();
@@ -840,6 +851,8 @@ canvas.addEventListener('pointerup',e=>{
  const down=pointers.get(e.pointerId);if(!down)return;
  cancelPick(e);if(multiGesture||dragging>5||pointers.size||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;
  const hit=canvasPick(e);if(!hit.id)return;
+ const reversalBefore=canvasEditSlot();
+ try{
  show(hit.id);
  if(!passiveModeText()||down.inspect||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey
     ||data.nodes[node][8]||planner.isStart(node))return;
@@ -850,12 +863,13 @@ canvas.addEventListener('pointerup',e=>{
  }
  const action=planner.inspect(planState,node);
  const type=planner.attribute(node)?'attribute':action.allocated?'refund':'allocate';
- if(type==='attribute'&&(action.allocated||action.allocate.ok)){plannerAction(type,{moveFocus:false});return;}
+ if(type==='attribute'&&(action.allocated||action.allocate.ok)){plannerAction(type,{moveFocus:false,canvasCommit:e});return;}
  if(type==='attribute'&&action.allocate.code==='disconnected'){showRoute();return;}
  if(type==='attribute')return;
- if(action[type].ok)plannerAction(type,{moveFocus:false});
+ if(action[type].ok)plannerAction(type,{moveFocus:false,canvasCommit:e});
  else if(type==='allocate'&&action.allocate.code==='disconnected')showRoute();
  else if(type==='refund'&&action.refund.code==='would-disconnect')$('planner-map-feedback-status').textContent='Remove the passives farther along this path first.';
+ }finally{markCanvasExposure(e,reversalBefore);}
 });
 canvas.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;hideMapHover();const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
  if(go){e.preventDefault();moveCamera(cx+go[0]/scale,cy+go[1]/scale);}
@@ -864,7 +878,36 @@ canvas.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKe
 window.addEventListener('error',event=>{console.error(event.error||event.message)});
 
 let planner=null,planState=null,planContext=null,planVisible=false,routePreview=null;
-let routeUndo=null;
+// One reversible committed transaction in this tab; never serialize it.
+let editReceipt=null;
+function sameEditState(a,b){
+ return a===b||Boolean(a&&b&&a.classId===b.classId&&a.ascendancyId===b.ascendancyId&&
+  a.lastAttribute===b.lastAttribute&&a.playerBudget.regular===b.playerBudget.regular&&
+  a.playerBudget.ascendancy===b.playerBudget.ascendancy&&
+  a.allocated.length===b.allocated.length&&a.allocated.every((id,i)=>id===b.allocated[i])&&
+  Object.keys(a.attributes).length===Object.keys(b.attributes).length&&
+  Object.entries(a.attributes).every(([id,value])=>b.attributes[id]===value));
+}
+function editDirection(receipt,state){
+ if(!receipt)return '';
+ return receipt.after===state?'undo':receipt.before===state?'redo':'';
+}
+function editResume(receipt,state,id){
+ return receipt?.state===state&&receipt.id===id?receipt:null;
+}
+function recordEdit(before,after,kind,beforeResume,afterResume){
+ if(sameEditState(before,after))return false;
+ editReceipt={before,after,kind,beforeResume:editResume(beforeResume,before,node),afterResume:editResume(afterResume,after,node)};
+ return true;
+}
+function clearEdit(){editReceipt=null;}
+function syncEditControl(){
+ const button=$('planner-undo-route'),direction=planVisible?editDirection(editReceipt,planState):'';
+ if(!direction)clearEdit();
+ button.hidden=!direction;
+ button.textContent=direction==='redo'?'Redo last edit':'Undo last edit';
+ placeEditSlot();
+}
 let lastObservedHash=null,copyEpoch=0,copyState=null;
 const allocatedNodes=()=>new Set(planVisible&&planState?planner.nodes(planState).map(String):[]);
 const plannerText=message=>$('planner-launch-status').textContent=message;
@@ -928,7 +971,7 @@ function plannerApply(event){
   const sameClass=planState?.classId===classId;
   const result=sameClass?planner.changeAscendancy(planState,ascendancyId):planner.start({classId,ascendancyId});
   if(!result?.ok){$('planner-choice-status').textContent=explainReject(result,'Could not start this preview plan.');return;}
-  clearRoute();planState=result.state;planContext={classId,ascendancyId};clearRejectedLink();storeLocalDraft();
+  clearRoute();clearEdit();planState=result.state;planContext={classId,ascendancyId};clearRejectedLink();storeLocalDraft();
   dialog.close();
   focusPlanStart('regular',{moveFocus:false,revealMap:true});
   plannerText(sameClass?'Ascendancy updated. Regular passives and Attribute choices kept.':'');
@@ -1022,7 +1065,7 @@ function restoreLocalDraft({fromHistory=false,snapshot=null}={}){
   return false;
  }
  if(fromHistory){clearRoute();resetCopiedLink();buildMessage('');rejectedBuildHash=openedBuildHash=null;}
- planState=decoded.state;
+ clearEdit();planState=decoded.state;
  planContext={classId:planState.classId,ascendancyId:planState.ascendancyId};
  $('planner-apply').textContent='Apply class settings';
  const reopened=planner.shareBuild(planState);
@@ -1059,7 +1102,7 @@ function restoreLinkedBuild(hash){
  }
  rejectedBuildHash=null;openedBuildHash=hash;arrival.textContent='';
  const restored=result.state;
- clearRoute();resetCopiedLink();planState=restored;
+ clearRoute();clearEdit();resetCopiedLink();planState=restored;
  draftMessage('');
  planContext={classId:restored.classId,ascendancyId:restored.ascendancyId};
  $('planner-apply').textContent='Apply class settings';
@@ -1077,6 +1120,7 @@ function restorePlannerVisit(hash){
  const snapshot=historyDraft();
  if(hash===lastObservedHash&&snapshot===lastObservedDraft)return;
  lastObservedHash=hash;lastObservedDraft=snapshot;
+ clearEdit();syncEditControl();
  const opened=restoreLinkedBuild(hash);
  const resumed=!opened&&snapshot&&restoreLocalDraft({fromHistory:true,snapshot});
  if(!opened&&!resumed)return;
@@ -1089,6 +1133,7 @@ window.addEventListener('hashchange',event=>{
  if(new URL(event.newURL).hash===location.hash)restorePlannerVisit(location.hash);
 });
 window.addEventListener('popstate',()=>{
+ clearEdit();syncEditControl();
  if(historyDraft())restorePlannerVisit(location.hash);
 });
 async function copyBuild(){
@@ -1123,8 +1168,7 @@ function syncPlanner(){
  $('planner-class-start').hidden=!planVisible||!planState;
  $('planner-copy-build').hidden=!planVisible||!planState;
  // The engine replaces immutable state on every successful build edit or load.
- if(!planVisible||routeUndo?.after!==planState)routeUndo=null;
- $('planner-undo-route').hidden=!routeUndo;
+ syncEditControl();
  $('planner-choose').hidden=!planVisible;
  $('planner-choose').textContent=planState?'Class / Ascendancy':'Choose class';
  $('planner-inspect').hidden=!planVisible||!planState;
@@ -1191,7 +1235,7 @@ function syncNearRoute(eligible=false,message=''){
  $('planner-map-preview').hidden=active;
  $('planner-map-confirm').hidden=$('planner-map-cancel').hidden=!active;
  $('planner-map-route-status').textContent=message;
- syncRouteAttributes();
+ syncRouteAttributes();placeEditSlot();
 }
 function updatePlannerActions(message){
  $('planner-map-feedback-status').textContent='';
@@ -1344,35 +1388,50 @@ function confirmRoute({near=false}={}){
  if(![routePreview.anchor,...routePreview.steps].every(inView)){clearRoute();updatePlannerActions();return;}
  const before=planState,pending=routePreview,result=planner.commitRoute(before,pending);clearRoute();
  if(!result.ok){updatePlannerActions(explainReject(result));$(near?'planner-map-preview':'planner-preview-route').focus({preventScroll:near});return;}
- routeUndo={before,after:result.state};
- planState=result.state;storeLocalDraft();
+ recordEdit(before,result.state,'route',resumeAttribute,null);
+ planState=result.state;resumeAttribute=null;storeLocalDraft();
  if(planner.attribute(node))show(node);
  syncPlanner();
  updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
  if(near)$('planner-map-feedback-status').textContent='Route added.';
  (near?canvas:$('node').querySelector('h2'))?.focus({preventScroll:true});
 }
-function undoLastRoute(){
- if(!planVisible||!routeUndo||routeUndo.after!==planState)return;
- const before=routeUndo.before;
- routeUndo=null;
- clearRoute();planState=before;storeLocalDraft();
+function reverseLastEdit(){
+ if(!planVisible||!planState||!editReceipt)return;
+ const direction=editDirection(editReceipt,planState);
+ if(!direction)return;
+ const receipt=editReceipt,target=direction==='undo'?receipt.before:receipt.after;
+ // Existing share validator checks the exact graph, connected allocations,
+ // Attribute choices and point budgets; never reconstruct a route to undo it.
+ if(target.classId!==planState.classId||target.ascendancyId!==planState.ascendancyId||
+    !planner.shareBuild(target).ok){clearEdit();syncEditControl();updatePlannerActions('That edit is no longer available.');return;}
+ clearRoute();planState=target;
+ resumeAttribute=editResume(direction==='undo'?receipt.beforeResume:receipt.afterResume,target,node);
+ storeLocalDraft();
  if(node)show(node);
  if(lastSearch)search({query:lastSearch});
  syncPlanner();
- updatePlannerActions('Route undone.');
- $('planner-map-feedback-status').textContent='Route undone.';
+ const message=(receipt.kind==='route'?'Route':'Edit')+(direction==='undo'?' undone.':' redone.');
+ updatePlannerActions(message);
+ // The same status is below the map. On the narrow preview rail, do not
+ // create a second line of duplicate feedback beside the two existing actions.
+ if($('planner-undo-route').parentElement===nearRoute)$('planner-map-route-status').textContent='';
+ $('planner-map-feedback-status').textContent=message;
  canvas.focus({preventScroll:true});
 }
-function plannerAction(type,{moveFocus=true,choice=null}={}){
+function plannerAction(type,{moveFocus=true,choice=null,canvasCommit=null}={}){
  if(!planVisible||!planState||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
+ const before=planState,beforeResume=resumeAttribute;
  const previousAttribute=planAttribute(node);
  const resumed=type==='attribute'&&!previousAttribute&&resumeAttribute?.id===node&&resumeAttribute.state===planState;
  const direct=type==='attribute'&&(choice||(resumed?'s':null));
  const result=direct?planner.chooseAttribute(planState,node,direct):planner[type==='attribute'?'cycleAttribute':type](planState,node);
  if(!result?.ok){updatePlannerActions(explainReject(result));return;}
+ if(sameEditState(before,result.state)){updatePlannerActions();return;}
+ markCanvasEdit(canvasCommit);
  clearRoute();planState=result.state;
  resumeAttribute=type==='attribute'&&!direct&&previousAttribute==='i'&&!planAttribute(node)?{id:node,state:planState}:null;
+ recordEdit(before,planState,type,beforeResume,resumeAttribute);
  storeLocalDraft();
  if(planner.attribute(node)){
   show(node);
@@ -1440,7 +1499,7 @@ async function enablePlanner({focus=false,autoChoice}={}){
  }finally{button.disabled=false;openingPlanner=false;}
 }
 $('enable-planner').onclick=()=>void enablePlanner({focus:true});
-$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;dismissDraftSuccess();if(node)show(node);search();if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan stays open in this tab when you return to the planner.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
+$('planner-inspect').onclick=()=>{clearRoute();clearEdit();planVisible=false;dismissDraftSuccess();if(node)show(node);search();if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan stays open in this tab when you return to the planner.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
 $('planner-class').onchange=()=>{updateAscendancyOptions();updateChoiceStatus();};
 $('planner-ascendancy').onchange=updateChoiceStatus;
 $('planner-choose').onclick=openClassChooser;
@@ -1451,7 +1510,90 @@ $('planner-identity').addEventListener('close',()=>{
 });
 $('planner-apply').onclick=plannerApply;
 $('planner-copy-build').onclick=()=>void copyBuild();
-$('planner-undo-route').onclick=undoLastRoute;
+// Guard only a completed, genuine direct map edit or the reversal's
+// own input sequence. An unrelated, canceled or dragged map gesture
+// cannot leave a conflicting receipt for later nonpointer activation.
+let editPress=null;
+const editPointers=new Set(),editButton=$('planner-undo-route');
+function editOwner(token){return token?.receipt===editReceipt&&token.state===planState&&Boolean(editDirection(editReceipt,planState));}
+function permitEditClick(token,event){
+ if(!event.isTrusted)return false;
+ if(!token)return event.detail===0;
+ if(token.kind==='released')return editOwner(token);
+ if(token.kind==='keyboard')return event.detail===0&&editOwner(token);
+ return false;
+}
+function markCanvasEdit(event){
+ if(event?.isTrusted&&event.isPrimary&&event.button===0&&event.currentTarget===canvas)
+  editPress={kind:'canvas',pointerId:event.pointerId};
+}
+function canvasEditSlot(){
+ const parent=editButton.parentElement,route=$('planner-map-route'),sharing=$('planner-map-sharing');
+ const hidden=editButton.hidden,routeHidden=route.hidden,sharingHidden=sharing.hidden;
+ return {parent,hidden,routeHidden,sharingHidden,eligible:!hidden&&Boolean(editDirection(editReceipt,planState))&&
+  (parent===route?!routeHidden:parent===sharing?!sharingHidden&&(!nearAttributeViewport.matches||routeHidden):Boolean(parent&&!parent.hidden))};
+}
+function markCanvasExposure(event,before){
+ const after=canvasEditSlot();
+ if(after.eligible&&(!before.eligible||after.parent!==before.parent))markCanvasEdit(event);
+}
+function clearCompletedEditPress(){if(!editPointers.size)editPress=null;}
+document.addEventListener('pointerdown',event=>{
+ if(!event.isTrusted)return;
+ const concurrent=editPointers.size>(editPointers.has(event.pointerId)?1:0);
+ editPointers.add(event.pointerId);
+ if(!concurrent)editPress=null;
+ else if(editPress?.kind==='armed'||editPress?.kind==='released')
+  editPress={kind:'blocked',pointerId:editPress.pointerId};
+ if(!editButton.contains(event.target))return;
+ if(concurrent||!event.isPrimary||event.button!==0||editButton.hidden||!editDirection(editReceipt,planState)){
+  editPress={kind:'blocked',pointerId:event.pointerId};return;
+ }
+ editPress={kind:'armed',pointerId:event.pointerId,receipt:editReceipt,state:planState};
+},true);
+document.addEventListener('pointerup',event=>{
+ if(!event.isTrusted)return;
+ editPointers.delete(event.pointerId);
+ if(editPress?.kind!=='armed')return;
+ const token=editPress;
+ if(token.pointerId===event.pointerId&&event.isPrimary&&event.button===0&&editOwner(token)&&
+    !editButton.hidden&&editButton.contains(document.elementFromPoint(event.clientX,event.clientY)))
+  editPress={...token,kind:'released'};
+ else editPress={kind:'blocked',pointerId:token.pointerId};
+},true);
+document.addEventListener('pointercancel',event=>{
+ if(!event.isTrusted)return;
+ editPointers.delete(event.pointerId);
+ if(editPress?.kind==='armed'&&editPress.pointerId===event.pointerId)
+  editPress={kind:'blocked',pointerId:event.pointerId};
+},true);
+document.addEventListener('click',event=>{
+ if(event.isTrusted&&!editButton.contains(event.target))clearCompletedEditPress();
+},true);
+document.addEventListener('keydown',event=>{
+ if(!event.isTrusted||event.isComposing)return;
+ const own=event.target===editButton&&document.activeElement===editButton&&
+  ['Enter',' '].includes(event.key)&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey;
+ if(own){
+  editPress=!event.repeat&&!event.defaultPrevented&&editDirection(editReceipt,planState)
+   ?{kind:'keyboard',receipt:editReceipt,state:planState}:{kind:'blocked'};
+ }else if(!['Alt','Control','Meta','Shift','AltGraph','CapsLock','NumLock','ScrollLock'].includes(event.key))
+  clearCompletedEditPress();
+},true);
+document.addEventListener('contextmenu',event=>{if(event.isTrusted)clearCompletedEditPress();},true);
+function retireEditInput(event){if(event.isTrusted){editPointers.clear();editPress=null;}}
+window.addEventListener('blur',retireEditInput);
+window.addEventListener('pagehide',retireEditInput);
+editButton.addEventListener('mousedown',event=>{
+ if(event.isTrusted&&editPress?.kind==='canvas')event.preventDefault();
+});
+editButton.onclick=event=>{
+ if(!event.isTrusted){event.preventDefault();return;}
+ const token=editPress;editPress=null;
+ if(permitEditClick(token,event)){reverseLastEdit();return;}
+ event.preventDefault();
+ if(token?.kind==='canvas'&&document.activeElement===editButton)canvas.focus({preventScroll:true});
+};
 $('planner-class-start').onclick=()=>focusPlanStart('regular');
 $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction(node&&planner.attribute(node)?'attribute':'allocate');

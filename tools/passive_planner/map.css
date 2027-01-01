@@ -277,6 +277,11 @@ canvas{height:clamp(555px,81dvh,1120px)}
   display:grid;grid-template-columns:minmax(44px,1fr) max-content;align-items:stretch
  }
  #planner-map-route button{min-height:44px;min-width:44px;pointer-events:auto}
+ #planner-map-route:has(> #planner-undo-route:not([hidden])):not(:has(> #planner-map-confirm:not([hidden]))){
+  display:grid;grid-template-columns:minmax(44px,1fr) minmax(44px,1fr);align-items:stretch;
+ }
+ #planner-map-route > #planner-undo-route{white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
+ #planner-map-route:has(> #planner-undo-route:not([hidden])) > #planner-map-route-status:not(:empty){grid-column:1/-1}
  #planner-map-route-status{font-size:.78rem;text-shadow:0 1px 3px #07080b}
  #planner-map-confirm{grid-area:1/1;padding:2px 8px;line-height:1.15;text-align:start}
  #planner-map-confirm span{pointer-events:none}

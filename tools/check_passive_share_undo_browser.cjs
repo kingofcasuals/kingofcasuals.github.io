@@ -125,12 +125,12 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
    const status=document.getElementById('planner-build-status').getBoundingClientRect();
    const row=id=>{
     const node=document.getElementById(id),box=node.getBoundingClientRect(),style=getComputedStyle(node);
-    return {height:box.height,marginStart:style.marginBlockStart,marginEnd:style.marginBlockEnd};
+    return {height:box.height,top:box.top,left:box.left,width:box.width,marginStart:style.marginBlockStart,marginEnd:style.marginBlockEnd};
    };
    return {scroll:scrollY,canvasTop:rect.top,canvasLeft:rect.left,canvasWidth:rect.width,canvasHeight:rect.height,
     canvasDocumentTop:rect.top+scrollY,backing:[el.width,el.height],
     share:row('planner-map-sharing'),route:row('planner-map-route'),
-    copyTop:copy.top,copyBottom:copy.bottom,focus:document.activeElement.id,
+    copyTop:copy.top,copyBottom:copy.bottom,copyLeft:copy.left,copyWidth:copy.width,copyVisible:copy.width>0&&copy.height>0,focus:document.activeElement.id,
     feedbackTop:status.top,feedbackBottom:status.bottom,feedbackHeight:status.height};
   });
   // Copy itself must keep its keyboard focus and view, including after a narrow resize.
@@ -197,7 +197,7 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
   console.log(JSON.stringify({case:'undo-layout',engine,width,startWidth,focusMode,copyOutcome,
    input:touchUndo?'touch':'keyboard',beforeUndo,afterUndo,preUndo,undone}));
   assert.deepEqual(await picked(page),[]);
-  await hideUndo(page);
+  if(archive)await hideUndo(page);else{assert.equal(await q(undoId).innerText(),'Redo last edit');assert.ok(await q(undoId).isVisible());}
   assert.equal(undone.draft,beforeAdd.draft);
   assert.equal(undone.visit,beforeAdd.visit);
   assert.equal(undone.hash,preUndo.hash);
@@ -212,7 +212,100 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
    sameRects(beforeUndo.share,afterUndo.route,['height']);
   }else{
    await page.keyboard.press('Shift+Tab');
-   assert.equal(await copy.evaluate(el=>el===document.activeElement),true,'wide Copy is one reverse Tab when there is no Undo');
+   if(!archive){
+    assert.equal(await q(undoId).evaluate(el=>el===document.activeElement),true,'same slot is now Redo');
+    await page.keyboard.press('Shift+Tab');
+   }
+   assert.equal(await copy.evaluate(el=>el===document.activeElement),true,'wide Copy follows the current reversible slot or immediately follows the archive map');
+  }
+  if(!archive){
+   const redo=q(undoId);
+   // Preview and Cancel must not consume the same one-level edit receipt.
+   await q(near?'planner-map-preview':'planner-preview-route').press('Enter');
+   assert.equal((await state(page)).draft,undone.draft);
+   await q(near?'planner-map-cancel':'planner-cancel-route').press('Enter');
+   assert.equal((await state(page)).draft,undone.draft);assert.equal(await redo.innerText(),'Redo last edit');
+   if(near)await q('planner-map-preview').press('Tab');else await redo.focus();
+   await settle(page);
+   assert.ok(await redo.evaluate((el,near)=>{const r=el.getBoundingClientRect();return document.activeElement===el&&r.height>0&&r.width>0&&(!near||(r.height>=44&&r.width>=44))&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},near));
+   // Capture the exact activation origin after the native focus settles;
+   // the touch arm uses the actual previously checked midpoint, not a forced click.
+   const beforeRedo=await capture(),preRedo=await state(page);
+   if(touchUndo)await visibleClick(page,redo,true);else await page.keyboard.press('Enter');
+   await settle(page);
+   assert.deepEqual(await picked(page),['10364','17248','55342']);
+   const redone=await state(page),afterRedo=await capture();
+   console.log(JSON.stringify({case:'redo-layout',engine,width,startWidth,focusMode,input:touchUndo?'touch':'keyboard',beforeRedo,afterRedo,preRedo,redone}));
+   assert.equal(redone.scroll,preRedo.scroll);
+   sameRects(beforeRedo,afterRedo,['canvasWidth','canvasHeight']);assert.deepEqual(afterRedo.backing,beforeRedo.backing);
+   if(near){
+    sameRects(beforeRedo,afterRedo,['canvasTop','canvasLeft']);
+    sameRects(beforeRedo.route,afterRedo.share,['top','left','width','height']);
+    assert.equal(beforeRedo.copyVisible,false);assert.equal(afterRedo.copyVisible,true);
+    assert.ok(afterRedo.copyTop>=afterRedo.share.top-rectEpsilon&&afterRedo.copyBottom<=afterRedo.share.top+afterRedo.share.height+rectEpsilon);
+    assert.equal(await copy.evaluate(el=>el.parentElement.id),'planner-map-sharing');
+   }else{
+    sameRects(beforeRedo,afterRedo,['copyTop','copyBottom','copyLeft','copyWidth']);
+    assert.equal(await copy.evaluate(el=>el.parentElement.className),'toolbar');
+   }
+   assert.equal(redone.draft,initial.draft);assert.equal(redone.visit,initial.visit);
+   assert.equal(redone.hash,undone.hash);assert.equal(redone.depth,undone.depth);assert.equal(redone.focus,'map');
+   assert.equal(await redo.innerText(),'Undo last edit');
+   const resizeSlot=async label=>{
+    if(startWidth===width)return; // Existing narrow resize arm only.
+    const exact=await redo.elementHandle(),initial=await state(page);
+    await redo.focus();await settle(page);
+    const check=async(expectedParent)=>{
+     assert.equal(await exact.evaluate(el=>el===document.getElementById('planner-undo-route')&&el===document.activeElement&&el.isConnected),true);
+     assert.equal(await redo.innerText(),label);
+     assert.equal(await redo.evaluate((el,parent)=>parent==='toolbar'?el.parentElement.classList.contains(parent):el.parentElement.id===parent,expectedParent),true);
+     assert.ok(await redo.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+     const unchanged=await state(page);for(const key of ['draft','visit','hash','depth'])assert.equal(unchanged[key],initial[key],key);
+    };
+    await check(label==='Undo last edit'?'planner-map-sharing':'planner-map-route');
+    await page.setViewportSize({width:1920,height:1080});await settle(page);await check('toolbar');
+    await page.setViewportSize({width,height});await settle(page);await check(label==='Undo last edit'?'planner-map-sharing':'planner-map-route');
+   };
+   await resizeSlot('Undo last edit');
+   await redo.press('Enter');await settle(page);
+   assert.deepEqual(await picked(page),[]);assert.equal((await state(page)).draft,beforeAdd.draft);
+   assert.equal((await state(page)).depth,undone.depth);assert.equal(await redo.innerText(),'Redo last edit');
+   await resizeSlot('Redo last edit');
+   // One actual narrow arm per engine: the connected map edit happens on
+   // pointerup, before compatibility click. No double activation is allowed.
+   if(width===320&&startWidth===width&&!focusMode){
+    await q('planner-inspect').press('Enter');
+    await q('enable-planner').press('Enter');
+    await hideUndo(page);assert.deepEqual(await picked(page),[]);
+    await chooseNode(page,'10364');
+    await map.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await settle(page);
+    const tapConnected=async()=>{
+     await page.waitForFunction(()=>{const e=document.getElementById('map'),r=e.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);return e.width===Math.floor(r.width*d)&&e.height===Math.floor(r.height*d);});
+     const box=await map.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+     // The normal search result centers the exact current node. At the
+     // source minimum centered scale .037 its nearest named point is >8px.
+     assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,[x,y]),'map');
+     if(touch)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
+     await settle(page);
+    };
+    const beforeDirect=await state(page);
+    await tapConnected();
+    assert.deepEqual(await picked(page),['10364'],'one connected gesture allocates once, never accidentally Undo');
+    assert.equal(await redo.innerText(),'Undo last edit');assert.ok(await redo.isVisible());
+    const direct=await state(page);assert.equal(direct.focus,'map');assert.equal(direct.hash,beforeDirect.hash);assert.equal(direct.depth,beforeDirect.depth);
+    await tapConnected();
+    assert.deepEqual(await picked(page),[],'one connected gesture refunds once, never accidentally Undo/Redo');
+    assert.equal(await redo.innerText(),'Undo last edit');assert.ok(await redo.isVisible());
+    const refund=await state(page);assert.equal(refund.draft,beforeDirect.draft);assert.equal(refund.visit,beforeDirect.visit);assert.equal(refund.focus,'map');
+    await redo.focus();await settle(page);
+    await visibleClick(page,redo,touch);
+    assert.deepEqual(await picked(page),['10364']);assert.equal((await state(page)).draft,direct.draft);assert.equal(await redo.innerText(),'Redo last edit');
+    await redo.press('Enter');await settle(page);
+    assert.deepEqual(await picked(page),[]);assert.equal((await state(page)).draft,refund.draft);assert.equal((await state(page)).depth,refund.depth);
+    assert.equal(await redo.innerText(),'Undo last edit');
+    console.log(JSON.stringify({case:'direct-canvas-transaction',engine,width,input:touch?'touch':'pointer',result:'pass'}));
+   }
   }
   await page.goto(recorded);
   await q('planner-build-status').getByText((archive?'Linked build loaded · GGG 1.0 preview.':'Linked build loaded · GGG 1.0.1 tree export.'),{exact:true}).waitFor();
@@ -274,7 +367,32 @@ async function mutation(browser,change) {
    await q('planner-allocate').press('Enter');
    assert.ok((await picked(page)).includes('52980'));
   }
-  await hideUndo(page);
+  if(!archive&&['undo','attribute','refund','allocate'].includes(change)){
+   const action=q(undoId);
+   assert.equal(await action.innerText(),change==='undo'?'Redo last edit':'Undo last edit');
+   assert.ok(await action.isVisible());
+   const after=await state(page);
+   if(change!=='undo'){
+    await action.press('Enter');await settle(page);
+    const restored=await state(page);assert.equal(restored.draft,committed.draft);assert.equal(restored.visit,committed.visit);
+    assert.equal(restored.hash,after.hash);assert.equal(restored.depth,after.depth);
+    assert.equal(await action.innerText(),'Redo last edit');
+    await action.press('Enter');await settle(page);
+    const reapplied=await state(page);assert.equal(reapplied.draft,after.draft);assert.equal(reapplied.visit,after.visit);
+    assert.equal(reapplied.hash,after.hash);assert.equal(reapplied.depth,after.depth);
+    assert.equal(await action.innerText(),'Undo last edit');
+    if(change==='attribute'){
+     await action.press('Enter');await settle(page);assert.equal((await state(page)).draft,committed.draft);
+     await page.locator('[data-attribute-pick="d"]').press('Enter');
+     assert.equal((await state(page)).draft,committed.draft);assert.equal(await action.innerText(),'Redo last edit');
+     await page.locator('[data-attribute-pick="s"]').press('Enter');
+     const replacement=await state(page);assert.ok(fields(replacement.draft)[4].some(([id,attr])=>id==='53960'&&attr==='s'));
+     assert.notEqual(replacement.draft,after.draft);assert.equal(await action.innerText(),'Undo last edit');
+     await action.press('Enter');assert.equal((await state(page)).draft,committed.draft);
+     await action.press('Enter');assert.equal((await state(page)).draft,replacement.draft);
+    }
+   }
+  }else await hideUndo(page);
   console.log(JSON.stringify({case:'mutation',change,engine,result:'pass'}));
  }finally{await context.close();}
 }
