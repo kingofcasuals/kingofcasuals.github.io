@@ -196,6 +196,37 @@ const host=new URL('/',process.argv[2]).href;
     await panel.locator(id==='unique:uhtred-s-chalice:regular'?'[data-current-unique-reference]':'[data-reviewed-properties]').waitFor();
     return panel;
    };
+   // Exact closed-card drop report, without extending acquisition to related variants.
+   await p.goto(host+'#items');
+   const query=p.getByRole('combobox',{name:'Search item catalogue'}),version=p.getByRole('combobox',{name:'Version'});
+   await version.selectOption('current');await query.fill('Svalinn');
+   const regular='unique:svalinn:regular',upgraded='unique:svalinn:runemastered',rune='socketable:legacy-of-svalinn:regular';
+   const btn=id=>p.locator('button[data-item-id='+JSON.stringify(id)+']');
+   const card=id=>btn(id).locator('..');
+   const cue=card(regular).locator(':scope > [data-item-reported-drop]');
+   await cue.waitFor();
+   A.equal(await cue.innerText(),'Reported drop: Olroth, Origin of the Fall (Expedition).');
+   A.equal(await p.locator('[data-item-reported-drop]').count(),1);
+   for(const id of [upgraded,rune]){
+    await btn(id).waitFor();A.equal(await card(id).locator('[data-item-reported-drop]').count(),0,id);
+   }
+   A.equal(await card(regular).getByRole('region',{name:'Svalinn item details',exact:true}).count(),0);
+   const before=await p.evaluate(()=>({hash:location.hash,length:history.length}));
+   await btn(regular).press('Enter');
+   const report=card(regular).getByRole('region',{name:'Svalinn item details',exact:true}).locator('[data-item-acquisition]');
+   await report.waitFor();
+   A.equal(await report.innerText(),'Reported: '+olrothText+' PoE2DB ↗ · Path of Muffins · 1.0.1 (Dec 24, 2026) ↗');
+   A.deepEqual(await report.locator('a').evaluateAll(xs=>xs.map(x=>[x.getAttribute('href'),x.target,x.rel])),[
+    ['https://poe2db.tw/us/Svalinn#:~:text=Dropped%20by','_blank','noopener noreferrer'],
+    ['https://pathofmuffins.com/uniques/svalinn','_blank','noopener noreferrer']
+   ]);
+   A.equal(await p.evaluate(()=>history.length),before.length+1);
+   await p.goBack();await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id,regular);
+   A.equal(new URL(p.url()).hash,before.hash);A.equal(await query.inputValue(),'Svalinn');
+   A.equal(await version.inputValue(),'current');A.equal(await cue.innerText(),'Reported drop: Olroth, Origin of the Fall (Expedition).');
+   A.equal(await card(regular).getByRole('region',{name:'Svalinn item details',exact:true}).count(),0);
+   await query.fill('Crucible Tower Shield');await btn('base:crucible-tower-shield:regular').waitFor();
+   A.equal(await card('base:crucible-tower-shield:regular').locator('[data-item-reported-drop]').count(),0);
    for(const r of rolls){
     const panel=await open(r.id);
     const facts=panel.locator('[data-reviewed-properties]');
@@ -245,7 +276,7 @@ const host=new URL('/',process.argv[2]).href;
     const panel=await open(id), note=panel.locator('[data-item-acquisition]');
     A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
     A.equal(await note.count(),1,id);
-    A.equal(await note.innerText(),olrothText+' PoE2DB ↗',id);
+    A.equal(await note.innerText(),slug==='Svalinn'?'Reported: '+olrothText+' PoE2DB ↗ · Path of Muffins · 1.0.1 (Dec 24, 2026) ↗':olrothText+' PoE2DB ↗',id);
     A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),
       'https://poe2db.tw/us/'+slug+'#:~:text=Dropped%20by',id);
     const shown=await panel.innerText();

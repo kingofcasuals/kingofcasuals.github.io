@@ -182,6 +182,12 @@ if(require.main===module)(async()=>{
     assert.equal(await rangerArrow.getAttribute('href'),'https://poe2db.tw/us/Lightning_Arrow');
     assert.equal(await rangerArrow.getAttribute('target'),'_blank');
     assert.equal(await rangerArrow.getAttribute('rel'),'noopener noreferrer');
+    assert.equal(detailRows.find(row=>row.id==='cls-shadow').coach[0],"First night: Using a dagger? Once both gems are usable, poison an enemy with Viper Strike, then spread it with Cobra Lash (level 5 Uncut Skill Gem). Prefer traps? Start with one trap.");
+    const shadowFirst=chapter.locator('#cls-shadow .class-guide > div').filter({hasText:'First night:'});
+    assert.equal(await shadowFirst.count(),1);assert.equal(await shadowFirst.isVisible(),true);
+    assert.equal(await shadowFirst.innerText(),"First night: Using a dagger? Once both gems are usable, poison an enemy with Viper Strike, then spread it with Cobra Lash (level 5 Uncut Skill Gem). Prefer traps? Start with one trap.");
+    assert.equal(await shadowFirst.locator('a,button,input,select').count(),0,'plain existing coach; no new control or relabelled catalog link');
+    assert.equal(await chapter.locator('#cls-shadow .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Trap combos ask for more planning. Start with one piece at a time before chaining skills together.");
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Before choosing Enhanced Effectiveness, check you still meet gear and gem requirements: 20% less Attributes, but their inherent bonuses are doubled. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],

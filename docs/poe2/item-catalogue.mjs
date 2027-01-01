@@ -1185,15 +1185,29 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return note;
  }
+ // A dated community drop report, not a loot guarantee or a search/filter field.
+ function exactSvalinnDropReport(row){
+  return row.id==='unique:svalinn:regular'&&row.name==='Svalinn'&&row.kind==='unique'&&row.slot==='Shield'&&
+   row.variant==='regular'&&row.acquisition_only===true&&row.reviewed_properties===true&&row.current_item_reference===true&&
+   row.detail?.sha256==='a119f7d33c51bd974eb21afbb38239d4e08425681aed6fc35fe5dda0d7eed6dd'&&
+   !row.historical_identity&&!row.archive_variant_qualifier&&!row.named_upgrade_of&&!row.renamed_to&&
+   !row.withdrawn_filter_notice&&!row.filter_statuses?.includes('removed');
+ }
  function reviewedProperties(lines,row) {
   const acquisition=lines.find(([label])=>label==='How to get it');
   const masterReach=row.id==='unique:the-master-s-reach:regular'&&row.kind==='unique'&&row.slot==='Gloves'&&row.variant==='regular'&&row.name==="The Master's Reach"&&!row.historical_identity;
   if(acquisition){
    const facts=lines.filter(line=>line!==acquisition);
    const section=facts.length?reviewedProperties(facts,row):create('section');
-   const note=create('p',acquisition[1]),link=create('a',masterReach&&acquisition[2]==='https://www.pathofexile.com/forum/view-thread/3975218'?'GGG 0.5.4 ↗':'PoE2DB ↗');
+   const svalinnReport=exactSvalinnDropReport(row)&&JSON.stringify(acquisition)===JSON.stringify(['How to get it','Expedition: Can drop from Olroth, Origin of the Fall.','https://poe2db.tw/us/Svalinn#:~:text=Dropped%20by']);
+   const note=create('p',svalinnReport?'Reported: '+acquisition[1]:acquisition[1]),link=create('a',masterReach&&acquisition[2]==='https://www.pathofexile.com/forum/view-thread/3975218'?'GGG 0.5.4 ↗':'PoE2DB ↗');
    link.href=acquisition[2];link.target='_blank';link.rel='noopener noreferrer';
    note.dataset.itemAcquisition='';note.append(' ',link);
+   if(svalinnReport){
+    const witness=create('a','Path of Muffins · 1.0.1 (Dec 24, 2026) ↗');
+    witness.href='https://pathofmuffins.com/uniques/svalinn';witness.target='_blank';witness.rel='noopener noreferrer';
+    note.append(' · ',witness);
+   }
    section.dataset.reviewedProperties='';
    section.append(create('h4','How to get it'),note);
    return section;
@@ -9007,6 +9021,10 @@ function renderNamedUpgrade(envelope,row){
    const existingCopy=exactExistingUniqueCopyCue(row);
    if(existingCopy){
     const cue=create('p',existingCopy);cue.className='item-result-meta';cue.dataset.itemExistingCopyCue=row.id;article.append(cue);
+   }
+   if(exactSvalinnDropReport(row)){
+    const cue=create('p','Reported drop: Olroth, Origin of the Fall (Expedition).');
+    cue.className='item-result-meta';cue.dataset.itemReportedDrop=row.id;article.append(cue);
    }
    const effect=exactCardEffectHint(row);
    if(effect){
