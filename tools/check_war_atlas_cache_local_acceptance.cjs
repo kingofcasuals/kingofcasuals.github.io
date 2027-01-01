@@ -18,6 +18,83 @@ async function exactStaticShell(){
 const cacheURLs=new Map(['index','latest','history'].map(s=>[new URL('cache-v4/'+s+'.json',target).href,s]));
 const now=new Date(Date.parse(newest)+60000);
 const waitText=(p,id,text)=>p.waitForFunction(([id,text])=>{const e=document.getElementById(id);return e&&(e.innerText.includes(text)||(id==='status'&&e.querySelector('time')?.dateTime===text));},[id,text],{timeout:10000});
+// Native single-select accessible name must match its visible label exactly.
+// On failure, report only finite structural facts; do not expose option values or page text.
+async function nativeSelectState(p,id,name){
+ return p.evaluate(({id,name})=>{
+  const es=[...document.querySelectorAll('#'+id)],e=es[0];
+  if(!e)return {ids:0};
+  const box=e.getBoundingClientRect(),labels=[...(e.labels||[])];
+  const positive=r=>r.width>0&&r.height>0;
+  const display=c=>['none','contents','block','inline','inline-block','grid','inline-grid','flex','inline-flex','list-item','table'].includes(c)?c:'other';
+  const visibility=c=>['visible','hidden','collapse'].includes(c)?c:'other';
+  const ancestors=[];
+  for(let a=e;a&&ancestors.length<12;a=a.parentElement){
+   const cs=getComputedStyle(a);
+   ancestors.push({tag:['SELECT','LABEL','DIV','DETAILS','MAIN','BODY','HTML'].includes(a.tagName)?a.tagName:'other',
+    display:display(cs.display),visibility:visibility(cs.visibility),ariaHidden:(a.getAttribute('aria-hidden')||'').toLowerCase()==='true',
+    inert:a.inert===true,hidden:a.hidden===true,open:a.tagName==='DETAILS'?a.open:null});
+  }
+  const label=labels.length===1?labels[0]:null;
+  const texts=label?[...label.childNodes].filter(n=>n.nodeType===3):[];
+  const visibleLabelText=texts.some(n=>{const range=document.createRange();range.selectNodeContents(n);return [...range.getClientRects()].some(positive);});
+  const last=ancestors.at(-1);
+  return {ids:es.length,isSelect:e instanceof HTMLSelectElement,singleType:e.type==='select-one',multiple:e.multiple===true,size:e.size||0,
+   sizeAttribute:e.hasAttribute('size'),connected:e.isConnected,disabled:e.disabled===true,hidden:e.hidden===true,
+   detailsOpen:e.closest('details')?.open===true,exactDetails:e.closest('details')?.id===(id==='records-sort'?'records-disclosure':'history-disclosure'),
+   visibleBox:positive(box),positiveRects:[...e.getClientRects()].some(positive),focused:document.activeElement===e,
+   exactChoiceHidden:id==='comparison-select'&&e.closest('#comparison-choice')?.hidden===true,
+   exactChoiceDisplayNone:id==='comparison-select'&&!!e.closest('#comparison-choice')&&getComputedStyle(e.closest('#comparison-choice')).display==='none',
+   rect:[box.left,box.top,box.right,box.bottom,box.width,box.height],viewport:[innerWidth,innerHeight],
+   midpointHit:e.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)),
+   checkVisibility:typeof e.checkVisibility==='function'?e.checkVisibility():null,
+   hasExplicitRole:e.hasAttribute('role'),explicitNameMatches:e.getAttribute('aria-label')===name,
+   labelCount:labels.length,visibleLabelMatches:texts.map(n=>n.textContent).join('').trim()===name,
+   visibleLabelText,labelFor:label?.htmlFor===id,labelControl:label?.control===e,
+   fullAncestorChain:last?.tag==='HTML',ancestors};
+ },{id,name});
+}
+async function assertNativeSelectBeforeTab(p,id,name){
+ const state=await nativeSelectState(p,id,name);
+ // The native select may be offscreen before Tab. Prove rendered/labelled
+ // ownership, then retain the separate strict viewport/hit/focus and role proof.
+ A.ok(state.ids===1&&state.isSelect&&state.singleType&&!state.multiple&&state.size===0&&!state.sizeAttribute&&state.connected&&!state.disabled&&!state.hidden&&
+  state.detailsOpen&&state.exactDetails&&state.visibleBox&&state.positiveRects&&!state.hasExplicitRole&&state.explicitNameMatches&&
+  state.labelCount===1&&state.visibleLabelMatches&&state.visibleLabelText&&state.labelFor&&state.labelControl&&state.fullAncestorChain&&
+  state.ancestors.every(a=>a.display!=='none'&&a.visibility==='visible'&&!a.ariaHidden&&!a.inert&&!a.hidden&&a.open!==false),
+  'before native select Tab: '+JSON.stringify(state));
+ return state;
+}
+async function assertNamedNativeSelect(p,roleLocator,id,name,before=null){
+ const native=labelledNativeSelect(p,id,name),count=await roleLocator.count(),ownedCount=await roleLocator.and(native).count();
+ if(count!==1||ownedCount!==1){
+  const state=await nativeSelectState(p,id,name);
+  state.roleAnyName=await p.getByRole('combobox').and(native).count();
+  state.roleIncludingHidden=await p.getByRole('combobox',{includeHidden:true}).and(native).count();
+  state.labelExact=await p.getByLabel(name,{exact:true}).and(native).count();
+  A.deepEqual([count,ownedCount],[1,1],'native named select: '+JSON.stringify({before,after:state}));
+ }
+}
+const labelledNativeSelect=(p,id,name)=>p.locator('select#'+id).and(p.getByLabel(name,{exact:true}));
+async function assertNativeSelectHidden(p,native,id,name,owner){
+ const state=await nativeSelectState(p,id,name);
+ A.equal(await native.count(),1);
+ A.ok(state.ids===1&&state.isSelect&&state.singleType&&!state.multiple&&state.size===0&&state.connected&&
+  state.exactDetails&&state.explicitNameMatches&&state.labelCount===1&&state.visibleLabelMatches&&state.labelFor&&state.labelControl&&
+  !state.visibleBox&&!state.positiveRects&&state.rect?.[4]===0&&state.rect?.[5]===0&&state.fullAncestorChain&&state.ancestors.some(a=>a.display==='none')&&
+  (owner==='disclosure'?!state.detailsOpen:owner==='choice'&&state.disabled&&state.exactChoiceHidden&&state.exactChoiceDisplayNone),
+  'actual hidden native select: '+JSON.stringify(state));
+ A.ok(await native.isHidden());
+}
+async function reachNamedNativeSelect(p,native,id,name,summary){
+ const before=await assertNativeSelectBeforeTab(p,id,name);A.equal(await native.count(),1);
+ // Deliberate new user journey from its actual disclosure summary, once.
+ await p.locator(summary).press('Tab');
+ const after=await nativeSelectState(p,id,name),r=after.rect,v=after.viewport;
+ A.ok(after.ids===1&&after.focused&&r&&v&&r[4]>=44&&r[5]>=44&&r[0]>=-1&&r[2]<=v[0]+1&&r[1]>=-1&&r[3]<=v[1]+1&&after.midpointHit,
+  'native select full visible focus/hit: '+JSON.stringify({before,after}));
+ await assertNamedNativeSelect(p,p.getByRole('combobox',{name,exact:true}),id,name,before);
+}
 async function recordOwnerColumn(p,shown){
  const state=await p.evaluate(()=>{
   const table=document.querySelector('#records-disclosure .records-scroll table'),heading=document.getElementById('record-owner-heading');
@@ -214,7 +291,7 @@ async function openChanges(p,previous,selected,count){
 }
 async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stale=false,withHome=false}={}){
  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<400,reducedMotion:'reduce'});
- const files=bundle(variant),requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
+ let files=bundle(variant);const requests=[],errors=[];let rawCalls=0,heldResolve,releaseRaw,held=new Promise(resolve=>{heldResolve=resolve;}),gate=new Promise(resolve=>{releaseRaw=resolve;});
  p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',async route=>{
   const u=route.request().url(),kind=cacheURLs.get(u);
@@ -236,7 +313,7 @@ async function harness(browser,width,{variant={},badRaw=false,holdRaw=false,stal
   return route.abort();
  });
  await p.clock.install({time:stale?new Date(Date.parse(newest)+7200001):now});
- return {p,requests,errors,rawCalls:()=>rawCalls,held,releaseRaw};
+ return {p,requests,errors,rawCalls:()=>rawCalls,held,releaseRaw,setVariant:next=>{files=bundle(next);}};
 }
 async function fitPoint(p,bx,by){
  await p.getByRole('button',{name:'Fit map'}).click();await p.locator('#map').scrollIntoViewIfNeeded();
@@ -606,11 +683,15 @@ async function fitPoint(p,bx,by){
     await attack.check();A.deepEqual(await visible(),[33,67,95]);
     // Same snapshot is not a new selection; both distinct historical frames
     // start unchecked. Earlier flags are saved evidence, never current safety.
+    const refreshRole=p.getByRole('combobox',{name:'Sort list',exact:true}),refreshSort=labelledNativeSelect(p,'records-sort','Sort list'),sortRequests=h.requests.length;
+    await assertNamedNativeSelect(p,refreshRole,'records-sort','Sort list');
+    await refreshSort.selectOption('commanders-low');A.deepEqual(await visible(),[33,67,95]);A.equal(h.requests.length,sortRequests);
     const sameFrameRequests=h.requests.length;
     await p.locator('#refresh').press('Enter');
     await p.waitForFunction(()=>document.getElementById('refresh').getAttribute('aria-disabled')==='false');
     A.equal(await p.locator('#history-select').inputValue(),newest);A.ok(await attack.isChecked());A.deepEqual(await visible(),[33,67,95]);
     A.deepEqual(h.requests.slice(sameFrameRequests).sort(),[...cacheURLs.keys()].sort());
+    A.equal(await refreshSort.inputValue(),'commanders-low');await refreshSort.selectOption('castle');A.deepEqual(await visible(),[33,67,95]);
     const firstOld='2026-01-01T10:00:00Z',secondOld='2026-01-01T09:00:00Z';
     const historyChoice=p.locator('#history-select'),ownerInput=p.locator('#owner-query');
     await historyChoice.selectOption(firstOld);await waitText(p,'status',firstOld);
@@ -740,6 +821,54 @@ async function fitPoint(p,bx,by){
     await p.locator('#records-disclosure summary').press('Enter');A.ok(await p.locator('.records-scroll').isVisible());await noOverflow(p);
     A.equal(await p.locator('#castle-records tr').count(),100);
     await recordOwnerColumn(p,false);A.equal(h.rawCalls(),0);
+    const recordsRole=p.getByRole('combobox',{name:'Sort list',exact:true}),recordsSort=labelledNativeSelect(p,'records-sort','Sort list');
+    const listIds=()=>p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle)));
+    const sortedState=()=>p.evaluate(()=>({
+     at:document.getElementById('history-select').value,selection:document.getElementById('castle-select').value,
+     choices:[...document.getElementById('castle-select').options].map(o=>[o.value,o.textContent]),
+     query:document.getElementById('owner-query').value,attacks:document.getElementById('attacks-only').checked,
+     faction:[...document.querySelectorAll('#filters [aria-pressed="true"]')].map(b=>b.dataset.faction),
+     selected:[...document.querySelectorAll('#castle-records tr[data-selected="true"] [data-record-castle]')].map(b=>b.dataset.recordCastle),
+     count:document.getElementById('records-count').textContent,details:document.getElementById('details').textContent,
+     history:history.length,url:location.href
+    }));
+    const sortedRows=()=>p.locator('#castle-records tr').evaluateAll(rows=>rows.map(row=>[Number(row.querySelector('[data-record-castle]').dataset.recordCastle),[...row.children].map(td=>[td.textContent,td.hidden])]).sort((a,b)=>a[0]-b[0]));
+    const sortedHeader=()=>p.locator('#records-disclosure th[aria-sort]').evaluateAll(es=>es.map(e=>[e.textContent,e.getAttribute('aria-sort')]));
+    const allIds=Array.from({length:100},(_,id)=>id),activeIds=allIds.filter(id=>id!==43);
+    const strengthAsc=[97,98,99,...allIds.slice(0,97)].filter(id=>id!==43);
+    const sortPreTab=await assertNativeSelectBeforeTab(p,'records-sort','Sort list');A.equal(await recordsSort.count(),1);
+    const expectedSortOptions=[['castle','Castle number'],['commanders-high','Most commanders'],['commanders-low','Fewest commanders'],['strength-high','Highest strength'],['strength-low','Lowest strength']];
+    A.equal(await recordsSort.inputValue(),'castle');
+    A.deepEqual(await recordsSort.locator('option').evaluateAll(es=>es.map(e=>[e.value,e.textContent])),expectedSortOptions);
+    // The existing list summary owns the next native Tab stop. The table scroll
+    // region is still independently keyboard-accessible immediately afterward.
+    await p.keyboard.press('Tab');
+    try{await p.waitForFunction(()=>{const e=document.getElementById('records-sort'),r=e.getBoundingClientRect();return document.activeElement===e&&r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});}catch(error){try{console.error('native sort Tab geometry: '+JSON.stringify({before:sortPreTab,after:await nativeSelectState(p,'records-sort','Sort list')}));}catch{console.error('native sort Tab geometry unavailable');}throw error;}
+    await assertNamedNativeSelect(p,recordsRole,'records-sort','Sort list',sortPreTab);A.equal(await recordsSort.inputValue(),'castle');
+    A.deepEqual(await recordsSort.locator('option').evaluateAll(es=>es.map(e=>[e.value,e.textContent])),expectedSortOptions);
+    A.deepEqual(await listIds(),allIds);A.deepEqual(await sortedHeader(),[['Castle','ascending']]);
+    await p.keyboard.press('Tab');A.ok(await p.locator('.records-scroll').evaluate(e=>e===document.activeElement));
+    await p.keyboard.press('Shift+Tab');A.ok(await recordsSort.evaluate(e=>e===document.activeElement));
+    const sortBefore=await sortedState(),rowsBefore=await sortedRows(),requestsBeforeSort=h.requests.length;
+    for(const [mode,expect,heading,order] of [
+     ['commanders-high',[...activeIds].reverse().concat(43),'Commanders','descending'],
+     ['commanders-low',activeIds.concat(43),'Commanders','ascending'],
+     ['strength-high',[...strengthAsc].reverse().concat(43),'Strength','descending'],
+     ['strength-low',strengthAsc.concat(43),'Strength','ascending'],
+     ['castle',allIds,'Castle','ascending']
+    ]){
+     await recordsSort.selectOption(mode);
+     A.equal(await recordsSort.inputValue(),mode);A.ok(await recordsSort.evaluate(e=>e===document.activeElement));
+     A.deepEqual(await listIds(),expect);A.deepEqual(await sortedHeader(),[[heading,order]]);
+     A.deepEqual(await sortedState(),sortBefore);A.deepEqual(await sortedRows(),rowsBefore);
+     A.equal(h.requests.length,requestsBeforeSort);A.equal(h.rawCalls(),0);await noOverflow(p);
+    }
+    await recordsSort.selectOption('strength-high');A.deepEqual(await listIds(),[...strengthAsc].reverse().concat(43));
+    await p.locator('#records-disclosure summary').press('Enter');await assertNativeSelectHidden(p,recordsSort,'records-sort','Sort list','disclosure');await noOverflow(p);
+    await p.locator('#records-disclosure summary').press('Enter');A.equal(await recordsSort.inputValue(),'strength-high');A.deepEqual(await listIds(),[...strengthAsc].reverse().concat(43));
+    A.deepEqual(await sortedHeader(),[['Strength','descending']]);await reachNamedNativeSelect(p,recordsSort,'records-sort','Sort list','#records-disclosure summary');
+    await recordsSort.selectOption('castle');A.deepEqual(await listIds(),allIds);A.deepEqual(await sortedState(),sortBefore);
+    A.equal(h.requests.length,requestsBeforeSort);await noOverflow(p);
     const row=p.locator('#castle-records tr').filter({has:p.locator('[data-record-castle="43"]')});
     A.deepEqual(await row.locator('td').allTextContents(),['#43','1, 16','Destroyed · recorded faction: Maraketh','Owner not shown','Not in play','Not in play','Destroyed (not in play)']);
     const opt=p.locator('#castle-select option[value="43"]');
@@ -773,8 +902,14 @@ async function fitPoint(p,bx,by){
     A.equal(await p.locator('#castle-selected-label').innerText(),'#43 · Destroyed (not in play) · Shown outside filters');
     await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
     const selectedRuins=await fitPoint(p,1,16);A.ok(selectedRuins.hit&&selectedRuins.selected>=4,JSON.stringify(selectedRuins));
+    const filteredSortState=await sortedState(),filteredSortRequests=h.requests.length;
+    await reachNamedNativeSelect(p,recordsSort,'records-sort','Sort list','#records-disclosure summary');
+    await recordsSort.selectOption('commanders-high');A.deepEqual(await listIds(),[92,70,0,43]);A.deepEqual(await sortedState(),filteredSortState);
+    await recordsSort.selectOption('commanders-low');A.deepEqual(await listIds(),[0,70,92,43]);A.deepEqual(await sortedState(),filteredSortState);
+    A.equal(h.requests.length,filteredSortRequests);A.equal(h.rawCalls(),0);
     await p.locator('#castle-select').selectOption('');
     A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[0,70,92]);
+    A.equal(await recordsSort.inputValue(),'commanders-low');await reachNamedNativeSelect(p,recordsSort,'records-sort','Sort list','#records-disclosure summary');await recordsSort.selectOption('castle');A.deepEqual(await listIds(),[0,70,92]);
     // The same current single-ruin control must reveal its exact detail from a real tap or pointer, not just keyboard.
     if(width<400)await findDestroyed.tap();else await findDestroyed.click();
     await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
@@ -790,7 +925,16 @@ async function fitPoint(p,bx,by){
     await p.locator('#castle-select').selectOption('');
     A.deepEqual(await p.locator('#castle-records [data-record-castle]').evaluateAll(es=>es.map(e=>Number(e.dataset.recordCastle))),[0,70,92]);
     await p.locator('#owner-clear').click();await p.locator('#filters [data-faction="all"]').click();
+    const historySortRequests=h.requests.length;
+    await reachNamedNativeSelect(p,recordsSort,'records-sort','Sort list','#records-disclosure summary');
+    await recordsSort.selectOption('commanders-high');A.equal(h.requests.length,historySortRequests);
     await p.locator('#history-select').selectOption('2026-01-01T10:00:00Z');await waitText(p,'status','2026-01-01T10:00:00Z');
+    A.equal(await recordsSort.inputValue(),'commanders-high');
+    A.deepEqual(await listIds(),allIds.filter(id=>id!==43&&id!==44).reverse().concat(43,44));
+    A.deepEqual(await sortedHeader(),[['Commanders','descending']]);
+    A.equal(h.requests.length,historySortRequests);A.equal(h.rawCalls(),0);
+    await reachNamedNativeSelect(p,recordsSort,'records-sort','Sort list','#records-disclosure summary');
+    await recordsSort.selectOption('castle');A.deepEqual(await listIds(),allIds);
     A.ok(await destroyedChoice.isVisible());A.equal(await p.locator('#destroyed-count').textContent(),'2 destroyed castles');
     A.deepEqual(await destroyedChoice.locator('option').evaluateAll(es=>es.map(e=>e.value)),['','43','44']);
     A.equal(await destroyedChoice.inputValue(),'');A.ok(await findDestroyed.isDisabled());
@@ -806,6 +950,8 @@ async function fitPoint(p,bx,by){
     await noOverflow(p);const enlarged=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     const controls=await p.evaluate(()=>['destroyed-choice','find-destroyed'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {id,height:r.height,width:r.width,left:r.left,right:r.right,viewport:innerWidth};}));
     A.ok(controls.every(r=>r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=r.viewport+1),'enlarged destroyed shortcut controls retain their hit area: '+JSON.stringify(controls));
+    const sortRect=await recordsSort.evaluate(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,viewport:innerWidth};});
+    A.ok(sortRect.width>=44&&sortRect.height>=44&&sortRect.left>=-1&&sortRect.right<=sortRect.viewport+1,'enlarged Sort list fits: '+JSON.stringify(sortRect));
     await destroyedChoice.selectOption('43');A.equal(await destroyedChoice.inputValue(),'43');A.ok(await findDestroyed.isEnabled());
     await findDestroyed.press('Enter');
     await waitText(p,'details','Castle #43 · Destroyed — no longer in play');
@@ -894,6 +1040,76 @@ async function fitPoint(p,bx,by){
     A.equal(await findDestroyed.innerText(),'View destroyed castle #43');A.ok(await findDestroyed.isEnabled());A.ok(await destroyedChoice.isHidden());
     A.equal(h.rawCalls(),0);A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)));A.deepEqual(h.errors,[]);
     console.log('PASS',engine,width,'destroyed castle history, no active weapon/attack/owner implication, layout and no raw requests');
+   }finally{h.releaseRaw();await p.close();}
+  }
+  // Compare arbitrary verified earlier times using the existing later observation.
+  // Separate synthetic pages, same original browser, no additional launch.
+  for(const width of widths){
+   const h=await harness(browser,width,{variant:{destroyedFlags:true,destroyedChoiceHistory:true,comparisonRange:true}}),p=h.p;
+   const selector=labelledNativeSelect(p,'comparison-select','Compare with an earlier saved time'),notice=p.locator('#comparison-notice');
+   const old='2026-01-01T10:00:00Z',same='2026-01-01T09:00:00Z';
+   const times=()=>p.locator('#changes time').evaluateAll(es=>es.map(e=>[e.dateTime,e.textContent,e.title]));
+   const rows=()=>p.locator('#changes button').evaluateAll(es=>es.map(e=>[e.dataset.changeCastle,e.textContent]));
+   const opts=()=>selector.locator('option').evaluateAll(es=>es.map(e=>[e.value,e.textContent,e.title,e.getAttribute('aria-label')]));
+   try{
+    await p.goto(target);await waitText(p,'status',newest);
+    A.equal(await p.locator('#history-disclosure').getAttribute('open'),null);await assertNativeSelectHidden(p,selector,'comparison-select','Compare with an earlier saved time','disclosure');
+    await openChanges(p,older,newest,2);
+    A.equal(await selector.inputValue(),'');A.ok(await selector.isEnabled());A.ok(await notice.isHidden());
+    const comparePreTab=await assertNativeSelectBeforeTab(p,'comparison-select','Compare with an earlier saved time');
+    A.deepEqual((await opts())[0].slice(0,2),['','Previous saved observation']);
+    const exactOptions=await p.locator('#history-select option').evaluateAll(es=>es.slice(0,-2).map(e=>[e.value,e.textContent,e.title,e.getAttribute('aria-label')]));
+    A.deepEqual((await opts()).slice(1),exactOptions);
+    A.deepEqual(await rows(),[['1','#1: Karui → Maraketh'],['43','#43: Destroyed · recorded faction: Maraketh']]);
+    const initialRequests=h.requests.length;
+    // Native keyboard can reach the new select immediately after the summary.
+    await p.locator('#history-disclosure summary').press('Tab');
+    A.equal(await selector.count(),1);A.ok(await selector.evaluate(e=>document.activeElement===e));
+    const compareHit=await selector.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    if(!compareHit)A.ok(compareHit,'native comparison select full visible focus/hit: '+JSON.stringify({before:comparePreTab,after:await nativeSelectState(p,'comparison-select','Compare with an earlier saved time')}));
+    await assertNamedNativeSelect(p,p.getByRole('combobox',{name:'Compare with an earlier saved time',exact:true}),'comparison-select','Compare with an earlier saved time',comparePreTab);
+    await selector.selectOption(old);
+    A.equal(await selector.inputValue(),old);A.deepEqual(await times(),[exactTime(old),exactTime(newest)]);
+    A.deepEqual(await rows(),[['44','#44: Destroyed flag missing; status unconfirmed · recorded faction: Ezomyte']]);
+    A.match(await p.locator('#changes').innerText(),/Earlier saved:/);
+    A.equal(await p.locator('#recent-changes').innerText(),'2 castle changes (faction / destroyed reports) →');
+    A.equal(await p.locator('#history-select').inputValue(),newest);A.equal(h.requests.length,initialRequests);
+    await p.locator('#changes button[data-change-castle="44"]').press('Enter');
+    A.equal(await p.locator('#castle-select').inputValue(),'44');A.equal(await p.locator('#history-select').inputValue(),newest);
+    await p.waitForFunction(()=>{const e=document.getElementById('detail-title'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    A.equal(await selector.inputValue(),old);A.equal(h.rawCalls(),0);
+    await reachNamedNativeSelect(p,selector,'comparison-select','Compare with an earlier saved time','#history-disclosure summary');
+    await selector.selectOption(same);A.deepEqual(await times(),[exactTime(same),exactTime(newest)]);
+    A.deepEqual(await rows(),[]);A.match(await p.locator('#changes').innerText(),/No faction or destroyed report changes recorded/);
+    A.equal(await p.locator('#recent-changes').innerText(),'2 castle changes (faction / destroyed reports) →');
+    await openChanges(p,older,newest,2);A.equal(await selector.inputValue(),'');
+    // A view change resets the baseline; oldest cannot compare.
+    await reachNamedNativeSelect(p,selector,'comparison-select','Compare with an earlier saved time','#history-disclosure summary');
+    await selector.selectOption(old);await p.locator('#history-select').selectOption(same);await waitText(p,'status',same);
+    A.ok(await selector.isDisabled());await assertNativeSelectHidden(p,selector,'comparison-select','Compare with an earlier saved time','choice');A.ok(await p.locator('#recent-changes').isDisabled());A.equal(h.rawCalls(),0);
+    A.ok(await p.locator('#show-owners').isDisabled());
+    await p.locator('#latest').press('Enter');await waitText(p,'status',newest);A.equal(await selector.inputValue(),'');
+    await reachNamedNativeSelect(p,selector,'comparison-select','Compare with an earlier saved time','#history-disclosure summary');
+    await selector.selectOption(old);const beforeRefresh=h.requests.length;
+    await p.locator('#refresh').press('Enter');await p.waitForFunction(()=>document.getElementById('refresh').getAttribute('aria-disabled')==='false');
+    A.deepEqual(h.requests.slice(beforeRefresh).sort(),[...cacheURLs.keys()].sort());A.equal(await selector.inputValue(),old);A.deepEqual(await times(),[exactTime(old),exactTime(newest)]);
+    const enlarged=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    await assertNativeSelectBeforeTab(p,'comparison-select','Compare with an earlier saved time');A.equal(await selector.count(),1);A.equal(await selector.inputValue(),old);await enlarged.evaluate(e=>e.remove());
+    // Local expiry retains both verified endpoints without an owner fetch or poll.
+    let mark=h.requests.length;await p.clock.fastForward(7200001);await waitText(p,'status','more than two hours old');
+    A.equal(await selector.inputValue(),old);A.deepEqual(await times(),[exactTime(old),exactTime(newest)]);A.equal(h.requests.length,mark);
+    A.ok(await p.locator('#show-owners').isDisabled());A.equal(h.rawCalls(),0);
+    // A verified refresh without the explicit earlier frame must visibly say why
+    // it returned to the adjacent one rather than silently presenting another pair.
+    h.setVariant({destroyedFlags:true});mark=h.requests.length;
+    await p.locator('#refresh').press('Enter');await p.waitForFunction(()=>document.getElementById('refresh').getAttribute('aria-disabled')==='false');
+    A.deepEqual(h.requests.slice(mark).sort(),[...cacheURLs.keys()].sort());A.equal(await selector.inputValue(),'');
+    await assertNativeSelectHidden(p,selector,'comparison-select','Compare with an earlier saved time','choice');A.ok(await notice.isVisible());
+    A.equal(await notice.innerText(),'Earlier comparison unavailable. Showing the previous saved observation if available.');
+    A.deepEqual(await times(),[exactTime(older),exactTime(newest)]);
+    A.equal(h.rawCalls(),0);A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)));A.deepEqual(h.errors,[]);
+    await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
+    console.log('PASS',engine,width,'arbitrary saved observation comparison, adjacent shortcut, no owner or provider request');
    }finally{h.releaseRaw();await p.close();}
   }
   // Exact singular and zero wording, with one explicitly supplied Boolean.

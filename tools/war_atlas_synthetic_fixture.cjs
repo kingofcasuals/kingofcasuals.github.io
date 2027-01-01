@@ -33,7 +33,7 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
  const envelope={schema:1,league:LEAGUE,projection,source:{repository:'synthetic-test-fixture',path:'latest.json',commit:(later?'a':'b').repeat(40),git_blob:blob(raw),url:null,raw_sha256:sha(raw),provider_fetched_at:at,retrieved_at:at},meta:{last_update:at},data:data.map(({account,...r})=>r)};
  return {envelope,raw};
 }
-function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false,comparisonNoChange=false,historicalAttacks=false}={}){
+function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false,comparisonNoChange=false,historicalAttacks=false,comparisonRange=false}={}){
  const current=frame(newest,true,attackFlags,destroyedFlags,destroyedExtras),latest=current.envelope,old=frame(older,false,false,destroyedFlags,false,{matchFaction:comparisonNoChange,clearedDestroyedFlag:destroyedChoiceHistory}).envelope;
  const historical={projection,source:old.source,meta:old.meta,data:old.data};
  const tail={projection,source:latest.source,meta:latest.meta,data:structuredClone(latest.data)};
@@ -53,6 +53,11 @@ function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLa
   const multi=frame('2026-01-01T10:00:00Z',true,false,'multiple').envelope;
   multi.source.commit='c'.repeat(40);
   observations.unshift({projection,source:multi.source,meta:multi.meta,data:multi.data});
+ }
+ if(comparisonRange){
+  const same=frame('2026-01-01T09:00:00Z',true,false,true).envelope;
+  same.source.commit='d'.repeat(40);
+  observations.unshift({projection,source:same.source,meta:same.meta,data:same.data});
  }
  const history={schema:1,league:LEAGUE,projection,observations};
  const files={latest:JSON.stringify(latest),history:JSON.stringify(history),raw:current.raw};

@@ -164,8 +164,33 @@ function stats(){
   }));
   if(result.destroyed)$('stats').append(make('p',result.destroyed+' destroyed · no longer in play','small'));
 }
+const RECORD_SORT=Object.freeze({
+ castle:['record-castle-heading','ascending'],
+ 'commanders-high':['record-commanders-heading','descending'],
+ 'commanders-low':['record-commanders-heading','ascending'],
+ 'strength-high':['record-strength-heading','descending'],
+ 'strength-low':['record-strength-heading','ascending']
+});
+function sortCastleRecords(rows,mode){
+ const ordered=[...rows];
+ if(!Object.hasOwn(RECORD_SORT,mode)||mode==='castle')return ordered.sort((a,b)=>a.index-b.index);
+ const direction=mode.endsWith('-high')?-1:1;
+ // Use the same one-decimal strength the list actually displays, not a hidden
+ // more precise tiebreaker or inferred player power.
+ const metric=mode.startsWith('commanders-')?c=>c.commanders:c=>Number((100*c.relative_strength).toFixed(1));
+ return ordered.sort((a,b)=>{
+  const aActive=inPlay(a),bActive=inPlay(b);
+  if(aActive!==bActive)return aActive?-1:1;
+  return (!aActive?0:direction*(metric(a)-metric(b)))||a.index-b.index;
+ });
+}
 function renderRecords(){
- const body=$('castle-records');const rows=view?.data.filter(visibleCastle)||[];
+ const body=$('castle-records'),select=$('records-sort');
+ const mode=Object.hasOwn(RECORD_SORT,select.value)?select.value:'castle';
+ select.disabled=!view;
+ const rows=sortCastleRecords(view?.data.filter(visibleCastle)||[],mode);
+ for(const heading of new Set(Object.values(RECORD_SORT).map(([id])=>id)))$(heading).removeAttribute('aria-sort');
+ $(RECORD_SORT[mode][0]).setAttribute('aria-sort',RECORD_SORT[mode][1]);
  const showRecordOwners=Boolean(ownersAvailable()&&ownerOverlay.size);
  $('record-owner-heading').hidden=!showRecordOwners;
  body.replaceChildren(...rows.map(c=>{const tr=make('tr'),cell=make('td'),button=make('button','#'+c.index);
@@ -173,6 +198,7 @@ function renderRecords(){
  for(const v of [c.block_x+', '+c.block_y,inPlay(c)?c.faction:'Destroyed · recorded faction: '+c.faction,inPlay(c)?ownerName(c)||'Owner unavailable in saved data':'Owner not shown',inPlay(c)?(100*c.relative_strength).toFixed(1)+'%':'Not in play',inPlay(c)?String(c.commanders):'Not in play',inPlay(c)?Object.entries(c.flags).filter(([,v])=>v).map(([key])=>key==='UnderAttack'?'Reported under attack':key).join(', ')||'None recorded':'Destroyed (not in play)']){const cell=make('td',v);if(tr.children.length===3)cell.hidden=!showRecordOwners;tr.append(cell);}return tr;}));
  setText('records-count',rows.length+' of '+(view?.data.length||0)+' castles shown in selected observation.');
 }
+$('records-sort').addEventListener('change',()=>{if(view)renderRecords();});
 const compactCastleChoices=matchMedia('(max-width:1199px)');
 function castleChoiceLabel(c){
  return '#'+c.index+' · '+(inPlay(c)?c.faction+(isWeapon(c)?' · Weapon flag':'')+(isAttacked(c)?' · Reported under attack':''):'Destroyed (not in play)');
@@ -378,19 +404,44 @@ function refreshHistory(){
  }section.append(list);
  refreshChanges(i);
 }
+// An explicit baseline belongs to one selected observation, never to the map's
+// owner overlay or another view. Use the exact verified timestamps, not labels.
+let comparisonAt='',comparisonViewAt='',comparisonNotice='',comparisonProof='';
+function comparisonPair(saved,i,chosen,owner){
+ const selected=saved[i]?.meta.last_update||'';
+ const eligible=i>1?saved.slice(0,i-1):[];
+ const baseline=owner===selected&&chosen?eligible.find(s=>s.meta.last_update===chosen):null;
+ return {selected,eligible,baseline:baseline||saved[i-1]||null,
+  chosen:baseline?chosen:'',lost:Boolean(owner===selected&&chosen&&!baseline)};
+}
 function refreshChanges(i){
  const action=$('recent-changes'),diffArea=$('changes');diffArea.replaceChildren();
+ const choice=$('comparison-select'),choiceRow=$('comparison-choice'),notice=$('comparison-notice');
+ const prior=comparisonViewAt, pair=comparisonPair(frames,i,comparisonAt,prior);
+ const proof=pair.chosen?[pair.baseline.source.raw_sha256,view.source.raw_sha256].join(':'):'';
+ if(pair.chosen&&comparisonProof&&proof!==comparisonProof){pair.chosen='';pair.baseline=frames[i-1]||null;pair.lost=true;}
+ comparisonProof=pair.chosen?proof:'';
+ if(prior!==pair.selected)comparisonNotice='';
+ if(pair.lost)comparisonNotice='Earlier comparison unavailable. Showing the previous saved observation if available.';
+ comparisonAt=pair.chosen;comparisonViewAt=pair.selected;
+ const oldOptions=[...$('history-select').options];
+ choice.replaceChildren(new Option('Previous saved observation',''),...pair.eligible.map(s=>
+  oldOptions.find(o=>o.value===s.meta.last_update).cloneNode(true)));
+ choice.value=comparisonAt;choice.disabled=pair.eligible.length===0;choiceRow.hidden=choice.disabled;
+ setText('comparison-notice',comparisonNotice);notice.hidden=!comparisonNotice;
  action.disabled=i<=0;
  if(i<=0){
   const message=view?'No earlier saved observation to compare.':'No saved observations to compare.';
   setText('recent-changes',message);diffArea.append(make('p',message,'small'));return;
  }
- const before=frames[i-1],snapshot=view,diff=changes(before,snapshot),destroyed=newlyDestroyed(before,snapshot),unmarked=noLongerMarkedDestroyed(before,snapshot);
+ const snapshot=view,previous=frames[i-1],before=pair.baseline;
+ const adjacentCount=changes(previous,snapshot).length+newlyDestroyed(previous,snapshot).length+noLongerMarkedDestroyed(previous,snapshot).length;
+ setText('recent-changes',adjacentCount+' castle '+(adjacentCount===1?'change':'changes')+' (faction / destroyed reports) →');
+ const diff=changes(before,snapshot),destroyed=newlyDestroyed(before,snapshot),unmarked=noLongerMarkedDestroyed(before,snapshot);
  const count=diff.length+destroyed.length+unmarked.length;
- setText('recent-changes',count+' castle '+(count===1?'change':'changes')+' (faction / destroyed reports) →');
  const heading=make('h3','Recorded faction changes');heading.id='changes-title';heading.tabIndex=-1;diffArea.append(heading);
  const caption=make('p',undefined,'small'),previousTime=centralTimeElement(before.meta.last_update),selectedTime=centralTimeElement(snapshot.meta.last_update);
- caption.append('Previous saved: ',previousTime,' · Selected: ',selectedTime,'. Captures between observations may be missed.');
+ caption.append(comparisonAt?'Earlier saved: ':'Previous saved: ',previousTime,' · Selected: ',selectedTime,'. Captures between observations may be missed.');
  diffArea.append(caption);
  const addList=(rows,label,kind)=>{
   if(!rows.length)return;
@@ -418,7 +469,15 @@ function refreshChanges(i){
   addList(unmarked,c=>'#'+c.index+': '+(c.reported===false?'Source reports not destroyed':'Destroyed flag missing; status unconfirmed')+' · recorded faction: '+c.faction,'unmarkedDestroyedChanges');
  }
 }
+$('comparison-select').onchange=()=>{
+ const i=frames.indexOf(view),value=$('comparison-select').value;
+ const pair=comparisonPair(frames,i,value,view?.meta.last_update||'');
+ comparisonAt=pair.chosen;comparisonProof='';comparisonNotice=pair.lost?'Earlier comparison unavailable. Showing the previous saved observation if available.':'';
+ refreshChanges(i);
+};
 $('recent-changes').onclick=()=>{
+ // This shortcut always reports and opens the immediately previous period.
+ if(comparisonAt||comparisonNotice){comparisonAt='';comparisonNotice='';comparisonProof='';refreshChanges(frames.indexOf(view));}
  const heading=$('changes-title');if(!heading||$('recent-changes').disabled)return;
  $('history-disclosure').open=true;
  heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
@@ -432,7 +491,7 @@ function adopt(result){
  // Capture only focus on generated controls; never refocus a stable control or
  // pull a keyboard user away from a new control while the cache is loading.
  const active=document.activeElement,focusKey=['ownerMatch','recordCastle','castleNeighbor','changeCastle'].find(key=>active?.dataset[key]!==undefined);
- const focusId=focusKey?active.dataset[focusKey]:null,comparisonHeading=active?.id==='changes-title';
+ const focusId=focusKey?active.dataset[focusKey]:null,comparisonHeading=active?.id==='changes-title',comparisonSelect=active?.id==='comparison-select';
  const oldAt=view?.meta.last_update,followNewest=!view||view===frames[frames.length-1];
  if(result.frames.length&&topology&&topologyKey(result.frames[0])!==topologyKey({data:[...topology.nodes.values()]}))
   throw Error('New cache topology differs');
@@ -463,6 +522,10 @@ function adopt(result){
    const current=cacheInfo.latest,redacted=withoutOwners(current);
    adopt({...cacheInfo,frames:frames.map(r=>r===current?redacted:r),latest:redacted,stale:true});
   },Math.max(1,expires+1)); // Local expiry only; never polls or fetches.
+ }
+ if(comparisonSelect&&$('comparison-select').disabled&&(document.activeElement===document.body||document.activeElement===active)&&$('history-disclosure').open){
+  const destination=$('changes-title')||$('history-title');
+  if(destination.getClientRects().length){destination.focus({preventScroll:true});destination.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}
  }
  if((focusKey||comparisonHeading)&&!active.isConnected&&document.activeElement===document.body){
   const controls=[...document.querySelectorAll('button')],exact=focusKey&&controls.find(b=>b.dataset[focusKey]===focusId&&b.getClientRects().length);
