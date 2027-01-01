@@ -188,6 +188,12 @@ if(require.main===module)(async()=>{
     assert.equal(await shadowFirst.innerText(),"First night: Using a dagger? Once both gems are usable, poison an enemy with Viper Strike, then spread it with Cobra Lash (level 5 Uncut Skill Gem). Prefer traps? Start with one trap.");
     assert.equal(await shadowFirst.locator('a,button,input,select').count(),0,'plain existing coach; no new control or relabelled catalog link');
     assert.equal(await chapter.locator('#cls-shadow .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Trap combos ask for more planning. Start with one piece at a time before chaining skills together.");
+    assert.equal(detailRows.find(row=>row.id==='cls-witch').coach[0],"First night: Once both gems are usable, cast Contagion on an enemy, then hit it with Essence Drain. If it dies with both active, they spread nearby. Minions? Try one setup; check Spirit.");
+    const witchFirst=chapter.locator('#cls-witch .class-guide > div').filter({hasText:'First night:'});
+    assert.equal(await witchFirst.count(),1);assert.equal(await witchFirst.isVisible(),true);
+    assert.equal(await witchFirst.innerText(),"First night: Once both gems are usable, cast Contagion on an enemy, then hit it with Essence Drain. If it dies with both active, they spread nearby. Minions? Try one setup; check Spirit.");
+    assert.equal(await witchFirst.locator('a,button,input,select').count(),0,'plain existing coach; no new control or relabelled catalog link');
+    assert.equal(await chapter.locator('#cls-witch .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: If you choose minions, check their Spirit cost and how well they stay alive. Blood Mage and Infernalist changed substantially in 1.0.");
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Before choosing Enhanced Effectiveness, check you still meet gear and gem requirements: 20% less Attributes, but their inherent bonuses are doubled. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],

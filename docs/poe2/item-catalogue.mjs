@@ -7424,9 +7424,9 @@ function renderNamedUpgrade(envelope,row){
   for(const x of o.ingredients){if(!Number.isInteger(x.qty)||x.qty<=0||x.craft_id!==o.craft.id)return null;recipe.append(create('li',String(x.qty)+' × '+x.name));}
   entry.append(recipe);
   if(exactRuneforgeAnvilCue(envelope,row)){
-   const cue=create('p',"Anvil locked? Start The Runeseeker with Farrow in Kingsmarch (Act 4). Check the result and its requirements in the Anvil before spending.");
+   const cue=create('p',"Anvil locked? Start The Runeseeker with Farrow in Kingsmarch (Act 4). Check the result and its requirements in the Anvil before spending. Need Verisium? Complete Verisium Remnants in Expeditions. Each extra Inscription adds another monster wave.");
    cue.dataset.runeforgeAnvilCue=row.id;
-   for(const [label,href] of [["GGG · core Anvil unlock ↗","https://www.pathofexile.com/forum/view-thread/4000864"],["PoE2DB · Act 4 quest ↗","https://poe2db.tw/us/The_Runeseeker"]]){
+   for(const [label,href] of [["GGG · core Anvil unlock ↗","https://www.pathofexile.com/forum/view-thread/4000864"],["PoE2DB · Act 4 quest ↗","https://poe2db.tw/us/The_Runeseeker"],["Path of Muffins · 1.0.1 Remnant text ↗","https://pathofmuffins.com/mechanics/verisium-remnant"],["RaidDex · 1.0.1 Verisium guide (Dec 31, 2026) ↗","https://raiddex.com/en/path-of-exile-2/guides/runic-ward-verisium-guide"]]){
     const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';cue.append(' · ',a);
    }
    entry.append(cue);

@@ -78,7 +78,8 @@ const state=(p,selector)=>p.evaluate(async selector=>{
    const nextOrigin=await p.evaluate(()=>[location.hash,history.length]);
    for(const [label,url] of [
     ['Salvage and disenchant ↗','https://poe2explained.com/mechanics/salvage-and-gold/'],
-    ['Finding the Forge ↗','https://poe2db.tw/us/Finding_the_Forge']
+    ['Finding the Forge ↗','https://poe2db.tw/us/Finding_the_Forge'],
+    ['GGG trading FAQ ↗','https://www.pathofexile.com/forum/view-thread/3828185']
    ]){
     const link=tips.locator('#tip-unwanted-gear').getByRole('link',{name:label,exact:true});
     assert.equal(await link.count(),1);

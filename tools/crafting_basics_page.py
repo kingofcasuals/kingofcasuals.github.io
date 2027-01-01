@@ -16,7 +16,7 @@ SECTIONS = (
      ("lesser-jeweller-s-orb", "greater-jeweller-s-orb", "perfect-jeweller-s-orb"),
      ("https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Jeweller%27s%20Orbs%20now%20set",)),
     ("tip-unwanted-gear", "What do I do with unwanted gear?", (),
-     ("https://poe2explained.com/mechanics/salvage-and-gold/", "https://poe2db.tw/us/Finding_the_Forge")),
+     ("https://poe2explained.com/mechanics/salvage-and-gold/", "https://poe2db.tw/us/Finding_the_Forge", "https://www.pathofexile.com/forum/view-thread/3828185")),
 )
 
 

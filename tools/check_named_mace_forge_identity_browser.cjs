@@ -54,8 +54,8 @@ const {[e]:engine}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   a.equal(await pane.locator('[data-item-historical-source-block] [data-current-regular-weapon-base101]').count(),0,id);
   a.equal(await pane.locator('[data-runeforge-anvil-cue]').count(),0,id);
  }
- const anvilRefs=[["GGG · core Anvil unlock ↗","https://www.pathofexile.com/forum/view-thread/4000864"],["PoE2DB · Act 4 quest ↗","https://poe2db.tw/us/The_Runeseeker"]];
- const anvilCopy="Anvil locked? Start The Runeseeker with Farrow in Kingsmarch (Act 4). Check the result and its requirements in the Anvil before spending.";
+ const anvilRefs=[["GGG · core Anvil unlock ↗","https://www.pathofexile.com/forum/view-thread/4000864"],["PoE2DB · Act 4 quest ↗","https://poe2db.tw/us/The_Runeseeker"],["Path of Muffins · 1.0.1 Remnant text ↗","https://pathofmuffins.com/mechanics/verisium-remnant"],["RaidDex · 1.0.1 Verisium guide (Dec 31, 2026) ↗","https://raiddex.com/en/path-of-exile-2/guides/runic-ward-verisium-guide"]];
+ const anvilCopy="Anvil locked? Start The Runeseeker with Farrow in Kingsmarch (Act 4). Check the result and its requirements in the Anvil before spending. Need Verisium? Complete Verisium Remnants in Expeditions. Each extra Inscription adds another monster wave.";
  async function checkAnvilRecipe(pane,id,outcome,ingredients,expectedCue){
   const section=pane.locator('[data-current-named-upgrade]');await section.waitFor();
   const entry=section.locator('[data-outcome-id="'+outcome+'"]');await entry.waitFor();
