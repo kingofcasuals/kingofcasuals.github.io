@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_gem_count_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href;
 const coverage=Object.values(require('../docs/poe2/numeric-manifest.json')['1.0.0'].records);
-const length=coverage.length,complete=coverage.filter(v=>v==='complete').length;
+const length=coverage.length;
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{for(const width of [390,1280]){
@@ -22,8 +22,9 @@ const length=coverage.length,complete=coverage.filter(v=>v==='complete').length;
   assert.equal(await csv.isVisible(),false);
   assert.equal(await status.isVisible(),false);
   await checkbox.check();
-  const total='Patch 1.0.0: '+length+(length===1?' gem':' gems')+' with numbers from patch notes ('+(length-complete)+' partial, '+complete+' complete) in this patch.';
-  const verified=' A record may show just one number, such as a tier, a cost or an older value.';
+  const total='Patch 1.0.0: '+length+(length===1?' gem record':' gem records')+' with numbers from the 1.0.0 patch notes.';
+  assert.deepEqual(await p.evaluate(()=>Object.values(NUMERIC_DETAILS['1.0.0'].records)),coverage);
+  const verified=' Patch notes show changes, not full gem stats. For game-file values, use “Gems with numbers (any version)” in Global Search and check the version in Details.';
   assert.equal(await status.textContent(),total+verified+' Open Details, then the patch-note numbers.');
   assert.equal(await rows.count(),Math.min(length,25));
   assert.ok(await csv.isEnabled());
