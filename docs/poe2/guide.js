@@ -9738,7 +9738,7 @@ function renderPatchPage(viewKey,opts={}) {
   }).join('');
 
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
-  const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous${viewKey==='global'?' results':''}</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next${viewKey==='global'?' results':''} →</button></nav>`:'';
+  const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT}${viewKey==='global'?',event':''})">← Previous${viewKey==='global'?' results':''}</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT}${viewKey==='global'?',event':''})">Next${viewKey==='global'?' results':''} →</button></nav>`:'';
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
   const searchTip=viewKey==='global'&&offset===0&&shown===0&&catSel==='ALL'&&verSel==='ALL'&&
    vFilter==='ALL'&&sourceFilter==='ALL'&&!onlyCheckedGems?exactSearchTip(rawQuery):null;
@@ -9854,8 +9854,28 @@ function renderPatchPage(viewKey,opts={}) {
   if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback&&!points.length?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
 }
 
-function changeResultPage(key,offset){
+// On a first ordinary Search visit, the first real pager action establishes
+// the same return owner already used by later paging. No other route or
+// programmatic render creates one here.
+function firstGlobalPagerReceipt(key,offset,event){
+ if(key!=='global'||currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap'||
+    history.state?.globalSearchVisit||!event?.isTrusted||event.type!=='click'||event.defaultPrevented||
+    event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return null;
+ const button=event.currentTarget,nav=button?.parentElement,prior=rowPages.global;
+ if(!button?.isConnected||button.tagName!=='BUTTON'||button.disabled||event.target!==button||
+    button.type!=='button'||!nav?.matches('#page-search-roadmap.active #container-global > nav.result-pager')||
+    !prior||typeof prior.key!=='string'||!Number.isInteger(prior.offset)||prior.offset<0||prior.offset%ROW_LIMIT!==0)return null;
+ const direction=nav.firstElementChild===button?'previous':nav.lastElementChild===button?'next':null;
+ if(!direction||!Number.isInteger(offset)||offset<0||offset!==prior.offset+(direction==='next'?ROW_LIMIT:-ROW_LIMIT))return null;
+ return {direction,key:prior.key,href:location.href,entryKey:window.navigation?.currentEntry?.key||null};
+}
+function changeResultPage(key,offset,event){
+ const firstPager=firstGlobalPagerReceipt(key,offset,event);
  renderPatchPage(key,{offset});
+ if(firstPager&&currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
+    location.href===firstPager.href&&(window.navigation?.currentEntry?.key||null)===firstPager.entryKey&&
+    !history.state?.globalSearchVisit&&rowPages.global?.key===firstPager.key&&rowPages.global.offset===offset)
+  rememberGlobalSearchVisit(null,firstPager.direction);
  const results=document.getElementById('container-'+key);
  // Rendering replaced the activated pager button; resume at the new page controls.
  results?.querySelector('.result-pager[tabindex="-1"]')?.focus({preventScroll:true});
