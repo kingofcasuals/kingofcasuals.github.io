@@ -1798,5 +1798,10 @@
     438,
     "both",
     "node tools/check_war_atlas_cache_browser.cjs \"$base_url\" 1920"
+  ],
+  [
+    439,
+    "both",
+    "node tools/check_watchlist_focus_browser.cjs \"$base_url\""
   ]
 ]

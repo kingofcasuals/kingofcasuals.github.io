@@ -859,7 +859,7 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      await journey.evaluate(key=>sessionStorage.setItem(key,'[]'),ring);
      await journey.mouse.move(950,750);await journey.mouse.wheel(0,1400);
      await journey.waitForFunction(()=>scrollY>100);
-     await journey.getByRole('button',{name:'P5 Tips',exact:true}).press('Enter');
+     await journey.getByRole('link',{name:'P5 Tips',exact:true}).press('Enter');
      await journey.waitForURL(base+'#page=tips');
      await journey.locator('#page-tips.active').waitFor({state:'visible'});
      const atlas=journey.locator('#page-tips.active #tips-atlas-maps-league-bosses');

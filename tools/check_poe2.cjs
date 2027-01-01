@@ -8,7 +8,17 @@ const data=JSON.parse(code.match(/^const DATA = (\{.*\});$/m)[1]),manifest=JSON.
 assert.equal(new Set(data.entries.map(e=>e.id)).size,data.entries.length);
 const pageIds=[...code.matchAll(/\{ id: '([^']+)',\s+label:/g)].map(match=>match[1]);
 assert.deepEqual(pageIds,['overview','analytics','classes','p100','tips','archive','search-roadmap','media']);
-assert.equal((html.match(/<button[^>]+data-page="media"/g)||[]).length,2,'Media is present in the sidebar and page tabs');
+// The sidebar retains buttons; the top tabs are real destinations with the guarded ordinary click.
+const topPageTabs=html.match(/<nav class="page-tabs-bar" aria-label="Site pages">([\s\S]*?)<\/nav>/)[1];
+for(const id of pageIds){
+ const sidebarButton='<button class="nav-link'+(id==='overview'?' active':'')+'" data-page="'+id+'" onclick="goPage(\''+id+'\')">';
+ const topAnchor='<a class="page-tab'+(id==='overview'?' active':'')+'" data-page="'+id+'" href="#page='+id+'" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage(\''+id+'\')}">';
+ assert.equal(html.split(sidebarButton).length-1,1,id+' exact sidebar button');
+ assert.equal(topPageTabs.split(topAnchor).length-1,1,id+' exact native top destination and guarded ordinary click');
+ assert.equal([...html.matchAll(/<(?:a|button)\b[^>]*\bdata-page="([^"]+)"/g)].filter(m=>m[1]===id).length,2,id+' is present exactly once in sidebar and page tabs');
+}
+assert.equal([...topPageTabs.matchAll(/<a\b[^>]*\bdata-page="([^"]+)"/g)].map(m=>m[1]).join(','),pageIds.join(','),'native top page order');
+assert.equal((topPageTabs.match(/<button\b/g)||[]).length,0,'top page destinations are native links');
 assert.match(html,/id="page-media"/);
 assert.match(code,/const ROW_LIMIT=25;/);
 assert.match(code,/Key change \(old → new\)/);

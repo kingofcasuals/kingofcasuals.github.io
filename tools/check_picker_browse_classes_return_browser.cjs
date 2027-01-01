@@ -22,7 +22,7 @@ const base=new URL('/',process.argv[2]).href;
   const menu=l('#mobile-pages-toggle');assert.equal(await menu.getAttribute('aria-expanded'),'false');
   await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');
   await l('#sidebar .nav-link[data-page="search-roadmap"]').click();
- }else await p.getByRole('button',{name:/P7 Global Search/}).first().click();
+ }else await p.getByRole('link',{name:/P7 Global Search/}).first().click();
  await l('#page-search-roadmap.active').waitFor();assert.equal(hash(),'#page=search-roadmap');
  if(width<=680)await p.waitForFunction(()=>document.querySelector('#mobile-pages-toggle').getAttribute('aria-expanded')==='false');
  await p.goBack();await picker.waitFor();

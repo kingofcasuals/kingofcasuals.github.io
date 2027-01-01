@@ -34,7 +34,7 @@ const renderedNote=`(()=>{
 
 // Observe the native target directly. The Playwright page event and cached Page URL can
 // miss a new background tab's first navigation even when Chromium has rendered it.
-function nativeDocument(cdp,sessionId){
+function nativeDocument(cdp,sessionId,expression=renderedNote){
  let sequence=0;
  return async(deadline,label)=>{
   const id=++sequence;
@@ -51,7 +51,7 @@ function nativeDocument(cdp,sessionId){
     };
     cdp.on('Target.receivedMessageFromTarget',onMessage);
     cdp.send('Target.sendMessageToTarget',{sessionId,message:JSON.stringify({
-     id,method:'Runtime.evaluate',params:{expression:renderedNote,returnByValue:true}
+     id,method:'Runtime.evaluate',params:{expression,returnByValue:true}
     })}).catch(reject);
    }),deadline,label);
   }catch(error){
@@ -102,6 +102,45 @@ function nativeDocument(cdp,sessionId){
     assert.equal(opener.url,base);
     assert.deepEqual(await nav.evaluate(()=>({url:location.href,history:history.length})),opener,'The native opener URL and history must not change');
     console.log('PASS Chromium: '+gesture+' opens the amendment without changing the opener');
+    // Reuse this exact native gesture and browser instance for one ordinary
+    // top-page destination. No popup interception, simulated window.open or reload.
+    const closed=await cdp.send('Target.closeTarget',{targetId:popup.targetId});assert.equal(closed.success,true);
+    await cdp.send('Target.activateTarget',{targetId:first.targetId});
+    await nav.locator('#sidebar .nav-link[data-page="p100"]').press('Enter');
+    await nav.locator('#page-p100.active').waitFor();
+    const pageId=gesture==='middle-click'?'tips':'classes';
+    const pageName=pageId==='tips'?'Tips':'Classes & Ascendancies';
+    const pageNumber=pageId==='tips'?5:3;
+    const link=nav.getByRole('link',{name:'P'+pageNumber+' '+pageName,exact:true});
+    assert.equal(await link.getAttribute('href'),'#page='+pageId);
+    await link.scrollIntoViewIfNeeded();
+    // Arrange once before recording the origin, then require the full actual
+    // visible hit. The real modified click must not navigate or scroll it.
+    assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect(),rail=el.parentElement.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=Math.max(0,rail.left)&&r.right<=Math.min(innerWidth,rail.right)&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+    const origin=await nav.evaluate(()=>({url:location.href,history:history.length,x:scrollX,y:scrollY,active:document.querySelector('.page-view.active')?.id}));
+    assert.equal(origin.url,new URL('#page=p100',base).href);assert.equal(origin.active,'page-p100');
+    const only=await targets();assert.equal(only.length,1);assert.equal(only[0].targetId,first.targetId);
+    const navDeadline=performance.now()+timeout;
+    await link.click(options);
+    popup=await until(async()=>{
+     const fresh=(await targets()).filter(t=>t.browserContextId===first.browserContextId&&t.targetId!==first.targetId);
+     assert.ok(fresh.length<=1,'One ordinary page gesture must open at most one native tab');return fresh[0];
+    },navDeadline,'waiting for exact ordinary page tab');
+    const pageDeadline=performance.now()+timeout;
+    await bounded(()=>cdp.send('Target.activateTarget',{targetId:popup.targetId}),pageDeadline,'activating ordinary page tab');
+    const {sessionId:pageSession}=await bounded(()=>cdp.send('Target.attachToTarget',{targetId:popup.targetId,flatten:false}),pageDeadline,'attaching ordinary page tab');
+    const readPage=nativeDocument(cdp,pageSession,`(()=>{
+     const id=${JSON.stringify(pageId)},view=document.getElementById('page-'+id),r=view?.getBoundingClientRect();
+     return {url:location.href,ready:document.readyState,title:document.title,visible:!!(view?.classList.contains('active')&&r&&r.width>0&&r.height>0&&getComputedStyle(view).visibility==='visible'),
+      current:document.querySelector('.page-tabs-bar .page-tab[aria-current="page"]')?.dataset.page||null,pager:document.getElementById('pagerInfo')?.textContent||null};
+    })()`);
+    const actual=await until(async()=>{last=await readPage(pageDeadline,'reading ordinary page tab');return last?.visible&&last.ready!=='loading'?last:null;},pageDeadline,'waiting for exact rendered ordinary page tab');
+    assert.equal(actual.url,new URL('#page='+pageId,base).href);
+    assert.equal(actual.title,pageName+' | King of Casuals | PoE 2 Companion');
+    assert.equal(actual.current,pageId);assert.equal(actual.pager,'Page '+pageNumber+' of 8 — '+pageName);
+    assert.deepEqual(await nav.evaluate(()=>({url:location.href,history:history.length,x:scrollX,y:scrollY,active:document.querySelector('.page-view.active')?.id})),origin,'native page tab leaves original route, history and scroll untouched');
+    console.log('PASS Chromium: '+gesture+' opens exact '+pageId+' page without changing the opener');
+
    }catch(error){
     console.error('Amendment native tab diagnostics',JSON.stringify({gesture,target:popup?.url,last}));
     throw error;

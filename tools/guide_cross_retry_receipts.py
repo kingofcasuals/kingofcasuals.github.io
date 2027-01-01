@@ -309,6 +309,12 @@ NANOSECOND=1_000_000_000
 # by this tiny amount. Never round timestamps or apply this to native evidence.
 SETUP_MARKER_SKEW_NS=2_000
 SETUP_MARKER_MIN_FRACTION=7
+# Prospective, evidence-bounded exception for the runner-generated timeout
+# marker ONLY: #643 V4's authenticated full and step streams independently
+# recorded the same unique timeout, 6us apart within the same UTC second.
+# This is not a GitHub serialization guarantee. No larger, reverse-direction,
+# cross-second, BEGIN, parent-attestation, or native marker relaxation.
+SETUP_TIMEOUT_TAIL_SKEW_NS=6_000
 
 def timestamp_ns(second,fraction=''):
     import calendar
@@ -359,6 +365,18 @@ def setup_marker_pair_matches(a,b):
         return fraction is not None and len(fraction[1])>=SETUP_MARKER_MIN_FRACTION
     return precise(a[0]) and precise(b[0]) and abs(a[1]-b[1])<=SETUP_MARKER_SKEW_NS
 
+def setup_timeout_tail_matches(a,b):
+    if setup_marker_pair_matches(a,b):return True
+    # Preserve the original ±2us rule. Extend only the exact platform
+    # timeout record, with precise full timestamp later than step in its
+    # same second. Both original streams still have independent ordered
+    # API-window proof and conservative minimum timeout interval below.
+    def precise(stamp):
+        fraction=re.search(r'\.(\d+)Z\Z',stamp)
+        return fraction is not None and len(fraction[1])>=SETUP_MARKER_MIN_FRACTION
+    return (precise(a[0]) and precise(b[0]) and a[0].split('.')[0]==b[0].split('.')[0]
+            and SETUP_MARKER_SKEW_NS<a[1]-b[1]<=SETUP_TIMEOUT_TAIL_SKEW_NS)
+
 def bounded_timestamp_pair(full,step,first,second,window):
     # Deliberately restricted to the two existing authenticated setup-policy
     # pairs. The callers construct the exact run/attempt/shard/job/head payload.
@@ -366,7 +384,9 @@ def bounded_timestamp_pair(full,step,first,second,window):
             or second==SETUP_PARENT_ERROR and first.startswith('GUIDE_CROSS_SETUP_TIMEOUT_PARENT ')),'unsupported setup timestamp witness purpose'
     a=exact_timestamped_line(full,first);b=exact_timestamped_line(full,second)
     sa=exact_timestamped_line(step,first);sb=exact_timestamped_line(step,second)
-    matched=setup_marker_pair_matches(a,sa) and setup_marker_pair_matches(b,sb)
+    tail_match=(setup_timeout_tail_matches(b,sb) if second==SETUP_TIMEOUT_LINE
+                else setup_marker_pair_matches(b,sb))
+    matched=setup_marker_pair_matches(a,sa) and tail_match
     if (a,b)!=(sa,sb):
         # Only exact, uniquely parsed timestamp witnesses; no raw log lines,
         # payloads, URLs, headers, credentials, or arbitrary response text.
@@ -374,7 +394,8 @@ def bounded_timestamp_pair(full,step,first,second,window):
             'full_first':a,'full_second':b,'step_first':sa,'step_second':sb,
             'window_start_ns':window[0],'window_end_ns':window[1],
             'first_skew_ns':a[1]-sa[1],'second_skew_ns':b[1]-sb[1],
-            'cap_ns':SETUP_MARKER_SKEW_NS,'pair_match':matched,
+            'cap_ns':SETUP_MARKER_SKEW_NS,'timeout_tail_cap_ns':SETUP_TIMEOUT_TAIL_SKEW_NS if second==SETUP_TIMEOUT_LINE else SETUP_MARKER_SKEW_NS,
+            'timeout_tail_extended':second==SETUP_TIMEOUT_LINE and tail_match and not setup_marker_pair_matches(b,sb),'pair_match':matched,
             'full_sha256':hashlib.sha256(full).hexdigest(),
             'step_sha256':hashlib.sha256(step).hexdigest()},
             sort_keys=True,separators=(',',':')),flush=True)
@@ -646,7 +667,8 @@ def proof():
             'window_start_ns':window[0],'window_end_ns':window[1],
             'first_skew_ns':exact_timestamped_line(full_ts,tf)[1]-exact_timestamped_line(changed,tf)[1],
             'second_skew_ns':exact_timestamped_line(full_ts,tt)[1]-exact_timestamped_line(changed,tt)[1],
-            'cap_ns':SETUP_MARKER_SKEW_NS,'pair_match':False,
+            'cap_ns':SETUP_MARKER_SKEW_NS,'timeout_tail_cap_ns':SETUP_TIMEOUT_TAIL_SKEW_NS,
+            'timeout_tail_extended':False,'pair_match':False,
             'full_sha256':hashlib.sha256(full_ts).hexdigest(),
             'step_sha256':hashlib.sha256(changed).hexdigest()}
     # No parsed witness => no diagnostics claiming a pair; still reject.
@@ -683,6 +705,35 @@ def proof():
     assert actual_diag['cap_ns']==2000 and actual_diag['pair_match'] is True
     assert actual_diag['full_first'][0]=='2026-12-30T23:18:49.8841639Z'
     assert actual_diag['step_second'][0]=='2026-12-30T23:34:02.3803021Z'
+    # The exact retained #643 V4 timing pair is a synthetic future-policy
+    # witness only. It neither changes historical parent markers nor grants
+    # authorization to rerun that attempt. Payload remains model run/scope.
+    v4_full=ts_pair('2027-01-01T01:56:13.2898573Z','2027-01-01T02:11:25.7925685Z')
+    v4_step=ts_pair('2027-01-01T01:56:13.2898555Z','2027-01-01T02:11:25.7925625Z')
+    v4_window=(api_timestamp('2027-01-01T01:56:13Z'),api_timestamp('2027-01-01T02:11:25Z')+NANOSECOND-1)
+    with contextlib.redirect_stdout(io.StringIO()) as v4_diag:
+        v4_pair=bounded_timestamp_pair(v4_full,v4_step,tf,tt,v4_window)
+        setup_timeout_bounds(*v4_pair,v4_window)
+    v4_data=strict_json(v4_diag.getvalue().split(' ',1)[1].encode())
+    assert (v4_data['first_skew_ns'],v4_data['second_skew_ns'])==(1800,6000)
+    assert v4_data['cap_ns']==2000 and v4_data['timeout_tail_cap_ns']==6000
+    assert v4_data['timeout_tail_extended'] is True and v4_data['pair_match'] is True
+    assert v4_pair==(exact_timestamped_line(v4_full,tf)[1],exact_timestamped_line(v4_step,tt)[1])
+    with contextlib.redirect_stdout(io.StringIO()):
+        # Strictly above the measured cap, reverse >2us, insufficient
+        # precision, and >2us BEGIN are still rejected. No cross-second
+        # extension (the old 2001ns crossing tests below stay red).
+        rejected(lambda:bounded_timestamp_pair(v4_full,v4_step.replace(b'.7925625Z',b'.792562499Z'),tf,tt,v4_window))
+        rejected(lambda:bounded_timestamp_pair(v4_step,v4_full,tf,tt,v4_window))
+        rejected(lambda:bounded_timestamp_pair(v4_full,v4_step.replace(b'.7925625Z',b'.792564Z'),tf,tt,v4_window))
+        rejected(lambda:bounded_timestamp_pair(v4_full,v4_step.replace(b'.2898555Z',b'.289855299Z'),tf,tt,v4_window))
+        rejected(lambda:bounded_timestamp_pair(v4_full,v4_step.replace(b'run=17 ',b'run=18 '),tf,tt,v4_window))
+        rejected(lambda:bounded_timestamp_pair(v4_full,v4_step+v4_step.splitlines(keepends=True)[1],tf,tt,v4_window))
+        existing_parent=f'GUIDE_CROSS_SETUP_TIMEOUT_PARENT run={run} attempt=1 aggregate=webkit engine=webkit shard=2 job=99 head={head} raw_sha256={sha} step_sha256={sha}'
+        parent_full=v4_full.replace(tf.encode(),existing_parent.encode()).replace(tt.encode(),SETUP_PARENT_ERROR.encode())
+        parent_step=v4_step.replace(tf.encode(),existing_parent.encode()).replace(tt.encode(),SETUP_PARENT_ERROR.encode())
+        rejected(lambda:bounded_timestamp_pair(parent_full,parent_step,existing_parent,SETUP_PARENT_ERROR,v4_window))
+        rejected(lambda:bounded_timestamp_pair(v4_full,v4_step,tf,tt,(v4_window[0],exact_timestamped_line(v4_full,tt)[1]-1)))
     # 2us inclusive, crossing a millisecond/second boundary without rounding.
     # The precise old low-fraction mismatch cases above still reject unchanged.
     edge_full=ts_pair('2026-12-24T00:00:01.000000000Z','2026-12-24T00:15:02.000000000Z')
@@ -771,6 +822,29 @@ def proof():
                      workflow_run=dict(id=run,head_sha=head)) for i,name in enumerate(sorted(names))]
     exact_setup_inventory(model_artifacts(1),run,{head},bad_key,1)
     rejected(lambda:exact_setup_inventory(model_artifacts(2),run,{head},bad_key,1))
+    # Integrate the prospective tail rule into the complete attempt1 policy
+    # with the original model job ID/run/head and corrected authenticated
+    # API-window fixture. Both synthetic parents still must return typed RED.
+    v4_steps=[{**s,'started_at':'2027-01-01T01:56:13Z','completed_at':'2027-01-01T02:11:25Z'}
+              for s in setup_steps]
+    v4_bad={**bad_job,'started_at':'2027-01-01T01:56:00Z',
+            'completed_at':'2027-01-01T02:11:26Z','steps':v4_steps}
+    v4_initial=[v4_bad if matrix_job_key(job)==bad_key else job for job in base]
+    def v4_read_job(job_id):
+        assert job_id==v4_bad['id'];return v4_full
+    def v4_read_step(job_id,number):
+        assert (job_id,number)==(v4_bad['id'],5);return v4_step
+    with contextlib.redirect_stdout(io.StringIO()):
+        v4_witness=setup_timeout_witness(v4_bad,bad_key,run,head,v4_read_job,v4_read_step)
+    assert v4_witness=={'job':v4_bad['id'],'full_sha256':hashlib.sha256(v4_full).hexdigest(),
+                        'step_sha256':hashlib.sha256(v4_step).hexdigest()}
+    for engine in ENGINES:
+        with contextlib.redirect_stdout(io.StringIO()) as v4_out:
+            try:setup_recovery_policy({1:v4_initial},v4_initial,run,{head},head,1,engine,
+                v4_read_job,v4_read_step,lambda:model_artifacts(1))
+            except RuntimeError as exc:assert str(exc)=='verified setup-only platform timeout; native coverage incomplete'
+            else:raise AssertionError('future missing native obtained release credit')
+        assert setup_parent_marker(engine,bad_key,run,head,v4_witness) in v4_out.getvalue().splitlines()
     old_parents=[];full_parent={};step_parent={}
     for i,engine in enumerate(ENGINES):
         parent_job=dict(name=f'Smoke ({engine})',id=300+i,run_id=run,head_sha=head,run_attempt=1,
