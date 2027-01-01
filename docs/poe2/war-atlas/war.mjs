@@ -15,7 +15,7 @@ const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undef
 function centralTimeElement(at,short=false,label='Observation'){const t=make('time',formatCentralTime(at,short));t.dateTime=at;t.title=label+' '+at+' (UTC)';return t;}
 function setText(id,text){const el=$(id);if(el.textContent!==text)el.textContent=text;}
 function setOwnerFetchStatus(state,text){const el=$('owner-fetch-status');el.dataset.state=state;el.dataset.idle=String(state==='idle');setText('owner-fetch-status',text);}
-function updateStatus(){
+function updateStatus(earlierSelectionUnavailable=false){
  const at=view?.meta.last_update,latest=view&&cacheInfo.latest===view,expired=latest&&Date.now()-timeOf(at)>STALE_MS;
  const state=$('status');state.replaceChildren();
  if(demo)state.append(document.createTextNode('FICTIONAL TEST DATA · '));
@@ -27,6 +27,7 @@ function updateStatus(){
   else state.append(document.createTextNode(latest?' · hourly snapshot':' · older snapshot'));
  }else state.append(document.createTextNode('Map unavailable.'));
  if(cacheInfo.historyError&&at)state.append(document.createTextNode(' · Some older snapshots unavailable.'));
+ if(earlierSelectionUnavailable)state.append(document.createTextNode(' · Earlier selection unavailable; showing newest saved snapshot.'));
  if(demo)state.append(document.createTextNode(' · Not live'));
  $('status').dataset.state=!at?'unavailable':!cacheInfo.latestValid?'incomplete':latest&&(cacheInfo.stale||expired)?'stale':latest?'saved':'historical';
  const source=$('source-record');
@@ -215,13 +216,13 @@ function rebuildSelect(){
   for(const c of view.data.filter(visibleCastle))options.push(castleChoice(c));
   $('castle-select').disabled=false;$('castle-select').replaceChildren(...options);$('castle-select').value=old===null?'':String(old);renderRecords();
 }
-function showSnapshot(snapshot){
+function showSnapshot(snapshot,{earlierSelectionUnavailable=false}={}){
  if(snapshot!==view)clearOwnerOverlay();
  if(snapshot.meta.last_update!==view?.meta.last_update||snapshot.source.raw_sha256!==view?.source.raw_sha256)$('attacks-only').checked=false;
  selectionException=null;
  view=snapshot;network=graph(view);syncOwnerButton();syncAttackFilter();updateOwnerMatches();
  if(selection!==null&&(!network.nodes.has(selection)||!visibleCastle(network.nodes.get(selection))))selection=null;
- stats();rebuildSelect();renderDetails();draw();updateStatus();refreshEvent();refreshHistory();
+ stats();rebuildSelect();renderDetails();draw();updateStatus(earlierSelectionUnavailable);refreshEvent();refreshHistory();
 }
 function setFilter(f){
   filter=f;selectionException=null;
@@ -512,7 +513,8 @@ function adopt(result){
   return option;
  }));
  $('history-select').disabled=false;
- showSnapshot(followNewest?frames[frames.length-1]:frames.find(r=>r.meta.last_update===oldAt)||frames[frames.length-1]);
+ const retainedEarlier=!followNewest&&frames.find(r=>r.meta.last_update===oldAt);
+ showSnapshot(retainedEarlier||frames[frames.length-1],{earlierSelectionUnavailable:!followNewest&&!retainedEarlier});
  setText('history-status',frames.length+' saved '+(frames.length===1?'observation':'observations')+'. Owner names are not kept in history. Changes between or after snapshots may be missing.');
  clearTimeout(expiryTimer);
  if(cacheInfo.latest&&!cacheInfo.stale){

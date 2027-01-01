@@ -33,7 +33,8 @@ function frame(at,later,attackFlags=false,destroyedFlags=false,destroyedExtras=f
  const envelope={schema:1,league:LEAGUE,projection,source:{repository:'synthetic-test-fixture',path:'latest.json',commit:(later?'a':'b').repeat(40),git_blob:blob(raw),url:null,raw_sha256:sha(raw),provider_fetched_at:at,retrieved_at:at},meta:{last_update:at},data:data.map(({account,...r})=>r)};
  return {envelope,raw};
 }
-function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false,comparisonNoChange=false,historicalAttacks=false,comparisonRange=false}={}){
+function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLatestOwner=false,badTopology=false,attackFlags=false,destroyedFlags=false,destroyedExtras=false,destroyedChoiceHistory=false,comparisonNoChange=false,historicalAttacks=false,comparisonRange=false,historySelectionRollover=null}={}){
+ if(historySelectionRollover!==null)return rollingSelectionBundle(historySelectionRollover);
  const current=frame(newest,true,attackFlags,destroyedFlags,destroyedExtras),latest=current.envelope,old=frame(older,false,false,destroyedFlags,false,{matchFaction:comparisonNoChange,clearedDestroyedFlag:destroyedChoiceHistory}).envelope;
  const historical={projection,source:old.source,meta:old.meta,data:old.data};
  const tail={projection,source:latest.source,meta:latest.meta,data:structuredClone(latest.data)};
@@ -62,6 +63,19 @@ function bundle({partial=false,badLatestDigest=false,badHistoryOwner=false,badLa
  const history={schema:1,league:LEAGUE,projection,observations};
  const files={latest:JSON.stringify(latest),history:JSON.stringify(history),raw:current.raw};
  files.index=JSON.stringify({schema:1,league:LEAGUE,projection,latest_sha256:badLatestDigest?'0'.repeat(64):sha(files.latest),history_sha256:sha(files.history),source_last_update:newest,source_commit:latest.source.commit});
+ return files;
+}
+// Invented actual seven-day cutoff sequence: A equals C's cutoff, B equals
+// D's cutoff, and the in-window rows are unchanged as the newest advances.
+function rollingSelectionBundle(stage){
+ const ats=['2025-12-25T12:00:00Z','2025-12-25T13:00:00Z',newest,'2026-01-01T13:00:00Z','2026-01-01T14:00:00Z','2026-01-01T15:00:00Z'];
+ const selections=[[0,1,2],[1,2,3],[2,3,4],[2,3,4,5]][stage];
+ if(!selections)throw Error('Unknown fictional rollover stage');
+ const snapshots=selections.map(i=>{const r=frame(ats[i],i>=2);r.envelope.source.commit=(i+10).toString(16).repeat(40);return r;});
+ const current=snapshots.at(-1),latest=current.envelope;
+ const observations=snapshots.map(({envelope:{projection,source,meta,data}})=>({projection,source,meta,data}));
+ const files={latest:JSON.stringify(latest),history:JSON.stringify({schema:1,league:LEAGUE,projection,observations}),raw:current.raw};
+ files.index=JSON.stringify({schema:1,league:LEAGUE,projection,latest_sha256:sha(files.latest),history_sha256:sha(files.history),source_last_update:latest.meta.last_update,source_commit:latest.source.commit});
  return files;
 }
 module.exports={bundle,frame,older,newest};
