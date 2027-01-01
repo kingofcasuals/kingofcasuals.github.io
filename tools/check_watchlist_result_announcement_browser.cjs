@@ -4,7 +4,11 @@ const {[e]:driver}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const topic='Feeding Frenzy II',id='p100-sup-12-feeding-frenzy-ii',key='emp1241-poe2-watchlist-v1';
 (async()=>{const browser=await driver.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const width of [390,1920]){
-  const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(12000);
+  // browser.newPage owns an implicit one-page context. Use an explicit
+  // context for these two genuine same-origin tabs and their shared storage.
+  const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+  try{
+  const p=await ctx.newPage();p.setDefaultTimeout(12000);
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.addInitScript(storage=>{if(!localStorage.getItem(storage))localStorage.setItem(storage,JSON.stringify(Array.from({length:20},(_,i)=>({label:'Spare topic '+(i+1),entryId:''}))));},key);
   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
@@ -48,7 +52,7 @@ const topic='Feeding Frenzy II',id='p100-sup-12-feeding-frenzy-ii',key='emp1241-
 
   // A stale result can neither add nor remove from an older saved snapshot.
   const staleMessage='Saved topics may have changed. Reload this page before editing your watchlist.';
-  const other=await p.context().newPage();
+  const other=await ctx.newPage();
   try{
    other.setDefaultTimeout(12000);
    await other.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -74,5 +78,6 @@ const topic='Feeding Frenzy II',id='p100-sup-12-feeding-frenzy-ii',key='emp1241-
    a.deepEqual(await read(),freshest);a.equal(p.url(),pressedURL);a.equal(await p.evaluate(()=>history.length),pressedDepth);
   }finally{await other.close();}
   await p.close();console.log('PASS',e,width,'single Global Search watchlist result status, cap, save and remove');
+  }finally{await ctx.close();}
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

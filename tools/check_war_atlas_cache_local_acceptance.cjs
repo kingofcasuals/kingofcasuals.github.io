@@ -86,10 +86,24 @@ async function assertNativeSelectHidden(p,native,id,name,owner){
   'actual hidden native select: '+JSON.stringify(state));
  A.ok(await native.isHidden());
 }
+// Match the first Sort Tab's existing bounded readiness: native focus may
+// arrive before the engine finishes its own viewport scroll. Never scroll here.
+async function waitNativeSelectGeometry(p,id,name,before){
+ try{
+  await p.waitForFunction(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return document.activeElement===e&&r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},id);
+ }catch(error){
+  let after=null,timer;
+  try{after=await Promise.race([nativeSelectState(p,id,name),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})]);}
+  catch{}finally{clearTimeout(timer);}
+  console.error('native select Tab geometry: '+JSON.stringify({id,before,after}));
+  throw error;
+ }
+}
 async function reachNamedNativeSelect(p,native,id,name,summary){
  const before=await assertNativeSelectBeforeTab(p,id,name);A.equal(await native.count(),1);
  // Deliberate new user journey from its actual disclosure summary, once.
  await p.locator(summary).press('Tab');
+ await waitNativeSelectGeometry(p,id,name,before);
  const after=await nativeSelectState(p,id,name),r=after.rect,v=after.viewport;
  A.ok(after.ids===1&&after.focused&&r&&v&&r[4]>=44&&r[5]>=44&&r[0]>=-1&&r[2]<=v[0]+1&&r[1]>=-1&&r[3]<=v[1]+1&&after.midpointHit,
   'native select full visible focus/hit: '+JSON.stringify({before,after}));
@@ -1064,6 +1078,7 @@ async function fitPoint(p,bx,by){
     const initialRequests=h.requests.length;
     // Native keyboard can reach the new select immediately after the summary.
     await p.locator('#history-disclosure summary').press('Tab');
+    await waitNativeSelectGeometry(p,'comparison-select','Compare with an earlier saved time',comparePreTab);
     A.equal(await selector.count(),1);A.ok(await selector.evaluate(e=>document.activeElement===e));
     const compareHit=await selector.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
     if(!compareHit)A.ok(compareHit,'native comparison select full visible focus/hit: '+JSON.stringify({before:comparePreTab,after:await nativeSelectState(p,'comparison-select','Compare with an earlier saved time')}));
