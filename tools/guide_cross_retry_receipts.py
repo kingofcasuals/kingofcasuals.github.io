@@ -489,6 +489,159 @@ def setup_parent_marker(aggregate,key,run,checkout,witness):
             f'engine={key[0]} shard={key[1]} job={witness["job"]} head={checkout} '
             f'raw_sha256={witness["full_sha256"]} step_sha256={witness["step_sha256"]}')
 
+# Optional parent transport observation only. It never supplies acceptance.
+# The existing strict pair and both setup timeout caps remain authoritative.
+PARENT_SEGMENT_RAW_LIMIT=8*1024*1024
+PARENT_SEGMENT_LINE_LIMIT=16384
+PARENT_SEGMENT_ROWS=256
+PARENT_SEGMENT_BYTES=256*1024
+PARENT_SEGMENT_LOG_LIMIT=4096
+PARENT_SEGMENT_MARK=re.compile(
+    r'GUIDE_CROSS_SETUP_TIMEOUT_PARENT run=([1-9][0-9]{0,19}) attempt=1 '
+    r'aggregate=(firefox|webkit) engine=(firefox|webkit) shard=([0-3]) '
+    r'job=([1-9][0-9]{0,19}) head=([a-f0-9]{40}) '
+    r'raw_sha256=([a-f0-9]{64}) step_sha256=([a-f0-9]{64})')
+PARENT_SEGMENT_PREFIX=b'GUIDE_CROSS_SETUP_TIMEOUT_PARENT '
+PARENT_SEGMENT_FRAME=re.compile(
+    r'  File "[^"\r\n]{1,1024}/tools/guide_cross_retry_receipts\.py", line [1-9][0-9]{0,7}, in setup_recovery_policy\Z')
+PARENT_SEGMENT_RAISE="    raise RuntimeError('verified setup-only platform timeout; native coverage incomplete')"
+PARENT_SEGMENT_TRACEBACK='Traceback (most recent call last):'
+# Recognize only explicit CI error commands or bare Python typed exception
+# records. Source-frame text and ordinary prose are not typed failures.
+PARENT_SEGMENT_TYPED_ERROR=re.compile(
+    r'(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:(?:[A-Za-z_][A-Za-z0-9_]*)?(?:Error|Exception)|KeyboardInterrupt|SystemExit|GeneratorExit)(?::[ \t]?.*)?\Z')
+
+class ParentSegmentRefused(Exception):
+    pass
+
+def parent_segment_require(ok,code):
+    if not ok:raise ParentSegmentRefused(code)
+
+def parent_segment_identity(marker,run,aggregate,job_id,step,window):
+    ok=(type(run) is int and 0<run<10**20
+        and aggregate in ENGINES and type(job_id) is int and 0<job_id<10**20
+        and type(step) is int and 0<step<=10000
+        and type(window) is tuple and len(window)==2
+        and all(type(t) is int and 0<t<10**21 for t in window) and window[0]<=window[1])
+    parent_segment_require(ok and isinstance(marker,str) and len(marker)<=512,'identity')
+    m=PARENT_SEGMENT_MARK.fullmatch(marker)
+    parent_segment_require(m is not None,'identity')
+    r,a,e,s,failed,head,raw_sha,step_sha=m.groups()
+    parent_segment_require(int(r)==run and a==aggregate and int(failed)!=job_id,'identity')
+    return {'run':run,'attempt':1,'aggregate':aggregate,'parent_job':job_id,
+            'parent_step':step,'engine':e,'shard':int(s),'failed_job':int(failed),
+            'head':head,'failed_raw_sha256':raw_sha,'failed_step_sha256':step_sha,
+            'window_start_ns':window[0],'window_end_ns':window[1]}
+
+def parent_segment_parse(raw,marker,window):
+    # Bound before splitting the raw stream. Do not trim/normalize any
+    # payload bytes, ANSI/control codes, whitespace, or line endings.
+    parent_segment_require(isinstance(raw,bytes) and 0<len(raw)<=PARENT_SEGMENT_RAW_LIMIT
+        and sum(raw.count(x) for x in (b'\n',b'\r',b'\v',b'\f',b'\x1c',b'\x1d',b'\x1e',b'\xc2\x85',b'\xe2\x80\xa8',b'\xe2\x80\xa9'))<=PARENT_SEGMENT_LINE_LIMIT,'raw-cap')
+    parent_segment_require(raw.count(PARENT_SEGMENT_PREFIX)==1,'parent-prefix-count')
+    try:
+        first=exact_timestamped_line(raw,marker)
+        last=exact_timestamped_line(raw,SETUP_PARENT_ERROR)
+    except (AssertionError,UnicodeError,ValueError):
+        raise ParentSegmentRefused('anchor') from None
+    lines=raw.split(b'\n')
+    def record(i):
+        bare=lines[i]
+        ending=b'\n' if i<len(lines)-1 else b''
+        if ending and bare.endswith(b'\r'):
+            ending=b'\r\n';bare=bare[:-1]
+        # A lone CR or unusual record separator is not a transport prefix.
+        parent_segment_require(b'\r' not in bare,'record-format')
+        try:s=bare.decode('utf-8',errors='strict')
+        except UnicodeError:raise ParentSegmentRefused('record-format') from None
+        parent_segment_require(i==0 or not s.startswith('\ufeff'),'record-format')
+        m=LOG_TIMESTAMP.fullmatch(s)
+        parent_segment_require(m is not None,'record-format')
+        second,fraction,payload=m.groups();f=fraction or ''
+        # LOG_TIMESTAMP validates prefix shape; timestamp_ns validates calendar.
+        try:t=timestamp_ns(second,f)
+        except ValueError:raise ParentSegmentRefused('record-time') from None
+        return (second+f+'Z',t,second,payload,payload.encode('utf-8')+ending,len(f)>=8)
+    anchors=[]
+    for expected in (marker,SETUP_PARENT_ERROR):
+        suffix=expected.encode('utf-8')
+        possible=[i for i,line in enumerate(lines)
+                  if line.endswith(b' '+suffix) or line.endswith(b' '+suffix+b'\r')]
+        parent_segment_require(len(possible)==1,'anchor')
+        i=possible[0]
+        parent_segment_require(record(i)[3]==expected,'anchor')
+        anchors.append(i)
+    lo,hi=anchors
+    parent_segment_require(lo<hi and hi-lo+1<=PARENT_SEGMENT_ROWS,'span-cap-or-order')
+    parent_segment_require(sum(len(x)+1 for x in lines[lo:hi+1])<=PARENT_SEGMENT_BYTES,'span-cap-or-order')
+    rows=[record(i) for i in range(lo,hi+1)]
+    parent_segment_require((rows[0][0],rows[0][1])==first and
+        (rows[-1][0],rows[-1][1])==last,'anchor-disagrees')
+    payloads=[r[4] for r in rows]
+    # Length framing makes the sequence hash unambiguous, including line ends.
+    h=hashlib.sha256()
+    for p in payloads:h.update(len(p).to_bytes(8,'big'));h.update(p)
+    times=[r[1] for r in rows]
+    messages=[r[3] for r in rows]
+    frames=[i for i,v in enumerate(messages) if PARENT_SEGMENT_FRAME.fullmatch(v)]
+    raises=[i for i,v in enumerate(messages) if v==PARENT_SEGMENT_RAISE]
+    headers=[i for i,v in enumerate(messages) if v==PARENT_SEGMENT_TRACEBACK]
+    unexpected_error_count=sum('##[error]' in v or PARENT_SEGMENT_TYPED_ERROR.fullmatch(v) is not None
+        for v in messages[:-1]) # the separately validated exact terminal error is expected
+    traceback_contract=(len(frames)==len(raises)==len(headers)==1
+        and 0<headers[0]<frames[0] and raises[0]==frames[0]+1 and raises[0]<len(rows)-1)
+    return {'payloads':payloads,'sha256':h.hexdigest(),'rows':len(rows),
+            'timestamps':[(r[0],r[1]) for r in rows],'seconds':[r[2] for r in rows],
+            'precision_all':all(r[5] for r in rows),
+            'window_all':all(window[0]<=t<=window[1] for t in times),
+            'local_order':times[0]<times[-1] and all(a<=b for a,b in zip(times,times[1:])),
+            'traceback_frame_count':len(frames),'traceback_raise_count':len(raises),
+            'traceback_header_count':len(headers),'traceback_contract':traceback_contract,
+            'unexpected_error_count':unexpected_error_count,'no_unexpected_errors':unexpected_error_count==0}
+
+def parent_segment_diagnostic(full,step_raw,marker,window,job_id,step,run,aggregate):
+    # This object contains only validated identity/digests/booleans/integers.
+    # No payload contents, arbitrary exception text, or untrusted timestamps.
+    raw_sha=lambda b:hashlib.sha256(b).hexdigest() if isinstance(b,bytes) and len(b)<=LIMIT else None
+    result={'diagnostic_only':True,'release_credit':False,'status':'partial',
+            'full_sha256':raw_sha(full),'step_sha256':raw_sha(step_raw)}
+    try:
+        ident=parent_segment_identity(marker,run,aggregate,job_id,step,window)
+        result['identity']=ident
+        a=parent_segment_parse(full,marker,window)
+        b=parent_segment_parse(step_raw,marker,window)
+        equal=a['payloads']==b['payloads']
+        paired=a['rows']==b['rows']
+        at=a['timestamps'];bt=b['timestamps']
+        same_seconds=paired and a['seconds']==b['seconds']
+        same_or_old=paired and all(x==y or setup_marker_pair_matches(s,t)
+            for x,y,s,t in zip(a['seconds'],b['seconds'],at,bt))
+        cross_anchors=max(at[0][1],bt[0][1])<min(at[-1][1],bt[-1][1])
+        cross_adjacent=paired and all(max(s[1],t[1])<=min(u[1],v[1])
+            for (s,t),(u,v) in zip(zip(at,bt),zip(at[1:],bt[1:])))
+        summary=lambda q:{**{k:q[k] for k in ('sha256','rows','precision_all','window_all','local_order','traceback_frame_count','traceback_raise_count','traceback_header_count','traceback_contract','unexpected_error_count','no_unexpected_errors')},
+            'first':list(q['timestamps'][0]),'last':list(q['timestamps'][-1])}
+        result.update({'status':'observed','full_span':summary(a),'step_span':summary(b),
+            'payload_equal':equal,'same_utc_second_all':same_seconds,
+            'same_second_or_old_pair_all':same_or_old,
+            'cross_anchor_order':cross_anchors,'cross_adjacent_nonoverlap':cross_adjacent,
+            'first_skew_ns':at[0][1]-bt[0][1],'last_skew_ns':at[-1][1]-bt[-1][1],
+            'complete_structural_match':equal and same_or_old and cross_anchors and cross_adjacent
+                and all(q[k] for q in (a,b) for k in ('precision_all','window_all','local_order','traceback_contract','no_unexpected_errors'))})
+    except ParentSegmentRefused as exc:
+        result['reason']=exc.args[0]
+    except Exception:
+        result['reason']='unavailable'
+    return result
+
+def observe_parent_segment(full,step_raw,marker,window,job_id,step,run,aggregate):
+    result=parent_segment_diagnostic(full,step_raw,marker,window,job_id,step,run,aggregate)
+    line=json.dumps(result,sort_keys=True,separators=(',',':'),ensure_ascii=True)
+    if len(line.encode('ascii'))<=PARENT_SEGMENT_LOG_LIMIT:
+        print('GUIDE_CROSS_PARENT_SEGMENT_WITNESS '+line,flush=True)
+    else:
+        print('GUIDE_CROSS_PARENT_SEGMENT_WITNESS {"diagnostic_only":true,"release_credit":false,"status":"partial","reason":"output-cap"}',flush=True)
+
 def prior_aggregate_witness(jobs,aggregate,run,heads,marker,read_job,read_step):
     matches=[j for j in jobs if j['name']==f'Smoke ({aggregate})']
     assert len(matches)==1
@@ -500,6 +653,12 @@ def prior_aggregate_witness(jobs,aggregate,run,heads,marker,read_job,read_step):
         policy_step(job,name,'success')
     step=policy_step(job,AGGREGATE_STEP,'failure')
     full=read_job(job['id']);step_raw=read_step(job['id'],step)
+    # Optional transport observation only; even an observer error or a
+    # matching span cannot alter the frozen strict timestamp decision.
+    try:
+        observe_parent_segment(full,step_raw,marker,step_timestamp_window(job,step),job['id'],step,run,aggregate)
+    except Exception:
+        pass
     bounded_timestamp_pair(full,step_raw,marker,SETUP_PARENT_ERROR,step_timestamp_window(job,step))
     return job
 

@@ -201,6 +201,59 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
    // Same existing browser/page, separate cold direct visit with no stale
    // disclosure state or prior class renderer.
    await page.goto('about:blank');await page.goto(base+'#asc-history-cls-unreleased-'+encodeURIComponent(futureHistoryNames[0]));await checkFutureHistory(futureHistoryNames[0]);
+   // Fresh Home entry, same browser/page. The persistent top P3 keyboard
+   // route is independent of the Home playstyle and sidebar owner paths.
+   await page.goto('about:blank');await page.goto(base);
+   const p3=page.locator('nav.page-tabs-bar a[data-page="classes"][href="#page=classes"]');
+   const home=page.locator('#page-overview.active');
+   await home.waitFor();
+   const focusP3=async()=>{
+    for(let i=0;i<40&&!await p3.evaluate(e=>document.activeElement===e);i++)await page.keyboard.press('Tab');
+    assert.equal(await p3.evaluate(e=>document.activeElement===e),true);
+   };
+   const topHit=()=>p3.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+   await focusP3();assert.ok(await topHit());
+   const origin=await page.evaluate(()=>({url:location.href,y:scrollY,depth:history.length}));
+   await page.keyboard.press('Enter');await page.waitForURL(base+'#page=classes');await classes.waitFor();
+   await search.fill('Ranger');await grid.locator('#cls-ranger').waitFor();
+   assert.equal(await count.innerText(),'Showing 1 / 10 playable classes');
+   assert.equal(await page.evaluate(()=>history.length),origin.depth+1);
+   const back=async()=>{
+    await page.goBack();await page.waitForURL(origin.url);await home.waitFor();
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('nav.page-tabs-bar a[data-page="classes"][href="#page=classes"]'));
+    assert.ok(await topHit());assert.ok(Math.abs(await page.evaluate(()=>scrollY)-origin.y)<=2);
+    assert.equal(await page.evaluate(()=>history.length),origin.depth+1);
+   };
+   await back();await page.goForward();await page.waitForURL(base+'#page=classes');await classes.waitFor();
+   assert.equal(await search.inputValue(),'Ranger');await grid.locator('#cls-ranger').waitFor();await back();
+   // Ordinary pointer navigation uses the existing unowned path. The
+   // previous keyboard pair must not be inherited by this new destination.
+   await p3.click();await page.waitForURL(base+'#page=classes');await classes.waitFor();
+   await search.fill('Witch');await grid.locator('#cls-witch').waitFor();
+   assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'homeTopClassesArrival')),false);
+   await page.goBack();await page.waitForURL(origin.url);await home.waitFor();
+   assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'homeTopClassesArrival')),false);
+   // Direct route has no keyboard receipt, even after a prior keyboard pair.
+   await page.goto(base+'#page=classes');await classes.waitFor();
+   assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'homeTopClassesArrival')),false);
+   await page.goBack();await page.waitForURL(origin.url);await home.waitFor();
+   assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'homeTopClassesArrival')),false);
+   // Cold Home: deliberately hold the actual Classes view response, then
+   // navigate elsewhere with a new trusted input. No late focus or receipt.
+   await page.goto('about:blank');await page.goto(base);await home.waitFor();
+   let finish,settled,started;const delayed=new Promise(resolve=>{finish=resolve;}),handled=new Promise(resolve=>{settled=resolve;}),held=new Promise(resolve=>{started=resolve;});
+   const classesPath=/\/views\/classes\.[a-f0-9]{64}\.html$/;
+   const hold=async route=>{started();await delayed;try{await route.continue();}catch{/* superseded request */}finally{settled();}};
+   await page.route(classesPath,hold);
+   try{
+    await focusP3();
+    const pending=page.waitForRequest(classesPath);await page.keyboard.press('Enter');await pending;await held;
+    const tips=page.locator('nav.page-tabs-bar a[data-page="tips"]');
+    await tips.click();await page.waitForURL(base+'#page=tips');await page.locator('#page-tips.active').waitFor();
+    finish();await handled;await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.waitForFunction(()=>!document.getElementById('page-classes')&&document.querySelector('#page-tips.active')&&
+     !Object.hasOwn(history.state||{},'homeTopClassesArrival')&&!Object.hasOwn(history.state||{},'homeTopClassesOrigin'));
+   }finally{finish();await page.unroute(classesPath,hold);}
   }
   console.log('PASS',engine,width,'ten playable groups, optional exact future roadmap, search and direct history');
   await page.close();

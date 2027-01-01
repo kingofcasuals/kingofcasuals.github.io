@@ -4671,7 +4671,7 @@ function guidePageHeading(id){
  const view=document.getElementById('page-'+id);
  return view?.querySelector(id==='overview'?'.home-start-header h2':'h2');
 }
-function routeToGuideView(id,action,pagerTrigger){
+function routeToGuideView(id,action,pagerTrigger,manualRetry,readyGuard){
  if(id!=='overview')clearHomePagesNativeReturn();
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
@@ -4688,7 +4688,10 @@ function routeToGuideView(id,action,pagerTrigger){
  // Keep the active reading position stable while a new view loads asynchronously.
  box.classList.toggle('floating-view-loading',currentPage==='search-roadmap'||(id==='media'&&currentPage==='overview'));
  const clear=()=>{box.classList.remove('floating-view-loading');box.hidden=true;retry.hidden=true;retry.onclick=null;};
+ let readyOwned;
+ const allowReady=()=>!readyGuard||(readyOwned??=(clear(),readyGuard()));
  const ready=()=>{
+  if(!allowReady())return;
   if(!initializedGuideViews.has(id)){initGuideView(id);refreshDerivedData();}
   clear();
   action();
@@ -4706,11 +4709,11 @@ function routeToGuideView(id,action,pagerTrigger){
  const marker=document.querySelector('template[data-guide-view="'+id+'"]');
  const label=PAGES.find(p=>p.id===id).label;
  const failed=()=>{
-  if(seq!==guideViewSequence)return;
+  if(seq!==guideViewSequence||!allowReady())return;
   if(homeEventPointerArrival?.seq===seq)clearHomeEventPointerArrival();
   box.classList.remove('floating-view-loading');
   box.hidden=false;message.textContent='Couldn’t load '+label+'. Your saved choices are still here.';
-  retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
+  retry.hidden=false;retry.onclick=manualRetry||(()=>routeToGuideView(id,action));
   if((wasRetry&&document.activeElement===document.body)||(keyboardOrigin&&document.activeElement===origin)){
    retry.focus({preventScroll:true});
    retry.scrollIntoView({block:'center',behavior:'instant'});
@@ -5185,8 +5188,78 @@ function restoreTipsStandaloneBack(){
 }
 window.addEventListener('pageshow',event=>{if(event.persisted)restoreTipsStandaloneBack();});
 
+// The persistent top P3 link owns only its own trusted keyboard visit.
+const HOME_TOP_CLASSES='nav.page-tabs-bar a[data-page="classes"][href="#page=classes"]';
+const homeTopClassesDocument=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+let homeTopClassesSerial=0,activeHomeTopClassesVisit=null;
+const homeTopClassesFrom=()=>currentPage==='overview'&&['','#page=overview'].includes(location.hash);
+function validHomeTopClassesVisit(v){
+ return v?.document===homeTopClassesDocument&&Number.isInteger(v.serial)&&v.serial>0&&
+  typeof v.from==='string'&&[location.href.split('#')[0],location.href.split('#')[0]+'#page=overview'].includes(v.from)&&
+  Number.isFinite(v.y)&&v.y>=0&&(v.entryKey===null||typeof v.entryKey==='string');
+}
+function sameHomeTopClassesVisit(a,b){
+ return validHomeTopClassesVisit(a)&&validHomeTopClassesVisit(b)&&
+  ['document','serial','from','y','entryKey'].every(k=>a[k]===b[k]);
+}
+function visibleHomeTopClasses(link){
+ if(!link?.isConnected||!link.matches(HOME_TOP_CLASSES)||!link.getClientRects().length)return false;
+ const r=link.getBoundingClientRect(),v=window.visualViewport;
+ const x=v?.offsetLeft||0,y=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight;
+ return r.width>0&&r.height>0&&r.left>=x&&r.top>=y&&r.right<=x+w&&r.bottom<=y+h&&
+  link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+}
+function initHomeTopClassesBack(){
+ const link=document.querySelector(HOME_TOP_CLASSES);
+ link?.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||!event.isTrusted||event.defaultPrevented||event.isComposing||
+     event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||document.activeElement!==link||
+     !homeTopClassesFrom()||!visibleHomeTopClasses(link))return;
+  event.preventDefault();
+  if(event.repeat)return;
+  const visit={document:homeTopClassesDocument,serial:++homeTopClassesSerial,from:location.href,y:scrollY,
+   entryKey:window.navigation?.currentEntry?.key||null};
+  goPage('classes',true,null,{visit,link,allowed:itemArrival(location.hash)});
+ });
+}
+function commitHomeTopClassesVisit(intent,pageId,updateHash){
+ if(!intent)return null;
+ const allowed=intent.allowed(),{visit,link}=intent;
+ if(!allowed||pageId!=='classes'||!updateHash||!homeTopClassesFrom()||location.href!==visit.from||
+    !validHomeTopClassesVisit(visit)||document.activeElement!==link||!visibleHomeTopClasses(link)||
+    (visit.entryKey!==null&&window.navigation?.currentEntry?.key!==visit.entryKey))return null;
+ try{
+  const {homeTopClassesOrigin:_,homeTopClassesArrival:__,...state}=history.state||{};
+  history.replaceState({...state,homeTopClassesOrigin:visit},'');
+  return visit;
+ }catch{return null;}
+}
+function homeTopClassesForward(event,arrival){
+ return event?.isTrusted===true&&event.type==='hashchange'&&event.oldURL===arrival?.from&&
+  event.newURL===location.href&&location.hash==='#page=classes'&&currentPage==='overview'&&
+  validHomeTopClassesVisit(arrival)?arrival:null;
+}
+function restoreHomeTopClassesOrigin(event,departed){
+ const origin=history.state?.homeTopClassesOrigin;
+ if(!event?.isTrusted||event.type!=='hashchange'||event.newURL!==location.href||currentPage!=='classes'||
+    !sameHomeTopClassesVisit(origin,departed)||location.href!==origin.from||
+    event.oldURL!==origin.from.split('#')[0]+'#page=classes'||
+    (origin.entryKey!==null&&window.navigation?.currentEntry?.key!==origin.entryKey))return false;
+ const allowed=itemArrival(location.hash);
+ routeToGuideView('overview',()=>{
+  const owns=allowed()&&location.href===origin.from&&sameHomeTopClassesVisit(history.state?.homeTopClassesOrigin,origin)&&
+   (origin.entryKey===null||window.navigation?.currentEntry?.key===origin.entryKey);
+  goPageReady('overview',false,true);
+  // The tab is in the persistent chrome itself. Do not apply the content
+  // sticky-header reveal or scroll a document whose native position is intact.
+  const link=document.querySelector(HOME_TOP_CLASSES);
+  if(owns&&visibleHomeTopClasses(link))link.focus({preventScroll:true});
+ });
+ return true;
+}
 function initHomeResourceLinks(){
  initHomePlannerBack();
+ initHomeTopClassesBack();
  const patchLink=document.getElementById('hero-patch-action');
  const openPatchFromKeyboard=event=>{
   const link=event.currentTarget;
@@ -6294,7 +6367,77 @@ document.addEventListener('click',event=>{
  searchSidebarAnalyticsButton=button&&document.activeElement===button&&event.isTrusted&&plainGemCatalogueClick(event)&&
   (event.detail===0||enter===button)?button:null;
 },true);
-function goPage(pageId,updateHash=true,mediaPatchDeparture=null){
+// Optional keyboard lookup, only while no control owns the input.
+const SEARCH_SHORTCUT_CONTROL='input,textarea,select,button,a[href],summary,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[role="spinbutton"],[role="slider"],[role="button"],[role="link"],[role="menuitem"],[role="option"],[role="checkbox"],[role="radio"],[role="switch"],[tabindex]:not([tabindex="-1"])';
+const SEARCH_SHORTCUT_BLOCKER='dialog[open],[role="dialog"],[role="alertdialog"],[aria-modal="true"],[role="menu"],[role="listbox"],#sidebar.open,.page-view.active .entry-rail-selected.open,.search-suggestions';
+// A canceled route load must not invalidate an existing paired Back owner.
+// These are the long-lived exact departures whose Back predicates depend
+// on guideViewSequence, which routeToGuideView changes before async load.
+function searchShortcutDepartureOwned(){
+ if(currentPage==='search-roadmap')return false; // same-view focus does not start a route
+ const media=mediaPatchReturnDeparture,saved=media&&mediaVisits.get(media.visit);
+ if(currentPage==='p100'&&media?.sequence===guideViewSequence&&media.to===location.href&&
+    media.from===new URL('#page=media',location.href).href&&Number.isFinite(saved?.y)&&
+    media.target===mediaPatchReturnTarget())return true;
+ const drawer=analyticsDrawerDeparture,nav=window.navigation,entry=nav?.currentEntry;
+ return Boolean(drawer&&drawer.page===currentPage&&drawer.sequence===guideViewSequence&&drawer.to===location.href&&
+  entry?.key===drawer.destinationKey&&analyticsDrawerPair(drawer,entry,entry&&nav?.entries()[entry.index-1],true));
+}
+function searchShortcutBlocked(){
+ return searchShortcutDepartureOwned()||document.designMode==='on'||!!pendingItemCatalogueHistory||!document.getElementById('guide-view-status')?.hidden||
+  !![...document.querySelectorAll(SEARCH_SHORTCUT_BLOCKER)].find(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+}
+function staticSearchShortcutTarget(el){
+ return !!el&&(el===document.body||el===document.getElementById('guide-content')||el===guidePageHeading(currentPage));
+}
+function searchShortcutKey(event){
+ return event.type==='keydown'&&event.isTrusted===true&&event.key==='/'&&!event.defaultPrevented&&
+  !event.repeat&&!event.isComposing&&event.keyCode!==229&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
+  event.target===document.activeElement&&staticSearchShortcutTarget(event.target)&&
+  !event.composedPath().some(e=>e.isContentEditable||e.matches?.(SEARCH_SHORTCUT_CONTROL))&&
+  !document.activeElement?.isContentEditable&&document.getSelection()?.isCollapsed!==false&&
+  !!document.getElementById('page-'+currentPage)?.classList.contains('active')&&!searchShortcutBlocked();
+}
+function searchShortcutField(){
+ const field=document.querySelector('#page-search-roadmap.active #search-global');
+ return currentPage==='search-roadmap'&&field?.getClientRects().length&&!field.disabled&&!field.closest('[hidden],[inert]')?field:null;
+}
+function focusSearchShortcut(){
+ const field=searchShortcutField();
+ if(!field)return;
+ field.focus({preventScroll:true});
+ if(document.activeElement!==field)return;
+ const seq=guideViewSequence,hash=location.hash,allowed=itemArrival(hash,true);
+ const reveal=()=>{
+  if(seq!==guideViewSequence||location.hash!==hash||searchShortcutField()!==field||field!==document.activeElement)return;
+  const r=field.getBoundingClientRect(),v=window.visualViewport,top=Math.max(v?.offsetTop||0,globalSearchViewportTop());
+  const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+  if(r.height&&bottom>top&&(r.top<top+8||r.bottom>bottom-8))
+   field.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ };
+ reveal();
+ requestAnimationFrame(()=>{if(allowed())reveal();});
+}
+function searchShortcutStillOwned(intent,pageId,updateHash){
+ return !intent||pageId==='search-roadmap'&&updateHash&&location.href===intent.from&&
+  currentPage===intent.page&&document.activeElement===intent.active&&staticSearchShortcutTarget(intent.active)&&
+  (!intent.entryKey||window.navigation?.currentEntry?.key===intent.entryKey)&&!searchShortcutBlocked();
+}
+function commitSearchShortcut(intent,pageId,updateHash){
+ return !intent||intent.allowed()&&searchShortcutStillOwned(intent,pageId,updateHash);
+}
+function onSearchShortcut(event){
+ if(!searchShortcutKey(event))return;
+ if(currentPage==='search-roadmap'){
+  if(!searchShortcutField())return;
+  event.preventDefault();focusSearchShortcut();return;
+ }
+ event.preventDefault();
+ goPage('search-roadmap',true,null,null,{from:location.href,page:currentPage,active:document.activeElement,
+  entryKey:window.navigation?.currentEntry?.key||null,allowed:itemArrival(location.hash)});
+}
+document.addEventListener('keydown',onSearchShortcut);
+function goPage(pageId,updateHash=true,mediaPatchDeparture=null,homeTopClassesIntent=null,searchShortcutIntent=null){
  const searchFieldButton=pageId==='analytics'?searchSidebarAnalyticsButton:null;
  searchSidebarAnalyticsButton=null;
  // A failed edit was never committed; do not persist its visible draft as an
@@ -6303,6 +6446,7 @@ function goPage(pageId,updateHash=true,mediaPatchDeparture=null){
  cataloguePagesChoice=null;
  if(pendingItemCatalogueHistory)clearItemCatalogueHistoryError();
  routeToGuideView(pageId,()=>{
+  if(!searchShortcutStillOwned(searchShortcutIntent,pageId,updateHash))return;
   if(choice){
    const {allowed,button,...origin}=choice;
    if(allowed()&&updateHash&&origin.to==='#page='+pageId&&document.activeElement===button)
@@ -6310,10 +6454,12 @@ function goPage(pageId,updateHash=true,mediaPatchDeparture=null){
   }
   const instantMediaPatch=exactMediaPatchRouteCommit(mediaPatchDeparture,pageId,updateHash);
   const pairedMediaPatch=instantMediaPatch?mediaPatchReturnOrigin(mediaPatchDeparture):null;
-  goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch);
+  const topClassesVisit=commitHomeTopClassesVisit(homeTopClassesIntent,pageId,updateHash);
+  goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch,topClassesVisit);
+  if(searchShortcutIntent&&currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap')focusSearchShortcut();
   if(pairedMediaPatch&&currentPage==='p100'&&location.href===pairedMediaPatch.to&&guideViewSequence===pairedMediaPatch.sequence)
    mediaPatchReturnDeparture=pairedMediaPatch;
- });
+ },undefined,searchShortcutIntent?()=>goPage('search-roadmap'):undefined,searchShortcutIntent?()=>commitSearchShortcut(searchShortcutIntent,pageId,updateHash):undefined);
 }
 
 // The browser entry carries the return path across reload. Failed artwork stays local.
@@ -7113,7 +7259,8 @@ function restoreMediaVisit(event){
  return true;
 }
 
-function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null, instantMediaPatch = false) {
+function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false, searchFieldButton = null, instantMediaPatch = false, topClassesVisit = null) {
+ if(pageId!=='classes')activeHomeTopClassesVisit=null;
  if(updateHash){patchShortcutHomeOwner=patchShortcutCloseOwner=patchShortcutClosePending=patchShortcutRearmPending=null;currentTreeVisit=null;}
  if(pageId!=='search-roadmap'||!itemCatalogueHash())clearItemCatalogueHistoryError();
   const idx = PAGES.findIndex(p => p.id === pageId);
@@ -7202,6 +7349,10 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
    activeSearchSidebarAnalyticsArrival=null;
    activeEntryClassesArrival=null;
    let nextState=history.state;
+   if(nextState?.homeTopClassesOrigin||nextState?.homeTopClassesArrival){
+    const {homeTopClassesOrigin:_topOrigin,homeTopClassesArrival:_topArrival,...rest}=nextState;nextState=rest;
+   }
+   if(topClassesVisit)nextState={...nextState,homeTopClassesArrival:topClassesVisit};
    if(nextState?.currentTreeVisit){const {currentTreeVisit:_treeVisit,...rest}=nextState;nextState=rest;}
    if(nextState?.searchSidebarAnalyticsArrival){
     const {searchSidebarAnalyticsArrival:_sidebarField,...rest}=nextState;
@@ -7229,6 +7380,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
     activeSearchSidebarAnalyticsArrival=sidebarFieldArrival;
    }
    history.pushState(nextState,'',nextHash);
+   activeHomeTopClassesVisit=topClassesVisit;
   }
   document.documentElement.toggleAttribute('data-archive-search-opener-return',pageId==='archive'&&history.state?.archiveFromSearchOpener===true);
   if(!preserveScroll){
@@ -11153,6 +11305,8 @@ function restoreRolloutOrigin(event,treeVisit){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const departedTopClasses=activeHomeTopClassesVisit;
+ activeHomeTopClassesVisit=homeTopClassesForward(event,history.state?.homeTopClassesArrival);
  trackAnalyticsDrawerDeparture(event);
  trackTipsManaDeparture(event);
  mediaPatchReturnDeparture=null;
@@ -11213,6 +11367,7 @@ function handleHashRoute(event) {
   if(restoreSkillSynergyItemOrigin(event)||restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event)||restoreMomentumClassOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event)||restoreHomePatchOrigin(event)||restoreHomePlaystyleOrigin(event))return;
+  if(restoreHomeTopClassesOrigin(event,departedTopClasses))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
