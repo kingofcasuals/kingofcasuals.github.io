@@ -133,10 +133,61 @@ const channel='https://www.twitch.tv/emp1241';
      const kept=await ribbonState();
      assert.equal(kept.desktop,true);
      assert.deepEqual(kept.shown,[true,false,false,true],'retain only the already focused duplicate until blur');
-     assert.deepEqual(kept.sidebar,[true,true,true,true]);
      assert.equal(kept.focused,3);
      assert.ok(await focusedHit('.ribbon-socials .soc-discord'),'resized native focus remains visible and hittable');
      assert.equal(kept.hash,origin.hash);assert.equal(kept.depth,origin.depth);
+     assert.deepEqual(p.viewportSize(),{width:1363,height:936});
+     // Observe only the existing native resize. Never focus, scroll, resize or
+     // wait for a different route. The original focus invariants already passed.
+     const resizedSidebar=({onlyReady=false,hash,depth}={})=>{
+      const doc=document.documentElement;void doc.offsetWidth;
+      const sidebar=document.querySelector('#sidebar'),discord=document.querySelector('.ribbon-socials .soc-discord');
+      const measure=el=>{
+       if(!el)return null;
+       const r=el.getBoundingClientRect(),c=getComputedStyle(el);
+       return {rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],display:c.display,visibility:c.visibility,transform:c.transform,
+        hidden:el.hidden,inert:el.inert,shown:r.width>0&&r.height>0&&c.visibility==='visible'&&c.display!=='none'&&!el.hidden&&!el.inert};
+      };
+      const aside=measure(sidebar),children=[...document.querySelectorAll('#sidebar .sidebar-socials > a')].map(measure);
+      const ribbon=[...document.querySelectorAll('.ribbon-socials > a')].map(measure);
+      const r=discord?.getBoundingClientRect(),vv=window.visualViewport;
+      const state={width:innerWidth,height:innerHeight,client:[doc.clientWidth,doc.clientHeight],visual:vv?[vv.width,vv.height,vv.offsetLeft,vv.offsetTop]:null,
+       desktop:matchMedia('(min-width:1081px)').matches,narrow:matchMedia('(max-width:1080px)').matches,
+       reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,aside,children,ribbon,
+       focus:discord===document.activeElement,hash:location.hash,depth:history.length,
+       hit:!!r&&discord.matches(':focus-visible')&&r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&discord.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+      state.same=state.width===1363&&state.height===936&&state.desktop&&!state.narrow&&state.reduced&&state.focus&&state.hit&&state.hash===hash&&state.depth===depth&&
+       ribbon.length===4&&ribbon.every((v,i)=>v.shown===[true,false,false,true][i]);
+      state.ready=state.same&&aside?.shown===true&&sidebar.closest('[hidden],[inert]')===null&&children.length===4&&children.every(v=>v.shown);
+      if(onlyReady&&!state.same)throw new Error('resized sidebar protected state lost: '+JSON.stringify(state));
+      return onlyReady?state.ready:state;
+     };
+     const wanted={hash:origin.hash,depth:origin.depth};
+     const before=await p.evaluate(resizedSidebar,wanted);
+     assert.equal(before.same,true,JSON.stringify(before));
+     let observed=before;
+     if(!kept.sidebar.every(Boolean)){
+      const start=Date.now();
+      try{
+       await p.waitForFunction(resizedSidebar,{...wanted,onlyReady:true},{timeout:1000});
+       observed=await p.evaluate(resizedSidebar,wanted);
+      }catch(error){
+       let after=null,timer;
+       try{after=await Promise.race([p.evaluate(resizedSidebar,wanted),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})]);}
+       catch{}finally{clearTimeout(timer);}
+       console.error('resized sidebar readiness: '+JSON.stringify({before,after,elapsedMs:Date.now()-start,requested:p.viewportSize()}));
+       throw error;
+      }
+      console.log('resized sidebar readiness: '+JSON.stringify({before,after:observed,elapsedMs:Date.now()-start,requested:p.viewportSize()}));
+     }
+     assert.equal(observed.ready,true,JSON.stringify(observed));
+     const finalKept=await ribbonState();
+     assert.equal(finalKept.desktop,true);
+     assert.deepEqual(finalKept.shown,[true,false,false,true],'retain only the already focused duplicate until blur');
+     assert.deepEqual(finalKept.sidebar,[true,true,true,true]);
+     assert.equal(finalKept.focused,3);
+     assert.ok(await focusedHit('.ribbon-socials .soc-discord'),'resized native focus remains visible and hittable');
+     assert.equal(finalKept.hash,origin.hash);assert.equal(finalKept.depth,origin.depth);
      await p.keyboard.press('Tab');assert.ok(await focusedHit('.page-tabs-bar [data-page="overview"]'),'native Tab reaches P1');
      assert.deepEqual((await ribbonState()).shown,[true,false,false,false],'blur hides the last duplicate');
      await p.keyboard.press('Shift+Tab');assert.ok(await focusedHit('.ribbon-socials .soc-twitch'),'native reverse Tab reaches Twitch, not a hidden sibling');

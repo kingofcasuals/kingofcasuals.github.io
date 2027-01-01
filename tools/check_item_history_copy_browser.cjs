@@ -85,6 +85,7 @@ const cases=[
    "unique:the-last-lament:regular": "Requiem fix: Life sacrifice starts on the last bolt, not the one before it.",
    "unique:blueflame-bracers:regular": "With Frostflame active, Igniting an enemy triggers Volatile Ice.",
    "unique:keelhaul:regular": "Using a Flask triggers Geyser on a nearby enemy.",
+   "unique:adonia-s-ego:regular": "Maximum Power Charge modifier roll: −1 to +1.",
   };
   const checkClosed=async(id)=>{
    await detail(id).waitFor();
@@ -184,6 +185,7 @@ const cases=[
    ["The Last Lament", "unique:the-last-lament:regular", "[data-item-patch101]",/Requiem now ends even if the ammo swap fails[\s\S]*Life sacrifice starts on the last bolt, not the one before it/],
    ["Blueflame Bracers", "unique:blueflame-bracers:regular", "[data-item-patch101] [data-named-granted-effect101=\"frostflame\"]",/With Frostflame active, Igniting an enemy triggers Volatile Ice/],
    ["Keelhaul", "unique:keelhaul:regular", "[data-item-patch101] [data-named-granted-effect101=\"geyser\"]",/Geyser triggered by flask use pulses/],
+   ["Adonia's Ego", "unique:adonia-s-ego:regular", "[data-item-adonia-power-charge-roll]",/Maximum Power Charges: −1 to \+1[.]/],
   ];
   for(const [name,id,marker,pattern] of currentCues){
    try{
@@ -253,6 +255,10 @@ const cases=[
   }
   // Exact ordinary parent bases never inherit the two current granted-effect cues.
   for(const [query,id] of [['Goldcast Cuffs','base:goldcast-cuffs:regular'],['Linen Belt','base:linen-belt:regular']]){
+   await q.fill(query);await detail(id).waitFor();assert.equal(await effect(id).count(),0,id);
+  }
+  // Exact ordinary base and distinct Legacy socketable never inherit the current Adonia roll.
+  for(const [query,id] of [['Siphoning Wand','base:siphoning-wand:regular'],["Legacy of Adonia's Ego",'socketable:legacy-of-adonia-s-ego:regular']]){
    await q.fill(query);await detail(id).waitFor();assert.equal(await effect(id).count(),0,id);
   }
   // Every selected phrase finds only its exact reviewed summary rows; ordinary name/slot/related

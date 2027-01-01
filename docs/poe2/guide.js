@@ -9371,6 +9371,8 @@ const HISTORY_SKILL_NOTES=Object.freeze({
 });
 // Exact shortcuts to official History notes, not extra ledger or catalogue entries.
 const HISTORY_HOTFIX_NOTES=Object.freeze({
+ 'xbox portal':['history-dec12-xbox-portal-fix','Xbox portal fix','Monsters & QoL','1.0.0 launch log',['1.0.0']],
+ 'xbox portal fix':['history-dec12-xbox-portal-fix','Xbox portal fix','Monsters & QoL','1.0.0 launch log',['1.0.0']],
  'grip of kulemak':['history-grip-of-kulemak-100c','Grip of Kulemak','Unique Items','1.0.0c patch',['1.0.0c']],
  'mutable star':['history-100b-mutable-star','The Mutable Star','Unique Items','1.0.0b Hotfix'],
  'conduit of the stormy seas':['history-100b-stormy-seas','Conduit of the Stormy Seas','Classes & Ascendancies','1.0.0b Hotfix'],
