@@ -77,6 +77,60 @@ const route=base+'#page=search-roadmap',history='#page-p100.active';
   assert.deepEqual(errors,[]);
   console.log('PASS',engine,width,'8 exact official lookups, query/filters/focus/scroll Back and no unscoped aliases');
   await p.close();
+
+  const x=await b.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:width===390?'no-preference':'reduce'});
+  try{
+   x.setDefaultTimeout(9000);
+   const xboxErrors=[];x.on('pageerror',err=>xboxErrors.push(err.message));
+   await x.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   const s=x.locator('#page-search-roadmap.active'),input=s.locator('#search-global'),cat=s.locator('#cat-global'),src=s.locator('#source-global'),link=s.locator('[data-history-hotfix-note] a');
+   const id='history-dec12-xbox-portal-fix',hash='#'+id,filtered=width===390;
+   const query=filtered?'1.0.0 Xbox portal fix':'Xbox portal';
+   await x.goto(route);
+   if(filtered){await cat.selectOption('Monsters & QoL');await src.selectOption('CHECKED');}
+   await input.fill(query);
+   await link.waitFor();
+   assert.equal(await link.count(),1);assert.equal(await link.getAttribute('href'),hash);
+   assert.equal(await link.innerText(),'See the 1.0.0 launch log note for Xbox portal fix →');
+   assert.equal(await s.locator('#count-global').innerText(),'0 matches');
+   assert.equal(await s.locator('#container-global .entry-row').count(),0);
+   await link.scrollIntoViewIfNeeded();
+   const y=await x.evaluate(()=>scrollY),depth=await x.evaluate(()=>history.length);
+   if(touch&&width===320)await link.tap();else await link.press('Enter');
+   const note=x.locator(history+' #'+id);
+   const verifyNote=async()=>{
+    await note.waitFor();
+    assert.equal(new URL(x.url()).hash,hash);
+    assert.equal(await note.getAttribute('tabindex'),'-1');
+    assert.match(await note.innerText(),/Dec 12, 3:18 p.m. Central.*Restart the game on Xbox.*unnumbered launch fix/s);
+    const official=note.getByRole('link',{name:'Xbox portal fix ↗',exact:true});
+    assert.equal(await official.count(),1);
+    assert.equal(await official.getAttribute('href'),'https://pathofexile2.com/news/1758#:~:text=equipped%20MTX%20portals');
+    assert.equal(await official.getAttribute('target'),'_blank');assert.equal(await official.getAttribute('rel'),'noopener noreferrer');
+    assert.equal(await note.locator('time').getAttribute('datetime'),'2026-12-12T21:18:40.121Z');
+    await x.waitForFunction(id=>{
+     const n=document.getElementById(id),r=n?.getBoundingClientRect();
+     const sticky=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+     return n===document.activeElement&&r.width>0&&r.height>0&&r.top>=sticky-1&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },id);
+   };
+   const verifyBack=async()=>{
+    await link.waitFor();assert.equal(new URL(x.url()).hash,'#page=search-roadmap');
+    assert.equal(await input.inputValue(),query);assert.equal(await cat.inputValue(),filtered?'Monsters & QoL':'ALL');assert.equal(await src.inputValue(),filtered?'CHECKED':'ALL');
+    await x.waitForFunction(y=>Math.abs(scrollY-y)<=2&&document.activeElement?.id==='search-global',y);
+    assert.equal(await x.evaluate(()=>history.length),depth+1);
+   };
+   await verifyNote();assert.equal(await x.evaluate(()=>history.length),depth+1);
+   await x.goBack();await verifyBack();await x.goForward();await verifyNote();await x.goBack();await verifyBack();
+   await cat.selectOption('ALL');await src.selectOption('ALL');
+   for(const alias of ['Xbox portal','Xbox portal fix','1.0.0 Xbox portal fix']){await input.fill(alias);await link.waitFor();assert.equal(await link.count(),1);assert.equal(await link.getAttribute('href'),hash);}
+   for(const other of ['Xbox','portal','Xbox cosmetic portal','Xbox portal fix II','1.0.0b Xbox portal','1.0.1 Xbox portal fix','0.5.5 Xbox portal']){await input.fill(other);assert.equal(await s.locator('[data-history-hotfix-note] a[href="'+hash+'"]').count(),0,other);}
+   await input.fill('Xbox portal');await link.waitFor();
+   for(const filter of ['DRAFT','NUMERIC','ALL_NUMBERS']){await src.selectOption(filter);assert.equal(await link.count(),0,filter);}
+   await src.selectOption('ALL');await cat.selectOption('Support Gems');assert.equal(await link.count(),0);
+   await cat.selectOption('Monsters & QoL');await link.waitFor();assert.deepEqual(xboxErrors,[]);
+   console.log('PASS',engine,width,'exact Xbox launch-log shortcut, native history and scoped filters');
+  }finally{await x.close();}
  }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -3407,6 +3407,7 @@ def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
         ('unique:the-last-lament:regular', 'The Last Lament', 'unique', 'Crossbow', 'regular'): ('b0a01bedab0282debeafcb62da8297ec35ef4fda3dfba449ef24fe5c00d14338', 'patch_delta_101', 'd0ba8551f84df4e37b85339f7df5a70c8e36644b6ee8f3c48ca06a29e82f58c9', 'requiem_last_bolt_life_sacrifice'),
         ('unique:blueflame-bracers:regular', 'Blueflame Bracers', 'unique', 'Gloves', 'regular'): ('399e95bfc684b04461aef72479127d40af3bba39c42406db8fc60028a954c236', 'patch_delta_101', '1759970feb24acbcc5f82b5c9855bd8af2a419387d6fb9f241f18924f6037b57', 'frostflame_ignite_volatile_ice'),
         ('unique:keelhaul:regular', 'Keelhaul', 'unique', 'Belt', 'regular'): ('07a7df09dde5e9970ff8b88f612ce400efc57518b297dcfde3ac0e95c0e2e64c', 'patch_delta_101', '0224373071825cd63f6f9055da2f10414d4307a2921c1b703eb232efead0fd8b', 'flask_triggers_geyser'),
+        ('unique:adonia-s-ego:regular', "Adonia's Ego", 'unique', 'Wand', 'regular'): ('7be353056d448b6a5b8dd3b40db8fa9382ac2160e815be1f45dcff6e0743781b', 'current_adonia_power_charge_roll', '54117a4c1c8d008ff703399fa38e252797813c58ad7feb124fa6c774a07b3fa9', 'maximum_power_charge_modifier_roll'),
     }
     pin=current_hints.get(identity)
     if pin and detail_sha==pin[0] and not rec.get('historical_accessory_only') and not labels.get('named_upgrade_of') and hashlib.sha256(json_bytes(envelope.get(pin[1]))).hexdigest()==pin[2]:
