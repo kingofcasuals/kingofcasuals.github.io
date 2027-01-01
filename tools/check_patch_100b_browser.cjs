@@ -155,6 +155,32 @@ const cases=[
     A.equal(await row.locator('.e-delta').innerText(),expectedDelta);
     await search.fill(name+' 1.0.0');await row.waitFor({state:'detached'});
    }
+   // One exact terminology gloss, not an additional mechanics claim or search alias.
+   await search.fill('Maraketh Marksman Snipe 1.0.1');
+   const snipe=results.locator('[data-eid="p101-hf3-marksman-snipe"]'),snipeButton=snipe.locator('.toggle-label');
+   await snipe.waitFor();await snipe.scrollIntoViewIfNeeded();await snipeButton.waitFor();await snipeButton.focus();
+   await p.waitForFunction(copy=>{
+    const row=document.querySelector('#page-search-roadmap.active #container-global [data-eid="p101-hf3-marksman-snipe"]'),button=row?.querySelector('.toggle-label');
+    return button===document.activeElement&&row.querySelector('.e-delta')?.innerText===copy&&button.getAttribute('aria-expanded')==='false';
+   },"GGG fixed Snipe’s tornado shotgunning (overlapping hits on the same enemy).");
+   A.deepEqual(await results.locator('.entry-row[data-eid]').evaluateAll(rows=>rows.map(r=>r.dataset.eid)),['p101-hf3-marksman-snipe']);
+   A.equal(await snipe.getAttribute('data-entry-rail'),null);
+   await snipeButton.press('Enter');
+   const exactSnipe=snipe.locator('.entry-detail-inner'),snipeSource=exactSnipe.getByRole('link',{name:'Source for this change ↗',exact:true});
+   await snipeSource.waitFor();await snipeSource.scrollIntoViewIfNeeded();
+   // Preserve the exact existing rendered source sentence and its inline database link annotation.
+   await p.waitForFunction(original=>document.querySelector('#page-search-roadmap.active #container-global [data-eid="p101-hf3-marksman-snipe"] .entry-detail-inner')?.innerText.includes(original),"Fixed the shotgun behavior of tornadoes created by Maraketh Marksman’s Snipe ↗ projectiles.");
+   const snipeInline=exactSnipe.locator('a.entity-link.entity-inline[href="https://poe2db.tw/us/Snipe"]');
+   A.equal(await snipeInline.count(),1);
+   A.equal(await snipeInline.textContent(),'Snipe ↗');
+   A.equal(await snipeInline.getAttribute('href'),'https://poe2db.tw/us/Snipe');
+   A.equal(await snipeInline.getAttribute('target'),'_blank');
+   A.equal(await snipeInline.getAttribute('rel'),'noopener noreferrer');
+   const snipeArrow=snipeInline.locator(':scope > span[aria-hidden="true"]');
+   A.equal(await snipeArrow.count(),1);A.equal(await snipeArrow.textContent(),'↗');
+   A.equal(await snipeSource.getAttribute('href'),'https://pathofexile2.com/community/post/25208');
+   A.equal(await snipeSource.getAttribute('target'),'_blank');A.equal(await snipeSource.getAttribute('rel'),'noopener');
+   await snipeButton.press('Enter');A.equal(await snipeButton.getAttribute('aria-expanded'),'false');
    await p.goto(base+'#item-filter-1-0');
    const existing=p.locator('#page-p100.active #item-filter-1-0[open]');
    await existing.waitFor();

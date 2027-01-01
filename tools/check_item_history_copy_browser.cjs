@@ -83,6 +83,8 @@ const cases=[
    "unique:caged-mammoth:regular": "Regular: Slam Aftershocks have a 10–20% chance to create Jagged Ground.",
    "unique:zalatl-s-ire:regular": "Skills treat Electrocuted targets as Frozen and can consume Electrocution as Freeze.",
    "unique:the-last-lament:regular": "Requiem fix: Life sacrifice starts on the last bolt, not the one before it.",
+   "unique:blueflame-bracers:regular": "With Frostflame active, Igniting an enemy triggers Volatile Ice.",
+   "unique:keelhaul:regular": "Using a Flask triggers Geyser on a nearby enemy.",
   };
   const checkClosed=async(id)=>{
    await detail(id).waitFor();
@@ -180,6 +182,8 @@ const cases=[
    ["Caged Mammoth", "unique:caged-mammoth:regular", "[data-item-current-named101] [data-item-named101-regular]",/Slam Aftershocks have a 10–20% chance to create Jagged Ground/],
    ["Zalatl's Ire", "unique:zalatl-s-ire:regular", "[data-item-current-named101] [data-item-named101-regular]",/Skills treat Electrocuted targets as though Frozen[\s\S]*Can consume Electrocution from targets as though it was Freeze/],
    ["The Last Lament", "unique:the-last-lament:regular", "[data-item-patch101]",/Requiem now ends even if the ammo swap fails[\s\S]*Life sacrifice starts on the last bolt, not the one before it/],
+   ["Blueflame Bracers", "unique:blueflame-bracers:regular", "[data-item-patch101] [data-named-granted-effect101=\"frostflame\"]",/With Frostflame active, Igniting an enemy triggers Volatile Ice/],
+   ["Keelhaul", "unique:keelhaul:regular", "[data-item-patch101] [data-named-granted-effect101=\"geyser\"]",/Geyser triggered by flask use pulses/],
   ];
   for(const [name,id,marker,pattern] of currentCues){
    try{
@@ -192,7 +196,8 @@ const cases=[
     'unique:zerphi-s-serape:regular':'unique:zerphi-s-serape:runemastered',
     'unique:gatecrasher:regular':'unique:gatecrasher:runeforged',
     'unique:winter-s-bite:regular':'unique:winter-s-bite:runeforged',
-    'unique:caged-mammoth:regular':'unique:caged-mammoth:runemastered'
+    'unique:caged-mammoth:regular':'unique:caged-mammoth:runemastered',
+    'unique:blueflame-bracers:regular':'unique:blueflame-bracers:runemastered'
    }[id];
    if(variantPeer){assert.ok(shown.includes(variantPeer),variantPeer);assert.equal(await effect(variantPeer).count(),0);}
    for(const peer of shown.filter(key=>key!==id)){
@@ -244,6 +249,10 @@ const cases=[
   }
   // Exact ordinary bases and the unrelated Requiem sword never inherit these cues.
   for(const [query,id] of [['Titan Mitts','base:titan-mitts:regular'],['Condemned Talisman','base:condemned-talisman:regular'],['Desolate Crossbow','base:desolate-crossbow:regular'],['Requiem','unique:requiem:regular']]){
+   await q.fill(query);await detail(id).waitFor();assert.equal(await effect(id).count(),0,id);
+  }
+  // Exact ordinary parent bases never inherit the two current granted-effect cues.
+  for(const [query,id] of [['Goldcast Cuffs','base:goldcast-cuffs:regular'],['Linen Belt','base:linen-belt:regular']]){
    await q.fill(query);await detail(id).waitFor();assert.equal(await effect(id).count(),0,id);
   }
   // Every selected phrase finds only its exact reviewed summary rows; ordinary name/slot/related

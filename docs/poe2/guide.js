@@ -9449,6 +9449,16 @@ function currentSingleFixCopy(row){
  const [entity,cat,status,source,delta,copy]=CURRENT_SINGLE_FIX_COPY[row.id];
  return row.entity===entity&&row.cat===cat&&row.source_status===status&&row.source_url===source&&row.delta===delta&&row.plain===copy&&row.detail===copy?copy:'';
 }
+// Plain terminology for one exact current fix; the original detail and search data are unchanged.
+function marksmanSnipePreview(row,view){
+ const original="Fixed the shotgun behavior of tornadoes created by Maraketh Marksman’s Snipe projectiles.";
+ const source='https://pathofexile2.com/community/post/25208';
+ return ['global','p100'].includes(view)&&row.id==='p101-hf3-marksman-snipe'&&row.entity==='Maraketh Marksman Snipe'&&
+  row.ver==='1.0.1'&&row.cat==='Skills'&&row.verdict==='REWORK'&&isChecked(row)&&!row.steamOnly&&!row.currentSupportOnly&&
+  row.source_status==='Checked against GGG’s 1.0.1 Hotfix 3 notes'&&row.source_url===source&&row.delta==='Tornado shotgun bug fixed'&&
+  row.plain===original&&row.detail===original&&row.references?.length===1&&row.references[0].kind==='patch'&&row.references[0].url===source?
+  "GGG fixed Snipe’s tornado shotgunning (overlapping hits on the same enemy).":'';
+}
 function keepLedgerDetailReferences(row,refs){
  // Keep the descriptive source-line link; do not repeat its exact URL in a singleton patch reference.
  if(row.ver==='1.0.1'&&isChecked(row)&&!row.steamOnly&&!row.currentSupportOnly&&refs?.length===1&&
@@ -9665,7 +9675,7 @@ function renderPatchPage(viewKey,opts={}) {
       const rail = r.steamOnly || r.currentSupportOnly || ['p100','global'].includes(viewKey) && isChecked(r) &&
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
       const publishedMain=renderPublishedSkillDelta101(r,viewKey);
-      const earlierSummary=esc(olderSoulCorePreview(r)||currentSingleFixCopy(r)|| (r.currentSupportOnly?r.delta:r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta)));
+      const earlierSummary=esc(olderSoulCorePreview(r)||currentSingleFixCopy(r)||marksmanSnipePreview(r,viewKey)|| (r.currentSupportOnly?r.delta:r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta)));
       return `
       <div class="entry-row"${viewKey==='archive'?' role="listitem"':''} data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!matchMedia('(min-width:1081px)').matches&&!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
