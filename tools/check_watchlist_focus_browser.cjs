@@ -171,6 +171,45 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     await watchControls(p,false);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     console.log('PASS '+engine+' '+width+'×'+height+': Watchlist Back/Forward, retained topics with search and filters, removal/clear focus, cold link and no overflow.');
+    // A second open tab must never silently overwrite a newer saved list.
+    const sharedKey='emp1241-poe2-watchlist-v1',staleMessage='Saved topics may have changed. Reload this page before editing your watchlist.';
+    const savedRows=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),sharedKey);
+    const rows=names=>names.map(label=>({label,entryId:''}));
+    await input.fill('Arc');await input.press('Enter');await topic('Arc').waitFor();
+    const stale=await ctx.newPage();
+    try{
+     stale.setDefaultTimeout(12000);
+     await stale.goto(base+'#watchlist',{waitUntil:'domcontentloaded'});await stale.locator(summary).waitFor();
+     const staleInput=stale.locator('#watchlist-input'),staleTopic=label=>stale.locator('#watchlist-topics button[aria-label="Remove '+label+' from watchlist"]'),staleStatus=stale.locator('#watchlist-status'),staleClear=stale.locator('#watchlist-clear');
+     await staleTopic('Arc').waitFor();assert.deepEqual(await savedRows(stale),rows(['Arc']));
+     const stableContext=()=>stale.evaluate(()=>({href:location.href,depth:history.length,state:JSON.stringify(history.state),query:document.getElementById('search-p100').value,watchOnly:document.getElementById('watchlist-filter').getAttribute('aria-pressed')}));
+     const visit=await stableContext();
+     await input.fill('Spark');await input.press('Enter');await topic('Spark').waitFor();
+     const untouched=rows(['Arc','Spark']);
+     const blocked=async control=>{
+      assert.equal(await staleStatus.textContent(),staleMessage);
+      assert.deepEqual(await savedRows(stale),untouched);
+      assert.deepEqual(await stableContext(),visit);
+      assert.equal(await control.evaluate(el=>el===document.activeElement),true);
+      assert.equal(await staleTopic('Arc').count(),1);assert.equal(await staleTopic('Spark').count(),0);
+     };
+     await staleInput.fill('Fireball');await staleInput.press('Enter');await blocked(staleInput);assert.equal(await staleInput.inputValue(),'Fireball');
+     await staleTopic('Arc').press('Enter');await blocked(staleTopic('Arc'));
+     await staleClear.press('Enter');await blocked(staleClear);
+     await stale.reload({waitUntil:'domcontentloaded'});await staleTopic('Spark').waitFor();
+     await staleInput.fill('Fireball');await staleInput.press('Enter');await staleTopic('Fireball').waitFor();
+     assert.deepEqual(await savedRows(stale),rows(['Arc','Spark','Fireball']));
+     const third=await ctx.newPage();try{
+      await third.goto(base+'#watchlist',{waitUntil:'domcontentloaded'});await third.locator('#watchlist-topics button[aria-label="Remove Fireball from watchlist"]').waitFor();
+      assert.deepEqual(await savedRows(third),rows(['Arc','Spark','Fireball']));
+      assert.deepEqual(await third.locator('#watchlist-topics button').evaluateAll(es=>es.map(e=>e.dataset.watchLabel)),['Arc','Spark','Fireball']);
+     }finally{await third.close();}
+     await staleTopic('Spark').press('Enter');await staleTopic('Fireball').evaluate(el=>el===document.activeElement).then(value=>assert.equal(value,true));
+     assert.deepEqual(await savedRows(stale),rows(['Arc','Fireball']));
+     await staleClear.press('Enter');assert.deepEqual(await savedRows(stale),[]);
+     await watchControls(stale,false);assert.equal(await stale.locator(summary).evaluate(el=>el===document.activeElement),true);
+    }finally{await stale.close();}
+    console.log('PASS '+engine+' '+width+'×'+height+': stale ordinary Watchlist edits preserve newer storage; reload, exact removal and deliberate clear work.');
    }finally{await ctx.close();}
   }
  }finally{await b.close();}

@@ -23,12 +23,18 @@ const base=new URL('/',process.argv[2]).href;
     const retry=p.getByRole('button',{name:'Try again'});
     await next.press('Enter');
     await status.getByText(/Loading Early Access Archive/).waitFor();
+    assert.equal(await status.innerText(),'Loading Early Access Archive… Still on Tips.');
+    assert.deepEqual(await p.locator('.page-view.active').evaluateAll(els=>els.map(e=>e.id)),['page-tips']);
+    assert.equal(new URL(p.url()).hash,'#page=tips');
+    assert.ok(await status.evaluate(e=>e.clientWidth>0&&e.scrollWidth<=e.clientWidth+1),'pending status fits its existing region');
     assert.equal(await retry.count(),0);
     assert.equal(await next.evaluate(e=>document.activeElement===e),true);
     if(leave)await p.keyboard.press('Tab');
     const active=await p.evaluate(()=>document.activeElement.outerHTML);
     release();
     await status.getByText(/Couldn’t load Early Access Archive/).waitFor();
+    assert.equal(await status.innerText(),'Couldn’t load Early Access Archive. Your saved choices are still here.');
+    assert.deepEqual(await p.locator('.page-view.active').evaluateAll(els=>els.map(e=>e.id)),['page-tips']);
     assert.equal(await retry.getAttribute('aria-describedby'),'guide-view-message');
     if(leave){
      assert.equal(await p.evaluate(()=>document.activeElement.outerHTML),active,'a slow error must not steal moved focus');
@@ -44,6 +50,7 @@ const base=new URL('/',process.argv[2]).href;
      await dst.waitFor();
      await p.waitForFunction(()=>document.activeElement?.matches('#page-archive.active h2'));
      assert.equal(new URL(p.url()).hash,'#page=archive');
+     assert.equal(await p.locator('#guide-view-status').isVisible(),false,'successful Retry hides prior status');
     }
    }finally{release();}
    console.log('PASS '+engine+' '+width+'px: archive error '+(leave?'leaves moved focus alone':'offers visible keyboard Retry and opens Archive on Enter'));

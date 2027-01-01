@@ -51,6 +51,12 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
       const status=p.locator('#guide-view-message[role=status]');
       await status.waitFor();
       assert.match(await status.innerText(),/Loading Media/);
+      assert.equal(await status.innerText(),'Loading Media… Still on Home.');
+      assert.deepEqual(await p.locator('.page-view.active').evaluateAll(els=>els.map(e=>e.id)),['page-overview']);
+      assert.ok(await status.evaluate(e=>{
+       const r=e.getBoundingClientRect(),box=e.parentElement.getBoundingClientRect();
+       return e.clientWidth>0&&e.scrollWidth<=e.clientWidth+1&&r.left>=0&&r.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight;
+      }),'existing floating loading status stays fully inside viewport');
       assert.ok(Math.abs(await homeTop()-before)<=1,'loading must not move Home content');
       assert.equal(await p.evaluate(()=>scrollY),origin,'loading must not change the departure position');
      }finally{release();}

@@ -4713,7 +4713,10 @@ function routeToGuideView(id,action,pagerTrigger){
   }
  };
  if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();if(GUIDE_VIEW_ASSETS===null)retry.onclick=()=>location.reload();return;}
- box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…';
+ const outgoing=document.querySelectorAll('main.content > .page-view.active');
+ const staying=outgoing.length===1&&outgoing[0].isConnected&&!outgoing[0].hidden&&!outgoing[0].inert&&
+  outgoing[0].id==='page-'+currentPage&&currentPage!==id?PAGES.find(p=>p.id===currentPage):null;
+ box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…'+(staying?' Still on '+staying.label+'.':'');
  const controller=reuse?early.controller:new AbortController();guideViewAbort=controller;
  const timeout=setTimeout(()=>controller.abort(),10000);
  (async()=>{
@@ -8583,6 +8586,8 @@ function scoresForLedgerSearch(eligible,q,variantScope=eligible,rawQuery=''){
 const WATCHLIST_KEY="emp1241-poe2-watchlist-v1";
 const WATCHLIST_LIMIT=20;
 let watchTopics=[],watchOnly=false,watchStorageOK=true,watchEpoch=0;
+let watchStorageRaw,watchStorageValid=false,watchStorageVisitOnly=false;
+const WATCHLIST_STALE_MESSAGE="Saved topics may have changed. Reload this page before editing your watchlist.";
 let watchCompiled=[],watchMatchCache=new WeakMap();
 function watchResolveEntry(id){
  if(typeof id!=="string")return null;
@@ -8607,8 +8612,10 @@ function rebuildWatchlistIndex(){
 }
 function loadWatchlist(){
  watchTopics=[];watchOnly=false;
+ watchStorageRaw=undefined;watchStorageValid=false;watchStorageVisitOnly=false;
  try{
-  const raw=localStorage.getItem(WATCHLIST_KEY),parsed=raw?JSON.parse(raw):[];
+  watchStorageRaw=localStorage.getItem(WATCHLIST_KEY);
+  const parsed=watchStorageRaw===null?[]:JSON.parse(watchStorageRaw);
   if(Array.isArray(parsed)){
    const labels=new Set();
    for(const item of parsed){
@@ -8619,14 +8626,24 @@ function loadWatchlist(){
     labels.add(key);watchTopics.push({label,entryId});
     if(watchTopics.length>=WATCHLIST_LIMIT)break;
    }
-  }
-  watchStorageOK=true;
- }catch(e){watchTopics=[];watchStorageOK=false;}
+  }else throw Error('Invalid Watchlist storage');
+  watchStorageValid=true;watchStorageOK=true;
+ }catch(e){watchTopics=[];watchStorageOK=false;watchStorageVisitOnly=watchStorageRaw===undefined;}
  rebuildWatchlistIndex();
 }
+// Guard ordinary actions against a known older saved snapshot. This is a
+// synchronous comparison, not an atomic cross-tab compare-and-swap.
+function watchMutationAllowed(){
+ if(watchStorageVisitOnly)return true;
+ try{if(watchStorageValid&&localStorage.getItem(WATCHLIST_KEY)===watchStorageRaw)return true;}catch{}
+ setWatchStatus(WATCHLIST_STALE_MESSAGE);return false;
+}
 function storeWatchlist(){
- try{localStorage.setItem(WATCHLIST_KEY,JSON.stringify(watchTopics));watchStorageOK=true;}
- catch(e){watchStorageOK=false;}
+ if(watchStorageVisitOnly)return;
+ try{
+  const raw=JSON.stringify(watchTopics);localStorage.setItem(WATCHLIST_KEY,raw);
+  watchStorageRaw=raw;watchStorageOK=true;
+ }catch(e){watchStorageOK=false;}
 }
 function watchWordMatches(index,t){
  if(index.allWords.includes(t))return true;
@@ -8665,7 +8682,7 @@ function refreshWatchButtons(){
 }
 function drawWatchTopics(){
  const el=document.getElementById("watchlist-topics");
- if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Add a skill, item or Ascendancy here, or save it from a patch entry, to see changes that mention it.</span>';
+ if(el)el.innerHTML=watchTopics.length?watchTopics.map(t=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" data-watch-label="'+esc(t.label)+'" data-watch-id="'+esc(t.entryId)+'" onclick="removeWatchTopic(this.dataset.watchLabel,this.dataset.watchId,true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Add a skill, item or Ascendancy here, or save it from a patch entry, to see changes that mention it.</span>';
  const store=document.getElementById("watchlist-storage");
  if(store)store.textContent=watchStorageOK?"Saved on this browser only. No account or tracking.":"Browser storage unavailable. Your watchlist works for this visit, but may not survive a refresh.";
  refreshHomeWatchlistLink();refreshWatchButtons();
@@ -8696,6 +8713,7 @@ function watchlistChanged(msg){
 function addWatchTopic(label,entryId=""){
  const clean=cleanWatchTopic(label);
  if(!clean){setWatchStatus("Enter a skill, item, weapon family or Ascendancy name.");return false;}
+ if(!watchMutationAllowed())return null;
  const key=normalizeLedgerSearch(clean);
  const entry=watchResolveEntry(entryId);
  if(watchTopics.some(t=>normalizeLedgerSearch(t.label)===key||(entry&&watchResolveEntry(t.entryId)?.id===entry.id))){
@@ -8713,16 +8731,19 @@ function restoreWatchControl(index){
   target.scrollIntoView({block:'center',behavior:'instant'});
  }
 }
-function removeWatchTopic(i,fromTopic=false){
- if(!Number.isInteger(i)||i<0||i>=watchTopics.length)return;
+function removeWatchTopic(label,entryId,fromTopic=false){
+ if(!watchMutationAllowed())return null;
+ const i=watchTopics.findIndex(t=>t.label===label&&t.entryId===entryId);
+ if(i<0)return false;
  const removed=watchTopics.splice(i,1)[0];
  watchlistChanged("Removed "+removed.label+".");
  // If the last topic was removed while filtering, restore the unfiltered results.
  if(currentPage==="p100"&&!watchTopics.length)renderPatchPage("p100",{offset:0});
  if(fromTopic)restoreWatchControl(i);
+ return true;
 }
 function clearWatchlist(){
- if(!watchTopics.length)return;
+ if(!watchTopics.length||!watchMutationAllowed())return;
  watchTopics=[];watchOnly=false;
  watchlistChanged("Watchlist cleared.");
  if(currentPage==="p100")renderPatchPage("p100",{offset:0});
@@ -8750,12 +8771,19 @@ function toggleWatchEntry(id,ev){
   const opener=ev?.currentTarget;
   const keyboard=ev?.isTrusted&&plainGemCatalogueClick(ev)&&(ev.detail===0||ev.pointerId===-1)&&
    opener===document.activeElement&&opener.closest('#container-p100');
-  removeWatchTopic(i);watchResultFeedback("Removed from watchlist.");
+  const saved=watchTopics[i],removed=removeWatchTopic(saved.label,saved.entryId);
+  if(removed===null){watchResultFeedback(WATCHLIST_STALE_MESSAGE);return;}
+  if(!removed)return;
+  watchResultFeedback("Removed from watchlist.");
   // The filtered list can replace the pressed button; do not leave keyboard focus on the document.
   if(keyboard&&!opener.isConnected&&document.activeElement===document.body)jumpToPatchResults();
  }
- else if(addWatchTopic(e.entity,e.id)){watchResultFeedback("Saved to your build watchlist.");}
- else {watchResultFeedback(watchTopics.length>=WATCHLIST_LIMIT?"Watchlist is full (20 topics). Remove one before adding another.":"Already on your watchlist.");}
+ else{
+  const added=addWatchTopic(e.entity,e.id);
+  if(added===true)watchResultFeedback("Saved to your build watchlist.");
+  else if(added===null)watchResultFeedback(WATCHLIST_STALE_MESSAGE);
+  else watchResultFeedback(watchTopics.length>=WATCHLIST_LIMIT?"Watchlist is full (20 topics). Remove one before adding another.":"Already on your watchlist.");
+ }
 }
 // Keep temporarily selected filters in this document, without adding history entries
 // or persisting queries. History holds only an opaque key for an explicit visit.
