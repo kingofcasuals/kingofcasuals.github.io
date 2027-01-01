@@ -1123,6 +1123,41 @@ async function fitPoint(p,bx,by){
     A.equal(await notice.innerText(),'Earlier comparison unavailable. Showing the previous saved observation if available.');
     A.deepEqual(await times(),[exactTime(older),exactTime(newest)]);
     A.equal(h.rawCalls(),0);A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)));A.deepEqual(h.errors,[]);
+    if(width===390){
+     // Same synthetic page and original native refresh, with a real seven-day
+     // cutoff progression. Distinguish lost viewing selection from lost baseline.
+     const a='2025-12-25T12:00:00Z',b='2025-12-25T13:00:00Z',c=newest,d='2026-01-01T13:00:00Z',e='2026-01-01T14:00:00Z',f='2026-01-01T15:00:00Z';
+     const status=p.locator('#status'),choice=p.locator('#history-select'),message='Earlier selection unavailable; showing newest saved snapshot.';
+     const historyOptions=()=>choice.locator('option').evaluateAll(es=>es.map(o=>o.value));
+     const current=()=>status.locator('time').getAttribute('datetime');
+     const controls=()=>p.evaluate(()=>({castle:document.getElementById('castle-select').value,sort:document.getElementById('records-sort').value,faction:document.querySelector('#filters [aria-pressed="true"]')?.dataset.faction}));
+     const beforeControls=await controls();
+     const refreshRolling=async(stage,expected)=>{
+      h.setVariant({historySelectionRollover:stage});const start=h.requests.length;
+      await p.locator('#refresh').press('Enter');await p.waitForFunction(()=>document.getElementById('refresh').getAttribute('aria-disabled')==='false');
+      A.deepEqual(h.requests.slice(start).sort(),[...cacheURLs.keys()].sort());
+      A.deepEqual(await historyOptions(),expected);A.deepEqual(await controls(),beforeControls);A.equal(h.rawCalls(),0);
+     };
+     A.equal(await status.getAttribute('role'),'status');A.equal(await status.getAttribute('aria-live'),'polite');
+     await refreshRolling(0,[a,b,c]);A.equal(await current(),c);A.equal(await choice.inputValue(),c);A.ok(!(await status.innerText()).includes(message));
+     await choice.selectOption(b);await waitText(p,'status',b);A.ok(await p.locator('#show-owners').isDisabled());
+     await refreshRolling(1,[b,c,d]);A.equal(await choice.inputValue(),b);A.equal(await current(),b);A.equal(await status.getAttribute('data-state'),'historical');
+     A.ok(!(await status.innerText()).includes(message));A.ok(await p.locator('#show-owners').isDisabled());
+     await refreshRolling(2,[c,d,e]);A.equal(await choice.inputValue(),e);A.equal(await current(),e);A.equal(await status.getAttribute('data-state'),'saved');
+     A.ok((await status.innerText()).includes(' · '+message));A.ok(await status.isVisible());A.ok(await notice.isHidden());
+     A.ok(await p.locator('#show-owners').isEnabled());A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'idle');
+     const noticeScale=await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);A.ok((await status.innerText()).includes(message));await noticeScale.evaluate(n=>n.remove());
+     // A deliberate history choice clears the viewing notice, and the ordinary
+     // follow-newest refresh must advance without reporting a lost selection.
+     await p.locator('#prev').press('Enter');await waitText(p,'status',d);
+     A.equal(await choice.inputValue(),d);A.ok(!(await status.innerText()).includes(message));A.ok(await p.locator('#show-owners').isDisabled());
+     await p.locator('#latest').press('Enter');await waitText(p,'status',e);
+     A.equal(await choice.inputValue(),e);A.ok(!(await status.innerText()).includes(message));
+     const beforeClock=h.requests.length;await p.clock.fastForward(3600000);A.equal(h.requests.length,beforeClock);
+     await refreshRolling(3,[c,d,e,f]);A.equal(await choice.inputValue(),f);A.equal(await current(),f);A.equal(await status.getAttribute('data-state'),'saved');
+     A.ok(!(await status.innerText()).includes(message));A.ok(await p.locator('#show-owners').isEnabled());A.equal(await p.locator('#owner-fetch-status').getAttribute('data-state'),'idle');
+     A.equal(h.rawCalls(),0);A.ok(h.requests.every(u=>allowed.has(u)||cacheURLs.has(u)));A.deepEqual(h.errors,[]);
+    }
     await p.addStyleTag({content:'html{font-size:200%!important}'});await noOverflow(p);
     console.log('PASS',engine,width,'arbitrary saved observation comparison, adjacent shortcut, no owner or provider request');
    }finally{h.releaseRaw();await p.close();}

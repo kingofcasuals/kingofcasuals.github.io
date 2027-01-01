@@ -17,6 +17,28 @@ const channel='https://www.twitch.tv/emp1241';
    await p.locator('#page-classes.active').waitFor({state:'visible'});
    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
    const desktopWatch=p.locator('.top-chrome .soc-twitch');
+   const social=[['twitch',channel],['yt','https://www.youtube.com/@EMP1241onTTV'],['x','https://x.com/EMPTTV'],['discord','https://discord.com/invite/ve6M6gVjzy']];
+   for(const region of ['.sidebar-socials','.ribbon-socials']){
+    assert.deepEqual(await p.locator(region+' > a').evaluateAll(els=>els.map(e=>[e.className,e.getAttribute('href'),e.getAttribute('target'),e.getAttribute('rel')])),
+     social.map(([name,url])=>['soc-btn soc-'+name,url,'_blank','noopener']));
+   }
+   // Use the same layout-first observation as boxes() at the scrollbar boundary.
+   const ribbonSnapshot=({onlyReady=false,expectedCompact=null}={})=>{
+    const doc=document.documentElement;void doc.offsetWidth;
+    const measure=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],display:c.display,visibility:c.visibility,shown:r.width>0&&r.height>0&&c.visibility==='visible'};};
+    const rows=[...document.querySelectorAll('.ribbon-socials > a')],ribbon=rows.map(measure),side=[...document.querySelectorAll('.sidebar-socials > a')].map(measure),header=measure(document.querySelector('.top-chrome'));
+    const state={compact:matchMedia('(max-width:680px)').matches,desktop:matchMedia('(min-width:1081px)').matches,
+     shown:ribbon.map(x=>x.shown),sidebar:side.map(x=>x.shown),ribbon,side,header,width:innerWidth,client:doc.clientWidth,height:innerHeight,
+     focused:rows.indexOf(document.activeElement),active:document.activeElement?.tagName,hash:location.hash,depth:history.length};
+    const wanted=state.compact?[false,false,false,false]:state.desktop?[true,false,false,false]:[true,true,true,true];
+    state.ready=state.shown.length===wanted.length&&state.shown.every((x,i)=>x===wanted[i])&&(!state.desktop||(state.sidebar.length===4&&state.sidebar.every(Boolean)));
+    return onlyReady?state.compact===expectedCompact&&state.ready:state;
+   };
+   const ribbonState=()=>p.evaluate(ribbonSnapshot);
+   const focusedHit=sel=>p.evaluate(sel=>{
+    const e=document.querySelector(sel),r=e?.getBoundingClientRect();
+    return e===document.activeElement&&e.matches(':focus-visible')&&r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   },sel);
    const boxes=()=>mobile.evaluate(el=>{
     const size=n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n);
      return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,display:c.display,visibility:c.visibility,
@@ -42,6 +64,25 @@ const channel='https://www.twitch.tv/emp1241';
     assert.equal(v.desktopWatch.visible,!compact,message);
    };
    consistent(initial);
+   let initialRibbon=await ribbonState();
+   // A viewport-boundary sample may disagree before native layout is ready.
+   // Wait only for the original exact visibility predicate; never change layout.
+   if(initialRibbon.compact!==compact||!initialRibbon.ready){
+    const before=initialRibbon;
+    try{
+     await p.waitForFunction(ribbonSnapshot,{onlyReady:true,expectedCompact:compact});
+     initialRibbon=await ribbonState();
+    }catch(error){
+     let after=null,timer;
+     try{after=await Promise.race([ribbonState(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})]);}
+     catch{}finally{clearTimeout(timer);}
+     console.error('responsive ribbon readiness: '+JSON.stringify({width,before,after}));
+     throw error;
+    }
+   }
+   assert.equal(initialRibbon.compact,compact,JSON.stringify(initialRibbon));
+   assert.deepEqual(initialRibbon.shown,initialRibbon.compact?[false,false,false,false]:initialRibbon.desktop?[true,false,false,false]:[true,true,true,true],JSON.stringify(initialRibbon));
+   if(initialRibbon.desktop)assert.deepEqual(initialRibbon.sidebar,[true,true,true,true],'all desktop social destinations remain in sidebar');
    if(compact){
     assert.equal(await desktopWatch.isVisible(),false,JSON.stringify({width,initial,current:await boxes()}));
     assert.equal(await watch.getAttribute('href'),channel);
@@ -79,6 +120,31 @@ const channel='https://www.twitch.tv/emp1241';
     assert.ok(await desktopWatch.isVisible(),JSON.stringify({width,initial,current:await boxes()}));
     assert.equal(await desktopWatch.getAttribute('href'),channel);
     consistent(await boxes());
+    if(width===700){
+     // All four existing ribbon links are available when the drawer is needed.
+     // A native focused link must not disappear if the viewport becomes desktop.
+     const origin=await ribbonState();
+     await desktopWatch.press('Tab');
+     assert.ok(await focusedHit('.ribbon-socials .soc-yt'),'native Tab reaches YouTube');
+     await p.keyboard.press('Tab');assert.ok(await focusedHit('.ribbon-socials .soc-x'),'native Tab reaches X');
+     await p.keyboard.press('Tab');assert.ok(await focusedHit('.ribbon-socials .soc-discord'),'native Tab reaches Discord');
+     await p.setViewportSize({width:1363,height:936});
+     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+     const kept=await ribbonState();
+     assert.equal(kept.desktop,true);
+     assert.deepEqual(kept.shown,[true,false,false,true],'retain only the already focused duplicate until blur');
+     assert.deepEqual(kept.sidebar,[true,true,true,true]);
+     assert.equal(kept.focused,3);
+     assert.ok(await focusedHit('.ribbon-socials .soc-discord'),'resized native focus remains visible and hittable');
+     assert.equal(kept.hash,origin.hash);assert.equal(kept.depth,origin.depth);
+     await p.keyboard.press('Tab');assert.ok(await focusedHit('.page-tabs-bar [data-page="overview"]'),'native Tab reaches P1');
+     assert.deepEqual((await ribbonState()).shown,[true,false,false,false],'blur hides the last duplicate');
+     await p.keyboard.press('Shift+Tab');assert.ok(await focusedHit('.ribbon-socials .soc-twitch'),'native reverse Tab reaches Twitch, not a hidden sibling');
+     assert.deepEqual((await ribbonState()).shown,[true,false,false,false]);
+     await p.keyboard.press('Tab');assert.ok(await focusedHit('.page-tabs-bar [data-page="overview"]'),'native forward Tab returns to P1');
+     const final=await ribbonState();
+     assert.equal(final.hash,origin.hash);assert.equal(final.depth,origin.depth);
+    }
    }
    await p.close();
   }
@@ -120,8 +186,22 @@ const channel='https://www.twitch.tv/emp1241';
      }
      assert.ok(s.doc<=s.width+1,msg);
     };
+    const homeArt=async()=>{
+     await p.waitForFunction(()=>{
+      const stage=document.querySelector('#guide-backdrop[data-view="overview"]'),im=stage?.querySelector('img[src]');
+      return stage&&!stage.hidden&&im?.getAttribute('src')==='assets/backdrops/ggg-oriath-harbour.3a381f022e373fe5b9588f7d63b010d4a4211a73050fa535ab56370bf1b1e44a.webp'&&im.complete&&im.naturalWidth===1920&&im.naturalHeight===1080;
+     });
+     const a=await p.evaluate(()=>{
+      const stage=document.querySelector('#guide-backdrop'),im=stage.querySelector('img[src]'),r=stage.getBoundingClientRect(),q=im.getBoundingClientRect(),c=getComputedStyle(im);
+      return {stage:[r.x,r.y,r.width,r.height],image:[q.x,q.y,q.width,q.height],fit:c.objectFit,position:c.objectPosition,positioning:getComputedStyle(stage).position,overflow:document.documentElement.scrollWidth>innerWidth+1};
+     });
+     assert.equal(a.fit,'cover');assert.equal(a.position,'57% 50%');assert.equal(a.positioning,'fixed');assert.equal(a.overflow,false);
+     assert.ok(a.stage.every((n,i)=>Math.abs(n-a.image[i])<=1.5),JSON.stringify(a));
+     return a;
+    };
     await p.goto(base);await field.waitFor();
     await verify('canonical cold Home');
+    const originalArt=width===1363?await homeArt():null;
     await home.press('Tab');
     assert.equal(await analysis.evaluate(el=>el===document.activeElement),true);
     await p.keyboard.press('Enter');
@@ -136,6 +216,10 @@ const channel='https://www.twitch.tv/emp1241';
     await p.goBack({waitUntil:'commit'});await field.waitFor();
     assert.equal(new URL(p.url()).hash,'');
     await verify('canonical Home native Back');
+    if(originalArt){
+     const art=await homeArt();
+     assert.ok(art.stage.every((n,i)=>Math.abs(n-originalArt.stage[i])<=1.5),'Home art framing remains stable through navigation and native Back');
+    }
     // Real sidebar Home activation must not depend on focus inside the strip.
     await analysis.click();await p.locator('#page-analytics.active').waitFor();
     await p.locator('#sidebar .nav-link[data-page="overview"]').click();await field.waitFor();
