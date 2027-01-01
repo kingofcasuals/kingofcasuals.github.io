@@ -56,7 +56,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    // Wait past the old delayed focus handoff to ensure a pointer open does not steal focus.
    await p.waitForTimeout(300);
    assert.equal(await sidebar.evaluate(n=>n.contains(document.activeElement)),false);
-   const nextControl=p.getByRole('button',{name:'Expand All Ascendancies',exact:true});
+   const nextControl=p.getByRole('button',{name:'Open shown class details',exact:true});
    await nextControl.focus();await closed();assert.equal(await nextControl.evaluate(n=>n===document.activeElement),true);
    console.log(`PASS ${engine} ${width}×${height}, ${reducedMotion}: keyboard open and route, Tab/Shift+Tab leave, Escape, no pointer focus theft`);
   }finally{await ctx.close();}

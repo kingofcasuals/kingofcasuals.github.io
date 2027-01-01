@@ -60,9 +60,9 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    const all=classView.locator('button.asc-head');
    const sourceIds=await all.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-controls')));
    assert.equal(sourceIds.length,new Set(sourceIds).size,'all controls have distinct targets');
-   await classView.getByRole('button',{name:'Expand All Ascendancies',exact:true}).press('Enter');
+   await classView.getByRole('button',{name:'Open shown class details',exact:true}).press('Enter');
    assert.equal(await classView.locator('button.asc-head[aria-expanded="false"]').count(),0);
-   await classView.getByRole('button',{name:'Collapse all Ascendancies',exact:true}).press('Enter');
+   await classView.getByRole('button',{name:'Close shown class details',exact:true}).press('Enter');
    assert.equal(await classView.locator('button.asc-head[aria-expanded="true"]').count(),0);
    await page.evaluate(()=>toggleCurrentPageRolls(true));
    assert.equal(await classView.locator('button.asc-head[aria-expanded="false"]').count(),0);

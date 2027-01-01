@@ -136,7 +136,7 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
    return {vw:root.clientWidth,scroll:root.scrollWidth,controls};
   });
   assert.ok(layout.scroll<=layout.vw+1,JSON.stringify({width,...layout}));
-  assert.deepEqual(layout.controls.map(x=>x.label),['Expand All Ascendancies','Collapse all Ascendancies']);
+  assert.deepEqual(layout.controls.map(x=>x.label),['Open shown class details','Close shown class details']);
   assert.ok(layout.controls.every(x=>x.height>=44&&x.width>0&&x.contained),JSON.stringify({width,...layout}));
   console.log('PASS',engine,width,'clear only masking filter, keyboard focus, query/history and no-results distinction at 200%');
   await page.evaluate(()=>document.documentElement.style.zoom='1');await search.clear();
