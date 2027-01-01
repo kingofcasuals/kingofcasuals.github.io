@@ -7274,6 +7274,8 @@ function listedNamedUpgradeModifiers(g,o){
     "unique:blueflame-bracers:regular":["Blueflame Bracers","unique","Gloves","399e95bfc684b04461aef72479127d40af3bba39c42406db8fc60028a954c236","frostflame_ignite_volatile_ice","With Frostflame active, Igniting an enemy triggers Volatile Ice."],
     "unique:keelhaul:regular":["Keelhaul","unique","Belt","07a7df09dde5e9970ff8b88f612ce400efc57518b297dcfde3ac0e95c0e2e64c","flask_triggers_geyser","Using a Flask triggers Geyser on a nearby enemy."],
     "unique:adonia-s-ego:regular":["Adonia's Ego","unique","Wand","7be353056d448b6a5b8dd3b40db8fa9382ac2160e815be1f45dcff6e0743781b","maximum_power_charge_modifier_roll","Maximum Power Charge modifier roll: −1 to +1."],
+    "unique:candlemaker:regular":["Candlemaker","unique","Gloves","d69aea7b324cd26abec395f54af0a060d10c8aebeddbe0c3414c9a7012bf0138","candlemaker_incinerate_stage_gain","Candlemaker’s granted Incinerate builds one stage every 0.25 seconds while channelling."],
+    "unique:the-whispering-ice:regular":["The Whispering Ice","unique","Staff","3ca91b59c8b1ea9b73cfdaa1b94c81919bceaa0836f3cba7ab1adf68a563853d","heart_of_ice_presence_chill_freeze","Heart of Ice chills enemies in your Presence and makes them easier to Freeze."],
    };
    const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
    if(pin&&row.name===pin[0]&&row.kind===pin[1]&&row.slot===pin[2]&&row.detail?.sha256===pin[3]&&hint.operation===pin[4])return pin[5];
