@@ -50,7 +50,7 @@
     <button class="nav-link" data-page="p100" onclick="goPage('p100')"><span>4. 1.x Patch History</span></button>
     <button class="nav-link" data-page="tips" onclick="goPage('tips')"><span>5. Tips</span></button>
     <button class="nav-link" data-page="archive" onclick="goPage('archive')"><span>6. Early Access Archive</span></button>
-    <button class="nav-link" data-page="search-roadmap" onclick="goPage('search-roadmap')"><span>7. Global Search</span></button>
+    <button class="nav-link" data-page="search-roadmap" aria-keyshortcuts="/" title="Global Search (press /)" onclick="goPage('search-roadmap')"><span>7. Global Search</span></button>
     <button class="nav-link" data-page="media" onclick="goPage('media')"><span>8. Media</span></button>
   </div>
 
@@ -92,7 +92,7 @@
       <a class="page-tab" data-page="p100" href="#page=p100" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage('p100')}"><span class="pt-num">P4</span> 1.x Patch History</a>
       <a class="page-tab" data-page="tips" href="#page=tips" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage('tips')}"><span class="pt-num">P5</span> Tips</a>
       <a class="page-tab" data-page="archive" href="#page=archive" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage('archive')}"><span class="pt-num">P6</span> Early Access Archive</a>
-      <a class="page-tab" data-page="search-roadmap" href="#page=search-roadmap" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage('search-roadmap')}"><span class="pt-num">P7</span> Global Search</a>
+      <a class="page-tab" data-page="search-roadmap" aria-keyshortcuts="/" title="Global Search (press /)" href="#page=search-roadmap" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage('search-roadmap')}"><span class="pt-num">P7</span> Global Search<kbd class="pt-num search-shortcut-hint" aria-hidden="true">/</kbd></a>
       <a class="page-tab" data-page="media" href="#page=media" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage('media')}"><span class="pt-num">P8</span> Media</a>
     </nav>
   </div>

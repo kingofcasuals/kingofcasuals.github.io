@@ -391,6 +391,120 @@ try{
  await incoming.goto(base+'#cls-witch',{waitUntil:'domcontentloaded'});
  await incoming.locator('#page-classes.active #cls-witch.highlight').waitFor();
  assert.deepEqual(errors,[]);
+ // New ordinary page in this already launched browser/context, not a new launch.
+ // Avoid accumulated-history caps from the long pre-existing route journey.
+ const shortcut=await ctx.newPage();shortcut.setDefaultTimeout(12000);
+ const shortcutErrors=[];shortcut.on('pageerror',e=>shortcutErrors.push(e.message));
+ try{
+  await shortcut.goto(base+'#page=classes',{waitUntil:'domcontentloaded'});
+  const classView=shortcut.locator('#page-classes.active'),classInput=classView.locator('#classSearch');
+  const searchView=shortcut.locator('#page-search-roadmap.active'),field=searchView.locator('#search-global');
+  const staticFocus=async view=>{
+   await view.waitFor();
+   // Establish the existing static main focus precondition; the tested key
+   // itself is a genuine trusted keyboard event, not dispatchEvent.
+   await shortcut.locator('main#guide-content').focus();
+   assert.equal(await shortcut.evaluate(()=>document.activeElement===document.getElementById('guide-content')),true);
+  };
+  const state=()=>shortcut.evaluate(()=>({url:location.href,depth:history.length,query:document.getElementById('search-global')?.value,scope:document.querySelector('[data-item-scope] [aria-pressed="true"]')?.value}));
+  const focusHit=async()=>{
+   await shortcut.waitForFunction(()=>{
+    const e=document.querySelector('#page-search-roadmap.active #search-global');if(!e)return false;
+    const r=e.getBoundingClientRect(),top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+    return document.activeElement===e&&r.width>0&&r.height>0&&(innerWidth>760||r.height>=44)&&r.top>=top&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+  };
+  await classInput.waitFor();assert.equal(await shortcut.evaluate(()=>document.activeElement===document.body),true);
+  const bodyOrigin=await state();await shortcut.keyboard.press('/');await shortcut.waitForURL(base+'#page=search-roadmap');await focusHit();assert.equal((await state()).depth,bodyOrigin.depth+1);
+  await shortcut.goBack();await classView.waitFor();assert.equal((await state()).depth,bodyOrigin.depth+1);await classInput.fill('Ranger');await classInput.press('/');
+  assert.equal(await classInput.inputValue(),'Ranger/');assert.equal(new URL(shortcut.url()).hash,'#page=classes');
+  await classInput.fill('Ranger');await staticFocus(classView);
+  const before=await state();await shortcut.keyboard.press('Control+/');assert.deepEqual(await state(),before);
+  await shortcut.keyboard.press('/');await shortcut.waitForURL(base+'#page=search-roadmap');await focusHit();
+  assert.equal((await state()).depth,before.depth,'new shortcut branch replaces the forward entry');
+  await field.fill('Feeding Frenzy II');await searchView.locator('[data-eid="'+exact+'"]').waitFor();await staticFocus(searchView);
+  const patch=await state();await shortcut.keyboard.press('/');await focusHit();assert.deepEqual(await state(),patch);
+  await field.press('/');assert.equal(await field.inputValue(),'Feeding Frenzy II/');assert.equal(new URL(shortcut.url()).hash,'#page=search-roadmap');
+  await field.fill('Feeding Frenzy II');await searchView.locator('[data-eid="'+exact+'"]').waitFor();await shortcut.goBack();await classView.waitFor();assert.equal(await classInput.inputValue(),'Ranger');
+  await shortcut.goForward();await searchView.waitFor();assert.equal(await field.inputValue(),'Feeding Frenzy II');
+  // Existing alternate Search scopes keep exact state (no hash, query or
+  // history changes merely to focus their shared field).
+  for(const [scope,label] of [['items','Search item catalogue'],['filters','Search loot-filter names']]){
+   await searchView.locator('[data-item-scope] button[value="'+scope+'"]').click();
+   await field.waitFor();await shortcut.waitForFunction(s=>document.querySelector('[data-item-scope] [aria-pressed="true"]')?.value===s,scope);
+   await staticFocus(searchView);const prior=await state();assert.equal(prior.scope,scope);
+   await shortcut.keyboard.press('/');await focusHit();assert.deepEqual(await state(),prior);
+  }
+  // A genuine focused scope control and selected details rail keep the key native.
+  const patchScope=searchView.locator('[data-item-scope] button[value="patch"]');
+  await patchScope.click();await field.fill('Feeding Frenzy II');
+  const rail=searchView.locator('[data-eid="'+exact+'"]');await rail.waitFor();
+  await patchScope.focus();assert.equal(await patchScope.evaluate(e=>e===document.activeElement),true);const controlBefore=await state();await shortcut.keyboard.press('/');assert.deepEqual(await state(),controlBefore);
+  await rail.locator('.toggle-label').press('Enter');
+  await rail.locator('.entry-detail').waitFor();assert.ok(await rail.evaluate(e=>e.classList.contains('entry-rail-selected')&&e.classList.contains('open')));
+  await staticFocus(searchView);const railBefore=await state();await shortcut.keyboard.press('/');
+  assert.deepEqual(await state(),railBefore);assert.equal(await field.evaluate(e=>e===document.activeElement),false);
+  const top=shortcut.locator('nav.page-tabs-bar a[data-page="search-roadmap"]'),side=shortcut.locator('#sidebar .nav-link[data-page="search-roadmap"]');
+  assert.equal(await top.getAttribute('aria-keyshortcuts'),'/');assert.equal(await side.getAttribute('aria-keyshortcuts'),'/');
+  const hint=top.locator('kbd.search-shortcut-hint');assert.equal(await hint.getAttribute('aria-hidden'),'true');assert.equal(await hint.getAttribute('tabindex'),null);
+  assert.equal(await hint.isVisible(),false);
+  if(width===1280){
+   for(const wide of [1363,1920]){
+    await shortcut.setViewportSize({width:wide,height:936});await hint.waitFor();assert.equal(await hint.innerText(),'/');
+    await shortcut.waitForFunction(()=>{
+     const bar=document.querySelector('.page-tabs-bar'),nodes=[...bar.querySelectorAll('.page-tab')],bounds=bar.getBoundingClientRect();
+     const tab=bar.querySelector('[data-page="search-roadmap"]'),kbd=tab.querySelector('kbd'),kr=kbd.getBoundingClientRect();
+     const text=[...tab.childNodes].find(x=>x.nodeType===Node.TEXT_NODE&&x.textContent.includes('Global Search')),range=document.createRange();range.selectNode(text);
+     const label=range.getBoundingClientRect(),r=tab.getBoundingClientRect();
+     return nodes.length===8&&bar.scrollWidth<=bar.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1&&
+      nodes.every(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.left>=bounds.left-1&&q.right<=bounds.right+1&&e.contains(document.elementFromPoint(q.left+q.width/2,q.top+q.height/2));})&&
+      kr.width>0&&kr.height>0&&kr.left>=label.right&&kr.right<=r.right&&kr.top>=r.top&&kr.bottom<=r.bottom;
+    });
+   }
+   await shortcut.setViewportSize({width,height:900});
+   // Exact existing Media→P100 owner must survive a native slash while
+   // still on that paired destination. Existing old Media tests remain intact.
+   await shortcut.goto(base+'#page=media');const media=shortcut.locator('#page-media.active');await media.waitFor();
+   const patchLink=media.locator('.media-foot-links a[href="#page=p100"]');await patchLink.scrollIntoViewIfNeeded();
+   await patchLink.evaluate(link=>link.addEventListener('click',e=>{if(e.isTrusted)window.r3n1MediaY=scrollY;},{capture:true,once:true}));
+   await patchLink.click();await shortcut.locator('#page-p100.active').waitFor();
+   const mediaY=await shortcut.evaluate(()=>window.r3n1MediaY);assert.ok(Number.isFinite(mediaY));
+   await staticFocus(shortcut.locator('#page-p100.active'));const paired=await state();await shortcut.keyboard.press('/');
+   assert.deepEqual(await state(),paired);
+   await shortcut.evaluate(()=>window.addEventListener('popstate',event=>{if(event.isTrusted&&location.hash==='#page=media')window.r3n1MediaMarker=document.documentElement.hasAttribute('data-media-patch-native-return');},{capture:true,once:true}));
+   await shortcut.goBack();await media.waitFor();
+   assert.equal(await shortcut.evaluate(()=>window.r3n1MediaMarker),true);await shortcut.waitForFunction(y=>Math.abs(scrollY-y)<=8,mediaY);
+   // Cold deferred Search. A competing genuine edit while the request is
+   // held cancels the whole shortcut commit; the loaded view stays inactive.
+   await shortcut.goto('about:blank');await shortcut.goto(base+'#page=classes');await classView.waitFor();
+   let release,started,done;const response=new Promise(r=>release=r),held=new Promise(r=>started=r),settled=new Promise(r=>done=r);
+   const path='**/views/search-roadmap.*.html';
+   const hold=async route=>{started();await response;try{await route.continue();}catch{}finally{done();}};
+   await shortcut.route(path,hold);
+   try{
+    await staticFocus(classView);const prior=await state();
+    await shortcut.keyboard.press('/');await held;
+    await classInput.fill('Witch');release();await settled;
+    await shortcut.locator('#page-search-roadmap').waitFor({state:'attached'});
+    await shortcut.locator('#guide-view-status').waitFor({state:'hidden'});
+    assert.equal(await classView.count(),1);assert.equal(await classInput.inputValue(),'Witch');
+    assert.equal(await classInput.evaluate(e=>e===document.activeElement),true);assert.deepEqual(await state().then(x=>[x.url,x.depth]),[prior.url,prior.depth]);
+   }finally{release();await shortcut.unroute(path,hold);}
+   // Explicit existing Retry succeeds as ordinary P7 navigation, not a
+   // replay of a canceled shortcut focus transfer.
+   await shortcut.goto('about:blank');await shortcut.goto(base+'#page=classes');await classView.waitFor();
+   let fail=true;const one=route=>fail?route.fulfill({status:503,body:'Unavailable'}):route.continue();
+   await shortcut.route(path,one);
+   try{
+    await staticFocus(classView);await shortcut.keyboard.press('/');
+    const retry=shortcut.locator('#guide-view-retry');await retry.waitFor();
+    assert.equal(await classView.count(),1);fail=false;await retry.click();
+    await searchView.waitFor();assert.equal(new URL(shortcut.url()).hash,'#page=search-roadmap');
+    assert.equal(await field.evaluate(e=>e===document.activeElement),false);
+   }finally{await shortcut.unroute(path,one);}
+  }
+  assert.deepEqual(shortcutErrors,[]);
+ }finally{await shortcut.close();}
  console.log('PASS '+width+'px: eight separate views, one request per first visit, exact gem drawer, class link, watchlist persistence and no page errors');
  await ctx.close();
  await b.close();b=null;
