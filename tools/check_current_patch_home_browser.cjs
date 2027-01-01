@@ -265,6 +265,7 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await hf3.locator('a').count(),1);
     assert.equal(await hf3.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/25208');
     assert.deepEqual(await hf3.locator('[data-hotfix3-entry]').evaluateAll(es=>es.map(e=>e.dataset.hotfix3Entry)),["p101-hf3-copied-chaining-projectiles", "p101-hf3-shadow-illusion-tooltip", "p101-hf3-infusion-counter", "p101-hf3-marksman-snipe", "p101-hf3-enemy-impales", "p101-hf3-mastered-domain-tablets", "p101-hf3-squire-weapons", "p101-hf3-commander-full-queue", "p101-hf3-runeforging-duplicate-skill", "p101-hf3-instance-crash", "p101-hf3-castle-attacks", "p101-hf3-pale-sovereign-affinities", "p101-hf3-immortal-primates"]);
+    assert.equal(await hf3.locator('[data-hotfix3-entry="p101-hf3-marksman-snipe"]').textContent(),"Maraketh Marksman Snipe: GGG fixed Snipe’s tornado shotgunning (overlapping hits on the same enemy).");
     assert.match(await hf3.innerText(),/Restart your game client/);
     assert.match(await hf3.innerText(),/weapon mod affinities/);
     assert.match(await hf3.innerText(),/Lythara, Morwyn, the Queen in the Mists and Vasya/);

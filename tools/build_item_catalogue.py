@@ -3405,6 +3405,8 @@ def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
         ('unique:caged-mammoth:regular', 'Caged Mammoth', 'unique', 'Gloves', 'regular'): ('ef66ac0c46d21bf7fab21c91460f2d315ff60cd977e931a631052c128aa9d2c6', 'current_named_observation_101', 'a9a7e14d6fa487284e39de499c5486ce02c2dced26fa303ec51f7a1bcaf479c8', 'slam_aftershock_jagged_ground'),
         ('unique:zalatl-s-ire:regular', "Zalatl's Ire", 'unique', 'Talisman', 'regular'): ('d13ef43fbdfb8ed6d671b1bf1e05dd0cc867e71339b2f4bf9b77f07c596e25ec', 'current_named_observation_101', '4245d538741198fdcf432f73b20ec4bc694de298c999a4ef082d689a439a0fb3', 'electrocution_as_freeze'),
         ('unique:the-last-lament:regular', 'The Last Lament', 'unique', 'Crossbow', 'regular'): ('b0a01bedab0282debeafcb62da8297ec35ef4fda3dfba449ef24fe5c00d14338', 'patch_delta_101', 'd0ba8551f84df4e37b85339f7df5a70c8e36644b6ee8f3c48ca06a29e82f58c9', 'requiem_last_bolt_life_sacrifice'),
+        ('unique:blueflame-bracers:regular', 'Blueflame Bracers', 'unique', 'Gloves', 'regular'): ('399e95bfc684b04461aef72479127d40af3bba39c42406db8fc60028a954c236', 'patch_delta_101', '1759970feb24acbcc5f82b5c9855bd8af2a419387d6fb9f241f18924f6037b57', 'frostflame_ignite_volatile_ice'),
+        ('unique:keelhaul:regular', 'Keelhaul', 'unique', 'Belt', 'regular'): ('07a7df09dde5e9970ff8b88f612ce400efc57518b297dcfde3ac0e95c0e2e64c', 'patch_delta_101', '0224373071825cd63f6f9055da2f10414d4307a2921c1b703eb232efead0fd8b', 'flask_triggers_geyser'),
     }
     pin=current_hints.get(identity)
     if pin and detail_sha==pin[0] and not rec.get('historical_accessory_only') and not labels.get('named_upgrade_of') and hashlib.sha256(json_bytes(envelope.get(pin[1]))).hexdigest()==pin[2]:

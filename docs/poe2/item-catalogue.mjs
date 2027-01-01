@@ -7257,6 +7257,8 @@ function listedNamedUpgradeModifiers(g,o){
     "unique:caged-mammoth:regular":["Caged Mammoth","unique","Gloves","ef66ac0c46d21bf7fab21c91460f2d315ff60cd977e931a631052c128aa9d2c6","slam_aftershock_jagged_ground","Regular: Slam Aftershocks have a 10–20% chance to create Jagged Ground."],
     "unique:zalatl-s-ire:regular":["Zalatl's Ire","unique","Talisman","d13ef43fbdfb8ed6d671b1bf1e05dd0cc867e71339b2f4bf9b77f07c596e25ec","electrocution_as_freeze","Skills treat Electrocuted targets as Frozen and can consume Electrocution as Freeze."],
     "unique:the-last-lament:regular":["The Last Lament","unique","Crossbow","b0a01bedab0282debeafcb62da8297ec35ef4fda3dfba449ef24fe5c00d14338","requiem_last_bolt_life_sacrifice","Requiem fix: Life sacrifice starts on the last bolt, not the one before it."],
+    "unique:blueflame-bracers:regular":["Blueflame Bracers","unique","Gloves","399e95bfc684b04461aef72479127d40af3bba39c42406db8fc60028a954c236","frostflame_ignite_volatile_ice","With Frostflame active, Igniting an enemy triggers Volatile Ice."],
+    "unique:keelhaul:regular":["Keelhaul","unique","Belt","07a7df09dde5e9970ff8b88f612ce400efc57518b297dcfde3ac0e95c0e2e64c","flask_triggers_geyser","Using a Flask triggers Geyser on a nearby enemy."],
    };
    const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
    if(pin&&row.name===pin[0]&&row.kind===pin[1]&&row.slot===pin[2]&&row.detail?.sha256===pin[3]&&hint.operation===pin[4])return pin[5];
