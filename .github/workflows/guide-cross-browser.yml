@@ -228,9 +228,47 @@ jobs:
         run: |
           set -euo pipefail
           python -B tools/guide_cross_runner.py run . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$RUNNER_TEMP/cross-receipt"
+      - name: Freeze complete shard evidence
+        id: cross_receipt_freeze
+        if: ${{ !cancelled() && steps.cross_native.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/guide_cross_upload.py freeze . "$RUNNER_TEMP/cross-receipt" "$RUNNER_TEMP/cross-upload-freeze.json" >> "$GITHUB_OUTPUT"
       - name: Upload complete or failed shard evidence
         id: cross_receipt_upload
         if: ${{ always() && steps.cross_native.outcome != 'skipped' }}
+        continue-on-error: ${{ steps.cross_native.outcome == 'success' && steps.cross_receipt_freeze.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cross-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.browser }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/cross-receipt/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+      - name: Choose immutable receipt upload
+        id: cross_receipt_choice
+        if: ${{ always() && !cancelled() && steps.cross_native.outcome == 'success' }}
+        shell: bash
+        env:
+          NATIVE_OUTCOME: ${{ steps.cross_native.outcome }}
+          FREEZE_OUTCOME: ${{ steps.cross_receipt_freeze.outcome }}
+          FROZEN: ${{ steps.cross_receipt_freeze.outputs.frozen }}
+          FIRST_OUTCOME: ${{ steps.cross_receipt_upload.outcome }}
+          FIRST_ID: ${{ steps.cross_receipt_upload.outputs.artifact-id }}
+          FIRST_DIGEST: ${{ steps.cross_receipt_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$FREEZE_OUTCOME" == success && "$FROZEN" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$(python -B tools/guide_cross_upload.py check . "$RUNNER_TEMP/cross-receipt" "$RUNNER_TEMP/cross-upload-freeze.json")" == "frozen=$FROZEN" ]]
+          decision="$(python -B tools/guide_cross_upload.py choose)"
+          read -r mode first <<< "$decision"
+          [[ "$decision" == "$mode $first" && "$mode" =~ ^(initial|recovered)$ ]]
+          printf 'GUIDE_CROSS_UPLOAD_CHOICE run=%s attempt=%s engine=%s shard=%s head=%s product=%s frozen=%s mode=%s first=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$FROZEN" "$mode" "$first"
+          printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
+      - name: Recover same immutable shard evidence once
+        id: cross_receipt_recovery
+        if: ${{ !cancelled() && steps.cross_native.outcome == 'success' && steps.cross_receipt_choice.outcome == 'success' && steps.cross_receipt_choice.outputs.mode == 'recovered' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cross-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.browser }}-${{ matrix.shard }}
@@ -239,14 +277,37 @@ jobs:
           retention-days: 7
           overwrite: false
       - name: Attest immutable receipt upload in job log
-        if: ${{ always() && steps.cross_receipt_upload.outcome == 'success' }}
+        if: ${{ always() && !cancelled() && (steps.cross_native.outcome == 'success' || steps.cross_receipt_upload.outcome == 'success') }}
         shell: bash
         env:
-          RECEIPT_ARTIFACT_ID: ${{ steps.cross_receipt_upload.outputs.artifact-id }}
-          RECEIPT_ARTIFACT_DIGEST: ${{ steps.cross_receipt_upload.outputs.artifact-digest }}
+          NATIVE_OUTCOME: ${{ steps.cross_native.outcome }}
+          CHOICE_OUTCOME: ${{ steps.cross_receipt_choice.outcome }}
+          CHOSEN: ${{ steps.cross_receipt_choice.outputs.mode }}
+          FROZEN: ${{ steps.cross_receipt_freeze.outputs.frozen }}
+          FIRST_OUTCOME: ${{ steps.cross_receipt_upload.outcome }}
+          FIRST_ID: ${{ steps.cross_receipt_upload.outputs.artifact-id }}
+          FIRST_DIGEST: ${{ steps.cross_receipt_upload.outputs.artifact-digest }}
+          RECOVERY_OUTCOME: ${{ steps.cross_receipt_recovery.outcome }}
+          RECOVERY_ID: ${{ steps.cross_receipt_recovery.outputs.artifact-id }}
+          RECOVERY_DIGEST: ${{ steps.cross_receipt_recovery.outputs.artifact-digest }}
         run: |
           set -euo pipefail
-          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          if [[ "$NATIVE_OUTCOME" == success ]]; then
+            [[ "$CHOICE_OUTCOME" == success && "$FROZEN" =~ ^[a-f0-9]{64}$ ]]
+            [[ "$(python -B tools/guide_cross_upload.py check . "$RUNNER_TEMP/cross-receipt" "$RUNNER_TEMP/cross-upload-freeze.json")" == "frozen=$FROZEN" ]]
+            if [[ "$CHOSEN" == initial && "$FIRST_OUTCOME" == success && "$RECOVERY_OUTCOME" == skipped && -z "$RECOVERY_ID" && -z "$RECOVERY_DIGEST" ]]; then
+              RECEIPT_ARTIFACT_ID="$FIRST_ID"; RECEIPT_ARTIFACT_DIGEST="$FIRST_DIGEST"
+            elif [[ "$CHOSEN" == recovered && "$FIRST_OUTCOME" == failure && -z "$FIRST_ID" && -z "$FIRST_DIGEST" && "$RECOVERY_OUTCOME" == success ]]; then
+              RECEIPT_ARTIFACT_ID="$RECOVERY_ID"; RECEIPT_ARTIFACT_DIGEST="$RECOVERY_DIGEST"
+            else
+              exit 1
+            fi
+          else
+            # A failed native run retains diagnostic upload but can never qualify.
+            [[ "$FIRST_OUTCOME" == success && "$RECOVERY_OUTCOME" == skipped ]]
+            RECEIPT_ARTIFACT_ID="$FIRST_ID"; RECEIPT_ARTIFACT_DIGEST="$FIRST_DIGEST"
+          fi
+          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
           printf 'GUIDE_CROSS_ARTIFACT run=%s attempt=%s engine=%s shard=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
       - name: Qualify WebKit bundled runtime and repeat original cmd410 five times
         id: webkit_qualification
