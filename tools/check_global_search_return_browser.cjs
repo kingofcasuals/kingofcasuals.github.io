@@ -293,6 +293,93 @@ function installArcBackDiagnostic(){
    assert.equal(await pager.locator('span').innerText(),'Page 2 of 9 · 207 matches');
    assert.equal(await p.evaluate(()=>history.state?.globalSearchVisit?.parent),listKey);
    console.log('PASS '+engine+' '+width+'px: Back restores exact Search visit and scroll, new tab visit and direct Arc link unchanged');
+
+   // Fresh list visit in the existing engine/context: no old accumulated
+   // native history depth. The original complete History and filtered Search
+   // witnesses above remain intact.
+   const stability=await c.newPage();stability.setDefaultTimeout(10000);
+   const stabilityErrors=[];stability.on('pageerror',e=>stabilityErrors.push(e.message));
+   try{
+    await stability.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+    const result=stability.locator('#page-search-roadmap.active'),list=result.locator('#container-global');
+    const nav=list.locator('.result-pager').first(),all=list.locator('.entry-row[data-eid]');
+    const ids=()=>all.evaluateAll(es=>es.map(e=>e.dataset.eid));
+    const crashIds=['p101-hf9-instance-crash','p101-hf7-zalatl-s-ire-login-crash','p101-hf4-client-crashes','p101-hf3-instance-crash'];
+    const heading=list.locator('[data-stability-fixes-heading]');
+    const sectionRows=()=>heading.locator('..').locator('.entry-row[data-eid]').evaluateAll(es=>es.map(e=>e.dataset.eid));
+    const pageReady=async n=>{await nav.getByText('Page '+n+' of 64 · 1577 matches',{exact:true}).waitFor();assert.equal(await all.count(),25);};
+    await pageReady(1);
+    const oldCurrent=await stability.evaluate(()=>DATA.entries.filter(e=>e.ver==='1.0.1').map(e=>e.id));
+    assert.equal(oldCurrent.length,77);assert.deepEqual(oldCurrent.filter(id=>crashIds.includes(id)),crashIds);
+    const expected=oldCurrent.filter(id=>!crashIds.includes(id)).concat(crashIds);
+    assert.deepEqual(await ids(),expected.slice(0,25));assert.equal(await heading.count(),0);
+    // Establish a real owned Search visit by native navigation to complete
+    // History and Back; keep the old current order and all four crash records.
+    const historyMenu=stability.locator('#mobile-pages-toggle');
+    const historyFocusHit=selector=>stability.waitForFunction(sel=>{
+     const button=document.querySelector(sel);if(!button||button!==document.activeElement||button.disabled)return false;
+     const r=button.getBoundingClientRect();
+     return r.width>0&&r.height>0&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },selector);
+    if(await historyMenu.isVisible()){
+     await historyMenu.press('Enter');await stability.locator('#sidebar.open.keyboard-open').waitFor();
+     await historyFocusHit('#sidebar .nav-link[data-page="search-roadmap"]');
+     for(const id of ['archive','tips','p100']){
+      await stability.keyboard.press('Shift+Tab');
+      await historyFocusHit('#sidebar .nav-link[data-page="'+id+'"]');
+     }
+     await stability.keyboard.press('Enter');
+    }else{
+     const selector='.page-tabs-bar a[data-page="p100"]',historyTab=stability.locator(selector);
+     await historyTab.waitFor();await historyTab.focus();await historyFocusHit(selector);
+     await stability.keyboard.press('Enter');
+    }
+    const historyView=stability.locator('#page-p100.active');
+    await historyView.locator('#container-p100 [data-eid="'+oldCurrent[0]+'"]').waitFor();
+    assert.deepEqual(await historyView.locator('#container-p100 .entry-row[data-eid]').evaluateAll(es=>es.map(e=>e.dataset.eid)),oldCurrent.slice(0,25));
+    assert.equal(await historyView.locator('[data-stability-fixes-heading]').count(),0);
+    await stability.goBack();await pageReady(1);assert.deepEqual(await ids(),expected.slice(0,25));
+    assert.equal(typeof await stability.evaluate(()=>history.state?.globalSearchVisit?.key),'string');
+    const seen=[];
+    for(let n=1;n<=4;n++){
+     if(n!==1){await nav.getByRole('button',{name:/Next results/}).press('Enter');await pageReady(n);}
+     const current=(await ids()).filter(id=>oldCurrent.includes(id));
+     assert.deepEqual(current,expected.slice((n-1)*25,n*25));seen.push(...current);
+     if(n<=2)assert.equal(await heading.count(),0);
+     else{
+      await heading.waitFor();assert.equal(await heading.count(),1);
+      assert.equal(await heading.locator('h3').textContent(),'1.0.1 · Stability fixes');
+      assert.deepEqual(await sectionRows(),n===3?crashIds.slice(0,2):crashIds.slice(2));
+     }
+    }
+    assert.deepEqual(seen,expected);assert.equal(new Set(seen).size,77);
+    const page4=await ids(),visit=await stability.evaluate(()=>({key:history.state?.globalSearchVisit?.key,offset:history.state?.globalSearchVisit?.saved?.page?.offset,depth:history.length}));
+    assert.equal(typeof visit.key,'string');assert.equal(visit.offset,75);
+    const menu=stability.locator('#mobile-pages-toggle');if(await menu.isVisible())await menu.click();
+    await stability.locator('#sidebar .nav-link[data-page="archive"]').click();
+    await stability.locator('#page-archive.active').waitFor();assert.equal(new URL(stability.url()).hash,'#page=archive');assert.equal(await stability.evaluate(()=>history.length),visit.depth);
+    const focusPager=()=>stability.waitForFunction(()=>{
+     const e=document.querySelector('#container-global .result-pager button:last-child');if(!e||e.disabled||document.activeElement!==e)return false;
+     const r=e.getBoundingClientRect();
+     return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    await stability.goBack();await pageReady(4);await focusPager();assert.deepEqual(await ids(),page4);assert.equal(new URL(stability.url()).hash,'#page=search-roadmap');assert.equal(await stability.evaluate(()=>history.length),visit.depth);
+    assert.deepEqual(await sectionRows(),crashIds.slice(2));
+    assert.equal(await stability.evaluate(()=>history.state?.globalSearchVisit?.key),visit.key);
+    await stability.goForward();await stability.locator('#page-archive.active').waitFor();
+    await stability.goBack();await pageReady(4);await focusPager();assert.deepEqual(await ids(),page4);
+    // Typed lookup and explicit filters bypass the default grouping. Preserve the
+    // original exact row/label/source and the pre-existing documented-record order.
+    const input=result.locator('#search-global');await input.fill('Hotfix 9 instance crash 1.0.1');
+    const exactCrash=list.locator('[data-eid="'+crashIds[0]+'"]');await exactCrash.waitFor();
+    assert.equal(await heading.count(),0);assert.equal(await exactCrash.locator('.entry-main .badge').textContent(),'Bug fix');
+    await exactCrash.locator('.toggle-label').press('Enter');await exactCrash.locator('.entry-detail').waitFor();
+    assert.ok(await exactCrash.locator('.entry-detail a[href="https://pathofexile2.com/community/post/36526"]').count()>0);
+    await input.fill('');await result.locator('#source-global').selectOption('CHECKED');
+    await nav.getByText('Page 1 of 63 · 1567 matches',{exact:true}).waitFor();
+    assert.deepEqual(await ids(),oldCurrent.slice(0,25));assert.equal(await heading.count(),0);
+    assert.deepEqual(stabilityErrors,[]);
+   }finally{await stability.close();}
   } finally{await c.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
