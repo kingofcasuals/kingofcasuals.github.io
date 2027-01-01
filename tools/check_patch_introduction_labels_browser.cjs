@@ -57,6 +57,79 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
     assert.equal(await row(id).locator('.entry-main .e-delta').innerText(),({"p101-hf4-client-crashes":"GGG fixed two client crashes.","p101-hf3-shadow-illusion-tooltip":"GGG corrected the tooltip of Shadow Illusion granted by Gloomform. This is a wording fix, not a gameplay change."}[id]));
     await chip('New in 1.0').click();await row(id).waitFor({state:'detached'});
    }
+   // Exact current fix labels only; keep the same existing category/filter identity.
+   for(const [query,id,label,plain,source] of [
+ [
+  "Hotfix 9 instance crash 1.0.1",
+  "p101-hf9-instance-crash",
+  "Bug fix",
+  "GGG fixed one instance crash.",
+  "https://pathofexile2.com/community/post/36526"
+ ],
+ [
+  "Zalatl's Ire login crash 1.0.1",
+  "p101-hf7-zalatl-s-ire-login-crash",
+  "Bug fix",
+  "GGG fixed a bug that could crash the game on login for characters with a corrupted Zalatl’s Ire.",
+  "https://pathofexile2.com/community/post/33665"
+ ],
+ [
+  "Instance crash 1.0.1",
+  "p101-hf3-instance-crash",
+  "Bug fix",
+  "GGG fixed one instance crash.",
+  "https://pathofexile2.com/community/post/25208"
+ ],
+ [
+  "Controller gemcutting skill gem popups 1.0.1",
+  "p101-hf8-controller-gemcutting-popups",
+  "Display fix",
+  "Skill gem popups in the gemcutting interface no longer appear partially offscreen when playing with a controller.",
+  "https://pathofexile2.com/community/post/35082"
+ ],
+ [
+  "Maligaro’s Extraction 1.0.1",
+  "p101-index-fix-maligaro-extraction",
+  "Display fix",
+  "Display fix only: level 1 shown on passive screen was a display bug only.",
+  "https://pathofexile2.com/community/post/24252"
+ ],
+ [
+  "Viper’s Bite 1.0.1",
+  "p101-index-fix-viper-bite",
+  "Description fix",
+  "Description fix only: quality bonus no longer appears in Strike tab where it had no effect.",
+  "https://pathofexile2.com/community/post/24252"
+ ],
+ [
+  "Refraction I/II and Subjugation 1.0.1",
+  "p101-index-fix-banner-descriptions",
+  "Description fix",
+  "Description fix only: effects require a placed Supported Banner.",
+  "https://pathofexile2.com/community/post/24252"
+ ]
+]){
+    const reveal=async()=>{
+     const card=row(id),opener=card.locator('.toggle-label');
+     await card.waitFor();await card.scrollIntoViewIfNeeded();await opener.waitFor();await opener.focus();
+     await page.waitForFunction(({id,label})=>{
+      const card=document.querySelector('#page-search-roadmap.active #container-global [data-eid="'+id+'"]');
+      const button=card?.querySelector('.toggle-label'),tag=card?.querySelector('.entry-main .badge.b-REWORK');
+      return button===document.activeElement&&tag?.textContent===label&&tag.innerText===label.toUpperCase()&&getComputedStyle(tag).textTransform==='uppercase';
+     },{id,label});
+     await badge(id,label);
+     assert.equal(await card.locator('.entry-main .badge.b-REWORK').count(),1);
+     assert.equal(await card.locator('.entry-main .e-delta').innerText(),plain);
+     assert.equal(await card.locator('.source-line a[href="'+source+'"]').last().getAttribute('href'),source);
+    };
+    await chip('ALL').click();await search.fill(query);await reveal();
+    await chip('Reworks & fixes').click();await reveal();
+    assert.equal(await chip('Reworks & fixes').getAttribute('aria-pressed'),'true');
+    await chip('New in 1.0').click();await row(id).waitFor({state:'detached'});
+   }
+   // A real mechanical bug remains a REWORK record; do not infer display-only scope.
+   await chip('ALL').click();await search.fill('Cataclysm 1.0.1');
+   {const card=row('p101-index-fix-molten-fissure-cadence');await card.waitFor();await card.scrollIntoViewIfNeeded();await card.locator('.toggle-label').focus();await badge('p101-index-fix-molten-fissure-cadence','REWORK');}
    for(const [,id] of old){
     await page.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
     const archive=page.locator('#page-archive.active [data-eid="'+id+'"]');

@@ -3393,6 +3393,19 @@ def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
         return {}
     rec=envelope['record']
     identity=(envelope['id'],rec.get('name'),rec.get('kind'),rec.get('slot'),rec.get('variant'))
+    # Exact retained 1.0.1 defining effects, display only (not modifier search).
+    current_hints={
+        ('base:enriched-bloodstone-amulet:regular', 'Enriched Bloodstone Amulet', 'base', 'Amulet', 'regular'): ('1ca234eea2a43be55626fb4012c941d6c3724f44958eeaf5f714033341e7d3ba', 'current_native_101', '470e42f57011d951387ab9ead787eb0d36fd7200689835b70a7fc654fe77f711', 'increased_maximum_life_percent'),
+        ('base:enriched-crimson-amulet:regular', 'Enriched Crimson Amulet', 'base', 'Amulet', 'regular'): ('7dafd3c01a3f28771238ad7d1ff8357675d1b163c22ca398ccc7b71400e769fd', 'current_native_101', '1debeef65e491960c736c2af238c0b022ad4d506a120270fcf077cdc75275087', 'life_regeneration_percent_per_second'),
+        ('unique:gloomform:regular', 'Gloomform', 'unique', 'Body armour', 'regular'): ('e275378339d51ec0c99e5bb8b78f8930729c9b187fa80aecff63fee5fcb57838', 'patch_delta_101', 'd1ea9e0ed94e1cdd46a1c9df6f459147ce17dcde36542047a98d99eca9a94c64', 'sprint_hit_shadow_illusion'),
+        ('unique:zerphi-s-serape:regular', "Zerphi's Serape", 'unique', 'Body armour', 'regular'): ('40bb0562ff6241ec7b75c81d53797d2fd5e7eae17b47ab5e4eb1d2fc9dd51155', 'current_zerphi_101', 'f042890a5f0ed828909c83f33a481a8f07a7cda15a225390ddcbc2dd51254d6e', 'current_soul_life_loss'),
+        ('unique:gatecrasher:regular', 'Gatecrasher', 'unique', 'Crossbow', 'regular'): ('60c180923d08ad580fd93b2f97f29ff8affd0a7d34a2056868e3125303bc9ef1', 'current_named_observation_101', 'b63033dbaa4d57cd027e8ec93e6a927c549f15baf53a61e42847a25fa10ed685', 'physical_hits_shock_chance'),
+        ('unique:goldshaper:regular', 'Goldshaper', 'unique', 'One Hand Mace', 'regular'): ('cf1b9426014c9b20e578ea017b85caa9228e87797470149a4a80e6a4c28e2fd4', 'current_named_observation_101', 'bb820cbbfd5af1303b749298da71ad81822a204ea51e25ec5677a52c535a6c05', 'heavy_stun_molten_gold'),
+        ('unique:winter-s-bite:regular', "Winter's Bite", 'unique', 'Dagger', 'regular'): ('ac803a0d63597d0a3c9d8f0eea2f6aa3a3d469f870338d2da7f22810ea67fd4e', 'patch_delta_101', '632d05d6b4c4cdde600c6b77e59def11b0f7f75b5b6139078c5b8ff0e7e675a7', 'guaranteed_freeze_once_per_enemy'),
+    }
+    pin=current_hints.get(identity)
+    if pin and detail_sha==pin[0] and not rec.get('historical_accessory_only') and not labels.get('named_upgrade_of') and hashlib.sha256(json_bytes(envelope.get(pin[1]))).hexdigest()==pin[2]:
+        return {'card_effect_hint':{'kind':'current_named_effect','operation':pin[3],'version':'1.0.1'}}
     if identity==('unique:goldrim:regular','Goldrim','unique','Helmet','regular') and detail_sha=='4808625e7c68aaead75bf092476ad5b21d487e25e367575fc789aef9b2cd437b':
         profile=envelope.get('current_unique_profile',{})
         if (profile.get('unique_id'),profile.get('name'),profile.get('base'),profile.get('slot'),profile.get('evidence'),profile.get('pob_file'))==(50,'Goldrim','Felt Cap','Helmet','pob_repoe','helmet.lua') and profile.get('stats',[]).count(['range','+(25-35)% to all Elemental Resistances',125,['UniqueAllResistances1',639]])==1:
