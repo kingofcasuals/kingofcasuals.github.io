@@ -174,6 +174,14 @@ if(require.main===module)(async()=>{
     assert.deepEqual(detailRows,playable.map(cls=>({id:cls.id,open:false,heading:'From the 1.0 game files',
      children:['SUMMARY','UL'],attributes:cls.reviewed.map(([label,value])=>label+' — '+value),
      coach:['First night: '+cls.casual.first_session,'What to watch for: '+cls.casual.watch]})),'all ten exact base attributes and full detailed coaching, without a gem caveat');
+    assert.equal(detailRows.find(row=>row.id==='cls-ranger').coach[0],'First night: Once both gems are usable, plant a Lightning Rod. Fire Lightning Arrow at an enemy or wall near the rod. Keep moving between shots; try poison before committing gear.');
+    const rangerFirst=chapter.locator('#cls-ranger .class-guide > div').filter({hasText:'First night:'});
+    assert.equal(await rangerFirst.count(),1);
+    const rangerArrow=rangerFirst.locator('a.entity-link');
+    assert.equal(await rangerArrow.count(),1,'only the existing exact named reference is linked automatically');
+    assert.equal(await rangerArrow.getAttribute('href'),'https://poe2db.tw/us/Lightning_Arrow');
+    assert.equal(await rangerArrow.getAttribute('target'),'_blank');
+    assert.equal(await rangerArrow.getAttribute('rel'),'noopener noreferrer');
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Before choosing Enhanced Effectiveness, check you still meet gear and gem requirements: 20% less Attributes, but their inherent bonuses are doubled. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],

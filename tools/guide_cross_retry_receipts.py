@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import HTTPError,URLError
 from guide_cross_manifest import ENGINES, SHARD_COUNT, extract, assigned
+from guide_cross_upload import names_and_digest, classify
 from guide_cross_runner import executable_path, run_context, verify, toolchain_proof
 from guide_webkit_qualification import verify_receipt as verify_qualification, NAMES as QUALIFICATION_NAMES
 
@@ -159,7 +160,7 @@ def copied_execution_metadata(original,wrapper):
     assert original_group==wrapper_group or (original_group==0 and wrapper_group is None),'unexplained runner group identity change'
     assert wrapper['created_at']>=original['completed_at'],'copied wrapper predates original execution completion'
 
-def resolve_execution(attempts,latest,run,allowed_heads,engine,shard,read_job,read_step):
+def resolve_execution(attempts,latest,run,allowed_heads,engine,shard,read_job,read_step,upload_context=None):
     """Return the actual immutable execution receipt, never a wrapper alone.
 
     read_job and read_step must retrieve authenticated GitHub bytes (no
@@ -189,7 +190,7 @@ def resolve_execution(attempts,latest,run,allowed_heads,engine,shard,read_job,re
     assert original['created_at']<=original['started_at'],'claimed actual execution has wrapper-only creation timestamp'
     assert chain[-1]==wrapper,'latest wrapper disagrees with attempt enumeration'
     signature=execution_signature(original)
-    step_hashes={}
+    step_hashes={};bindings={}
     for job in chain:
         if job['id']!=original['id']:
             copied_execution_metadata(original,job)
@@ -203,12 +204,15 @@ def resolve_execution(attempts,latest,run,allowed_heads,engine,shard,read_job,re
         assert isinstance(step,bytes)
         assert marker(step.decode('utf-8',errors='strict'),run,a,engine,shard)==expected
         step_hashes[str(job['run_attempt'])]=hashlib.sha256(step).hexdigest()
+        if upload_context is not None:
+            bindings[str(job['run_attempt'])]=upload_binding(job,raw,read_step,run,a,engine,shard,*upload_context,aid,sha,step)
     assert len(step_hashes)==len(chain)
     return {'attempt':a,'original_job_id':original['id'],'wrapper_attempt':n,'wrapper_job_id':wrapper['id'],
         'artifact_id':aid,'artifact_sha256':sha,
         'execution_signature_sha256':hashlib.sha256(json.dumps(signature,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
         'full_job_sha256':hashlib.sha256(full).hexdigest(),'attestation_step_sha256_by_attempt':step_hashes,
-        'verified_job_ids_by_attempt':{str(job['run_attempt']):job['id'] for job in chain}}
+        'verified_job_ids_by_attempt':{str(job['run_attempt']):job['id'] for job in chain},
+        'upload_bindings':bindings}
 
 def check_artifact(meta,run,allowed_heads,n,engine,shard,aid,sha,qualification=False):
     assert meta['id']==aid and meta['name']==(f'webkit-qualification-{run}-{n}' if qualification else f'cross-{run}-{n}-{engine}-{shard}')
@@ -298,7 +302,7 @@ def pages(path,key):
 # may acquire a new actual execution; a native failure is never retriable.
 SETUP_STEP='Install engine-specific pinned Playwright and selected engine'
 NATIVE_STEP='Run exact commands and record real executable, timing, result and artifact'
-RECEIPT_STEPS=('Upload complete or failed shard evidence','Attest immutable receipt upload in job log')
+RECEIPT_STEPS=('Freeze complete shard evidence','Upload complete or failed shard evidence','Choose immutable receipt upload','Recover same immutable shard evidence once','Attest immutable receipt upload in job log')
 AGGREGATE_STEP='Fail closed on missing, incorrect, red or incomplete exact command coverage'
 SETUP_TIMEOUT_LINE=f"##[error]The action '{SETUP_STEP}' has timed out after 15 minutes."
 SETUP_PARENT_ERROR='RuntimeError: verified setup-only platform timeout; native coverage incomplete'
@@ -461,7 +465,7 @@ def setup_timeout_witness(job,key,run,checkout,read_job,read_step):
     for raw in (full,step):
         lines=log_lines(raw)
         assert not any(line.startswith(('GUIDE_CROSS_SETUP_COMPLETE ','GUIDE_CROSS_SETUP_SLOW ',
-            'GUIDE_CROSS_ARTIFACT ','GUIDE_WEBKIT_QUALIFICATION_ARTIFACT ','START firefox shard=','START webkit shard='))
+            'GUIDE_CROSS_ARTIFACT ','GUIDE_CROSS_UPLOAD_CHOICE ','GUIDE_WEBKIT_QUALIFICATION_ARTIFACT ','START firefox shard=','START webkit shard='))
             or 'pw:browser <launching> ' in line for line in lines),'setup timeout has native or completion evidence'
     return {'job':job['id'],'full_sha256':hashlib.sha256(full).hexdigest(),
             'step_sha256':hashlib.sha256(step).hexdigest()}
@@ -544,6 +548,96 @@ def setup_recovery_policy(attempts,latest,run,heads,checkout,attempt,aggregate,r
     # this expected map: ONLY the timed-out slot may be actual attempt2.
     return {k:2 if k==key else 1 for k in MATRIX_KEYS}
 
+
+UPLOAD_FREEZE='Freeze complete shard evidence'
+UPLOAD_FIRST='Upload complete or failed shard evidence'
+UPLOAD_CHOICE='Choose immutable receipt upload'
+UPLOAD_RECOVERY='Recover same immutable shard evidence once'
+UPLOAD_ATTEST='Attest immutable receipt upload in job log'
+UPLOAD_ERROR='##[error]Failed to CreateArtifact: Unable to make request: ENOTFOUND'
+UPLOAD_MARK=re.compile(r'GUIDE_CROSS_UPLOAD_CHOICE run=(\d+) attempt=(\d+) engine=(firefox|webkit) shard=([0-3]) head=([a-f0-9]{40}) product=([a-f0-9]{64}) frozen=([a-f0-9]{64}) mode=(initial|recovered) first=(success|failure-empty)')
+
+def upload_line(full,step,payload,job,number,mode,kind):
+    window=step_timestamp_window(job,number)
+    a=exact_timestamped_line(full,payload);b=exact_timestamped_line(step,payload)
+    # Primary success uses authenticated unique payload identity, not literal
+    # timestamp serialization equality. Recovered error evidence remains strict.
+    assert mode in ('initial','recovered') and kind in ('choice','error','final','attest')
+    print('GUIDE_CROSS_UPLOAD_TIMESTAMP_PAIR '+json.dumps({
+        'job':job['id'],'step':number,'kind':kind,'mode':mode,
+        'full':a[0],'scoped':b[0],'full_ns':a[1],'scoped_ns':b[1],
+        'delta_ns':a[1]-b[1]},sort_keys=True,separators=(',',':')),flush=True)
+    assert window[0]<=a[1]<=window[1] and window[0]<=b[1]<=window[1],'upload evidence outside exact step window'
+    if mode=='recovered':
+        assert a==b,'full and scoped upload timestamps differ'
+    return (log_lines(full).index(payload),a[1],b[1])
+
+def upload_order(*records):
+    assert all(a[0]<b[0] and a[1]<b[1] and a[2]<b[2] for a,b in zip(records,records[1:])), 'upload evidence order differs'
+
+def upload_binding(job,full,read_step,run,attempt,engine,shard,checkout,product,aid,sha,attest_raw):
+    freeze=policy_step(job,UPLOAD_FREEZE,'success')
+    first=policy_step(job,UPLOAD_FIRST,'success') # recovered first is continue-on-error
+    choice=policy_step(job,UPLOAD_CHOICE,'success')
+    attest=policy_step(job,UPLOAD_ATTEST,'success')
+    native=policy_step(job,NATIVE_STEP,'success')
+    choices=[line for line in log_lines(full) if line.startswith('GUIDE_CROSS_UPLOAD_CHOICE ')]
+    assert len(choices)==1
+    m=UPLOAD_MARK.fullmatch(choices[0]);assert m
+    r,a,e,s,h,p,frozen,mode,first_outcome=m.groups()
+    assert (int(r),int(a),e,int(s),h,p)==(run,attempt,engine,shard,checkout,product)
+    assert (mode,first_outcome) in {('initial','success'),('recovered','failure-empty')}
+    recovery=policy_step(job,UPLOAD_RECOVERY,'success' if mode=='recovered' else 'skipped')
+    assert native<freeze<first<choice<recovery<attest
+    cbytes=read_step(job['id'],choice)
+    assert isinstance(cbytes,bytes)
+    assert [line for line in log_lines(cbytes) if line.startswith('GUIDE_CROSS_UPLOAD_CHOICE ')]==choices
+    choice_record=upload_line(full,cbytes,choices[0],job,choice,mode,"choice")
+    first_raw=read_step(job['id'],first)
+    assert isinstance(first_raw,bytes)
+    final=f'Artifact cross-{run}-{attempt}-{engine}-{shard}.zip successfully finalized. Artifact ID {aid}'
+    if mode=='recovered':
+        first_record=upload_line(full,first_raw,UPLOAD_ERROR,job,first,mode,"error")
+        first_lines=log_lines(first_raw)
+        assert [line for line in first_lines if '##[error]' in line]==[UPLOAD_ERROR]
+        lo,hi=step_timestamp_window(job,first)
+        errors=[]
+        for line in raw_lines(full):
+            m=LOG_TIMESTAMP.fullmatch(line)
+            if '##[error]' not in line:continue
+            assert m,'malformed full-log error timestamp'
+            if lo<=timestamp_ns(m[1],m[2] or '')<=hi:errors.append(m[3])
+        assert errors==[UPLOAD_ERROR],'unrelated first upload error in full log'
+        assert not any(re.search(r'\bsuccessfully (?:finalized|uploaded|created)\b|\bartifact(?:-| )id[ :]+[0-9]+\b|\b(?:artifact(?:-| )digest|sha256 digest)(?: of uploaded artifact)?(?: is|:)?\s+[0-9a-f]{16,}\b',line,re.I) for line in first_lines),'ambiguous first upload'
+        picked=read_step(job['id'],recovery)
+        assert isinstance(picked,bytes)
+    else:
+        assert UPLOAD_ERROR not in log_lines(first_raw)
+        picked=first_raw
+    number=recovery if mode=='recovered' else first
+    selected_record=upload_line(full,picked,final,job,number,mode,"final")
+    assert [line for line in log_lines(picked) if 'successfully finalized' in line]==[final]
+    assert [line for line in log_lines(full) if line.startswith(f'Artifact cross-{run}-{attempt}-{engine}-{shard}.zip successfully finalized.')]==[final]
+    attestation=f'GUIDE_CROSS_ARTIFACT run={run} attempt={attempt} engine={engine} shard={shard} id={aid} sha256={sha}'
+    attest_record=upload_line(full,attest_raw,attestation,job,attest,mode,"attest")
+    if mode=='recovered':
+        upload_order(first_record,choice_record,selected_record,attest_record)
+    else:
+        upload_order(selected_record,choice_record,attest_record)
+    # Exact frozen bytes later compared with raw archive members, never inferred from upload console.
+    return {'mode':mode,'frozen':frozen,'choice_sha256':hashlib.sha256(cbytes).hexdigest(),
+            'first_sha256':hashlib.sha256(first_raw).hexdigest(),'selected_sha256':hashlib.sha256(picked).hexdigest()}
+
+def successful_inventory(artifacts,run,heads,execution_attempt):
+    required={f'cross-{run}-{execution_attempt[e,s]}-{e}-{s}' for e,s in MATRIX_KEYS}
+    required.add(f'webkit-qualification-{run}-{execution_attempt["webkit",3]}')
+    assert type(artifacts) is list and len(artifacts)==len(required)
+    assert {a['name'] for a in artifacts}==required and len({a['id'] for a in artifacts})==len(required)
+    for a in artifacts:
+        assert a['workflow_run']['id']==run and a['workflow_run']['head_sha'] in heads and a['expired'] is False
+        assert type(a['id']) is int and a['id']>0 and 0<a['size_in_bytes']<=LIMIT and re.fullmatch(r'sha256:[a-f0-9]{64}',a['digest'])
+    return {a['name']:a['id'] for a in artifacts}
+
 def aggregate(src,engine,checkout,artifact_sha,module,dest):
     context=run_context(src,checkout)
     run,n=int(context['run_id']),int(context['attempt'])
@@ -560,10 +654,12 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
     attempts={i:pages(f'{prefix}/runs/{run}/attempts/{i}/jobs','jobs') for i in range(1,n+1)}
     latest_view=pages(f'{prefix}/runs/{run}/jobs?filter=latest','jobs')
     current_job=running_aggregate(attempts[n],latest_view,run,allowed_heads,n,engine)
+    inventory=pages(f'{prefix}/runs/{run}/artifacts','artifacts')
     expected_execution_attempt=setup_recovery_policy(attempts,latest_view,run,allowed_heads,checkout,n,engine,
         lambda job_id:api(f'{prefix}/jobs/{job_id}/logs',binary=True),
         lambda job_id,step:api(f'{prefix}/jobs/{job_id}/steps/{step}/logs',binary=True),
-        lambda:pages(f'{prefix}/runs/{run}/artifacts','artifacts'))
+        lambda:inventory)
+    immutable_inventory=successful_inventory(inventory,run,allowed_heads,expected_execution_attempt)
     selected=latest_jobs(attempts,latest_view,run,allowed_heads,n)
     print(f'Current aggregate job witness: {engine} run={run} attempt={n} job={current_job}',flush=True)
     rows=extract(src/'tools/guide_cross_browser_commands.json')
@@ -573,15 +669,17 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
     for shard in range(SHARD_COUNT):
         execution=resolve_execution(attempts,selected[(engine,shard)],run,allowed_heads,engine,shard,
             lambda job_id:api(f'{prefix}/jobs/{job_id}/logs',binary=True),
-            lambda job_id,step:api(f'{prefix}/jobs/{job_id}/steps/{step}/logs',binary=True))
+            lambda job_id,step:api(f'{prefix}/jobs/{job_id}/steps/{step}/logs',binary=True),(checkout,artifact_sha))
         number=execution['attempt']
         assert number==expected_execution_attempt[(engine,shard)],'unexpected actual native execution attempt'
         aid,sha=execution['artifact_id'],execution['artifact_sha256']
         assert aid not in used;used.add(aid)
         meta=api(f'{prefix}/artifacts/{aid}')
         check_artifact(meta,run,allowed_heads,number,engine,shard,aid,sha)
+        assert immutable_inventory[meta['name']]==aid
         expected_names={'receipt.json','http.log',*(f'{i}.log' for i,_,_ in work[shard])}
         files=archive_files(api(f'{prefix}/artifacts/{aid}/zip',binary=True),sha,expected_names,meta['size_in_bytes'])
+        assert execution['upload_bindings'] and all(binding['frozen']==names_and_digest(files) for binding in execution['upload_bindings'].values())
         folder=dest/str(shard);folder.mkdir(parents=True,exist_ok=False)
         for name,raw in files.items(): (folder/name).write_bytes(raw)
         rec=strict_json(files['receipt.json']);assert rec['shard']==shard
@@ -602,6 +700,7 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
             assert qid not in used;used.add(qid)
             qm=api(f'{prefix}/artifacts/{qid}')
             check_artifact(qm,run,allowed_heads,number,engine,shard,qid,qsha,qualification=True)
+            assert immutable_inventory[qm['name']]==qid
             qfiles=archive_files(api(f'{prefix}/artifacts/{qid}/zip',binary=True),qsha,QUALIFICATION_NAMES,qm['size_in_bytes'],qualification=True)
             verify_qualification(strict_json(qfiles['receipt.json']),qfiles,{**context,'attempt':str(number)},checkout,artifact_sha,rows,exe,toolchain,hashlib.sha256((src/'tools/check_class_bookmark_planner_back_browser.cjs').read_bytes()).hexdigest())
             print(f'ATTEST separate WebKit qualification artifact {qid} sha256={qsha}; five repetitions, mapped library verified',flush=True)
@@ -618,6 +717,108 @@ def aggregate(src,engine,checkout,artifact_sha,module,dest):
         hashlib.sha256(Path(exe).read_bytes()).hexdigest(),context,expected_attempts=attempts_by_shard,expected_toolchain=toolchain)
     assert count==ENGINES[engine]
     print(f'Exact aggregate: {engine} {count} commands; selected attempts {attempts_by_shard}')
+
+def upload_proof():
+    def reject(fn):
+        try:fn()
+        except AssertionError:return
+        raise AssertionError('upload model accepted invalid evidence')
+    h='a'*40;p='b'*64;aid=77;run=99;attempt=1;engine='webkit';shard=0
+    files={'receipt.json':b'{}','http.log':b'h','1.log':b'raw'}
+    f=names_and_digest(files)
+    assert f==names_and_digest(dict(reversed(list(files.items()))))
+    assert f!=names_and_digest({**files,'1.log':b'changed'})
+    for bad in ({'receipt.json':b'{}'},{**files,'../bad':b'evil'},{**files,'1.log':'text'}):
+        reject(lambda x=bad:names_and_digest(x))
+    good='c'*64
+    assert classify('success','77',good)==('initial','success')
+    assert classify('failure','','')==('recovered','failure-empty')
+    for row in [('failure','77',''),('failure','',good),('failure','77',good),('success','',''),('success','0',good),('success','77','bad'),('skipped','',''),('cancelled','',''),('unknown','','')]:
+        reject(lambda r=row:classify(*r))
+    for kwargs in ({'native':'failure'},{'freeze':'failure'},{'cancelled':True}):
+        reject(lambda k=kwargs:classify('failure','','',**k))
+    t='2027-01-01T07:26:00Z';end='2027-01-01T07:26:06Z'
+    attestation=f'GUIDE_CROSS_ARTIFACT run={run} attempt={attempt} engine={engine} shard={shard} id={aid} sha256={good}'
+    final=f'Artifact cross-{run}-{attempt}-{engine}-{shard}.zip successfully finalized. Artifact ID {aid}'
+    def line(x,step=3):return (f'2027-01-01T07:26:{step:02d}.0292267Z '+x+'\n').encode()
+    def scenario(mode):
+        recovered=mode=='recovered'
+        mark=f'GUIDE_CROSS_UPLOAD_CHOICE run={run} attempt={attempt} engine={engine} shard={shard} head={h} product={p} frozen={f} mode={mode} first='+('failure-empty' if recovered else 'success')
+        names=[NATIVE_STEP,UPLOAD_FREEZE,UPLOAD_FIRST,UPLOAD_CHOICE,UPLOAD_RECOVERY,UPLOAD_ATTEST]
+        job={'id':100,'started_at':t,'completed_at':end,'steps':[{'name':name,'number':i+1,'status':'completed','conclusion':'skipped' if name==UPLOAD_RECOVERY and not recovered else 'success','started_at':f'2027-01-01T07:26:{i+1:02d}Z','completed_at':f'2027-01-01T07:26:{i+1:02d}Z'}for i,name in enumerate(names)]}
+        scoped={3:line(UPLOAD_ERROR if recovered else final),4:line(mark,4)}
+        if recovered:scoped[5]=line(final,5)
+        scoped[6]=line(attestation,6)
+        full=b''.join(scoped.values())
+        return job,full,scoped
+    def admit(job,full,scoped,expected_attempt=attempt,wanted=aid):
+        return upload_binding(job,full,lambda jid,n:scoped[n],run,expected_attempt,engine,shard,h,p,wanted,good,scoped[6])
+    for mode in ('initial','recovered'):
+        job,full,scoped=scenario(mode)
+        assert admit(job,full,scoped)['mode']==mode and admit(job,full,scoped)['frozen']==f
+        reject(lambda:admit(job,full,scoped,expected_attempt=2))
+        reject(lambda:admit(job,full,scoped,wanted=999))
+        for wrong in ('failure','cancelled','skipped'):
+            bad=copy.deepcopy(job);bad['steps'][0]['conclusion']=wrong
+            reject(lambda:admit(bad,full,scoped))
+        bad=copy.deepcopy(job);bad['steps'][4]['conclusion']='skipped' if mode=='recovered' else 'success'
+        reject(lambda:admit(bad,full,scoped))
+        reject(lambda:admit(job,full+scoped[4],scoped))
+        reject(lambda:admit(job,full,{**scoped,4:scoped[4].replace(h.encode(),b'd'*40)}))
+        reject(lambda:admit(job,full.replace(p.encode(),b'd'*64),scoped))
+        reject(lambda:admit(job,full,{**scoped,3:scoped[3]+line(final)}))
+        if mode=='recovered':
+            # A different structured error may trigger the bounded local upload,
+            # but is not an attested release qualification.
+            unsupported={**scoped,3:line(UPLOAD_ERROR.replace('ENOTFOUND','ECONNRESET'))}
+            reject(lambda:admit(job,b''.join(unsupported.values()),unsupported))
+            partial={**scoped,3:scoped[3]+line('Artifact ID 123')}
+            reject(lambda:admit(job,b''.join(partial.values()),partial))
+            reject(lambda:admit(job,full,{**scoped,5:line(final.replace('77','78'),5)}))
+            # Exact prior reviewer counterexamples: independent scope timestamp,
+            # unrelated error alongside ENOTFOUND, and reversed full chronology.
+            shifted={**scoped,3:scoped[3].replace(b'.0292267Z',b'.0392267Z')}
+            reject(lambda:admit(job,full,shifted))
+            quota={**scoped,3:scoped[3]+line('##[error]Quota exceeded',3)}
+            reject(lambda:admit(job,b''.join(quota.values()),quota))
+            reject(lambda:admit(job,b''.join(reversed(list(scoped.values()))),scoped))
+            reject(lambda:admit(job,full,{**scoped,6:scoped[6].replace(b'.0292267Z',b'.0292268Z')}))
+        else:
+            reject(lambda:admit(job,b''.join(reversed(list(scoped.values()))),scoped))
+    # Initial success can prove exact markers in independently serialized
+    # full/scoped step logs, but still rejects wrong windows and chronology.
+    job,full,scoped=scenario('initial')
+    independent={**scoped,3:scoped[3].replace(b'.0292267Z',b'.8000000Z'),
+                 4:scoped[4].replace(b'.0292267Z',b'.0000001Z'),
+                 6:scoped[6].replace(b'.0292267Z',b'.9999999Z')}
+    assert admit(job,full,independent)['mode']=='initial'
+    for i,bad_stamp in ((3,b'02.0292267Z'),(4,b'05.0292267Z'),(6,b'05.0292267Z')):
+        old_stamp=f'{i:02d}.0292267Z'.encode()
+        reject(lambda:admit(job,full,{**scoped,i:scoped[i].replace(old_stamp,bad_stamp)}))
+        reject(lambda:admit(job,full.replace(old_stamp,bad_stamp),scoped))
+    reject(lambda:admit(job,full,{**scoped,3:scoped[4],4:scoped[3]}))
+    reject(lambda:admit(job,full,{**scoped,4:scoped[4]+scoped[4]}))
+    # Overlapping API second buckets do not waive chronology of either stream.
+    overlap=copy.deepcopy(job)
+    overlap['steps'][2]['completed_at']='2027-01-01T07:26:04Z'
+    reverse_scoped={**scoped,3:scoped[3].replace(b'03.0292267Z',b'04.9000000Z')}
+    reject(lambda:admit(overlap,full,reverse_scoped))
+    reverse_full=full.replace(b'03.0292267Z',b'04.9000000Z')
+    reject(lambda:admit(overlap,reverse_full,scoped))
+    # Recovered branch retains exact equality for every marker, even if
+    # changed nanoseconds would be in the same authenticated step window.
+    job,full,scoped=scenario('recovered')
+    for i in (3,4,5,6):
+        reject(lambda:admit(job,full,{**scoped,i:scoped[i].replace(b'.0292267Z',b'.0292268Z')}))
+    mapping={key:1 for key in MATRIX_KEYS}
+    required={f'cross-{run}-1-{e}-{s}' for e,s in MATRIX_KEYS}|{f'webkit-qualification-{run}-1'}
+    inventory=[{'name':name,'id':i+1,'expired':False,'size_in_bytes':1,'digest':'sha256:'+good,'workflow_run':{'id':run,'head_sha':h}}for i,name in enumerate(sorted(required))]
+    assert set(successful_inventory(inventory,run,{h},mapping))==required
+    reject(lambda:successful_inventory(inventory+[inventory[0]],run,{h},mapping))
+    reject(lambda:successful_inventory(inventory[:-1],run,{h},mapping))
+    reject(lambda:successful_inventory([{**inventory[0],'id':inventory[1]['id']},*inventory[1:]],run,{h},mapping))
+    print('STATIC upload-only proof: frozen content, primary/recovery, exact ENOTFOUND first, partial/unknown/cancel/old attempt/duplicate evidence rejected.')
+
 def proof():
     # Selection and immutable archive/marker proofs only; runner's existing
     # corrupt command/native launch/log/checkout/artifact/manifest proof remains.
@@ -1078,6 +1279,7 @@ def proof():
     finally:globals()['FILE_LIMIT']=before
     rejected(lambda:signed_download('http://example.invalid/not-used'))
     rejected(lambda:signed_download('https://user:password@example.invalid/not-used'))
+    upload_proof()
     print('STATIC proof: exact initial eight, explicit attempt, latest API identity cross-check, malformed/missing/duplicate/red/wrong job, immutable archive ID/digest, stale marker and unproven copied execution rejected.')
 if __name__=='__main__':
     if sys.argv[1:]==['proof']:proof()
