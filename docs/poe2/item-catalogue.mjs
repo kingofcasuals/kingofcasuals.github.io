@@ -7244,6 +7244,21 @@ function listedNamedUpgradeModifiers(g,o){
   const hint=row.card_effect_hint;
   if(!hint||typeof hint!=='object'||Array.isArray(hint)||row.variant!=='regular'||
      row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||row.named_upgrade_of||row.filter_statuses?.includes('removed'))return null;
+  // Exact 1.0.1 defining effects use a finite display-only allowlist.
+  if(hint.kind==='current_named_effect'&&Object.keys(hint).length===3&&hint.version==='1.0.1'){
+   const pins={
+    "base:enriched-bloodstone-amulet:regular":["Enriched Bloodstone Amulet","base","Amulet","1ca234eea2a43be55626fb4012c941d6c3724f44958eeaf5f714033341e7d3ba","increased_maximum_life_percent","5–7% increased maximum Life."],
+    "base:enriched-crimson-amulet:regular":["Enriched Crimson Amulet","base","Amulet","7dafd3c01a3f28771238ad7d1ff8357675d1b163c22ca398ccc7b71400e769fd","life_regeneration_percent_per_second","Regenerates 1.5–3% of maximum Life per second."],
+    "unique:gloomform:regular":["Gloomform","unique","Body armour","e275378339d51ec0c99e5bb8b78f8930729c9b187fa80aecff63fee5fcb57838","sprint_hit_shadow_illusion","Shadow Illusion triggers without a cooldown when you’re hit while sprinting."],
+    "unique:zerphi-s-serape:regular":["Zerphi's Serape","unique","Body armour","40bb0562ff6241ec7b75c81d53797d2fd5e7eae17b47ab5e4eb1d2fc9dd51155","current_soul_life_loss","On the current version, lose 1% of maximum Life per second while you have a Soul."],
+    "unique:gatecrasher:regular":["Gatecrasher","unique","Crossbow","60c180923d08ad580fd93b2f97f29ff8affd0a7d34a2056868e3125303bc9ef1","physical_hits_shock_chance","Physical hit damage also counts toward your chance to Shock."],
+    "unique:goldshaper:regular":["Goldshaper","unique","One Hand Mace","cf1b9426014c9b20e578ea017b85caa9228e87797470149a4a80e6a4c28e2fd4","heavy_stun_molten_gold","Heavy Stun a target, then hit within 10 seconds to apply Molten Gold."],
+    "unique:winter-s-bite:regular":["Winter's Bite","unique","Dagger","ac803a0d63597d0a3c9d8f0eea2f6aa3a3d469f870338d2da7f22810ea67fd4e","guaranteed_freeze_once_per_enemy","It can guarantee Freeze only once per enemy."],
+   };
+   const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
+   if(pin&&row.name===pin[0]&&row.kind===pin[1]&&row.slot===pin[2]&&row.detail?.sha256===pin[3]&&hint.operation===pin[4])return pin[5];
+   return null;
+  }
   // Exact current currency use is display-only; no modifier-search expansion.
   if(hint.kind==='currency_use'&&Object.keys(hint).length===3&&hint.version==='1.0.1'&&
      row.kind==='currency'&&row.current_basic_currency_101===true){

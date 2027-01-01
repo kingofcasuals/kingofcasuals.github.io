@@ -663,6 +663,13 @@ def check(artifact, authored):
             require((sample['build'],sample['name'],sample['variant'],sample['fields']['reload_time_seconds'])==('1.0.0.2',row['name'],'regular',seconds) and row['crossbow_base_reload']=={'build':'1.0.0.2','seconds':seconds},'Crossbow reload evidence changed: '+id_)
         effect_hints={row['id']:row['card_effect_hint'] for row in compiled_index['items'] if 'card_effect_hint' in row}
         require(effect_hints=={
+            'base:enriched-bloodstone-amulet:regular': {'kind': 'current_named_effect', 'operation': 'increased_maximum_life_percent', 'version': '1.0.1'},
+            'base:enriched-crimson-amulet:regular': {'kind': 'current_named_effect', 'operation': 'life_regeneration_percent_per_second', 'version': '1.0.1'},
+            'unique:gloomform:regular': {'kind': 'current_named_effect', 'operation': 'sprint_hit_shadow_illusion', 'version': '1.0.1'},
+            'unique:zerphi-s-serape:regular': {'kind': 'current_named_effect', 'operation': 'current_soul_life_loss', 'version': '1.0.1'},
+            'unique:gatecrasher:regular': {'kind': 'current_named_effect', 'operation': 'physical_hits_shock_chance', 'version': '1.0.1'},
+            'unique:goldshaper:regular': {'kind': 'current_named_effect', 'operation': 'heavy_stun_molten_gold', 'version': '1.0.1'},
+            'unique:winter-s-bite:regular': {'kind': 'current_named_effect', 'operation': 'guaranteed_freeze_once_per_enemy', 'version': '1.0.1'},
             'unique:goldrim:regular': {'kind':'all_elemental_resistance','min':25,'max':35,'version':'1.0.0'},
             'base:iron-ring:regular': {'kind':'physical_attack_damage','min':1,'max':4,'level':1,'version':'1.0.1'},
             'unique:lifesprig:regular': {'kind': 'spell_skill_levels', 'min': 1, 'max': 3, 'version': '1.0.0b'},
@@ -698,6 +705,13 @@ def check(artifact, authored):
         for row in compiled_index['items']:
             if row['id'] not in effect_hints:continue
             pin={'unique:goldrim:regular':'4808625e7c68aaead75bf092476ad5b21d487e25e367575fc789aef9b2cd437b',
+                 'base:enriched-bloodstone-amulet:regular':'1ca234eea2a43be55626fb4012c941d6c3724f44958eeaf5f714033341e7d3ba',
+                 'base:enriched-crimson-amulet:regular':'7dafd3c01a3f28771238ad7d1ff8357675d1b163c22ca398ccc7b71400e769fd',
+                 'unique:gloomform:regular':'e275378339d51ec0c99e5bb8b78f8930729c9b187fa80aecff63fee5fcb57838',
+                 'unique:zerphi-s-serape:regular':'40bb0562ff6241ec7b75c81d53797d2fd5e7eae17b47ab5e4eb1d2fc9dd51155',
+                 'unique:gatecrasher:regular':'60c180923d08ad580fd93b2f97f29ff8affd0a7d34a2056868e3125303bc9ef1',
+                 'unique:goldshaper:regular':'cf1b9426014c9b20e578ea017b85caa9228e87797470149a4a80e6a4c28e2fd4',
+                 'unique:winter-s-bite:regular':'ac803a0d63597d0a3c9d8f0eea2f6aa3a3d469f870338d2da7f22810ea67fd4e',
                  'base:iron-ring:regular':'dd2a07f875ad9881e74f40e138efcdf627b91b2e1e2e5191e4bd36de2472fe1b',
                  'unique:lifesprig:regular':'b0dda2cd42da2ed1ce2e610f34a0dd9d2d2c4b4352a0aaca36c1dc794f928521',
                  'unique:wanderlust:regular':'360049e7906f5f8f112bdf4b6bdd7085d60b4b1205f32c35847c4171e0b95bd5',

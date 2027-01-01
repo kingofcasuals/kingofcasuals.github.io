@@ -73,6 +73,13 @@ const cases=[
    'base:sapphire-ring:regular': '+20–30% Cold Resistance',
    'base:topaz-ring:regular': '+20–30% Lightning Resistance',
    'base:amethyst-ring:regular': '+7–13% Chaos Resistance',
+   "base:enriched-bloodstone-amulet:regular": "5–7% increased maximum Life.",
+   "base:enriched-crimson-amulet:regular": "Regenerates 1.5–3% of maximum Life per second.",
+   "unique:gloomform:regular": "Shadow Illusion triggers without a cooldown when you’re hit while sprinting.",
+   "unique:zerphi-s-serape:regular": "On the current version, lose 1% of maximum Life per second while you have a Soul.",
+   "unique:gatecrasher:regular": "Physical hit damage also counts toward your chance to Shock.",
+   "unique:goldshaper:regular": "Heavy Stun a target, then hit within 10 seconds to apply Molten Gold.",
+   "unique:winter-s-bite:regular": "It can guarantee Freeze only once per enemy.",
   };
   const checkClosed=async(id)=>{
    await detail(id).waitFor();
@@ -136,8 +143,8 @@ const cases=[
    assert.equal(await art.count(),1);assert.ok(await art.isVisible());
    assert.ok(await art.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;}));
    assert.equal(await status.innerText(),'Showing 1–'+(siblings.length+1)+' of '+(siblings.length+1)+' matching '+(siblings.length?'items.':'item.'));
-   assert.equal(await p.locator('[data-item-effect-hint]').count(),1,name+' only the exact standard item has a closed effect');
-   for(const sibling of siblings){await detail(sibling).waitFor();assert.equal(await effect(sibling).count(),0);}
+   assert.equal(await p.locator('[data-item-effect-hint]').count(),1+siblings.filter(sibling=>Object.hasOwn(expected,sibling)).length,name+' only independently reviewed exact items have a closed effect');
+   for(const sibling of siblings){await detail(sibling).waitFor();if(Object.hasOwn(expected,sibling))await checkClosed(sibling);else assert.equal(await effect(sibling).count(),0);}
    const detailPrefix='/'+id.replaceAll(':','--')+'.';
    assert.equal(requested.filter(u=>u.includes(detailPrefix)).length,0,name+' no eager detail fetch');
    await detail(id).press('Enter');
@@ -153,11 +160,51 @@ const cases=[
    await checkClosed(id);assert.equal(await q.inputValue(),name);
    assert.ok(await detail(id).evaluate(el=>el===document.activeElement));
    await version.selectOption('all');await checkClosed(id);
-   for(const sibling of siblings)assert.equal(await effect(sibling).count(),0);
+   for(const sibling of siblings){if(Object.hasOwn(expected,sibling))await checkClosed(sibling);else assert.equal(await effect(sibling).count(),0);}
    await version.selectOption('historic');await status.getByText('No match in the item catalogue.',{exact:true}).waitFor();
    assert.equal(await p.locator('[data-item-effect-hint]').count(),0);
   }
   await version.selectOption('current');
+  // These exact current defining cues remain lazy. Each has its own detail and native Back origin.
+  const currentCues=[
+   ["Enriched Bloodstone Amulet", "base:enriched-bloodstone-amulet:regular", "[data-item-current-native101]",/5–7% increased maximum Life/],
+   ["Enriched Crimson Amulet", "base:enriched-crimson-amulet:regular", "[data-item-current-native101]",/Regenerates 1[.]5–3% of maximum Life every second/],
+   ["Gloomform", "unique:gloomform:regular", "[data-item-patch101]",/no cooldown/],
+   ["Zerphi's Serape", "unique:zerphi-s-serape:regular", "[data-zerphi101]",/Lose 1% of maximum Life per second while you have a Soul/],
+   ["Gatecrasher", "unique:gatecrasher:regular", "[data-item-current-named101]",/Physical Damage from Hits also contributes to Shock Chance/],
+   ["Goldshaper", "unique:goldshaper:regular", "[data-item-current-named101]",/Inflicts Molten Gold on Hit if you Heavy Stunned a target in the past 10 seconds/],
+   ["Winter's Bite", "unique:winter-s-bite:regular", "[data-item-patch101]",/guaranteed Freeze once per enemy/],
+  ];
+  for(const [name,id,marker,pattern] of currentCues){
+   await version.selectOption('current');await q.fill(name);
+   await checkClosed(id);
+   const shown=await p.locator('[data-item-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.itemId));
+   assert.ok(shown.includes(id));
+   const variantPeer={
+    'unique:gloomform:regular':'unique:gloomform:runemastered',
+    'unique:zerphi-s-serape:regular':'unique:zerphi-s-serape:runemastered',
+    'unique:gatecrasher:regular':'unique:gatecrasher:runeforged',
+    'unique:winter-s-bite:regular':'unique:winter-s-bite:runeforged'
+   }[id];
+   if(variantPeer){assert.ok(shown.includes(variantPeer),variantPeer);assert.equal(await effect(variantPeer).count(),0);}
+   for(const peer of shown.filter(key=>key!==id)){
+    if(Object.hasOwn(expected,peer))await checkClosed(peer);
+    else assert.equal(await effect(peer).count(),0,peer+' no inherited current effect');
+   }
+   assert.equal(await p.locator('[data-item-effect-hint]').count(),shown.filter(key=>Object.hasOwn(expected,key)).length);
+   const prefix='/'+id.replaceAll(':','--')+'.';
+   assert.equal(requested.filter(u=>u.includes(prefix)).length,0,id+' no eager detail fetch');
+   await detail(id).press('Enter');
+   const source=card(id).getByRole('region',{name:name+' item details',exact:true}).locator(marker);
+   await source.waitFor();await source.scrollIntoViewIfNeeded();
+   await p.waitForFunction(({id,marker,source,flags})=>{
+    const section=document.getElementById('item-panel-'+id)?.querySelector(marker);
+    return section?.getBoundingClientRect().height>0&&new RegExp(source,flags).test(section.innerText);
+   },{id,marker,source:pattern.source,flags:pattern.flags});
+   assert.match(await source.innerText(),pattern,id);
+   await p.goBack();await p.waitForFunction(key=>document.activeElement?.dataset.itemId===key,id);
+   await checkClosed(id);assert.equal(await q.inputValue(),name);assert.equal(await version.inputValue(),'current');
+  }
   // Every selected phrase finds only its exact reviewed summary rows; ordinary name/slot/related
   // matching still has priority. No eagerly fetched detail shard for the five rings.
   const selectedEffects={"elemental resistances":["unique:goldrim:regular","base:prismatic-ring:regular"],"fire resistance":["base:ruby-ring:regular"],"cold resistance":["base:sapphire-ring:regular"],"lightning resistance":["base:topaz-ring:regular"],"chaos resistance":["base:amethyst-ring:regular"],"maximum life":["base:bloodstone-amulet:regular"],"movement speed":["unique:wanderlust:regular"],"attack speed":["unique:quill-rain:regular"],"spell skills":["unique:lifesprig:regular"],"intimidate":["unique:blackheart:regular"],"physical damage to attacks":["base:iron-ring:regular"]};
