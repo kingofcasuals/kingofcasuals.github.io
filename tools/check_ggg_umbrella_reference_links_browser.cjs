@@ -36,10 +36,35 @@ const exact={
      assert.equal(await exactLink.getAttribute('target'),'_blank',id);
      await exactLink.focus();
      assert.ok(await exactLink.evaluate(el=>el===document.activeElement),id+' reference must remain focusable');
+     if(id==='p100-rev1210-undead-minion-type'){
+      assert.equal(await row.locator('.entry-detail a[href='+JSON.stringify(href)+']').count(),1,'verified singleton amendment has one source destination');
+      assert.equal(await exactLink.getAttribute('rel'),'noopener noreferrer');
+      const revision=row.locator('.source-line').filter({hasText:'Note revision:'});
+      assert.equal(await revision.textContent(),'Note revision: 2026-12-10 · Skill Changes. Expand the dated dropdown. Verified official passage: Undead Minion Skills.');
+      const source=row.locator('.source-line').filter({hasText:'Source:'});
+      assert.equal(await source.textContent(),'Source: GGG Dec 10 NZT amendment (prelaunch)');
+     }
      assert.equal(await row.locator('.entry-art img,[data-entry-card-art]').count(),0,id+' reference is not artwork');
      if(id==='p100-sk-sys1'){
       const family=refs.getByRole('link',{name:'Crossbows',exact:true});
       assert.equal(await family.getAttribute('href'),'https://poe2db.tw/us/Crossbows');
+     }
+    }
+    // Mixed and unverified amendment evidence are intentionally untouched.
+    const broad='https://pathofexile2.com/community/post/683#updated-patch-notes';
+    const mixed='p100-rev1210-fairgraves-curse',unverified='p100-rev1211-dance-with-death';
+    for(const id of [mixed,unverified]){
+     await page.goto(origin+'#'+id,{waitUntil:'domcontentloaded',timeout:30000});
+     const row=page.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+     const revision=row.locator('.source-line').filter({hasText:'Note revision:'});
+     const oldLink=revision.getByRole('link',{name:'Official update section ↗',exact:true});
+     await oldLink.waitFor({timeout:20000});assert.equal(await oldLink.getAttribute('href'),broad);
+     assert.equal(await row.locator('.entry-detail a[href='+JSON.stringify(broad)+']').count(),3,id+' intentionally unchanged');
+     assert.equal(await row.locator('.source-line').filter({hasText:'Source:'}).getByRole('link',{name:'Source for this change ↗',exact:true}).getAttribute('href'),broad);
+     if(id===mixed){
+      const distinct='https://pathofexile2.com/community/post/2895#:~:text=Fixed%20a%20bug%20where%20Spectral%20Fire%20from%20Fairgraves%27%20Curse%20Artillery%20Bow%20could%20Ignite';
+      const ref=row.locator('.entity-refs a[href='+JSON.stringify(distinct)+']');
+      assert.equal(await ref.count(),1);assert.equal(await ref.getAttribute('target'),'_blank');assert.equal(await ref.getAttribute('rel'),'noopener noreferrer');
      }
     }
     assert.deepEqual(externalArt,[]);

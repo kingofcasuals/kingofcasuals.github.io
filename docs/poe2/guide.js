@@ -8588,11 +8588,31 @@ function renderItemGearPreview(r){
  const sources=preview.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
  return `<details class="roll-box" data-item-gear-preview><summary><span>Gear setup (preview)</span><span class="roll-cue"></span></summary><div class="roll-body"><p>GGG announced the item by name. This setup comes from a third-party tooltip, not verified final item data.</p><p>${esc(preview.setup)}</p><p>${esc(preview.effect)}</p><p class="release-notes">${sources}</p></div></details>`;
 }
-function renderNoteRevisionDetail(r){
+// Exactly the verified singleton December 10/11 amendment mirrors below share
+// three links to the same official update section. Keep the existing entity link.
+const SHARED_AMENDMENT_LINK_IDS=new Set([
+ 'p100-mech-6','p100-rev1210-ako-s-answer','p100-rev1210-redblade-banner','p100-rev1210-fallen-formation',
+ 'p100-rev1210-acidic-concoction','p100-rev1210-wildwood-persistence','p100-rev1210-mind-phylacteries',
+ 'p100-rev1210-elemental-storm','p100-rev1210-fists-of-stone-maligaro','p100-rev1210-undead-minion-type',
+ 'p100-rev1210-sand-and-death','p100-rev1210-legacy-of-lifesprig','p100-rev1210-revealed-weakness-ui',
+ 'p100-rev1211-compound-fracture'
+]);
+function sharedAmendmentSourceLink(row,refs){
+ const url='https://pathofexile2.com/community/post/683#updated-patch-notes',n=row.notes_revision;
+ if(!SHARED_AMENDMENT_LINK_IDS.has(row.id)||row.ver!=='1.0.0'||row.steamOnly||row.currentSupportOnly||
+    !n||n.primary_verified!==true||!['2026-12-10','2026-12-11'].includes(n.date)||
+    typeof n.section!=='string'||!n.section.trim()||typeof n.passage!=='string'||!n.passage.trim()||
+    row.source_url!==url||n.official_url!==url||
+    refs!==row.references||!Array.isArray(refs)||refs.length!==1)return false;
+ const day=n.date.slice(-2),ref=refs[0];
+ return row.source_status==='Checked against original English GGG December '+day+' NZT amendment (prelaunch)'&&
+   ref.kind==='patch'&&ref.url===url&&ref.name==='GGG December '+day+' NZT amendment — '+n.section&&hasEntityReferenceLink(ref);
+}
+function renderNoteRevisionDetail(r,sharedSource=false){
  if(!r.notes_revision)return '';
  const n=r.notes_revision;
  const prior=(r.revision_history||[]).map(h=>`<p><strong>Earlier indexed name and values:</strong> ${esc(h.previous_entity)} — ${esc(h.previous_delta)}. ${esc(h.previous_detail)}</p>`).join('');
- return `<div class="source-line"><strong>Note revision:</strong> ${esc(n.date)} · ${esc(n.section)} · <a href="${esc(n.official_url)}" target="_blank" rel="noopener noreferrer">Official update section ↗</a>. Expand the dated dropdown. ${n.primary_verified?'Verified official passage':'Mirror passage'}: ${esc(n.passage)}.</div>${prior}`;
+ return `<div class="source-line"><strong>Note revision:</strong> ${esc(n.date)} · ${esc(n.section)}${sharedSource?"":` · <a href="${esc(n.official_url)}" target="_blank" rel="noopener noreferrer">Official update section ↗</a>`}. Expand the dated dropdown. ${n.primary_verified?'Verified official passage':'Mirror passage'}: ${esc(n.passage)}.</div>${prior}`;
 }
 // Local search: normalized names, aliases and familiar PoE abbreviations.
 // No external requests, dependencies, user tracking or search history.
@@ -9470,6 +9490,22 @@ function exactShortSkillResultSections(sections,eligible,scores,rawQuery,scope){
  const exactSections=sections.filter(pm=>pm&&matches(pm).some(e=>exactIds.has(e.id))).map(pm=>({...pm,exactShortSkills:true}));
  return {sections:[...exactSections,...sections],exactIds};
 }
+// Keep the four checked crash-only 1.0.1 records together in ordinary
+// Global Search browsing. Exact lookups, any active filter and full History
+// retain their existing order and scope; a changed evidence pin fails closed.
+function defaultStabilityResultSections(sections,eligible,scope){
+ const unchanged={sections,ids:new Set()};
+ if(scope.viewKey!=='global'||scope.q||scope.catSel!=='ALL'||scope.verSel!=='ALL'||scope.vFilter!=='ALL'||
+    scope.sourceFilter!=='ALL'||scope.gearFamily!=='ALL'||scope.onlyCheckedGems||scope.activeWatch||
+    scope.targetId||Object.values(scope.releaseFacets).some(Boolean)||sections[0]?.ver!=='1.0.1'||
+    sections.some(pm=>!pm||pm.currentSupportRoster||pm.exactShortSkills||pm.stabilityOnly))return unchanged;
+ const ids=new Set(['p101-hf9-instance-crash','p101-hf7-zalatl-s-ire-login-crash','p101-hf4-client-crashes','p101-hf3-instance-crash']);
+ const rows=eligible.filter(e=>ids.has(e.id));
+ if(rows.length!==ids.size||new Set(rows.map(e=>e.id)).size!==ids.size||
+    rows.some(e=>e.ver!=='1.0.1'||e.cat!=='Monsters & QoL'||ledgerVerdictLabel(e)!=='Bug fix'||
+      (e.id==='p101-hf4-client-crashes'&&!currentSingleFixCopy(e))))return unchanged;
+ return {sections:[sections[0],{...sections[0],stabilityOnly:true},...sections.slice(1)],ids};
+}
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -9576,18 +9612,20 @@ function renderPatchPage(viewKey,opts={}) {
     else sections.unshift(null);
   }
   const shortSkillOrder=exactShortSkillResultSections(sections,eligible,scores,rawQuery,{viewKey,catSel,verSel,vFilter,sourceFilter,onlyCheckedGems,targetId:opts.targetId});
+  const stabilityOrder=defaultStabilityResultSections(shortSkillOrder.sections,eligible,{viewKey,q,catSel,verSel,vFilter,sourceFilter,gearFamily,onlyCheckedGems,activeWatch,releaseFacets,targetId:opts.targetId});
   const pagePatchHeaders=new Set();
-  const blocksHtml = shortSkillOrder.sections.map(pm => {
+  const blocksHtml = stabilityOrder.sections.map(pm => {
     if(!pm){
       const page=points.slice(Math.max(0,offset-shown),Math.max(0,offset+ROW_LIMIT-shown));
       shown+=points.length;
       return page.length?pointResults(page):'';
     }
     const scopeRows = searchScope.filter(e => e.ver === pm.ver&&Boolean(e.currentSupportOnly)===Boolean(pm.currentSupportRoster));
-    if(!pm.exactShortSkills)totalInScope += scopeRows.length;
+    if(!pm.exactShortSkills&&!pm.stabilityOnly)totalInScope += scopeRows.length;
 
     const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id))&&
-     (pm.exactShortSkills?shortSkillOrder.exactIds.has(e.id):!shortSkillOrder.exactIds.has(e.id)));
+     (pm.exactShortSkills?shortSkillOrder.exactIds.has(e.id):!shortSkillOrder.exactIds.has(e.id))&&
+     (pm.stabilityOnly?stabilityOrder.ids.has(e.id):!stabilityOrder.ids.has(e.id)));
     if(catSel==='Weapons'||catSel==='Unique Items')matched.sort((a,b)=>(Number(a.verdict==='NEW')-Number(b.verdict==='NEW'))||(catSel==='Weapons'?String(a.weapon_family?.[0]||'').localeCompare(String(b.weapon_family?.[0]||'')):0)||a.entity.localeCompare(b.entity));
     // A broad Rapid Attacks family lookup should lead with its established
     // records, not present the unresolved III removal/rename as the first answer.
@@ -9613,6 +9651,7 @@ function renderPatchPage(viewKey,opts={}) {
         ?r.references?.filter(ref=>ref.kind!=="verified"||ref.url!=="https://poe2db.tw/us/Projectile_Acceleration_I")
         :r.id==="p100-sup-1"?r.references?.filter((ref,i,refs)=>ref.kind!=="verified"||
           refs.findIndex(other=>other.kind==="verified"&&other.url===ref.url)===i):r.references;
+      const sharedSource=sharedAmendmentSourceLink(r,detailReferences);
       const exactMaceArt=r.ver==='1.0.0'&&r.cat==='Weapons'&&isChecked(r)?
         (r.id==='p100-gear-weapon-torment-club'&&r.entity==='Torment Club'?'https://poe2db.tw/us/Torment_Club':
          r.id==='p100-gear-weapon-execratus-hammer'&&r.entity==='Execratus Hammer'?'https://poe2db.tw/us/Execratus_Hammer':''):'';
@@ -9649,8 +9688,8 @@ function renderPatchPage(viewKey,opts={}) {
             ${r.currentSupportOnly?renderCurrentSupportRosterDetails(r):r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderExactPatchStatsLink(r,viewKey)}
-            ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(keepLedgerDetailReferences(r,detailReferences),onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
-             <div class="source-line"><strong>Source:</strong> ${esc(playerSourceStatusLabel(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a></div>
+            ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r,sharedSource)}${renderItemGearPreview(r)}${renderEntityReferences(keepLedgerDetailReferences(r,detailReferences),onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
+             <div class="source-line"><strong>Source:</strong> ${esc(playerSourceStatusLabel(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""}${sharedSource?"":` · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a>`}</div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Remove from watchlist':'Add to watchlist'}</button>
               <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this,event)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
@@ -9667,12 +9706,12 @@ function renderPatchPage(viewKey,opts={}) {
 
     // A patch can resume below an older exact skill on the same page. Keep
     // its version visible without another set of the same links/disclosure.
-    const ordinaryPatchHeader=!pm.currentSupportRoster&&!rows.every(r=>r.steamOnly);
+    const ordinaryPatchHeader=!pm.stabilityOnly&&!pm.currentSupportRoster&&!rows.every(r=>r.steamOnly);
     const continuation=ordinaryPatchHeader&&pagePatchHeaders.has(pm.ver);
     if(ordinaryPatchHeader)pagePatchHeaders.add(pm.ver);
     return `
       <section class="patch-block">
-        ${continuation?`<div class="patch-header"><h3><span class="ver-pill">${esc(pm.ver)}</span> · More matches</h3></div>`:pm.currentSupportRoster?'<div class="patch-header" data-current-support-roster-heading><h3>Support examples · 1.0.1</h3></div>':rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
+        ${pm.stabilityOnly?`<div class="patch-header" data-stability-fixes-heading><h3><span class="ver-pill">${esc(pm.ver)}</span> · Stability fixes</h3></div>`:continuation?`<div class="patch-header"><h3><span class="ver-pill">${esc(pm.ver)}</span> · More matches</h3></div>`:pm.currentSupportRoster?'<div class="patch-header" data-current-support-roster-heading><h3>Support examples · 1.0.1</h3></div>':rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
           <div class="patch-title-wrap">
             <h3>
               <span class="ver-pill">${esc(pm.ver)}</span>
