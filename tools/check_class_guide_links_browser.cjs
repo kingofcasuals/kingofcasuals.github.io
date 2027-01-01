@@ -114,9 +114,21 @@ async function verifyLanes(page){
  const evidence=chapter.locator('.classes-sources');
  assert.equal(await evidence.count(),1);
  assert.equal(await evidence.getAttribute('open'),null);
+ const monkEvidence=evidence.locator(':scope > #monk-first-night-sources');
+ assert.equal(await monkEvidence.count(),1);assert.equal(await monkEvidence.isVisible(),false);
  await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
  assert.ok(await evidence.getByText('Based on patch notes and game data, not in-game testing.',{exact:true}).isVisible());
  assert.equal(await evidence.getByText('“Mechanics & patch changes” covers basic class mechanics and earlier patch changes, not full builds.',{exact:true}).count(),1);
+ assert.ok(await monkEvidence.isVisible());
+ assert.equal(await monkEvidence.innerText(),'Monk crystal example (1.0.1 community game data, Dec. 27): Frozen Locus ↗ · Glacial Cascade ↗');
+ const monkSources=monkEvidence.locator('a');assert.equal(await monkSources.count(),2);
+ const beforeMonkSource=await page.evaluate(()=>[location.hash,history.length]);
+ for(const [n,u] of [["Frozen Locus ↗","https://raiddex.com/en/path-of-exile-2/gems/frozen-locus"],["Glacial Cascade ↗","https://raiddex.com/en/path-of-exile-2/gems/glacial-cascade"]]){
+  const link=monkEvidence.getByRole('link',{name:n,exact:true});
+  assert.deepEqual(await link.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),[u,'_blank','noopener noreferrer']);
+  await page.keyboard.press('Tab');assert.ok(await link.evaluate(e=>document.activeElement===e));
+ }
+ assert.deepEqual(await page.evaluate(()=>[location.hash,history.length]),beforeMonkSource);
  const core=chapter.locator('#class-grid-container > .class-card > details[data-class-core-kit] > summary');
  assert.equal(await core.count(),10,'each playable class keeps its kit disclosure');
  assert.equal(await chapter.locator('#class-grid-container > .class-card').count(),10);
@@ -194,6 +206,14 @@ if(require.main===module)(async()=>{
     assert.equal(await witchFirst.innerText(),"First night: Once both gems are usable, cast Contagion on an enemy, then hit it with Essence Drain. If it dies with both active, they spread nearby. Minions? Try one setup; check Spirit.");
     assert.equal(await witchFirst.locator('a,button,input,select').count(),0,'plain existing coach; no new control or relabelled catalog link');
     assert.equal(await chapter.locator('#cls-witch .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: If you choose minions, check their Spirit cost and how well they stay alive. Blood Mage and Infernalist changed substantially in 1.0.");
+    assert.equal(detailRows.find(row=>row.id==='cls-monk').coach[0],"First night: Using a quarterstaff? Once both gems are usable, place a crystal with Frozen Locus, then aim the final spike of Glacial Cascade at it. Prefer unarmed? Look at Martial Artist.");
+    const monkFirst=chapter.locator('#cls-monk .class-guide > div').filter({hasText:'First night:'});
+    assert.equal(await monkFirst.count(),1);assert.equal(await monkFirst.isVisible(),true);
+    const monkLink=monkFirst.locator('a.entity-link');
+    assert.equal(await monkLink.count(),1);assert.equal(await monkLink.innerText(),'Glacial Cascade ↗');
+    assert.deepEqual(await monkLink.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),['https://poe2db.tw/us/Glacial_Cascade','_blank','noopener noreferrer']);
+    assert.equal(await monkFirst.locator('a,button,input,select').count(),1);
+    assert.equal(await chapter.locator('#cls-monk .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Close-range skills give you less room to miss the timing. Add a combo only once you’re landing the first hit reliably.");
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Before choosing Enhanced Effectiveness, check you still meet gear and gem requirements: 20% less Attributes, but their inherent bonuses are doubled. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],

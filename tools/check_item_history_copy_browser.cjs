@@ -86,6 +86,8 @@ const cases=[
    "unique:blueflame-bracers:regular": "With Frostflame active, Igniting an enemy triggers Volatile Ice.",
    "unique:keelhaul:regular": "Using a Flask triggers Geyser on a nearby enemy.",
    "unique:adonia-s-ego:regular": "Maximum Power Charge modifier roll: −1 to +1.",
+   "unique:candlemaker:regular": "Candlemaker’s granted Incinerate builds one stage every 0.25 seconds while channelling.",
+   "unique:the-whispering-ice:regular": "Heart of Ice chills enemies in your Presence and makes them easier to Freeze.",
   };
   const checkClosed=async(id)=>{
    await detail(id).waitFor();
@@ -186,6 +188,8 @@ const cases=[
    ["Blueflame Bracers", "unique:blueflame-bracers:regular", "[data-item-patch101] [data-named-granted-effect101=\"frostflame\"]",/With Frostflame active, Igniting an enemy triggers Volatile Ice/],
    ["Keelhaul", "unique:keelhaul:regular", "[data-item-patch101] [data-named-granted-effect101=\"geyser\"]",/Geyser triggered by flask use pulses/],
    ["Adonia's Ego", "unique:adonia-s-ego:regular", "[data-item-adonia-power-charge-roll]",/Maximum Power Charges: −1 to \+1[.]/],
+   ["Candlemaker", "unique:candlemaker:regular", "[data-item-granted-skill-101=\"candlemaker-incinerate\"]",/Candlemaker’s granted Incinerate now builds one stage every 0[.]25 seconds while channelling/],
+   ["The Whispering Ice", "unique:the-whispering-ice:regular", "[data-item-patch101] [data-named-heart-of-ice101]",/Heart of Ice chills enemies in your Presence and makes them easier to Freeze/],
   ];
   for(const [name,id,marker,pattern] of currentCues){
    try{
@@ -199,7 +203,8 @@ const cases=[
     'unique:gatecrasher:regular':'unique:gatecrasher:runeforged',
     'unique:winter-s-bite:regular':'unique:winter-s-bite:runeforged',
     'unique:caged-mammoth:regular':'unique:caged-mammoth:runemastered',
-    'unique:blueflame-bracers:regular':'unique:blueflame-bracers:runemastered'
+    'unique:blueflame-bracers:regular':'unique:blueflame-bracers:runemastered',
+    'unique:candlemaker:regular':'unique:candlemaker:runemastered'
    }[id];
    if(variantPeer){assert.ok(shown.includes(variantPeer),variantPeer);assert.equal(await effect(variantPeer).count(),0);}
    for(const peer of shown.filter(key=>key!==id)){
@@ -240,6 +245,10 @@ const cases=[
     return section?.getBoundingClientRect().height>0&&new RegExp(source,flags).test(section.innerText);
    },{id,marker,source:pattern.source,flags:pattern.flags});
    assert.match(await source.innerText(),pattern,id);
+   if(id==='unique:candlemaker:regular'||id==='unique:the-whispering-ice:regular'){
+    const expectedSources=id==='unique:candlemaker:regular'?['https://vaal.tools/skills/candlemaker_s_incinerate/','https://pathofexile2.com/community/post/24252']:['https://vaal.tools/skills/heart_of_ice/','https://poe2db.tw/us/Heart_of_Ice'];
+    assert.deepEqual(await source.locator('a').evaluateAll(es=>es.map(e=>[e.getAttribute('href'),e.target,e.rel])),expectedSources.map(href=>[href,'_blank','noopener noreferrer']));
+   }
    if(patchDetails){
     await patchSummary.press('Enter');
     assert.equal(await patchDetails.getAttribute('open'),null);
@@ -259,6 +268,10 @@ const cases=[
   }
   // Exact ordinary base and distinct Legacy socketable never inherit the current Adonia roll.
   for(const [query,id] of [['Siphoning Wand','base:siphoning-wand:regular'],["Legacy of Adonia's Ego",'socketable:legacy-of-adonia-s-ego:regular']]){
+   await q.fill(query);await detail(id).waitFor();assert.equal(await effect(id).count(),0,id);
+  }
+  // Regular current grants must never be copied to an ordinary glove/staff, a Legacy fragment or the other named Heart of Ice item.
+  for(const [query,id] of [['Sombre Gloves','base:sombre-gloves:regular'],['Legacy of Candlemaker','socketable:legacy-of-candlemaker:regular'],['Gelid Staff','base:gelid-staff:regular'],['The Pandemonius','unique:the-pandemonius:regular']]){
    await q.fill(query);await detail(id).waitFor();assert.equal(await effect(id).count(),0,id);
   }
   // Every selected phrase finds only its exact reviewed summary rows; ordinary name/slot/related

@@ -3408,6 +3408,8 @@ def confirmed_card_effect_hint(envelope,historical,labels,detail_sha):
         ('unique:blueflame-bracers:regular', 'Blueflame Bracers', 'unique', 'Gloves', 'regular'): ('399e95bfc684b04461aef72479127d40af3bba39c42406db8fc60028a954c236', 'patch_delta_101', '1759970feb24acbcc5f82b5c9855bd8af2a419387d6fb9f241f18924f6037b57', 'frostflame_ignite_volatile_ice'),
         ('unique:keelhaul:regular', 'Keelhaul', 'unique', 'Belt', 'regular'): ('07a7df09dde5e9970ff8b88f612ce400efc57518b297dcfde3ac0e95c0e2e64c', 'patch_delta_101', '0224373071825cd63f6f9055da2f10414d4307a2921c1b703eb232efead0fd8b', 'flask_triggers_geyser'),
         ('unique:adonia-s-ego:regular', "Adonia's Ego", 'unique', 'Wand', 'regular'): ('7be353056d448b6a5b8dd3b40db8fa9382ac2160e815be1f45dcff6e0743781b', 'current_adonia_power_charge_roll', '54117a4c1c8d008ff703399fa38e252797813c58ad7feb124fa6c774a07b3fa9', 'maximum_power_charge_modifier_roll'),
+        ('unique:candlemaker:regular', 'Candlemaker', 'unique', 'Gloves', 'regular'): ('d69aea7b324cd26abec395f54af0a060d10c8aebeddbe0c3414c9a7012bf0138', 'patch_delta_101', '9d8e5d5d8997ee8cc6920319adbb6bd30377fd841bff2f0a833a3c2614be7c97', 'candlemaker_incinerate_stage_gain'),
+        ('unique:the-whispering-ice:regular', 'The Whispering Ice', 'unique', 'Staff', 'regular'): ('3ca91b59c8b1ea9b73cfdaa1b94c81919bceaa0836f3cba7ab1adf68a563853d', 'patch_delta_101', 'ef3ae2578909af36dac59328cf7b4d1fbf238ffc5182c0ee872cfc4b00e72865', 'heart_of_ice_presence_chill_freeze'),
     }
     pin=current_hints.get(identity)
     if pin and detail_sha==pin[0] and not rec.get('historical_accessory_only') and not labels.get('named_upgrade_of') and hashlib.sha256(json_bytes(envelope.get(pin[1]))).hexdigest()==pin[2]:
