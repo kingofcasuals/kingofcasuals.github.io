@@ -107,7 +107,7 @@ const cases=[
    const coverage=search.locator('#global-coverage-details'),coverageTitle=coverage.locator(':scope > summary'),scopeStats=coverage.locator('#global-scope-copy');
    assert.equal(await coverage.evaluate(e=>e.open),false);assert.equal(await scopeStats.isVisible(),false);
    await coverageTitle.press('Enter');assert.ok(await scopeStats.isVisible());
-   const totals=(await scopeStats.innerText()).match(/(\d+) gems with GGG patch-note values · (\d+) gem records with numbers from any version/);
+   const totals=(await scopeStats.innerText()).match(/(\d+) gem records with GGG patch-note values · (\d+) gem records with numbers from any version/);
    await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
    assert.ok(totals);
    await source.selectOption('NUMERIC');

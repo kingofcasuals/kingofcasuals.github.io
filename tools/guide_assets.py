@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from html.parser import HTMLParser
 
 from client_numeric_assets import EMPTY as CLIENT_NUMERIC_EMPTY, DECL as CLIENT_NUMERIC_DECL, assemble_client_numeric, validate_client_numeric_output
+from current_gem_assets import (MANIFEST_EMPTY as CURRENT_GEM_MANIFEST_EMPTY, MANIFEST_DECL as CURRENT_GEM_MANIFEST_DECL, BINDINGS_EMPTY as CURRENT_GEM_BINDINGS_EMPTY, BINDINGS_DECL as CURRENT_GEM_BINDINGS_DECL, assemble_current_gems, validate_current_gem_output)
 from render_guide import VIEWS, render_view
 from gem_engraving import ASSET as ENGRAVING_ASSET, EMPTY as ENGRAVING_EMPTY, DECL as ENGRAVING_DECL, payload as engraving_payload
 
@@ -1007,6 +1008,20 @@ def externalize(root, source):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(payload)
         assets["app"] = assets["app"].replace(CLIENT_NUMERIC_EMPTY, artwork_decl("GUIDE_CLIENT_NUMERIC_ASSETS",groups),1)
+    current_manifest, current_bindings, current_payloads = assemble_current_gems(source, json.loads(ledger[1]))
+    has_current_markers = bool(CURRENT_GEM_MANIFEST_DECL.search(assets["app"]) or CURRENT_GEM_BINDINGS_DECL.search(assets["app"]))
+    if bool(current_payloads) != has_current_markers:
+        raise ValueError("Current gem assets and application declarations must be present together")
+    if has_current_markers:
+        if only(CURRENT_GEM_MANIFEST_DECL, assets["app"])[0] != CURRENT_GEM_MANIFEST_EMPTY or only(CURRENT_GEM_BINDINGS_DECL, assets["app"])[0] != CURRENT_GEM_BINDINGS_EMPTY:
+            raise ValueError("Current gem declarations must come from the build")
+        for rel, payload in current_payloads.items():
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as f:
+                f.write(payload)
+        assets["app"] = assets["app"].replace(CURRENT_GEM_MANIFEST_EMPTY, artwork_decl("GUIDE_CURRENT_GEM_MANIFEST_ASSET", current_manifest), 1)
+        assets["app"] = assets["app"].replace(CURRENT_GEM_BINDINGS_EMPTY, artwork_decl("GUIDE_CURRENT_GEM_BINDINGS", current_bindings), 1)
     if ENGRAVING_DECL.search(assets["app"]):
         if only(ENGRAVING_DECL, assets["app"])[0] != ENGRAVING_EMPTY:
             raise ValueError("Engraving path must come from the build")
@@ -1123,6 +1138,16 @@ def reassemble(root, text):
             raise ValueError("Unexpected client numeric manifest serialization")
         files.update(validate_client_numeric_output(root,groups,json.loads(only(LEDGER,data_js)[1])))
         app_js = CLIENT_NUMERIC_DECL.sub(lambda _: CLIENT_NUMERIC_EMPTY, app_js, count=1)
+    if CURRENT_GEM_MANIFEST_DECL.search(app_js) or CURRENT_GEM_BINDINGS_DECL.search(app_js):
+        manifest_marker = only(CURRENT_GEM_MANIFEST_DECL, app_js)
+        bindings_marker = only(CURRENT_GEM_BINDINGS_DECL, app_js)
+        current_manifest = json.loads(manifest_marker[1], object_pairs_hook=unique_records)
+        current_bindings = json.loads(bindings_marker[1], object_pairs_hook=unique_records)
+        if artwork_decl("GUIDE_CURRENT_GEM_MANIFEST_ASSET", current_manifest) != manifest_marker[0] or artwork_decl("GUIDE_CURRENT_GEM_BINDINGS", current_bindings) != bindings_marker[0]:
+            raise ValueError("Unexpected current gem declaration serialization")
+        files.update(validate_current_gem_output(root, current_manifest, current_bindings, json.loads(only(LEDGER, data_js)[1])))
+        app_js = CURRENT_GEM_MANIFEST_DECL.sub(lambda _: CURRENT_GEM_MANIFEST_EMPTY, app_js, count=1)
+        app_js = CURRENT_GEM_BINDINGS_DECL.sub(lambda _: CURRENT_GEM_BINDINGS_EMPTY, app_js, count=1)
     if ENGRAVING_DECL.search(app_js):
         marker = only(ENGRAVING_DECL, app_js)
         asset = ENGRAVING_ASSET.fullmatch(marker[1])
