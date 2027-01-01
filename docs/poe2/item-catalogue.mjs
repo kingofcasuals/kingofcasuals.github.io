@@ -7259,6 +7259,7 @@ function listedNamedUpgradeModifiers(g,o){
     "unique:the-last-lament:regular":["The Last Lament","unique","Crossbow","b0a01bedab0282debeafcb62da8297ec35ef4fda3dfba449ef24fe5c00d14338","requiem_last_bolt_life_sacrifice","Requiem fix: Life sacrifice starts on the last bolt, not the one before it."],
     "unique:blueflame-bracers:regular":["Blueflame Bracers","unique","Gloves","399e95bfc684b04461aef72479127d40af3bba39c42406db8fc60028a954c236","frostflame_ignite_volatile_ice","With Frostflame active, Igniting an enemy triggers Volatile Ice."],
     "unique:keelhaul:regular":["Keelhaul","unique","Belt","07a7df09dde5e9970ff8b88f612ce400efc57518b297dcfde3ac0e95c0e2e64c","flask_triggers_geyser","Using a Flask triggers Geyser on a nearby enemy."],
+    "unique:adonia-s-ego:regular":["Adonia's Ego","unique","Wand","7be353056d448b6a5b8dd3b40db8fa9382ac2160e815be1f45dcff6e0743781b","maximum_power_charge_modifier_roll","Maximum Power Charge modifier roll: −1 to +1."],
    };
    const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
    if(pin&&row.name===pin[0]&&row.kind===pin[1]&&row.slot===pin[2]&&row.detail?.sha256===pin[3]&&hint.operation===pin[4])return pin[5];
