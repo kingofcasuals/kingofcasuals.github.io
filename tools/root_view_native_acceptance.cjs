@@ -18,13 +18,18 @@ function readPins(){
  const m=JSON.parse(readRegular(oldPrefix,'manifest.json').toString('utf8'));
  A.equal(m.version,'638-v2-public');A.equal(m.product,'017fa9192160f4cc742b766031fa961b142c812f6d94fbe35f8e0c098983fca8');
  A.equal(m.main,'e83561c9457300e258e49f3a56a676d06bcce31e');
- A.deepEqual(Object.keys(m.files),['index.html','assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js','views/tips.a713b697130f99ebbe406ac907f2a43bb6cec9e42294a5a1d7eda9b7f92f3330.html','assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css']);
- A.deepEqual(Array.from(fs.readdirSync(oldPrefix)).sort(),['guide.css.gz','guide.js.gz','index.html.gz','manifest.json','tips.html.gz']);
+ A.deepEqual(Object.keys(m.files),['index.html','assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js','views/tips.a713b697130f99ebbe406ac907f2a43bb6cec9e42294a5a1d7eda9b7f92f3330.html','assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css','views/overview.deaaf9ca1e6f6ced6098b1578efe3c1360c4e39847345c9f1f000b2c47feb0c3.html']);
+ A.deepEqual(Array.from(fs.readdirSync(oldPrefix)).sort(),['guide.css.gz','guide.js.gz','index.html.gz','manifest.json','overview.html.gz','tips.html.gz']);
  A.equal(m.files['index.html'].sha,'4b4d2dc5ce90bc4e3ce84e062a83a4d9455eab87980e2e024fd3414e92ca1489');
  A.equal(m.files['index.html'].bytes,14455);
  const oldCss=m.files['assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css'];
  A.equal(oldCss.compressed,'guide.css.gz');A.equal(oldCss.compressedSize,30172);A.equal(oldCss.compressedSha,'97ed6cdfdc2843a3e346ba619e7a97e74cc37176a03354c1fa462e9551229db5');
  A.equal(oldCss.bytes,144486);A.equal(oldCss.sha,'2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e');
+ const oldOverview='views/overview.deaaf9ca1e6f6ced6098b1578efe3c1360c4e39847345c9f1f000b2c47feb0c3.html',home=m.files[oldOverview];
+ A.equal(m.views.overview,'deaaf9ca1e6f6ced6098b1578efe3c1360c4e39847345c9f1f000b2c47feb0c3');
+ A.equal(home.compressed,'overview.html.gz');A.equal(home.compressedSize,4851);A.equal(home.compressedSha,'7526280ebe7f4801f45461c3278247a6203de363e26fdb6735c6dceae56283c6');
+ A.equal(home.bytes,15396);A.equal(home.sha,'deaaf9ca1e6f6ced6098b1578efe3c1360c4e39847345c9f1f000b2c47feb0c3');
+ A.equal(home.git,'8bcbe9832516380dc572df1b1a6a72032a9be869');
  A.equal(m.closure.length,69);A.equal(new Set(m.closure.map(r=>r.path)).size,69);
  const data=new Map();
  for(const [rel,f] of Object.entries(m.files)){
@@ -45,8 +50,8 @@ function rootStyle(text,bytesFor){
  const b=bytesFor(href[0].slice(2));A.equal(digest(b),match[1]);A.equal(sri(b),integrity[0]);
  return {path:'/'+href[0].slice(2),sri:integrity[0]};
 }
-function loadCurrent(old){
- const raw=process.env.GUIDE_PREVIEW_DIR;A.ok(raw,'exact immutable preview directory required');
+function loadCurrent(old,raw=process.env.GUIDE_PREVIEW_DIR){
+ A.ok(raw,'exact immutable preview directory required');
  A.equal(fs.lstatSync(raw).isDirectory(),true);const root=fs.realpathSync(raw);
  const bytes=readRegular(root,'index.html'),text=bytes.toString('utf8');
  const marker=/\<script id="guide-view-bootstrap" data-guide-view-v1='([^']+)'>[\s\S]*?<\/script>\n/.exec(text);
@@ -71,7 +76,8 @@ function loadCurrent(old){
  }
  A.deepEqual(missing.sort(),[...old.data.keys()].filter(k=>k!=='index.html').sort());
  A.notEqual(old.m.oldApp,map.app);A.notEqual(old.m.views.tips,map.views.tips);
- for(const name of VIEW_NAMES.filter(n=>n!=='tips'))A.equal(map.views[name],old.m.views[name]);
+ A.notEqual(old.m.views.overview,map.views.overview);
+ for(const name of VIEW_NAMES.filter(n=>n!=='tips'&&n!=='overview'))A.equal(map.views[name],old.m.views[name]);
  A.equal(startup[0][0],old.m.ledger);
  for(const rel of ['tools/root_view_native_acceptance.cjs','tools/fixtures/root-view-prior-638/manifest.json',...Object.values(old.m.files).map(f=>'tools/fixtures/root-view-prior-638/'+f.compressed)])
   A.equal(fs.existsSync(path.join(root,rel)),false,'test-only file in compiled Pages output');
@@ -106,7 +112,7 @@ async function fullHit(page,selector){await page.waitForFunction(sel=>{
 module.exports=async function rootViewAcceptance(browser,engine,base){
  const old=readPins(),cur=loadCurrent(old);
  const origin=new URL(base).origin,appURL=new URL(cur.map.app,base).pathname,ledgerURL=new URL(cur.startup[0][0],base).pathname;
- const oldApp=new URL(old.m.oldApp,base).pathname,oldTips=viewPath('tips',old.m.views.tips);
+ const oldApp=new URL(old.m.oldApp,base).pathname,oldTips=viewPath('tips',old.m.views.tips),oldOverview=viewPath('overview',old.m.views.overview);
  // Search can render exact lazy entry art after mount; only existing verified
  // immutable entry-art modules are legitimate extras, never arbitrary scripts.
  const sharedArt=old.m.closure.filter(r=>/^assets\/entry-art\.[0-9a-f]{64}\.js$/.test(r.path)).map(r=>'/'+r.path);
@@ -176,7 +182,8 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
  for(const [name,body,hinted,reachable,blockedScript] of cases){
   const c=await contextFor(390),p=await c.newPage();p.setDefaultTimeout(11000);
   const t=tracker(p,base),appSeen=deferred(),earlySeen=deferred(),releaseApp=deferred(),releaseHint=deferred();
-  let first=true,hold=true,controller,legacyCssServed=0;
+  const hintPath=name==='legacy-root-new-app'?oldOverview:cur.overview;
+  let first=true,hold=true,controller,legacyCssServed=0,legacyOverviewHeld=0;
   async function legacyStyle(expected,paths){
    A.deepEqual(t.rows.filter(r=>r.type==='stylesheet'||/^\/(?:assets\/)?guide(?:\.[^/]*)?\.css$/.test(r.path)),paths.map(path=>({path,type:'stylesheet'})));
    A.equal(await p.evaluate(({path,sri})=>{
@@ -194,7 +201,13 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
      return r.fulfill({status:200,contentType:'text/css; charset=utf-8',body:b});
     }
     if(hold&&k===appURL){appSeen.resolve();await releaseApp.promise;try{return await r.continue();}catch{return;}}
-    if(hold&&k===cur.overview){earlySeen.resolve();await releaseHint.promise;try{return await r.continue();}catch{return;}}
+    if(hold&&k===hintPath){
+     const legacy=name==='legacy-root-new-app';
+     const b=legacy?old.data.get(k.slice(1)):null;
+     if(legacy){A.ok(b);legacyOverviewHeld++;}
+     earlySeen.resolve();await releaseHint.promise;
+     try{return legacy?await r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:b}):await r.continue();}catch{return;}
+    }
     return r.continue();
    });
    await p.goto(base,{waitUntil:'commit'});await bounded(appSeen.promise,name+' executing app request did not start');
@@ -218,18 +231,18 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
    A.ok(await p.locator('#mobile-pages-toggle').evaluate(e=>e.inert));A.ok(await p.locator('.pager-bar').evaluate(e=>e.inert));
    A.equal(await p.evaluate(()=>Object.hasOwn(window,'guideColdHome')),false);
    if(reachable)A.equal(await controller.evaluate(c=>c.signal.aborted),true);
-   A.deepEqual(t.views(),hinted?[cur.overview]:[]);A.deepEqual(t.reads(),hinted?[cur.overview]:[]);A.equal(t.roots(),1);scripts(t);
+   A.deepEqual(t.views(),hinted?[hintPath]:[]);A.deepEqual(t.reads(),hinted?[hintPath]:[]);A.equal(t.roots(),1);scripts(t);
    if(name==='legacy-root-new-app'){
-    A.equal(legacyCssServed,1);await legacyStyle(cur.oldStyle,[cur.oldStyle.path]);
+    A.equal(legacyCssServed,1);A.equal(legacyOverviewHeld,1);await legacyStyle(cur.oldStyle,[cur.oldStyle.path]);
    }
    await fullHit(p,'#guide-view-retry');
    // Let the held request finish/cancel before a genuine native same-URL Retry.
    hold=false;releaseHint.resolve();
    const nav=p.waitForEvent('domcontentloaded');await retry.tap();await nav;await ready(p,activeHome);
-   A.equal(p.url(),base);A.equal(t.roots(),2);A.deepEqual(t.views(),hinted?[cur.overview,cur.overview]:[cur.overview]);
+   A.equal(p.url(),base);A.equal(t.roots(),2);A.deepEqual(t.views(),hinted?[hintPath,cur.overview]:[cur.overview]);
    A.deepEqual(t.errors,[]);A.equal(await p.locator('.pager-bar').evaluate(e=>e.inert),false);scripts(t);
    if(name==='legacy-root-new-app'){
-    A.equal(legacyCssServed,1);await legacyStyle(cur.style,[cur.oldStyle.path,cur.style.path]);
+    A.equal(legacyCssServed,1);A.equal(legacyOverviewHeld,1);await legacyStyle(cur.style,[cur.oldStyle.path,cur.style.path]);
     console.log('PASS',engine,'root binding legacy rejection exact old CSS, same-root Retry exact new CSS');
    }
    console.log('PASS',engine,'root binding',name,'exact native rejection and same-root Retry');
@@ -263,7 +276,7 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
  // generation. Both tabs stay open and perform ordinary native Back/Forward.
  const c=await contextFor(390);let generation='old';
  const oldIndex=old.data.get('index.html');
- const oldMime={['/'+old.m.oldApp.slice(2)]:'application/javascript; charset=utf-8',[oldTips]:'text/html; charset=utf-8',[cur.oldStyle.path]:'text/css; charset=utf-8'};
+ const oldMime={['/'+old.m.oldApp.slice(2)]:'application/javascript; charset=utf-8',[oldTips]:'text/html; charset=utf-8',[oldOverview]:'text/html; charset=utf-8',[cur.oldStyle.path]:'text/css; charset=utf-8'};
  try{
   await allow(c,async r=>{
    const req=r.request(),k=requestPath(req);
@@ -284,7 +297,7 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
   async function openHome(isOld){
    const p=await c.newPage();p.setDefaultTimeout(11000);const t=tracker(p,base);
    await p.goto(base);await ready(p,activeHome);
-   A.deepEqual(t.views(),[cur.overview]);scripts(t,isOld?oldApp:appURL);
+   A.deepEqual(t.views(),[isOld?oldOverview:cur.overview]);scripts(t,isOld?oldApp:appURL);
    A.equal(await p.locator('#guide-view-bootstrap').count(),isOld?0:1);
    await exactStyle(p,t,isOld);
    return {p,t,isOld};
@@ -302,12 +315,12 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
    if(isOld)A.equal(await p.locator('#short-session-stop-note').count(),0);
    else A.equal(await p.locator('#short-session-stop-note').innerText(),'Checkpoints are local. Portals, cleared areas and active Waystone maps can expire.');
    await fullHit(p,choice);A.equal(await p.evaluate(()=>history.length),depth+1);
-   A.deepEqual(t.views(),[cur.overview,isOld?oldTips:cur.tips]);
+   A.deepEqual(t.views(),[isOld?oldOverview:cur.overview,isOld?oldTips:cur.tips]);
    await p.goBack();await ready(p,activeHome);await fullHit(p,'#page-overview.active #home-short-session-30');
    A.equal(p.url(),base);
    await p.goForward();await p.locator(choice).waitFor();await fullHit(p,choice);
    A.equal(new URL(p.url()).hash,'#short-session-tip-30');A.equal(await p.evaluate(()=>history.length),depth+1);
-   A.deepEqual(t.views(),[cur.overview,isOld?oldTips:cur.tips]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);scripts(t,isOld?oldApp:appURL,true);
+   A.deepEqual(t.views(),[isOld?oldOverview:cur.overview,isOld?oldTips:cur.tips]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);scripts(t,isOld?oldApp:appURL,true);
   }
   await journey(existing);await exactStyle(existing.p,existing.t,true);
   generation='old'; // rollback shell, immutable routes remain available
@@ -317,3 +330,11 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
  }finally{await c.close();}
  console.log('PASS',engine,'root binding: native exact startup, rejected mismatches and reload, old/new open tabs and immutable rollback');
 };
+
+// The same exact closure validation runs after the ordinary local/hosted build,
+// before any browser qualification. It cannot substitute for the native suite.
+if(require.main===module){
+ A.equal(process.argv.length,4);A.equal(process.argv[2],'--preflight');A.ok(process.argv[3]);
+ loadCurrent(readPins(),process.argv[3]);
+ console.log('PASS exact prior/current root-view closure preflight (static only; native still required)');
+}

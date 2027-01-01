@@ -19,7 +19,7 @@ const routes=[
  ['#home-101-hotfix3-link','#history-hotfix-101-25208','https://pathofexile2.com/community/post/25208',/Read Hotfix 3/],
  ['#home-101-hotfix2-link','#history-hotfix-101-24659','https://pathofexile2.com/community/post/24659',/Read Hotfix 2/],
  ['#home-101-hotfix-link','#history-hotfix-101-24401','https://pathofexile2.com/community/post/24401',/Read the hotfix/],
- ['#home-101-earlier-title ~ p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
+ ['section[aria-labelledby="home-101-earlier-title"] > p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
  ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-15409','https://pathofexile2.com/community/post/15409',/1\.0\.0c Hotfix 5/i],
  ['#home-101-notice-link','#history-patch-101-24252','https://pathofexile2.com/community/post/24252',/Read the 1\.0\.1 update/]
 ];
@@ -68,6 +68,24 @@ const visible=loc=>loc.evaluate(n=>{
     assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
     assert.match(await currentPanel.innerText(),/Dec 30 Hotfix 9:.*Troop nerfs, minion impale and crash fixes/);
     const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
+    const earlierGroup=earlierPanel.locator(':scope > #home-earlier-101-hotfixes'),earlierSummary=earlierGroup.locator(':scope > summary');
+    assert.equal(await earlierGroup.count(),1);assert.equal(await earlierSummary.count(),1);
+    assert.equal(await earlierSummary.innerText(),'Earlier 1.0.1 hotfixes');
+    assert.equal(await earlierGroup.evaluate(d=>d.open),false,'earlier hotfixes default closed');
+    assert.deepEqual(await earlierGroup.locator(':scope > p > a').evaluateAll(es=>es.map(e=>[e.id,e.getAttribute('href')])),
+     routes.slice(1,9).map(([selector,hash])=>[selector.slice(1),hash]));
+    for(const [selector] of routes.slice(1,9))assert.equal(await home.locator(selector).isVisible(),false);
+    const oldData=earlierPanel.locator(':scope > p [data-patch-100c-link]');
+    assert.equal(await oldData.count(),1);assert.ok(await oldData.isVisible());
+    await earlierSummary.press('Tab');
+    await p.waitForFunction(()=>document.activeElement?.matches('#page-overview.active section[aria-labelledby="home-101-earlier-title"] > p [data-patch-100c-link]'));
+    await paint(p);assert.ok(await visible(oldData),'closed earlier hotfixes skip all eight hidden links');
+    await p.keyboard.press('Shift+Tab');
+    await p.waitForFunction(()=>document.activeElement?.matches('#home-earlier-101-hotfixes > summary'));
+    await paint(p);assert.ok(await visible(earlierSummary),'native earlier-hotfix summary focused and visible');
+    assert.ok(await earlierSummary.evaluate(s=>s.getBoundingClientRect().height>=44));
+    await p.keyboard.press('Enter');assert.equal(await earlierGroup.evaluate(d=>d.open),true);
+    for(const [selector] of routes.slice(1,9))assert.ok(await home.locator(selector).isVisible());
     assert.match(await earlierPanel.innerText(),/Dec 29 Hotfix 8:.*Boss, stash-search and skill\/weapon-set fixes/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 7:.*Fixed a login crash affecting characters with a corrupted Zalatl’s Ire/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 6:.*Only the instance owner can reroll Ritual rewards in couch co-op/);
@@ -138,6 +156,19 @@ const visible=loc=>loc.evaluate(n=>{
      await p.waitForFunction(sel=>document.activeElement?.matches(sel),selector);
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
+     if(routes.slice(1,9).some(([old])=>old===selector))
+      assert.equal(await earlierGroup.evaluate(d=>d.open),true,'paired Back preserves the old-hotfix disclosure');
+     if(hash==='#history-hotfix-101-24401'){
+      // An explicit close followed by native Forward does not erase the paired return.
+      await earlierSummary.press('Enter');assert.equal(await earlierGroup.evaluate(d=>d.open),false);
+      assert.equal(await link.isVisible(),false);
+      await p.goForward({waitUntil:'commit'});await anchor.waitFor();
+      assert.equal(new URL(p.url()).hash,hash);assert(await visible(anchor),'native Forward retains exact older target');
+      await p.goBack({waitUntil:'commit'});await home.waitFor();
+      await p.waitForFunction(sel=>document.activeElement?.matches(sel),selector);await paint(p);
+      assert.equal(await earlierGroup.evaluate(d=>d.open),true);
+      assert(await visible(link),'paired Back reopens only the exact Home earlier-hotfix group');
+     }
     }
     if(width===1920&&height===900){
      // A separate pointer visit does not replay a prior keyboard return receipt.

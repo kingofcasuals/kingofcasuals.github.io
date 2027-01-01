@@ -11066,9 +11066,20 @@ document.addEventListener('click',event=>{
  history.pushState(destination,'',link.hash);
  handleHashRoute({oldURL});
 });
-// This single new History disclosure may hide the existing exact opener.
-// Only the already-authenticated paired History return may reopen it.
+// Earlier-hotfix disclosures may hide an existing exact opener.
+// Only the already-authenticated paired return may reopen its own group.
 function reopenEarlierHistoryShortcut(origin,link){
+ if(origin?.page==='overview'){
+  if(!link?.isConnected||!Object.hasOwn(topHistoryShortcuts,origin.to)||
+     !origin.to.startsWith('#history-hotfix-101-')||origin.to==='#history-hotfix-101-36526')return false;
+  const expected=topHistoryShortcuts[origin.to].replace(/^history-/,'home-').replace(/-jump$/,'-link');
+  const group=document.getElementById('home-earlier-101-hotfixes'),target=document.getElementById(origin.to.slice(1));
+  if(origin.openerId!==expected||link.id!==expected||link.getAttribute('href')!==origin.to||
+     !group?.closest('#page-overview.active')||link.closest('details')!==group||
+     target?.closest('details')!==document.getElementById('history-earlier-101-hotfixes'))return false;
+  group.open=true;
+  return true;
+ }
  if(origin?.page!=='p100'||!link?.isConnected||!Object.hasOwn(topHistoryShortcuts,origin.to)||
     topHistoryShortcuts[origin.to]!==origin.openerId||link.id!==origin.openerId||link.getAttribute('href')!==origin.to)return false;
  const group=document.getElementById('history-earlier-101-hotfixes'),target=document.getElementById(origin.to.slice(1));

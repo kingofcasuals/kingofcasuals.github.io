@@ -1,6 +1,7 @@
 from pathlib import Path
 import shutil
 import sys
+import subprocess
 from poe2_gems import emit_public_profiles
 from item_base_observations import PATH as BASE_OBSERVATIONS
 from item_range_observations import PATH as RANGE_OBSERVATIONS
@@ -126,6 +127,10 @@ def build(output):
     alias.parent.mkdir(parents=True)
     alias.write_text(LEGACY,encoding='utf-8',newline='\n')
     check_gaming_artifact(out, SOURCE)
+    # Fail before native qualification if an exact old-generation dependency
+    # is missing from the test-only fixture or the emitted shared closure.
+    subprocess.run(["node", str(ROOT / "tools/root_view_native_acceptance.cjs"),
+                    "--preflight", str(out.resolve())], check=True)
     print("Generated gaming-only Pages artifact.")
 
 if __name__=='__main__':
