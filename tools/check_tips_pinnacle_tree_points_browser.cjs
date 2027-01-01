@@ -28,9 +28,12 @@ const firstMap="After Act 6, use the World Map to reach the Ziggurat Refuge and 
    A.equal(await card.getByRole('link').getAttribute('href'),ggg);
    A.ok(await commander.getByRole('heading',{name:'Commander stopped running maps?',exact:true}).isVisible());
    A.equal(await commander.locator('p').first().innerText(),'If the queue stopped because your Commander lacked troops, it resumes automatically once the Commander can afford the next map. If your Commander can’t run a map, you can remove the assigned Waystone.');
+   A.equal(await commander.locator(':scope > p').count(),3);
+   A.equal(await commander.locator(':scope > p').nth(1).innerText(),"Open Commanders on the Atlas and check the next map’s status. “Paused: Insufficient troops to run map”? Add troops to that Commander from the reserve. “Paused: Invalid map” or “Paused: Map unavailable”? Check the destination and its Waystone.");
    A.deepEqual(await commander.locator('a').evaluateAll(es=>es.map(e=>[e.innerText,e.getAttribute('href'),e.target,e.rel])),[
     ['GGG: 1.0.1 Commander changes ↗','https://pathofexile2.com/community/post/24252','_blank','noopener noreferrer'],
-    ['GGG: 1.0.1 Hotfix 4 ↗','https://pathofexile2.com/community/post/25389','_blank','noopener noreferrer']
+    ['GGG: 1.0.1 Hotfix 4 ↗','https://pathofexile2.com/community/post/25389','_blank','noopener noreferrer'],
+    ['Commander guide (1.0.1) ↗','https://poexile.com/factions/guide/commanders/','_blank','noopener noreferrer']
    ]);
    const waystone=commander.locator('xpath=preceding-sibling::article[1]');
    A.equal(await waystone.getAttribute('id'),'tip-atlas-waystone-level');
@@ -59,13 +62,13 @@ const firstMap="After Act 6, use the World Map to reach the Ziggurat Refuge and 
    A.equal(await support.getAttribute('rel'),'noopener noreferrer');
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    // Native Tab from the original Waystone source reaches both new exact sources,
-   // then both original Commander sources in order.
+   // then both original Commander sources and the current status reference in order.
    const additions=[
     waystone.getByRole('link',{name:'Quest steps ↗',exact:true}),
     waystone.getByRole('link',{name:'Waystones and map rules ↗',exact:true})
    ];
    const sources=await commander.getByRole('link').all();
-   A.equal(sources.length,2);
+   A.equal(sources.length,3);
    await oldWaystoneSource.press('Tab');
    for(const [i,source] of [...additions,...sources].entries()){
     if(i)await p.keyboard.press('Tab');

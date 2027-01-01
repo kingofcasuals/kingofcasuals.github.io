@@ -1075,6 +1075,116 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      throw error;
     }
    }finally{await sequentialContext.close();}
+   // Separate reader journey: Gear stays open and the CTA is reached by real
+   // native Tab order, never by forcing its focus or scrolling it into view.
+   const gearContext=await b.newContext({viewport:{width:1363,height:936},reducedMotion:'no-preference'});
+   let reader=null;
+   try{
+    reader=await gearContext.newPage();const id='crafting-basics-page';
+    await reader.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await installStandaloneTrace(reader);
+    await reader.goto(base);await reader.locator('#page-overview.active').waitFor({state:'visible'});
+    await reader.getByRole('link',{name:'P5 Tips',exact:true}).press('Enter');
+    await reader.waitForURL(base+'#page=tips');
+    const gear=reader.locator('#page-tips.active #tips-gear-passive-checks');
+    const group=gear.locator(':scope > summary');
+    assert.equal(await gear.evaluate(e=>e.open),false);
+    await group.press('Enter');await reader.locator('#tip-unwanted-gear').waitFor({state:'visible'});
+    assert.equal(await gear.evaluate(e=>e.open),true);
+    assert.ok(await group.evaluate(e=>e===document.activeElement));
+    const visited=[];
+    for(let i=0;i<46;i++){
+     await reader.keyboard.press('Tab');
+     const step=await reader.evaluate(()=>({id:document.activeElement?.id||'',text:document.activeElement?.textContent?.trim()||'',inside:!!document.activeElement?.closest('#page-tips.active')}));
+     assert.ok(step.inside,JSON.stringify({step,visited}));visited.push(step);
+     if(step.id===id)break;
+    }
+    assert.equal(visited.at(-1)?.id,id,JSON.stringify(visited));
+    const ordered=visited.map(e=>e.id||e.text);
+    const required=['Salvage and disenchant ↗','Finding the Forge ↗','GGG trading FAQ ↗','tip-crafting-artificer-s-orb','tip-crafting-gemcutter-s-prism','tip-crafting-blacksmith-s-whetstone','tip-crafting-orb-of-transmutation','tip-crafting-orb-of-augmentation','tip-crafting-regal-orb','tip-crafting-exalted-orb','tip-crafting-orb-of-alchemy','tip-crafting-chaos-orb','tip-crafting-divine-orb','tips-old-build-patch-history',id];
+    let prior=-1;for(const key of required){const i=ordered.indexOf(key);assert.ok(i>prior,JSON.stringify({key,ordered}));prior=i;}
+    function gearOpenWitness({id,origin=null,arrived=null,settle=false}){
+     const link=document.getElementById(id),r=link?.getBoundingClientRect(),nav=window.navigation,e=nav?.currentEntry;
+     const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+     const node=link?.closest('#page-tips.active'),m=e?.getState()?.tipsStandaloneOrigin,
+      state=node&&[...node.querySelectorAll('details')].filter(x=>x.compareDocumentPosition(link)&Node.DOCUMENT_POSITION_FOLLOWING).map(x=>[x.id,x.open]);
+     const ids=['tips-first-session','tips-returning-player','campaign-bonus-clip','act1-permanent-rewards','act2-permanent-rewards','act3-permanent-rewards','act4-permanent-rewards','act5-permanent-rewards','act6-permanent-rewards','tips-combat-controller-controls','tips-gear-passive-checks','tips-atlas-maps-league-bosses','gem-reshaping-details','original-launch-reference','launch-plan','tips-short-session'];
+     const sample={id,y:scrollY,top:r?.top??null,bottom:r?.bottom??null,docTop:r?r.top+scrollY:null,left:r?.left??null,right:r?.right??null,edge,
+      focus:document.activeElement===link,hit:!!r&&link.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),
+      hash:location.hash,url:location.href,key:e?.key??null,index:e?.index??null,state,entryURL:e?.url??null};
+     const good=!!(r&&node&&e&&sample.key&&Number.isInteger(sample.index)&&sample.hash==='#page=tips'&&sample.entryURL===sample.url&&
+      innerWidth===1363&&innerHeight===936&&sample.focus&&sample.hit&&r.width>0&&r.height>0&&r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&
+      document.documentElement.scrollWidth<=innerWidth+1&&Array.isArray(state)&&state.length===16&&
+      state.every(([name,open],i)=>name===ids[i]&&open===(name==='tips-gear-passive-checks')));
+     if(origin){
+      const next=e&&nav.entries()[e.index+1];
+      return good&&sample.key===origin.key&&sample.index===origin.index&&sample.url===origin.url&&
+       JSON.stringify(state)===JSON.stringify(origin.state)&&JSON.stringify(m?.disclosures)===JSON.stringify(origin.state)&&
+       m?.id===id&&m.key===origin.key&&m.destinationKey===arrived.key&&next?.key===arrived.key&&next.index===arrived.index&&next.url===arrived.url&&
+       Math.abs(sample.y-origin.y)<=8&&Math.abs(sample.top-origin.top)<=8&&Math.abs(sample.docTop-origin.docTop)<=8?sample:false;
+     }
+     if(!settle)return good?sample:false;
+     if(!good){delete window.kocGearOpenGeometry;return false;}
+     const samples=[...(window.kocGearOpenGeometry||[]),sample].slice(-4);window.kocGearOpenGeometry=samples;
+     const fields=['y','top','bottom','left','right','edge','docTop'];
+     const stable=samples.length===4&&fields.every(k=>Math.max(...samples.map(x=>x[k]))-Math.min(...samples.map(x=>x[k]))<=.25)&&
+      samples.every(x=>x.key===sample.key&&x.index===sample.index&&x.url===sample.url&&JSON.stringify(x.state)===JSON.stringify(state));
+     return stable?{sample,samples}:false;
+    }
+    const originWait=await reader.waitForFunction(gearOpenWitness,{id,settle:true},{polling:'raf',timeout:30000});
+    const {sample:origin,samples}=await originWait.jsonValue();await originWait.dispose();
+    await reader.evaluate(()=>{delete window.kocGearOpenGeometry;});
+    assert.equal(samples.length,4);
+    assert.ok(samples.every(x=>['y','top','bottom','left','right','edge','docTop'].every(k=>Math.abs(x[k]-origin[k])<=.25)),JSON.stringify({origin,samples}));
+    const independent=await reader.evaluate(gearOpenWitness,{id});
+    assert.ok(independent&&independent.key===origin.key&&independent.index===origin.index&&independent.url===origin.url&&['y','top','bottom','left','right','edge','docTop'].every(k=>Math.abs(independent[k]-origin[k])<=.25),JSON.stringify({origin,independent}));
+    assert.ok(origin.y>100&&origin.url===base+'#page=tips');
+    const witness='koc-test-gear-open-crafting-enter-v1';
+    const link=reader.locator('#page-tips.active #'+id);
+    await link.evaluate((el,key)=>{
+     sessionStorage.setItem(key,'[]');
+     sessionStorage.setItem('koc-test-standalone-return-trace-v1','[]');
+     const measure=e=>{
+      const r=el.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+      const rows=JSON.parse(sessionStorage.getItem(key)||'[]');
+      rows.push({type:e.type,trusted:e.isTrusted,exact:e.target===el&&document.activeElement===el,detail:e.detail??null,prevented:e.defaultPrevented,y:scrollY,top:r.top,hit:r.top>=edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+      sessionStorage.setItem(key,JSON.stringify(rows.slice(-2)));
+     };
+     el.addEventListener('keydown',e=>{if(e.key==='Enter')measure(e);},{capture:true});
+     el.addEventListener('click',measure,{capture:true,once:true});
+    },witness);
+    await reader.keyboard.press('Enter');
+    await reader.waitForURL(craftingLanding);
+    await reader.getByRole('heading',{level:1,name:'PoE 2 crafting basics',exact:true}).waitFor({state:'visible'});
+    assert.equal(await reader.locator('link[rel=canonical]').getAttribute('href'),'https://kingofcasuals.github.io/crafting-basics/');
+    assert.equal(await reader.locator('script').count(),0);
+    const entered=await reader.evaluate(key=>JSON.parse(sessionStorage.getItem(key)||'[]'),witness);
+    assert.deepEqual(entered.map(e=>[e.type,e.trusted,e.exact,e.prevented,e.hit]),[['keydown',true,true,false,true],['click',true,true,false,true]]);
+    assert.ok(entered[1].detail===0||(engine==='firefox'&&entered[1].detail===1),JSON.stringify({engine,entered}));
+    assert.ok(entered.every(e=>Math.abs(e.y-origin.y)<=8&&Math.abs(e.top-origin.top)<=8),JSON.stringify({origin,entered}));
+    const arrived=await reader.evaluate(()=>{const e=navigation.currentEntry;return {key:e.key,index:e.index,previous:navigation.entries()[e.index-1]?.key,url:location.href};});
+    assert.ok(arrived.key);assert.equal(arrived.index,origin.index+1);assert.equal(arrived.previous,origin.key);assert.equal(arrived.url,craftingLanding);
+    await reader.goBack({waitUntil:'domcontentloaded'});await reader.waitForURL(base+'#page=tips');
+    const restored=await reader.waitForFunction(gearOpenWitness,{id,origin,arrived},{polling:'raf',timeout:30000});
+    const result=await restored.jsonValue();await restored.dispose();
+    assert.ok(result.focus&&result.hit&&result.state[10][1],JSON.stringify({origin,result}));
+    assert.equal(await gear.evaluate(e=>e.open),true);
+    await reader.keyboard.press('Tab');assert.equal(await reader.evaluate(()=>document.activeElement?.textContent.trim()),'New to PoE? A few terms that will help');
+    assert.equal(await reader.evaluate(()=>navigation.currentEntry.getState()?.tipsStandaloneOrigin),undefined);
+   }catch(error){
+    try{
+     const final=reader&&await Promise.race([reader.evaluate(()=>{
+      const link=document.getElementById('crafting-basics-page'),r=link?.getBoundingClientRect(),entry=window.navigation?.currentEntry;
+      const marker=entry?.getState()?.tipsStandaloneOrigin;
+      const trace=JSON.parse(sessionStorage.getItem('koc-test-standalone-return-trace-v1')||'[]');
+      return {hash:location.hash,active:document.activeElement?.id||document.activeElement?.tagName,y:scrollY,
+       rect:r&&[r.x,r.y,r.width,r.height],gear:document.getElementById('tips-gear-passive-checks')?.open??null,
+       key:entry?.key??null,index:entry?.index??null,marker:marker&&{id:marker.id,key:marker.key,destinationKey:marker.destinationKey??null},trace:trace.slice(-24)};
+     }),new Promise(resolve=>setTimeout(()=>resolve({diagnosticError:'DOM sample unavailable after 1000ms'}),1000))]);
+     console.error('Gear-open native crafting reader journey failure',JSON.stringify({engine,final}));
+    }catch(diagnosticError){console.error('Gear-open journey diagnostic unavailable',String(diagnosticError.message).slice(0,180));}
+    throw error;
+   }finally{await gearContext.close();}
   }
   await p.close(); console.log('PASS',engine,width,'standalone crafting basics, exact ranged version, Scrying Pool, five Act 1 rewards, four Act 2 rewards, five Act 3 rewards, six Act 4 route rows, four Act 5 rewards, two Act 6 rewards, four item lines plus two-handed control');
  }
