@@ -45,6 +45,34 @@ const topic='Feeding Frenzy II',id='p100-sup-12-feeding-frenzy-ii',key='emp1241-
   await resumed.press('Enter');
   a.equal(await announcement.textContent(),'Removed from watchlist.');a.equal((await read()).length,19);
   a.equal(await guideStatus.textContent(),'');
+
+  // A stale result can neither add nor remove from an older saved snapshot.
+  const staleMessage='Saved topics may have changed. Reload this page before editing your watchlist.';
+  const other=await p.context().newPage();
+  try{
+   other.setDefaultTimeout(12000);
+   await other.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   await other.goto(base+'#watchlist',{waitUntil:'domcontentloaded'});
+   const otherInput=other.locator('#watchlist-input');
+   await other.locator('#watchlist-topics button[aria-label="Remove Spare topic 2 from watchlist"]').waitFor();
+   await otherInput.fill('Crossbows');await otherInput.press('Enter');
+   await other.locator('#watchlist-topics button[aria-label="Remove Crossbows from watchlist"]').waitFor();
+   const newer=await read(),before=p.url(),depth=await p.evaluate(()=>history.length);
+   await resumed.press('Enter');a.equal(await announcement.textContent(),staleMessage);a.equal(await toast.innerText(),staleMessage);
+   a.equal(await resumed.getAttribute('aria-pressed'),'false');a.equal(await resumed.evaluate(el=>document.activeElement===el),true);
+   a.deepEqual(await read(),newer);a.equal(p.url(),before);a.equal(await p.evaluate(()=>history.length),depth);
+   await p.reload({waitUntil:'domcontentloaded'});
+   const fresh=await openSearch();a.equal(await fresh.getAttribute('aria-pressed'),'false');
+   // Make room through the same visible ordinary UI, then save this exact entry.
+   await p.goto(base+'#watchlist');await p.locator('#build-watchlist[open]').getByRole('button',{name:'Remove Spare topic 2 from watchlist',exact:true}).press('Enter');
+   const pressed=await openSearch();await pressed.press('Enter');a.equal(await pressed.getAttribute('aria-pressed'),'true');
+   await other.reload({waitUntil:'domcontentloaded'});
+   const crossbows=other.locator('#watchlist-topics button[aria-label="Remove Crossbows from watchlist"]');await crossbows.waitFor();await crossbows.press('Enter');
+   const freshest=await read(),pressedURL=p.url(),pressedDepth=await p.evaluate(()=>history.length);
+   await pressed.press('Enter');a.equal(await announcement.textContent(),staleMessage);a.equal(await toast.innerText(),staleMessage);
+   a.equal(await pressed.getAttribute('aria-pressed'),'true');a.equal(await pressed.evaluate(el=>document.activeElement===el),true);
+   a.deepEqual(await read(),freshest);a.equal(p.url(),pressedURL);a.equal(await p.evaluate(()=>history.length),pressedDepth);
+  }finally{await other.close();}
   await p.close();console.log('PASS',e,width,'single Global Search watchlist result status, cap, save and remove');
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

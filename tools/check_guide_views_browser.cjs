@@ -414,6 +414,8 @@ try{
  try{
   await failureRequested;
   assert.match(await p.locator('#guide-view-message').textContent(),/Loading Patch Analysis/);
+  assert.equal(await p.locator('#guide-view-message').textContent(),'Loading Patch Analysis… Still on Home.');
+  assert.deepEqual(await p.locator('.page-view.active').evaluateAll(els=>els.map(e=>e.id)),['page-overview']);
   assert.equal(await p.title(),'King of Casuals | PoE 2 Companion');
   assert.equal(await p.locator('#guide-view-retry').isVisible(),false,'Retry must be hidden while the view is loading');
  }finally{releaseFailure();}
@@ -428,8 +430,11 @@ try{
  let settle, marked;const pending=new Promise(r=>settle=r),start=new Promise(r=>marked=r);
  await p.route('**/views/classes.*.html',async r=>{marked();await pending;try{await r.continue();}catch{}});
  await clickStableButton(p,'btnNextPage');await start;
+ assert.equal(await p.locator('#guide-view-message').textContent(),'Loading Classes & Ascendancies… Still on Patch Analysis.');
+ assert.deepEqual(await p.locator('.page-view.active').evaluateAll(els=>els.map(e=>e.id)),['page-analytics']);
  await clickStableButton(p,'btnPrevPage'); await p.locator('#page-overview.active').waitFor();
  settle();
+ assert.equal(await p.locator('#guide-view-status').isVisible(),false);
  assert.equal(await p.locator('#page-classes.active').count(),0);
  assert.equal(await p.title(),'King of Casuals | PoE 2 Companion');
  await p.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});

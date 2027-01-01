@@ -7,7 +7,7 @@ EXPECTED='f81508bfc8383ee22e8e7aa7977fe6b031a28a0254f5285b7596178a5b148134'
 COMMAND=re.compile(r'(?:[A-Z_][A-Z0-9_]*=[^ ]+ )*node tools/[\w.-]+\.cjs "\$base_url"(?: .+)?')
 ENGINES={'firefox':352,'webkit':360}
 SHARD_COUNT=4
-CUTS={'firefox':(205,306,382),'webkit':(189,305,385)}
+CUTS={'firefox':(186,283,382),'webkit':(179,285,378)}
 def digest(value):
     return hashlib.sha256(json.dumps(value,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def extract(path):
