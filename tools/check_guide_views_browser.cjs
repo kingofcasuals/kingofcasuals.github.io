@@ -36,6 +36,41 @@ async function clickStableButton(page,id){
  }
  throw Error('Button never became a stable pointer target: '+id);
 }
+async function emitSearchHintFailure(page,wide,stage){
+ // Diagnostic only after the original assertion has already failed. No new input or layout changes.
+ let timer;
+ try{
+  const host=page.viewportSize();
+  const pending=page.evaluate(()=>{
+   const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};
+   const hit=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
+   const box=e=>{if(!e)return null;const s=getComputedStyle(e);return {connected:e.isConnected,hidden:e.hidden===true,inert:e.inert===true,
+    display:s.display,visibility:s.visibility,opacity:s.opacity,contentVisibility:s.contentVisibility||null,rect:rect(e),hit:hit(e),
+    client:[e.clientWidth,e.clientHeight],scroll:[e.scrollWidth,e.scrollHeight,e.scrollLeft,e.scrollTop]};};
+   const bar=document.querySelector('nav.page-tabs-bar'),tab=bar?.querySelector('[data-page="search-roadmap"]'),hint=tab?.querySelector('kbd.search-shortcut-hint');
+   const top=document.querySelector('.top-chrome'),wrap=document.querySelector('.page-wrap'),side=document.querySelector('#sidebar .nav-link[data-page="search-roadmap"]');
+   const label=tab&&[...tab.childNodes].find(x=>x.nodeType===Node.TEXT_NODE&&x.textContent.includes('Global Search'));
+   const range=label?document.createRange():null;if(range)range.selectNode(label);
+   const route=(document.querySelector('.page-view.active')?.id||'').replace(/^page-/,'');
+   const validPage=x=>['overview','analytics','classes','p100','tips','archive','search-roadmap','media'].includes(x)?x:null;
+   const v=window.visualViewport,focused=document.activeElement;
+   const knownFocus=focused===document.body?'body':focused===document.getElementById('guide-content')?'main':focused===tab?'tab':
+    focused===side?'sidebar-search':focused===document.getElementById('search-global')?'field':focused===hint?'hint':'other';
+   const ancestors=[];for(let e=hint?.parentElement;e&&ancestors.length<8;e=e.parentElement){
+    const kind=e===tab?'tab':e===bar?'bar':e===top?'top':e===wrap?'page-wrap':e===document.body?'body':e===document.documentElement?'html':'other';
+    ancestors.push({kind,...box(e)});
+   }
+   return {viewport:{inner:[innerWidth,innerHeight],outer:[outerWidth,outerHeight],client:[document.documentElement.clientWidth,document.documentElement.clientHeight],
+    visual:v?[v.width,v.height,v.scale]:null,dpr:devicePixelRatio,scroll:[scrollX,scrollY],documentScroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],
+    visibility:document.visibilityState},media:{min1081:matchMedia('(min-width:1081px)').matches,min1363:matchMedia('(min-width:1363px)').matches,
+    max1536:matchMedia('(max-width:1536px)').matches},route:validPage(route),focus:knownFocus,
+    hint:box(hint),hintIsSlash:hint?.textContent==='/',tab:box(tab),bar:box(bar),top:box(top),wrap:box(wrap),label:rect(range),ancestors,
+    tabs:[...bar?.querySelectorAll('.page-tab')||[]].slice(0,8).map(e=>({page:validPage(e.dataset.page),...box(e)}))};
+  }).catch(()=>null);
+  const sample=await Promise.race([pending,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})]);
+  console.error('SEARCH_HINT_DIAG '+JSON.stringify({requested:{width:wide,height:936},host,stage,sample}));
+ }catch{}finally{clearTimeout(timer);}
+}
 (async()=>{
 let b;
 try{
@@ -450,8 +485,10 @@ try{
   assert.equal(await hint.isVisible(),false);
   if(width===1280){
    for(const wide of [1363,1920]){
-    await shortcut.setViewportSize({width:wide,height:936});await hint.waitFor();assert.equal(await hint.innerText(),'/');
-    await shortcut.waitForFunction(()=>{
+    let stage='resize';
+    try{
+    await shortcut.setViewportSize({width:wide,height:936});stage='hint-visible';await hint.waitFor();stage='hint-label';assert.equal(await hint.innerText(),'/');
+    stage='all-eight-geometry';await shortcut.waitForFunction(()=>{
      const bar=document.querySelector('.page-tabs-bar'),nodes=[...bar.querySelectorAll('.page-tab')],bounds=bar.getBoundingClientRect();
      const tab=bar.querySelector('[data-page="search-roadmap"]'),kbd=tab.querySelector('kbd'),kr=kbd.getBoundingClientRect();
      const text=[...tab.childNodes].find(x=>x.nodeType===Node.TEXT_NODE&&x.textContent.includes('Global Search')),range=document.createRange();range.selectNode(text);
@@ -460,6 +497,7 @@ try{
       nodes.every(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.left>=bounds.left-1&&q.right<=bounds.right+1&&e.contains(document.elementFromPoint(q.left+q.width/2,q.top+q.height/2));})&&
       kr.width>0&&kr.height>0&&kr.left>=label.right&&kr.right<=r.right&&kr.top>=r.top&&kr.bottom<=r.bottom;
     });
+    }catch(error){await emitSearchHintFailure(shortcut,wide,stage);throw error;}
    }
    await shortcut.setViewportSize({width,height:900});
    // Exact existing Media→P100 owner must survive a native slash while
