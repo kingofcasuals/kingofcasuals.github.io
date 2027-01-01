@@ -10,6 +10,12 @@ const base=new URL('/',process.argv[2]).href;
   await p.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
   const media=p.locator('#page-media.active'),strips=media.locator('.media-strip');
   await strips.first().waitFor();assert.equal(await strips.count(),3);
+  const entryNote=media.locator('.media-entry-tools > p.chart-note');
+  assert.equal(await entryNote.count(),1);
+  assert.equal(await entryNote.innerText(),'Scroll sideways for more, or Tab to a gallery and use the left/right arrow keys.');
+  assert.ok(await entryNote.isVisible());
+  assert.ok(await entryNote.evaluate(e=>e.tagName==='P'&&e.tabIndex===-1&&!e.hasAttribute('tabindex')&&!e.querySelector('a,button,input,select,[tabindex]')&&
+    e.closest('section').querySelector('.media-strip[tabindex="0"]')?.getAttribute('aria-labelledby')==='media-gallery-title media-scrollable-region-label'));
   // The outer section and its keyboard-scrolling inner landmark must have different names.
   for(const [i,name] of ['1.0 gameplay help, league rewards & extras','Original release trailers, reveals & Early Access artwork','Developer panels & reference links'].entries()){
    const outer=media.getByRole('region',{name,exact:true});
@@ -21,6 +27,17 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await inner.evaluate(n=>n.matches('.media-strip[tabindex="0"]')),true);
    assert.equal(await inner.evaluate(n=>n===n.closest('.media-drawer')?.querySelector('.media-strip')),true);
   }
+  const warning=media.locator('section[aria-labelledby="media-early-access-title"] > p.chart-note');
+  assert.equal(await warning.count(),1);
+  assert.equal(await warning.innerText(),'Trailers, cinematics and artwork may contain story spoilers.');
+  assert.ok(await warning.isVisible());
+  assert.ok(await warning.evaluate(e=>{
+   const heading=e.previousElementSibling,rail=e.nextElementSibling,r=e.getBoundingClientRect();
+   return e.tagName==='P'&&e.tabIndex===-1&&!e.hasAttribute('tabindex')&&!e.querySelector('a,button,input,select,[tabindex]')&&
+    heading?.id==='media-early-access-title'&&rail?.matches('.media-strip[tabindex="0"]')&&
+    r.width>0&&r.height>0&&r.bottom<=rail.getBoundingClientRect().top;
+  }));
+  assert.equal(await strips.nth(1).locator('#media-fall-of-innocence .media-desc').innerText(),'GGG’s official launch cinematic. Story spoilers.');
   const trailer=media.locator('#media-full-release-trailer');
   assert.equal(await trailer.count(),1);
   assert.equal(await strips.first().locator('.media-card').first().getAttribute('id'),'media-death-recap');
