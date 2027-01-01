@@ -22,13 +22,19 @@ const channel='https://www.twitch.tv/emp1241';
     assert.deepEqual(await p.locator(region+' > a').evaluateAll(els=>els.map(e=>[e.className,e.getAttribute('href'),e.getAttribute('target'),e.getAttribute('rel')])),
      social.map(([name,url])=>['soc-btn soc-'+name,url,'_blank','noopener']));
    }
-   const ribbonState=()=>p.evaluate(()=>{
-    const shown=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return r.width>0&&r.height>0&&c.visibility==='visible';};
-    const rows=[...document.querySelectorAll('.ribbon-socials > a')];
-    return {compact:matchMedia('(max-width:680px)').matches,desktop:matchMedia('(min-width:1081px)').matches,
-     shown:rows.map(shown),sidebar:[...document.querySelectorAll('.sidebar-socials > a')].map(shown),
-     focused:rows.indexOf(document.activeElement),hash:location.hash,depth:history.length};
-   });
+   // Use the same layout-first observation as boxes() at the scrollbar boundary.
+   const ribbonSnapshot=({onlyReady=false,expectedCompact=null}={})=>{
+    const doc=document.documentElement;void doc.offsetWidth;
+    const measure=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],display:c.display,visibility:c.visibility,shown:r.width>0&&r.height>0&&c.visibility==='visible'};};
+    const rows=[...document.querySelectorAll('.ribbon-socials > a')],ribbon=rows.map(measure),side=[...document.querySelectorAll('.sidebar-socials > a')].map(measure),header=measure(document.querySelector('.top-chrome'));
+    const state={compact:matchMedia('(max-width:680px)').matches,desktop:matchMedia('(min-width:1081px)').matches,
+     shown:ribbon.map(x=>x.shown),sidebar:side.map(x=>x.shown),ribbon,side,header,width:innerWidth,client:doc.clientWidth,height:innerHeight,
+     focused:rows.indexOf(document.activeElement),active:document.activeElement?.tagName,hash:location.hash,depth:history.length};
+    const wanted=state.compact?[false,false,false,false]:state.desktop?[true,false,false,false]:[true,true,true,true];
+    state.ready=state.shown.length===wanted.length&&state.shown.every((x,i)=>x===wanted[i])&&(!state.desktop||(state.sidebar.length===4&&state.sidebar.every(Boolean)));
+    return onlyReady?state.compact===expectedCompact&&state.ready:state;
+   };
+   const ribbonState=()=>p.evaluate(ribbonSnapshot);
    const focusedHit=sel=>p.evaluate(sel=>{
     const e=document.querySelector(sel),r=e?.getBoundingClientRect();
     return e===document.activeElement&&e.matches(':focus-visible')&&r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
@@ -58,7 +64,23 @@ const channel='https://www.twitch.tv/emp1241';
     assert.equal(v.desktopWatch.visible,!compact,message);
    };
    consistent(initial);
-   const initialRibbon=await ribbonState();
+   let initialRibbon=await ribbonState();
+   // A viewport-boundary sample may disagree before native layout is ready.
+   // Wait only for the original exact visibility predicate; never change layout.
+   if(initialRibbon.compact!==compact||!initialRibbon.ready){
+    const before=initialRibbon;
+    try{
+     await p.waitForFunction(ribbonSnapshot,{onlyReady:true,expectedCompact:compact});
+     initialRibbon=await ribbonState();
+    }catch(error){
+     let after=null,timer;
+     try{after=await Promise.race([ribbonState(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})]);}
+     catch{}finally{clearTimeout(timer);}
+     console.error('responsive ribbon readiness: '+JSON.stringify({width,before,after}));
+     throw error;
+    }
+   }
+   assert.equal(initialRibbon.compact,compact,JSON.stringify(initialRibbon));
    assert.deepEqual(initialRibbon.shown,initialRibbon.compact?[false,false,false,false]:initialRibbon.desktop?[true,false,false,false]:[true,true,true,true],JSON.stringify(initialRibbon));
    if(initialRibbon.desktop)assert.deepEqual(initialRibbon.sidebar,[true,true,true,true],'all desktop social destinations remain in sidebar');
    if(compact){
