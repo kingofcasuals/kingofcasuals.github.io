@@ -80,6 +80,9 @@ const cases=[
    "unique:gatecrasher:regular": "Physical hit damage also counts toward your chance to Shock.",
    "unique:goldshaper:regular": "Heavy Stun a target, then hit within 10 seconds to apply Molten Gold.",
    "unique:winter-s-bite:regular": "It can guarantee Freeze only once per enemy.",
+   "unique:caged-mammoth:regular": "Regular: Slam Aftershocks have a 10–20% chance to create Jagged Ground.",
+   "unique:zalatl-s-ire:regular": "Skills treat Electrocuted targets as Frozen and can consume Electrocution as Freeze.",
+   "unique:the-last-lament:regular": "Requiem fix: Life sacrifice starts on the last bolt, not the one before it.",
   };
   const checkClosed=async(id)=>{
    await detail(id).waitFor();
@@ -174,8 +177,12 @@ const cases=[
    ["Gatecrasher", "unique:gatecrasher:regular", "[data-item-current-named101]",/Physical Damage from Hits also contributes to Shock Chance/],
    ["Goldshaper", "unique:goldshaper:regular", "[data-item-current-named101]",/Inflicts Molten Gold on Hit if you Heavy Stunned a target in the past 10 seconds/],
    ["Winter's Bite", "unique:winter-s-bite:regular", "[data-item-patch101]",/guaranteed Freeze once per enemy/],
+   ["Caged Mammoth", "unique:caged-mammoth:regular", "[data-item-current-named101] [data-item-named101-regular]",/Slam Aftershocks have a 10–20% chance to create Jagged Ground/],
+   ["Zalatl's Ire", "unique:zalatl-s-ire:regular", "[data-item-current-named101] [data-item-named101-regular]",/Skills treat Electrocuted targets as though Frozen[\s\S]*Can consume Electrocution from targets as though it was Freeze/],
+   ["The Last Lament", "unique:the-last-lament:regular", "[data-item-patch101]",/Requiem now ends even if the ammo swap fails[\s\S]*Life sacrifice starts on the last bolt, not the one before it/],
   ];
   for(const [name,id,marker,pattern] of currentCues){
+   try{
    await version.selectOption('current');await q.fill(name);
    await checkClosed(id);
    const shown=await p.locator('[data-item-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.itemId));
@@ -184,7 +191,8 @@ const cases=[
     'unique:gloomform:regular':'unique:gloomform:runemastered',
     'unique:zerphi-s-serape:regular':'unique:zerphi-s-serape:runemastered',
     'unique:gatecrasher:regular':'unique:gatecrasher:runeforged',
-    'unique:winter-s-bite:regular':'unique:winter-s-bite:runeforged'
+    'unique:winter-s-bite:regular':'unique:winter-s-bite:runeforged',
+    'unique:caged-mammoth:regular':'unique:caged-mammoth:runemastered'
    }[id];
    if(variantPeer){assert.ok(shown.includes(variantPeer),variantPeer);assert.equal(await effect(variantPeer).count(),0);}
    for(const peer of shown.filter(key=>key!==id)){
@@ -196,14 +204,47 @@ const cases=[
    assert.equal(requested.filter(u=>u.includes(prefix)).length,0,id+' no eager detail fetch');
    await detail(id).press('Enter');
    const source=card(id).getByRole('region',{name:name+' item details',exact:true}).locator(marker);
-   await source.waitFor();await source.scrollIntoViewIfNeeded();
+   await source.waitFor();
+   const patchDetails=id==='unique:the-last-lament:regular'?source.locator(':scope > details'):null;
+   const patchSummary=patchDetails?.locator(':scope > summary');
+   if(patchDetails){
+    assert.equal(await patchDetails.count(),1);
+    assert.equal(await patchSummary.count(),1);
+    assert.equal(await patchSummary.innerText(),'Patch details');
+    assert.equal(await patchDetails.getAttribute('open'),null);
+    await patchSummary.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+    await patchSummary.press('Enter');
+    await p.waitForFunction(id=>{
+     const summary=document.getElementById('item-panel-'+id)?.querySelector('[data-item-patch101] > details > summary');
+     if(!summary?.isConnected||summary.parentElement.open!==true||document.activeElement!==summary)return false;
+     const r=summary.getBoundingClientRect(),vv=window.visualViewport;
+     const top=Math.max(vv?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+     return r.width>0&&r.height>0&&r.top>=top&&r.bottom<=(vv?.offsetTop||0)+(vv?.height||innerHeight)&&r.left>=(vv?.offsetLeft||0)&&r.right<=(vv?.offsetLeft||0)+(vv?.width||innerWidth)&&summary.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    },id);
+    assert.equal(await source.getByText('The crossbow’s Requiem skill, not the Unique sword.',{exact:true}).count(),1);
+    const note=patchDetails.getByRole('link',{name:"GGG’s note for The Last Lament's Requiem skill had infinite duration",exact:true});
+    assert.equal(await note.count(),1);
+    assert.equal(await note.getAttribute('href'),'https://pathofexile2.com/community/post/24252#:~:text='+encodeURIComponent("The Last Lament's Requiem skill had infinite duration"));
+    assert.equal(await note.getAttribute('target'),'_blank');assert.equal(await note.getAttribute('rel'),'noopener noreferrer');
+   }
+   await source.scrollIntoViewIfNeeded();
    await p.waitForFunction(({id,marker,source,flags})=>{
     const section=document.getElementById('item-panel-'+id)?.querySelector(marker);
     return section?.getBoundingClientRect().height>0&&new RegExp(source,flags).test(section.innerText);
    },{id,marker,source:pattern.source,flags:pattern.flags});
    assert.match(await source.innerText(),pattern,id);
+   if(patchDetails){
+    await patchSummary.press('Enter');
+    assert.equal(await patchDetails.getAttribute('open'),null);
+    assert.ok(await patchSummary.evaluate(el=>el===document.activeElement));
+   }
    await p.goBack();await p.waitForFunction(key=>document.activeElement?.dataset.itemId===key,id);
    await checkClosed(id);assert.equal(await q.inputValue(),name);assert.equal(await version.inputValue(),'current');
+   }catch(error){console.error('CURRENT_CUE_CASE '+JSON.stringify({id,width}));throw error;}
+  }
+  // Exact ordinary bases and the unrelated Requiem sword never inherit these cues.
+  for(const [query,id] of [['Titan Mitts','base:titan-mitts:regular'],['Condemned Talisman','base:condemned-talisman:regular'],['Desolate Crossbow','base:desolate-crossbow:regular'],['Requiem','unique:requiem:regular']]){
+   await q.fill(query);await detail(id).waitFor();assert.equal(await effect(id).count(),0,id);
   }
   // Every selected phrase finds only its exact reviewed summary rows; ordinary name/slot/related
   // matching still has priority. No eagerly fetched detail shard for the five rings.

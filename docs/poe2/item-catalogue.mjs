@@ -7254,6 +7254,9 @@ function listedNamedUpgradeModifiers(g,o){
     "unique:gatecrasher:regular":["Gatecrasher","unique","Crossbow","60c180923d08ad580fd93b2f97f29ff8affd0a7d34a2056868e3125303bc9ef1","physical_hits_shock_chance","Physical hit damage also counts toward your chance to Shock."],
     "unique:goldshaper:regular":["Goldshaper","unique","One Hand Mace","cf1b9426014c9b20e578ea017b85caa9228e87797470149a4a80e6a4c28e2fd4","heavy_stun_molten_gold","Heavy Stun a target, then hit within 10 seconds to apply Molten Gold."],
     "unique:winter-s-bite:regular":["Winter's Bite","unique","Dagger","ac803a0d63597d0a3c9d8f0eea2f6aa3a3d469f870338d2da7f22810ea67fd4e","guaranteed_freeze_once_per_enemy","It can guarantee Freeze only once per enemy."],
+    "unique:caged-mammoth:regular":["Caged Mammoth","unique","Gloves","ef66ac0c46d21bf7fab21c91460f2d315ff60cd977e931a631052c128aa9d2c6","slam_aftershock_jagged_ground","Regular: Slam Aftershocks have a 10–20% chance to create Jagged Ground."],
+    "unique:zalatl-s-ire:regular":["Zalatl's Ire","unique","Talisman","d13ef43fbdfb8ed6d671b1bf1e05dd0cc867e71339b2f4bf9b77f07c596e25ec","electrocution_as_freeze","Skills treat Electrocuted targets as Frozen and can consume Electrocution as Freeze."],
+    "unique:the-last-lament:regular":["The Last Lament","unique","Crossbow","b0a01bedab0282debeafcb62da8297ec35ef4fda3dfba449ef24fe5c00d14338","requiem_last_bolt_life_sacrifice","Requiem fix: Life sacrifice starts on the last bolt, not the one before it."],
    };
    const pin=Object.hasOwn(pins,row.id)?pins[row.id]:null;
    if(pin&&row.name===pin[0]&&row.kind===pin[1]&&row.slot===pin[2]&&row.detail?.sha256===pin[3]&&hint.operation===pin[4])return pin[5];
