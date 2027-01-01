@@ -182,7 +182,7 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
    const pages=p.locator('#mobile-pages-toggle');
    if(await pages.isVisible()){
     await pages.click();await p.locator('#sidebar button[data-page=classes]').click();
-   }else await p.locator('nav.page-tabs-bar button[data-page=classes]').click();
+   }else await p.locator('nav.page-tabs-bar a[data-page=classes]').click();
    await opener.waitFor();
    A.equal(await p.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null,'Ordinary Pages navigation must not inherit the older visit');
    await opener.press('Enter');await heading.waitFor();await waitFocus(history+' .sec-head h2');

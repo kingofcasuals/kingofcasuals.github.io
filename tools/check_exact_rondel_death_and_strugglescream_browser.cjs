@@ -1,11 +1,126 @@
 'use strict';
 const a=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+// Bounded passive evidence for a cold exact-item region timeout. No request
+// bodies, raw URLs, messages, stack traces, private text, or new page actions.
+function itemRequestKind(raw,base,id){
+ try{
+  const u=new URL(raw),b=new URL(base);
+  if(u.origin!==b.origin)return 'external';
+  const path=u.pathname;
+  if(path==='/'||path==='/index.html')return 'root';
+  if(/^\/assets\/guide\.[a-f0-9]{64}\.js$/.test(path))return 'app';
+  if(/^\/assets\/guide\.[a-f0-9]{64}\.css$/.test(path))return 'css';
+  if(/^\/assets\/ledger\.[a-f0-9]{64}\.js$/.test(path))return 'ledger';
+  if(/^\/views\/search-roadmap\.[a-f0-9]{64}\.html$/.test(path))return 'search-view';
+  if(/^\/assets\/item-catalogue\.[a-f0-9]{64}\.js$/.test(path))return 'catalogue-module';
+  if(/^\/data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(path))return 'catalogue-index';
+  const detail='/data/item-catalogue/'+id.replaceAll(':','--')+'.';
+  if(path.startsWith(detail)&&/^[a-f0-9]{64}\.json$/.test(path.slice(detail.length)))return 'exact-item-detail';
+  if(path.startsWith('/data/item-catalogue/'))return 'other-catalogue';
+  return 'other-local';
+ }catch{return 'unclassified';}
+}
+async function boundedItemMountReport(read){
+ const deadline=performance.now()+1000;let timer;
+ const expired=()=>performance.now()>=deadline;
+ try{
+  const result=await Promise.race([Promise.resolve().then(()=>read(expired)).catch(()=>null),new Promise(done=>{timer=setTimeout(()=>done(null),1000);})]);
+  return expired()?null:result;
+ }finally{clearTimeout(timer);}
+}
+function observeItemMount(p,base){
+ let active=null;
+ const requests=new WeakMap();
+ const push=(scope,kind,event,status=null)=>{
+  const key=kind+':'+event;
+  scope.counts[key]=(scope.counts[key]||0)+1;
+  if(['root','app','css','ledger','search-view','catalogue-module','catalogue-index','exact-item-detail','page'].includes(kind)){
+   scope.recordedEvents++;
+   if(scope.events.length<48)scope.events.push([Math.max(0,Math.round(performance.now()-scope.start)),kind,event,status]);
+  }
+ };
+ const failKind=err=>['NS_BINDING_ABORTED','NS_ERROR_FAILURE','net::ERR_ABORTED','net::ERR_FAILED','net::ERR_CONNECTION_RESET','net::ERR_TIMED_OUT'].includes(err)?err:'other';
+ p.on('request',req=>{
+  if(!active)return;
+  const kind=itemRequestKind(req.url(),base,active.id);
+  requests.set(req,{scope:active,kind});push(active,kind,'request');
+ });
+ p.on('response',res=>{
+  const r=requests.get(res.request());
+  if(!r||r.scope!==active)return;
+  const status=res.status();push(r.scope,r.kind,'response',Number.isInteger(status)&&status>=100&&status<=599?status:null);
+ });
+ p.on('requestfailed',req=>{
+  const r=requests.get(req);
+  if(r&&r.scope===active)push(r.scope,r.kind,'failed',failKind(req.failure()?.errorText));
+ });
+ p.on('requestfinished',req=>{
+  const r=requests.get(req);
+  if(r&&r.scope===active)push(r.scope,r.kind,'finished');
+ });
+ p.on('pageerror',err=>{
+  if(active)push(active,'page','error',['TypeError','SyntaxError','ReferenceError','RangeError','Error'].includes(err?.name)?err.name:'other');
+ });
+ return {
+  begin(id){active={id,start:performance.now(),stage:'document',counts:{},events:[],recordedEvents:0};},
+  navigated(){if(active)active.stage='region';},
+  end(){active=null;},
+  async report(id,name,expected,role,expired=()=>false){
+   if(!active||expired())return null;
+   const {stage,start,recordedEvents}=active,counts={...active.counts},events=active.events.slice();
+   const state=await p.evaluate(({id,name,expected})=>{
+    const root=document.getElementById('page-search-roadmap'),panel=root?.querySelector('[data-item-results]'),list=panel?.querySelector('[data-item-list]'),status=panel?.querySelector('[data-item-status]');
+    const row=[...(list?.querySelectorAll('button[data-item-id]')||[])].filter(b=>b.dataset.itemId===id);
+    const boxes=[...document.querySelectorAll('#'+CSS.escape('item-panel-'+id))],box=boxes[0];
+    const positive=r=>r.width>0&&r.height>0;
+    const rect=el=>{const r=el?.getBoundingClientRect();return r?[r.left,r.top,r.right,r.bottom,r.width,r.height]:null;};
+    const display=v=>['none','block','inline','inline-block','contents','grid','flex','flow-root','table'].includes(v)?v:'other';
+    const visibility=v=>['visible','hidden','collapse'].includes(v)?v:'other';
+    const ancestry=[];
+    for(let el=box;el&&ancestry.length<12;el=el.parentElement){
+     const cs=getComputedStyle(el);
+     ancestry.push({tag:['DIV','ARTICLE','SECTION','MAIN','BODY','HTML','DETAILS'].includes(el.tagName)?el.tagName:'other',
+      display:display(cs.display),visibility:visibility(cs.visibility),hidden:el.hidden===true,inert:el.inert===true,ariaHidden:el.getAttribute('aria-hidden')==='true',open:el.tagName==='DETAILS'?el.open:null});
+    }
+    const classifyStatus=e=>{const t=e?.textContent?.trim()||'';return !e?'absent':t==='Loading item catalogue…'?'loading':t==='Item catalogue couldn’t load.'?'catalogue-error':/\b(?:matches|items|item|results)\b/i.test(t)?'results-status':t?'other':'empty';};
+    const hasButton=(el,title)=>!!el&&[...el.querySelectorAll('button')].some(b=>b.textContent===title);
+    const live=box?.querySelector('[aria-live=polite]');
+    return {exactHash:location.hash===expected,searchActive:root?.classList.contains('active')===true,panelPresent:!!panel,panelHidden:panel?.hidden===true,
+     listPresent:!!list,items:list?.querySelectorAll('button[data-item-id]').length||0,exactRows:row.length,exactExpanded:row[0]?.getAttribute('aria-expanded')==='true',
+     status:classifyStatus(status),catalogueRetry:hasButton(list,'Retry item catalogue'),
+     boxes:boxes.length,boxConnected:box?.isConnected===true,boxHidden:box?.hidden===true,roleMatch:box?.getAttribute('role')==='region',nameMatch:box?.getAttribute('aria-label')===name+' item details',
+     selectedRow:box?.closest('article')?.classList.contains('item-catalogue-open')===true,boxRect:rect(box),positiveRect:!!box&&[...box.getClientRects()].some(positive),
+     checkVisibility:typeof box?.checkVisibility==='function'?box.checkVisibility():null,ancestry,
+     detailLoading:live?.textContent==='Loading item details…',detailRetry:hasButton(box,'Retry item details'),detailHeading:box?.querySelector('h3')?.textContent===name+' item details',
+     viewport:[innerWidth,innerHeight]};
+   },{id,name,expected});
+   if(expired())return null;
+   state.defaultRole=await (role||p.getByRole('region',{name:name+' item details',exact:true})).count();
+   if(expired())return null;
+   state.hiddenInclusiveRole=await p.getByRole('region',{name:name+' item details',exact:true,includeHidden:true}).count();
+   if(expired())return null;
+   return {stage,width:p.viewportSize()?.width||null,target:id==='unique:death-s-hand:regular'?'death-hand':'other-fixture-item',elapsedMs:Math.max(0,Math.round(performance.now()-start)),counts,events,eventsTruncated:recordedEvents>events.length,state};
+  }
+ };
+}
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
 for(const [width,height] of [[320,568],[1920,1080]]){
  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
  p.setDefaultTimeout(9500);await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
- const item=async(id,n)=>{await p.goto('about:blank');await p.goto(base+'#item='+encodeURIComponent(id));const x=p.getByRole('region',{name:n+' item details',exact:true});await x.waitFor();return x;};
+ const witness=observeItemMount(p,base);
+ const item=async(id,n)=>{
+  await p.goto('about:blank');witness.begin(id);
+  const hash='#item='+encodeURIComponent(id);let x;
+  try{await p.goto(base+hash);witness.navigated();x=p.getByRole('region',{name:n+' item details',exact:true});await x.waitFor();return x;}
+  catch(error){
+   try{
+    const receipt=await boundedItemMountReport(expired=>witness.report(id,n,hash,x,expired));
+    console.error(receipt?'exact-item mount failure evidence '+JSON.stringify(receipt):'exact-item mount failure evidence unavailable');
+   }catch{console.error('exact-item mount failure evidence unavailable');}throw error;
+  }
+  finally{witness.end();}
+ };
  const r=await item('unique:rondel-of-fragility:regular','Rondel of Fragility'),rKey='[data-empower-medallion-stages]',rn=r.locator(rKey);
  await rn.waitFor();a.equal(await rn.count(),1);
  a.match(await rn.innerText(),/Channel Empower Medallion to add stages and refresh the buff.*Each stage gives 50% increased bonuses from your equipped amulet/);

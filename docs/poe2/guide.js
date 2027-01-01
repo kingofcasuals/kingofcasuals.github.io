@@ -6882,7 +6882,7 @@ function mediaVisitRails(){
 // Native keyboard focus does not always scroll the horizontal page-tab rail.
 document.addEventListener('focusin',event=>{
  const tab=event.target;
- if(!event.isTrusted||!tab.matches?.('.page-tabs-bar > button.page-tab[data-page]:focus-visible'))return;
+ if(!event.isTrusted||!tab.matches?.('.page-tabs-bar > a.page-tab[data-page]:focus-visible'))return;
  const rail=tab.parentElement;
  const reveal=()=>{
   if(document.activeElement!==tab||!tab.isConnected||!tab.matches(':focus-visible')||

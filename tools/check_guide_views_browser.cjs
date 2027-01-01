@@ -76,6 +76,7 @@ try{
   const read=(node,top)=>[node.dataset.page,top?[...node.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim():node.firstElementChild.textContent.trim(),node.classList.contains('active'),node.getAttribute('aria-current')];
   return {side:[...document.querySelectorAll('#sidebar .nav-link[data-page]')].map(n=>read(n,false)),
    top:[...document.querySelectorAll('.page-tab[data-page]')].map(n=>read(n,true)),
+   topLinks:[...document.querySelectorAll('.page-tabs-bar > .page-tab')].map(n=>[n.tagName,n.getAttribute('href'),n.getAttribute('role'),n.getAttribute('target')]),
    pills:[...document.querySelectorAll('#sidebar .nav-link .nav-pill')].map(e=>[e.parentElement.dataset.page,e.textContent.trim()]),
    pager:document.getElementById('pagerInfo').textContent};
  });
@@ -83,6 +84,7 @@ try{
   const state=await navState(),row=(id,label,index,top)=>[id,top?label:(index+1)+'. '+label,index===activeIndex,index===activeIndex?'page':null];
   assert.deepEqual(state.side,navLabels.map(([id,label],index)=>row(id,label,index,false)));
   assert.deepEqual(state.top,navLabels.map(([id,label],index)=>row(id,label,index,true)));
+  assert.deepEqual(state.topLinks,navLabels.map(([id])=>['A','#page='+id,null,null]));
   assert.deepEqual(state.pills,[['overview','START'],['analytics','CHANGES']]);
   assert.equal(state.pager,'Page '+(activeIndex+1)+' of 8 — '+navLabels[activeIndex][1]);
  }

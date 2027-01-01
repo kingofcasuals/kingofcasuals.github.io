@@ -62,7 +62,7 @@ const goto=async(p,hash)=>{await p.goto(base+hash,{waitUntil:'commit'});await p.
    const pages=p.locator('#mobile-pages-toggle');
    const mobile=await pages.isVisible();
    for(const [destination,steps]of [['classes',4],['p100',3]]){
-    const trigger=mobile?pages:p.locator('nav.page-tabs-bar button[data-page="'+destination+'"]');
+    const trigger=mobile?pages:p.locator('nav.page-tabs-bar a[data-page="'+destination+'"]');
     // Actual keyboard events, with initial focus placed without disturbing the catalogue viewport.
     await trigger.evaluate(n=>n.focus({preventScroll:true}));
     const origin=await state(p);

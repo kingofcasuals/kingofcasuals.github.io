@@ -1,5 +1,33 @@
 // Dependency-free guide-specific syntax and numerical regression checks.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+// Mirror the independent Shell job's exact fixed-file checksum gates locally before build.
+function verifyShellFixturePins(workflowText,readFixture){
+ const expected=['tools/check_classes_patch_history_focus_browser.cjs','tools/check_exact_patch_stats_handoff_browser.cjs','tools/native_popup_observer.cjs','tools/prepare_native_popup_preview.py'];
+ const strictChecks=workflowText.match(/sha256sum --check --strict/g)||[];
+ assert.equal(strictChecks.length,2,'Shell fixed fixture checksum gates');
+ const blocks=[...workflowText.matchAll(/^          printf '%s  %s\\n' ([\s\S]*?) \| sha256sum --check --strict$/gm)];
+ assert.equal(blocks.length,2,'Shell exact checksum declarations');
+ const pins=blocks.flatMap(block=>block[1].replace(/\\\n[ ]+/g,' ').trim().split(/\s+/));
+ assert.equal(pins.length,expected.length*2,'Shell exact pin count');
+ for(let i=0;i<expected.length;i++){
+  const [digest,file]=pins.slice(i*2,i*2+2);
+  assert.equal(file,expected[i],'Shell exact ordered fixture identity');
+  assert.match(digest,/^[a-f0-9]{64}$/,'Shell exact SHA256 syntax');
+  assert.equal(require('node:crypto').createHash('sha256').update(readFixture(file)).digest('hex'),digest,'Shell fixture checksum: '+file);
+ }
+}
+const shellWorkflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/guide-shell-diagnostic.yml'),'utf8');
+const shellRead=file=>fs.readFileSync(path.join(__dirname,'..',file));
+verifyShellFixturePins(shellWorkflow,shellRead);
+const shellFirst='tools/check_classes_patch_history_focus_browser.cjs';
+for(const bad of [
+ ()=>verifyShellFixturePins(shellWorkflow,file=>file===shellFirst?Buffer.concat([shellRead(file),Buffer.from('altered')]):shellRead(file)),
+ ()=>verifyShellFixturePins(shellWorkflow,file=>{if(file===shellFirst)throw new Error('missing fixture');return shellRead(file);}),
+ ()=>verifyShellFixturePins(shellWorkflow.replace(shellFirst,'tools/not-the-reviewed-fixture.cjs'),shellRead),
+ ()=>verifyShellFixturePins(shellWorkflow.replace(/([a-f0-9]{64})( tools\/check_classes_patch_history_focus_browser\.cjs)/,'0'.repeat(64)+'$2'),shellRead),
+ ()=>verifyShellFixturePins(shellWorkflow.replace('sha256sum --check --strict','sha256sum --check'),shellRead)
+]) assert.throws(bad,undefined,'Shell pin oracle must reject changed/missing/wrong fixture, digest or gate');
+console.log('PASS: exact four Shell fixture SHA256 gates; five negative cases rejected.');
 const root=path.join(__dirname,'../docs/poe2'),html=require('./read_guide.cjs')(process.argv[2]);
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length,1);
@@ -8,7 +36,17 @@ const data=JSON.parse(code.match(/^const DATA = (\{.*\});$/m)[1]),manifest=JSON.
 assert.equal(new Set(data.entries.map(e=>e.id)).size,data.entries.length);
 const pageIds=[...code.matchAll(/\{ id: '([^']+)',\s+label:/g)].map(match=>match[1]);
 assert.deepEqual(pageIds,['overview','analytics','classes','p100','tips','archive','search-roadmap','media']);
-assert.equal((html.match(/<button[^>]+data-page="media"/g)||[]).length,2,'Media is present in the sidebar and page tabs');
+// The sidebar retains buttons; the top tabs are real destinations with the guarded ordinary click.
+const topPageTabs=html.match(/<nav class="page-tabs-bar" aria-label="Site pages">([\s\S]*?)<\/nav>/)[1];
+for(const id of pageIds){
+ const sidebarButton='<button class="nav-link'+(id==='overview'?' active':'')+'" data-page="'+id+'" onclick="goPage(\''+id+'\')">';
+ const topAnchor='<a class="page-tab'+(id==='overview'?' active':'')+'" data-page="'+id+'" href="#page='+id+'" style="font-family:Arial,sans-serif;line-height:normal;text-decoration:none" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();goPage(\''+id+'\')}">';
+ assert.equal(html.split(sidebarButton).length-1,1,id+' exact sidebar button');
+ assert.equal(topPageTabs.split(topAnchor).length-1,1,id+' exact native top destination and guarded ordinary click');
+ assert.equal([...html.matchAll(/<(?:a|button)\b[^>]*\bdata-page="([^"]+)"/g)].filter(m=>m[1]===id).length,2,id+' is present exactly once in sidebar and page tabs');
+}
+assert.equal([...topPageTabs.matchAll(/<a\b[^>]*\bdata-page="([^"]+)"/g)].map(m=>m[1]).join(','),pageIds.join(','),'native top page order');
+assert.equal((topPageTabs.match(/<button\b/g)||[]).length,0,'top page destinations are native links');
 assert.match(html,/id="page-media"/);
 assert.match(code,/const ROW_LIMIT=25;/);
 assert.match(code,/Key change \(old → new\)/);

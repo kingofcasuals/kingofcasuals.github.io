@@ -245,7 +245,7 @@ canvas{height:clamp(555px,81dvh,1120px)}
 #planner-map-attribute .planner-attribute-choice{margin:0 0 .25rem}
 #planner-map-attribute button{min-height:44px}
 /* Keep the existing route controls in flow, then pin them only within the map. */
-#planner-map-route,#planner-map-feedback,#planner-map-sharing:not(:has(button:not([hidden]))){display:none}
+#planner-map-route:not(:has(> :where(#planner-undo-route:not([hidden]):enabled:focus))),#planner-map-feedback,#planner-map-sharing:not(:has(button:not([hidden]))){display:none}
 #planner-map-sharing,#planner-map-route{margin-block:0 .5rem}
 .planner-copy-short{display:none}
 .screen .toolbar > #planner-copy-build > span{font:inherit;color:inherit}
@@ -277,6 +277,11 @@ canvas{height:clamp(555px,81dvh,1120px)}
   display:grid;grid-template-columns:minmax(44px,1fr) max-content;align-items:stretch
  }
  #planner-map-route button{min-height:44px;min-width:44px;pointer-events:auto}
+ #planner-map-route:has(> #planner-undo-route:not([hidden])):not(:has(> #planner-map-confirm:not([hidden]))){
+  display:grid;grid-template-columns:minmax(44px,1fr) minmax(44px,1fr);align-items:stretch;
+ }
+ #planner-map-route > #planner-undo-route{white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
+ #planner-map-route:has(> #planner-undo-route:not([hidden])) > #planner-map-route-status:not(:empty){grid-column:1/-1}
  #planner-map-route-status{font-size:.78rem;text-shadow:0 1px 3px #07080b}
  #planner-map-confirm{grid-area:1/1;padding:2px 8px;line-height:1.15;text-align:start}
  #planner-map-confirm span{pointer-events:none}
