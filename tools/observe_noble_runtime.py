@@ -284,6 +284,146 @@ def emit(c,phase,status,**fields):
     b=enc(envelope(c,phase,status,**fields))
     if len(b)>MAX_EMIT:b=enc(envelope(c,phase,'partial',reason='output-cap'))
     print(PREFIX+b.decode('ascii'),flush=True)
+
+# Independent optional local dpkg transaction witness. This is NOT an APT
+# architecture normalization, signed index proof or a replacement acceptance.
+DPKG_LOG=Path('/var/log/dpkg.log')
+MAX_DPKG_LOG=16*1024*1024
+MAX_DPKG_LOG_DELTA=512*1024
+MAX_DPKG_LOG_ROWS=12000
+DPKG_OPTIONAL_START_LIMIT=4.0 # reserve the existing 8s shell bound
+DPKG_STATES={'not-installed','config-files','half-installed','unpacked',
+             'half-configured','triggers-awaited','triggers-pending','installed'}
+def optional_dpkg_status_anchor():
+    try:return meta(S,0,MAX_STATE)
+    except Exception:return None
+def dpkg_budget(start):
+    need(time.monotonic()-start<DPKG_OPTIONAL_START_LIMIT,'dpkg-log-budget')
+def dpkg_chunk_sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+def dpkg_log_seed(anchor,start):
+    try:
+        dpkg_budget(start)
+        need(anchor is not None,'dpkg-log-status-anchor')
+        m=meta(DPKG_LOG,0,MAX_DPKG_LOG)
+        raw=read_safe(DPKG_LOG,0,MAX_DPKG_LOG,expected=m)
+        need(not raw or raw.endswith(b'\n'),'dpkg-log-incomplete-prefix')
+        need(meta(S,0,MAX_STATE)==anchor,'dpkg-log-inventory-race')
+        dpkg_budget(start)
+        return {'status':'observed','metadata':m,'prefix_sha256':dpkg_chunk_sha(raw)}
+    except Refused as e:return {'status':'partial','reason':e.args[0]}
+    except Exception:return {'status':'partial','reason':'dpkg-log-unavailable'}
+def dpkg_seed_report(seed):
+    if seed['status']=='observed':
+        return {'status':'observed','prefix_bytes':seed['metadata'][2],'prefix_sha256':seed['prefix_sha256']}
+    return {'status':'partial','reason':seed['reason']}
+def dpkg_log_suffix(seed,postmeta,raw):
+    need(type(seed) is dict and seed.get('status')=='observed','dpkg-log-seed-unavailable')
+    pre=seed.get('metadata')
+    need(type(pre) is list and type(postmeta) is list and len(pre)==len(postmeta)==5
+         and all(type(v) is int for v in pre+postmeta)
+         and pre[:2]==postmeta[:2] and 0<=pre[2]<postmeta[2]<=MAX_DPKG_LOG,
+         'dpkg-log-rotated-shrunk-or-empty')
+    need(type(seed.get('prefix_sha256')) is str and SHA.fullmatch(seed['prefix_sha256'])
+         and postmeta[2]==len(raw) and (pre[2]==0 or raw[pre[2]-1:pre[2]]==b'\n')
+         and dpkg_chunk_sha(raw[:pre[2]])==seed['prefix_sha256'],'dpkg-log-prefix-changed')
+    suffix=raw[pre[2]:]
+    need(0<len(suffix)<=MAX_DPKG_LOG_DELTA and suffix.endswith(b'\n')
+         and b'\r' not in suffix and suffix.count(b'\n')<=MAX_DPKG_LOG_ROWS,
+         'dpkg-log-delta-cap-or-incomplete')
+    return suffix
+def dpkg_history_window(history):
+    from datetime import datetime
+    text=history.decode('utf-8')
+    values=[]
+    for key in ('Start-Date','End-Date'):
+        hits=re.findall(r'^'+key+r':[ \t]*(\d{4}-\d{2}-\d{2}) +(\d{2}:\d{2}:\d{2})$',text,re.M)
+        need(len(hits)==1,'dpkg-log-apt-window')
+        try:values.append(datetime.fromisoformat('T'.join(hits[0])))
+        except ValueError:raise Refused('dpkg-log-apt-window') from None
+    need(values[0]<=values[1],'dpkg-log-apt-window')
+    return values
+def parse_dpkg_transitions(raw,before,after,history):
+    from datetime import datetime
+    need(0<len(raw)<=MAX_DPKG_LOG_DELTA and raw.endswith(b'\n')
+         and b'\r' not in raw and raw.count(b'\n')<=MAX_DPKG_LOG_ROWS,'dpkg-log-delta-cap-or-incomplete')
+    prior=indexed(before);current=indexed(after)
+    lo,hi=dpkg_history_window(history);last=lo
+    actual={};housekeeping=0
+    def key_for(token):
+        n,sep,a=token.rpartition(':')
+        need(sep and NAME.fullmatch(n) and a in ARCH,'dpkg-log-package')
+        return n,a
+    def version(v):
+        need(v=='<none>' or VERSION.fullmatch(v),'dpkg-log-version')
+        return None if v=='<none>' else v
+    def known(k,v):
+        # Status/configure/trigger records may concern unchanged packages or
+        # either side of an observed upgrade, but not an unrelated version.
+        need(k in prior or k in current,'dpkg-log-unrelated-housekeeping')
+        need(v==prior.get(k) or v==current.get(k),'dpkg-log-housekeeping-version')
+    for line in raw[:-1].decode('ascii').split('\n'):
+        parts=line.split(' ')
+        need(len(parts)>=5 and all(parts) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',parts[0])
+             and re.fullmatch(r'\d{2}:\d{2}:\d{2}',parts[1]),'dpkg-log-record')
+        try:t=datetime.fromisoformat(parts[0]+'T'+parts[1])
+        except ValueError:raise Refused('dpkg-log-time') from None
+        need(last<=t<=hi,'dpkg-log-outside-or-reordered')
+        last=t
+        action=parts[2]
+        if action in {'remove','purge','disappear'}:raise Refused('dpkg-log-removal')
+        if action=='startup':
+            need(len(parts)==5 and parts[3] in {'archives','packages'}
+                 and parts[4] in {'unpack','install','configure','triggers-only'},'dpkg-log-startup')
+            housekeeping+=1;continue
+        need(len(parts)==6,'dpkg-log-record')
+        if action=='status':
+            state,k,v=parts[3],key_for(parts[4]),version(parts[5])
+            need(state in DPKG_STATES and not(state=='not-installed' and k in prior),'dpkg-log-state')
+            known(k,v);housekeeping+=1;continue
+        k=key_for(parts[3]);old,new=version(parts[4]),version(parts[5])
+        if action in {'configure','trigproc'}:
+            need(old is not None and new is None,'dpkg-log-housekeeping')
+            known(k,old);housekeeping+=1;continue
+        need(action in {'install','upgrade'} and new is not None and old!=new
+             and (action=='install')==(old is None) and k not in actual,'dpkg-log-transition')
+        actual[k]=(old,new)
+        need(len(actual)<=MAX_DELTA,'dpkg-log-transition-cap')
+    need(actual,'dpkg-log-no-transitions')
+    return actual,housekeeping
+def shaped_dpkg_mismatch(w):
+    # Only spend the optional read when all unmatched entries have the exact
+    # cross-architecture shape. The shape itself never supplies acceptance.
+    if w is None:return False
+    n=w['cross_arch_same_name_versions_shape_count']
+    return n>0 and n==w['only_dpkg']['count']==w['only_apt']['count'] and w['same_key_different_versions']['count']==0
+def dpkg_transaction_witness(seed,anchor,before,after,history,start):
+    try:
+        dpkg_budget(start)
+        need(type(seed) is dict and seed.get('status')=='observed','dpkg-log-seed-unavailable')
+        need(anchor is not None,'dpkg-log-status-anchor')
+        m=meta(DPKG_LOG,0,MAX_DPKG_LOG)
+        raw=read_safe(DPKG_LOG,0,MAX_DPKG_LOG,expected=m)
+        suffix=dpkg_log_suffix(seed,m,raw)
+        actual,other=parse_dpkg_transitions(suffix,before,after,history)
+        expected=delta(before,after)
+        need(meta(S,0,MAX_STATE)==anchor and meta(DPKG_LOG,0,MAX_DPKG_LOG)==m,'dpkg-log-inventory-race')
+        dpkg_budget(start)
+        same=(actual==expected)
+        rows=delta_rows(actual)
+        known=[r for r in rows if r[0] in set(NAMES)|set(CONTROL_NAMES)
+               and all(v is None or (VERSION.fullmatch(v) and v[0].isdigit()) for v in r[2:])]
+        result={'status':'observed' if same else 'partial','exact_inventory_transitions':same,
+                'prefix_sha256':seed['prefix_sha256'],'delta_sha256':dpkg_chunk_sha(suffix),'delta_bytes':len(suffix),
+                'record_count':suffix.count(b'\n'),'housekeeping_count':other,
+                'transition_count':len(actual),'transition_sha256':digest(rows),
+                'inventory_delta_count':len(expected),'inventory_delta_sha256':digest(delta_rows(expected)),
+                'known_tuple_count':len(known),'sample':known[:MAX_MISMATCH_SAMPLE]}
+        if not same:result['reason']='dpkg-log-inventory-delta-disagrees'
+        return result
+    except Refused as e:return {'status':'partial','reason':e.args[0],'exact_inventory_transitions':False}
+    except Exception:return {'status':'partial','reason':'dpkg-log-unavailable','exact_inventory_transitions':False}
+
 def operate(phase,product):
     c,temp=shell_context(product)
     root=temp/('koc-noble-baseline-v1-'+c['run']+'-'+c['attempt'])
@@ -291,19 +431,37 @@ def operate(phase,product):
     if phase=='pre':
         os.mkdir(root,0o700)
         safe_dir(root,os.getuid(),True)
+        anchor=optional_dpkg_status_anchor()
         rows=inventory();h=pre_history()
         controls=control_rows(rows,rows)
-        save_new(root,'pre.json',{'context':c,'rows':rows,'inventory_sha256':digest(rows),'history':h})
+        prestate={'context':c,'rows':rows,'inventory_sha256':digest(rows),'history':h}
+        seed=dpkg_log_seed(anchor,start)
+        if seed['status']=='observed':
+            expanded={**prestate,'dpkg_log_seed':seed}
+            if len(enc(expanded))<=MAX_TEMP:prestate=expanded
+            else:seed={'status':'partial','reason':'dpkg-log-state-cap'}
+        save_new(root,'pre.json',prestate)
         emit(c,phase,'observed',count=len(rows),inventory_sha256=digest(rows),
-             history_present=h is not None,stock_control_packages=controls,elapsed_ms=round((time.monotonic()-start)*1000))
+             history_present=h is not None,stock_control_packages=controls,dpkg_log_seed=dpkg_seed_report(seed),
+             elapsed_ms=round((time.monotonic()-start)*1000))
     elif phase=='post':
         pre=load_state(root,'pre.json',c)
         before=pre['rows'];indexed(before)
         need(pre['inventory_sha256']==digest(before),'pre-inventory-digest')
+        seed=pre.get('dpkg_log_seed')
+        anchor=optional_dpkg_status_anchor() if seed is not None else None
         after=inventory()
         h=meta(H,0,MAX_STATE);offset=checked_history_offset(pre['history'],h)
         raw=read_safe(H,0,MAX_STATE,offset=offset,expected=h)
-        packages=package_rows(before,after);changed=reconcile(before,after,raw)
+        packages=package_rows(before,after)
+        try:changed=reconcile(before,after,raw)
+        except DeltaMismatch as exc:
+            try:
+                if shaped_dpkg_mismatch(exc.witness):
+                    exc.transaction=dpkg_transaction_witness(seed,anchor,before,after,raw,start)
+            except Exception:
+                exc.transaction={'status':'partial','reason':'dpkg-log-unavailable','exact_inventory_transitions':False}
+            raise
         payload={'before_sha256':digest(before),'after_sha256':digest(after),
                  'before_count':len(before),'after_count':len(after),'package_rows':packages,
                  'changed_rows':changed,'stock_control_packages':control_rows(before,after),'apt_argv_sha256':digest(APT)}
@@ -419,6 +577,12 @@ def main(argv):
         operate(phase,argv[1])
     except DeltaMismatch as e:
         fields={} if e.witness is None else {'mismatch':e.witness}
+        tx=getattr(e,'transaction',None)
+        if tx is not None:
+            candidate={**fields,'dpkg_transaction':tx}
+            if len(enc(envelope(c,phase,'partial',reason=e.args[0],**candidate)))>MAX_EMIT:
+                candidate={**fields,'dpkg_transaction':{'status':'partial','reason':'dpkg-log-output-cap','exact_inventory_transitions':False}}
+            if len(enc(envelope(c,phase,'partial',reason=e.args[0],**candidate)))<=MAX_EMIT:fields=candidate
         emit(c,phase,'partial',reason=e.args[0],**fields)
     except Refused as e:emit(c,phase,'partial',reason=e.args[0])
     except Exception:emit(c,phase,'unavailable',reason='unobserved-error')
