@@ -149,10 +149,7 @@ const verifyCsvPrimitives=async()=>{
  assert.ok(await download.isDisabled(),'empty results should not export');
  assert.equal(await help.textContent(),'No documented results match.');
  await search.fill('');
- const watch=p.locator('#build-watchlist'),watchSummary=watch.locator(':scope > summary');
- assert.equal(await watchSummary.count(),1);assert.equal(await watch.locator('#watchlist-backup > summary').count(),1);
- await watchSummary.click();
- assert.equal(await watch.getAttribute('open'),'');assert.equal(await watch.locator('#watchlist-backup').getAttribute('open'),null);
+ const watch=p.locator('#build-watchlist');await watch.locator('summary').click();
  await watch.locator('#watchlist-input').fill('Feeding Frenzy II');
  await watch.getByRole('button',{name:'Add to watchlist'}).click();
  await watch.locator('#watchlist-filter').click();

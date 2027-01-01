@@ -755,7 +755,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .watchlist-form{display:grid;gap:5px}
 .watchlist-form label{font-size:13px;color:var(--text-primary);font-weight:600}
 .watchlist-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#watchlist-saved-actions[hidden],#watchlist-backup-add[hidden]{display:none}
+#watchlist-saved-actions[hidden]{display:none}
 .watchlist-actions .search-input{flex:1 1 240px;min-width:0}
 .watchlist-actions .btn,.watchlist-topics .btn{min-height:44px;white-space:normal}
 .watchlist-topics{display:flex;flex-wrap:wrap;gap:6px;min-width:0}

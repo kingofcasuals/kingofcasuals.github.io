@@ -4665,7 +4665,6 @@ function guidePageHeading(id){
  return view?.querySelector(id==='overview'?'.home-start-header h2':'h2');
 }
 function routeToGuideView(id,action,pagerTrigger){
- if(document.getElementById('watchlist-backup')?.open)resetWatchBackup(true);
  if(id!=='overview')clearHomePagesNativeReturn();
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
@@ -7397,12 +7396,9 @@ function toggleCurrentPageRolls(open) {
   if(currentPage==='media')return; // Media disclosures are individually controlled.
   const pageEl = document.getElementById('page-' + currentPage);
   if (!pageEl) return;
-  if(!open&&currentPage==='p100'&&pageEl.querySelector('#watchlist-backup'))resetWatchBackup(true);
   pageEl.querySelectorAll('.entry-row').forEach(r => setEntryOpen(r,open));
   pageEl.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,open));
   pageEl.querySelectorAll('details').forEach(d => {
-    // A private file restore is opened explicitly, not by bulk reading controls.
-    if(open&&currentPage==='p100'&&d.id==='watchlist-backup')return;
     // Native named details are mutually exclusive; bulk open must not choose a different class.
     if(open&&currentPage==='classes'&&d.matches('#classes-ascendancy-roster details[name="ascendancy-roster-class"]'))return;
     d.open = open;
@@ -8672,7 +8668,6 @@ function drawWatchTopics(){
  if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Add a skill, item or Ascendancy here, or save it from a patch entry, to see changes that mention it.</span>';
  const store=document.getElementById("watchlist-storage");
  if(store)store.textContent=watchStorageOK?"Saved on this browser only. No account or tracking.":"Browser storage unavailable. Your watchlist works for this visit, but may not survive a refresh.";
- const backupDownload=document.getElementById("watchlist-backup-download");if(backupDownload)backupDownload.disabled=!watchTopics.length;
  refreshHomeWatchlistLink();refreshWatchButtons();
 }
 function renderWatchlistPanel(versions){
@@ -8692,8 +8687,8 @@ function watchStatusScope(){
  const selected=document.getElementById("ver-p100")?.value||latestFullReleaseVersion();
  return getFullReleasePatches().filter(p=>selected==="ALL"||p.ver===selected).map(p=>p.ver);
 }
-function watchlistChanged(msg,persist=true){
- resetWatchBackup();rebuildWatchlistIndex();if(persist)storeWatchlist();drawWatchTopics();setWatchStatus(msg);
+function watchlistChanged(msg){
+ rebuildWatchlistIndex();storeWatchlist();drawWatchTopics();setWatchStatus(msg);
  renderAmendmentReviews();
  if(!watchTopics.length)watchOnly=false;
  if(currentPage==="p100"&&watchOnly)renderPatchPage("p100",{offset:0});else renderWatchlistPanel(watchStatusScope());
@@ -8919,137 +8914,6 @@ function initAmendmentReviews(){
  renderAmendmentReviews();
 }
 
-// A local file is an optional portable copy, never a URL, account or second store.
-const WATCH_BACKUP_FORMAT='king-of-casuals-watchlist',WATCH_BACKUP_VERSION=1,WATCH_BACKUP_MAX=32768;
-let watchBackupGeneration=0,watchBackupPending=null,watchBackupReading=false;
-function validWatchBackupTopic(label,id){
- return typeof label==='string'&&label.length<=120&&!!label&&cleanWatchTopic(label)===label&&
-  typeof id==='string'&&id.length<=128&&(!id||/^[a-z0-9-]+$/.test(id))&&!['constructor','prototype'].includes(id);
-}
-function parseWatchBackup(text){
- if(typeof text!=='string'||new TextEncoder().encode(text).length>WATCH_BACKUP_MAX)return null;
- let raw;try{raw=JSON.parse(text);}catch{return null;}
- if(!Array.isArray(raw)||raw.length!==3||raw[0]!==WATCH_BACKUP_FORMAT||raw[1]!==WATCH_BACKUP_VERSION||!Array.isArray(raw[2])||raw[2].length>WATCHLIST_LIMIT)return null;
- const topics=[];
- for(const row of raw[2]){
-  if(!Array.isArray(row)||row.length!==2||!validWatchBackupTopic(...row))return null;
-  topics.push({label:row[0],entryId:row[1]});
- }
- return topics;
-}
-function makeWatchBackup(topics){
- if(!Array.isArray(topics)||topics.length>WATCHLIST_LIMIT||topics.some(t=>!validWatchBackupTopic(t.label,t.entryId)))return null;
- const text=JSON.stringify([WATCH_BACKUP_FORMAT,WATCH_BACKUP_VERSION,topics.map(t=>[t.label,t.entryId])]);
- return new TextEncoder().encode(text).length<=WATCH_BACKUP_MAX?text:null;
-}
-function watchBackupId(id){
- if(!id)return '';
- const seen=new Set();let canonical=id;
- while(Object.hasOwn(DATA.entry_aliases||{},canonical)&&!seen.has(canonical)){
-  seen.add(canonical);canonical=DATA.entry_aliases[canonical];
- }
- return DATA.entries.some(e=>e.id===canonical)?canonical:id;
-}
-function previewWatchBackup(existing,incoming){
- const merged=existing.map(t=>({...t})),labels=new Set(merged.map(t=>normalizeLedgerSearch(t.label)));
- const ids=new Set(merged.map(t=>watchBackupId(t.entryId)).filter(Boolean)),addedTopics=[];let added=0,duplicates=0;
- for(const t of incoming){
-  const key=normalizeLedgerSearch(t.label),id=watchBackupId(t.entryId);
-  if(labels.has(key)||(id&&ids.has(id))){duplicates++;continue;}
-  labels.add(key);if(id)ids.add(id);
-  merged.push({...t});addedTopics.push(t.label);added++;
- }
- return {merged,added,addedTopics,duplicates,overLimit:merged.length>WATCHLIST_LIMIT};
-}
-function watchBackupControls(){
- const panel=document.getElementById('watchlist-backup');
- return panel&&{panel,file:panel.querySelector('#watchlist-backup-file'),add:panel.querySelector('#watchlist-backup-add'),
-  status:panel.querySelector('#watchlist-backup-status'),download:panel.querySelector('#watchlist-backup-download')};
-}
-function watchBackupOpen(c){
- return currentPage==='p100'&&c?.panel.isConnected&&c.panel.open&&c.panel.closest('#build-watchlist[open]')&&c.panel.closest('#page-p100.active');
-}
-function resetWatchBackup(close=false){
- watchBackupGeneration++;watchBackupPending=null;watchBackupReading=false;
- const c=watchBackupControls();if(!c)return;
- c.file.value='';c.add.disabled=true;c.add.hidden=true;c.add.textContent='Add topics';c.status.textContent='';
- if(close)c.panel.open=false;
-}
-function watchBackupMessage(c,text){c.status.textContent=text;}
-function watchBackupStorage(){
- const raw=localStorage.getItem(WATCHLIST_KEY);
- if(raw===null&&watchTopics.length===0)return raw;
- if(raw!==JSON.stringify(watchTopics))throw Error('Watchlist changed');
- return raw;
-}
-function initWatchBackup(){
- const c=watchBackupControls();if(!c)return;
- const outer=c.panel.closest('#build-watchlist'),summary=c.panel.querySelector('summary');
- // Clear a staged file before a genuine close, including a rapid close/reopen.
- summary.addEventListener('click',()=>{if(c.panel.open)resetWatchBackup();});
- outer.querySelector(':scope > summary').addEventListener('click',()=>{if(outer.open)resetWatchBackup(true);});
- c.panel.addEventListener('toggle',()=>{if(!c.panel.open)resetWatchBackup();});
- outer.addEventListener('toggle',()=>{if(!outer.open)resetWatchBackup(true);});
- c.download.addEventListener('click',()=>{
-  if(!watchBackupOpen(c)||!watchTopics.length)return;
-  const text=makeWatchBackup(watchTopics);
-  if(text===null){watchBackupMessage(c,'These saved topics could not be backed up. Nothing changed.');return;}
-  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
-  link.href=url;link.download='king-of-casuals-watchlist.json';
-  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  watchBackupMessage(c,'Keep your backup file somewhere private.');
- });
- c.file.addEventListener('change',async()=>{
-  const file=c.file.files?.length===1?c.file.files[0]:null;
-  resetWatchBackup();const generation=watchBackupGeneration,epoch=watchEpoch;
-  if(!file||!watchBackupOpen(c))return;
-  if(file.size<1||file.size>WATCH_BACKUP_MAX){watchBackupMessage(c,'Choose a Watchlist backup under 32 KiB. Nothing changed.');return;}
-  let storage;
-  try{storage=watchBackupStorage();}catch{watchBackupMessage(c,'Saved topics changed or browser storage is unavailable. Nothing was imported.');return;}
-  const route=location.href;
-  const stillOwns=()=>generation===watchBackupGeneration&&epoch===watchEpoch&&route===location.href&&watchBackupOpen(c);
-  let topics=null;watchBackupReading=true;
-  try{
-   const bytes=await file.arrayBuffer();if(!stillOwns())return;
-   if(bytes.byteLength===file.size&&bytes.byteLength<=WATCH_BACKUP_MAX)topics=parseWatchBackup(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-  }catch{}finally{if(generation===watchBackupGeneration)watchBackupReading=false;}
-  if(!stillOwns())return;
-  if(topics===null){watchBackupMessage(c,'This is not a valid Watchlist backup. Nothing changed.');return;}
-  try{if(watchBackupStorage()!==storage)throw Error('Watchlist changed');}
-  catch{watchBackupMessage(c,'Saved topics changed or browser storage is unavailable. Nothing was imported.');return;}
-  const preview=previewWatchBackup(watchTopics,topics);
-  if(preview.overLimit){watchBackupMessage(c,'This would exceed 20 saved topics. Remove some first. Nothing changed.');return;}
-  if(!preview.added){watchBackupMessage(c,'No new topics to add. Nothing changed.');return;}
-  watchBackupPending={generation,epoch,route,storage,preview};
-  c.add.textContent='Add '+preview.added+(preview.added===1?' topic':' topics');c.add.disabled=false;c.add.hidden=false;
-  const names=preview.addedTopics.slice(0,3).join(', ')+(preview.added>3?' and '+(preview.added-3)+' more':'');
-  watchBackupMessage(c,preview.added+' new · '+preview.duplicates+' already saved · '+preview.merged.length+' total. Existing topics stay. Add: '+names+'.');
- });
- c.add.addEventListener('click',()=>{
-  const pending=watchBackupPending;
-  if(!pending||!watchBackupOpen(c))return;
-  const focused=document.activeElement===c.add;
-  const valid=pending.generation===watchBackupGeneration&&pending.epoch===watchEpoch&&pending.route===location.href;
-  if(!valid){resetWatchBackup();watchBackupMessage(c,'Saved topics changed. Choose the backup again.');if(focused)c.file.focus();return;}
-  // One synchronous write of the whole merged list, then update the active list.
-  // If another tab edited since the preview or storage fails, retain every old topic.
-  try{
-   if(watchBackupStorage()!==pending.storage)throw Error('Watchlist changed');
-   localStorage.setItem(WATCHLIST_KEY,JSON.stringify(pending.preview.merged));
-  }catch{
-   resetWatchBackup();watchBackupMessage(c,'Saved topics changed or browser storage is unavailable. Nothing was imported.');if(focused)c.file.focus();return;
-  }
-  watchTopics=pending.preview.merged;watchStorageOK=true;
-  watchlistChanged('',false);
-  watchBackupMessage(c,'Added '+pending.preview.added+(pending.preview.added===1?' topic.':' topics.')+' Existing topics kept.');
-  if(focused&&watchBackupOpen(c))c.file.focus();
- });
- window.addEventListener('storage',event=>{
-  if(event.key!==WATCHLIST_KEY&&event.key!==null)return;
-  if(watchBackupPending||watchBackupReading){const focused=document.activeElement===c.add;resetWatchBackup();if(watchBackupOpen(c)){watchBackupMessage(c,'Browser storage changed. Reload this page before restoring a backup.');if(focused)c.file.focus();}}
- });
-}
-
 function initWatchlist(){
  drawWatchTopics();renderWatchlistPanel(watchStatusScope());
  document.getElementById("watchlist-form")?.addEventListener("submit",ev=>{
@@ -9059,7 +8923,6 @@ function initWatchlist(){
  });
  document.getElementById("watchlist-filter")?.addEventListener("click",toggleWatchFilter);
  document.getElementById("watchlist-clear")?.addEventListener("click",clearWatchlist);
- initWatchBackup();
 }
 
 // Explicit single-version evidence only. A missing fact never means "no requirement".

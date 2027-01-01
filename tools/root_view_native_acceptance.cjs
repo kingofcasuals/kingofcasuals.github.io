@@ -18,17 +18,13 @@ function readPins(){
  const m=JSON.parse(readRegular(oldPrefix,'manifest.json').toString('utf8'));
  A.equal(m.version,'638-v2-public');A.equal(m.product,'017fa9192160f4cc742b766031fa961b142c812f6d94fbe35f8e0c098983fca8');
  A.equal(m.main,'e83561c9457300e258e49f3a56a676d06bcce31e');
- A.deepEqual(Object.keys(m.files),['index.html','assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js','views/tips.a713b697130f99ebbe406ac907f2a43bb6cec9e42294a5a1d7eda9b7f92f3330.html','assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css','views/p100.eb1174b36967d809d01c1ee08ce0d7d70948b8ae1a885bea2efc770db5494a72.html']);
- A.deepEqual(Array.from(fs.readdirSync(oldPrefix)).sort(),['guide.css.gz','guide.js.gz','index.html.gz','manifest.json','p100.html.gz','tips.html.gz']);
+ A.deepEqual(Object.keys(m.files),['index.html','assets/guide.ad6ba3c4c4295abc928404c59d41264a2681b8f6d91c577856fcfc9be6728cc3.js','views/tips.a713b697130f99ebbe406ac907f2a43bb6cec9e42294a5a1d7eda9b7f92f3330.html','assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css']);
+ A.deepEqual(Array.from(fs.readdirSync(oldPrefix)).sort(),['guide.css.gz','guide.js.gz','index.html.gz','manifest.json','tips.html.gz']);
  A.equal(m.files['index.html'].sha,'4b4d2dc5ce90bc4e3ce84e062a83a4d9455eab87980e2e024fd3414e92ca1489');
  A.equal(m.files['index.html'].bytes,14455);
  const oldCss=m.files['assets/guide.2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e.css'];
  A.equal(oldCss.compressed,'guide.css.gz');A.equal(oldCss.compressedSize,30172);A.equal(oldCss.compressedSha,'97ed6cdfdc2843a3e346ba619e7a97e74cc37176a03354c1fa462e9551229db5');
  A.equal(oldCss.bytes,144486);A.equal(oldCss.sha,'2a2d6feaf67e3cb26b49c72f4c1623ee3d006971e74ae801fb972bf18fc1a53e');
- const oldP100=m.files['views/p100.eb1174b36967d809d01c1ee08ce0d7d70948b8ae1a885bea2efc770db5494a72.html'];
- A.equal(m.views.p100,'eb1174b36967d809d01c1ee08ce0d7d70948b8ae1a885bea2efc770db5494a72');
- A.equal(oldP100.compressed,'p100.html.gz');A.equal(oldP100.compressedSize,51234);A.equal(oldP100.compressedSha,'b5c8652ebbaa021105e849e452946c2a0d64015ae376ca6189dc93d7de312781');
- A.equal(oldP100.bytes,220689);A.equal(oldP100.sha,'eb1174b36967d809d01c1ee08ce0d7d70948b8ae1a885bea2efc770db5494a72');A.equal(oldP100.git,'1d6246ce2424e5f3f5e5ce0118cd8ce7fd31adb5');
  A.equal(m.closure.length,69);A.equal(new Set(m.closure.map(r=>r.path)).size,69);
  const data=new Map();
  for(const [rel,f] of Object.entries(m.files)){
@@ -75,8 +71,7 @@ function loadCurrent(old){
  }
  A.deepEqual(missing.sort(),[...old.data.keys()].filter(k=>k!=='index.html').sort());
  A.notEqual(old.m.oldApp,map.app);A.notEqual(old.m.views.tips,map.views.tips);
- A.notEqual(old.m.views.p100,map.views.p100,'actual new P100 view required for this extension');
- for(const name of VIEW_NAMES.filter(n=>n!=='tips'&&n!=='p100'))A.equal(map.views[name],old.m.views[name]);
+ for(const name of VIEW_NAMES.filter(n=>n!=='tips'))A.equal(map.views[name],old.m.views[name]);
  A.equal(startup[0][0],old.m.ledger);
  for(const rel of ['tools/root_view_native_acceptance.cjs','tools/fixtures/root-view-prior-638/manifest.json',...Object.values(old.m.files).map(f=>'tools/fixtures/root-view-prior-638/'+f.compressed)])
   A.equal(fs.existsSync(path.join(root,rel)),false,'test-only file in compiled Pages output');
@@ -111,7 +106,7 @@ async function fullHit(page,selector){await page.waitForFunction(sel=>{
 module.exports=async function rootViewAcceptance(browser,engine,base){
  const old=readPins(),cur=loadCurrent(old);
  const origin=new URL(base).origin,appURL=new URL(cur.map.app,base).pathname,ledgerURL=new URL(cur.startup[0][0],base).pathname;
- const oldApp=new URL(old.m.oldApp,base).pathname,oldTips=viewPath('tips',old.m.views.tips),oldP100=viewPath('p100',old.m.views.p100);
+ const oldApp=new URL(old.m.oldApp,base).pathname,oldTips=viewPath('tips',old.m.views.tips);
  // Search can render exact lazy entry art after mount; only existing verified
  // immutable entry-art modules are legitimate extras, never arbitrary scripts.
  const sharedArt=old.m.closure.filter(r=>/^assets\/entry-art\.[0-9a-f]{64}\.js$/.test(r.path)).map(r=>'/'+r.path);
@@ -268,7 +263,7 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
  // generation. Both tabs stay open and perform ordinary native Back/Forward.
  const c=await contextFor(390);let generation='old';
  const oldIndex=old.data.get('index.html');
- const oldMime={['/'+old.m.oldApp.slice(2)]:'application/javascript; charset=utf-8',[oldTips]:'text/html; charset=utf-8',[oldP100]:'text/html; charset=utf-8',[cur.oldStyle.path]:'text/css; charset=utf-8'};
+ const oldMime={['/'+old.m.oldApp.slice(2)]:'application/javascript; charset=utf-8',[oldTips]:'text/html; charset=utf-8',[cur.oldStyle.path]:'text/css; charset=utf-8'};
  try{
   await allow(c,async r=>{
    const req=r.request(),k=requestPath(req);
