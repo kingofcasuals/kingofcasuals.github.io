@@ -528,6 +528,7 @@
     display: grid; grid-template-columns: 155px 250px 92px 1fr 116px; gap: 10px;
     padding: 11px 16px; align-items: center; cursor: pointer;
   }
+  @media (min-width:1081px) { .entry-main { cursor:auto; } }
   /* Keep long Archive introductions inside the verdict cell. */
   #page-archive .entry-main > :nth-child(3) { min-inline-size:0; }
   #page-archive .entry-main > :nth-child(3) > .badge.b-NEW {

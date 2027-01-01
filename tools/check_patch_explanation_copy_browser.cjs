@@ -92,6 +92,53 @@ const cases=[
    if(t.draft)assert.match(await row.locator('.source-tag.draft').innerText(),/Draft/);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),t.id+' overflow');
   }
+  // Wide patch rows are selectable text. The existing explicit Show/Hide
+  // button remains the native disclosure; narrow viewports retain row taps.
+  await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+  const search=p.locator('#page-search-roadmap.active');
+  await search.locator('#search-global').fill('Secrets of the Ancients Temple');
+  const entry=search.locator('#container-global [data-eid="p101-hf5-secrets-of-the-ancients-restricted-room"]'),delta=entry.locator('.e-delta'),toggle=entry.locator('.toggle-label');
+  await delta.waitFor();
+  assert.equal(await entry.getAttribute('data-entry-rail'),null);
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  await delta.scrollIntoViewIfNeeded();
+  const state=()=>entry.evaluate(row=>{
+   const d=row.querySelector('.e-delta'),r=row.getBoundingClientRect(),s=document.getSelection();
+   return {open:row.classList.contains('open'),expanded:row.querySelector('.toggle-label').getAttribute('aria-expanded'),detail:row.querySelector('.entry-detail').getClientRects().length,rect:[r.x,r.y,r.width,r.height],y:scrollY,hash:location.hash,depth:history.length,
+    selected:s?.toString().trim(),selectionInside:!!s&&!s.isCollapsed&&d.contains(s.anchorNode)&&d.contains(s.focusNode),wide:matchMedia('(min-width:1081px)').matches,cursor:getComputedStyle(row.querySelector('.entry-main')).cursor};
+  });
+  const before=await state();
+  assert.equal(before.wide,width===1920);
+  if(before.wide){
+   assert.equal(before.cursor,'auto');
+   const drag=await delta.evaluate(d=>{
+    const range=document.createRange();range.selectNodeContents(d);
+    const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+    const first=rects[0],last=rects.at(-1);
+    const start=[first.left+.25,first.top+first.height/2],end=[last.right-.25,last.top+last.height/2];
+    const sticky=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>getComputedStyle(e).position==='sticky'&&e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom));
+    return {start,end,text:d.innerText.trim(),hit:[start,end].every(([x,y])=>x>=0&&x<innerWidth&&y>=sticky&&y<innerHeight&&d.contains(document.elementFromPoint(x,y)))};
+   });
+   assert.ok(drag.hit);assert.match(drag.text,/Restricted Room placement/);
+   await p.mouse.move(...drag.start);await p.mouse.down();
+   try{await p.mouse.move(...drag.end,{steps:16});}finally{await p.mouse.up();}
+   const after=await state();
+   assert.ok(after.selectionInside,'genuine noncollapsed selection inside the summary');
+   assert.equal(after.selected,drag.text,'complete actual summary selected');
+   assert.deepEqual({open:after.open,expanded:after.expanded,detail:after.detail,rect:after.rect,y:after.y,hash:after.hash,depth:after.depth},
+    {open:before.open,expanded:before.expanded,detail:before.detail,rect:before.rect,y:before.y,hash:before.hash,depth:before.depth},'selection must not expand or move the row');
+   // A plain single click on the text also leaves explicit-only wide rows closed.
+   await delta.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  }else{
+   assert.equal(before.cursor,'pointer');await delta.tap();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   assert.equal((await state()).depth,before.depth);
+   await delta.tap();assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  }
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  await toggle.press('Enter');assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.ok(await toggle.evaluate(e=>e===document.activeElement));
+  assert.equal((await state()).depth,before.depth);assert.equal((await state()).hash,before.hash);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   console.log('PASS',engine,width,'exact duplicate details once, unknown/change/copy-state controls and unchanged patch sources');
   await p.close();
  }}finally{await b.close();}
