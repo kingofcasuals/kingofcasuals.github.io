@@ -131,6 +131,67 @@ const route=base+'#page=search-roadmap',history='#page-p100.active';
    await cat.selectOption('Monsters & QoL');await link.waitFor();assert.deepEqual(xboxErrors,[]);
    console.log('PASS',engine,width,'exact Xbox launch-log shortcut, native history and scoped filters');
   }finally{await x.close();}
+
+  // Two exact dated hardware fixes in fresh pages; the existing Xbox journey is untouched.
+  for(const record of [
+   {id:'history-hotfix-100c-13854',aliases:['Console textures','Console texture fix','PC texture fix'],name:'Console and lower-end PC textures',patch:'1.0.0c Hotfix 3',version:'1.0.0c',wrong:'1.0.0b',section:'section[aria-labelledby="history-hotfix-100c-13854"]',time:'2026-12-17T10:27:36Z',date:'Dec 17 at 4:27 a.m. Central',post:13854,source:'Read GGG’s Hotfix 3 notes ↗',evidence:/Fixed a bug that could unload textures on consoles and lower-end PCs[.]/,restart:'Restart the game to get the client changes.',negative:['console','textures','PC','console texture fix II']},
+   {id:'history-100b-macos-linked-chat-crash',aliases:['macOS linked item crash','macOS chat crash','Mac linked item crash'],name:'macOS linked-chat-item crash',patch:'1.0.0b Hotfix 2',version:'1.0.0b',wrong:'1.0.0c',section:'section#hotfix-100b-2',time:'2026-12-15T07:20:37Z',date:'Dec 15, 1:20 a.m. Central',post:9380,source:'Official Hotfix 2 notes ↗',evidence:/Fixed a macOS crash when receiving a chat message with a linked item[.]/,restart:'Restart the game to get the client fixes.',negative:['Mac','macOS','Mac crash','macOS crash','chat','macOS chat crash II']}
+  ]){
+   const h=await b.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:width===390?'no-preference':'reduce'});
+   try{
+    h.setDefaultTimeout(9000);
+    const hardwareErrors=[];h.on('pageerror',err=>hardwareErrors.push(err.message));
+    await h.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    const s=h.locator('#page-search-roadmap.active'),input=s.locator('#search-global'),cat=s.locator('#cat-global'),src=s.locator('#source-global'),link=s.locator('[data-history-hotfix-note] a');
+    const {id,aliases,name,patch,version,wrong,section,time,date,post,source,evidence,restart,negative}=record,hash='#'+id,filtered=width===390;
+    const query=filtered?version+' '+aliases[1]:aliases[0];
+    await h.goto(route);
+    if(filtered){await cat.selectOption('Monsters & QoL');await src.selectOption('CHECKED');}
+    await input.fill(query);await link.waitFor();
+    assert.equal(await link.count(),1);assert.equal(await link.getAttribute('href'),hash);
+    assert.equal(await link.innerText(),'See the '+patch+' note for '+name+' →');
+    assert.equal(await s.locator('#count-global').innerText(),'0 matches');
+    assert.equal(await s.locator('#container-global .entry-row').count(),0);
+    await link.scrollIntoViewIfNeeded();
+    const y=await h.evaluate(()=>scrollY),depth=await h.evaluate(()=>history.length);
+    if(touch&&width===320)await link.tap();else await link.press('Enter');
+    const note=h.locator(history+' #'+id),release=h.locator(history+' '+section);
+    const verifyNote=async()=>{
+     await note.waitFor();assert.equal(new URL(h.url()).hash,hash);
+     assert.equal(await note.getAttribute('tabindex'),'-1');
+     await h.waitForFunction(id=>{
+      const n=document.getElementById(id),r=n?.getBoundingClientRect();
+      const sticky=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+      return n===document.activeElement&&r.width>0&&r.height>0&&r.top>=sticky-1&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+     },id);
+     assert.equal(await release.locator('#'+id).count(),1);
+     assert.match(await release.innerText(),evidence);
+     if(post===9380)assert.match(await note.innerText(),evidence);
+     assert.equal(await release.getByText(restart,{exact:true}).count(),1);
+     assert.equal(await release.locator('time').getAttribute('datetime'),time);
+     assert.equal(await release.locator('time').innerText(),date);
+     const official=release.getByRole('link',{name:source,exact:true});
+     assert.equal(await official.count(),1);assert.equal(await official.getAttribute('href'),'https://pathofexile2.com/community/post/'+post);
+     assert.equal(await official.getAttribute('target'),'_blank');assert.equal(await official.getAttribute('rel'),'noopener noreferrer');
+    };
+    const verifyBack=async()=>{
+     await link.waitFor();assert.equal(new URL(h.url()).hash,'#page=search-roadmap');
+     assert.equal(await input.inputValue(),query);assert.equal(await cat.inputValue(),filtered?'Monsters & QoL':'ALL');assert.equal(await src.inputValue(),filtered?'CHECKED':'ALL');
+     await h.waitForFunction(y=>Math.abs(scrollY-y)<=2&&document.activeElement?.id==='search-global',y);
+     assert.equal(await h.evaluate(()=>history.length),depth+1);
+    };
+    await verifyNote();assert.equal(await h.evaluate(()=>history.length),depth+1);
+    await h.goBack();await verifyBack();await h.goForward();await verifyNote();await h.goBack();await verifyBack();
+    await cat.selectOption('ALL');await src.selectOption('ALL');
+    for(const alias of [...aliases,version+' '+aliases[1]]){await input.fill(alias);await link.waitFor();assert.equal(await link.count(),1);assert.equal(await link.getAttribute('href'),hash);}
+    for(const other of [...negative,wrong+' '+aliases[0],'1.0.0 '+aliases[0],'1.0.1 '+aliases[0],'0.5.5 '+aliases[0]]){await input.fill(other);assert.equal(await s.locator('[data-history-hotfix-note] a[href="'+hash+'"]').count(),0,other);}
+    await input.fill(aliases[0]);await link.waitFor();
+    for(const filter of ['DRAFT','NUMERIC','ALL_NUMBERS']){await src.selectOption(filter);assert.equal(await link.count(),0,filter);}
+    await src.selectOption('ALL');await cat.selectOption('Support Gems');assert.equal(await link.count(),0);
+    await cat.selectOption('Monsters & QoL');await link.waitFor();assert.deepEqual(hardwareErrors,[]);
+    console.log('PASS',engine,width,'exact dated hardware shortcut',id,'native history and scoped filters');
+   }finally{await h.close();}
+  }
  }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
