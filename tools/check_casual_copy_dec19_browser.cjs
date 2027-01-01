@@ -828,7 +828,51 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
      assert.ok(sample.focus&&sample.hit&&sample.top>=sample.edge-.5,JSON.stringify(sample));
      return sample;
     };
-    function exactWheelOrigin({id,pre,delta,originalPoint=null}){
+    function exactWheelOrigin({id,pre,delta,originalPoint=null,preliminary=false,expectedKey=null}){
+     if(preliminary){
+      const readSample=()=>{
+       const e=document.getElementById(id),r=e?.getBoundingClientRect(),n=window.navigation,entry=n?.currentEntry;
+       const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+       return {id,hash:location.hash,y:scrollY,top:r?.top??null,bottom:r?.bottom??null,docTop:r?r.top+scrollY:null,edge,
+        focus:document.activeElement===e,active:document.activeElement?.tagName||null,activeId:document.activeElement?.id||null,
+        hit:!!r&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),key:entry?.key,index:entry?.index,
+        url:location.href,entryURL:entry?.url??null,activation:n?.activation?.navigationType??null,
+        next:n?.entries()[entry?.index+1]?.key??null,from:n?.activation?.from?.key??null,
+        marker:entry?.getState()?.tipsStandaloneOrigin?.id??null,
+        markerDestination:entry?.getState()?.tipsStandaloneOrigin?.destinationKey??null};
+      };
+      const capture=()=>{
+       const sample=readSample(),el=document.getElementById(id),r=el?.getBoundingClientRect(),root=document.scrollingElement;
+       const target=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),vv=window.visualViewport;
+       const owner=el?.closest('#page-tips.active'),viewport=[innerWidth,innerHeight,document.documentElement.clientWidth,document.documentElement.clientHeight,devicePixelRatio,vv?.width??null,vv?.height??null,vv?.scale??null,vv?.offsetLeft??null,vv?.offsetTop??null];
+       const history=[sample.id,sample.hash,sample.focus,sample.active,sample.activeId,sample.key,sample.index,sample.url,sample.entryURL,sample.activation,sample.next,sample.from,sample.marker,sample.markerDestination];
+       return {sample,el,root,target,owner,viewport,history,rootTop:root?.scrollTop??null,rootSpan:root?root.scrollHeight-root.clientHeight:null,
+        rect:r?[r.left,r.width,r.height]:null,
+        valid:!!(r&&root&&owner&&sample.hash==='#page=tips'&&innerWidth===1363&&innerHeight===936&&(!vv||vv.scale===1)&&sample.focus&&sample.activeId===id&&sample.key===expectedKey&&Number.isInteger(sample.index)&&sample.hit&&target&&el.contains(target)&&r.width>0&&r.height>0&&r.top>=sample.edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&Math.abs(root.scrollTop-sample.y)<=1&&root.scrollHeight-root.clientHeight>=40)};
+      };
+      const describe=c=>({sample:c.sample,viewport:c.viewport,rootTop:c.rootTop,rootSpan:c.rootSpan,rect:c.rect,valid:c.valid,target:{tag:c.target?.tagName??null,id:c.target?.id||null},root:{tag:c.root?.tagName??null,id:c.root?.id||null}});
+      const same=(a,b)=>a.valid&&b.valid&&a.el===b.el&&a.root===b.root&&a.target===b.target&&a.owner===b.owner&&
+       JSON.stringify(a.viewport)===JSON.stringify(b.viewport)&&JSON.stringify(a.history)===JSON.stringify(b.history)&&a.rootSpan===b.rootSpan&&
+       a.rect.every((x,i)=>Math.abs(x-b.rect[i])<=.25)&&Math.abs(a.sample.docTop-b.sample.docTop)<=.25;
+      const current=capture(),previous=window.kocSequentialGeometry;
+      const baseline=previous?.baseline||current;
+      if(!same(baseline,current))throw new Error('Preliminary wheel protected state lost: '+JSON.stringify({baseline:describe(baseline),current:describe(current)}));
+      const samples=[...(previous?.samples||[]),{y:current.sample.y,top:current.sample.top,edge:current.sample.edge}].slice(-4);
+      window.kocSequentialGeometry={baseline,samples};
+      const span=field=>Math.max(...samples.map(s=>s[field]))-Math.min(...samples.map(s=>s[field]));
+      if(samples.length!==4||!['y','top','edge'].every(field=>span(field)<=.25))return false;
+      // Independently read the exact focused origin, then plan it in this same
+      // browser invocation. No asynchronous turn or baseline reset after readiness.
+      const final=capture(),sample=final.sample;
+      if(!same(baseline,final)||!same(current,final)||!samples.every(s=>Math.abs(s.y-sample.y)<=.25&&Math.abs(s.top-sample.top)<=.25&&Math.abs(s.edge-sample.edge)<=.25))
+       throw new Error('Preliminary wheel geometry changed after readiness: '+JSON.stringify({last:samples,final:describe(final)}));
+      const plannedDelta=sample.top>=sample.edge+160?120:-120;
+      const planned=exactWheelOrigin({id,pre:sample,delta:plannedDelta});
+      const after=capture();
+      if(!same(final,after)||!samples.every(s=>Math.abs(s.y-after.sample.y)<=.25&&Math.abs(s.top-after.sample.top)<=.25&&Math.abs(s.edge-after.sample.edge)<=.25))
+       throw new Error('Preliminary wheel geometry changed during exact plan: '+JSON.stringify({last:samples,final:describe(final),planned,after:describe(after)}));
+      return {preliminary:sample,planned,last:samples,protected:describe(after)};
+     }
      const el=document.getElementById(id),r=el?.getBoundingClientRect(),root=document.scrollingElement;
      const edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
      const point=originalPoint||(r?{x:r.x+r.width/2,y:r.y+r.height/2}:null);
@@ -905,12 +949,21 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
        // Both the preliminary hit-point and final post-move settlement share the
        // one original 30s origin readiness budget. No second pointer movement.
        const originDeadline=Date.now()+30000;
-       const preliminary=await settle(id,originDeadline,true);
+       // Clear the existing trace before readiness; no wheel or pointer input yet.
+       await journey.evaluate(key=>{sessionStorage.setItem(key,'[]');delete window.kocSequentialGeometry;},ring);
+       const timeout=originDeadline-Date.now();
+       assert.ok(timeout>0,'Existing origin readiness budget expired');
+       const handle=await journey.waitForFunction(exactWheelOrigin,{id,preliminary:true,expectedKey:originKey},{polling:'raf',timeout});
+       wheelPre=await handle.jsonValue();
+       await handle.dispose();
+       await journey.evaluate(()=>{delete window.kocSequentialGeometry;});
+       const {preliminary,last}=wheelPre;
+       assert.ok(last.length===4&&last.every(s=>Math.abs(s.y-preliminary.y)<=.25&&Math.abs(s.top-preliminary.top)<=.25&&Math.abs(s.edge-preliminary.edge)<=.25),JSON.stringify({last,preliminary}));
+       assert.ok(preliminary.focus&&preliminary.hit&&preliminary.top>=preliminary.edge-.5,JSON.stringify(preliminary));
        // One ordinary wheel movement toward the centre, never a forced scroll.
        // Position the pointer before measuring the final stable focused origin.
-       await journey.evaluate(key=>sessionStorage.setItem(key,'[]'),ring);
        const plannedDelta=preliminary.top>=preliminary.edge+160?120:-120;
-       wheelPre={preliminary,planned:await journey.evaluate(exactWheelOrigin,{id,pre:preliminary,delta:plannedDelta})};
+       assert.ok(Date.now()<originDeadline&&wheelPre.planned.delta===plannedDelta);
        assert.ok(wheelPre.planned.ok,'Exact wheel origin and document scroll capacity: '+JSON.stringify(wheelPre));
        // Test-only, passive and bounded. Read actual wheel delivery and later
        // scroll events; never dispatch, cancel, or program a scroll here.
