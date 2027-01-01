@@ -9371,6 +9371,12 @@ const HISTORY_SKILL_NOTES=Object.freeze({
 });
 // Exact shortcuts to official History notes, not extra ledger or catalogue entries.
 const HISTORY_HOTFIX_NOTES=Object.freeze({
+ 'console textures':['history-hotfix-100c-13854','Console and lower-end PC textures','Monsters & QoL','1.0.0c Hotfix 3',['1.0.0c']],
+ 'console texture fix':['history-hotfix-100c-13854','Console and lower-end PC textures','Monsters & QoL','1.0.0c Hotfix 3',['1.0.0c']],
+ 'pc texture fix':['history-hotfix-100c-13854','Console and lower-end PC textures','Monsters & QoL','1.0.0c Hotfix 3',['1.0.0c']],
+ 'macos linked item crash':['history-100b-macos-linked-chat-crash','macOS linked-chat-item crash','Monsters & QoL','1.0.0b Hotfix 2',['1.0.0b']],
+ 'macos chat crash':['history-100b-macos-linked-chat-crash','macOS linked-chat-item crash','Monsters & QoL','1.0.0b Hotfix 2',['1.0.0b']],
+ 'mac linked item crash':['history-100b-macos-linked-chat-crash','macOS linked-chat-item crash','Monsters & QoL','1.0.0b Hotfix 2',['1.0.0b']],
  'xbox portal':['history-dec12-xbox-portal-fix','Xbox portal fix','Monsters & QoL','1.0.0 launch log',['1.0.0']],
  'xbox portal fix':['history-dec12-xbox-portal-fix','Xbox portal fix','Monsters & QoL','1.0.0 launch log',['1.0.0']],
  'grip of kulemak':['history-grip-of-kulemak-100c','Grip of Kulemak','Unique Items','1.0.0c patch',['1.0.0c']],
