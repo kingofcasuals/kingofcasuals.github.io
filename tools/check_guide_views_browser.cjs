@@ -634,6 +634,9 @@ try{
   await amended.waitFor();
   await visibleAmendmentSummary(nav);
   assert.equal(await amended.locator(':scope > summary').evaluate(e=>getComputedStyle(e,'::after').content.replace(/^"|"$/g,'')),'Hide ▴');
+  // Date-only amendments retain the verified source date, never invent a Central instant.
+  const amendmentDates=amended.locator(':scope > p > strong');
+  assert.deepEqual(await amendmentDates.allTextContents(),['Dec 11, 2026 NZT','Dec 10, 2026 NZT','Dec 8, 2026']);
   assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
   assert.equal(await nav.evaluate(()=>history.length),count+1);
   await nav.goBack();
