@@ -311,10 +311,12 @@ function placeAttributeChooser(chooser=$('planner-attribute-chooser')){
  $('planner-attribute-help').textContent=(near?'Tap':'Choose an Attribute here, or tap')+' the node to cycle. A removable node clears after blue and restarts at Strength if you keep cycling it. Other new Attribute nodes use your last choice.';
  active?.focus({preventScroll:true});
 }
-function placeBuildControls(){
+function placeBuildControls({mediaChange=false}={}){
  const copy=$('planner-copy-build'),undo=$('planner-undo-route');
  const fallback=$('planner-build-fallback'),status=$('planner-build-status');
  const active=document.activeElement;
+ const priorParent=undo.parentElement;
+ const owned=mediaChange&&active===undo&&undo.isConnected&&!undo.hidden&&!undo.disabled;
  if(nearAttributeViewport.matches){
   $('planner-map-sharing').append(copy,fallback,undo);
   $('planner-map-feedback').after(status);
@@ -323,6 +325,14 @@ function placeBuildControls(){
  }
  placeEditSlot();
  if(active===copy||active===undo||fallback.contains(active))active.focus({preventScroll:true});
+ // Only the already-owned reversal crosses the responsive breakpoint.
+ // Keep previously visible controls and ordinary slot moves scroll-neutral.
+ if(owned&&undo.parentElement!==priorParent&&undo.isConnected&&!undo.hidden&&!undo.disabled&&
+    document.activeElement===undo&&undo.getClientRects().length){
+  const r=undo.getBoundingClientRect();
+  if(r.width>0&&r.height>0&&(r.top<0||r.left<0||r.bottom>innerHeight||r.right>innerWidth))
+   undo.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ }
 }
 function placeEditSlot(){
  if(!nearAttributeViewport.matches)return;
@@ -335,7 +345,7 @@ function placeEditSlot(){
  if(focused&&!undo.hidden&&undo.getClientRects().length)undo.focus({preventScroll:true});
 }
 nearAttributeViewport.addEventListener('change',()=>{
- placeAttributeChooser();placeBuildControls();
+ placeAttributeChooser();placeBuildControls({mediaChange:true});
 });
 placeBuildControls();
 let resumeAttribute=null;

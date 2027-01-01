@@ -70,6 +70,8 @@ async function showRoute(page,id,near) {
 
 async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome='fallback') {
  const {context,page,touch}=await open(browser,startWidth,height);
+ const traceResize=!archive&&width===320&&startWidth===390&&focusMode&&copyOutcome==='fallback';
+ let resizeStage='',resizeWitness=null,priorFocus=null;
  try {
   const near=width<670,q=id=>page.locator('#'+id),map=q('map'),copy=q('planner-copy-build');
   await page.goto(mapUrl);
@@ -236,41 +238,65 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
    assert.deepEqual(await picked(page),['10364','17248','55342']);
    const redone=await state(page),afterRedo=await capture();
    console.log(JSON.stringify({case:'redo-layout',engine,width,startWidth,focusMode,input:touchUndo?'touch':'keyboard',beforeRedo,afterRedo,preRedo,redone}));
+   if(traceResize){resizeStage='redo:scroll';priorFocus={before:preRedo.focus,after:redone.focus};}
    assert.equal(redone.scroll,preRedo.scroll);
+   if(traceResize)resizeStage='redo:canvas-backing';
    sameRects(beforeRedo,afterRedo,['canvasWidth','canvasHeight']);assert.deepEqual(afterRedo.backing,beforeRedo.backing);
    if(near){
+    if(traceResize)resizeStage='redo:canvas-position';
     sameRects(beforeRedo,afterRedo,['canvasTop','canvasLeft']);
+    if(traceResize)resizeStage='redo:rail';
     sameRects(beforeRedo.route,afterRedo.share,['top','left','width','height']);
+    if(traceResize)resizeStage='redo:copy-visibility';
     assert.equal(beforeRedo.copyVisible,false);assert.equal(afterRedo.copyVisible,true);
+    if(traceResize)resizeStage='redo:copy-inside-rail';
     assert.ok(afterRedo.copyTop>=afterRedo.share.top-rectEpsilon&&afterRedo.copyBottom<=afterRedo.share.top+afterRedo.share.height+rectEpsilon);
+    if(traceResize)resizeStage='redo:copy-parent';
     assert.equal(await copy.evaluate(el=>el.parentElement.id),'planner-map-sharing');
    }else{
     sameRects(beforeRedo,afterRedo,['copyTop','copyBottom','copyLeft','copyWidth']);
     assert.equal(await copy.evaluate(el=>el.parentElement.className),'toolbar');
    }
+   if(traceResize)resizeStage='redo:draft-visit';
    assert.equal(redone.draft,initial.draft);assert.equal(redone.visit,initial.visit);
+   if(traceResize)resizeStage='redo:history-focus';
    assert.equal(redone.hash,undone.hash);assert.equal(redone.depth,undone.depth);assert.equal(redone.focus,'map');
+   if(traceResize)resizeStage='redo:label';
    assert.equal(await redo.innerText(),'Undo last edit');
    const resizeSlot=async label=>{
     if(startWidth===width)return; // Existing narrow resize arm only.
+    if(traceResize)resizeStage=label+':before-focus';
     const exact=await redo.elementHandle(),initial=await state(page);
+    if(traceResize){resizeWitness=exact;priorFocus={before:initial.focus,after:null};}
     await redo.focus();await settle(page);
-    const check=async(expectedParent)=>{
+    const check=async(expectedParent,leg)=>{
+     if(traceResize)resizeStage=label+':'+leg+':same-focused-element';
      assert.equal(await exact.evaluate(el=>el===document.getElementById('planner-undo-route')&&el===document.activeElement&&el.isConnected),true);
+     if(traceResize)resizeStage=label+':'+leg+':label';
      assert.equal(await redo.innerText(),label);
+     if(traceResize)resizeStage=label+':'+leg+':parent';
      assert.equal(await redo.evaluate((el,parent)=>parent==='toolbar'?el.parentElement.classList.contains(parent):el.parentElement.id===parent,expectedParent),true);
+     if(traceResize)resizeStage=label+':'+leg+':whole-rect-hit';
      assert.ok(await redo.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+     if(traceResize)resizeStage=label+':'+leg+':state';
      const unchanged=await state(page);for(const key of ['draft','visit','hash','depth'])assert.equal(unchanged[key],initial[key],key);
+     if(traceResize)priorFocus={before:unchanged.focus,after:null,leg,exact:true};
     };
-    await check(label==='Undo last edit'?'planner-map-sharing':'planner-map-route');
-    await page.setViewportSize({width:1920,height:1080});await settle(page);await check('toolbar');
-    await page.setViewportSize({width,height});await settle(page);await check(label==='Undo last edit'?'planner-map-sharing':'planner-map-route');
+    const backingReady=()=>page.waitForFunction(()=>{const e=document.getElementById('map'),r=e.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);return e.width===Math.floor(r.width*d)&&e.height===Math.floor(r.height*d);});
+    await check(label==='Undo last edit'?'planner-map-sharing':'planner-map-route','near-before');
+    if(traceResize)resizeStage=label+':wide-resize';
+    await page.setViewportSize({width:1920,height:1080});await settle(page);await backingReady();await check('toolbar','wide');
+    if(traceResize)resizeStage=label+':near-return-resize';
+    await page.setViewportSize({width,height});await settle(page);await backingReady();await check(label==='Undo last edit'?'planner-map-sharing':'planner-map-route','near-after');
    };
    await resizeSlot('Undo last edit');
+   if(traceResize)resizeStage='second-undo:activation';
    await redo.press('Enter');await settle(page);
+   if(traceResize)resizeStage='second-undo:state';
    assert.deepEqual(await picked(page),[]);assert.equal((await state(page)).draft,beforeAdd.draft);
    assert.equal((await state(page)).depth,undone.depth);assert.equal(await redo.innerText(),'Redo last edit');
    await resizeSlot('Redo last edit');
+   if(traceResize){resizeStage='';resizeWitness=null;priorFocus=null;}
    // One actual narrow arm per engine: the connected map edit happens on
    // pointerup, before compatibility click. No double activation is allowed.
    if(width===320&&startWidth===width&&!focusMode){
@@ -278,14 +304,49 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
     await q('enable-planner').press('Enter');
     await hideUndo(page);assert.deepEqual(await picked(page),[]);
     await chooseNode(page,'10364');
-    await map.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const selectedId=()=>page.locator('#node > p').first().evaluate(el=>(el.textContent.match(/ · Node (\d+)$/)||[])[1]);
+    assert.equal(await selectedId(),'10364');
+    const beforeShow=await state(page);
+    await q('planner-show-selected-map').press('Enter');
     await settle(page);
+    assert.equal(await selectedId(),'10364');
+    const shown=await state(page);
+    for(const key of ['draft','visit','hash','depth'])assert.equal(shown[key],beforeShow[key],key);
+    assert.deepEqual(await picked(page),[]);
+    assert.equal(shown.focus,'map');
+    let directAttempt=0;
     const tapConnected=async()=>{
+     directAttempt++;
      await page.waitForFunction(()=>{const e=document.getElementById('map'),r=e.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);return e.width===Math.floor(r.width*d)&&e.height===Math.floor(r.height*d);});
      const box=await map.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
      // The normal search result centers the exact current node. At the
      // source minimum centered scale .037 its nearest named point is >8px.
+     try{
      assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,[x,y]),'map');
+     }catch(error){
+      // Exact original assertion remains the only gate; inspect current DOM
+      // after failure without forcing any action, scrolling or another attempt.
+      let timer,actual=null;
+      try{
+       const read=page.evaluate(([x,y])=>{
+        const map=document.getElementById('map'),r=map.getBoundingClientRect();
+        const parent=e=>e?.id||((e?.classList?.contains('toolbar'))?'toolbar':e?.tagName||null);
+        const ident=e=>e?{id:e.id||null,tag:e.tagName,parent:parent(e.parentElement)}:null;
+        const selected=(document.querySelector('#node > p')?.textContent||'').match(/ · Node (\d+)$/)?.[1]||null;
+        return {mapRect:[r.x,r.y,r.width,r.height],backing:[map.width,map.height],point:[x,y],
+         viewport:[innerWidth,innerHeight],scroll:[scrollX,scrollY],dpr:devicePixelRatio,
+         inViewport:x>=0&&x<innerWidth&&y>=0&&y<innerHeight,
+         inMap:x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom,
+         selected,hit:ident(document.elementFromPoint(x,y)),overlap:document.elementsFromPoint(x,y).slice(0,8).map(ident)};
+       },[x,y]);
+       actual=await Promise.race([read,new Promise(resolve=>timer=setTimeout(()=>resolve(null),1000))]);
+      }catch{}finally{clearTimeout(timer);}
+      const trace={stage:directAttempt===1?'direct-allocate:pre-hit':'direct-refund:pre-hit',
+       protocolBox:box,point:[x,y],actual,stack:(String(error.stack||'').match(/check_passive_share_undo_browser\.cjs:\d+:\d+/g)||[]).slice(0,5)};
+      error.directTrace=trace;
+      console.log(JSON.stringify({case:'direct-canvas-hit-failure',engine,width,startWidth,focusMode,input:touch?'touch':'pointer',...trace}));
+      throw error;
+     }
      if(touch)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
      await settle(page);
     };
@@ -312,6 +373,31 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
   assert.deepEqual(await picked(page),['10364','17248','55342']);
   assert.equal(new URL(page.url()).hash,initial.draft);
   await hideUndo(page);
+ }catch(error){
+  if(traceResize&&resizeStage){
+   const observe=el=>{
+    const undo=document.getElementById('planner-undo-route'),route=document.getElementById('planner-map-route'),share=document.getElementById('planner-map-sharing'),map=document.getElementById('map');
+    const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};
+    const info=e=>({hidden:e.hidden,display:getComputedStyle(e).display,rect:rect(e)});
+    const parent=e=>e?.id||((e?.classList?.contains('toolbar'))?'toolbar':e?.tagName||null);
+    const ident=e=>e?{id:e.id||null,tag:e.tagName,parent:parent(e.parentElement)}:null;
+    const r=undo.getBoundingClientRect(),mid=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {slot:{...info(undo),label:undo.textContent,connected:undo.isConnected,same:el?el===undo:null,exactConnected:el?el.isConnected:null,
+     exactFocused:el?el===document.activeElement:null,focused:undo===document.activeElement,parent:parent(undo.parentElement),midpointHit:undo.contains(mid),midpoint:ident(mid)},
+     active:ident(document.activeElement),scroll:scrollY,viewport:[innerWidth,innerHeight],
+     near:matchMedia('(max-width:670px), (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px)').matches,
+     route:info(route),sharing:info(share),map:{rect:rect(map),backing:[map.width,map.height]}};
+   };
+   let timer,actual=null;
+   try{
+    const read=resizeWitness?resizeWitness.evaluate(observe):page.evaluate(observe,null);
+    actual=await Promise.race([read,new Promise(resolve=>timer=setTimeout(()=>resolve(null),1000))]);
+   }catch{}finally{clearTimeout(timer);}
+   const trace={stage:resizeStage,priorFocus,actual,stack:(String(error.stack||'').match(/check_passive_share_undo_browser\.cjs:\d+:\d+/g)||[]).slice(0,5)};
+   error.resizeTrace=trace;
+   console.log(JSON.stringify({case:'resize-slot-failure',engine,width,startWidth,focusMode,copyOutcome,...trace}));
+  }
+  throw error;
  }finally{await context.close();}
 }
 
@@ -405,12 +491,12 @@ return (async()=>{
    !process.env.PLAN_SHARE_WIDTHS||process.env.PLAN_SHARE_WIDTHS.split(',').includes(String(w)));
   for(const [width,height] of sizes)for(const focusMode of [false,true]){
    try{await basic(browser,width,height,focusMode);}
-   catch(error){failures.push({width,focusMode,message:error.message});}
+   catch(error){failures.push({width,focusMode,message:error.message,...(error.directTrace?{directTrace:error.directTrace}:{})});}
   }
   if(!process.env.PLAN_SHARE_WIDTHS||process.env.PLAN_SHARE_WIDTHS.split(',').includes('320')){
    for(const [startWidth,copyOutcome] of [[320,'success'],[390,'fallback']]){
     try{await basic(browser,320,568,true,startWidth,copyOutcome);}
-    catch(error){failures.push({width:320,startWidth,focusMode:true,copyOutcome,message:error.message});}
+    catch(error){failures.push({width:320,startWidth,focusMode:true,copyOutcome,message:error.message,...(error.resizeTrace?{resizeTrace:error.resizeTrace}:{})});}
    }
   }
   if(!process.env.PLAN_SHARE_WIDTHS){
