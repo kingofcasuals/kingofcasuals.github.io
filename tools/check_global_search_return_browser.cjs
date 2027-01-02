@@ -263,10 +263,10 @@ function installArcBackDiagnostic(){
    const rows=search.locator('#container-global .entry-row[data-eid]');
    await assertFilters('ALL');
    assert.equal(await rows.count(),25);
-   assert.equal(await rows.first().getAttribute('data-eid'),'p101-hf9-execratus-poleaxe-revive');
-   assert.equal(await rows.last().getAttribute('data-eid'),'p101-hf3-instance-crash');
+   assert.equal(await rows.first().getAttribute('data-eid'),'p101-hf10-enemy-veteran-elite-bonuses');
+   assert.equal(await rows.last().getAttribute('data-eid'),'p101-hf3-runeforging-duplicate-skill');
    assert.equal(await search.locator('#container-global [data-entry-rail]').count(),0,'latest checked mechanics occupy the first unfiltered page');
-   assert.equal(await pager.locator('span').innerText(),'Page 1 of 63 · 1567 matches');
+   assert.equal(await pager.locator('span').innerText(),'Page 1 of 63 · 1568 matches');
    // Select the same exact history-opening rail as the earlier dataset's first
    // unfiltered page, without moving non-rail Hotfix records out of their order.
    await search.locator('#cat-global').selectOption('Unique Items');
@@ -307,10 +307,10 @@ function installArcBackDiagnostic(){
     const crashIds=['p101-hf9-instance-crash','p101-hf7-zalatl-s-ire-login-crash','p101-hf4-client-crashes','p101-hf3-instance-crash'];
     const heading=list.locator('[data-stability-fixes-heading]');
     const sectionRows=()=>heading.locator('..').locator('.entry-row[data-eid]').evaluateAll(es=>es.map(e=>e.dataset.eid));
-    const pageReady=async n=>{await nav.getByText('Page '+n+' of 64 · 1577 matches',{exact:true}).waitFor();assert.equal(await all.count(),25);};
+    const pageReady=async n=>{await nav.getByText('Page '+n+' of 64 · 1578 matches',{exact:true}).waitFor();assert.equal(await all.count(),25);};
     await pageReady(1);
     const oldCurrent=await stability.evaluate(()=>DATA.entries.filter(e=>e.ver==='1.0.1').map(e=>e.id));
-    assert.equal(oldCurrent.length,77);assert.deepEqual(oldCurrent.filter(id=>crashIds.includes(id)),crashIds);
+    assert.equal(oldCurrent.length,78);assert.equal(oldCurrent[0],"p101-hf10-enemy-veteran-elite-bonuses");assert.deepEqual(oldCurrent.filter(id=>crashIds.includes(id)),crashIds);
     const expected=oldCurrent.filter(id=>!crashIds.includes(id)).concat(crashIds);
     assert.deepEqual(await ids(),expected.slice(0,25));assert.equal(await heading.count(),0);
     // Establish a real owned Search visit by native navigation to complete
@@ -349,10 +349,10 @@ function installArcBackDiagnostic(){
      else{
       await heading.waitFor();assert.equal(await heading.count(),1);
       assert.equal(await heading.locator('h3').textContent(),'1.0.1 · Stability fixes');
-      assert.deepEqual(await sectionRows(),n===3?crashIds.slice(0,2):crashIds.slice(2));
+      assert.deepEqual(await sectionRows(),n===3?crashIds.slice(0,1):crashIds.slice(1));
      }
     }
-    assert.deepEqual(seen,expected);assert.equal(new Set(seen).size,77);
+    assert.deepEqual(seen,expected);assert.equal(new Set(seen).size,78);
     const page4=await ids(),visit=await stability.evaluate(()=>({key:history.state?.globalSearchVisit?.key,offset:history.state?.globalSearchVisit?.saved?.page?.offset,depth:history.length}));
     assert.equal(typeof visit.key,'string');assert.equal(visit.offset,75);
     const menu=stability.locator('#mobile-pages-toggle');if(await menu.isVisible())await menu.click();
@@ -364,7 +364,7 @@ function installArcBackDiagnostic(){
      return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     });
     await stability.goBack();await pageReady(4);await focusPager();assert.deepEqual(await ids(),page4);assert.equal(new URL(stability.url()).hash,'#page=search-roadmap');assert.equal(await stability.evaluate(()=>history.length),visit.depth);
-    assert.deepEqual(await sectionRows(),crashIds.slice(2));
+    assert.deepEqual(await sectionRows(),crashIds.slice(1));
     assert.equal(await stability.evaluate(()=>history.state?.globalSearchVisit?.key),visit.key);
     await stability.goForward();await stability.locator('#page-archive.active').waitFor();
     await stability.goBack();await pageReady(4);await focusPager();assert.deepEqual(await ids(),page4);
@@ -376,7 +376,7 @@ function installArcBackDiagnostic(){
     await exactCrash.locator('.toggle-label').press('Enter');await exactCrash.locator('.entry-detail').waitFor();
     assert.ok(await exactCrash.locator('.entry-detail a[href="https://pathofexile2.com/community/post/36526"]').count()>0);
     await input.fill('');await result.locator('#source-global').selectOption('CHECKED');
-    await nav.getByText('Page 1 of 63 · 1567 matches',{exact:true}).waitFor();
+    await nav.getByText('Page 1 of 63 · 1568 matches',{exact:true}).waitFor();
     assert.deepEqual(await ids(),oldCurrent.slice(0,25));assert.equal(await heading.count(),0);
     assert.deepEqual(stabilityErrors,[]);
    }finally{await stability.close();}
@@ -396,7 +396,7 @@ function installArcBackDiagnostic(){
     const list=firstPagerPage.locator('#page-search-roadmap.active #container-global');
     const nav=list.locator('.result-pager').first(),all=list.locator('.entry-row[data-eid]');
     const ids=()=>all.evaluateAll(es=>es.map(e=>e.dataset.eid));
-    const pageReady=async n=>{await nav.getByText('Page '+n+' of 64 · 1577 matches',{exact:true}).waitFor();assert.equal(await all.count(),25);};
+    const pageReady=async n=>{await nav.getByText('Page '+n+' of 64 · 1578 matches',{exact:true}).waitFor();assert.equal(await all.count(),25);};
     const snapshot=()=>firstPagerPage.evaluate(()=>({hash:location.hash,depth:history.length,q:document.getElementById('search-global').value,cat:document.getElementById('cat-global').value,source:document.getElementById('source-global').value,key:history.state?.globalSearchVisit?.key||null,pager:history.state?.globalSearchVisit?.saved?.pager||null,offset:history.state?.globalSearchVisit?.saved?.page?.offset??null}));
     await pageReady(1);const initial=await snapshot();
     assert.deepEqual(initial,{hash:'#page=search-roadmap',depth:initialDepth+1,q:'',cat:'ALL',source:'ALL',key:null,pager:null,offset:null});
