@@ -96,7 +96,23 @@ const exact={
       assert.equal(await other.getAttribute('target'),'_blank');assert.equal(await other.getAttribute('rel'),'noopener noreferrer');
      }
      await link.scrollIntoViewIfNeeded();await link.focus();
-     assert.ok(await link.evaluate(a=>{const r=a.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return document.activeElement===a&&r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&a.contains(hit)}),c.id+' exact retained source focus/hit');
+     // An inline reference can wrap. Each real fragment must be visible and hit the same exact anchor.
+     const visibility=await link.evaluate(a=>{
+      const fragments=[...a.getClientRects()].filter(r=>r.width>0&&r.height>0);
+      const active=document.activeElement===a;
+      const samples=fragments.map(r=>{
+       const inside=r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;
+       const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+       return {r,inside,hit,same:a.contains(hit)};
+      });
+      const ok=active&&samples.length>0&&samples.every(s=>s.inside&&s.same);
+      if(ok)return {ok};
+      // Failure only: bounded geometry and categorical hit ownership, never hrefs or text.
+      const kind=s=>s.same?'anchor':!s.hit?'none':s.hit.closest('.top-chrome,.mobile-bar')?'sticky':s.hit.closest('.entry-rail-header')?'rail-header':'other';
+      return {ok,active,viewport:[innerWidth,innerHeight],fragmentCount:samples.length,
+       fragments:samples.slice(0,8).map(s=>({rect:[s.r.left,s.r.top,s.r.right,s.r.bottom],inside:s.inside,hit:kind(s)}))};
+     });
+     assert.ok(visibility.ok,c.id+' exact retained source focus/hit'+(visibility.ok?'':' '+JSON.stringify(visibility)));
      await page.goBack();await opener.waitFor();
      await page.waitForFunction(el=>document.activeElement===el,await opener.elementHandle());
      assert.equal(new URL(page.url()).hash,'#page=search-roadmap');
