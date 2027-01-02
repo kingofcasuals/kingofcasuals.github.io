@@ -1,0 +1,181 @@
+'use strict';
+// Authenticated conventional old profiles and native config-first proof. Test-only.
+const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib');
+const spec={"manifest":{"bytes":590188,"git":"103e5b096f313c0d1f705fdf4f90591359170c06","sha256":"4fecb36ada3d6b7d688e933702f37041237e46e2123532d0767a35993960d7c0"},"pack":{"bytes":2178197,"git":"dc34804b43240306b7a1399fbf1df1ef6a0144a8","sha256":"55cf26fe3d14ae05df568fc78a681f415d1ea0aacf13eb1e35d23cdaf4cb465f"},"members":47,"rawBytes":10667199,"profiles":{"682":"05edf50acd24964d69d7301b09cb938f455832ec565ccdb4bcbacd3f5616938c","683":"41bac2f80ac802279ba70fb81dfd3a1e63732e1e3d7f1237530f6db27f872746","684":"c998a5d6ee7e516198d31066fb7fc449f480a69dde13ec6c010462cbc7c19c8a"},"common":2884};
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),sri=b=>'sha256-'+crypto.createHash('sha256').update(b).digest('base64');
+const views=['overview','analytics','classes','p100','tips','archive','search-roadmap','media'];
+const baseDir=path.join(__dirname,'fixtures','current-gem-config-prior-v1');
+function read(root,rel){A.ok(typeof rel==='string'&&!rel.startsWith('/')&&!rel.includes('\\')&&!rel.split('/').some(x=>!x||x==='.'||x==='..'));let p=root;for(const part of rel.split('/')){p=path.join(p,part);A.equal(fs.lstatSync(p).isSymbolicLink(),false)}A.ok(fs.lstatSync(p).isFile());return fs.readFileSync(p)}
+function pinned(b,p){A.equal(b.length,p.bytes);A.equal(sha(b),p.sha256)}
+function borrow678(rel,pin){
+ const d=path.join(__dirname,'fixtures','current-gems-prior-678'),m=JSON.parse(read(d,'manifest.json')),pack=read(d,'root-and-closure.concat.gz');
+ A.equal(m.product,'a202ca1a51bb147ff548373f8f61d45f16c51e788f96d6ded5fa9010109bf5a2');A.equal(rel,'assets/ledger.5528bd9b13bf86e68c65f78b600200b64ebb921981cb3dc081258141bbd486bc.js');
+ A.equal(pack.length,m.pack.compressedBytes);A.equal(sha(pack),m.pack.compressedSha256);
+ const bytes=zlib.gunzipSync(pack,{maxOutputLength:m.pack.bytes});A.equal(bytes.length,m.pack.bytes);A.equal(sha(bytes),m.pack.sha256);
+ let offset=0,found=null;for(const [p,n,h] of m.members){A.ok(Number.isSafeInteger(n)&&n>0&&offset+n<=bytes.length);const b=bytes.subarray(offset,offset+n);offset+=n;A.equal(sha(b),h);if(p===rel){A.equal(found,null);A.deepEqual([n,h],pin);found=b}}
+ A.equal(offset,bytes.length);A.ok(found);return found;
+}
+const marker=(text,v)=>{const re=new RegExp('<script id="guide-view-bootstrap" data-guide-view-v'+v+"='([^']+)'>[\\s\\S]*?</script>\\n",'g'),m=[...text.matchAll(re)];A.equal(m.length,1);const b=JSON.parse(m[0][1]);A.equal(JSON.stringify(b),m[0][1]);A.deepEqual(Object.keys(b.views),views);return {full:m[0][0],raw:m[0][1],map:b}};
+const tags=text=>[...text.matchAll(/<script defer src="(\.\/assets\/(?:guide|ledger|current-gems)\.[a-f0-9]{64}\.js)" integrity="(sha256-[A-Za-z0-9+/=]+)"><\/script>/g)].map(x=>[x[1],x[2]]);
+const exactTag=(p,s)=>'<script defer src="'+p+'" integrity="'+s+'"></script>';
+function profileStartup(p){
+ const t=p.read('index.html').toString('utf8'),m=marker(t,1),ss=tags(t);A.equal(ss.length,2);A.deepEqual(Object.keys(m.map),['app','sri','views']);A.deepEqual(ss[1],[m.map.app,m.map.sri]);
+ for(const [u,i] of ss){const b=p.read(u.slice(2));A.equal(sri(b),i);A.ok(u.includes(sha(b)));}
+ return {text:t,map:m.map,start:ss};
+}
+function readProfiles(root){
+ const mf=read(baseDir,'manifest.json'),packed=read(baseDir,'closure.concat.gz');pinned(mf,spec.manifest);pinned(packed,spec.pack);A.deepEqual(fs.readdirSync(baseDir).sort(),['closure.concat.gz','manifest.json']);
+ const m=JSON.parse(mf);A.equal(m.schema,1);A.deepEqual(Object.keys(m.profiles),['682','683','684']);A.equal(Object.keys(m.shared).length,2884);A.equal(m.members.length,spec.members);A.equal(packed.length,m.pack.compressedBytes);A.equal(sha(packed),m.pack.compressedSha256);
+ const raw=zlib.gunzipSync(packed,{maxOutputLength:m.pack.bytes});A.equal(raw.length,m.pack.bytes);A.equal(sha(raw),m.pack.sha256);
+ const members=new Map();let off=0;for(const [k,n,h] of m.members){A.ok(!members.has(k)&&Number.isSafeInteger(n)&&n>0&&off+n<=raw.length);A.match(k,/^(?:(?:682|683|684)\/index\.html|assets\/(?:guide|ledger|current-gems)\.[0-9a-f]{64}\.js|data\/current-gems\/(?:manifest|[0-3]|[45][01]|[6-9a-f])\.[0-9a-f]{64}\.json)$/);const b=raw.subarray(off,off+n);off+=n;A.equal(sha(b),h);if(!k.endsWith('index.html'))A.ok(k.includes(h));members.set(k,b)}
+ A.equal(off,raw.length);
+ const shared={};for(const [k,[n,h]] of Object.entries(m.shared)){const b=read(root,k);A.equal(b.length,n);A.equal(sha(b),h);shared[k]=[n,h]}
+ const used=new Set(),out={};
+ for(const [id,p] of Object.entries(m.profiles)){
+  A.equal(p.artifact,spec.profiles[id]);A.equal(p.files,2906);const inventory={...shared},local=new Map();
+  for(const [k,member] of Object.entries(p.packed)){A.ok(!Object.hasOwn(inventory,k)&&members.has(member));A.equal(member,k==='index.html'?id+'/index.html':k);const b=members.get(member);local.set(k,b);inventory[k]=[b.length,sha(b)];used.add(member)}
+  for(const [k,pin] of Object.entries(p.borrowed)){A.ok(!Object.hasOwn(inventory,k));const b=borrow678(k,pin);local.set(k,b);inventory[k]=pin}
+  for(const [k,[n,h]] of Object.entries(p.sharedExact)){A.ok(!Object.hasOwn(inventory,k));const b=read(root,k);A.equal(b.length,n);A.equal(sha(b),h);inventory[k]=[n,h]}
+  A.equal(Object.keys(inventory).length,p.files);A.equal(sha(Buffer.from(JSON.stringify(Object.keys(inventory).sort().map(k=>[k,inventory[k][1]])))),p.artifact);
+  const reader={id,inventory,local,has:k=>Object.hasOwn(inventory,k),read(k){A.ok(Object.hasOwn(inventory,k),'prior profile path not authenticated '+k);const b=local.get(k)||read(root,k);A.deepEqual([b.length,sha(b)],inventory[k]);return b}};
+  out[id]={...reader,...profileStartup(reader)};
+ }
+ const mixed=m.mixedConfig;A.equal(Object.keys(mixed).join(','),'path,sri');A.ok(members.has(mixed.path));const mixedBytes=members.get(mixed.path);A.equal(sri(mixedBytes),mixed.sri);A.ok(mixed.path.includes(sha(mixedBytes)));A.equal(fs.existsSync(path.join(root,mixed.path)),false);used.add(mixed.path);
+ A.equal(used.size,members.size);
+ const currentText=read(root,'index.html').toString('utf8'),currentMarker=marker(currentText,2),cur=currentMarker.map,ss=tags(currentText);
+ A.deepEqual(Object.keys(cur),['app','sri','ledger','ledgerSri','config','configSri','gemManifest','views']);A.deepEqual(ss,[[cur.config,cur.configSri],[cur.ledger,cur.ledgerSri],[cur.app,cur.sri]]);
+ const scriptCount=[...currentText.matchAll(/<script(?:\s|>)/g)].length;A.equal(scriptCount,4);A.ok(currentText.includes(exactTag(cur.config,cur.configSri)+'\n'+exactTag(cur.ledger,cur.ledgerSri)+'\n'+exactTag(cur.app,cur.sri)));
+ for(const [u,i] of ss){const b=read(root,u.slice(2));A.equal(sri(b),i);A.ok(u.includes(sha(b)))}
+ const config=read(root,cur.config.slice(2)),app=read(root,cur.app.slice(2));A.ok(config.length<=512*1024);A.ok(config.toString().startsWith('(()=>{\nconst GUIDE_CURRENT_GEM_BINDINGS='));A.ok(app.toString().includes('const guideGemExports=window.guideGemBoot?.exports||null;'));A.ok(app.toString().includes('const GUIDE_CURRENT_GEM_BINDINGS=guideGemExports?.bindings||Object.freeze({});'));
+ for(const p of Object.values(out)){A.notEqual(cur.app,p.map.app);A.equal(fs.existsSync(path.join(root,p.map.app.slice(2))),false,'test-only prior app absent clean product')}
+ const man=read(root,'data/current-gems/manifest.'+cur.gemManifest.sha256+'.json');A.equal(man.length,cur.gemManifest.bytes);A.equal(sha(man),cur.gemManifest.sha256);
+ for(const [k,v] of Object.entries(cur.views))A.equal(sha(read(root,'views/'+k+'.'+v+'.html')),v);
+ for(const rel of ['tools/current_gem_config_native_acceptance.cjs','tools/fixtures/current-gem-config-prior-v1/manifest.json','tools/fixtures/current-gem-config-prior-v1/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
+ return {prior:out,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
+}
+function mime(rel){if(rel==='index.html'||rel.endsWith('.html'))return 'text/html; charset=utf-8';if(rel.endsWith('.js'))return 'application/javascript; charset=utf-8';if(rel.endsWith('.json'))return 'application/json; charset=utf-8';throw Error('unsupported prior packed MIME '+rel)}
+function servePrior(r,profile,base){
+ const u=new URL(r.request().url());A.equal(u.origin,new URL(base).origin);
+ const rel=u.pathname==='/'?'index.html':u.pathname.slice(1);if(u.search||!profile.has(rel))return r.fulfill({status:404,body:''});
+ if(profile.local.has(rel))return r.fulfill({status:200,contentType:mime(rel),body:profile.read(rel)});
+ // Shared bytes were authenticated by full fixture inventory; no current fallback for a different path.
+ profile.read(rel);return r.continue();
+}
+const bounded=async(p,label)=>{let t;try{return await Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(label)),5000)})])}finally{clearTimeout(t)}};
+const defer=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
+const routePath=r=>new URL(r.url()).pathname.slice(1);
+const rootRequest=(r,base)=>r.isNavigationRequest()&&new URL(r.url()).origin===new URL(base).origin&&['/','/index.html'].includes(new URL(r.url()).pathname);
+const exactOnce=(s,a,b)=>{A.equal(s.split(a).length,2);return s.replace(a,b)};
+const changeMap=(p,fn)=>exactOnce(p.text,p.raw,JSON.stringify(fn(JSON.parse(p.raw))));
+const home='.page-view.active #home-build-query',search='.page-view.active #search-global';
+function track(p,base){const q=[],errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{const u=new URL(r.url());if(u.origin===new URL(base).origin)q.push({path:routePath(r),navigation:r.isNavigationRequest()})});return {q,errors,views:()=>q.filter(x=>x.path.startsWith('views/')).map(x=>x.path),data:()=>q.filter(x=>x.path.startsWith('data/current-gems/')).map(x=>x.path),roots:()=>q.filter(x=>x.navigation&&['','index.html'].includes(x.path)).length}}
+async function ready(p,target){await p.locator(target).waitFor();A.equal(await p.locator('#guide-view-retry').isVisible(),false)}
+async function retryReady(p,message){const button=p.getByRole('button',{name:'Try again',exact:true});await button.waitFor();A.equal(await p.locator('#guide-view-message[role=status]').innerText(),message);A.equal(await p.locator('.page-view.active').count(),0);A.ok(await p.locator('#mobile-pages-toggle').evaluate(e=>e.inert));A.ok(await p.locator('.pager-bar').evaluate(e=>e.inert));A.ok(await button.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));return button}
+async function nativeConfig(browser,engine,base,profiles){
+ const cur=profiles.current,configPath=cur.map.config.slice(2),ledgerPath=cur.map.ledger.slice(2),appPath=cur.map.app.slice(2),overview='views/overview.'+cur.map.views.overview+'.html';
+ const context=width=>browser.newContext({viewport:{width,height:844},isMobile:width<500&&engine!=='firefox',hasTouch:width<500,reducedMotion:'reduce'});
+ const allow=(c,fn)=>c.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?fn(r):r.abort());
+ // Preserve exact prior cold-hint overlap semantics in the new actual parser/defer order.
+ for(const [width,hash,wants,target,view] of [[390,'',true,home,overview],[1280,'',false,home,overview],[390,'#page=search-roadmap',false,search,'views/search-roadmap.'+cur.map.views['search-roadmap']+'.html']]){
+  const c=await context(width),p=await c.newPage(),t=track(p,base),seen=defer(),release=defer(),hint=defer();let hold=true;
+  try{await allow(c,async r=>{const k=routePath(r.request());if(k===ledgerPath&&hold){seen.resolve();await release.promise;return r.continue()}if(k===overview)hint.resolve();return r.continue()});
+   p.setDefaultTimeout(11000);await p.goto(base+hash,{waitUntil:'commit'});await bounded(seen.promise,'current ledger request not started');
+   await p.waitForFunction(()=>!!window.guideGemBoot);A.equal(await p.evaluate(()=>typeof DATA==='undefined'&&typeof GUIDE_VIEW_ASSETS==='undefined'),true);
+   if(wants)await bounded(hint.promise,'config-first Home hint must overlap blocked ledger');
+   A.equal(await p.evaluate(()=>!!window.guideColdHome),wants);A.deepEqual(t.views(),wants?[overview]:[]);A.deepEqual(t.data(),[]);
+   A.equal(await p.locator('script').count(),4);hold=false;release.resolve();await ready(p,target);
+   A.deepEqual(t.views(),[view]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);A.deepEqual([...new Set(t.q.filter(x=>/^assets\/(?:current-gems|ledger|guide)\.[0-9a-f]{64}\.js$/.test(x.path)).map(x=>x.path))].sort(),[configPath,ledgerPath,appPath].sort());
+  }finally{hold=false;release.resolve();await c.close()}
+ }
+ // Actual missing/failed/mixed configuration rejects before hint and only same-URL explicit recovery.
+ const oldGems=profiles.prior['682'];const oldManifestPath=Object.keys(oldGems.inventory).find(k=>k.startsWith('data/current-gems/manifest.'));
+ A.ok(oldManifestPath);const oldManifestBytes=oldGems.read(oldManifestPath);
+ const badRoots=[
+ ['missing-config-tag',exactOnce(cur.text,exactTag(cur.map.config,cur.map.configSri)+'\n',''),null],
+ ['invalid-config-sri',exactOnce(cur.text,exactTag(cur.map.config,cur.map.configSri),exactTag(cur.map.config,cur.map.sri)),null],
+ ['mixed-older-gem-pin',changeMap(cur,b=>({...b,gemManifest:{bytes:oldManifestBytes.length,sha256:sha(oldManifestBytes)}})),null],
+ ['mixed-valid-older-config',exactOnce(changeMap(cur,b=>({...b,config:'./'+profiles.mixed.path,configSri:profiles.mixed.sri})),exactTag(cur.map.config,cur.map.configSri),exactTag('./'+profiles.mixed.path,profiles.mixed.sri)),'mixed'],
+ ['swapped-config-ledger',exactOnce(cur.text,exactTag(cur.map.config,cur.map.configSri)+'\n'+exactTag(cur.map.ledger,cur.map.ledgerSri),exactTag(cur.map.ledger,cur.map.ledgerSri)+'\n'+exactTag(cur.map.config,cur.map.configSri)),null],
+ ['late-marker',exactOnce(cur.text,'</body>','<div data-guide-view-v1="invalid"></div></body>'),null],
+ ['duplicate-config',exactOnce(cur.text,exactTag(cur.map.config,cur.map.configSri),exactTag(cur.map.config,cur.map.configSri)+'\n'+exactTag(cur.map.config,cur.map.configSri)),null],
+ ['config-503',cur.text,503],['config-wrong-bytes',cur.text,200]
+ ];
+ for(const [name,text,fail] of badRoots){
+  const c=await context(390),p=await c.newPage(),t=track(p,base);let first=true,broken=true;
+  try{await allow(c,r=>{if(rootRequest(r.request(),base)&&first){first=false;return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:text})}if(broken&&fail==='mixed'&&routePath(r.request())===profiles.mixed.path)return r.fulfill({status:200,contentType:'application/javascript',body:profiles.mixed.bytes});if(broken&&typeof fail==='number'&&routePath(r.request())===configPath)return r.fulfill({status:fail,contentType:'application/javascript',body:'window.badCurrentGemConfigExecuted=true;'});return r.continue()});
+   p.setDefaultTimeout(11000);await p.goto(base,{waitUntil:'domcontentloaded'});const retry=await retryReady(p,'The guide files didn’t match. Try again to reload.');
+   A.equal(await p.evaluate(()=>window.badCurrentGemConfigExecuted),undefined);A.deepEqual(t.views(),[]);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);A.equal(t.roots(),1);
+   broken=false;const next=p.waitForEvent('domcontentloaded');await retry.tap();await next;await ready(p,home);A.equal(p.url(),base);A.equal(t.roots(),2);A.deepEqual(t.views(),[overview]);A.deepEqual(t.errors,[]);
+  }finally{await c.close()}
+ }
+
+ // Both reverse profile mixes use genuine authenticated classic scripts. Never accept lexical errors.
+ {const prior=profiles.prior['684'],oldMark=marker(prior.text,1),oldApp=prior.map.app,oldSri=prior.map.sri;
+  const [oldLedger,oldLedgerSri]=prior.start[0],oldLedgerBytes=prior.read(oldLedger.slice(2));A.equal(sri(oldLedgerBytes),oldLedgerSri);A.ok(oldLedger.includes(sha(oldLedgerBytes)));
+  const oldRoot=exactOnce(exactOnce(prior.text,oldMark.raw,JSON.stringify({...oldMark.map,app:cur.map.app,sri:cur.map.sri})),exactTag(oldApp,oldSri),exactTag(cur.map.app,cur.map.sri));
+  const reverse=exactOnce(changeMap(cur,b=>({...b,app:oldApp,sri:oldSri})),exactTag(cur.map.app,cur.map.sri),exactTag(oldApp,oldSri));
+  for(const [name,text,hash,wantsHint] of [['v1-root-stable-direct',oldRoot,'#page=search-roadmap',false],['v1-root-stable-cold',oldRoot,'',true],['v2-root-conventional',reverse,'',false]]){
+   const c=await context(390),p=await c.newPage(),t=track(p,base);let first=true,broken=true;const seen=defer(),release=defer();
+   const oldProfile=name.startsWith('v1-root-stable-'),expectedLedger=oldProfile?oldLedger:cur.map.ledger,expectedLedgerSri=oldProfile?oldLedgerSri:cur.map.ledgerSri,ledgerResponses=[];
+   p.on('response',response=>{const req=response.request();if(req.resourceType()==='script'&&new URL(req.url()).origin===new URL(base).origin&&/^assets\/ledger\.[a-f0-9]{64}\.js$/.test(routePath(req)))ledgerResponses.push([routePath(req),response.status()])});
+   try{
+    await allow(c,async r=>{if(first&&rootRequest(r.request(),base)){first=false;return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:text})}
+     const k=routePath(r.request());if(broken&&oldProfile&&k===oldLedger.slice(2))return r.fulfill({status:200,contentType:'application/javascript',body:oldLedgerBytes});
+     if(broken&&k===oldApp.slice(2))return r.fulfill({status:200,contentType:'application/javascript',body:prior.read(k)});
+     if(broken&&wantsHint&&k===overview){seen.resolve();await release.promise;return r.abort()}
+     return r.continue()});
+    p.setDefaultTimeout(11000);await p.goto(base+hash,{waitUntil:'domcontentloaded'});
+    if(wantsHint)await bounded(seen.promise,'authentic v1 cold hint did not start');
+    const retry=await retryReady(p,'The guide files didn’t match. Try again to reload.');
+    A.deepEqual(ledgerResponses,[[expectedLedger.slice(2),200]]);A.equal(await p.locator('script[src="'+expectedLedger+'"][integrity="'+expectedLedgerSri+'"]').count(),1);
+    A.equal(await p.evaluate(()=>typeof DATA==='object'&&DATA!==null&&Array.isArray(DATA.classes)&&DATA.classes.length>0&&typeof guideDataReady!=='undefined'&&guideDataReady),true,'authenticated expected ledger actually executed before mixed-root rejection');
+    A.equal(await p.evaluate(()=>typeof window.guideColdHome), 'undefined');A.deepEqual(t.views(),wantsHint?[overview]:[]);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);A.equal(t.roots(),1);
+    broken=false;release.resolve();const next=p.waitForEvent('domcontentloaded');await retry.tap();await next;await ready(p,hash?search:home);
+    A.equal(p.url(),base+hash);A.equal(t.roots(),2);A.deepEqual(ledgerResponses,[[expectedLedger.slice(2),200],[ledgerPath,200]]);A.equal(await p.locator('script[src="'+cur.map.ledger+'"][integrity="'+cur.map.ledgerSri+'"]').count(),1);
+    A.deepEqual(t.views(),[...(wantsHint?[overview]:[]),hash?'views/search-roadmap.'+cur.map.views['search-roadmap']+'.html':overview]);A.deepEqual(t.errors,[]);
+   }finally{broken=false;release.resolve();await c.close()}
+  }
+ }
+ // Genuine current split Home→Tips native history, exact stylesheet and focus/hit at both widths.
+ for(const width of [320,1280]){
+  const c=await context(width),p=await c.newPage(),t=track(p,base),tips='views/tips.'+cur.map.views.tips+'.html';
+  const styles=[...cur.text.matchAll(/<link[^>]+href="(\.\/assets\/guide\.[a-f0-9]{64}\.css)"[^>]+integrity="([^"]+)"[^>]*>/g)];
+  A.equal(styles.length,1);const css=styles[0][1],integrity=styles[0][2];A.equal(sri(read(profiles.root,css.slice(2))),integrity);
+  async function fullHit(selector){await p.waitForFunction(sel=>{const el=document.querySelector(sel),r=el?.getBoundingClientRect(),v=window.visualViewport;if(!r||!r.width||!r.height||document.activeElement!==el)return false;const top=Math.max(v?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));const bottom=(v?.offsetTop||0)+(v?.height||innerHeight),left=v?.offsetLeft||0,right=left+(v?.width||innerWidth);return r.top>=top&&r.bottom<=bottom&&r.left>=left&&r.right<=right&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},selector)}
+  async function checkCSS(){A.deepEqual(t.q.filter(x=>/^assets\/guide\.[a-f0-9]{64}\.css$/.test(x.path)).map(x=>x.path),[css.slice(2)]);A.equal(await p.evaluate(({css,integrity})=>{const links=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/\/assets\/guide\.[0-9a-f]{64}\.css$/.test(new URL(l.href).pathname));if(links.length!==1)return false;const l=links[0];return l.getAttribute('href')===css&&l.getAttribute('integrity')===integrity&&!!l.sheet&&l.sheet.href===l.href&&l.sheet.cssRules.length>0;},{css,integrity}),true)}
+  try{await allow(c,r=>r.continue());p.setDefaultTimeout(11000);await p.goto(base);await ready(p,home);await checkCSS();A.deepEqual(t.views(),[overview]);const source='#page-overview.active #home-short-session-30',choice='#page-tips.active #short-session-choice-30',link=p.locator(source);await link.scrollIntoViewIfNeeded();await link.focus();await fullHit(source);const depth=await p.evaluate(()=>history.length);await p.keyboard.press('Enter');await p.locator(choice).waitFor();A.equal(new URL(p.url()).hash,'#short-session-tip-30');A.equal(await p.locator(choice).innerText(),'30 minutes: pick up your loot, unlock a waypoint or return to town, and check your weapon and flasks.');A.equal(await p.locator('#short-session-stop-note').innerText(),'Checkpoints are local. Portals, cleared areas and active Waystone maps can expire.');await fullHit(choice);A.equal(await p.evaluate(()=>history.length),depth+1);A.deepEqual(t.views(),[overview,tips]);await p.goBack();await ready(p,home);await fullHit(source);A.equal(p.url(),base);await p.goForward();await p.locator(choice).waitFor();await fullHit(choice);A.equal(new URL(p.url()).hash,'#short-session-tip-30');A.equal(await p.evaluate(()=>history.length),depth+1);A.deepEqual(t.views(),[overview,tips]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);await checkCSS();A.deepEqual(t.data(),[]);
+  }finally{await c.close()}
+ }
+ // Browser SRI on the actual stable application: config may validly start its hint, but invalid app bytes never mount.
+ {const c=await context(390),p=await c.newPage(),t=track(p,base);let broken=true;
+  try{await allow(c,r=>broken&&routePath(r.request())===appPath?r.fulfill({status:200,contentType:'application/javascript',body:'window.badStableAppExecuted=true;'}):r.continue());
+   p.setDefaultTimeout(11000);await p.goto(base,{waitUntil:'domcontentloaded'});A.equal(await p.evaluate(()=>typeof GUIDE_VIEW_ASSETS==='undefined'&&window.badStableAppExecuted===undefined),true);
+   A.equal(await p.locator('.page-view.active').count(),0);A.deepEqual(t.views(),[overview]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);
+   broken=false;await p.reload();await ready(p,home);A.equal(t.roots(),2);A.deepEqual(t.views(),[overview,overview]);A.deepEqual(t.errors,[]);
+  }finally{await c.close()}}
+ // Coherent safe missing view remains ordinary path Retry, not startup reload.
+ {const c=await context(390),p=await c.newPage(),t=track(p,base),wrong='views/overview.'+'0'.repeat(64)+'.html';let first=true;
+  try{A.equal(fs.existsSync(path.join(profiles.root,wrong)),false);await allow(c,r=>{if(rootRequest(r.request(),base)&&first){first=false;return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:changeMap(cur,b=>({...b,views:{...b.views,overview:'0'.repeat(64)}}))})}return r.continue()});
+   p.setDefaultTimeout(11000);await p.goto(base,{waitUntil:'domcontentloaded'});const retry=p.getByRole('button',{name:'Try again',exact:true});await retry.waitFor();A.match(await p.locator('#guide-view-message').innerText(),/^Couldn’t load Home\./);A.deepEqual(t.views(),[wrong]);
+   await retry.tap();await p.waitForFunction(()=>document.getElementById('guide-view-message')?.innerText.startsWith('Couldn’t load Home.'));A.deepEqual(t.views(),[wrong,wrong]);A.equal(t.roots(),1);A.equal(await p.locator('.page-view.active').count(),0);await p.reload();await ready(p,home);A.deepEqual(t.views(),[wrong,wrong,overview]);A.equal(t.roots(),2);A.deepEqual(t.errors,[]);
+  }finally{await c.close()}}
+ // Both actual conventional generations opened before new-root use. Same origin, no old path fallback into current.
+ for(const width of [320,1280]){
+  const c=await context(width),assign=new Map();const page=async(profile)=>{const p=await c.newPage();if(profile)assign.set(p,profile);p.setDefaultTimeout(11000);return {p,t:track(p,base),profile}};
+  const ids=[['p100-sk-lightning-arrow','Lightning Arrow',6],['p100-sk-furious-slam','Furious Slam',10]];
+  function dataPaths(pr){const rel=Object.keys(pr.inventory).find(k=>k.startsWith('data/current-gems/manifest.'));A.ok(rel);const m=JSON.parse(pr.read(rel));return [rel,...ids.map(([owner])=>{const rid=owner==='p100-sk-lightning-arrow'?'rg101-c55540efd64d24b01fb15258':'rg101-d019aadf0bd0ffa48b594a73';const row=m.roster.find(x=>x.id===rid);A.ok(row);return 'data/current-gems/'+row.bucket+'.'+m.groups[row.bucket].sha256+'.json'})]}
+  const currentPaths=['data/current-gems/manifest.'+cur.map.gemManifest.sha256+'.json',...ids.map(([owner])=>{const rid=owner==='p100-sk-lightning-arrow'?'rg101-c55540efd64d24b01fb15258':'rg101-d019aadf0bd0ffa48b594a73';const row=cur.manifest.roster.find(x=>x.id===rid);A.ok(row);return 'data/current-gems/'+row.bucket+'.'+cur.manifest.groups[row.bucket].sha256+'.json'})];
+  const drawer=(p,id)=>p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] details[data-current-gem-owner="'+id+'"]');
+  const enter=async(h,[id,name,amount])=>{const d=drawer(h.p,id);await d.waitFor();A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');const table=d.getByRole('table',{name:name+' current gem stats · 1.0.1',exact:true});await table.waitFor();A.equal(await table.getByRole('rowheader',{name:'Mana cost',exact:true}).locator('..').getByRole('cell').innerText(),amount+' Mana');A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
+  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if(Object.values(profiles.prior).some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
+   const oldA=await page(profiles.prior['682']),oldB=await page(profiles.prior['683']),oldC=await page(profiles.prior['684']);
+   for(const h of [oldA,oldB,oldC]){await h.p.goto(base+'#'+ids[0][0]);await drawer(h.p,ids[0][0]).waitFor();A.deepEqual(h.t.data(),[]);A.equal(await h.p.locator('script[src="'+h.profile.map.app+'"]').count(),1)}
+   const fresh=await page(null);await fresh.p.goto(base+'#'+ids[0][0]);await drawer(fresh.p,ids[0][0]).waitFor();A.deepEqual(fresh.t.data(),[]);A.equal(await fresh.p.locator('script[src="'+cur.map.config+'"]').count(),1);
+   for(const h of [oldA,oldB,oldC,fresh]){await enter(h,ids[0]);await h.p.goto(base+'#'+ids[1][0]);await enter(h,ids[1]);A.deepEqual(h.t.data(),h.profile?dataPaths(h.profile):currentPaths);await h.p.goBack();await drawer(h.p,ids[0][0]).waitFor();A.equal(new URL(h.p.url()).hash,'#'+ids[0][0]);A.deepEqual(h.t.errors,[])}
+   const rollback=await page(profiles.prior['684']);await rollback.p.goto(base+'#'+ids[1][0]);await enter(rollback,ids[1]);A.deepEqual(rollback.t.data(),[dataPaths(rollback.profile)[0],dataPaths(rollback.profile)[2]]);A.equal(await rollback.p.locator('script[src="'+rollback.profile.map.app+'"]').count(),1);A.deepEqual(rollback.t.errors,[]);
+   await fresh.p.goto(base+'#'+ids[1][0]);await enter(fresh,ids[1]);A.deepEqual(fresh.t.data(),currentPaths);A.deepEqual(fresh.t.errors,[]);
+  }finally{await c.close()}
+ }
+ console.log('PASS',engine,'actual config-first cold, invalid-config Retry, pinned absent view, conventional 682/683/684 old tabs and rollback');
+}
+module.exports={readProfiles,servePrior,nativeConfig};
