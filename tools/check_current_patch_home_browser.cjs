@@ -10,7 +10,8 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-36526','https://pathofexile2.com/community/post/36526',/^Latest notes:\s*1\.0\.1 Hotfix 9$/i],
+ ['.home-start-header #home-latest-patch-notes','#history-hotfix-101-39171','https://pathofexile2.com/community/post/39171',/^Latest notes:\s*1\.0\.1 Hotfix 10$/i],
+ ['#home-101-hotfix9-link','#history-hotfix-101-36526','https://pathofexile2.com/community/post/36526',/Read Hotfix 9/],
  ['#home-101-hotfix8-link','#history-hotfix-101-35082','https://pathofexile2.com/community/post/35082',/Read Hotfix 8/],
  ['#home-101-hotfix7-link','#history-hotfix-101-33665','https://pathofexile2.com/community/post/33665',/Read Hotfix 7/],
  ['#home-101-hotfix6-link','#history-hotfix-101-33477','https://pathofexile2.com/community/post/33477',/Read Hotfix 6/],
@@ -49,7 +50,8 @@ const visible=loc=>loc.evaluate(n=>{
     const primary=home.locator(routes[0][0]);
     assert.equal(await p.evaluate(()=>scrollY),0);
     assert(await visible(primary),'current patch direct link on first screen, not only visible in DOM');
-    assert.equal(await home.locator('a[href="#history-hotfix-101-36526"]').count(),1,'one prominent current Hotfix 9 route');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-39171"]').count(),1,'one prominent current Hotfix 10 route');
+    assert.equal(await home.locator('a[href="#history-hotfix-101-36526"]').count(),1,'one earlier Hotfix 9 route');
     assert.equal(await home.locator('a[href="#history-hotfix-101-35082"]').count(),1,'one earlier Hotfix 8 route');
     assert.equal(await home.locator('#home-101-hotfix8-link').count(),1);
     assert.equal(await home.locator('a[href="#history-hotfix-101-33665"]').count(),1,'one earlier Hotfix 7 route');
@@ -66,26 +68,27 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('#home-101-notice-title').innerText(),'What changed in 1.0.1?');
     const currentPanel=home.locator('section[aria-labelledby="home-101-notice-title"]');
     assert.match(await currentPanel.innerText(),/Dec 23 notes: Lower crossbow Mana costs; default active traps 5 → 7; some ring\/amulet rolls improve\./);
-    assert.match(await currentPanel.innerText(),/Dec 30 Hotfix 9:.*Troop nerfs, minion impale and crash fixes/);
+    assert.match(await currentPanel.innerText(),/Jan 1 Hotfix 10:.*Enemy Veteran and Elite troops are weaker; their displayed bonuses are still too high/);
     const earlierPanel=home.locator('section[aria-labelledby="home-101-earlier-title"]');
     const earlierGroup=earlierPanel.locator(':scope > #home-earlier-101-hotfixes'),earlierSummary=earlierGroup.locator(':scope > summary');
     assert.equal(await earlierGroup.count(),1);assert.equal(await earlierSummary.count(),1);
     assert.equal(await earlierSummary.innerText(),'Earlier 1.0.1 hotfixes');
     assert.equal(await earlierGroup.evaluate(d=>d.open),false,'earlier hotfixes default closed');
     assert.deepEqual(await earlierGroup.locator(':scope > p > a').evaluateAll(es=>es.map(e=>[e.id,e.getAttribute('href')])),
-     routes.slice(1,9).map(([selector,hash])=>[selector.slice(1),hash]));
-    for(const [selector] of routes.slice(1,9))assert.equal(await home.locator(selector).isVisible(),false);
+     routes.slice(1,10).map(([selector,hash])=>[selector.slice(1),hash]));
+    for(const [selector] of routes.slice(1,10))assert.equal(await home.locator(selector).isVisible(),false);
     const oldData=earlierPanel.locator(':scope > p [data-patch-100c-link]');
     assert.equal(await oldData.count(),1);assert.ok(await oldData.isVisible());
     await earlierSummary.press('Tab');
     await p.waitForFunction(()=>document.activeElement?.matches('#page-overview.active section[aria-labelledby="home-101-earlier-title"] > p [data-patch-100c-link]'));
-    await paint(p);assert.ok(await visible(oldData),'closed earlier hotfixes skip all eight hidden links');
+    await paint(p);assert.ok(await visible(oldData),'closed earlier hotfixes skip all nine hidden links');
     await p.keyboard.press('Shift+Tab');
     await p.waitForFunction(()=>document.activeElement?.matches('#home-earlier-101-hotfixes > summary'));
     await paint(p);assert.ok(await visible(earlierSummary),'native earlier-hotfix summary focused and visible');
     assert.ok(await earlierSummary.evaluate(s=>s.getBoundingClientRect().height>=44));
     await p.keyboard.press('Enter');assert.equal(await earlierGroup.evaluate(d=>d.open),true);
-    for(const [selector] of routes.slice(1,9))assert.ok(await home.locator(selector).isVisible());
+    for(const [selector] of routes.slice(1,10))assert.ok(await home.locator(selector).isVisible());
+    assert.match(await earlierPanel.innerText(),/Dec 30 Hotfix 9:.*Troop nerfs, minion impale and crash fixes/);
     assert.match(await earlierPanel.innerText(),/Dec 29 Hotfix 8:.*Boss, stash-search and skill\/weapon-set fixes/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 7:.*Fixed a login crash affecting characters with a corrupted Zalatl’s Ire/);
     assert.match(await earlierPanel.innerText(),/Dec 28 Hotfix 6:.*Only the instance owner can reroll Ritual rewards in couch co-op/);
@@ -139,7 +142,8 @@ const visible=loc=>loc.evaluate(n=>{
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
      if(hash==='#history-hotfix-100c-15409')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15409"] .release-eyebrow').innerText(),'LAST 1.0.0c HOTFIX');
-     if(hash==='#history-hotfix-101-36526')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-36526"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-39171')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-39171"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-101-36526')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-36526"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-35082')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-33665')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33665"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
      if(hash==='#history-hotfix-101-33477')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-33477"] .release-eyebrow').innerText(),'PREVIOUS HOTFIX');
@@ -156,7 +160,7 @@ const visible=loc=>loc.evaluate(n=>{
      await p.waitForFunction(sel=>document.activeElement?.matches(sel),selector);
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
-     if(routes.slice(1,9).some(([old])=>old===selector))
+     if(routes.slice(1,10).some(([old])=>old===selector))
       assert.equal(await earlierGroup.evaluate(d=>d.open),true,'paired Back preserves the old-hotfix disclosure');
      if(hash==='#history-hotfix-101-24401'){
       // An explicit close followed by native Forward does not erase the paired return.
@@ -204,6 +208,13 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);assert(await visible(old),'Back reveals the same clear Home Hotfix opener');
      assert.ok(Math.abs((await p.evaluate(()=>scrollY))-clearY)<=1,'already-clear saved Home scroll is preserved');
     }
+    await p.goto(base.href+'#history-hotfix-101-39171',{waitUntil:'commit'});
+    const hf10=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-39171"]');await hf10.waitFor();
+    assert.equal(await hf10.locator('a').count(),1);assert.equal(await hf10.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/39171');
+    assert.equal(await hf10.locator('.release-date').innerText(),'Posted Jan 1');assert.equal(await hf10.locator('time').count(),0);
+    assert.deepEqual(await hf10.locator('[data-hotfix10-entry]').allTextContents(),["Enemy Veteran and Elite troop bonuses: Enemy Veteran troops now have 5% more Damage and Life; Elite troops have 10% more. The client still shows 50% and 100% respectively, and displayed Enemy Power still excludes these bonuses. GGG says this omission made equal-sized armies lose more often than expected."]);
+    assert.equal(await hf10.locator('[data-hotfix10-entry]').getAttribute('data-hotfix10-entry'),'p101-hf10-enemy-veteran-elite-bonuses');
+    assert.equal(await hf10.evaluate(el=>el.nextElementSibling?.id),'history-earlier-101-hotfixes');
     await p.goto(base.href+'#history-hotfix-101-36526',{waitUntil:'commit'});
     const hf9=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-36526"]');await hf9.waitFor();
     assert.equal(await hf9.locator('a').count(),1);
@@ -213,9 +224,9 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await hf9.locator('.release-date').innerText(),'Posted Dec 30');
     assert.equal(await hf9.locator('time').count(),0,'no inferred exact post or deployment time');
     assert.deepEqual(await hf9.evaluate(el=>{
-     const group=el.nextElementSibling;
+     const group=el.parentElement;
      return [group?.tagName,group?.id,[...group.querySelectorAll(':scope > section')].map(section=>section.getAttribute('aria-labelledby')),group.nextElementSibling?.getAttribute('aria-labelledby')];
-    }),['DETAILS','history-earlier-101-hotfixes',['history-hotfix-101-35082','history-hotfix-101-33665','history-hotfix-101-33477','history-hotfix-101-26966','history-hotfix-101-25389','history-hotfix-101-25208','history-hotfix-101-24659','history-hotfix-101-24401'],'history-patch-101-24252']);
+    }),['DETAILS','history-earlier-101-hotfixes',['history-hotfix-101-36526','history-hotfix-101-35082','history-hotfix-101-33665','history-hotfix-101-33477','history-hotfix-101-26966','history-hotfix-101-25389','history-hotfix-101-25208','history-hotfix-101-24659','history-hotfix-101-24401'],'history-patch-101-24252']);
     await p.goto(base.href+'#history-hotfix-101-35082',{waitUntil:'commit'});
     const hf8=p.locator('#page-p100.active section[aria-labelledby="history-hotfix-101-35082"]');await hf8.waitFor();
     assert.equal(await hf8.locator('a').count(),1);

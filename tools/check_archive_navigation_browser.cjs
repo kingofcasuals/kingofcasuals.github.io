@@ -295,7 +295,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const history=p.locator('#page-p100.active');
    await history.locator('[data-eid="p101-hf8-sevira-first-kill-level"]').waitFor();
    assert.equal(await history.locator('#ver-p100').inputValue(),'1.0.1');
-   // Explicit partial version resets filters; 77 current rows span four pages.
+   // Explicit partial version resets filters; 78 current rows span four pages.
    // Check every row and direct citation, including all original 19, in exact order.
    const hotfixId='https://pathofexile2.com/community/post/25208';
    const releaseId='https://pathofexile2.com/community/post/24252';
@@ -307,6 +307,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    ];
    const currentSources=Object.fromEntries([
     ...hotfixRows.map(id=>[id,hotfixId]),
+    ['p101-hf10-enemy-veteran-elite-bonuses','https://pathofexile2.com/community/post/39171'],
     ['p101-hf9-execratus-poleaxe-revive','https://pathofexile2.com/community/post/36526'],
     ['p101-hf9-bloodbound-archer-siphoning-shot','https://pathofexile2.com/community/post/36526'],
     ['p101-hf9-minion-impale-extraction','https://pathofexile2.com/community/post/36526'],
@@ -374,6 +375,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const allRows=ledger.locator('.entry-row[data-eid]');
    const ids=()=>allRows.evaluateAll(es=>es.map(e=>e.dataset.eid));
    const currentOrder=[
+    'p101-hf10-enemy-veteran-elite-bonuses',
     'p101-hf9-execratus-poleaxe-revive',
     'p101-hf9-bloodbound-archer-siphoning-shot',
     'p101-hf9-minion-impale-extraction',
@@ -441,7 +443,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     ]));
     const pager=ledger.locator('.result-pager').first();
     assert.deepEqual(await ids(),currentOrder.slice(0,25));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 77 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 78 matches');
     assert.equal(await ledger.locator('.result-pager').count(),2);
     assert.equal(await pager.getByRole('button',{name:'← Previous',exact:true}).isDisabled(),true);
     const checkPatchRefs=async()=>{
@@ -456,20 +458,20 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     const firstSources=await readSources(),firstDedup=await checkPatchRefs();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(25,50));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 77 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 78 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),false);
     const secondSources=await readSources(),secondDedup=await checkPatchRefs();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(50,75));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–75 of 77 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 51–75 of 78 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),false);
     const thirdSources=await readSources(),thirdDedup=await checkPatchRefs();
     await pager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(75));
-    assert.equal(await history.locator('#count-p100').innerText(),'Showing 76–77 of 77 matches');
+    assert.equal(await history.locator('#count-p100').innerText(),'Showing 76–78 of 78 matches');
     assert.equal(await pager.getByRole('button',{name:'Next →',exact:true}).isDisabled(),true);
     const fourthSources=await readSources(),fourthDedup=await checkPatchRefs();
-    assert.equal(firstDedup+secondDedup+thirdDedup+fourthDedup,75);
+    assert.equal(firstDedup+secondDedup+thirdDedup+fourthDedup,76);
     assert.deepEqual(Object.fromEntries([...firstSources,...secondSources,...thirdSources,...fourthSources]),Object.fromEntries(Object.entries(currentSources).map(([id,href])=>[id,[[href,'_blank','noopener']]])));
     await pager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
     assert.deepEqual(await ids(),currentOrder.slice(50,75));
@@ -514,7 +516,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    const manaPager=ledger.locator('.result-pager').first();
    await manaPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
    assert.deepEqual(await ids(),currentOrder.slice(25,50));
-   assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 77 matches');
+   assert.equal(await history.locator('#count-p100').innerText(),'Showing 26–50 of 78 matches');
    await checkManaPage(manaPage2);
    // One opened History detail witnesses the separate community and official source links.
    const manaRow=ledger.locator('[data-eid="p101-index-sk-galvanic-rounds"]'),manaToggle=manaRow.locator('.toggle-label');
@@ -530,9 +532,10 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(await manaToggle.getAttribute('aria-expanded'),'false');
    await manaPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
    assert.deepEqual(await ids(),currentOrder.slice(0,25));
-   assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 77 matches');
+   assert.equal(await history.locator('#count-p100').innerText(),'Showing 1–25 of 78 matches');
    // All closed cards' exact direct citations were checked across all four pages above.
    for(const [text,id,cat,copy] of [
+    ["Enemy Veteran and Elite troop bonuses","p101-hf10-enemy-veteran-elite-bonuses","Endgame & League",/Enemy Veteran troops now have 5% more Damage and Life; Elite troops have 10% more\. The client still shows 50% and 100% respectively, and displayed Enemy Power still excludes these bonuses/],
     ["Execratus Poleaxe troop revive","p101-hf9-execratus-poleaxe-revive","Endgame & League",new RegExp("The Execratus Poleaxe troop now has an 80% chance to revive if slain in battle \\(was 100%\\)\\. GGG announced more changes to this troop and Conquerors balance in an upcoming patch\\.")],
     ["Bloodbound Archer Siphoning Shot","p101-hf9-bloodbound-archer-siphoning-shot","Endgame & League",new RegExp("A single Bloodbound Archer can no longer apply Siphoning Shot to all aligned enemy units in a battle\\.")],
     ["Minion impale extraction","p101-hf9-minion-impale-extraction","Monsters & QoL",new RegExp("Fixed a bug where the owner could fail to extract impales applied by minions if those minions died\\.")],
@@ -638,23 +641,25 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
    const secondPage=await visibleIds();
    assert.equal(secondPage.length,25);
-   assert.deepEqual(secondPage.slice(10,14),['p101-index-sk-armour-piercing-rounds','p101-index-sk-shockburst-shards','p101-index-sk-fire-trap','p101-index-active-trap-limit']);
+   assert.deepEqual(secondPage.slice(11,15),['p101-index-sk-armour-piercing-rounds','p101-index-sk-shockburst-shards','p101-index-sk-fire-trap','p101-index-active-trap-limit']);
    assert.deepEqual(secondPage,currentOrder.slice(25,50));
    assert.ok(secondPage.every(id=>id.startsWith('p101-')));
    assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
    await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
    const thirdPage=await visibleIds();
    assert.equal(thirdPage.length,25);
-   assert.deepEqual(thirdPage.slice(10),["p101-index-trap-throw-cooldown","p101-index-trap-rearm-sequence","p101-index-buried-blades-limit","p101-index-fix-swarm-support","p101-index-fix-archon-stealth","p101-index-fix-echo-boost","p101-index-fix-incinerate","p101-index-fix-maligaro-extraction","p101-index-fix-viper-bite","p101-index-fix-molten-fissure-cadence","p101-index-fix-feral-shapeshift","p101-index-fix-spell-totem","p101-index-fix-accelerated-growth","p101-index-fix-ice-fragments","p101-index-fix-triggered-movement"]);
+   const oldThirdTail=thirdPage.slice(11);
+   const expectedOldThirdTail=["p101-index-trap-throw-cooldown","p101-index-trap-rearm-sequence","p101-index-buried-blades-limit","p101-index-fix-swarm-support","p101-index-fix-archon-stealth","p101-index-fix-echo-boost","p101-index-fix-incinerate","p101-index-fix-maligaro-extraction","p101-index-fix-viper-bite","p101-index-fix-molten-fissure-cadence","p101-index-fix-feral-shapeshift","p101-index-fix-spell-totem","p101-index-fix-accelerated-growth","p101-index-fix-ice-fragments","p101-index-fix-triggered-movement"];
    assert.deepEqual(thirdPage,currentOrder.slice(50,75));
    assert.ok(thirdPage.every(id=>id.startsWith('p101-')));
    assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1']);
    await defaultPager.getByRole('button',{name:'Next →',exact:true}).press('Enter');
    const fourthPage=await visibleIds();
    assert.equal(fourthPage.length,25);
-   assert.deepEqual(fourthPage.slice(0,2),currentOrder.slice(75));
-   assert.ok(fourthPage.slice(2).every(id=>id.startsWith('p100-')));
-   assert.deepEqual(fourthPage.slice(2,10),["p100-gear-rune-bristleboar","p100-gear-rune-the-unleashed","p100-gear-rune-wanderlust","p100-gear-rune-hoghunt","p100-gear-rune-edyrns-tusks","p100-gear-rune-the-blood-thorn","p100-gear-rune-elevore","p100-gear-rune-spiteful-floret"]);
+   assert.deepEqual(fourthPage.slice(0,3),currentOrder.slice(75));
+   assert.deepEqual(oldThirdTail.concat(fourthPage.slice(0,1)),expectedOldThirdTail);
+   assert.ok(fourthPage.slice(3).every(id=>id.startsWith('p100-')));
+   assert.deepEqual(fourthPage.slice(3,11),["p100-gear-rune-bristleboar","p100-gear-rune-the-unleashed","p100-gear-rune-wanderlust","p100-gear-rune-hoghunt","p100-gear-rune-edyrns-tusks","p100-gear-rune-the-blood-thorn","p100-gear-rune-elevore","p100-gear-rune-spiteful-floret"]);
    assert.deepEqual(await browse.locator('.patch-header .ver-pill').allTextContents(),['1.0.1','1.0.0']);
    await defaultPager.getByRole('button',{name:'← Previous',exact:true}).press('Enter');
    assert.deepEqual(await visibleIds(),thirdPage);
