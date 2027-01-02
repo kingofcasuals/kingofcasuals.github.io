@@ -102,9 +102,9 @@ const living='p100-checked-living-bomb';
    for(const [id,name,element,component,first,firstRange,lastRange,bucket] of [
     ['p100-checked-ball-lightning','Ball Lightning','Lightning','',11,[2,35],[6,119],'9'],
     ['p100-checked-eye-of-winter','Eye of Winter','Cold','',13,[9,13],[22,32],'9'],
-    ['p100-checked-fireball','Fireball','Fire','Projectile',3,[16,24],[266,399],'4'],
+    ['p100-checked-fireball','Fireball','Fire','Projectile',3,[16,24],[266,399],'41'],
     ['p100-checked-lightning-conduit','Lightning Conduit','Lightning','',13,[49,146],[133,398],'8'],
-    ['p100-sk-firestorm','Firestorm','Fire','Firestorm',11,[37,56],[133,200],'4']
+    ['p100-sk-firestorm','Firestorm','Fire','Firestorm',11,[37,56],[133,200],'40']
    ]){
     const since=currentLoads.length;
     await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});const r=row(id);
@@ -126,7 +126,7 @@ const living='p100-checked-living-bomb';
     assert.equal(currentLoads.length,since+expected,'only first manifest and exact new bucket requested');
     if(!requestedBuckets.size)assert.match(currentLoads[since],/\/data\/current-gems\/manifest\.[a-f0-9]{64}\.json$/);
     if(!requestedBuckets.has(bucket)){
-     assert.match(currentLoads.at(-1),/\/data\/current-gems\/[a-f0-9]\.[a-f0-9]{64}\.json$/);
+     assert.match(currentLoads.at(-1),/\/data\/current-gems\/(?:[0-3]|[45][01]|[6-9a-f])\.[a-f0-9]{64}\.json$/);
      assert.equal(new URL(currentLoads.at(-1)).pathname.split('/').at(-1).split('.')[0],bucket);
     }
     requestedBuckets.add(bucket);

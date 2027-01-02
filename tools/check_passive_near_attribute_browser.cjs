@@ -1,3 +1,67 @@
+
+const DIAG_PHASES=['setup','open','first-center','choices','responsive','target-center','target-press','remaining','done'];
+const DIAG_KINDS=['main-navigation','pageerror','crash','close'];
+const diagPhase=x=>DIAG_PHASES.includes(x)?x:'other';
+const diagBool=x=>typeof x==='boolean'?x:null;
+const diagNum=x=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=10000000?x:null;
+const diagCount=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,255):null;
+const diagEnum=(x,allowed)=>allowed.includes(x)?x:'other';
+function diagRoute(url,base,share){
+ try{const u=new URL(url),expected=new URL(base);return {sameOrigin:u.origin===expected.origin,samePath:u.pathname===expected.pathname,hashKind:!u.hash?'empty':u.hash===share?'fixture-share':'other'};}
+ catch{return {sameOrigin:null,samePath:null,hashKind:'unavailable'};}
+}
+function diagRouteShape(x){
+ return {sameOrigin:diagBool(x?.sameOrigin),samePath:diagBool(x?.samePath),hashKind:diagEnum(x?.hashKind,['empty','fixture-share','other','unavailable'])};
+}
+function passiveNearDiagState(p,base,share,meta){
+ let phase='setup';const events=[],counts=Object.fromEntries(DIAG_KINDS.map(k=>[k,0]));
+ const now=()=>{try{return diagRoute(p.url(),base,share);}catch{return diagRoute(null,base,share);}};
+ const closed=()=>{try{return diagBool(p.isClosed());}catch{return null;}};
+ function record(kind,url){
+  if(!DIAG_KINDS.includes(kind))return;
+  counts[kind]=Math.min(255,counts[kind]+1);
+  events.push({kind,phase:diagPhase(phase),route:kind==='main-navigation'?diagRoute(url,base,share):now()});
+  if(events.length>12)events.shift();
+ }
+ const quiet=fn=>arg=>{try{fn(arg);}catch{/* Diagnostic observer never changes the original test. */}};
+ p.on('framenavigated',quiet(f=>{if(f===p.mainFrame())record('main-navigation',f.url());}));
+ p.on('pageerror',quiet(()=>record('pageerror')));
+ p.on('crash',quiet(()=>record('crash')));
+ p.on('close',quiet(()=>record('close')));
+ function set(next){phase=diagPhase(next);}
+ function before(){return {phase,route:now(),closed:closed()};}
+ function witness(){return {phase,route:now(),closed:closed(),counts:{...counts},events:events.map(e=>({...e,route:{...e.route}}))};}
+ return {set,before,witness,meta:{archive:meta.archive===true,width:diagNum(meta.width),height:diagNum(meta.height),focusMode:meta.focusMode===true,phone:meta.phone===true,touch:meta.touch===true}};
+}
+function passiveNearSnapshotShape(s){
+ if(!s||typeof s!=='object')return null;
+ const rect=Array.isArray(s.rect)&&s.rect.length===4?s.rect.map(diagNum):null;
+ return {route:diagRouteShape(s.route),readyState:diagEnum(s.readyState,['loading','interactive','complete']),visibility:diagEnum(s.visibility,['visible','hidden','prerender']),mapCount:diagCount(s.mapCount),mapConnected:diagBool(s.mapConnected),mapCanvas:diagBool(s.mapCanvas),rect,backingWidth:diagNum(s.backingWidth),backingHeight:diagNum(s.backingHeight),dpr:diagNum(s.dpr),innerWidth:diagNum(s.innerWidth),innerHeight:diagNum(s.innerHeight),visualWidth:diagNum(s.visualWidth),visualHeight:diagNum(s.visualHeight),visualTop:diagNum(s.visualTop),visualLeft:diagNum(s.visualLeft),scrollX:diagNum(s.scrollX),scrollY:diagNum(s.scrollY),scrollHeight:diagNum(s.scrollHeight),appHidden:diagBool(s.appHidden),detailsOpen:diagBool(s.detailsOpen),chooserOwner:diagEnum(s.chooserOwner,['near','detail','node','none','other']),focus:diagEnum(s.focus,['map','query','strength','dexterity','intelligence','body','document','none','other']),midpointHit:diagEnum(s.midpointHit,['map','other','none']),historyLength:diagCount(s.historyLength)};
+}
+async function passiveNearDiagnosticAction(state,action,snapshot,emit){
+ const before=state.before(); // Synchronous metadata only; never waits for the page.
+ try{return await action();}
+ catch(original){
+  let timer;
+  try{
+   const outcome=await Promise.race([
+    Promise.resolve().then(snapshot).then(v=>({status:'sample',snapshot:passiveNearSnapshotShape(v)}),()=>({status:'unavailable',snapshot:null})),
+    new Promise(resolve=>{timer=setTimeout(()=>resolve({status:'diagnostic-timeout',snapshot:null}),1000);})
+   ]);
+   emit({kind:'passive-near-attribute-failure',case:state.meta,before,after:state.witness(),...outcome});
+  }catch{/* A diagnostic can never replace the original native failure. */}
+  finally{clearTimeout(timer);}
+  throw original;
+ }
+}
+const passiveNearEvaluateSnapshot=(p,base,share)=>p.evaluate(({base,share})=>{
+ const expected=new URL(base),m=document.getElementById('map'),box=m?.getBoundingClientRect(),app=document.getElementById('app'),details=document.getElementById('planner-passive-details'),chooser=document.getElementById('planner-attribute-chooser'),active=document.activeElement,v=visualViewport;
+ const attr=active?.dataset?.attributePick;
+ const focus=active?.id==='map'?'map':active?.id==='query'?'query':attr==='s'?'strength':attr==='d'?'dexterity':attr==='i'?'intelligence':active===document.body?'body':active===document.documentElement?'document':active?'other':'none';
+ const parent=chooser?.parentElement?.id,hit=box&&box.width>0&&box.height>0?document.elementFromPoint(box.x+box.width/2,box.y+box.height/2):null;
+ return {route:{sameOrigin:location.origin===expected.origin,samePath:location.pathname===expected.pathname,hashKind:!location.hash?'empty':location.hash===share?'fixture-share':'other'},readyState:document.readyState,visibility:document.visibilityState,mapCount:document.querySelectorAll('#map').length,mapConnected:m?m.isConnected&&m.ownerDocument===document:null,mapCanvas:m?m.tagName==='CANVAS':null,rect:box?[box.x,box.y,box.width,box.height]:null,backingWidth:m?.width??null,backingHeight:m?.height??null,dpr:devicePixelRatio,innerWidth,innerHeight,visualWidth:v?.width??null,visualHeight:v?.height??null,visualTop:v?.offsetTop??null,visualLeft:v?.offsetLeft??null,scrollX,scrollY,scrollHeight:document.documentElement.scrollHeight,appHidden:app?.hidden??null,detailsOpen:details?.open??null,chooserOwner:!chooser?'none':parent==='planner-map-attribute'?'near':parent==='planner-detail-attribute'?'detail':parent==='node'?'node':'other',focus,midpointHit:hit===m&&m?'map':hit?'other':'none',historyLength:history.length};
+},{base,share});
+
 async function checkVersion(archive){
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
@@ -19,6 +83,7 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
    await ctx.route('**/*',r=>r.request().url().startsWith(new URL('/',base).href)?r.continue():r.abort());
    const p=await ctx.newPage(),q=id=>p.locator('#'+id),errors=[];
    p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));
+   const diag=passiveNearDiagState(p,base,share,{archive,width,height,focusMode,phone,touch});
    await p.clock.setFixedTime(new Date('2026-12-11T17:59:59Z'));
    const group=p.getByRole('group',{name:'Choose Attribute'}),caption=p.locator('.planner-attribute-choice');
    const button=key=>group.locator('[data-attribute-pick="'+key+'"]'),map=q('map');
@@ -73,7 +138,7 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
     const mapAfter=await map.boundingBox();
     A.ok(Math.abs(mapAfter.y-mapBefore.y)<=2&&mapAfter.height===mapBefore.height,'direct selection must not move or resize the canvas');
    };
-   await open();A.deepEqual(await picked(),['10364','17248','55342']);A.equal(await group.count(),0);
+   diag.set('open');await open();A.deepEqual(await picked(),['10364','17248','55342']);A.equal(await group.count(),0);
    if(!phone){
     await q('query').fill('55342');await q('query').press('Enter');
     await q('results').locator('[data-node-id="55342"]').press('Enter');
@@ -84,7 +149,7 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
     console.log(engine,width,'desktop chooser is still in selected passive details');continue;
    }
    if(focusMode){await q('planner-focus').press('Enter');A.equal(await q('planner-focus').getAttribute('aria-pressed'),'true');}
-   await center();const at=await pressMap('55342');
+   diag.set('first-center');await center();const at=await pressMap('55342');diag.set('choices');
    A.equal(await caption.innerText(),'Selected: Strength');
    A.deepEqual(await picked(),['10364','17248','55342']);
    A.equal(await group.evaluate(e=>e.closest('#planner-map-attribute')?.id??null),'planner-map-attribute',
@@ -98,6 +163,7 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
    A.deepEqual(read(await linked())[4],[['17248','i'],['55342','s']]);
    await verifyChoice('i','Intelligence');
    if(width===390&&!focusMode&&touch){
+    diag.set('responsive');
     await group.evaluate(el=>{window.exactGroup=el;});
     await p.setViewportSize({width:844,height:390});
     await p.waitForFunction(()=>window.exactGroup.closest('#planner-map-attribute'));
@@ -136,7 +202,9 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
     await p.waitForFunction(()=>window.exactGroup.closest('#planner-map-attribute'));
     A.equal(await isOpen(),false);A.equal(await focus(),'query');
    }
-   await center();await pressMap('17248');
+   diag.set('target-center');
+   await passiveNearDiagnosticAction(diag,async()=>{await center();diag.set('target-press');await pressMap('17248');},()=>passiveNearEvaluateSnapshot(p,base,share),receipt=>console.error(JSON.stringify(receipt)));
+   diag.set('remaining');
    A.match(await caption.innerText(),/^Unallocated · next pick:/);
    A.deepEqual(await picked(),['10364','55342'],'cycle from Intelligence refunds connected leaf only');
    await fitChoice();await verifyChoice('d','Dexterity');await verifyChoice('i','Intelligence');
@@ -183,6 +251,7 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
    await verifyChoice('d','Dexterity');
    A.deepEqual(read(await linked())[4],[['17248','i'],['55342','d']]);
    A.deepEqual(errors,[]);
+   diag.set('done');
    console.log(JSON.stringify({engine,width,height,focusMode,touch,at,initial,lowerAt,lower,sourcePicks:read(share)[4],path:'same chooser, native touch & Tab, pressed/refund, zoom and saved/reloaded selections'}));
   }finally{await ctx.close();}
  }
