@@ -24,7 +24,7 @@ const length=coverage.length;
   await checkbox.check();
   const total='Patch 1.0.0: '+length+(length===1?' gem record':' gem records')+' with numbers from the 1.0.0 patch notes.';
   assert.deepEqual(await p.evaluate(()=>Object.values(NUMERIC_DETAILS['1.0.0'].records)),coverage);
-  const verified=' Patch notes show changes, not full gem stats. For game-file values, use “Gems with numbers (any version)” in Global Search and check the version in Details.';
+  const verified=' Patch notes cover changes only. Across the guide, 572 named gems have selected current numbers. Browse “Gems with numbers (any version)” in Global Search.';
   assert.equal(await status.textContent(),total+verified+' Open Details, then the patch-note numbers.');
   assert.equal(await rows.count(),Math.min(length,25));
   assert.ok(await csv.isEnabled());
