@@ -220,12 +220,25 @@ async function checkFissureRule(card){
    A.equal((await r.innerText()).split(bowEngravingCue).length-1,expected?1:0,'exact Bow recipe engraving cue only');
    if(expected){const note=r.getByText(bowEngravingNote,{exact:true});A.equal(await note.count(),1);A.ok(await note.isVisible());}
   };
+  const crossbowTierCases=[
+   {ids:['p100-sk-2','p100-sk-18-explosive-grenade'],cue:'Gas Grenade uses a level 5 Uncut Skill Gem; Explosive Grenade uses level 1.',note:'In 1.0, an already Ignited enemy touching the cloud no longer detonates it. Use the Detonator rather than waiting for contact. Gas Grenade uses a level 5 Uncut Skill Gem; Explosive Grenade uses level 1.'},
+   {ids:['picker-glacial-bolt','p100-sk-6-fragmentation-rounds'],cue:'Glacial Bolt uses a level 7 Uncut Skill Gem; Fragmentation Rounds uses level 1.',note:'The crystal hit does not require a Frozen enemy. The 1.0 change to the explosion bonus against Frozen Unique enemies is separate. Glacial Bolt uses a level 7 Uncut Skill Gem; Fragmentation Rounds uses level 1.'},
+   {ids:['picker-permafrost-bolts','p100-sk-6-fragmentation-rounds'],cue:'Both are available from level 1 Uncut Skill Gems, once you meet their requirements.',note:'This is the Frozen-enemy payoff. Exploding an Ice Crystal is a separate routine. Both are available from level 1 Uncut Skill Gems, once you meet their requirements.'}
+  ];
+  const checkCrossbowEngraving=async combo=>{
+   for(const c of crossbowTierCases){
+    const expected=combo&&combo.ids[0]===c.ids[0]&&combo.ids[1]===c.ids[1];
+    A.equal((await r.innerText()).split(c.cue).length-1,expected?1:0,'exact Crossbow recipe engraving cue only');
+    if(expected){const note=r.getByText(c.note,{exact:true});A.equal(await note.count(),1);A.ok(await note.isVisible());}
+   }
+  };
   for(const combo of extraCombos){
    await weapon.selectOption('dagger'); await swap.selectOption('');
    for(const id of combo.ids) A.ok(!(await options()).includes(id),'wrong weapon must hide '+id);
    await weapon.selectOption(''); await swap.selectOption(combo.type);
    A.deepEqual(await options(),[],'second set alone is not enough to show a route');
    A.ok(!(await r.innerText()).includes(bowEngravingCue),'no engraving cue without declared first set');
+   await checkCrossbowEngraving(null);
    A.equal(await r.locator('[data-synergy-sketch]').count(),0,'no diagram without selected skill or first set');
    await weapon.selectOption('dagger');
    for(const id of combo.ids) A.ok((await options()).includes(id),'declared second set offers '+id);
@@ -235,6 +248,7 @@ async function checkFissureRule(card){
    A.equal(await r.getByText('Requires: '+combo.name+' · Stay on your second weapon set.',{exact:true}).count(),1);
    A.equal(await tool.locator('[data-synergy-equipment-advice]').isVisible(),true);
    await checkBowEngraving(combo);
+   await checkCrossbowEngraving(combo);
    if(combo.fissureRule)await checkFissureRule(r);
    await checkSpatialSketch(combo);
    const compare=r.locator('#synergy-compare-long-fuse');
@@ -261,6 +275,7 @@ async function checkFissureRule(card){
    A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),expectedStepLinks);
    A.match(await r.innerText(),combo.trigger); A.match(await r.innerText(),combo.note);
    await checkBowEngraving(combo);
+   await checkCrossbowEngraving(combo);
    A.equal(await compare.count(),grenade?1:0);
    if(grenade){
     A.equal(await compare.getAttribute('href'),'#current-support-catalogue-long-fuse');
@@ -290,6 +305,7 @@ async function checkFissureRule(card){
   A.equal(await h9.count(),0,'the Crystal example is not Freeze consumption');
   A.equal(await currentPatch.count(),0,'Glacial Bolt is not the selected Mana-cost change');
   await skill.selectOption('picker-permafrost-bolts');
+  await checkCrossbowEngraving({ids:['picker-permafrost-bolts','p100-sk-6-fragmentation-rounds']});
   A.equal(await h9.count(),1);
   A.match(await h9.innerText(),/Fixed extra explosions when Fragmentation Rounds consumes Freeze/);
   A.equal(await currentPatch.count(),0,'Permafrost Bolts is not Fragmentation Rounds');

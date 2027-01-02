@@ -51,8 +51,8 @@ function readProfiles(root){
  const man=read(root,'data/current-gems/manifest.'+cur.gemManifest.sha256+'.json');A.equal(man.length,cur.gemManifest.bytes);A.equal(sha(man),cur.gemManifest.sha256);
  for(const [k,v] of Object.entries(cur.views))A.equal(sha(read(root,'views/'+k+'.'+v+'.html')),v);
  for(const rel of ['tools/current_gem_config_native_acceptance.cjs','tools/fixtures/current-gem-config-prior-v1/manifest.json','tools/fixtures/current-gem-config-prior-v1/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
- const v2=readV2Profile(root),v2next=readNextV2Profile(root,v2),v2688=read688V2Profile(root,v2next),v2690=read690V2Profile(root,v2688),v2691=read691V2Profile(root,v2690),v2692=read692V2Profile(root,v2691),v2693=read693V2Profile(root,v2692);
- return {prior:out,v2,v2next,v2688,v2690,v2691,v2692,v2693,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
+ const v2=readV2Profile(root),v2next=readNextV2Profile(root,v2),v2688=read688V2Profile(root,v2next),v2690=read690V2Profile(root,v2688),v2691=read691V2Profile(root,v2690),v2692=read692V2Profile(root,v2691),v2693=read693V2Profile(root,v2692),v2694=read694V2Profile(root,v2693);
+ return {prior:out,v2,v2next,v2688,v2690,v2691,v2692,v2693,v2694,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
 }
 function mime(rel){if(rel==='index.html'||rel.endsWith('.html'))return 'text/html; charset=utf-8';if(rel.endsWith('.js'))return 'application/javascript; charset=utf-8';if(rel.endsWith('.json'))return 'application/json; charset=utf-8';throw Error('unsupported prior packed MIME '+rel)}
 function servePrior(r,profile,base){
@@ -72,7 +72,30 @@ const home='.page-view.active #home-build-query',search='.page-view.active #sear
 function track(p,base){const q=[],errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{const u=new URL(r.url());if(u.origin===new URL(base).origin)q.push({path:routePath(r),navigation:r.isNavigationRequest()})});return {q,errors,views:()=>q.filter(x=>x.path.startsWith('views/')).map(x=>x.path),data:()=>q.filter(x=>x.path.startsWith('data/current-gems/')).map(x=>x.path),roots:()=>q.filter(x=>x.navigation&&['','index.html'].includes(x.path)).length}}
 async function ready(p,target){await p.locator(target).waitFor();A.equal(await p.locator('#guide-view-retry').isVisible(),false)}
 async function retryReady(p,message){const button=p.getByRole('button',{name:'Try again',exact:true});await button.waitFor();A.equal(await p.locator('#guide-view-message[role=status]').innerText(),message);A.equal(await p.locator('.page-view.active').count(),0);A.ok(await p.locator('#mobile-pages-toggle').evaluate(e=>e.inert));A.ok(await p.locator('.pager-bar').evaluate(e=>e.inert));A.ok(await button.evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));return button}
+
+function assert694Current(profiles){
+ const old=profiles.v2694,cur=profiles.current;
+ A.equal(old.id,'694');A.equal(old.map.app,'./assets/guide.3eca3e1e10e92e996ebf4d554c99f086064cd564876fb1376f9435fe27e851b2.js');
+ A.ok(old.local.has(old.map.app.slice(2)));A.equal(old.read(old.map.app.slice(2)).length,1370917);
+ for(const p of [profiles.v2,profiles.v2next,profiles.v2688,profiles.v2690,profiles.v2691,profiles.v2692,profiles.v2693]){
+  A.equal(p.map.app,old.map.app);A.equal(p.map.sri,old.map.sri);
+ }
+ A.equal(cur.map.app,'./assets/guide.c1dbdba43096794842eb584e16ad2fa8bbe63a226aad33426711b6f63f814c7d.js');
+ A.equal(cur.map.sri,'sha256-wdvbpDCWeUhC61hOFq0vqLvmOiJqrTNCZxG29j+BTH0=');A.equal(cur.app.length,1372987);A.equal(sri(cur.app),cur.map.sri);
+ A.equal(cur.map.config,'./assets/current-gems.1e77599d6715f0e6ee6c54928e458573465da3786ecea3488bd3f2bf2107f3cf.js');
+ A.equal(cur.map.configSri,'sha256-HndZnWcV8ObubFSSjkWFc0Zdo3huzqNIi9PyvyEH888=');A.equal(cur.config.length,487966);A.equal(sri(cur.config),cur.map.configSri);
+ A.equal(sha(Buffer.from(cur.text)),'e54a45f53a8b1b26e1ec5dc05bb22a1ffb6b54a9a618e61b355946561aafbaf2');
+ A.notEqual(old.map.app,cur.map.app);A.notEqual(old.map.sri,cur.map.sri);A.notEqual(old.map.config,cur.map.config);A.notEqual(old.map.configSri,cur.map.configSri);
+ A.equal(fs.existsSync(path.join(profiles.root,old.map.app.slice(2))),false);A.equal(fs.existsSync(path.join(profiles.root,old.map.config.slice(2))),false);
+ A.equal(old.map.ledger,cur.map.ledger);A.equal(old.map.ledgerSri,cur.map.ledgerSri);A.deepEqual(old.map.views,cur.map.views);
+ A.deepEqual(old.map.gemManifest,cur.map.gemManifest);A.deepEqual(old.manifest,cur.manifest);
+ A.equal(cur.map.gemManifest.sha256,'a1cc8ec3dac64522bb93a2780261e8dd7a62ea61982a01a1b63993140df1b837');
+ A.equal(cur.map.gemManifest.bytes,105871);
+ for(const rel of ['tools/fixtures/current-gem-config-prior-v2-694/manifest.json','tools/fixtures/current-gem-config-prior-v2-694/closure.concat.gz'])A.equal(fs.existsSync(path.join(profiles.root,rel)),false);
+}
+
 async function nativeConfig(browser,engine,base,profiles){
+ assert694Current(profiles);
  const cur=profiles.current,configPath=cur.map.config.slice(2),ledgerPath=cur.map.ledger.slice(2),appPath=cur.map.app.slice(2),overview='views/overview.'+cur.map.views.overview+'.html';
  const context=width=>browser.newContext({viewport:{width,height:844},isMobile:width<500&&engine!=='firefox',hasTouch:width<500,reducedMotion:'reduce'});
  const allow=(c,fn)=>c.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?fn(r):r.abort());
@@ -154,6 +177,16 @@ async function nativeConfig(browser,engine,base,profiles){
    A.equal(await p.locator('.page-view.active').count(),0);A.deepEqual(t.views(),[overview]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);
    broken=false;await p.reload();await ready(p,home);A.equal(t.roots(),2);A.deepEqual(t.views(),[overview,overview]);A.deepEqual(t.errors,[]);
   }finally{await c.close()}}
+
+ // Real old bytes at the newly pinned app path are not a compatible fallback.
+ {const c=await context(390),p=await c.newPage(),t=track(p,base),old=profiles.v2694;let broken=true,served=0;
+  try{await allow(c,r=>{if(broken&&routePath(r.request())===appPath){served++;return r.fulfill({status:200,contentType:'application/javascript',body:old.read(old.map.app.slice(2))})}return r.continue()});
+   p.setDefaultTimeout(11000);await p.goto(base,{waitUntil:'domcontentloaded'});A.equal(served,1);
+   A.equal(await p.evaluate(()=>typeof GUIDE_VIEW_ASSETS==='undefined'),true);A.equal(await p.locator('.page-view.active').count(),0);
+   A.deepEqual(t.views(),[overview]);A.deepEqual(t.data(),[]);A.equal(t.roots(),1);A.deepEqual(t.errors,[]);
+   broken=false;await p.reload();await ready(p,home);A.equal(served,1);A.equal(t.roots(),2);A.deepEqual(t.views(),[overview,overview]);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);
+  }finally{await c.close()}}
+
  // Coherent safe missing view remains ordinary path Retry, not startup reload.
  {const c=await context(390),p=await c.newPage(),t=track(p,base),wrong='views/overview.'+'0'.repeat(64)+'.html';let first=true;
   try{A.equal(fs.existsSync(path.join(profiles.root,wrong)),false);await allow(c,r=>{if(rootRequest(r.request(),base)&&first){first=false;return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:changeMap(cur,b=>({...b,views:{...b.views,overview:'0'.repeat(64)}}))})}return r.continue()});
@@ -168,7 +201,7 @@ async function nativeConfig(browser,engine,base,profiles){
   const currentPaths=['data/current-gems/manifest.'+cur.map.gemManifest.sha256+'.json',...ids.map(([owner])=>{const rid=owner==='p100-sk-lightning-arrow'?'rg101-c55540efd64d24b01fb15258':'rg101-d019aadf0bd0ffa48b594a73';const row=cur.manifest.roster.find(x=>x.id===rid);A.ok(row);return 'data/current-gems/'+row.bucket+'.'+cur.manifest.groups[row.bucket].sha256+'.json'})];
   const drawer=(p,id)=>p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] details[data-current-gem-owner="'+id+'"]');
   const enter=async(h,[id,name,amount])=>{const d=drawer(h.p,id);await d.waitFor();A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');const table=d.getByRole('table',{name:name+' current gem stats · 1.0.1',exact:true});await table.waitFor();A.equal(await table.getByRole('rowheader',{name:'Mana cost',exact:true}).locator('..').getByRole('cell').innerText(),amount+' Mana');A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
-  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if([...Object.values(profiles.prior),profiles.v2,profiles.v2next,profiles.v2688,profiles.v2690,profiles.v2691,profiles.v2692,profiles.v2693].some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
+  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if([...Object.values(profiles.prior),profiles.v2,profiles.v2next,profiles.v2688,profiles.v2690,profiles.v2691,profiles.v2692,profiles.v2693,profiles.v2694].some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
    const oldA=await page(profiles.prior['682']),oldB=await page(profiles.prior['683']),oldC=await page(profiles.prior['684']);
    for(const h of [oldA,oldB,oldC]){await h.p.goto(base+'#'+ids[0][0]);await drawer(h.p,ids[0][0]).waitFor();A.deepEqual(h.t.data(),[]);A.equal(await h.p.locator('script[src="'+h.profile.map.app+'"]').count(),1)}
    const oldV2=await page(profiles.v2),charged='p100-support-review-charged-sparks';
@@ -351,6 +384,38 @@ async function nativeConfig(browser,engine,base,profiles){
    };
    await boot693(old693,profiles.v2693.map);await open693(old693,support693[0],true,[]);
 
+   // New app generation: old #694 genuinely booted first; no gem fetch in UI-only journey.
+   const old694=await page(profiles.v2694);
+   const cue694='Gas Grenade uses a level 5 Uncut Skill Gem; Explosive Grenade uses level 1.';
+   const url694='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Enfeeble%3A%20Now%20has%20a%20Duration';
+   const boot694=async(h,map)=>{
+    await h.p.goto(base);await ready(h.p,home);
+    for(const [src,sri] of [[map.config,map.configSri],[map.ledger,map.ledgerSri],[map.app,map.sri]]) A.equal(await h.p.locator('script[src="'+src+'"][integrity="'+sri+'"]').count(),1);
+    A.deepEqual(h.t.views(),['views/overview.'+map.views.overview+'.html']);A.deepEqual(h.t.data(),[]);A.deepEqual(h.t.errors,[]);
+   };
+   const picker694=async(h,changed)=>{
+    const opener=h.p.locator('#page-overview.active #home-skill-synergy');A.equal(await opener.getAttribute('href'),'#skill-synergy');await opener.press('Enter');
+    const panel=h.p.locator('#page-p100.active #skill-synergy-picker[open]');await panel.waitFor();A.equal(new URL(h.p.url()).hash,'#skill-synergy');
+    await panel.locator('#synergy-weapon').selectOption('crossbow');await panel.locator('#synergy-swap').selectOption('');await panel.locator('#synergy-skill').selectOption('p100-sk-2');
+    const result=panel.locator('#synergy-result'),card=result.locator('section').filter({has:h.p.getByText('Make a Poison cloud → detonate it',{exact:true})});
+    A.equal(await card.count(),1);A.deepEqual(await card.locator('li strong').allTextContents(),['Gas Grenade · Make a Poison cloud','Explosive Grenade · Detonate the cloud']);
+    A.deepEqual(await card.locator('li a').evaluateAll(xs=>xs.map(a=>a.href)),['https://poe2db.tw/us/Gas_Grenade','https://poe2db.tw/us/Explosive_Grenade']);
+    A.equal((await card.innerText()).split(cue694).length-1,changed?1:0);
+    A.match(await card.innerText(),/already Ignited enemy touching the cloud no longer detonates it/);
+    A.deepEqual(h.t.data(),[]);A.deepEqual(h.t.errors,[]);
+    await h.p.goBack();await ready(h.p,home);await h.p.waitForFunction(n=>document.activeElement===n,await opener.elementHandle());A.equal(h.p.url(),base);
+    A.deepEqual(h.t.views(),['views/overview.'+cur.map.views.overview+'.html','views/p100.'+cur.map.views.p100+'.html']);A.deepEqual(h.t.data(),[]);
+   };
+   const enfeebleLinks694=async(h,changed)=>{
+    const card=enfeebleCard(h),ref=card.locator('.entity-refs a[href="'+url694+'"]'),source=card.locator('.source-line').filter({hasText:'GGG 1.0 patch notes (partial stats)'});
+    A.equal(await source.count(),1);A.equal(await ref.count(),1);A.equal(await ref.getAttribute('target'),'_blank');A.equal(await ref.getAttribute('rel'),'noopener noreferrer');
+    A.equal(await ref.innerText(),'Find this change in the patch notes ↗');A.equal(await card.locator('a[href="'+url694+'"]').count(),changed?1:2);
+    A.equal(await source.locator('a[href="'+url694+'"]').count(),changed?0:1);A.deepEqual(h.t.data(),[]);A.deepEqual(h.t.errors,[]);
+   };
+   await boot694(old694,profiles.v2694.map);await picker694(old694,false);
+   await openEnfeebleSearch(old694,profiles.v2694.map);await enfeebleLinks694(old694,false);
+
+
    const fresh=await page(null);await fresh.p.goto(base+'#'+ids[0][0]);await drawer(fresh.p,ids[0][0]).waitFor();A.deepEqual(fresh.t.data(),[]);A.equal(await fresh.p.locator('script[src="'+cur.map.config+'"]').count(),1);
    for(const h of [oldA,oldB,oldC,fresh]){await enter(h,ids[0]);await h.p.goto(base+'#'+ids[1][0]);await enter(h,ids[1]);A.deepEqual(h.t.data(),h.profile?dataPaths(h.profile):currentPaths);await h.p.goBack();await drawer(h.p,ids[0][0]).waitFor();A.equal(new URL(h.p.url()).hash,'#'+ids[0][0]);A.deepEqual(h.t.errors,[])}
    // Both V2 documents coexist before first numeric fetch; exact historical and new paths stay separate.
@@ -370,7 +435,7 @@ async function nativeConfig(browser,engine,base,profiles){
    const rollbackNext=await page(profiles.v2next);await rollbackNext.p.goto(base+'#'+chill);await chillDrawer(rollbackNext).waitFor();A.deepEqual(rollbackNext.t.data(),[]);A.deepEqual(await creepingChill(rollbackNext,profiles.v2next,cur,true),nextOldPaths);A.deepEqual(rollbackNext.t.data(),nextOldPaths);A.deepEqual(rollbackNext.t.errors,[]);
    A.deepEqual(oldNext.t.errors,[]);A.deepEqual(freshNext.t.errors,[]);
    // Actual #688 shares only the stable app/ledger, never its old config/manifest.
-   A.equal(profiles.v2688.map.app,cur.map.app);A.equal(profiles.v2688.map.sri,cur.map.sri);A.equal(profiles.v2688.map.ledger,cur.map.ledger);A.equal(profiles.v2688.map.ledgerSri,cur.map.ledgerSri);
+   A.equal(profiles.v2688.map.app,profiles.v2694.map.app);A.equal(profiles.v2688.map.sri,profiles.v2694.map.sri);A.equal(profiles.v2688.map.ledger,cur.map.ledger);A.equal(profiles.v2688.map.ledgerSri,cur.map.ledgerSri);
    A.notEqual(profiles.v2688.map.config,cur.map.config);A.notDeepEqual(profiles.v2688.map.gemManifest,cur.map.gemManifest);
    const fresh688=await page(null);await openWaveSearch(fresh688,cur.map);
    const waveOld=await waveOfFrost(old688,profiles.v2688,cur,true),waveNew=await waveOfFrost(fresh688,null,cur,false);
@@ -381,7 +446,7 @@ async function nativeConfig(browser,engine,base,profiles){
    await backWaveSearch(rollback688,waveOld);
    A.deepEqual(old688.t.errors,[]);A.deepEqual(fresh688.t.errors,[]);
    // Actual #690 data-only successor keeps application, ledger and CSS byte-identical.
-   A.equal(profiles.v2690.map.app,cur.map.app);A.equal(profiles.v2690.map.sri,cur.map.sri);A.equal(profiles.v2690.map.ledger,cur.map.ledger);A.equal(profiles.v2690.map.ledgerSri,cur.map.ledgerSri);
+   A.equal(profiles.v2690.map.app,profiles.v2694.map.app);A.equal(profiles.v2690.map.sri,profiles.v2694.map.sri);A.equal(profiles.v2690.map.ledger,cur.map.ledger);A.equal(profiles.v2690.map.ledgerSri,cur.map.ledgerSri);
    const cssPins=text=>[...text.matchAll(/<link[^>]+href="(\.\/assets\/guide\.[a-f0-9]{64}\.css)"[^>]+integrity="([^"]+)"[^>]*>/g)].map(x=>[x[1],x[2]]);
    const cssNew=cssPins(cur.text),cssOld=cssPins(profiles.v2690.text);A.equal(cssNew.length,1);A.deepEqual(cssOld,cssNew);const [cssPath,cssSri]=cssNew[0];A.equal(sri(profiles.v2690.read(cssPath.slice(2))),cssSri);A.equal(sri(read(profiles.root,cssPath.slice(2))),cssSri);
    A.notEqual(profiles.v2690.map.config,cur.map.config);A.notDeepEqual(profiles.v2690.map.gemManifest,cur.map.gemManifest);
@@ -393,7 +458,7 @@ async function nativeConfig(browser,engine,base,profiles){
    A.deepEqual(await arcticHowl(rollback690,profiles.v2690,cur,true),arcticOld);A.deepEqual(rollback690.t.data(),arcticOld);await backArcticSearch(rollback690,arcticOld);
    A.deepEqual(old690.t.errors,[]);A.deepEqual(fresh690.t.errors,[]);A.deepEqual(rollback690.t.errors,[]);
    // Actual #691 data-only successor must retain the exact stable application, ledger and CSS.
-   A.equal(profiles.v2691.map.app,cur.map.app);A.equal(profiles.v2691.map.sri,cur.map.sri);A.equal(profiles.v2691.map.ledger,cur.map.ledger);A.equal(profiles.v2691.map.ledgerSri,cur.map.ledgerSri);
+   A.equal(profiles.v2691.map.app,profiles.v2694.map.app);A.equal(profiles.v2691.map.sri,profiles.v2694.map.sri);A.equal(profiles.v2691.map.ledger,cur.map.ledger);A.equal(profiles.v2691.map.ledgerSri,cur.map.ledgerSri);
    A.deepEqual(cssPins(profiles.v2691.text),cssNew);A.equal(sri(profiles.v2691.read(cssPath.slice(2))),cssSri);
    A.notEqual(profiles.v2691.map.config,cur.map.config);A.notDeepEqual(profiles.v2691.map.gemManifest,cur.map.gemManifest);
    const fresh691=await page(null);await openThunderSearch(fresh691,cur.map);
@@ -404,7 +469,7 @@ async function nativeConfig(browser,engine,base,profiles){
    A.deepEqual(await thunderstorm(rollback691,profiles.v2691,cur,true),thunderOld);A.deepEqual(rollback691.t.data(),thunderOld);await backThunderSearch(rollback691,thunderOld);
    A.deepEqual(old691.t.errors,[]);A.deepEqual(fresh691.t.errors,[]);A.deepEqual(rollback691.t.errors,[]);
    // Actual #692 data-only successor must retain the exact stable application, ledger and CSS.
-   A.equal(profiles.v2692.map.app,cur.map.app);A.equal(profiles.v2692.map.sri,cur.map.sri);A.equal(profiles.v2692.map.ledger,cur.map.ledger);A.equal(profiles.v2692.map.ledgerSri,cur.map.ledgerSri);
+   A.equal(profiles.v2692.map.app,profiles.v2694.map.app);A.equal(profiles.v2692.map.sri,profiles.v2694.map.sri);A.equal(profiles.v2692.map.ledger,cur.map.ledger);A.equal(profiles.v2692.map.ledgerSri,cur.map.ledgerSri);
    A.deepEqual(cssPins(profiles.v2692.text),cssNew);A.equal(sri(profiles.v2692.read(cssPath.slice(2))),cssSri);
    A.notEqual(profiles.v2692.map.config,cur.map.config);A.notDeepEqual(profiles.v2692.map.gemManifest,cur.map.gemManifest);
    const fresh692=await page(null);await openEnfeebleSearch(fresh692,cur.map);
@@ -415,7 +480,7 @@ async function nativeConfig(browser,engine,base,profiles){
    A.deepEqual(await enfeeble(rollback692,profiles.v2692,cur,true),enfeebleOld);A.deepEqual(rollback692.t.data(),enfeebleOld);await backEnfeebleSearch(rollback692,enfeebleOld);
    A.deepEqual(old692.t.errors,[]);A.deepEqual(fresh692.t.errors,[]);A.deepEqual(rollback692.t.errors,[]);
 
-   A.equal(profiles.v2693.map.app,cur.map.app);A.equal(profiles.v2693.map.sri,cur.map.sri);A.equal(profiles.v2693.map.ledger,cur.map.ledger);A.equal(profiles.v2693.map.ledgerSri,cur.map.ledgerSri);
+   A.equal(profiles.v2693.map.app,profiles.v2694.map.app);A.equal(profiles.v2693.map.sri,profiles.v2694.map.sri);A.equal(profiles.v2693.map.ledger,cur.map.ledger);A.equal(profiles.v2693.map.ledgerSri,cur.map.ledgerSri);
    A.deepEqual(cssPins(profiles.v2693.text),cssNew);A.equal(sri(profiles.v2693.read(cssPath.slice(2))),cssSri);
    A.notEqual(profiles.v2693.map.config,cur.map.config);A.notDeepEqual(profiles.v2693.map.gemManifest,cur.map.gemManifest);
    const fresh693=await page(null);await boot693(fresh693,cur.map);await open693(fresh693,support693[0],false,[]);
@@ -432,6 +497,13 @@ async function nativeConfig(browser,engine,base,profiles){
     await back693(old693,w,oldPaths693);await back693(fresh693,w,newPaths693);await back693(rollback693,w,rollbackPaths693);
    }
    A.deepEqual(old693.t.errors,[]);A.deepEqual(fresh693.t.errors,[]);A.deepEqual(rollback693.t.errors,[]);
+
+   // Genuine old and new app remain concurrently open, then a separate rollback.
+   const fresh694=await page(null);await boot694(fresh694,cur.map);await picker694(fresh694,true);
+   await openEnfeebleSearch(fresh694,cur.map);await enfeebleLinks694(fresh694,true);await enfeebleLinks694(old694,false);
+   const rollback694=await page(profiles.v2694);await boot694(rollback694,profiles.v2694.map);await picker694(rollback694,false);
+   await openEnfeebleSearch(rollback694,profiles.v2694.map);await enfeebleLinks694(rollback694,false);await enfeebleLinks694(fresh694,true);
+   for(const h of [old694,fresh694,rollback694]){await backEnfeebleSearch(h,[]);A.deepEqual(h.t.errors,[]);}
    const rollback=await page(profiles.prior['684']);await rollback.p.goto(base+'#'+ids[1][0]);await enter(rollback,ids[1]);A.deepEqual(rollback.t.data(),[dataPaths(rollback.profile)[0],dataPaths(rollback.profile)[2]]);A.equal(await rollback.p.locator('script[src="'+rollback.profile.map.app+'"]').count(),1);A.deepEqual(rollback.t.errors,[]);
    await fresh.p.goto(base+'#'+ids[1][0]);await enter(fresh,ids[1]);A.deepEqual(fresh.t.data(),currentPaths);A.deepEqual(fresh.t.errors,[]);
   }finally{await c.close()}
@@ -439,6 +511,7 @@ async function nativeConfig(browser,engine,base,profiles){
  await nativeV2Mixed(browser,engine,base,profiles);
  await nativeV2Mixed(browser,engine,base,profiles,profiles.v2next);
  await native693Mixed(browser,engine,base,profiles);
+ await native694Mixed(browser,engine,base,profiles);
  console.log('PASS',engine,'actual config-first cold, invalid-config Retry, pinned absent view, conventional 682/683/684 old tabs and rollback');
 }
 const V2SPEC={"artifact":"b0ada3a9b597f7d8f46d1207536dabc020bd036f68e081054568a08cfe175e5e","manifest":{"bytes":4039,"sha256":"1cf5b5344b62b8e6fe08d40295319d8c065db0c49965f28fc47382c8cec4f078","git":"c244fe5f9a1a14979c99ec2c1f5d336fcccc4b57"},"pack":{"bytes":771049,"sha256":"75eb7dc41a946622a1f87cf934c8edee9aaf3c068b32368344342cc933e22d63","git":"e481705cebf478a8f0422d518e849c1bb9ac7ac0"},"raw":{"bytes":3808436,"sha256":"6eef66e981655f1a57cc6cfa69c3569bceceec77d788ba168e1c86b998bcf012","git":"7e07e4d41695ebd0b66ddb7350df573177cadf94"}};
@@ -499,7 +572,7 @@ async function nativeV2Mixed(browser,engine,base,profiles,old=profiles.v2){
 }
 async function native693Mixed(browser,engine,base,profiles,old=profiles.v2693){
  const cur=profiles.current;
- A.notEqual(old.map.config,cur.map.config);A.equal(old.map.ledger,cur.map.ledger);A.equal(old.map.app,cur.map.app);A.notDeepEqual(old.map.gemManifest,cur.map.gemManifest);
+ A.notEqual(old.map.config,cur.map.config);A.equal(old.map.ledger,cur.map.ledger);A.equal(old.map.app,profiles.v2694.map.app);A.equal(old.map.sri,profiles.v2694.map.sri);A.notEqual(old.map.app,cur.map.app);A.notDeepEqual(old.map.gemManifest,cur.map.gemManifest);
  const rawOf=(p,fn)=>exactOnce(p.text,p.raw,JSON.stringify(fn(JSON.parse(p.raw))));
  const replaceTag=(text,from,to,key,sriKey)=>exactOnce(text,exactTag(from.map[key],from.map[sriKey]),exactTag(to.map[key],to.map[sriKey]));
  const tests=[
@@ -518,6 +591,38 @@ async function native693Mixed(browser,engine,base,profiles,old=profiles.v2693){
    p.setDefaultTimeout(11000);await p.goto(base,{waitUntil:'domcontentloaded'});const retry=await retryReady(p,'The guide files didn’t match. Try again to reload.');
    A.deepEqual(responses.map(x=>x[0]).sort(),expected.slice().sort(),name);A.ok(responses.every(x=>x[1]===200));
    A.equal(await p.locator('script[src="'+led.map.ledger+'"][integrity="'+led.map.ledgerSri+'"]').count(),1);
+   A.equal(await p.evaluate(()=>typeof DATA==='object'&&DATA!==null&&Array.isArray(DATA.classes)&&DATA.classes.length>0&&typeof guideDataReady!=='undefined'&&guideDataReady),true);
+   A.equal(await p.evaluate(()=>window.guideGemBoot===null&&typeof window.guideColdHome==='undefined'),true);
+   A.deepEqual(t.views(),[]);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);A.equal(t.roots(),1);
+   broken=false;const next=p.waitForEvent('domcontentloaded');await retry.tap();await next;await ready(p,home);
+   A.equal(p.url(),base);A.equal(t.roots(),2);A.deepEqual(responses.slice(3).map(x=>x[0]).sort(),[cur.map.config,cur.map.ledger,cur.map.app].map(x=>x.slice(2)).sort());A.ok(responses.every(x=>x[1]===200));A.deepEqual(t.views(),['views/overview.'+cur.map.views.overview+'.html']);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);
+  }finally{await c.close()}
+ }
+}
+async function native694Mixed(browser,engine,base,profiles,old=profiles.v2694){
+ const cur=profiles.current;
+ A.notEqual(old.map.config,cur.map.config);A.equal(old.map.ledger,cur.map.ledger);A.notEqual(old.map.app,cur.map.app);A.notEqual(old.map.sri,cur.map.sri);A.deepEqual(old.map.gemManifest,cur.map.gemManifest);
+ const rawOf=(p,fn)=>exactOnce(p.text,p.raw,JSON.stringify(fn(JSON.parse(p.raw))));
+ const replaceTag=(text,from,to,key,sriKey)=>exactOnce(text,exactTag(from.map[key],from.map[sriKey]),exactTag(to.map[key],to.map[sriKey]));
+ const tests=[
+  ['old-config-current-tuple',replaceTag(rawOf(cur,b=>({...b,config:old.map.config,configSri:old.map.configSri})),cur,old,'config','configSri'),cur,old,cur],
+  ['new-config-old-tuple',replaceTag(rawOf(old,b=>({...b,config:cur.map.config,configSri:cur.map.configSri})),old,cur,'config','configSri'),old,cur,old],
+  ['old-app-current-tuple',replaceTag(rawOf(cur,b=>({...b,app:old.map.app,sri:old.map.sri})),cur,old,'app','sri'),old,cur,cur],
+  ['new-app-old-tuple',replaceTag(rawOf(old,b=>({...b,app:cur.map.app,sri:cur.map.sri})),old,cur,'app','sri'),cur,old,old]
+ ];
+ for(const [name,text,tuple,cfg,led] of tests){
+  const c=await browser.newContext({viewport:{width:390,height:844},isMobile:engine!=='firefox',hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),t=track(p,base),responses=[];let broken=true,first=true;
+  const expected=[tuple.map.app,cfg.map.config,led.map.ledger].map(k=>k.slice(2));
+  p.on('response',response=>{const req=response.request();if(req.resourceType()==='script'&&new URL(req.url()).origin===new URL(base).origin&&/^assets\/(?:guide|ledger|current-gems)\.[a-f0-9]{64}\.js$/.test(routePath(req)))responses.push([routePath(req),response.status()])});
+  try{
+   await c.route('**/*',r=>{const req=r.request(),u=new URL(req.url()),k=routePath(req);if(u.origin!==new URL(base).origin)return r.abort();
+    if(first&&rootRequest(req,base)){first=false;return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:text})}
+    if(broken){for(const [profile,key] of [[tuple,'app'],[cfg,'config'],[led,'ledger']])if(profile===old&&k===profile.map[key].slice(2))return r.fulfill({status:200,contentType:'application/javascript',body:profile.read(k)})}
+    return r.continue()});
+   p.setDefaultTimeout(11000);await p.goto(base,{waitUntil:'domcontentloaded'});const retry=await retryReady(p,'The guide files didn’t match. Try again to reload.');
+   A.deepEqual(responses.map(x=>x[0]).sort(),expected.slice().sort(),name);A.ok(responses.every(x=>x[1]===200));
+   A.equal(await p.locator('script[src="'+led.map.ledger+'"][integrity="'+led.map.ledgerSri+'"]').count(),1);
+   for(const [src,sri] of [[tuple.map.app,tuple.map.sri],[cfg.map.config,cfg.map.configSri]])A.equal(await p.locator('script[src="'+src+'"][integrity="'+sri+'"]').count(),1);
    A.equal(await p.evaluate(()=>typeof DATA==='object'&&DATA!==null&&Array.isArray(DATA.classes)&&DATA.classes.length>0&&typeof guideDataReady!=='undefined'&&guideDataReady),true);
    A.equal(await p.evaluate(()=>window.guideGemBoot===null&&typeof window.guideColdHome==='undefined'),true);
    A.deepEqual(t.views(),[]);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);A.equal(t.roots(),1);
@@ -786,4 +891,26 @@ function read693V2Profile(root,previous){
 
 
 
+const V2694={"artifact":"4a871078b515288179108da4fd91c8d4ef97d300500d9a4a0578821269935a4d","manifest":{"bytes":4038,"sha256":"41ee35f54b0c74554fe93cce46aab5f5d83feeb5bb7fa2c3f5bfdbfe9e55dde2","git":"4df3d91ad527a897558e5e26b49739af4dd59e9a"},"pack":{"bytes":164554,"sha256":"70ad9c9e86d9601fa86fd6a15b7210a935596cb7a95a3b7718a9ea3f3a7d6db2","git":"f4a9a30832ddecd23d48c920c22da4d62c7378f0"},"raw":{"bytes":872550,"sha256":"00eb332821e883542d946748f2d9f5ce11e6a944df54b941912ff9bb52ed0e3d","git":"d585f29e1457ffb0417979690c9a5d186b507b00"}};
+function read694V2Profile(root,previous){
+ const d=path.join(__dirname,'fixtures','current-gem-config-prior-v2-694'),mf=read(d,'manifest.json'),packed=read(d,'closure.concat.gz');
+ pinned(mf,V2694.manifest);pinned(packed,V2694.pack);A.deepEqual(fs.readdirSync(d).sort(),['closure.concat.gz','manifest.json']);
+ const m=JSON.parse(mf);A.equal(m.schema,2);A.equal(m.artifact,V2694.artifact);A.equal(m.files,2907);A.equal(m.members.length,10);A.equal(Object.keys(m.borrowed).length,13);A.equal(previous.id,'693');A.equal(previous.local.size,23);
+ const raw=zlib.gunzipSync(packed,{maxOutputLength:m.pack.bytes});pinned(raw,V2694.raw);
+ const inventory={},local=new Map();
+ function add(k,b,p,stored){A.ok(!Object.hasOwn(inventory,k));A.deepEqual([b.length,sha(b)],p);if(k!=='index.html'&&stored)A.ok(k.includes(p[1]));inventory[k]=p;if(stored)local.set(k,b)}
+ for(const [k,p] of Object.entries(previous.inventory))if(!previous.local.has(k))add(k,previous.read(k),p,false);
+ A.equal(Object.keys(inventory).length,2884);
+ for(const [k,p] of Object.entries(m.borrowed)){A.ok(previous.local.has(k));add(k,previous.read(k),p,true)}
+ let off=0;
+ for(const [k,n,h] of m.members){A.ok(Number.isSafeInteger(n)&&n>0&&off+n<=raw.length);A.match(k,/^(?:index\.html|assets\/(?:guide|ledger|current-gems)\.[0-9a-f]{64}\.js|data\/current-gems\/(?:manifest|[0-3]|[45][01]|[6-9a-f])\.[0-9a-f]{64}\.json)$/);const b=raw.subarray(off,off+n);off+=n;add(k,b,[n,h],true)}
+ A.equal(off,raw.length);A.equal(Object.keys(inventory).length,m.files);A.equal(sha(Buffer.from(JSON.stringify(Object.keys(inventory).sort().map(k=>[k,inventory[k][1]])))),m.artifact);
+ const p={id:'694',inventory,local,has:k=>Object.hasOwn(inventory,k),read(k){A.ok(Object.hasOwn(inventory,k));const b=local.get(k)||read(root,k);A.deepEqual([b.length,sha(b)],inventory[k]);return b}};
+ const t=p.read('index.html').toString('utf8'),mk=marker(t,2),ss=tags(t),b=mk.map;A.deepEqual(Object.keys(b),['app','sri','ledger','ledgerSri','config','configSri','gemManifest','views']);A.deepEqual(ss,[[b.config,b.configSri],[b.ledger,b.ledgerSri],[b.app,b.sri]]);A.equal([...t.matchAll(/<script(?:\s|>)/g)].length,4);
+ for(const [u,i] of ss){const bytes=p.read(u.slice(2));A.equal(sri(bytes),i);A.ok(u.includes(sha(bytes)))}
+ const man=p.read('data/current-gems/manifest.'+b.gemManifest.sha256+'.json');A.equal(man.length,b.gemManifest.bytes);A.equal(sha(man),b.gemManifest.sha256);
+ for(const [k,v] of Object.entries(b.views))A.equal(sha(p.read('views/'+k+'.'+v+'.html')),v);
+ for(const rel of ['tools/fixtures/current-gem-config-prior-v2-694/manifest.json','tools/fixtures/current-gem-config-prior-v2-694/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
+ return {...p,text:t,...mk,start:ss,manifest:JSON.parse(man)};
+}
 module.exports={readProfiles,servePrior,nativeConfig};

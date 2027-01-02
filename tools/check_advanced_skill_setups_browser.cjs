@@ -27,6 +27,19 @@ try{
   a.equal(await p.locator('[data-synergy-equipment-advice]').isVisible(),false);
   a.match(await parts.filter({hasText:'Place Ice Crystals → shatter one'}).innerText(),/at one of your crystals, not the enemy/);
   a.match(await parts.filter({hasText:'Freeze the enemy → shatter it'}).innerText(),/Shoot that Frozen enemy/);
+  const crystalTier='Glacial Bolt uses a level 7 Uncut Skill Gem; Fragmentation Rounds uses level 1.';
+  const frozenTier='Both are available from level 1 Uncut Skill Gems, once you meet their requirements.';
+  const crystalSection=parts.filter({hasText:'Place Ice Crystals → shatter one'}),frozenSection=parts.filter({hasText:'Freeze the enemy → shatter it'});
+  const crystalNote='The crystal hit does not require a Frozen enemy. The 1.0 change to the explosion bonus against Frozen Unique enemies is separate. '+crystalTier;
+  const frozenNote='This is the Frozen-enemy payoff. Exploding an Ice Crystal is a separate routine. '+frozenTier;
+  a.equal(await crystalSection.getByText(crystalNote,{exact:true}).count(),1);
+  a.ok(await crystalSection.getByText(crystalNote,{exact:true}).isVisible());
+  a.equal(await frozenSection.getByText(frozenNote,{exact:true}).count(),1);
+  a.ok(await frozenSection.getByText(frozenNote,{exact:true}).isVisible());
+  a.ok(!(await crystalSection.innerText()).includes(frozenTier));
+  a.ok(!(await frozenSection.innerText()).includes(crystalTier));
+  a.equal((await res.innerText()).split(crystalTier).length-1,1);
+  a.equal((await res.innerText()).split(frozenTier).length-1,1);
   await pick.selectOption('picker-permafrost-bolts');await sw.selectOption('quarterstaff');
   const two=res.locator('section').filter({hasText:'Freeze with a Crossbow'});a.equal(await two.count(),1);
   a.equal(await two.locator('h4').innerText(),'Freeze with a Crossbow → Glacial Cascade if still Frozen');
@@ -37,6 +50,7 @@ try{
   a.doesNotMatch(await res.innerText(),/not tested|not in-game|haven’t been tested/i);
   a.equal((await p.locator('#skill-synergy-picker').innerText()).match(/not tested in-game/g)?.length,1);
   a.match(await two.innerText(),/No crystal is needed for the Freeze payoff/);
+  a.ok(!(await two.innerText()).includes(crystalTier));a.ok(!(await two.innerText()).includes(frozenTier));
   a.doesNotMatch(await two.innerText(),/wears off during the swap/);
   a.deepEqual(await two.locator('li a').evaluateAll(links=>links.map(link=>link.href)),[
    'https://poe2db.tw/us/Permafrost_Bolts','https://poe2db.tw/us/Glacial_Cascade']);

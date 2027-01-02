@@ -4973,7 +4973,7 @@ const SYNERGY_ROUTES=[
  {steps:["p100-sk-2","p100-sk-18-explosive-grenade"],
   title:"Make a Poison cloud → detonate it",style:"Crossbow setup and payoff.",
   evidence:"Database skill descriptions",
-  notes:"In 1.0, an already Ignited enemy touching the cloud no longer detonates it. Use the Detonator rather than waiting for contact.",
+  notes:"In 1.0, an already Ignited enemy touching the cloud no longer detonates it. Use the Detonator rather than waiting for contact. Gas Grenade uses a level 5 Uncut Skill Gem; Explosive Grenade uses level 1.",
   sources:[["GGG: Poison cloud detonation change","https://pathofexile2.com/community/post/683#skill-changes:~:text=Poison%20clouds%20no%20longer%20detonate%20when%20they%20are%20touching%20an%20ignited%20enemy."]]},
  {steps:["picker-whirling-slash","picker-twister"],
   title:"Create a Whirlwind → make extra twisters",style:"Spear setup and payoff.",
@@ -5025,11 +5025,11 @@ const SYNERGY_ROUTES=[
   evidence:"Database item and skill descriptions",
   notes:"Power Siphon only targets enemies in Culling range. Pinnacle of Power needs maximum Power Charges, not just some. The named wand grants both skills; a generic wand does not prove that it grants Pinnacle of Power.",
   sources:[["PoE2DB: Adonia’s Ego item","https://poe2db.tw/us/Adonias_Ego"]]},
- {"steps":["picker-glacial-bolt","p100-sk-6-fragmentation-rounds"],"title":"Place Ice Crystals → shatter one","style":"Use two ammo skills on the same Crossbow.","evidence":"Database skill descriptions; GGG 0.3 patch notes","notes":"The crystal hit does not require a Frozen enemy. The 1.0 change to the explosion bonus against Frozen Unique enemies is separate.","sources":[["GGG: Ice Crystal shattering rule","https://www.pathofexile.com/forum/view-thread/3826682"],["PoE2DB: 1.0 patch notes mirror","https://poe2db.tw/us/Version_1.0.0"]]},
+ {"steps":["picker-glacial-bolt","p100-sk-6-fragmentation-rounds"],"title":"Place Ice Crystals → shatter one","style":"Use two ammo skills on the same Crossbow.","evidence":"Database skill descriptions; GGG 0.3 patch notes","notes":"The crystal hit does not require a Frozen enemy. The 1.0 change to the explosion bonus against Frozen Unique enemies is separate. Glacial Bolt uses a level 7 Uncut Skill Gem; Fragmentation Rounds uses level 1.","sources":[["GGG: Ice Crystal shattering rule","https://www.pathofexile.com/forum/view-thread/3826682"],["PoE2DB: 1.0 patch notes mirror","https://poe2db.tw/us/Version_1.0.0"]]},
  {"steps":["p100-sk-18","p100-sk-3"],"title":"Lodge Stormblast Bolts → chain a shot into one","style":"Use two ammo skills on the same Crossbow.","evidence":"GGG 1.0 patch notes and PoE2DB mirror","notes":"The chain must hit a lodged bolt. This does not establish the Detonator-only bonus. The 1.0 notes call out the old skill name, Shockburst Rounds, in the rename.","sources":[]},
  {"steps":["picker-volcanic-fissure","p100-sk-sys3-earthshatter"],"title":"Lay a Molten Fissure → set off its Aftershock","style":"One- or two-handed mace setup and payoff.","evidence":"Skill cards and official 1.0 and 1.0.1 patch notes","notes":"The second Slam must be a different skill and land on the existing Molten Fissure. Earthshatter’s Earthen Pillars are separate; detonating them is not needed. Fissure Aftershocks have a 0.5 s minimum repeat interval. Separate fissures can hit the same enemy at once; branches count as one. In 1.0.1, the fissure-creating skill’s Aftershocks deal 40% less damage (was 70% less in 1.0). This does not affect Earthshatter’s own hit or Pillars.","sources":[["GGG: 1.0 Molten Fissure Aftershock rules","https://pathofexile2.com/community/post/683/comment/1831#skill-changes:~:text=Aftershocks%20of%20Molten%20Fissures"],["GGG: 1.0.1 Molten Fissure damage","https://pathofexile2.com/community/post/24252"]]},
  {"steps":["picker-pounce","picker-cross-slash"],"title":"Mark with Pounce → hit both Cross Slash gouges","style":"Talisman and Werewolf for both steps.","evidence":"Database skill descriptions; 1.0 patch notes mirror cross-checked","notes":"Both gouges must hit the same Marked enemy. Ice Fragments are a separate Cross Slash interaction and are not required for the Mark payoff.","sources":[]},
- {"steps":["picker-permafrost-bolts","p100-sk-6-fragmentation-rounds"],"title":"Freeze the enemy → shatter it with Fragmentation Rounds","style":"Use both ammo skills on the same Crossbow.","evidence":"Prelaunch skill cards.","notes":"This is the Frozen-enemy payoff. Exploding an Ice Crystal is a separate routine.","sources":[],"stepCopy":{"p100-sk-6-fragmentation-rounds":{"role":"Consume Freeze on the enemy","action":"Swap ammo, not weapons. Shoot that Frozen enemy to consume its Freeze and make an explosion."}}},
+ {"steps":["picker-permafrost-bolts","p100-sk-6-fragmentation-rounds"],"title":"Freeze the enemy → shatter it with Fragmentation Rounds","style":"Use both ammo skills on the same Crossbow.","evidence":"Prelaunch skill cards.","notes":"This is the Frozen-enemy payoff. Exploding an Ice Crystal is a separate routine. Both are available from level 1 Uncut Skill Gems, once you meet their requirements.","sources":[],"stepCopy":{"p100-sk-6-fragmentation-rounds":{"role":"Consume Freeze on the enemy","action":"Swap ammo, not weapons. Shoot that Frozen enemy to consume its Freeze and make an explosion."}}},
  {"steps":["p100-sk-new-viper-strike","p100-sk-new-pestilent-volley"],"title":"Poison an enemy → spread its strongest Poison","style":"Use both with the same Dagger.","evidence":"Prelaunch skill cards.","notes":"The knife must lodge in the Poisoned enemy. A knife stuck in the ground doesn’t pick up that enemy’s Poison for you.","sources":[]},
  {"steps":["picker-frozen-locus","p100-sk-6"],"title":"Place your Ice Crystal → shatter it with the final spike","style":"Use both skills on the same Quarterstaff.","evidence":"Prelaunch skill cards.","notes":"You’re aiming at your crystal. The separate Frozen-enemy payoff is not required.","sources":[]},
  {"steps":["picker-killing-palm","picker-falling-thunder"],"title":"Cull for Power Charges → spend them on lightning projectiles","style":"Use both with the same Quarterstaff.","evidence":"Prelaunch skill cards.","notes":"Falling Thunder can still slam with no charges. This routine is about the extra projectiles you get from spending charges.","sources":[]},
@@ -9380,6 +9380,15 @@ function sharedAmendmentSourceLink(row,refs){
  return row.source_status==='Checked against original English GGG December '+day+' NZT amendment (prelaunch)'&&
    ref.kind==='patch'&&ref.url===url&&ref.name==='GGG December '+day+' NZT amendment — '+n.section&&hasEntityReferenceLink(ref);
 }
+// H11: an exact verified launch skill has one descriptive reference to its own source URL.
+// Keep every distinct reference and source text; omit only the redundant generic anchor.
+const SHARED_LAUNCH_SKILL_SOURCE_IDS=new Set(["p100-sk-sys3","p100-sk-sys3-boneshatter","p100-sk-sys3-forge-hammer","p100-sk-sys3-earthquake","p100-sk-sys3-earthshatter","p100-sk-sys3-molten-blast","p100-sk-1","p100-sk-6","p100-sk-7","p100-sk-7-siege-ballista","p100-sk-8","p100-sk-19-dark-effigy","p100-sk-19-shockwave-totem","p100-sk-19-ice-shot","p100-sk-19-detonating-arrow","p100-checked-eye-of-winter","p100-checked-snap","p100-checked-lightning-conduit","p100-checked-ball-lightning","p100-checked-comet","p100-checked-frost-wall","p100-checked-lightning-warp","p100-checked-orb-of-storms","p100-new-ice-shot","p100-sk-firestorm","p100-sk-spark","p100-sk-temporal-chains","p100-sk-enfeeble","p100-sk-vulnerability","p100-sk-profane-ritual","p100-sk-skeletal-brute","p100-sk-skeletal-frost-mage","p100-sk-skeletal-sniper"]);
+function sharedLaunchSkillSourceLink(row,refs,viewKey){
+ if(!['p100','global'].includes(viewKey)||!SHARED_LAUNCH_SKILL_SOURCE_IDS.has(row.id)||row.ver!=='1.0.0'||row.cat!=='Skills'||!isChecked(row)||row.steamOnly||row.currentSupportOnly||row.notes_revision||
+    row.source_status!=='Checked against original English GGG 1.0 patch notes; partial figures'||typeof row.source_url!=='string'||!row.source_url.startsWith('https://pathofexile2.com/community/post/683/comment/1831#:~:text=')||
+    refs!==row.references||!Array.isArray(refs)||keepLedgerDetailReferences(row,refs)!==refs)return false;
+ return refs.filter(ref=>ref.kind==='patch'&&ref.url===row.source_url&&hasEntityReferenceLink(ref)).length===1;
+}
 function renderNoteRevisionDetail(r,sharedSource=false){
  if(!r.notes_revision)return '';
  const n=r.notes_revision;
@@ -10442,6 +10451,7 @@ function renderPatchPage(viewKey,opts={}) {
         :r.id==="p100-sup-1"?r.references?.filter((ref,i,refs)=>ref.kind!=="verified"||
           refs.findIndex(other=>other.kind==="verified"&&other.url===ref.url)===i):r.references;
       const sharedSource=sharedAmendmentSourceLink(r,detailReferences);
+      const sharedLaunchSource=sharedLaunchSkillSourceLink(r,detailReferences,viewKey);
       const exactMaceArt=r.ver==='1.0.0'&&r.cat==='Weapons'&&isChecked(r)?
         (r.id==='p100-gear-weapon-torment-club'&&r.entity==='Torment Club'?'https://poe2db.tw/us/Torment_Club':
          r.id==='p100-gear-weapon-execratus-hammer'&&r.entity==='Execratus Hammer'?'https://poe2db.tw/us/Execratus_Hammer':''):'';
@@ -10480,7 +10490,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderExactPatchStatsLink(r,viewKey)}
             ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r,sharedSource)}${renderItemGearPreview(r)}${renderEntityReferences(keepLedgerDetailReferences(r,detailReferences),onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
-             <div class="source-line"><strong>Source:</strong> ${esc(playerSourceStatusLabel(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""}${sharedSource?"":` · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a>`}</div>
+             <div class="source-line"><strong>Source:</strong> ${esc(playerSourceStatusLabel(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""}${sharedSource||sharedLaunchSource?"":` · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a>`}</div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Remove from watchlist':'Add to watchlist'}</button>
               <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this,event)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
