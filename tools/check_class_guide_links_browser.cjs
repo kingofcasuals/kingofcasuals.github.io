@@ -214,6 +214,14 @@ if(require.main===module)(async()=>{
     assert.deepEqual(await monkLink.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),['https://poe2db.tw/us/Glacial_Cascade','_blank','noopener noreferrer']);
     assert.equal(await monkFirst.locator('a,button,input,select').count(),1);
     assert.equal(await chapter.locator('#cls-monk .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Close-range skills give you less room to miss the timing. Add a combo only once you’re landing the first hit reliably.");
+    assert.equal(detailRows.find(row=>row.id==='cls-warrior').coach[0],"First night: Using a mace? Once both gems are usable, build Stun with Rolling Slam. Hit a Primed for Stun enemy with Boneshatter for Heavy Stun and a shockwave. Prefer blocking? Try a shield.");
+    const warriorFirst=chapter.locator('#cls-warrior .class-guide > div').filter({hasText:'First night:'});
+    assert.equal(await warriorFirst.count(),1);assert.equal(await warriorFirst.isVisible(),true);
+    const warriorLink=warriorFirst.locator('a.entity-link');
+    assert.equal(await warriorLink.count(),1);assert.equal(await warriorLink.innerText(),'Boneshatter ↗');
+    assert.deepEqual(await warriorLink.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),['https://poe2db.tw/us/Boneshatter','_blank','noopener noreferrer']);
+    assert.equal(await warriorFirst.locator('a,button,input,select').count(),1,'existing Boneshatter reference only; Rolling Slam patch reference remains plain');
+    assert.equal(await chapter.locator('#cls-warrior .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Big swings take time. If you keep getting hit mid-swing, work on when you attack before chasing more damage.");
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Before choosing Enhanced Effectiveness, check you still meet gear and gem requirements: 20% less Attributes, but their inherent bonuses are doubled. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],
