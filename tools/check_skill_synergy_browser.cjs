@@ -213,11 +213,19 @@ async function checkFissureRule(card){
     pages:['Tempest_Flurry','Tempest_Bell'],trigger:/Place Tempest Bell near the enemies, then hit the Bell itself.*shockwaves/,
     note:/Successful Strikes on enemies build Combo before placement.*hit the Bell, not just the enemy beside it/}
   ];
+  const bowEngravingCue="Each is available from a level 1 Uncut Skill Gem, once you meet its requirements.";
+  const bowEngravingNote="The lightning beam chains, not the arrow projectile itself. Aim at an enemy or wall close enough for a beam to reach the planted rod. Each is available from a level 1 Uncut Skill Gem, once you meet its requirements.";
+  const checkBowEngraving=async combo=>{
+   const expected=combo.ids[0]==='picker-lightning-rod'&&combo.ids[1]==='picker-lightning-arrow';
+   A.equal((await r.innerText()).split(bowEngravingCue).length-1,expected?1:0,'exact Bow recipe engraving cue only');
+   if(expected){const note=r.getByText(bowEngravingNote,{exact:true});A.equal(await note.count(),1);A.ok(await note.isVisible());}
+  };
   for(const combo of extraCombos){
    await weapon.selectOption('dagger'); await swap.selectOption('');
    for(const id of combo.ids) A.ok(!(await options()).includes(id),'wrong weapon must hide '+id);
    await weapon.selectOption(''); await swap.selectOption(combo.type);
    A.deepEqual(await options(),[],'second set alone is not enough to show a route');
+   A.ok(!(await r.innerText()).includes(bowEngravingCue),'no engraving cue without declared first set');
    A.equal(await r.locator('[data-synergy-sketch]').count(),0,'no diagram without selected skill or first set');
    await weapon.selectOption('dagger');
    for(const id of combo.ids) A.ok((await options()).includes(id),'declared second set offers '+id);
@@ -226,6 +234,7 @@ async function checkFissureRule(card){
    A.equal(await r.getByText('Requires: '+combo.name+' · Switch to your second weapon set.',{exact:true}).count(),1);
    A.equal(await r.getByText('Requires: '+combo.name+' · Stay on your second weapon set.',{exact:true}).count(),1);
    A.equal(await tool.locator('[data-synergy-equipment-advice]').isVisible(),true);
+   await checkBowEngraving(combo);
    if(combo.fissureRule)await checkFissureRule(r);
    await checkSpatialSketch(combo);
    const compare=r.locator('#synergy-compare-long-fuse');
@@ -251,6 +260,7 @@ async function checkFissureRule(card){
    if(combo.ids[1]==='picker-lightning-arrow')expectedStepLinks.push(base+'#p100-sk-lightning-arrow');
    A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),expectedStepLinks);
    A.match(await r.innerText(),combo.trigger); A.match(await r.innerText(),combo.note);
+   await checkBowEngraving(combo);
    A.equal(await compare.count(),grenade?1:0);
    if(grenade){
     A.equal(await compare.getAttribute('href'),'#current-support-catalogue-long-fuse');
