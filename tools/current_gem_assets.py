@@ -1798,3 +1798,126 @@ def validate_current_gem_output(root,manifest,bindings,ledger):
     return ninth_validate_current_gem_output(root,manifest,bindings,ledger)
 def selftest(payloads,bindings,ledger):
     return tenth_selftest(payloads,bindings,ledger)
+
+# Exact eleventh finite singleton support fields. Prior immutable readers remain unchanged.
+ELEVENTH_FIELDS = json.loads('{"rg101-4dd9ac9568735126611b4a21":[{"component":"SupportLongFusePlayer","component_label":null,"condition":"Supported skills with a Detonation Time; increased detonation time is the tradeoff, and more damage applies only to their detonations.","field":"skill_detonation_time_+%","fixed":50,"grant":"SupportLongFusePlayer","label":"Increased detonation time","raw_stat_id":"skill_detonation_time_+%","scope":"effect-static","unit":"percent"},{"component":"SupportLongFusePlayer","component_label":null,"condition":"Supported skills with a Detonation Time; increased detonation time is the tradeoff, and more damage applies only to their detonations.","field":"support_long_fuse_detonation_damage_+%_final","fixed":30,"grant":"SupportLongFusePlayer","label":"More detonation damage","raw_stat_id":"support_long_fuse_detonation_damage_+%_final","scope":"effect-static","unit":"percent"}],"rg101-6ddb9f84ab3d08b2bc30de13":[{"component":"SupportElementalArmamentPlayerThree","component_label":null,"condition":"Supported attacks that Hit; supported skills cannot inflict Elemental Ailments themselves.","field":"support_attack_skills_elemental_damage_+%_final","fixed":20,"grant":"SupportElementalArmamentPlayerThree","label":"More elemental attack damage","raw_stat_id":"support_attack_skills_elemental_damage_+%_final","scope":"effect-static","unit":"percent"},{"component":"SupportElementalArmamentPlayerThree","component_label":null,"condition":"Supported attacks that Hit; supported skills cannot inflict Elemental Ailments themselves.","field":"support_elemental_armament_attack_damage_+%_final_per_elemental_ailment_on_target","fixed":5,"grant":"SupportElementalArmamentPlayerThree","label":"More attack damage per Elemental Ailment on enemy hit","raw_stat_id":"support_elemental_armament_attack_damage_+%_final_per_elemental_ailment_on_target","scope":"effect-static","unit":"percent"}],"rg101-ba1e4a73ae919a01a2596791":[{"component":"SupportLongFusePlayerTwo","component_label":null,"condition":"Supported skills with a Detonation Time; increased detonation time is the tradeoff, and more damage applies only to their detonations.","field":"skill_detonation_time_+%","fixed":70,"grant":"SupportLongFusePlayerTwo","label":"Increased detonation time","raw_stat_id":"skill_detonation_time_+%","scope":"effect-static","unit":"percent"},{"component":"SupportLongFusePlayerTwo","component_label":null,"condition":"Supported skills with a Detonation Time; increased detonation time is the tradeoff, and more damage applies only to their detonations.","field":"support_long_fuse_detonation_damage_+%_final","fixed":35,"grant":"SupportLongFusePlayerTwo","label":"More detonation damage","raw_stat_id":"support_long_fuse_detonation_damage_+%_final","scope":"effect-static","unit":"percent"}]}')
+ELEVENTH_IDENTITIES = json.loads('{"rg101-4dd9ac9568735126611b4a21":["Metadata/Items/Gem/SupportGemLongFuse","SupportLongFusePlayer",100],"rg101-6ddb9f84ab3d08b2bc30de13":["Metadata/Items/Gems/SupportGemPrimalArmamentThree","SupportElementalArmamentPlayerThree",120],"rg101-ba1e4a73ae919a01a2596791":["Metadata/Items/Gem/SupportGemLongFuseTwo","SupportLongFusePlayerTwo",100]}')
+ELEVENTH_PREIMAGE = json.loads('{"rg101-4dd9ac9568735126611b4a21":"9648be1ee00964f09e169d3430150278f32664df26d2498ccd7a716054ec66e9","rg101-6ddb9f84ab3d08b2bc30de13":"0efef121fa7a85c01aa2b5d06f736f0c47b21f72cc506ea706173b555dc3a0cd","rg101-ba1e4a73ae919a01a2596791":"e54983ca6a0c34eacf6449cdcfce3a373f57376d809fb7672a34875953e21ee2"}')
+ELEVENTH_WITNESS = json.loads('{"rg101-4dd9ac9568735126611b4a21":{"extracted":"2026-12-30","owner":"cs101-long-fuse-i","steam_build":27775983,"url":"https://metabot.gg/en/path-of-exile-2/support-gems/long-fuse-i","version":"1.0.1"},"rg101-6ddb9f84ab3d08b2bc30de13":{"extracted":"2026-12-30","owner":"cs101-elemental-confluence","steam_build":27775983,"url":"https://metabot.gg/en/path-of-exile-2/support-gems/elemental-confluence","version":"1.0.1"},"rg101-ba1e4a73ae919a01a2596791":{"extracted":"2026-12-30","owner":"cs101-long-fuse-ii","steam_build":27775983,"url":"https://metabot.gg/en/path-of-exile-2/support-gems/long-fuse-ii","version":"1.0.1"}}')
+ELEVENTH_SHARDS = json.loads('{"0.f993f52343ff4616d7e64b46925c0fdd26209287ff6110ddc6d2977999c08a55.json":[34638,"f993f52343ff4616d7e64b46925c0fdd26209287ff6110ddc6d2977999c08a55"],"1.46b70ea61208aaf3b01ecdaa56a7a092a5e6a0aa794c5dc9d7ec5c490a9dba2b.json":[42542,"46b70ea61208aaf3b01ecdaa56a7a092a5e6a0aa794c5dc9d7ec5c490a9dba2b"],"2.73c0c2b123684a69142f0687bac24403841df2ef5368e8a53108149453f88e12.json":[35196,"73c0c2b123684a69142f0687bac24403841df2ef5368e8a53108149453f88e12"],"3.eafe4cb5a169027e9a31e78236fb22c8829020ff87f9a1d184dcee7755c909c1.json":[40091,"eafe4cb5a169027e9a31e78236fb22c8829020ff87f9a1d184dcee7755c909c1"],"40.97e67510cba30c5d2535ebe24dd3c8ef3af9aebf14962a58de985f6c3ba8b6fe.json":[27927,"97e67510cba30c5d2535ebe24dd3c8ef3af9aebf14962a58de985f6c3ba8b6fe"],"41.015a204ed8e644297bdb4841318db311bfa2397e17f5c3f011a78f27d057e161.json":[25735,"015a204ed8e644297bdb4841318db311bfa2397e17f5c3f011a78f27d057e161"],"50.d9ad8a97d8bfce2a2f588a267be8fc4620550fd5bd76ac64bbc79689c7ad2573.json":[28365,"d9ad8a97d8bfce2a2f588a267be8fc4620550fd5bd76ac64bbc79689c7ad2573"],"51.da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee.json":[21065,"da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee"],"6.32f12a5dafae36e0026da4f96b1c0e12d8e2d29ea96338f634a616ccae8b54a7.json":[30879,"32f12a5dafae36e0026da4f96b1c0e12d8e2d29ea96338f634a616ccae8b54a7"],"7.7e574efb45bc62193cdf6d14471c21fcd713c26475590c11d1b7e660e885ddc2.json":[35995,"7e574efb45bc62193cdf6d14471c21fcd713c26475590c11d1b7e660e885ddc2"],"8.7c1c9e4592f4d6d5398366675c960faf12fc4f302a734e217891b5e0d8b063ad.json":[43850,"7c1c9e4592f4d6d5398366675c960faf12fc4f302a734e217891b5e0d8b063ad"],"9.2d6db975d1356169faa27a1097692861a4cf0a51e4e4709148d118b9a4a7ac82.json":[44743,"2d6db975d1356169faa27a1097692861a4cf0a51e4e4709148d118b9a4a7ac82"],"a.da4136484300bc876b2bfeead995e22eebaed5c73642dfa97d0fde52521c9de4.json":[28475,"da4136484300bc876b2bfeead995e22eebaed5c73642dfa97d0fde52521c9de4"],"b.c9394644483ff596acddbb9605274532e864d410ecfbce53193911276c8e3fc4.json":[41261,"c9394644483ff596acddbb9605274532e864d410ecfbce53193911276c8e3fc4"],"c.538657fbb95455a704934184268aef4e30de5573d77734ba52daf9eb37b5ff87.json":[31629,"538657fbb95455a704934184268aef4e30de5573d77734ba52daf9eb37b5ff87"],"d.92dec1f3eda9aab4c6846f9878b8859c8837b43c75361e78e2d008e1ad2c1d02.json":[26230,"92dec1f3eda9aab4c6846f9878b8859c8837b43c75361e78e2d008e1ad2c1d02"],"e.61f2f8ae5b67e0195a800787a5aaeb3a53be29110f39b1d0ebc371458ab0bfff.json":[43348,"61f2f8ae5b67e0195a800787a5aaeb3a53be29110f39b1d0ebc371458ab0bfff"],"f.179a7be19ec1173dc8133d1a46d47e87e499165bef268db3b453d69212ab79cc.json":[36618,"179a7be19ec1173dc8133d1a46d47e87e499165bef268db3b453d69212ab79cc"]}')
+ELEVENTH_BINDING_PIN = json.loads('[91211,"c9184585540545b8bcb6311ba5099ed46aa30f72cd366810475bf180c7548444"]')
+ELEVENTH_MANIFEST_SHA = '8914fc65851100e7eaa0322fd91f7bddf924b770a0fe4cf6ae4f7676d5bec85e'
+ELEVENTH_MANIFEST_BYTES = 104028
+ELEVENTH_LIMIT = 'Finite reviewed support effects retain exact current rank, recipient and tradeoff.'
+
+ELEVENTH_MANIFEST_NAME = f"manifest.{ELEVENTH_MANIFEST_SHA}.json"
+ELEVENTH_SOURCE_NAMES = set(ELEVENTH_SHARDS) | {'manifest.json', BINDING_NAME}
+ELEVENTH_PUBLIC_PINS = {f'{DIRECTORY}/{name}':pin for name,pin in ELEVENTH_SHARDS.items()}
+ELEVENTH_PUBLIC_PINS[f'{DIRECTORY}/{ELEVENTH_MANIFEST_NAME}'] = [ELEVENTH_MANIFEST_BYTES,ELEVENTH_MANIFEST_SHA]
+RETAINED_PUBLIC_PINS = RETAINED_PUBLIC_PINS | ELEVENTH_PUBLIC_PINS
+
+def _eleventh_strip_one(rid,record):
+    import copy
+    r=copy.deepcopy(record);fields=ELEVENTH_FIELDS[rid]
+    require(r['metadata']==ELEVENTH_IDENTITIES[rid][0] and r['primary_grant']==ELEVENTH_IDENTITIES[rid][1] and r['kind']=='support' and r['grants']==[{'id':r['primary_grant'],'kind':'support'}] and r['holds']==[],'Exact eleventh singleton support')
+    require(len(r['fields'])==len(fields)+1 and canonical(r['fields'][-len(fields):])==canonical(fields),'Exact eleventh finite fields')
+    require(all(f['grant']==f['component']==r['primary_grant'] for f in fields),'Exact eleventh primary fields')
+    r['fields']=r['fields'][:-len(fields)]
+    require(sha(canonical(r))==ELEVENTH_PREIMAGE[rid],'Exact eleventh old record preimage')
+    return r
+
+def _eleventh_strip(records):
+    prior=dict(records)
+    for rid in ELEVENTH_FIELDS:prior[rid]=_eleventh_strip_one(rid,records[rid])
+    return prior
+
+def _eleventh_reconstruct(payloads):
+    import copy
+    require(set(payloads)==set(ELEVENTH_PUBLIC_PINS),'Exact eleventh public inventory')
+    for name,pin in ELEVENTH_PUBLIC_PINS.items():check_pin(payloads[name],pin,128*1024 if name.endswith(ELEVENTH_MANIFEST_NAME) else 48*1024)
+    m=decode(payloads[f'{DIRECTORY}/{ELEVENTH_MANIFEST_NAME}'])
+    require(m['schema']==2 and set(m['groups'])==NINTH_GROUP_KEYS and len(m['limits'])==17 and m['limits'][-1]==ELEVENTH_LIMIT,'Exact eleventh scope')
+    records={};docs={};previous=copy.deepcopy(m);previous['limits'].pop();prior_payloads={}
+    for k,ref in m['groups'].items():
+        path=f'{DIRECTORY}/{k}.{ref["sha256"]}.json';require(path in payloads and [ref['bytes'],ref['sha256']]==ELEVENTH_PUBLIC_PINS[path],'Exact eleventh group')
+        d=decode(payloads[path]);require(shape(d,('schema','version','bucket','records')) and d['schema']==1 and d['version']==VERSION and d['bucket']==k and len(d['records'])==ref['count'] and not set(d['records'])&set(records) and all(ninth_bucket(rid)==k for rid in d['records']),'Exact eleventh schema2 route/schema1 shard')
+        docs[k]=d;records.update(d['records'])
+    prior=_eleventh_strip(records)
+    for k,doc in docs.items():
+        doc['records']={rid:prior[rid] for rid in doc['records']}
+        raw=canonical(doc);h=sha(raw);previous['groups'][k]={'bytes':len(raw),'sha256':h,'count':len(doc['records'])}
+        prior_payloads[f'{DIRECTORY}/{k}.{h}.json']=raw
+    prior_payloads[f'{DIRECTORY}/{TENTH_MANIFEST_NAME}']=canonical(previous)
+    verified,ninth_records,older_payloads,old_core=_tenth_reconstruct(prior_payloads)
+    require(verified==prior and len(records)==779 and sum(bool(r['fields']) for r in records.values())==750 and sum(len(f['levels']) if 'levels' in f else 1 for r in records.values() for f in r['fields'])==7545,'Exact eleventh current roster/count')
+    return records,prior,prior_payloads,old_core
+
+def _eleventh_bindings(bindings,records,prior,old_core,ledger):
+    check_pin(canonical(binding_document(bindings,ELEVENTH_MANIFEST_SHA)),ELEVENTH_BINDING_PIN,96*1024)
+    bound=_tenth_bindings(bindings,prior,_tenth_strip(prior),old_core,ledger)
+    require(len(bindings)==574 and sum(v[-1] for v in bindings.values())==572 and all(v[-1]==bool(records[v[0]]['fields']) for v in bindings.values()),'Exact eleventh owner identity')
+    for rid,w in ELEVENTH_WITNESS.items():
+        v=bindings[w['owner']]
+        require(v[0]==rid and v[1]==ELEVENTH_IDENTITIES[rid][0] and v[4]==ELEVENTH_IDENTITIES[rid][1] and v[3]=='support','Exact eleventh witness owner')
+        require(w['version']=='1.0.1' and w['steam_build']==27775983 and w['extracted']=='2026-12-30' and w['url'].startswith('https://metabot.gg/en/path-of-exile-2/support-gems/'),'Exact separate current client corroboration')
+    return bound
+
+def assemble_eleventh_current_gems(source,ledger):
+    folder=source/DIRECTORY
+    if not folder.exists():
+        require(not folder.is_symlink(),'Linked current gem directory')
+        return {},{},{}
+    require(folder.is_dir() and not folder.is_symlink() and {p.name for p in folder.iterdir()}==ELEVENTH_SOURCE_NAMES,'Exact eleventh authored directory')
+    payloads={path:read_exact(source,f'{DIRECTORY}/manifest.json' if path.endswith(ELEVENTH_MANIFEST_NAME) else path,pin,128*1024 if path.endswith(ELEVENTH_MANIFEST_NAME) else 48*1024) for path,pin in ELEVENTH_PUBLIC_PINS.items()}
+    records,prior,older,old_core=_eleventh_reconstruct(payloads)
+    b=decode(read_exact(source,f'{DIRECTORY}/{BINDING_NAME}',ELEVENTH_BINDING_PIN,96*1024))
+    require(b==binding_document(b['bindings'],ELEVENTH_MANIFEST_SHA),'Exact eleventh binding manifest')
+    bindings=b['bindings'];bound=_eleventh_bindings(bindings,records,prior,old_core,ledger)
+    validate_source_owners(source,bound,old_core,ledger);_next_support_source(source,ledger,old_core)
+    return {'sha256':ELEVENTH_MANIFEST_SHA,'bytes':ELEVENTH_MANIFEST_BYTES},bindings,payloads
+
+def validate_eleventh_output(root,manifest,bindings,ledger):
+    require(manifest=={'sha256':ELEVENTH_MANIFEST_SHA,'bytes':ELEVENTH_MANIFEST_BYTES},'Exact eleventh manifest pin')
+    payloads={path:read_exact(root,path,pin,128*1024 if path.endswith(ELEVENTH_MANIFEST_NAME) else 48*1024) for path,pin in ELEVENTH_PUBLIC_PINS.items()}
+    records,prior,_,old_core=_eleventh_reconstruct(payloads);_eleventh_bindings(bindings,records,prior,old_core,ledger)
+    return set(payloads)
+
+def eleventh_selftest(payloads,bindings,ledger):
+    import copy
+    records,prior,prior_payloads,old_core=_eleventh_reconstruct(payloads)
+    _eleventh_bindings(bindings,records,prior,old_core,ledger)
+    tenth_selftest(prior_payloads,bindings,ledger)
+    n=0
+    for rid,fields in ELEVENTH_FIELDS.items():
+        for mode in ('omit','value','unit','grant','component','label','condition','level','old-core','extra','hold','grant-extra','kind','metadata','wrong-rank'):
+            r=copy.deepcopy(records[rid]);f=r['fields'][-1]
+            if mode=='omit':r['fields'].pop()
+            elif mode=='value':f['fixed']+=1
+            elif mode=='unit':f['unit']='other'
+            elif mode=='grant':f['grant']='OtherPlayer'
+            elif mode=='component':f['component']='OtherPlayer'
+            elif mode=='label':f['label']='Other'
+            elif mode=='condition':f['condition']='Unsupported'
+            elif mode=='level':f['levels']=[[1,1]]
+            elif mode=='old-core':r['fields'][0]['fixed']+=1
+            elif mode=='extra':r['fields'].append(f.copy())
+            elif mode=='hold':r['holds']=['additional-grant-not-projected']
+            elif mode=='grant-extra':r['grants'].append({'id':'OtherPlayer','kind':'active'})
+            elif mode=='kind':r['kind']='active'
+            elif mode=='metadata':r['metadata']='Other'
+            else:r['name']='Other rank'
+            try:_eleventh_strip_one(rid,r)
+            except (ValueError,KeyError,TypeError):n+=1
+            else:raise ValueError('Eleventh finite negative accepted')
+    require(n==15*len(ELEVENTH_FIELDS),'Exact eleventh negative count')
+
+tenth_assemble_current_gems=assemble_current_gems
+tenth_validate_current_gem_output=validate_current_gem_output
+def assemble_current_gems(source,ledger):
+    return assemble_eleventh_current_gems(source,ledger)
+def validate_current_gem_output(root,manifest,bindings,ledger):
+    if manifest=={'sha256':ELEVENTH_MANIFEST_SHA,'bytes':ELEVENTH_MANIFEST_BYTES}:
+        return validate_eleventh_output(root,manifest,bindings,ledger)
+    return tenth_validate_current_gem_output(root,manifest,bindings,ledger)
+def selftest(payloads,bindings,ledger):
+    return eleventh_selftest(payloads,bindings,ledger)
