@@ -2062,3 +2062,144 @@ def validate_current_gem_output(root,manifest,bindings,ledger):
     return eleventh_validate_current_gem_output(root,manifest,bindings,ledger)
 def selftest(payloads,bindings,ledger):
     return twelfth_selftest(payloads,bindings,ledger)
+
+# Exact thirteenth finite singleton support fields. Prior immutable readers remain unchanged.
+THIRTEENTH_FIELDS = json.loads('{"rg101-21246b224d58712a9e37f42e":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":30,"grant":"SupportCannibalismPlayerTwo","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportCannibalismPlayerTwo","component_label":null,"condition":"While the supported Persistent Buff skill is active.","field":"support_cannibalism_recover_%_maximum_life_on_kill","fixed":3,"grant":"SupportCannibalismPlayerTwo","label":"Life recovered on kill (% of maximum Life)","raw_stat_id":"support_cannibalism_recover_%_maximum_life_on_kill","scope":"effect-static","unit":"percent"}],"rg101-23d3fe354b6075e1309ea242":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":30,"grant":"SupportHerbalismPlayerTwo","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportHerbalismPlayerTwo","component_label":null,"condition":"While the supported Persistent Buff skill is active.","field":"support_herbalism_life_recovery_+%_from_life_flasks","fixed":50,"grant":"SupportHerbalismPlayerTwo","label":"Increased recovery from Life Flasks","raw_stat_id":"support_herbalism_life_recovery_+%_from_life_flasks","scope":"effect-static","unit":"percent"}],"rg101-3777d47614ef36388ddacdcd":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":20,"grant":"SupportThornskinPlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportThornskinPlayer","component_label":null,"condition":"While the supported Persistent Buff skill is active.","field":"support_thorns_spirit_cost_thorns_damage_+%","fixed":40,"grant":"SupportThornskinPlayer","label":"Increased Thorns damage","raw_stat_id":"support_thorns_spirit_cost_thorns_damage_+%","scope":"effect-static","unit":"percent"}],"rg101-50e0fb13e223cc0c69cb9b6b":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":15,"grant":"SupportHerbalismPlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportHerbalismPlayer","component_label":null,"condition":"While the supported Persistent Buff skill is active.","field":"support_herbalism_life_recovery_+%_from_life_flasks","fixed":30,"grant":"SupportHerbalismPlayer","label":"Increased recovery from Life Flasks","raw_stat_id":"support_herbalism_life_recovery_+%_from_life_flasks","scope":"effect-static","unit":"percent"}],"rg101-a4c00ddfe34d12b4eb3d6ed8":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":15,"grant":"SupportCannibalismPlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportCannibalismPlayer","component_label":null,"condition":"While the supported Persistent Buff skill is active.","field":"support_cannibalism_recover_%_maximum_life_on_kill","fixed":2,"grant":"SupportCannibalismPlayer","label":"Life recovered on kill (% of maximum Life)","raw_stat_id":"support_cannibalism_recover_%_maximum_life_on_kill","scope":"effect-static","unit":"percent"}],"rg101-e0e98a0d9876efdfa279e979":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":40,"grant":"SupportThornskinPlayerTwo","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportThornskinPlayerTwo","component_label":null,"condition":"While the supported Persistent Buff skill is active.","field":"support_thorns_spirit_cost_thorns_damage_+%","fixed":70,"grant":"SupportThornskinPlayerTwo","label":"Increased Thorns damage","raw_stat_id":"support_thorns_spirit_cost_thorns_damage_+%","scope":"effect-static","unit":"percent"}]}')
+THIRTEENTH_IDENTITIES = json.loads('{"rg101-21246b224d58712a9e37f42e":["Metadata/Items/Gems/SupportGemCannibalismTwo","SupportCannibalismPlayerTwo",100,true],"rg101-23d3fe354b6075e1309ea242":["Metadata/Items/Gems/SupportGemHerbalismTwo","SupportHerbalismPlayerTwo",100,true],"rg101-3777d47614ef36388ddacdcd":["Metadata/Items/Gem/SupportGemThornskin","SupportThornskinPlayer",100,true],"rg101-50e0fb13e223cc0c69cb9b6b":["Metadata/Items/Gems/SupportGemHerbalism","SupportHerbalismPlayer",100,true],"rg101-a4c00ddfe34d12b4eb3d6ed8":["Metadata/Items/Gems/SupportGemCannibalism","SupportCannibalismPlayer",100,true],"rg101-e0e98a0d9876efdfa279e979":["Metadata/Items/Gem/SupportGemThornskinTwo","SupportThornskinPlayerTwo",100,true]}')
+THIRTEENTH_PREIMAGE = json.loads('{"rg101-21246b224d58712a9e37f42e":"e0051bdf91ad76213a2ff83c8273fe2cd0448375cc6f5d46c1576c2d9a1901a9","rg101-23d3fe354b6075e1309ea242":"0f86c6597eee860987e482300d8cd044f2303fe194b5ea132cef98235465b715","rg101-3777d47614ef36388ddacdcd":"0c8edb211ef6d37211ed91be35f9fe94a5c45751a69f925c0a4d2ef4d038658b","rg101-50e0fb13e223cc0c69cb9b6b":"1617c250fcdacb7ab3c94590ba116cbd54d6838d52f22d14bf6fa1681f8171f6","rg101-a4c00ddfe34d12b4eb3d6ed8":"3025382ec68e63b6457ec84e909eed51aee712e12f125dcf147e4c7eba5facfc","rg101-e0e98a0d9876efdfa279e979":"f7305de682631c092badad18a0c51e11ea9d766ee2874e0f78e5dac7ab36f9fd"}')
+THIRTEENTH_WITNESS = json.loads('{"rg101-21246b224d58712a9e37f42e":{"extracted":"2026-12-24","owner":"sg-21246b224d58712a","raw":[["support_cannibalism_recover_%_maximum_life_on_kill",3]],"reservation":30,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/cannibalism-ii","steam_build":27643583,"url":"https://pathofmuffins.com/gems/cannibalism-ii","version":"1.0.1"},"rg101-23d3fe354b6075e1309ea242":{"extracted":"2026-12-24","owner":"sg-23d3fe354b6075e1","raw":[["support_herbalism_life_recovery_+%_from_life_flasks",50]],"reservation":30,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/herbalism-ii","steam_build":27643583,"url":"https://pathofmuffins.com/gems/herbalism-ii","version":"1.0.1"},"rg101-3777d47614ef36388ddacdcd":{"extracted":"2026-12-24","owner":"sg-3777d47614ef3638","raw":[["support_thorns_spirit_cost_thorns_damage_+%",40]],"reservation":20,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/thornskin-i","steam_build":27643583,"url":"https://pathofmuffins.com/gems/thornskin-i","version":"1.0.1"},"rg101-50e0fb13e223cc0c69cb9b6b":{"extracted":"2026-12-24","owner":"sg-50e0fb13e223cc0c","raw":[["support_herbalism_life_recovery_+%_from_life_flasks",30]],"reservation":15,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/herbalism-i","steam_build":27643583,"url":"https://pathofmuffins.com/gems/herbalism-i","version":"1.0.1"},"rg101-a4c00ddfe34d12b4eb3d6ed8":{"extracted":"2026-12-24","owner":"sg-a4c00ddfe34d12b4","raw":[["support_cannibalism_recover_%_maximum_life_on_kill",2]],"reservation":15,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/cannibalism-i","steam_build":27643583,"url":"https://pathofmuffins.com/gems/cannibalism-i","version":"1.0.1"},"rg101-e0e98a0d9876efdfa279e979":{"extracted":"2026-12-24","owner":"sg-e0e98a0d9876efdf","raw":[["support_thorns_spirit_cost_thorns_damage_+%",70]],"reservation":40,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/thornskin-ii","steam_build":27643583,"url":"https://pathofmuffins.com/gems/thornskin-ii","version":"1.0.1"}}')
+THIRTEENTH_SHARDS = json.loads('{"0.5546296d58b782cd2061c27c6bf480f5aa9bc138a1713bc0ed886655060bc4d0.json":[35329,"5546296d58b782cd2061c27c6bf480f5aa9bc138a1713bc0ed886655060bc4d0"],"1.4ed861b03f2a2588d61c90c819252099f58e35369dbeeadfa23c6ce7d8e72b5b.json":[43262,"4ed861b03f2a2588d61c90c819252099f58e35369dbeeadfa23c6ce7d8e72b5b"],"2.2e40edd707915e00e7d492a5cc1affac785f7646aa17493ef326bf897cd0ee91.json":[35878,"2e40edd707915e00e7d492a5cc1affac785f7646aa17493ef326bf897cd0ee91"],"3.ac813ada602748815642a9e9179c9149852ee943e351cee50b72f12a673c6c9a.json":[42120,"ac813ada602748815642a9e9179c9149852ee943e351cee50b72f12a673c6c9a"],"40.9f1bbee4d7003da01422c52924d71f8a2eb4f949a16ddcf4271d656226409e9c.json":[28648,"9f1bbee4d7003da01422c52924d71f8a2eb4f949a16ddcf4271d656226409e9c"],"41.5b1afa7dc94012591d0acb8785fac38af2e636a9b5b93ae30f64590d086bec1b.json":[26418,"5b1afa7dc94012591d0acb8785fac38af2e636a9b5b93ae30f64590d086bec1b"],"50.4e5028e8a1b5b6c575d77fb856a323267218e5e266b417b346deefd3657fd360.json":[29573,"4e5028e8a1b5b6c575d77fb856a323267218e5e266b417b346deefd3657fd360"],"51.da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee.json":[21065,"da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee"],"6.375a74dc1151035b36e9b93ed3e8ebe195fef43a3994772d9831b6f96bd2e7ac.json":[34192,"375a74dc1151035b36e9b93ed3e8ebe195fef43a3994772d9831b6f96bd2e7ac"],"7.7e574efb45bc62193cdf6d14471c21fcd713c26475590c11d1b7e660e885ddc2.json":[35995,"7e574efb45bc62193cdf6d14471c21fcd713c26475590c11d1b7e660e885ddc2"],"8.5fb2b66672e6ebb16c28d3dbf6e6920bdb79b46c6aa60d27a9f4b8c4bfe6647c.json":[44542,"5fb2b66672e6ebb16c28d3dbf6e6920bdb79b46c6aa60d27a9f4b8c4bfe6647c"],"9.f1a2309b2e35551c023d62cb11a22e4bab923385e6dbdf36e6f958fabec76630.json":[45201,"f1a2309b2e35551c023d62cb11a22e4bab923385e6dbdf36e6f958fabec76630"],"a.befbef6feedde1f6ad7a514f680d5d32686f7bdc6e9649503ea2a419e9c57699.json":[29146,"befbef6feedde1f6ad7a514f680d5d32686f7bdc6e9649503ea2a419e9c57699"],"b.c9394644483ff596acddbb9605274532e864d410ecfbce53193911276c8e3fc4.json":[41261,"c9394644483ff596acddbb9605274532e864d410ecfbce53193911276c8e3fc4"],"c.538657fbb95455a704934184268aef4e30de5573d77734ba52daf9eb37b5ff87.json":[31629,"538657fbb95455a704934184268aef4e30de5573d77734ba52daf9eb37b5ff87"],"d.ba6da36cf712109d91f3808b2ffd53c1f685d2a4ab02792dd6c7057d7d556832.json":[26960,"ba6da36cf712109d91f3808b2ffd53c1f685d2a4ab02792dd6c7057d7d556832"],"e.cc852e4a0a8964c6b7cb6f28c4f73cb0fe6edccf70a8ccb900d4f730ca08ac91.json":[44603,"cc852e4a0a8964c6b7cb6f28c4f73cb0fe6edccf70a8ccb900d4f730ca08ac91"],"f.2e127eb1270c89286a2565399e64e9859e2a6cbaa2e9b95412ef51519696b42b.json":[38361,"2e127eb1270c89286a2565399e64e9859e2a6cbaa2e9b95412ef51519696b42b"]}')
+THIRTEENTH_BINDING_PIN = json.loads('[91211,"42f65a6154a44a2f0f155c6eddcb5283aa534a81a44e2ee95b40beb8a0330aae"]')
+THIRTEENTH_MANIFEST_SHA = 'e4fe1fea891e9fe5c954acdb8c02a55ae5112d43ec15e1dd2841acb165314091'
+THIRTEENTH_MANIFEST_BYTES = 104278
+THIRTEENTH_LIMIT = 'Six further exact Persistent Buff support profiles preserve separate base Spirit reservations and active benefits.'
+
+THIRTEENTH_MANIFEST_NAME = f"manifest.{THIRTEENTH_MANIFEST_SHA}.json"
+THIRTEENTH_SOURCE_NAMES = set(THIRTEENTH_SHARDS) | {'manifest.json', BINDING_NAME}
+THIRTEENTH_PUBLIC_PINS = {f'{DIRECTORY}/{name}':pin for name,pin in THIRTEENTH_SHARDS.items()}
+THIRTEENTH_PUBLIC_PINS[f'{DIRECTORY}/{THIRTEENTH_MANIFEST_NAME}'] = [THIRTEENTH_MANIFEST_BYTES,THIRTEENTH_MANIFEST_SHA]
+RETAINED_PUBLIC_PINS = RETAINED_PUBLIC_PINS | THIRTEENTH_PUBLIC_PINS
+
+def _thirteenth_strip_one(rid,record):
+    import copy
+    r=copy.deepcopy(record);fields=THIRTEENTH_FIELDS[rid]
+    require(r['metadata']==THIRTEENTH_IDENTITIES[rid][0] and r['primary_grant']==THIRTEENTH_IDENTITIES[rid][1] and r['kind']=='support' and r['grants']==[{'id':r['primary_grant'],'kind':'support'}] and r['holds']==[],'Exact thirteenth singleton support')
+    require(len(r['fields'])==len(fields)+1 and canonical(r['fields'][-len(fields):])==canonical(fields),'Exact thirteenth finite fields')
+    require(all(f['grant']==r['primary_grant'] and (f.get('component')==r['primary_grant'] if f['scope']=='effect-static' else f['scope']=='grant-static' and f['field']=='spirit_reservation' and f['source_path']=='static.reservations.spirit' and f['unit']=='Spirit') for f in fields),'Exact thirteenth primary fields and reservation scope')
+    r['fields']=r['fields'][:-len(fields)]
+    if THIRTEENTH_IDENTITIES[rid][3]:r['holds']=['support-other-resource-held']
+    require(sha(canonical(r))==THIRTEENTH_PREIMAGE[rid],'Exact thirteenth old record preimage')
+    return r
+
+def _thirteenth_strip(records):
+    prior=dict(records)
+    for rid in THIRTEENTH_FIELDS:prior[rid]=_thirteenth_strip_one(rid,records[rid])
+    return prior
+
+def _thirteenth_reconstruct(payloads):
+    import copy
+    require(set(payloads)==set(THIRTEENTH_PUBLIC_PINS),'Exact thirteenth public inventory')
+    for name,pin in THIRTEENTH_PUBLIC_PINS.items():check_pin(payloads[name],pin,128*1024 if name.endswith(THIRTEENTH_MANIFEST_NAME) else 48*1024)
+    m=decode(payloads[f'{DIRECTORY}/{THIRTEENTH_MANIFEST_NAME}'])
+    require(m['schema']==2 and set(m['groups'])==NINTH_GROUP_KEYS and len(m['limits'])==19 and m['limits'][-1]==THIRTEENTH_LIMIT,'Exact thirteenth scope')
+    records={};docs={};previous=copy.deepcopy(m);previous['limits'].pop();prior_payloads={}
+    for k,ref in m['groups'].items():
+        path=f'{DIRECTORY}/{k}.{ref["sha256"]}.json';require(path in payloads and [ref['bytes'],ref['sha256']]==THIRTEENTH_PUBLIC_PINS[path],'Exact thirteenth group')
+        d=decode(payloads[path]);require(shape(d,('schema','version','bucket','records')) and d['schema']==1 and d['version']==VERSION and d['bucket']==k and len(d['records'])==ref['count'] and not set(d['records'])&set(records) and all(ninth_bucket(rid)==k for rid in d['records']),'Exact thirteenth schema2 route/schema1 shard')
+        docs[k]=d;records.update(d['records'])
+    prior=_thirteenth_strip(records)
+    for k,doc in docs.items():
+        doc['records']={rid:prior[rid] for rid in doc['records']}
+        raw=canonical(doc);h=sha(raw);previous['groups'][k]={'bytes':len(raw),'sha256':h,'count':len(doc['records'])}
+        prior_payloads[f'{DIRECTORY}/{k}.{h}.json']=raw
+    prior_payloads[f'{DIRECTORY}/{TWELFTH_MANIFEST_NAME}']=canonical(previous)
+    verified,eleventh_records,older_payloads,old_core=_twelfth_reconstruct(prior_payloads)
+    require(verified==prior and len(records)==779 and sum(bool(r['fields']) for r in records.values())==750 and sum(len(f['levels']) if 'levels' in f else 1 for r in records.values() for f in r['fields'])==7583,'Exact thirteenth current roster/count')
+    return records,prior,prior_payloads,old_core
+
+def _thirteenth_bindings(bindings,records,prior,old_core,ledger):
+    check_pin(canonical(binding_document(bindings,THIRTEENTH_MANIFEST_SHA)),THIRTEENTH_BINDING_PIN,96*1024)
+    bound=_twelfth_bindings(bindings,prior,_twelfth_strip(prior),old_core,ledger)
+    require(len(bindings)==574 and sum(v[-1] for v in bindings.values())==572 and all(v[-1]==bool(records[v[0]]['fields']) for v in bindings.values()),'Exact thirteenth owner identity')
+    for rid,w in THIRTEENTH_WITNESS.items():
+        v=bindings[w['owner']]
+        require(v[0]==rid and v[1]==THIRTEENTH_IDENTITIES[rid][0] and v[4]==THIRTEENTH_IDENTITIES[rid][1] and v[3]=='support','Exact thirteenth witness owner')
+        require(w['version']=='1.0.1' and w['steam_build']==27643583 and w['extracted']=='2026-12-24' and w['url'].startswith('https://pathofmuffins.com/gems/'),'Exact separate current client corroboration')
+        if 'reservation' in w:require(w['reservation_source']=='static.reservations.spirit' and w['reservation_steam_build']==27643583 and w['reservation_extracted']=='2026-12-24' and w['reservation_url'].startswith('https://pathofmuffins.com/gems/') and TWELFTH_FIELDS.get(rid) is None and THIRTEENTH_FIELDS[rid][0]['fixed']==w['reservation'],'Exact separate reservation proof')
+    return bound
+
+def assemble_thirteenth_current_gems(source,ledger):
+    folder=source/DIRECTORY
+    if not folder.exists():
+        require(not folder.is_symlink(),'Linked current gem directory')
+        return {},{},{}
+    require(folder.is_dir() and not folder.is_symlink() and {p.name for p in folder.iterdir()}==THIRTEENTH_SOURCE_NAMES,'Exact thirteenth authored directory')
+    payloads={path:read_exact(source,f'{DIRECTORY}/manifest.json' if path.endswith(THIRTEENTH_MANIFEST_NAME) else path,pin,128*1024 if path.endswith(THIRTEENTH_MANIFEST_NAME) else 48*1024) for path,pin in THIRTEENTH_PUBLIC_PINS.items()}
+    records,prior,older,old_core=_thirteenth_reconstruct(payloads)
+    b=decode(read_exact(source,f'{DIRECTORY}/{BINDING_NAME}',THIRTEENTH_BINDING_PIN,96*1024))
+    require(b==binding_document(b['bindings'],THIRTEENTH_MANIFEST_SHA),'Exact thirteenth binding manifest')
+    bindings=b['bindings'];bound=_thirteenth_bindings(bindings,records,prior,old_core,ledger)
+    validate_source_owners(source,bound,old_core,ledger);_next_support_source(source,ledger,old_core)
+    return {'sha256':THIRTEENTH_MANIFEST_SHA,'bytes':THIRTEENTH_MANIFEST_BYTES},bindings,payloads
+
+def validate_thirteenth_output(root,manifest,bindings,ledger):
+    require(manifest=={'sha256':THIRTEENTH_MANIFEST_SHA,'bytes':THIRTEENTH_MANIFEST_BYTES},'Exact thirteenth manifest pin')
+    payloads={path:read_exact(root,path,pin,128*1024 if path.endswith(THIRTEENTH_MANIFEST_NAME) else 48*1024) for path,pin in THIRTEENTH_PUBLIC_PINS.items()}
+    records,prior,_,old_core=_thirteenth_reconstruct(payloads);_thirteenth_bindings(bindings,records,prior,old_core,ledger)
+    return set(payloads)
+
+def thirteenth_selftest(payloads,bindings,ledger):
+    import copy
+    records,prior,prior_payloads,old_core=_thirteenth_reconstruct(payloads)
+    _thirteenth_bindings(bindings,records,prior,old_core,ledger)
+    twelfth_selftest(prior_payloads,bindings,ledger)
+    n=0
+    for rid,fields in THIRTEENTH_FIELDS.items():
+        for mode in ('omit','value','unit','grant','component','label','condition','level','old-core','extra','hold','grant-extra','kind','metadata','wrong-rank'):
+            r=copy.deepcopy(records[rid]);f=r['fields'][-1]
+            if mode=='omit':r['fields'].pop()
+            elif mode=='value':f['fixed']+=1
+            elif mode=='unit':f['unit']='other'
+            elif mode=='grant':f['grant']='OtherPlayer'
+            elif mode=='component':f['component']='OtherPlayer'
+            elif mode=='label':f['label']='Other'
+            elif mode=='condition':f['condition']='Unsupported'
+            elif mode=='level':f['levels']=[[1,1]]
+            elif mode=='old-core':r['fields'][0]['fixed']+=1
+            elif mode=='extra':r['fields'].append(f.copy())
+            elif mode=='hold':r['holds']=['additional-grant-not-projected']
+            elif mode=='grant-extra':r['grants'].append({'id':'OtherPlayer','kind':'active'})
+            elif mode=='kind':r['kind']='active'
+            elif mode=='metadata':r['metadata']='Other'
+            else:r['name']='Other rank'
+            try:_thirteenth_strip_one(rid,r)
+            except (ValueError,KeyError,TypeError):n+=1
+            else:raise ValueError('Thirteenth finite negative accepted')
+    require(n==15*len(THIRTEENTH_FIELDS),'Exact thirteenth negative count')
+    for rid,w in THIRTEENTH_WITNESS.items():
+        if 'reservation' not in w:continue
+        for mode in ('omit','value','unit','scope','source','label','condition','grant','multiplier'):
+            r=copy.deepcopy(records[rid]);f=r['fields'][1]
+            if mode=='omit':r['fields'].pop(1)
+            elif mode=='value':f['fixed']+=1
+            elif mode=='unit':f['unit']='percent'
+            elif mode=='scope':f['scope']='effect-static'
+            elif mode=='source':f['source_path']='static.cost_multiplier'
+            elif mode=='label':f['label']='Total Spirit'
+            elif mode=='condition':f['condition']='On use'
+            elif mode=='grant':f['grant']='OtherPlayer'
+            else:r['fields'][0]['fixed']=f['fixed']
+            try:_thirteenth_strip_one(rid,r)
+            except (ValueError,KeyError,TypeError):n+=1
+            else:raise ValueError('Thirteenth reservation negative accepted')
+    require(n==15*len(THIRTEENTH_FIELDS)+9*6,'Exact thirteenth reservation negative count')
+twelfth_assemble_current_gems=assemble_current_gems
+twelfth_validate_current_gem_output=validate_current_gem_output
+def assemble_current_gems(source,ledger):
+    return assemble_thirteenth_current_gems(source,ledger)
+def validate_current_gem_output(root,manifest,bindings,ledger):
+    if manifest=={'sha256':THIRTEENTH_MANIFEST_SHA,'bytes':THIRTEENTH_MANIFEST_BYTES}:
+        return validate_thirteenth_output(root,manifest,bindings,ledger)
+    return twelfth_validate_current_gem_output(root,manifest,bindings,ledger)
+def selftest(payloads,bindings,ledger):
+    return thirteenth_selftest(payloads,bindings,ledger)
