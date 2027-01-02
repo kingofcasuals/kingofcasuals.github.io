@@ -130,7 +130,7 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
        await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
       };
       await scope.selectOption('ALL_NUMBERS');await hiddenTotals();
-      assert.match(await summary.innerText(),/Includes numbers from patch notes and game files/);
+      assert.match(await summary.innerText(),/Across the guide, 572 named gems have selected current numbers\. Open “Current gem stats · 1\.0\.1” in Details\. This filter also includes older numbers\./);
       await scope.selectOption('DRAFT');await hiddenTotals();
       await scope.selectOption('ALL');
       await find.fill('1.0.0 Magma Barrier');
