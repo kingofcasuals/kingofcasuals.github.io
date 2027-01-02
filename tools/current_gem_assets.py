@@ -2344,3 +2344,126 @@ def validate_current_gem_output(root,manifest,bindings,ledger):
     return thirteenth_validate_current_gem_output(root,manifest,bindings,ledger)
 def selftest(payloads,bindings,ledger):
     return fourteenth_selftest(payloads,bindings,ledger)
+
+# Exact fifteenth finite singleton support fields. Prior immutable readers remain unchanged.
+FIFTEENTH_FIELDS = json.loads('{"rg101-487b7da40ff4df90293424fe":[{"component":"SupportEmpoweredSparksPlayerTwo","component_label":null,"condition":"Generating a Power Charge with a supported skill grants a buff: your next spell casts trigger Polar Sparks.","field":"support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use","fixed":3,"grant":"SupportEmpoweredSparksPlayerTwo","label":"Spell casts that trigger Polar Sparks","raw_stat_id":"support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use","scope":"effect-static","unit":"count"}],"rg101-ce6f72bfa9f3673c22135bc4":[{"component":"SupportQuillburstPlayer","component_label":null,"condition":"After you retaliate with Thorns, the next hits from supported melee Attack skills trigger Quill Burst. Cannot support skills used by Minions or skills granted by supports.","field":"trigger_spiked_gauntlets_for_X_hits_after_thorns_trigger","fixed":3,"grant":"SupportQuillburstPlayer","label":"Hits that trigger Quill Burst","raw_stat_id":"trigger_spiked_gauntlets_for_X_hits_after_thorns_trigger","scope":"effect-static","unit":"count"}],"rg101-e9c903b997254123e01b869d":[{"component":"SupportBurstingPlaguePlayer","component_label":null,"condition":"Poison from supported skills that hit builds Plague. Enemies with Plague explode on death. Cannot support skills used by Minions.","field":"support_bursting_plague_store_%_poison_applied_magnitude_towards_burst","fixed":100,"grant":"SupportBurstingPlaguePlayer","label":"Poison damage per second added as Plague","raw_stat_id":"support_bursting_plague_store_%_poison_applied_magnitude_towards_burst","scope":"effect-static","unit":"percent"},{"component":"SupportBurstingPlaguePlayer","component_label":null,"condition":"Poison from supported skills that hit builds Plague. Enemies with Plague explode on death. Cannot support skills used by Minions.","field":"support_bursting_plague_max_value_%_of_max_life","fixed":20,"grant":"SupportBurstingPlaguePlayer","label":"Maximum Plague (% of enemy’s maximum Life)","raw_stat_id":"support_bursting_plague_max_value_%_of_max_life","scope":"effect-static","unit":"percent"}],"rg101-ea417efab0f52076160747a1":[{"component":"SupportEmpoweredSparksPlayer","component_label":null,"condition":"Generating a Power Charge with a supported skill grants a buff: your next spell casts trigger Charged Sparks.","field":"support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use","fixed":3,"grant":"SupportEmpoweredSparksPlayer","label":"Spell casts that trigger Charged Sparks","raw_stat_id":"support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use","scope":"effect-static","unit":"count"}]}')
+FIFTEENTH_IDENTITIES = json.loads('{"rg101-487b7da40ff4df90293424fe":["Metadata/Items/Gems/SupportGemEmpoweredSparksTwo","SupportEmpoweredSparksPlayerTwo",100,[{"id":"SupportEmpoweredSparksPlayerTwo","kind":"support"},{"id":"TriggeredEmpoweredSparkPlayerTwo","kind":"active"}]],"rg101-ce6f72bfa9f3673c22135bc4":["Metadata/Items/Gem/SupportGemQuillBurst","SupportQuillburstPlayer",100,[{"id":"SupportQuillburstPlayer","kind":"support"},{"id":"TriggeredQuillburstPlayer","kind":"active"}]],"rg101-e9c903b997254123e01b869d":["Metadata/Items/Gems/SupportGemBurstingPlague","SupportBurstingPlaguePlayer",120,[{"id":"SupportBurstingPlaguePlayer","kind":"support"},{"id":"PlagueBurstPlayer","kind":"active"}]],"rg101-ea417efab0f52076160747a1":["Metadata/Items/Gems/SupportGemEmpoweredSparks","SupportEmpoweredSparksPlayer",100,[{"id":"SupportEmpoweredSparksPlayer","kind":"support"},{"id":"TriggeredEmpoweredSparkPlayer","kind":"active"}]]}')
+FIFTEENTH_PREIMAGE = json.loads('{"rg101-487b7da40ff4df90293424fe":"450d56a0640d53defd01f84963c0d0368412f2094b5fe142103951ea18625ad4","rg101-ce6f72bfa9f3673c22135bc4":"58e419c90b01b86d02ac8e46e0b2434821fbaa744365734a9fe36093790162d8","rg101-e9c903b997254123e01b869d":"b12f130ca2e38d69f50d799cdef5483045f7ae848863d47de652bdba4dee3b6d","rg101-ea417efab0f52076160747a1":"8e02e2c0427056ccef422bec8a1c62ff443a5d6fdaeacf6f97539743fb33ce6d"}')
+FIFTEENTH_WITNESS = json.loads('{"rg101-487b7da40ff4df90293424fe":{"allowed":["GeneratesCharges"],"excluded":null,"grant":"SupportEmpoweredSparksPlayerTwo","metadata":"Metadata/Items/Gems/SupportGemEmpoweredSparksTwo","official":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Empowered%20Sparks%20II%3A","oldPrimary":[],"owner":"p100-support-review-polar-sparks","raw":[["support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use",3]]},"rg101-ce6f72bfa9f3673c22135bc4":{"allowed":["Melee","Hit","AND"],"excluded":["SkillGrantedBySupport"],"grant":"SupportQuillburstPlayer","metadata":"Metadata/Items/Gem/SupportGemQuillBurst","official":null,"oldPrimary":[{"component":"Support effect","key":"SG909.GE1258.effect.20719","layer":"primary","text":"Supported Skills trigger Quill Burst on their next 3 Hits after you Retaliate with Thorns","units":["count"],"values":[3]}],"owner":"sg-ce6f72bfa9f3673c","raw":[["trigger_spiked_gauntlets_for_X_hits_after_thorns_trigger",3]]},"rg101-e9c903b997254123e01b869d":{"allowed":["Hit"],"excluded":null,"grant":"SupportBurstingPlaguePlayer","metadata":"Metadata/Items/Gems/SupportGemBurstingPlague","official":null,"oldPrimary":[{"component":"Support effect","key":"SG431.GE1006.effect.18103","layer":"primary","text":"Poison from Supported Skills also adds 100% of Damage per Second to Enemy as Plague, up to a maximum of 20% of Enemy\'s maximum Life","units":["%","%"],"values":[100,20]}],"owner":"sg-e9c903b997254123","raw":[["support_bursting_plague_store_%_poison_applied_magnitude_towards_burst",100],["support_bursting_plague_max_value_%_of_max_life",20]]},"rg101-ea417efab0f52076160747a1":{"allowed":["GeneratesCharges"],"excluded":null,"grant":"SupportEmpoweredSparksPlayer","metadata":"Metadata/Items/Gems/SupportGemEmpoweredSparks","official":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Empowered%20Sparks%20I%3A","oldPrimary":[],"owner":"p100-support-review-charged-sparks","raw":[["support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use",3]]}}')
+FIFTEENTH_SHARDS = json.loads('{"0.81bc2918641984d9de1d37a8717f715446c060216c845d6a2ac17c3ac097fc27.json":[36098,"81bc2918641984d9de1d37a8717f715446c060216c845d6a2ac17c3ac097fc27"],"1.20940d914a8d76cdae886bc9c3519654a9bd045e58fa9009055c30ac5a7420c7.json":[44446,"20940d914a8d76cdae886bc9c3519654a9bd045e58fa9009055c30ac5a7420c7"],"2.2e40edd707915e00e7d492a5cc1affac785f7646aa17493ef326bf897cd0ee91.json":[35878,"2e40edd707915e00e7d492a5cc1affac785f7646aa17493ef326bf897cd0ee91"],"3.ac813ada602748815642a9e9179c9149852ee943e351cee50b72f12a673c6c9a.json":[42120,"ac813ada602748815642a9e9179c9149852ee943e351cee50b72f12a673c6c9a"],"40.9f1bbee4d7003da01422c52924d71f8a2eb4f949a16ddcf4271d656226409e9c.json":[28648,"9f1bbee4d7003da01422c52924d71f8a2eb4f949a16ddcf4271d656226409e9c"],"41.0044d485bf72031c2e475c699b9d4f49f24b5aa23b7a1d7a7e19aafdf76456d6.json":[27220,"0044d485bf72031c2e475c699b9d4f49f24b5aa23b7a1d7a7e19aafdf76456d6"],"50.4e5028e8a1b5b6c575d77fb856a323267218e5e266b417b346deefd3657fd360.json":[29573,"4e5028e8a1b5b6c575d77fb856a323267218e5e266b417b346deefd3657fd360"],"51.da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee.json":[21065,"da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee"],"6.375a74dc1151035b36e9b93ed3e8ebe195fef43a3994772d9831b6f96bd2e7ac.json":[34192,"375a74dc1151035b36e9b93ed3e8ebe195fef43a3994772d9831b6f96bd2e7ac"],"7.18e665c6b33fbff09a3d258bfae80f446484df9c3c3644072a2e01c3af96b2b4.json":[36507,"18e665c6b33fbff09a3d258bfae80f446484df9c3c3644072a2e01c3af96b2b4"],"8.4f9113fe0f0c2e46f45c321101521b8814fa2ccedecf9de627bd25ef57ecca4d.json":[45340,"4f9113fe0f0c2e46f45c321101521b8814fa2ccedecf9de627bd25ef57ecca4d"],"9.f1a2309b2e35551c023d62cb11a22e4bab923385e6dbdf36e6f958fabec76630.json":[45201,"f1a2309b2e35551c023d62cb11a22e4bab923385e6dbdf36e6f958fabec76630"],"a.42708eaf0c30a14feb027dc40cfe8858411e1acb7512e8ad938981dc366b3b94.json":[29906,"42708eaf0c30a14feb027dc40cfe8858411e1acb7512e8ad938981dc366b3b94"],"b.0c9d8ada189076af57063f5765e5fdea167ad2ea2f43afa73e752e0a14d4284e.json":[42260,"0c9d8ada189076af57063f5765e5fdea167ad2ea2f43afa73e752e0a14d4284e"],"c.d3e9e18ca01b37576bb03afa168f15e2593d5a41f6c119173952153fcd8a7333.json":[32131,"d3e9e18ca01b37576bb03afa168f15e2593d5a41f6c119173952153fcd8a7333"],"d.a41913c2b9b0217b80454a1b2570d6a3812f0108f72fa22426838a5baf360448.json":[27761,"a41913c2b9b0217b80454a1b2570d6a3812f0108f72fa22426838a5baf360448"],"e.cc852e4a0a8964c6b7cb6f28c4f73cb0fe6edccf70a8ccb900d4f730ca08ac91.json":[44603,"cc852e4a0a8964c6b7cb6f28c4f73cb0fe6edccf70a8ccb900d4f730ca08ac91"],"f.2e127eb1270c89286a2565399e64e9859e2a6cbaa2e9b95412ef51519696b42b.json":[38361,"2e127eb1270c89286a2565399e64e9859e2a6cbaa2e9b95412ef51519696b42b"]}')
+FIFTEENTH_BINDING_PIN = json.loads('[91211,"657cbb4c3338f7dbca69eb4991cece9f71ea63e861b4327468394dfc0718b0a7"]')
+FIFTEENTH_MANIFEST_SHA = '0cfd60c0442da57028453276e5d2e25335cbe76e6f4e57fac5fc310aa27440b1'
+FIFTEENTH_MANIFEST_BYTES = 104578
+FIFTEENTH_LIMIT = 'Four exact support primary effects retain additional-grant holds: charge-triggered spell casts, Thorns-triggered hits, and capped Plague accumulation.'
+
+FIFTEENTH_MANIFEST_NAME = f"manifest.{FIFTEENTH_MANIFEST_SHA}.json"
+FIFTEENTH_SOURCE_NAMES = set(FIFTEENTH_SHARDS) | {'manifest.json', BINDING_NAME}
+FIFTEENTH_PUBLIC_PINS = {f'{DIRECTORY}/{name}':pin for name,pin in FIFTEENTH_SHARDS.items()}
+FIFTEENTH_PUBLIC_PINS[f'{DIRECTORY}/{FIFTEENTH_MANIFEST_NAME}'] = [FIFTEENTH_MANIFEST_BYTES,FIFTEENTH_MANIFEST_SHA]
+RETAINED_PUBLIC_PINS = RETAINED_PUBLIC_PINS | FIFTEENTH_PUBLIC_PINS
+
+def _fifteenth_strip_one(rid,record):
+    import copy
+    r=copy.deepcopy(record);fields=FIFTEENTH_FIELDS[rid]
+    require(r['metadata']==FIFTEENTH_IDENTITIES[rid][0] and r['primary_grant']==FIFTEENTH_IDENTITIES[rid][1] and r['kind']=='support' and r['grants']==FIFTEENTH_IDENTITIES[rid][3] and r['holds']==['additional-grant-not-projected'],'Exact fifteenth multigrant primary support')
+    require(len(r['fields'])==len(fields)+1 and canonical(r['fields'][-len(fields):])==canonical(fields),'Exact fifteenth finite fields')
+    require(all(f['grant']==r['primary_grant'] and f['scope']=='effect-static' and f['component']==r['primary_grant'] for f in fields),'Exact fifteenth primary fields')
+    r['fields']=r['fields'][:-len(fields)]
+    require(sha(canonical(r))==FIFTEENTH_PREIMAGE[rid],'Exact fifteenth old record preimage')
+    return r
+
+def _fifteenth_strip(records):
+    prior=dict(records)
+    for rid in FIFTEENTH_FIELDS:prior[rid]=_fifteenth_strip_one(rid,records[rid])
+    return prior
+
+def _fifteenth_reconstruct(payloads):
+    import copy
+    require(set(payloads)==set(FIFTEENTH_PUBLIC_PINS),'Exact fifteenth public inventory')
+    for name,pin in FIFTEENTH_PUBLIC_PINS.items():check_pin(payloads[name],pin,128*1024 if name.endswith(FIFTEENTH_MANIFEST_NAME) else 48*1024)
+    m=decode(payloads[f'{DIRECTORY}/{FIFTEENTH_MANIFEST_NAME}'])
+    require(m['schema']==2 and set(m['groups'])==NINTH_GROUP_KEYS and len(m['limits'])==21 and m['limits'][-1]==FIFTEENTH_LIMIT,'Exact fifteenth scope')
+    records={};docs={};previous=copy.deepcopy(m);previous['limits'].pop();prior_payloads={}
+    for k,ref in m['groups'].items():
+        path=f'{DIRECTORY}/{k}.{ref["sha256"]}.json';require(path in payloads and [ref['bytes'],ref['sha256']]==FIFTEENTH_PUBLIC_PINS[path],'Exact fifteenth group')
+        d=decode(payloads[path]);require(shape(d,('schema','version','bucket','records')) and d['schema']==1 and d['version']==VERSION and d['bucket']==k and len(d['records'])==ref['count'] and not set(d['records'])&set(records) and all(ninth_bucket(rid)==k for rid in d['records']),'Exact fifteenth schema2 route/schema1 shard')
+        docs[k]=d;records.update(d['records'])
+    prior=_fifteenth_strip(records)
+    for k,doc in docs.items():
+        doc['records']={rid:prior[rid] for rid in doc['records']}
+        raw=canonical(doc);h=sha(raw);previous['groups'][k]={'bytes':len(raw),'sha256':h,'count':len(doc['records'])}
+        prior_payloads[f'{DIRECTORY}/{k}.{h}.json']=raw
+    prior_payloads[f'{DIRECTORY}/{FOURTEENTH_MANIFEST_NAME}']=canonical(previous)
+    verified,eleventh_records,older_payloads,old_core=_fourteenth_reconstruct(prior_payloads)
+    require(verified==prior and len(records)==779 and sum(bool(r['fields']) for r in records.values())==750 and sum(len(f['levels']) if 'levels' in f else 1 for r in records.values() for f in r['fields'])==7600,'Exact fifteenth current roster/count')
+    return records,prior,prior_payloads,old_core
+
+def _fifteenth_bindings(bindings,records,prior,old_core,ledger):
+    check_pin(canonical(binding_document(bindings,FIFTEENTH_MANIFEST_SHA)),FIFTEENTH_BINDING_PIN,96*1024)
+    bound=_fourteenth_bindings(bindings,prior,_fourteenth_strip(prior),old_core,ledger)
+    require(len(bindings)==574 and sum(v[-1] for v in bindings.values())==572 and all(v[-1]==bool(records[v[0]]['fields']) for v in bindings.values()),'Exact fifteenth owner identity')
+    for rid,w in FIFTEENTH_WITNESS.items():
+        v=bindings[w['owner']]
+        require(v[0]==rid and v[1]==FIFTEENTH_IDENTITIES[rid][0] and v[4]==FIFTEENTH_IDENTITIES[rid][1] and v[3]=='support','Exact fifteenth witness owner')
+        require(w['metadata']==v[1] and w['grant']==v[4] and w['raw']==[[f['raw_stat_id'],f['fixed']] for f in FIFTEENTH_FIELDS[rid]],'Exact fifteenth witness primary values')
+        require((w['official'] is not None and w['official'].startswith('https://pathofexile2.com/community/post/683/') and not w['oldPrimary']) or (w['official'] is None and [n for f in w['oldPrimary'] for n in f['values']]==[f['fixed'] for f in FIFTEENTH_FIELDS[rid]]),'Exact historical corroboration')
+    return bound
+
+def assemble_fifteenth_current_gems(source,ledger):
+    folder=source/DIRECTORY
+    if not folder.exists():
+        require(not folder.is_symlink(),'Linked current gem directory')
+        return {},{},{}
+    require(folder.is_dir() and not folder.is_symlink() and {p.name for p in folder.iterdir()}==FIFTEENTH_SOURCE_NAMES,'Exact fifteenth authored directory')
+    payloads={path:read_exact(source,f'{DIRECTORY}/manifest.json' if path.endswith(FIFTEENTH_MANIFEST_NAME) else path,pin,128*1024 if path.endswith(FIFTEENTH_MANIFEST_NAME) else 48*1024) for path,pin in FIFTEENTH_PUBLIC_PINS.items()}
+    records,prior,older,old_core=_fifteenth_reconstruct(payloads)
+    b=decode(read_exact(source,f'{DIRECTORY}/{BINDING_NAME}',FIFTEENTH_BINDING_PIN,96*1024))
+    require(b==binding_document(b['bindings'],FIFTEENTH_MANIFEST_SHA),'Exact fifteenth binding manifest')
+    bindings=b['bindings'];bound=_fifteenth_bindings(bindings,records,prior,old_core,ledger)
+    validate_source_owners(source,bound,old_core,ledger);_next_support_source(source,ledger,old_core)
+    return {'sha256':FIFTEENTH_MANIFEST_SHA,'bytes':FIFTEENTH_MANIFEST_BYTES},bindings,payloads
+
+def validate_fifteenth_output(root,manifest,bindings,ledger):
+    require(manifest=={'sha256':FIFTEENTH_MANIFEST_SHA,'bytes':FIFTEENTH_MANIFEST_BYTES},'Exact fifteenth manifest pin')
+    payloads={path:read_exact(root,path,pin,128*1024 if path.endswith(FIFTEENTH_MANIFEST_NAME) else 48*1024) for path,pin in FIFTEENTH_PUBLIC_PINS.items()}
+    records,prior,_,old_core=_fifteenth_reconstruct(payloads);_fifteenth_bindings(bindings,records,prior,old_core,ledger)
+    return set(payloads)
+
+def fifteenth_selftest(payloads,bindings,ledger):
+    import copy
+    records,prior,prior_payloads,old_core=_fifteenth_reconstruct(payloads)
+    _fifteenth_bindings(bindings,records,prior,old_core,ledger)
+    fourteenth_selftest(prior_payloads,bindings,ledger)
+    n=0
+    for rid,fields in FIFTEENTH_FIELDS.items():
+        for mode in ('omit','value','unit','grant','component','label','condition','level','old-core','extra','hold','grant-extra','kind','metadata','wrong-rank'):
+            r=copy.deepcopy(records[rid]);f=r['fields'][-1]
+            if mode=='omit':r['fields'].pop()
+            elif mode=='value':f['fixed']+=1
+            elif mode=='unit':f['unit']='other'
+            elif mode=='grant':f['grant']='OtherPlayer'
+            elif mode=='component':f['component']='OtherPlayer'
+            elif mode=='label':f['label']='Other'
+            elif mode=='condition':f['condition']='Unsupported'
+            elif mode=='level':f['levels']=[[1,1]]
+            elif mode=='old-core':r['fields'][0]['fixed']+=1
+            elif mode=='extra':r['fields'].append(f.copy())
+            elif mode=='hold':r['holds']=[]
+            elif mode=='grant-extra':r['grants'].append({'id':'OtherPlayer','kind':'active'})
+            elif mode=='kind':r['kind']='active'
+            elif mode=='metadata':r['metadata']='Other'
+            else:r['name']='Other rank'
+            try:_fifteenth_strip_one(rid,r)
+            except (ValueError,KeyError,TypeError):n+=1
+            else:raise ValueError('Fifteenth finite negative accepted')
+    require(n==15*len(FIFTEENTH_FIELDS),'Exact fifteenth negative count')
+fourteenth_assemble_current_gems=assemble_current_gems
+fourteenth_validate_current_gem_output=validate_current_gem_output
+def assemble_current_gems(source,ledger):
+    return assemble_fifteenth_current_gems(source,ledger)
+def validate_current_gem_output(root,manifest,bindings,ledger):
+    if manifest=={'sha256':FIFTEENTH_MANIFEST_SHA,'bytes':FIFTEENTH_MANIFEST_BYTES}:
+        return validate_fifteenth_output(root,manifest,bindings,ledger)
+    return fourteenth_validate_current_gem_output(root,manifest,bindings,ledger)
+def selftest(payloads,bindings,ledger):
+    return fifteenth_selftest(payloads,bindings,ledger)

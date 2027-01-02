@@ -51,7 +51,7 @@ function readProfiles(root){
  const man=read(root,'data/current-gems/manifest.'+cur.gemManifest.sha256+'.json');A.equal(man.length,cur.gemManifest.bytes);A.equal(sha(man),cur.gemManifest.sha256);
  for(const [k,v] of Object.entries(cur.views))A.equal(sha(read(root,'views/'+k+'.'+v+'.html')),v);
  for(const rel of ['tools/current_gem_config_native_acceptance.cjs','tools/fixtures/current-gem-config-prior-v1/manifest.json','tools/fixtures/current-gem-config-prior-v1/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
- return {prior:out,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
+ return {prior:out,v2:readV2Profile(root),current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
 }
 function mime(rel){if(rel==='index.html'||rel.endsWith('.html'))return 'text/html; charset=utf-8';if(rel.endsWith('.js'))return 'application/javascript; charset=utf-8';if(rel.endsWith('.json'))return 'application/json; charset=utf-8';throw Error('unsupported prior packed MIME '+rel)}
 function servePrior(r,profile,base){
@@ -167,15 +167,98 @@ async function nativeConfig(browser,engine,base,profiles){
   const currentPaths=['data/current-gems/manifest.'+cur.map.gemManifest.sha256+'.json',...ids.map(([owner])=>{const rid=owner==='p100-sk-lightning-arrow'?'rg101-c55540efd64d24b01fb15258':'rg101-d019aadf0bd0ffa48b594a73';const row=cur.manifest.roster.find(x=>x.id===rid);A.ok(row);return 'data/current-gems/'+row.bucket+'.'+cur.manifest.groups[row.bucket].sha256+'.json'})];
   const drawer=(p,id)=>p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] details[data-current-gem-owner="'+id+'"]');
   const enter=async(h,[id,name,amount])=>{const d=drawer(h.p,id);await d.waitFor();A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');const table=d.getByRole('table',{name:name+' current gem stats · 1.0.1',exact:true});await table.waitFor();A.equal(await table.getByRole('rowheader',{name:'Mana cost',exact:true}).locator('..').getByRole('cell').innerText(),amount+' Mana');A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
-  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if(Object.values(profiles.prior).some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
+  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if([...Object.values(profiles.prior),profiles.v2].some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
    const oldA=await page(profiles.prior['682']),oldB=await page(profiles.prior['683']),oldC=await page(profiles.prior['684']);
    for(const h of [oldA,oldB,oldC]){await h.p.goto(base+'#'+ids[0][0]);await drawer(h.p,ids[0][0]).waitFor();A.deepEqual(h.t.data(),[]);A.equal(await h.p.locator('script[src="'+h.profile.map.app+'"]').count(),1)}
+   const oldV2=await page(profiles.v2),charged='p100-support-review-charged-sparks';
+   const chargedDrawer=h=>drawer(h.p,charged);
+   await oldV2.p.goto(base+'#'+charged);await chargedDrawer(oldV2).waitFor();A.deepEqual(oldV2.t.data(),[]);A.equal(await oldV2.p.locator('script[src="'+profiles.v2.map.config+'"][integrity="'+profiles.v2.map.configSri+'"]').count(),1);
    const fresh=await page(null);await fresh.p.goto(base+'#'+ids[0][0]);await drawer(fresh.p,ids[0][0]).waitFor();A.deepEqual(fresh.t.data(),[]);A.equal(await fresh.p.locator('script[src="'+cur.map.config+'"]').count(),1);
    for(const h of [oldA,oldB,oldC,fresh]){await enter(h,ids[0]);await h.p.goto(base+'#'+ids[1][0]);await enter(h,ids[1]);A.deepEqual(h.t.data(),h.profile?dataPaths(h.profile):currentPaths);await h.p.goBack();await drawer(h.p,ids[0][0]).waitFor();A.equal(new URL(h.p.url()).hash,'#'+ids[0][0]);A.deepEqual(h.t.errors,[])}
+   // Both V2 documents coexist before first numeric fetch; exact historical and new paths stay separate.
+   const freshV2=await page(null);await freshV2.p.goto(base+'#'+charged);await chargedDrawer(freshV2).waitFor();A.deepEqual(freshV2.t.data(),[]);
+   A.equal(await freshV2.p.locator('script[src="'+cur.map.config+'"][integrity="'+cur.map.configSri+'"]').count(),1);
+   const oldPaths=await chargedSparks(oldV2,profiles.v2,cur,true),newPaths=await chargedSparks(freshV2,null,cur,false);A.notEqual(oldPaths[0],newPaths[0]);A.notEqual(oldPaths[1],newPaths[1]);
+   A.deepEqual(oldV2.t.data(),oldPaths);A.deepEqual(freshV2.t.data(),newPaths);
+   for(const h of [oldV2,freshV2]){await h.p.goto(base+'#'+ids[0][0]);await drawer(h.p,ids[0][0]).waitFor();await h.p.goBack();await chargedDrawer(h).waitFor();A.equal(new URL(h.p.url()).hash,'#'+charged);A.deepEqual(h.t.errors,[])}
+   const rollbackV2=await page(profiles.v2);await rollbackV2.p.goto(base+'#'+charged);await chargedDrawer(rollbackV2).waitFor();A.deepEqual(rollbackV2.t.data(),[]);A.deepEqual(await chargedSparks(rollbackV2,profiles.v2,cur,true),oldPaths);A.deepEqual(rollbackV2.t.data(),oldPaths);A.deepEqual(rollbackV2.t.errors,[]);
+   A.deepEqual(oldV2.t.errors,[]);A.deepEqual(freshV2.t.errors,[]);
    const rollback=await page(profiles.prior['684']);await rollback.p.goto(base+'#'+ids[1][0]);await enter(rollback,ids[1]);A.deepEqual(rollback.t.data(),[dataPaths(rollback.profile)[0],dataPaths(rollback.profile)[2]]);A.equal(await rollback.p.locator('script[src="'+rollback.profile.map.app+'"]').count(),1);A.deepEqual(rollback.t.errors,[]);
    await fresh.p.goto(base+'#'+ids[1][0]);await enter(fresh,ids[1]);A.deepEqual(fresh.t.data(),currentPaths);A.deepEqual(fresh.t.errors,[]);
   }finally{await c.close()}
  }
+ await nativeV2Mixed(browser,engine,base,profiles);
  console.log('PASS',engine,'actual config-first cold, invalid-config Retry, pinned absent view, conventional 682/683/684 old tabs and rollback');
+}
+const V2SPEC={"artifact":"b0ada3a9b597f7d8f46d1207536dabc020bd036f68e081054568a08cfe175e5e","manifest":{"bytes":4039,"sha256":"1cf5b5344b62b8e6fe08d40295319d8c065db0c49965f28fc47382c8cec4f078","git":"c244fe5f9a1a14979c99ec2c1f5d336fcccc4b57"},"pack":{"bytes":771049,"sha256":"75eb7dc41a946622a1f87cf934c8edee9aaf3c068b32368344342cc933e22d63","git":"e481705cebf478a8f0422d518e849c1bb9ac7ac0"},"raw":{"bytes":3808436,"sha256":"6eef66e981655f1a57cc6cfa69c3569bceceec77d788ba168e1c86b998bcf012","git":"7e07e4d41695ebd0b66ddb7350df573177cadf94"}};
+function readV2Profile(root){
+ const d=path.join(__dirname,'fixtures','current-gem-config-prior-v2');
+ const mf=read(d,'manifest.json'),packed=read(d,'closure.concat.gz');pinned(mf,V2SPEC.manifest);pinned(packed,V2SPEC.pack);A.deepEqual(fs.readdirSync(d).sort(),['closure.concat.gz','manifest.json']);
+ const m=JSON.parse(mf);A.equal(m.schema,2);A.equal(m.artifact,V2SPEC.artifact);A.equal(m.files,2907);A.equal(m.members.length,11);A.equal(Object.keys(m.borrowed).length,12);
+ const v1mf=read(baseDir,'manifest.json'),v1packed=read(baseDir,'closure.concat.gz');pinned(v1mf,spec.manifest);pinned(v1packed,spec.pack);const v1=JSON.parse(v1mf);
+ A.equal(Object.keys(v1.shared).length,2884);
+ const raw=zlib.gunzipSync(packed,{maxOutputLength:m.pack.bytes}),oldRaw=zlib.gunzipSync(v1packed,{maxOutputLength:v1.pack.bytes});
+ pinned(raw,V2SPEC.raw);A.equal(oldRaw.length,v1.pack.bytes);A.equal(sha(oldRaw),v1.pack.sha256);
+ const inventory={},local=new Map(),oldMembers=new Map();
+ function add(k,b,p,stored){A.ok(!Object.hasOwn(inventory,k));A.deepEqual([b.length,sha(b)],p);if(k!=='index.html'&&stored)A.ok(k.includes(p[1]));inventory[k]=p;if(stored)local.set(k,b)}
+ let off=0;
+ for(const [k,n,h] of v1.members){A.ok(!oldMembers.has(k)&&Number.isSafeInteger(n)&&n>0&&off+n<=oldRaw.length);const b=oldRaw.subarray(off,off+n);off+=n;A.equal(sha(b),h);oldMembers.set(k,b)}
+ A.equal(off,oldRaw.length);
+ for(const [k,p] of Object.entries(v1.shared))add(k,read(root,k),p,false);
+ for(const [k,p] of Object.entries(m.borrowed)){A.ok(oldMembers.has(k));add(k,oldMembers.get(k),p,true)}
+ off=0;for(const [k,n,h] of m.members){A.ok(Number.isSafeInteger(n)&&n>0&&off+n<=raw.length);A.match(k,/^(?:index\.html|assets\/(?:guide|ledger|current-gems)\.[0-9a-f]{64}\.js|data\/current-gems\/(?:manifest|[0-3]|[45][01]|[6-9a-f])\.[0-9a-f]{64}\.json)$/);const b=raw.subarray(off,off+n);off+=n;add(k,b,[n,h],true)}
+ A.equal(off,raw.length);A.equal(Object.keys(inventory).length,m.files);A.equal(sha(Buffer.from(JSON.stringify(Object.keys(inventory).sort().map(k=>[k,inventory[k][1]])))),m.artifact);
+ const p={id:'685',inventory,local,has:k=>Object.hasOwn(inventory,k),read(k){A.ok(Object.hasOwn(inventory,k));const b=local.get(k)||read(root,k);A.deepEqual([b.length,sha(b)],inventory[k]);return b}};
+ const t=p.read('index.html').toString('utf8'),mk=marker(t,2),ss=tags(t),b=mk.map;A.deepEqual(Object.keys(b),['app','sri','ledger','ledgerSri','config','configSri','gemManifest','views']);A.deepEqual(ss,[[b.config,b.configSri],[b.ledger,b.ledgerSri],[b.app,b.sri]]);A.equal([...t.matchAll(/<script(?:\s|>)/g)].length,4);
+ for(const [u,i] of ss){const bytes=p.read(u.slice(2));A.equal(sri(bytes),i);A.ok(u.includes(sha(bytes)))}
+ const man=p.read('data/current-gems/manifest.'+b.gemManifest.sha256+'.json');A.equal(man.length,b.gemManifest.bytes);A.equal(sha(man),b.gemManifest.sha256);
+ for(const [k,v] of Object.entries(b.views))A.equal(sha(p.read('views/'+k+'.'+v+'.html')),v);
+ for(const rel of ['tools/fixtures/current-gem-config-prior-v2/manifest.json','tools/fixtures/current-gem-config-prior-v2/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
+ return {...p,text:t,...mk,start:ss,manifest:JSON.parse(man)};
+}
+async function nativeV2Mixed(browser,engine,base,profiles){
+ const cur=profiles.current,old=profiles.v2;
+ A.notEqual(old.map.config,cur.map.config);A.notEqual(old.map.ledger,cur.map.ledger);A.notDeepEqual(old.map.gemManifest,cur.map.gemManifest);
+ const rawOf=(p,fn)=>exactOnce(p.text,p.raw,JSON.stringify(fn(JSON.parse(p.raw))));
+ const replaceTag=(text,from,to,key,sriKey)=>exactOnce(text,exactTag(from.map[key],from.map[sriKey]),exactTag(to.map[key],to.map[sriKey]));
+ const tests=[
+  ['old-config-current-tuple',replaceTag(rawOf(cur,b=>({...b,config:old.map.config,configSri:old.map.configSri})),cur,old,'config','configSri'),cur,old,cur],
+  ['old-ledger-current-config',replaceTag(rawOf(cur,b=>({...b,ledger:old.map.ledger,ledgerSri:old.map.ledgerSri})),cur,old,'ledger','ledgerSri'),cur,cur,old],
+  ['new-config-old-tuple',replaceTag(rawOf(old,b=>({...b,config:cur.map.config,configSri:cur.map.configSri})),old,cur,'config','configSri'),old,cur,old]
+ ];
+ for(const [name,text,tuple,cfg,led] of tests){
+  const c=await browser.newContext({viewport:{width:390,height:844},isMobile:engine!=='firefox',hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),t=track(p,base),responses=[];let broken=true,first=true;
+  const expected=[tuple.map.app,cfg.map.config,led.map.ledger].map(k=>k.slice(2));
+  p.on('response',response=>{const req=response.request();if(req.resourceType()==='script'&&new URL(req.url()).origin===new URL(base).origin&&/^assets\/(?:guide|ledger|current-gems)\.[a-f0-9]{64}\.js$/.test(routePath(req)))responses.push([routePath(req),response.status()])});
+  try{
+   await c.route('**/*',r=>{const req=r.request(),u=new URL(req.url()),k=routePath(req);if(u.origin!==new URL(base).origin)return r.abort();
+    if(first&&rootRequest(req,base)){first=false;return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:text})}
+    if(broken){for(const [profile,key] of [[tuple,'app'],[cfg,'config'],[led,'ledger']])if(profile===old&&k===profile.map[key].slice(2))return r.fulfill({status:200,contentType:'application/javascript',body:profile.read(k)})}
+    return r.continue()});
+   p.setDefaultTimeout(11000);await p.goto(base,{waitUntil:'domcontentloaded'});const retry=await retryReady(p,'The guide files didn’t match. Try again to reload.');
+   A.deepEqual(responses.map(x=>x[0]).sort(),expected.slice().sort(),name);A.ok(responses.every(x=>x[1]===200));
+   A.equal(await p.locator('script[src="'+led.map.ledger+'"][integrity="'+led.map.ledgerSri+'"]').count(),1);
+   A.equal(await p.evaluate(()=>typeof DATA==='object'&&DATA!==null&&Array.isArray(DATA.classes)&&DATA.classes.length>0&&typeof guideDataReady!=='undefined'&&guideDataReady),true);
+   A.equal(await p.evaluate(()=>window.guideGemBoot===null&&typeof window.guideColdHome==='undefined'),true);
+   A.deepEqual(t.views(),[]);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);A.equal(t.roots(),1);
+   broken=false;const next=p.waitForEvent('domcontentloaded');await retry.tap();await next;await ready(p,home);
+   A.equal(p.url(),base);A.equal(t.roots(),2);A.deepEqual(responses.slice(3).map(x=>x[0]).sort(),[cur.map.config,cur.map.ledger,cur.map.app].map(x=>x.slice(2)).sort());A.ok(responses.every(x=>x[1]===200));A.deepEqual(t.views(),['views/overview.'+cur.map.views.overview+'.html']);A.deepEqual(t.data(),[]);A.deepEqual(t.errors,[]);
+  }finally{await c.close()}
+ }
+}
+async function chargedSparks(h,profile,cur,old){
+ const owner='p100-support-review-charged-sparks',rid='rg101-ea417efab0f52076160747a1',label='Spell casts that trigger Charged Sparks',condition='Generating a Power Charge with a supported skill grants a buff: your next spell casts trigger Charged Sparks.';
+ const m=profile?profile.manifest:cur.manifest,map=profile?profile.map:cur.map,row=m.roster.find(x=>x.id===rid);A.ok(row);
+ const paths=['data/current-gems/manifest.'+map.gemManifest.sha256+'.json','data/current-gems/'+row.bucket+'.'+m.groups[row.bucket].sha256+'.json'];
+ const d=h.p.locator('.page-view.active .entry-row.open[data-eid="'+owner+'"] details[data-current-gem-owner="'+owner+'"]');await d.waitFor();
+ A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');
+ A.equal(await summary.evaluate(e=>document.activeElement===e),true);
+ const table=d.getByRole('table',{name:'Charged Sparks current gem stats · 1.0.1',exact:true});await table.waitFor();
+ const cost=table.getByRole('rowheader',{name:/^Cost multiplier(?:\s|$)/});A.equal(await cost.count(),1);A.equal(await cost.locator('..').getByRole('cell').innerText(),'100%');
+ const effect=table.getByRole('rowheader',{name:new RegExp('^'+label+'(?:\\s|$)')});
+ if(old){A.equal(await effect.count(),0);A.equal(await table.locator('tbody tr').count(),1)}
+ else{A.equal(await effect.count(),1);A.ok((await effect.innerText()).includes(condition));A.equal(await effect.locator('..').getByRole('cell').innerText(),'3');A.equal(await table.locator('tbody tr').count(),2)}
+ A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ return paths;
 }
 module.exports={readProfiles,servePrior,nativeConfig};
