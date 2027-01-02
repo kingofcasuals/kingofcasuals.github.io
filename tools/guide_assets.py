@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from html.parser import HTMLParser
 
 from client_numeric_assets import EMPTY as CLIENT_NUMERIC_EMPTY, DECL as CLIENT_NUMERIC_DECL, assemble_client_numeric, validate_client_numeric_output
-from current_gem_assets import (MANIFEST_EMPTY as CURRENT_GEM_MANIFEST_EMPTY, MANIFEST_DECL as CURRENT_GEM_MANIFEST_DECL, BINDINGS_EMPTY as CURRENT_GEM_BINDINGS_EMPTY, BINDINGS_DECL as CURRENT_GEM_BINDINGS_DECL, assemble_current_gems, validate_current_gem_output)
+from current_gem_assets import (MANIFEST_EMPTY as CURRENT_GEM_MANIFEST_EMPTY, MANIFEST_DECL as CURRENT_GEM_MANIFEST_DECL, BINDINGS_EMPTY as CURRENT_GEM_BINDINGS_EMPTY, BINDINGS_DECL as CURRENT_GEM_BINDINGS_DECL, assemble_current_gems, validate_current_gem_output, verify_reviewed_static_packed_tables)
 from render_guide import VIEWS, render_view
 from gem_engraving import ASSET as ENGRAVING_ASSET, EMPTY as ENGRAVING_EMPTY, DECL as ENGRAVING_DECL, payload as engraving_payload
 
@@ -1094,6 +1094,7 @@ def externalize(root, source):
     if bool(current_payloads) != has_current_markers:
         raise ValueError("Current gem assets and application declarations must be present together")
     if has_current_markers:
+        verify_reviewed_static_packed_tables(assets["app"],current_manifest)
         if only(CURRENT_GEM_MANIFEST_DECL, assets["app"])[0] != CURRENT_GEM_MANIFEST_EMPTY or only(CURRENT_GEM_BINDINGS_DECL, assets["app"])[0] != CURRENT_GEM_BINDINGS_EMPTY:
             raise ValueError("Current gem declarations must come from the build")
         for rel, payload in current_payloads.items():
@@ -1242,6 +1243,7 @@ def reassemble(root, text):
         current_bindings = json.loads(bindings_marker[1], object_pairs_hook=unique_records)
         if artwork_decl("GUIDE_CURRENT_GEM_MANIFEST_ASSET", current_manifest) != manifest_marker[0] or artwork_decl("GUIDE_CURRENT_GEM_BINDINGS", current_bindings) != bindings_marker[0]:
             raise ValueError("Unexpected current gem declaration serialization")
+        verify_reviewed_static_packed_tables(app_js,current_manifest)
         files.update(validate_current_gem_output(root, current_manifest, current_bindings, json.loads(only(LEDGER, data_js)[1])))
         app_js = CURRENT_GEM_MANIFEST_DECL.sub(lambda _: CURRENT_GEM_MANIFEST_EMPTY, app_js, count=1)
         app_js = CURRENT_GEM_BINDINGS_DECL.sub(lambda _: CURRENT_GEM_BINDINGS_EMPTY, app_js, count=1)
