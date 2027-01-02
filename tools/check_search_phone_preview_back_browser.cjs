@@ -357,7 +357,7 @@ const takeTreeTrace=p=>p.evaluate(()=>{const d=window.treeBackDiagnostic;if(!d)r
        await q.fill(value);assert.equal(await search.locator('#container-global [data-global-search-tip]').count(),0,value+' is not an exact current intent');
        if(value==='troops'){
         const rows=await search.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid));
-        assert.deepEqual(rows,['p101-hf3-castle-attacks','p100-lg-1']);
+        assert.deepEqual(rows,['p101-hf3-castle-attacks','p101-hf10-enemy-veteran-elite-bonuses','p100-lg-1']);
        }
        if(value==='stash'){
         const rows=await search.locator('#container-global .entry-row').evaluateAll(es=>es.map(e=>e.dataset.eid));
