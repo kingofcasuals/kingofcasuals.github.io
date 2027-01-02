@@ -59,6 +59,7 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
   // The ordinary Home playstyle pointer landing now uses the same measured
   // instant sticky-header correction as its keyboard landing, not a CSS-auto
   // scrollIntoView. Require that precise call and actual complete heading.
+  try{
   await p.waitForFunction(()=>{
    const call=window.__recordedScroll.filter(e=>e.target==='window-by'&&e.playstyle).at(-1);
    const paths=document.querySelector('#page-classes.active #home-playstyle-paths'),title=paths?.querySelector('#starter-title');
@@ -69,6 +70,29 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
    return r.height>0&&r.width>0&&r.top>=header&&r.bottom<=innerHeight&&
     title.contains(document.elementFromPoint(r.left+Math.min(12,r.width/2),r.top+r.height/2));
   });
+  } catch(error){
+   let timer;
+   try{
+    const diagnostic=await Promise.race([
+     p.evaluate(()=>{
+      const paths=document.querySelector('#page-classes.active #home-playstyle-paths'),title=paths?.querySelector('#starter-title');
+      const chrome=[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky');
+      const header=Math.max(0,...chrome.map(el=>el.getBoundingClientRect().bottom));
+      const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height,bottom:r.bottom};};
+      const box=rect(title),hit=title&&box&&box.width>0&&box.height>0?document.elementFromPoint(box.left+Math.min(12,box.width/2),box.top+box.height/2):null;
+      const safeEl=el=>el?{tag:el.tagName,id:(el.id||'').slice(0,80)}:null;
+      const list=Array.isArray(window.__recordedScroll)?window.__recordedScroll:[];
+      const correction=list.filter(e=>e.target==='window-by'&&e.playstyle).at(-1);
+      const route=document.getElementById('guide-view-status'),message=document.getElementById('guide-view-message'),retry=document.getElementById('guide-view-retry');
+      return {hash:location.hash.slice(0,120),activeViews:[...document.querySelectorAll('.page-view.active')].map(safeEl),activeElement:safeEl(document.activeElement),focusPaths:!!paths&&document.activeElement===paths,paths:rect(paths),title:box,header,hit:safeEl(hit),titleHit:!!title&&!!hit&&title.contains(hit),scrollY,viewport:{width:innerWidth,height:innerHeight},reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,route:{hidden:route?.hidden??null,message:(message?.innerText||'').slice(0,180),retryHidden:retry?.hidden??null},recordedCount:list.length,correction:correction?{behavior:correction.behavior,playstyle:{top:correction.playstyle.top,header:correction.playstyle.header,requestedTop:correction.playstyle.requestedTop}}:null,lastScrolls:list.slice(-12).map(e=>({target:String(e.target||'').slice(0,80),behavior:e.behavior??null}))};
+     }).then(state=>({state}),()=>({unavailable:'evaluate-failed'})),
+     new Promise(resolve=>{timer=setTimeout(()=>resolve({unavailable:'bounded-timeout'}),1000);})
+    ]);
+    console.error('REDUCED_MOTION_HOME_PLAYSTYLE_TIMEOUT '+JSON.stringify({width,reducedMotion,...diagnostic}));
+   }catch(_){/* Diagnostic must never replace the original failure. */}
+   finally{clearTimeout(timer);}
+   throw error;
+  }
   const correction=await p.evaluate(()=>window.__recordedScroll.filter(e=>e.target==='window-by'&&e.playstyle).at(-1));
   assert.equal(correction.behavior,'instant','Home playstyle measured scroll behavior');
   assert.ok(Object.values(correction.playstyle).every(Number.isFinite));

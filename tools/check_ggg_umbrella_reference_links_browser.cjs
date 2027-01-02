@@ -67,6 +67,59 @@ const exact={
       assert.equal(await ref.count(),1);assert.equal(await ref.getAttribute('target'),'_blank');assert.equal(await ref.getAttribute('rel'),'noopener noreferrer');
      }
     }
+    // Same-launch ordinary search of exact original 1.0 Skills now retains one descriptive source.
+    const launchCitations=[{"id":"p100-sk-enfeeble","name":"Enfeeble","href":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Enfeeble%3A%20Now%20has%20a%20Duration","label":"Find this change in the patch notes","source":"Source: GGG 1.0 patch notes (partial stats)","distinct":[]},{"id":"p100-sk-sys3-forge-hammer","name":"Forge Hammer","href":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Forge%20Hammer%3A%20Now%20has%20an%20Attack%20Speed","label":"GGG: Forge Hammer 1.0 changes","source":"Source: GGG 1.0 patch notes (partial stats) · Mace Skill Changes · Find: Forge Hammer: Now has an Attack Speed","distinct":["https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20minimum%20time%20between%20Molten%20Fissure%20aftershocks","https://pathofexile2.com/community/post/683/comment/1831#:~:text=Aftershocks%20of%20Molten%20Fissures"]}];
+    await page.goto(origin+'#page=search-roadmap',{waitUntil:'domcontentloaded',timeout:30000});
+    const search=page.locator('#page-search-roadmap.active');
+    await search.waitFor();
+    await search.locator('#cat-global').selectOption('ALL');
+    await search.locator('#source-global').selectOption('ALL_NUMBERS');
+    for(const c of launchCitations){
+     await search.locator('#search-global').fill(c.name);
+     const card=search.locator('#container-global [data-eid="'+c.id+'"]'),opener=card.locator('.toggle-label');
+     await opener.waitFor();assert.equal(await card.count(),1,c.id);
+     assert.equal(await opener.getAttribute('aria-expanded'),'false',c.id);
+     await opener.press('Enter');
+     const detail=card.locator('.entry-detail');await detail.waitFor();
+     const link=detail.locator('.entity-refs a[href='+JSON.stringify(c.href)+']');
+     await link.waitFor();assert.equal(await link.count(),1,c.id);
+     assert.equal(await link.getAttribute('target'),'_blank');assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+     assert.equal(await detail.getByRole('link',{name:c.label,exact:true}).getAttribute('href'),c.href);
+     assert.equal(await detail.locator('a[href='+JSON.stringify(c.href)+']').count(),1,c.id+' only one exact source destination');
+     const source=detail.locator('.source-line').filter({hasText:'Source:'});
+     assert.equal(await source.count(),1,c.id);
+     assert.equal(await source.innerText(),c.source,c.id);
+     assert.equal(await source.getByRole('link',{name:'Source for this change ↗',exact:true}).count(),0,c.id);
+     for(const href of c.distinct){
+      const other=detail.locator('.entity-refs a[href='+JSON.stringify(href)+']');
+      assert.equal(await other.count(),1,c.id+' distinct reference retained');
+      assert.equal(await other.getAttribute('target'),'_blank');assert.equal(await other.getAttribute('rel'),'noopener noreferrer');
+     }
+     await link.scrollIntoViewIfNeeded();await link.focus();
+     // An inline reference can wrap. Each real fragment must be visible and hit the same exact anchor.
+     const visibility=await link.evaluate(a=>{
+      const fragments=[...a.getClientRects()].filter(r=>r.width>0&&r.height>0);
+      const active=document.activeElement===a;
+      const samples=fragments.map(r=>{
+       const inside=r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;
+       const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+       return {r,inside,hit,same:a.contains(hit)};
+      });
+      const ok=active&&samples.length>0&&samples.every(s=>s.inside&&s.same);
+      if(ok)return {ok};
+      // Failure only: bounded geometry and categorical hit ownership, never hrefs or text.
+      const kind=s=>s.same?'anchor':!s.hit?'none':s.hit.closest('.top-chrome,.mobile-bar')?'sticky':s.hit.closest('.entry-rail-header')?'rail-header':'other';
+      return {ok,active,viewport:[innerWidth,innerHeight],fragmentCount:samples.length,
+       fragments:samples.slice(0,8).map(s=>({rect:[s.r.left,s.r.top,s.r.right,s.r.bottom],inside:s.inside,hit:kind(s)}))};
+     });
+     assert.ok(visibility.ok,c.id+' exact retained source focus/hit'+(visibility.ok?'':' '+JSON.stringify(visibility)));
+     await page.goBack();await opener.waitFor();
+     await page.waitForFunction(el=>document.activeElement===el,await opener.elementHandle());
+     assert.equal(new URL(page.url()).hash,'#page=search-roadmap');
+     assert.equal(await search.locator('#search-global').inputValue(),c.name);
+     assert.equal(await search.locator('#cat-global').inputValue(),'ALL');assert.equal(await search.locator('#source-global').inputValue(),'ALL_NUMBERS');
+     assert.equal(await opener.getAttribute('aria-expanded'),'false');assert.equal(await card.locator('details[data-current-gem-owner][open]').count(),0);
+    }
     assert.deepEqual(externalArt,[]);
     console.log('PASS',engine,width,'five exact original GGG anchors; December 10 Undead and Crossbows family retained; no artwork for the exact reference rows or unapproved images.');
    }finally{await page.close();}
