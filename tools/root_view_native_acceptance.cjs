@@ -410,5 +410,6 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
 if(require.main===module){
  A.equal(process.argv.length,4);A.equal(process.argv[2],'--preflight');A.ok(process.argv[3]);
  loadCurrent(readPins(),process.argv[3]);
+ require("./current_gem_generation_native_acceptance.cjs").preflight(process.argv[3]);
  console.log('PASS exact prior/current root-view closure preflight (static only; native still required)');
 }
