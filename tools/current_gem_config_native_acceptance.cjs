@@ -51,8 +51,8 @@ function readProfiles(root){
  const man=read(root,'data/current-gems/manifest.'+cur.gemManifest.sha256+'.json');A.equal(man.length,cur.gemManifest.bytes);A.equal(sha(man),cur.gemManifest.sha256);
  for(const [k,v] of Object.entries(cur.views))A.equal(sha(read(root,'views/'+k+'.'+v+'.html')),v);
  for(const rel of ['tools/current_gem_config_native_acceptance.cjs','tools/fixtures/current-gem-config-prior-v1/manifest.json','tools/fixtures/current-gem-config-prior-v1/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
- const v2=readV2Profile(root),v2next=readNextV2Profile(root,v2);
- return {prior:out,v2,v2next,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
+ const v2=readV2Profile(root),v2next=readNextV2Profile(root,v2),v2688=read688V2Profile(root,v2next);
+ return {prior:out,v2,v2next,v2688,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
 }
 function mime(rel){if(rel==='index.html'||rel.endsWith('.html'))return 'text/html; charset=utf-8';if(rel.endsWith('.js'))return 'application/javascript; charset=utf-8';if(rel.endsWith('.json'))return 'application/json; charset=utf-8';throw Error('unsupported prior packed MIME '+rel)}
 function servePrior(r,profile,base){
@@ -168,7 +168,7 @@ async function nativeConfig(browser,engine,base,profiles){
   const currentPaths=['data/current-gems/manifest.'+cur.map.gemManifest.sha256+'.json',...ids.map(([owner])=>{const rid=owner==='p100-sk-lightning-arrow'?'rg101-c55540efd64d24b01fb15258':'rg101-d019aadf0bd0ffa48b594a73';const row=cur.manifest.roster.find(x=>x.id===rid);A.ok(row);return 'data/current-gems/'+row.bucket+'.'+cur.manifest.groups[row.bucket].sha256+'.json'})];
   const drawer=(p,id)=>p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] details[data-current-gem-owner="'+id+'"]');
   const enter=async(h,[id,name,amount])=>{const d=drawer(h.p,id);await d.waitFor();A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');const table=d.getByRole('table',{name:name+' current gem stats · 1.0.1',exact:true});await table.waitFor();A.equal(await table.getByRole('rowheader',{name:'Mana cost',exact:true}).locator('..').getByRole('cell').innerText(),amount+' Mana');A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
-  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if([...Object.values(profiles.prior),profiles.v2,profiles.v2next].some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
+  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if([...Object.values(profiles.prior),profiles.v2,profiles.v2next,profiles.v2688].some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
    const oldA=await page(profiles.prior['682']),oldB=await page(profiles.prior['683']),oldC=await page(profiles.prior['684']);
    for(const h of [oldA,oldB,oldC]){await h.p.goto(base+'#'+ids[0][0]);await drawer(h.p,ids[0][0]).waitFor();A.deepEqual(h.t.data(),[]);A.equal(await h.p.locator('script[src="'+h.profile.map.app+'"]').count(),1)}
    const oldV2=await page(profiles.v2),charged='p100-support-review-charged-sparks';
@@ -176,6 +176,34 @@ async function nativeConfig(browser,engine,base,profiles){
    await oldV2.p.goto(base+'#'+charged);await chargedDrawer(oldV2).waitFor();A.deepEqual(oldV2.t.data(),[]);A.equal(await oldV2.p.locator('script[src="'+profiles.v2.map.config+'"][integrity="'+profiles.v2.map.configSri+'"]').count(),1);
    const oldNext=await page(profiles.v2next),chill='p100-sup-creeping-chill',chillDrawer=h=>drawer(h.p,chill);
    await oldNext.p.goto(base+'#'+chill);await chillDrawer(oldNext).waitFor();A.deepEqual(oldNext.t.data(),[]);A.equal(await oldNext.p.locator('script[src="'+profiles.v2next.map.config+'"][integrity="'+profiles.v2next.map.configSri+'"]').count(),1);
+   const old688=await page(profiles.v2688),waveOwner='sg-62953b9783014e47',waveName='Wave of Frost',waveRoute='#page=search-roadmap';
+   const waveCard=h=>h.p.locator('#page-search-roadmap.active #container-global [data-eid="'+waveOwner+'"]');
+   const waveOpener=h=>waveCard(h).locator('.toggle-label');
+   const waveDrawer=h=>drawer(h.p,waveOwner);
+   const waveFilters=async h=>{
+    A.equal(new URL(h.p.url()).hash,waveRoute);
+    A.equal(await h.p.locator('#search-global').inputValue(),waveName);
+    A.equal(await h.p.locator('#cat-global').inputValue(),'ALL');
+    A.equal(await h.p.locator('#source-global').inputValue(),'ALL_NUMBERS');
+   };
+   const openWaveSearch=async(h,map)=>{
+    await h.p.goto(base+waveRoute);await h.p.locator('#page-search-roadmap.active').waitFor();
+    await h.p.locator('#cat-global').selectOption('ALL');await h.p.locator('#source-global').selectOption('ALL_NUMBERS');await h.p.locator('#search-global').fill(waveName);
+    const opener=waveOpener(h);await opener.waitFor();await waveFilters(h);
+    A.equal(await waveCard(h).count(),1);A.equal(await opener.getAttribute('aria-expanded'),'false');A.deepEqual(h.t.data(),[]);
+    for(const [src,sri] of [[map.config,map.configSri],[map.ledger,map.ledgerSri],[map.app,map.sri]])
+     A.equal(await h.p.locator('script[src="'+src+'"][integrity="'+sri+'"]').count(),1);
+    await opener.press('Enter');await waveDrawer(h).waitFor();await waveFilters(h);
+    A.equal(await opener.getAttribute('aria-expanded'),'true');A.equal(await waveDrawer(h).evaluate(n=>!n.open),true);
+    A.deepEqual(h.t.data(),[]);A.deepEqual(h.t.errors,[]);
+   };
+   const backWaveSearch=async(h,expectedPaths)=>{
+    await h.p.goBack();const opener=waveOpener(h);await opener.waitFor();
+    await h.p.waitForFunction(n=>document.activeElement===n,await opener.elementHandle());await waveFilters(h);
+    A.equal(await waveCard(h).count(),1);A.equal(await opener.getAttribute('aria-expanded'),'false');
+    A.equal(await waveDrawer(h).count(),0);A.deepEqual(h.t.data(),expectedPaths);A.deepEqual(h.t.errors,[]);
+   };
+   await openWaveSearch(old688,profiles.v2688.map);
    const fresh=await page(null);await fresh.p.goto(base+'#'+ids[0][0]);await drawer(fresh.p,ids[0][0]).waitFor();A.deepEqual(fresh.t.data(),[]);A.equal(await fresh.p.locator('script[src="'+cur.map.config+'"]').count(),1);
    for(const h of [oldA,oldB,oldC,fresh]){await enter(h,ids[0]);await h.p.goto(base+'#'+ids[1][0]);await enter(h,ids[1]);A.deepEqual(h.t.data(),h.profile?dataPaths(h.profile):currentPaths);await h.p.goBack();await drawer(h.p,ids[0][0]).waitFor();A.equal(new URL(h.p.url()).hash,'#'+ids[0][0]);A.deepEqual(h.t.errors,[])}
    // Both V2 documents coexist before first numeric fetch; exact historical and new paths stay separate.
@@ -194,6 +222,17 @@ async function nativeConfig(browser,engine,base,profiles){
    for(const h of [oldNext,freshNext]){await h.p.goto(base+'#'+ids[0][0]);await drawer(h.p,ids[0][0]).waitFor();await h.p.goBack();await chillDrawer(h).waitFor();A.equal(new URL(h.p.url()).hash,'#'+chill);A.deepEqual(h.t.errors,[])}
    const rollbackNext=await page(profiles.v2next);await rollbackNext.p.goto(base+'#'+chill);await chillDrawer(rollbackNext).waitFor();A.deepEqual(rollbackNext.t.data(),[]);A.deepEqual(await creepingChill(rollbackNext,profiles.v2next,cur,true),nextOldPaths);A.deepEqual(rollbackNext.t.data(),nextOldPaths);A.deepEqual(rollbackNext.t.errors,[]);
    A.deepEqual(oldNext.t.errors,[]);A.deepEqual(freshNext.t.errors,[]);
+   // Actual #688 shares only the stable app/ledger, never its old config/manifest.
+   A.equal(profiles.v2688.map.app,cur.map.app);A.equal(profiles.v2688.map.sri,cur.map.sri);A.equal(profiles.v2688.map.ledger,cur.map.ledger);A.equal(profiles.v2688.map.ledgerSri,cur.map.ledgerSri);
+   A.notEqual(profiles.v2688.map.config,cur.map.config);A.notDeepEqual(profiles.v2688.map.gemManifest,cur.map.gemManifest);
+   const fresh688=await page(null);await openWaveSearch(fresh688,cur.map);
+   const waveOld=await waveOfFrost(old688,profiles.v2688,cur,true),waveNew=await waveOfFrost(fresh688,null,cur,false);
+   A.notEqual(waveOld[0],waveNew[0]);A.notEqual(waveOld[1],waveNew[1]);A.deepEqual(old688.t.data(),waveOld);A.deepEqual(fresh688.t.data(),waveNew);
+   await backWaveSearch(old688,waveOld);await backWaveSearch(fresh688,waveNew);
+   const rollback688=await page(profiles.v2688);await openWaveSearch(rollback688,profiles.v2688.map);
+   A.deepEqual(await waveOfFrost(rollback688,profiles.v2688,cur,true),waveOld);A.deepEqual(rollback688.t.data(),waveOld);A.deepEqual(rollback688.t.errors,[]);
+   await backWaveSearch(rollback688,waveOld);
+   A.deepEqual(old688.t.errors,[]);A.deepEqual(fresh688.t.errors,[]);
    const rollback=await page(profiles.prior['684']);await rollback.p.goto(base+'#'+ids[1][0]);await enter(rollback,ids[1]);A.deepEqual(rollback.t.data(),[dataPaths(rollback.profile)[0],dataPaths(rollback.profile)[2]]);A.equal(await rollback.p.locator('script[src="'+rollback.profile.map.app+'"]').count(),1);A.deepEqual(rollback.t.errors,[]);
    await fresh.p.goto(base+'#'+ids[1][0]);await enter(fresh,ids[1]);A.deepEqual(fresh.t.data(),currentPaths);A.deepEqual(fresh.t.errors,[]);
   }finally{await c.close()}
@@ -310,4 +349,47 @@ async function creepingChill(h,profile,cur,old){
  A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  return paths;
 }
+const V2688={"artifact":"b31236346e522dd9d533e43ab90995f5bfb209ae51571267037551e8514e5535","manifest":{"bytes":4039,"sha256":"9a41db3fc7be91547a1823b546b7ec8a3494e329953bd82d190977561fb1f0a9","git":"4a346405ddf11dab2bb0cf5d1b1dcb703b8b4791"},"pack":{"bytes":423583,"sha256":"62e66265f80af760f0158b82cad1aa217b1bdac59a94fc0bf64c51f1aa5090f5","git":"9bcd8a56afbb9eedccb5112799223b2a9b04965f"},"raw":{"bytes":2576312,"sha256":"9238a7e964395fd73cbf5062312f550a99480bf1ff15366cf9994206513f2400","git":"773d7e2c142b66df080878c4d5302086ae3e0768"}};
+function read688V2Profile(root,previous){
+ const d=path.join(__dirname,'fixtures','current-gem-config-prior-v2-688'),mf=read(d,'manifest.json'),packed=read(d,'closure.concat.gz');
+ pinned(mf,V2688.manifest);pinned(packed,V2688.pack);A.deepEqual(fs.readdirSync(d).sort(),['closure.concat.gz','manifest.json']);
+ const m=JSON.parse(mf);A.equal(m.schema,2);A.equal(m.artifact,V2688.artifact);A.equal(m.files,2907);A.equal(m.members.length,12);A.equal(Object.keys(m.borrowed).length,11);A.equal(previous.id,'686');A.equal(previous.local.size,23);
+ const raw=zlib.gunzipSync(packed,{maxOutputLength:m.pack.bytes});pinned(raw,V2688.raw);
+ const inventory={},local=new Map();
+ function add(k,b,p,stored){A.ok(!Object.hasOwn(inventory,k));A.deepEqual([b.length,sha(b)],p);if(k!=='index.html'&&stored)A.ok(k.includes(p[1]));inventory[k]=p;if(stored)local.set(k,b)}
+ for(const [k,p] of Object.entries(previous.inventory))if(!previous.local.has(k))add(k,previous.read(k),p,false);
+ A.equal(Object.keys(inventory).length,2884);
+ for(const [k,p] of Object.entries(m.borrowed)){A.ok(previous.local.has(k));add(k,previous.read(k),p,true)}
+ let off=0;
+ for(const [k,n,h] of m.members){A.ok(Number.isSafeInteger(n)&&n>0&&off+n<=raw.length);A.match(k,/^(?:index\.html|assets\/(?:guide|ledger|current-gems)\.[0-9a-f]{64}\.js|data\/current-gems\/(?:manifest|[0-3]|[45][01]|[6-9a-f])\.[0-9a-f]{64}\.json)$/);const b=raw.subarray(off,off+n);off+=n;add(k,b,[n,h],true)}
+ A.equal(off,raw.length);A.equal(Object.keys(inventory).length,m.files);A.equal(sha(Buffer.from(JSON.stringify(Object.keys(inventory).sort().map(k=>[k,inventory[k][1]])))),m.artifact);
+ const p={id:'688',inventory,local,has:k=>Object.hasOwn(inventory,k),read(k){A.ok(Object.hasOwn(inventory,k));const b=local.get(k)||read(root,k);A.deepEqual([b.length,sha(b)],inventory[k]);return b}};
+ const t=p.read('index.html').toString('utf8'),mk=marker(t,2),ss=tags(t),b=mk.map;A.deepEqual(Object.keys(b),['app','sri','ledger','ledgerSri','config','configSri','gemManifest','views']);A.deepEqual(ss,[[b.config,b.configSri],[b.ledger,b.ledgerSri],[b.app,b.sri]]);A.equal([...t.matchAll(/<script(?:\s|>)/g)].length,4);
+ for(const [u,i] of ss){const bytes=p.read(u.slice(2));A.equal(sri(bytes),i);A.ok(u.includes(sha(bytes)))}
+ const man=p.read('data/current-gems/manifest.'+b.gemManifest.sha256+'.json');A.equal(man.length,b.gemManifest.bytes);A.equal(sha(man),b.gemManifest.sha256);
+ for(const [k,v] of Object.entries(b.views))A.equal(sha(p.read('views/'+k+'.'+v+'.html')),v);
+ for(const rel of ['tools/fixtures/current-gem-config-prior-v2-688/manifest.json','tools/fixtures/current-gem-config-prior-v2-688/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
+ return {...p,text:t,...mk,start:ss,manifest:JSON.parse(man)};
+}
+
+async function waveOfFrost(h,profile,cur,old){
+ const owner='sg-62953b9783014e47',rid='rg101-62953b9783014e474dd090e1',m=profile?profile.manifest:cur.manifest,map=profile?profile.map:cur.map,row=m.roster.find(x=>x.id===rid);A.ok(row);
+ const paths=['data/current-gems/manifest.'+map.gemManifest.sha256+'.json','data/current-gems/'+row.bucket+'.'+m.groups[row.bucket].sha256+'.json'];
+ const d=h.p.locator('.page-view.active .entry-row.open[data-eid="'+owner+'"] details[data-current-gem-owner="'+owner+'"]');await d.waitFor();
+ A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');A.equal(await summary.evaluate(e=>document.activeElement===e),true);
+ const table=d.getByRole('table',{name:'Wave of Frost current gem stats · 1.0.1',exact:true});await table.waitFor();
+ const level=d.getByRole('combobox',{name:'Gem level',exact:true});A.equal(await level.count(),1);A.deepEqual(await level.locator('option').allTextContents(),Array.from({length:20},(_,i)=>String(i+1)));
+ const mana=table.getByRole('rowheader',{name:'Mana cost',exact:true}),attack=table.getByRole('rowheader',{name:/^Attack damage multiplier(?:\s|$)/});
+ const effect=(label)=>table.getByRole('rowheader',{name:new RegExp('^'+label+'(?:\\s|$)')});
+ const value=async(r)=>{A.equal(await r.count(),1);return r.locator('..').getByRole('cell').innerText()};
+ for(const [lv,cost,damage,bonus] of [['1','14 Mana','75%','250%'],['10','42 Mana','148%','385%'],['20','100 Mana','272%','535%']]){
+  await level.selectOption(lv);A.equal(await value(mana),cost);A.equal(await value(attack),damage);A.equal(await table.locator('tbody tr').count(),old?2:5);
+  for(const [label,want,condition] of [['Wave length','6 metres','Primary wave.'],['More Freeze buildup',bonus,'Primary wave hits.'],['More Chill magnitude',bonus,'Chill inflicted by primary wave hits.']]){
+   const r=effect(label);if(old)A.equal(await r.count(),0);else{A.equal(await value(r),want);A.equal(await r.locator('.source-tag').first().innerText(),condition)}
+  }
+ }
+ A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ return paths;
+}
+
 module.exports={readProfiles,servePrior,nativeConfig};
