@@ -49,7 +49,7 @@ const base=new URL('/',process.argv[2]).href;
   const numericTotals=await readCoverage();
   assert.deepEqual(await p.evaluate(()=>DATA.entries.filter(e=>e.ver==='1.0.1'&&currentGemBinding(e)&&anyVersionGemNumbers(e)).map(e=>e.id).sort()),['p101-index-sup-multitrap','p101-sup-new-scattered-fragments','p101-sup-new-toxic-residue']);
   assert.equal(await p.evaluate(()=>DATA.entries.some(e=>e.ver==='1.0.1'&&currentGemBinding(e)&&checkedGemNumbers(e))),false);
-  assert.match(numericTotals,/selected current 1\.0\.1 game stats are available for 554 named gems\./);
+  assert.match(numericTotals,/selected current 1\.0\.1 game stats are available for 572 named gems\./);
   assert.doesNotMatch(numericTotals,/Patch-note number profiles:|\d+ partial, \d+ complete/);
   assert.match(numericTotals,new RegExp('(?:^| · )'+gem+' gem records with GGG patch-note values · '));
   const broadTotal=numericTotals.match(/(\d+) gem records with numbers from any version/);
@@ -58,6 +58,7 @@ const base=new URL('/',process.argv[2]).href;
   assert.ok((await count.innerText()).endsWith('of '+broadTotal[1]+' matches'));
   await closedCoverage();
   assert.match(await hint.innerText(),/Includes numbers from patch notes and game files\. Open Details to check the version\./);
+  assert.ok((await hint.innerText()).endsWith('For current values where available, look for “Current gem stats · 1.0.1”.'));
   // Exact real ordinary query from the public audit; deliberate evidence
   // selectors must not change routing, version labels or exact row identity.
   await scope.selectOption('ALL');await search.fill('Rapid Attacks');
