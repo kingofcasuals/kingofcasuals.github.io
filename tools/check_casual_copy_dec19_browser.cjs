@@ -855,8 +855,25 @@ function assertStandalonePointerForward(actual,arrived,destination,expectedHeadi
         valid:!!(r&&root&&owner&&sample.hash==='#page=tips'&&innerWidth===1363&&innerHeight===936&&(!vv||vv.scale===1)&&sample.focus&&sample.activeId===id&&sample.key===expectedKey&&Number.isInteger(sample.index)&&sample.hit&&target&&el.contains(target)&&r.width>0&&r.height>0&&r.top>=sample.edge-.5&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&Math.abs(root.scrollTop-sample.y)<=1&&root.scrollHeight-root.clientHeight>=40)};
       };
       const describe=c=>({sample:c.sample,viewport:c.viewport,rootTop:c.rootTop,rootSpan:c.rootSpan,rect:c.rect,valid:c.valid,target:{tag:c.target?.tagName??null,id:c.target?.id||null},root:{tag:c.root?.tagName??null,id:c.root?.id||null}});
+      // Preserve all raw viewport observations. Firefox can report a fractional
+      // visualViewport.offsetTop drift within one rendered device-pixel row.
+      // Compare only this vertical offset in nearest-device-pixel coordinates;
+      // leave the other nine fields (including offsetLeft, scale and DPR) exact.
+      // Never grant equivalence at an ambiguous half-pixel rounding boundary.
+      const sameViewport=(a,b)=>{
+       if(JSON.stringify(a.slice(0,9))!==JSON.stringify(b.slice(0,9)))return false;
+       const x=a[9],y=b[9],dpr=a[4];
+       if(!Number.isFinite(dpr)||dpr<=0)return false;
+       if(x===null||y===null)return x===null&&y===null&&a.slice(5,9).every(v=>v===null);
+       if(a[7]!==1||!Number.isFinite(x)||!Number.isFinite(y))return false;
+       const px=x*dpr,py=y*dpr,rx=Math.round(px),ry=Math.round(py);
+       if(!Number.isSafeInteger(rx)||!Number.isSafeInteger(ry))return false;
+       if(x===y)return true;
+       const tie=v=>Math.abs(v-Math.trunc(v))===.5;
+       return !tie(px)&&!tie(py)&&rx===ry;
+      };
       const same=(a,b)=>a.valid&&b.valid&&a.el===b.el&&a.root===b.root&&a.target===b.target&&a.owner===b.owner&&
-       JSON.stringify(a.viewport)===JSON.stringify(b.viewport)&&JSON.stringify(a.history)===JSON.stringify(b.history)&&a.rootSpan===b.rootSpan&&
+       sameViewport(a.viewport,b.viewport)&&JSON.stringify(a.history)===JSON.stringify(b.history)&&a.rootSpan===b.rootSpan&&
        a.rect.every((x,i)=>Math.abs(x-b.rect[i])<=.25)&&Math.abs(a.sample.docTop-b.sample.docTop)<=.25;
       const current=capture(),previous=window.kocSequentialGeometry;
       const baseline=previous?.baseline||current;

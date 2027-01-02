@@ -808,16 +808,58 @@ let focused=0;
 const focusNode={};
 const toggle={setAttribute(k,v){flag[k]=v;},focus(){focused++;}};
 const panel={contains(node){return node===focusNode;}};
-const row={querySelector(sel){return sel==='.toggle-label'?toggle:sel==='.entry-detail'?panel:null;},querySelectorAll(sel){assert.equal(sel,'.client-numeric[open]');return [];},classList:{contains(n){return classes.has(n);},remove(n){classes.delete(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
+const legacyDrawer={open:false},currentDrawer={open:false},queried=[],loaded=[];
+const row={querySelector(sel){return sel==='.toggle-label'?toggle:sel==='.entry-detail'?panel:null;},
+ querySelectorAll(sel){
+  queried.push(sel);
+  if(sel==='.client-numeric[open]')return legacyDrawer.open?[legacyDrawer]:[];
+  assert.equal(sel,'[data-current-gem-owner][open]');
+  return currentDrawer.open?[currentDrawer]:[];
+ },
+ classList:{contains(n){return classes.has(n);},remove(n){classes.delete(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
 // This isolated disclosure fixture represents inline/mobile. Wide rail and resize behavior are checked in a real browser.
+const disclosureWindowListeners=new Map(),clearedPagehideTimers=[];
+let pagehideAborts=0;
+const pagehideOwner={unboundTimer:41,guard:{abort(){pagehideAborts++;}}};
 const toggleVM=vm.createContext({
- window:{addEventListener(type,callback){assert.equal(type,'resize');assert.equal(typeof callback,'function');}},
+ window:{addEventListener(type,callback,options){
+  assert.ok(type==='resize'||type==='pagehide','exact disclosure source window listener');
+  assert.equal(typeof callback,'function');assert.equal(disclosureWindowListeners.has(type),false);
+  if(type==='resize')assert.equal(options,undefined);
+  else {assert.equal(options?.capture,true);assert.equal(Object.keys(options).join(','),'capture');}
+  disclosureWindowListeners.set(type,callback);
+ }},
+ clearTimeout(timer){assert.equal(timer,pagehideOwner.unboundTimer);clearedPagehideTimers.push(timer);},
+ pagehideOwner,
  document:{activeElement:focusNode,addEventListener(type,callback){assert.equal(type,'focusin');assert.equal(typeof callback,'function');}},
+ loadClientNumbers(drawer){assert.equal(drawer,legacyDrawer);assert.equal(drawer.open,true);assert.equal(classes.has('open'),true);loaded.push('legacy');},
+ loadCurrentGemNumbers(drawer){assert.equal(drawer,currentDrawer);assert.equal(drawer.open,true);assert.equal(classes.has('open'),true);loaded.push('current');},
  matchMedia(query){assert.equal(query,'(min-width: 900px) and (hover: hover) and (pointer: fine)');return {matches:false,addEventListener(type,callback){assert.equal(type,'change');assert.equal(typeof callback,'function');}};},
 });
 vm.runInContext(discloseScript,toggleVM);
+assert.deepEqual([...disclosureWindowListeners.keys()],['resize','pagehide']);
+assert.throws(()=>toggleVM.window.addEventListener('hashchange',()=>{}));
+assert.throws(()=>toggleVM.window.addEventListener('resize',()=>{}));
+const pagehide=disclosureWindowListeners.get('pagehide');
+pagehide();assert.equal(pagehideAborts,0);assert.deepEqual(clearedPagehideTimers,[]);
+vm.runInContext('cataloguePagesPending=pagehideOwner;cataloguePagesChoice=pagehideOwner;cataloguePagesArrival={origin:{serial:1}};',toggleVM);
+pagehide();assert.equal(pagehideAborts,1);assert.deepEqual(clearedPagehideTimers,[41]);
+assert.equal(vm.runInContext('cataloguePagesPending===null&&cataloguePagesChoice===null&&cataloguePagesArrival===null',toggleVM),true);
+pagehide();assert.equal(pagehideAborts,1);assert.deepEqual(clearedPagehideTimers,[41]);
 toggleVM.setEntryOpen(row,true);assert.equal(classes.has('open'),true);assert.equal(flag['aria-expanded'],'true');
 toggleVM.setEntryOpen(row,false);assert.equal(classes.has('open'),false);assert.equal(flag['aria-expanded'],'false');assert.equal(focused,1);
+const wantedQueries=['.client-numeric[open]','[data-current-gem-owner][open]'];
+assert.deepEqual(queried,wantedQueries);assert.deepEqual(loaded,[]);
+for(const [legacy,current,expected] of [[true,false,['legacy']],[false,true,['current']],[true,true,['legacy','current']]]){
+ legacyDrawer.open=legacy;currentDrawer.open=current;queried.length=loaded.length=0;
+ const beforeFocus=focused;
+ toggleVM.setEntryOpen(row,true);
+ assert.equal(classes.has('open'),true);assert.equal(flag['aria-expanded'],'true');
+ assert.deepEqual(queried,wantedQueries);assert.deepEqual(loaded,expected);assert.equal(focused,beforeFocus);
+ toggleVM.setEntryOpen(row,false);
+ assert.equal(classes.has('open'),false);assert.equal(flag['aria-expanded'],'false');assert.equal(focused,beforeFocus+1);
+ assert.deepEqual(queried,wantedQueries);assert.deepEqual(loaded,expected);
+}
 assert.doesNotMatch(html,/<div class="entry-main" tabindex=/);
 assert.match(html,/aria-controls="entry-details-\$\{viewKey\}-\$\{esc\(r\.id\)\}"/);
 assert.match(html,/id="mobile-pages-toggle"[^>]+aria-controls="sidebar" aria-expanded="false"/);

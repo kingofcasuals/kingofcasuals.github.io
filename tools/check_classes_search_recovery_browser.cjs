@@ -176,18 +176,49 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   // Previously generated direct future-history hashes must reveal the
   // enclosing optional group before the original exact heading focus.
   const futureHistoryNames=['Marauder (3 Ascendancies TBD)','Templar (3 Ascendancies TBD)'];
-  const checkFutureHistory=async(name)=>{
+  // Failure-only bounded witness. No action, text, URL or browser identity is logged.
+  const futureHistoryFailure=async(stage,id)=>{
+   let timer;
+   try{
+    const snapshot=await Promise.race([
+     page.evaluate(id=>{
+      const panel=document.getElementById(id),box=panel?.closest('.asc-box'),e=box?.querySelector('.asc-head');
+      const r=e?.getBoundingClientRect();
+      const finite=n=>Number.isFinite(n)?n:null;
+      const header=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+      const hit=!!r&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      const road=document.querySelector('#page-classes.active #class-future-roadmap');
+      const flags=road?[...road.querySelectorAll('#cls-unreleased .asc-head')].slice(0,2).map(x=>x.getAttribute('aria-expanded')==='true'):[];
+      return {routeMatches:location.hash==='#'+id,roadmapOpen:!!road?.open,flags,
+       panelPresent:!!panel,headingPresent:!!e,connected:!!e?.isConnected,focus:!!e&&document.activeElement===e,
+       positiveWidth:!!r&&r.width>0,positiveHeight:!!r&&r.height>0,topClear:!!r&&r.top>=header-.5,bottomClear:!!r&&r.bottom<=innerHeight+.5,hit,
+       rect:r?[r.left,r.top,r.right,r.bottom,r.width,r.height].map(finite):null,
+       stickyBottom:finite(header),viewport:[innerWidth,innerHeight].map(finite),scroll:[scrollX,scrollY].map(finite),
+       documentHeight:finite(document.documentElement.scrollHeight),
+       activeIsBody:document.activeElement===document.body,
+       activeIsPanel:!!panel&&document.activeElement===panel,
+       activeIsOtherHeading:!!document.activeElement?.matches('.asc-head')&&document.activeElement!==e};
+     },id).catch(()=>null),
+     new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})
+    ]);
+    console.log('CLASS_FUTURE_HISTORY_FAILURE',stage,JSON.stringify(snapshot));
+   }catch{/* Diagnostic must not replace the original failure. */}
+   finally{clearTimeout(timer);}
+  };
+  const checkFutureHistory=async(name,stage)=>{
    const id='asc-history-cls-unreleased-'+encodeURIComponent(name);
    await page.waitForURL(base+'#'+id);
    const panel=placeholder.locator('[id='+JSON.stringify(id)+']');
    await panel.waitFor();assert.equal(await future.getAttribute('open'),'');
    const opener=placeholder.getByRole('button',{name:'History for '+name,exact:true});
    assert.equal(await opener.getAttribute('aria-expanded'),'true');
+   try{
    await page.waitForFunction(id=>{
     const e=document.getElementById(id)?.closest('.asc-box')?.querySelector('.asc-head');if(!e)return false;
     const r=e.getBoundingClientRect(),header=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
     return document.activeElement===e&&r.width>0&&r.height>0&&r.top>=header-.5&&r.bottom<=innerHeight+.5&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    },id);
+   }catch(error){await futureHistoryFailure(stage,id);throw error;}
    assert.match(await panel.innerText(),/Not yet released in 1.0.0/);
    assert.deepEqual(await placeholder.locator('.asc-head').evaluateAll(es=>es.map(e=>e.getAttribute('aria-expanded'))),futureHistoryNames.map(n=>n===name?'true':'false'));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -195,12 +226,12 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   for(const name of futureHistoryNames){
    await page.goBack();await page.waitForURL(base+'#page=classes');
    await search.fill('Knight');await search.clear();assert.equal(await future.getAttribute('open'),null);
-   await page.goto(base+'#asc-history-cls-unreleased-'+encodeURIComponent(name));await checkFutureHistory(name);
+   await page.goto(base+'#asc-history-cls-unreleased-'+encodeURIComponent(name));await checkFutureHistory(name,name===futureHistoryNames[0]?'warm-marauder':'warm-templar');
   }
   if(width===1920){
    // Same existing browser/page, separate cold direct visit with no stale
    // disclosure state or prior class renderer.
-   await page.goto('about:blank');await page.goto(base+'#asc-history-cls-unreleased-'+encodeURIComponent(futureHistoryNames[0]));await checkFutureHistory(futureHistoryNames[0]);
+   await page.goto('about:blank');await page.goto(base+'#asc-history-cls-unreleased-'+encodeURIComponent(futureHistoryNames[0]));await checkFutureHistory(futureHistoryNames[0],'cold-marauder');
    // Fresh Home entry, same browser/page. The persistent top P3 keyboard
    // route is independent of the Home playstyle and sidebar owner paths.
    await page.goto('about:blank');await page.goto(base);

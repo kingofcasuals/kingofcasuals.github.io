@@ -132,7 +132,7 @@ const base=new URL('/',process.argv[2]).href;
    const numericManifest=require('../docs/poe2/numeric-manifest.json'),ledgerRows=require('../docs/poe2/ledger.json').entries;
    // The archive's gem filter excludes numeric profiles belonging to Unique items.
    const numericTotal=ledgerRows.filter(e=>e.ver.startsWith('0.')&&['Skills','Support Gems'].includes(e.cat)&&/^(Checked|Confirmed)/.test(e.source_status)&&Boolean(numericManifest[e.ver]?.records?.[e.id])).length;
-   assert.ok((await numericStatus.innerText()).startsWith('Selected patches: '+numericTotal+' gems with numbers from patch notes'));
+   assert.ok((await numericStatus.innerText()).startsWith('Selected patches: '+numericTotal+' gem records with numbers from the selected patch notes.'));
    await category.selectOption('Weapons');await blocked('Weapons');
    const expectedWeapons=ledgerRows.filter(e=>e.ver.startsWith('0.')&&(e.cat==='Weapons'||e.cat==='Unique Items'&&e.weapon_family?.length)).map(e=>e.id).sort();
    const shownWeapons=(await desktopRows.evaluateAll(rows=>rows.map(r=>r.dataset.eid))).sort();

@@ -34,13 +34,28 @@ if(!archive){
   await detail.locator('a[href="./passive-map/?inspect='+id+'"]').waitFor();
   a.deepEqual(await mapLink.evaluate(el=>[el.href,el.target,el.rel,el.textContent]),[dest,'_blank','noopener','Show this passive on map ↗']);
   await p.bringToFront();await mapLink.scrollIntoViewIfNeeded();await mapLink.focus();
-  const before=await p.evaluate(()=>{
+  // Keep the original state read and assertion. Extra observations share its
+  // existing evaluation, and are reported only if the exact scroll check fails.
+  const sourceState=nodeId=>{
    const d=document.querySelector('#passive-export-viewer-101');
-   return {hash:location.hash,length:history.length,y:scrollY,query:d.querySelector('[data-export-query]').value,
+   const state={hash:location.hash,length:history.length,y:scrollY,query:d.querySelector('[data-export-query]').value,
     category:d.querySelector('[data-export-category]').value,count:d.querySelector('[data-export-count]').textContent,
     selected:d.querySelector('[aria-current="true"]')?.dataset.exportChoice??null,detail:d.querySelector('[data-export-detail]').innerText,
     active:document.activeElement.getAttribute('href')};
-  });
+   const link=d.querySelector('[data-export-detail] a[href="./passive-map/?inspect='+nodeId+'"]');
+   const r=link?.getBoundingClientRect(),root=document.scrollingElement,v=window.visualViewport;
+   const target=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),observedY=scrollY;
+   const diagnostic={hash:state.hash,y:state.y,observedY,rect:r?[r.left,r.top,r.right,r.bottom,r.width,r.height]:null,
+    docTop:r?r.top+observedY:null,focused:document.activeElement===link,activeTag:document.activeElement?.tagName??null,activeExactHref:state.active==='./passive-map/?inspect='+nodeId,
+    linkHit:!!(link&&target&&link.contains(target)),hitTag:target?.tagName??null,
+    visible:!!(r&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth),
+    visibilityState:document.visibilityState,hasFocus:document.hasFocus(),
+    viewport:[innerWidth,innerHeight,document.documentElement.clientWidth,document.documentElement.clientHeight,devicePixelRatio,
+     v?.width??null,v?.height??null,v?.scale??null,v?.offsetLeft??null,v?.offsetTop??null],
+    root:root?{tag:root.tagName,top:root.scrollTop,span:root.scrollHeight-root.clientHeight}:null};
+   return {state,diagnostic};
+  };
+  const {state:before,diagnostic:beforeDiagnostic}=await p.evaluate(sourceState,id);
   a.equal(before.active,'./passive-map/?inspect='+id);
   const requests=[];const note=r=>{if(/\/passive-map\/planner-(?:graph|engine|loader|summary)[.]/.test(new URL(r.url()).pathname))requests.push(r.url());};
   context.on('request',note);let child;
@@ -89,14 +104,8 @@ if(!archive){
    a.equal(await child.evaluate(k=>localStorage.getItem(k),key),draft);
   }finally{context.off('request',note);if(child)await child.close();}
   await p.bringToFront();
-  const after=await p.evaluate(()=>{
-   const d=document.querySelector('#passive-export-viewer-101');
-   return {hash:location.hash,length:history.length,y:scrollY,query:d.querySelector('[data-export-query]').value,
-    category:d.querySelector('[data-export-category]').value,count:d.querySelector('[data-export-count]').textContent,
-    selected:d.querySelector('[aria-current="true"]')?.dataset.exportChoice??null,detail:d.querySelector('[data-export-detail]').innerText,
-    active:document.activeElement.getAttribute('href')};
-  });
-  a.ok(Math.abs(before.y-after.y)<=1);
+  const {state:after,diagnostic:afterDiagnostic}=await p.evaluate(sourceState,id);
+  a.ok(Math.abs(before.y-after.y)<=1,'Passive text source scroll after inspection tab close: '+JSON.stringify({w,nodeId:id,before:beforeDiagnostic,after:afterDiagnostic}));
   a.deepEqual({...after,y:before.y},before);
  }
 }

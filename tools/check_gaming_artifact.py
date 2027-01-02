@@ -19,6 +19,7 @@ from item_range_observations import PATH as RANGE_OBSERVATIONS
 from item_consumable_charge_observations import PATH as CHARGE_OBSERVATIONS
 from item_before_comparisons import PATH as BEFORE_COMPARISONS
 from client_numeric_assets import ASSET as CLIENT_NUMERIC_ASSET, assemble_client_numeric
+from current_gem_assets import ASSET as CURRENT_GEM_ASSET, RETAINED_PUBLIC_PINS as CURRENT_GEM_PINS, assemble_current_gems, selftest as current_gem_selftest
 from guide_assets import RETAINED_ASSET, RETAINED_VIEW, RETAINED_SUGGESTIONS, entry_art_files, reassemble
 from gem_engraving import ASSET as ENGRAVING_ASSET, INPUT as ENGRAVING_INPUT, payload as engraving_payload
 
@@ -542,6 +543,12 @@ def check(artifact, authored):
     require(set(client_numeric)=={rel for rel in assets if CLIENT_NUMERIC_ASSET.fullmatch(rel)} and
             all((artifact/rel).read_bytes()==payload for rel,payload in client_numeric.items()),
             "Published client numeric assets differ from reviewed source")
+    _, current_bindings, current_gems = assemble_current_gems(authored, b)
+    require(set(current_gems)=={rel for rel in assets if CURRENT_GEM_ASSET.fullmatch(rel)} and
+            all((artifact/rel).read_bytes()==payload for rel,payload in current_gems.items()),
+            "Published current gem assets differ from reviewed source")
+    if current_gems:
+        current_gem_selftest(current_gems, current_bindings, b)
     engraving = {rel for rel in assets if ENGRAVING_ASSET.fullmatch(rel)}
     if (authored / ENGRAVING_INPUT).exists():
         rel, data = engraving_payload(authored,b)
@@ -815,7 +822,10 @@ def check(artifact, authored):
                 linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or PASSIVE_MAP_ASSET.fullmatch(rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or RETAINED_SUGGESTIONS.fullmatch(rel) or BACKDROP.fullmatch(rel) or HOME_EVENT_ART_PATH.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 client_asset = CLIENT_NUMERIC_ASSET.fullmatch(rel)
                 engraving_asset = ENGRAVING_ASSET.fullmatch(rel)
-                digest = retained[4] if retained else linked[1] if linked else client_asset[3] if client_asset else engraving_asset[1] if engraving_asset else None
+                current_pin = CURRENT_GEM_PINS.get(rel)
+                if current_pin:
+                    require(f.stat().st_size==current_pin[0], f"Unexpected retained current gem size: {rel}")
+                digest = retained[4] if retained else linked[1] if linked else client_asset[3] if client_asset else engraving_asset[1] if engraving_asset else current_pin[1] if current_pin else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
             actual.add(rel)
