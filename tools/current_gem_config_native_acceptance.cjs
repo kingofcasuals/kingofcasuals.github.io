@@ -51,8 +51,8 @@ function readProfiles(root){
  const man=read(root,'data/current-gems/manifest.'+cur.gemManifest.sha256+'.json');A.equal(man.length,cur.gemManifest.bytes);A.equal(sha(man),cur.gemManifest.sha256);
  for(const [k,v] of Object.entries(cur.views))A.equal(sha(read(root,'views/'+k+'.'+v+'.html')),v);
  for(const rel of ['tools/current_gem_config_native_acceptance.cjs','tools/fixtures/current-gem-config-prior-v1/manifest.json','tools/fixtures/current-gem-config-prior-v1/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
- const v2=readV2Profile(root),v2next=readNextV2Profile(root,v2),v2688=read688V2Profile(root,v2next);
- return {prior:out,v2,v2next,v2688,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
+ const v2=readV2Profile(root),v2next=readNextV2Profile(root,v2),v2688=read688V2Profile(root,v2next),v2690=read690V2Profile(root,v2688);
+ return {prior:out,v2,v2next,v2688,v2690,current:{text:currentText,...currentMarker,manifest:JSON.parse(man),config,app},mixed:{...mixed,bytes:mixedBytes},root};
 }
 function mime(rel){if(rel==='index.html'||rel.endsWith('.html'))return 'text/html; charset=utf-8';if(rel.endsWith('.js'))return 'application/javascript; charset=utf-8';if(rel.endsWith('.json'))return 'application/json; charset=utf-8';throw Error('unsupported prior packed MIME '+rel)}
 function servePrior(r,profile,base){
@@ -168,7 +168,7 @@ async function nativeConfig(browser,engine,base,profiles){
   const currentPaths=['data/current-gems/manifest.'+cur.map.gemManifest.sha256+'.json',...ids.map(([owner])=>{const rid=owner==='p100-sk-lightning-arrow'?'rg101-c55540efd64d24b01fb15258':'rg101-d019aadf0bd0ffa48b594a73';const row=cur.manifest.roster.find(x=>x.id===rid);A.ok(row);return 'data/current-gems/'+row.bucket+'.'+cur.manifest.groups[row.bucket].sha256+'.json'})];
   const drawer=(p,id)=>p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] details[data-current-gem-owner="'+id+'"]');
   const enter=async(h,[id,name,amount])=>{const d=drawer(h.p,id);await d.waitFor();A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');const table=d.getByRole('table',{name:name+' current gem stats · 1.0.1',exact:true});await table.waitFor();A.equal(await table.getByRole('rowheader',{name:'Mana cost',exact:true}).locator('..').getByRole('cell').innerText(),amount+' Mana');A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
-  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if([...Object.values(profiles.prior),profiles.v2,profiles.v2next,profiles.v2688].some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
+  try{await allow(c,r=>{const pr=assign.get(r.request().frame().page());if(pr)return servePrior(r,pr,base);const rel=routePath(r.request());if([...Object.values(profiles.prior),profiles.v2,profiles.v2next,profiles.v2688,profiles.v2690].some(p=>p.local.has(rel))&&!fs.existsSync(path.join(profiles.root,rel)))return r.abort();return r.continue()});
    const oldA=await page(profiles.prior['682']),oldB=await page(profiles.prior['683']),oldC=await page(profiles.prior['684']);
    for(const h of [oldA,oldB,oldC]){await h.p.goto(base+'#'+ids[0][0]);await drawer(h.p,ids[0][0]).waitFor();A.deepEqual(h.t.data(),[]);A.equal(await h.p.locator('script[src="'+h.profile.map.app+'"]').count(),1)}
    const oldV2=await page(profiles.v2),charged='p100-support-review-charged-sparks';
@@ -204,6 +204,35 @@ async function nativeConfig(browser,engine,base,profiles){
     A.equal(await waveDrawer(h).count(),0);A.deepEqual(h.t.data(),expectedPaths);A.deepEqual(h.t.errors,[]);
    };
    await openWaveSearch(old688,profiles.v2688.map);
+   const old690=await page(profiles.v2690),arcticOwner='sg-28d872fdd6921885',arcticName='Arctic Howl',arcticRoute='#page=search-roadmap';
+   const arcticCard=h=>h.p.locator('#page-search-roadmap.active #container-global [data-eid="'+arcticOwner+'"]');
+   const arcticOpener=h=>arcticCard(h).locator('.toggle-label');
+   const arcticDrawer=h=>drawer(h.p,arcticOwner);
+   const arcticFilters=async h=>{
+    A.equal(new URL(h.p.url()).hash,arcticRoute);
+    A.equal(await h.p.locator('#search-global').inputValue(),arcticName);
+    A.equal(await h.p.locator('#cat-global').inputValue(),'ALL');
+    A.equal(await h.p.locator('#source-global').inputValue(),'ALL_NUMBERS');
+   };
+   const openArcticSearch=async(h,map)=>{
+    await h.p.goto(base+arcticRoute);await h.p.locator('#page-search-roadmap.active').waitFor();
+    await h.p.locator('#cat-global').selectOption('ALL');await h.p.locator('#source-global').selectOption('ALL_NUMBERS');await h.p.locator('#search-global').fill(arcticName);
+    const opener=arcticOpener(h);await opener.waitFor();await arcticFilters(h);
+    A.equal(await arcticCard(h).count(),1);A.equal(await opener.getAttribute('aria-expanded'),'false');A.deepEqual(h.t.data(),[]);
+    for(const [src,sri] of [[map.config,map.configSri],[map.ledger,map.ledgerSri],[map.app,map.sri]])
+     A.equal(await h.p.locator('script[src="'+src+'"][integrity="'+sri+'"]').count(),1);
+    await opener.press('Enter');await arcticDrawer(h).waitFor();await arcticFilters(h);
+    A.equal(await opener.evaluate(e=>document.activeElement===e),true);
+    A.equal(await opener.getAttribute('aria-expanded'),'true');A.equal(await arcticDrawer(h).evaluate(n=>!n.open),true);
+    A.deepEqual(h.t.data(),[]);A.deepEqual(h.t.errors,[]);
+   };
+   const backArcticSearch=async(h,expectedPaths)=>{
+    await h.p.goBack();const opener=arcticOpener(h);await opener.waitFor();
+    await h.p.waitForFunction(n=>document.activeElement===n,await opener.elementHandle());await arcticFilters(h);
+    A.equal(await arcticCard(h).count(),1);A.equal(await opener.getAttribute('aria-expanded'),'false');
+    A.equal(await arcticDrawer(h).count(),0);A.deepEqual(h.t.data(),expectedPaths);A.deepEqual(h.t.errors,[]);
+   };
+   await openArcticSearch(old690,profiles.v2690.map);
    const fresh=await page(null);await fresh.p.goto(base+'#'+ids[0][0]);await drawer(fresh.p,ids[0][0]).waitFor();A.deepEqual(fresh.t.data(),[]);A.equal(await fresh.p.locator('script[src="'+cur.map.config+'"]').count(),1);
    for(const h of [oldA,oldB,oldC,fresh]){await enter(h,ids[0]);await h.p.goto(base+'#'+ids[1][0]);await enter(h,ids[1]);A.deepEqual(h.t.data(),h.profile?dataPaths(h.profile):currentPaths);await h.p.goBack();await drawer(h.p,ids[0][0]).waitFor();A.equal(new URL(h.p.url()).hash,'#'+ids[0][0]);A.deepEqual(h.t.errors,[])}
    // Both V2 documents coexist before first numeric fetch; exact historical and new paths stay separate.
@@ -233,6 +262,18 @@ async function nativeConfig(browser,engine,base,profiles){
    A.deepEqual(await waveOfFrost(rollback688,profiles.v2688,cur,true),waveOld);A.deepEqual(rollback688.t.data(),waveOld);A.deepEqual(rollback688.t.errors,[]);
    await backWaveSearch(rollback688,waveOld);
    A.deepEqual(old688.t.errors,[]);A.deepEqual(fresh688.t.errors,[]);
+   // Actual #690 data-only successor keeps application, ledger and CSS byte-identical.
+   A.equal(profiles.v2690.map.app,cur.map.app);A.equal(profiles.v2690.map.sri,cur.map.sri);A.equal(profiles.v2690.map.ledger,cur.map.ledger);A.equal(profiles.v2690.map.ledgerSri,cur.map.ledgerSri);
+   const cssPins=text=>[...text.matchAll(/<link[^>]+href="(\.\/assets\/guide\.[a-f0-9]{64}\.css)"[^>]+integrity="([^"]+)"[^>]*>/g)].map(x=>[x[1],x[2]]);
+   const cssNew=cssPins(cur.text),cssOld=cssPins(profiles.v2690.text);A.equal(cssNew.length,1);A.deepEqual(cssOld,cssNew);const [cssPath,cssSri]=cssNew[0];A.equal(sri(profiles.v2690.read(cssPath.slice(2))),cssSri);A.equal(sri(read(profiles.root,cssPath.slice(2))),cssSri);
+   A.notEqual(profiles.v2690.map.config,cur.map.config);A.notDeepEqual(profiles.v2690.map.gemManifest,cur.map.gemManifest);
+   const fresh690=await page(null);await openArcticSearch(fresh690,cur.map);
+   const arcticOld=await arcticHowl(old690,profiles.v2690,cur,true),arcticNew=await arcticHowl(fresh690,null,cur,false);
+   A.notEqual(arcticOld[0],arcticNew[0]);A.notEqual(arcticOld[1],arcticNew[1]);A.deepEqual(old690.t.data(),arcticOld);A.deepEqual(fresh690.t.data(),arcticNew);
+   await backArcticSearch(old690,arcticOld);await backArcticSearch(fresh690,arcticNew);
+   const rollback690=await page(profiles.v2690);await openArcticSearch(rollback690,profiles.v2690.map);
+   A.deepEqual(await arcticHowl(rollback690,profiles.v2690,cur,true),arcticOld);A.deepEqual(rollback690.t.data(),arcticOld);await backArcticSearch(rollback690,arcticOld);
+   A.deepEqual(old690.t.errors,[]);A.deepEqual(fresh690.t.errors,[]);A.deepEqual(rollback690.t.errors,[]);
    const rollback=await page(profiles.prior['684']);await rollback.p.goto(base+'#'+ids[1][0]);await enter(rollback,ids[1]);A.deepEqual(rollback.t.data(),[dataPaths(rollback.profile)[0],dataPaths(rollback.profile)[2]]);A.equal(await rollback.p.locator('script[src="'+rollback.profile.map.app+'"]').count(),1);A.deepEqual(rollback.t.errors,[]);
    await fresh.p.goto(base+'#'+ids[1][0]);await enter(fresh,ids[1]);A.deepEqual(fresh.t.data(),currentPaths);A.deepEqual(fresh.t.errors,[]);
   }finally{await c.close()}
@@ -385,6 +426,52 @@ async function waveOfFrost(h,profile,cur,old){
  for(const [lv,cost,damage,bonus] of [['1','14 Mana','75%','250%'],['10','42 Mana','148%','385%'],['20','100 Mana','272%','535%']]){
   await level.selectOption(lv);A.equal(await value(mana),cost);A.equal(await value(attack),damage);A.equal(await table.locator('tbody tr').count(),old?2:5);
   for(const [label,want,condition] of [['Wave length','6 metres','Primary wave.'],['More Freeze buildup',bonus,'Primary wave hits.'],['More Chill magnitude',bonus,'Chill inflicted by primary wave hits.']]){
+   const r=effect(label);if(old)A.equal(await r.count(),0);else{A.equal(await value(r),want);A.equal(await r.locator('.source-tag').first().innerText(),condition)}
+  }
+ }
+ A.equal(await d.getByRole('link',{name:'RePoE 1.0.1.2.3 ↗',exact:true}).count(),1);A.ok(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ return paths;
+}
+
+const V2690={"artifact":"dcc5313410faa21925af8cc193ae7c93f259504fc68dfaee525ed791b0f6cafe","manifest":{"bytes":4038,"sha256":"65a7a5f7538c1b1ba0042b320d14761becc36b1fce2806fe63aaa69dd6600518","git":"32f40b96e8804d0c5430e059272b0cd434f8fcb0"},"pack":{"bytes":171557,"sha256":"c7ea41b23555d8985ddcd1f663a842efbf73d04b7ecfcc7b29e090a67df23e9a","git":"43d1b17faed04cb0fc4503bf6adea5a0d00a294d"},"raw":{"bytes":939647,"sha256":"cceb40806be6a5390605192c014baf29aa0986212b3b2e4fc13ddc39fbaf7648","git":"e639fae3a4bd4ce872ecbc68b3637d4511dae8d3"}};
+function read690V2Profile(root,previous){
+ const d=path.join(__dirname,'fixtures','current-gem-config-prior-v2-690'),mf=read(d,'manifest.json'),packed=read(d,'closure.concat.gz');
+ pinned(mf,V2690.manifest);pinned(packed,V2690.pack);A.deepEqual(fs.readdirSync(d).sort(),['closure.concat.gz','manifest.json']);
+ const m=JSON.parse(mf);A.equal(m.schema,2);A.equal(m.artifact,V2690.artifact);A.equal(m.files,2907);A.equal(m.members.length,11);A.equal(Object.keys(m.borrowed).length,12);A.equal(previous.id,'688');A.equal(previous.local.size,23);
+ const raw=zlib.gunzipSync(packed,{maxOutputLength:m.pack.bytes});pinned(raw,V2690.raw);
+ const inventory={},local=new Map();
+ function add(k,b,p,stored){A.ok(!Object.hasOwn(inventory,k));A.deepEqual([b.length,sha(b)],p);if(k!=='index.html'&&stored)A.ok(k.includes(p[1]));inventory[k]=p;if(stored)local.set(k,b)}
+ for(const [k,p] of Object.entries(previous.inventory))if(!previous.local.has(k))add(k,previous.read(k),p,false);
+ A.equal(Object.keys(inventory).length,2884);
+ for(const [k,p] of Object.entries(m.borrowed)){A.ok(previous.local.has(k));add(k,previous.read(k),p,true)}
+ let off=0;
+ for(const [k,n,h] of m.members){A.ok(Number.isSafeInteger(n)&&n>0&&off+n<=raw.length);A.match(k,/^(?:index\.html|assets\/(?:guide|ledger|current-gems)\.[0-9a-f]{64}\.js|data\/current-gems\/(?:manifest|[0-3]|[45][01]|[6-9a-f])\.[0-9a-f]{64}\.json)$/);const b=raw.subarray(off,off+n);off+=n;add(k,b,[n,h],true)}
+ A.equal(off,raw.length);A.equal(Object.keys(inventory).length,m.files);A.equal(sha(Buffer.from(JSON.stringify(Object.keys(inventory).sort().map(k=>[k,inventory[k][1]])))),m.artifact);
+ const p={id:'690',inventory,local,has:k=>Object.hasOwn(inventory,k),read(k){A.ok(Object.hasOwn(inventory,k));const b=local.get(k)||read(root,k);A.deepEqual([b.length,sha(b)],inventory[k]);return b}};
+ const t=p.read('index.html').toString('utf8'),mk=marker(t,2),ss=tags(t),b=mk.map;A.deepEqual(Object.keys(b),['app','sri','ledger','ledgerSri','config','configSri','gemManifest','views']);A.deepEqual(ss,[[b.config,b.configSri],[b.ledger,b.ledgerSri],[b.app,b.sri]]);A.equal([...t.matchAll(/<script(?:\s|>)/g)].length,4);
+ for(const [u,i] of ss){const bytes=p.read(u.slice(2));A.equal(sri(bytes),i);A.ok(u.includes(sha(bytes)))}
+ const man=p.read('data/current-gems/manifest.'+b.gemManifest.sha256+'.json');A.equal(man.length,b.gemManifest.bytes);A.equal(sha(man),b.gemManifest.sha256);
+ for(const [k,v] of Object.entries(b.views))A.equal(sha(p.read('views/'+k+'.'+v+'.html')),v);
+ for(const rel of ['tools/fixtures/current-gem-config-prior-v2-690/manifest.json','tools/fixtures/current-gem-config-prior-v2-690/closure.concat.gz'])A.equal(fs.existsSync(path.join(root,rel)),false);
+ return {...p,text:t,...mk,start:ss,manifest:JSON.parse(man)};
+}
+
+
+async function arcticHowl(h,profile,cur,old){
+ const owner='sg-28d872fdd6921885',rid='rg101-28d872fdd6921885fe9fec3b',m=profile?profile.manifest:cur.manifest,map=profile?profile.map:cur.map,row=m.roster.find(x=>x.id===rid);A.ok(row);
+ const paths=['data/current-gems/manifest.'+map.gemManifest.sha256+'.json','data/current-gems/'+row.bucket+'.'+m.groups[row.bucket].sha256+'.json'];
+ const d=h.p.locator('.page-view.active .entry-row.open[data-eid="'+owner+'"] details[data-current-gem-owner="'+owner+'"]');await d.waitFor();
+ A.equal(await d.evaluate(n=>!n.open),true);const summary=d.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');A.equal(await summary.evaluate(e=>document.activeElement===e),true);
+ const table=d.getByRole('table',{name:'Arctic Howl current gem stats · 1.0.1',exact:true});await table.waitFor();
+ const level=d.getByRole('combobox',{name:'Gem level',exact:true});A.equal(await level.count(),1);A.deepEqual(await level.locator('option').allTextContents(),Array.from({length:20},(_,i)=>String(i+1)));
+ const effect=(label)=>table.getByRole('rowheader',{name:new RegExp('^'+label+'(?:\\s|$)')});
+ const value=async(r)=>{A.equal(await r.count(),1);return r.locator('..').getByRole('cell').innerText()};
+ for(const [lv,cost,min,max] of [['1','19 Mana','5 Cold damage','8 Cold damage'],['10','46 Mana','43 Cold damage','64 Cold damage'],['20','85 Mana','186 Cold damage','279 Cold damage']]){
+  await level.selectOption(lv);A.equal(await value(table.getByRole('rowheader',{name:'Mana cost',exact:true})),cost);
+  A.equal(await value(effect('Base Warcry time')),'0.8 s');A.equal(await value(effect('Base cooldown')),'8 s');
+  A.equal(await effect('Base cooldown').locator('.source-tag').first().innerText(),'Spend one Endurance Charge to bypass the cooldown.');
+  A.equal(await table.locator('tbody tr').count(),old?3:7);
+  for(const [label,want,condition] of [['Warcry radius','5.5 metres','Werewolf howl.'],['Allied buff duration','8 s','If this howl Freezes an enemy or hits a Frozen enemy.'],['Minimum Cold damage of the howl',min,'The damaging howl itself; can Freeze Primed enemies but cannot cause Freeze buildup.'],['Maximum Cold damage of the howl',max,'The damaging howl itself; can Freeze Primed enemies but cannot cause Freeze buildup.']]){
    const r=effect(label);if(old)A.equal(await r.count(),0);else{A.equal(await value(r),want);A.equal(await r.locator('.source-tag').first().innerText(),condition)}
   }
  }
