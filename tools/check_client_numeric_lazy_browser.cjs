@@ -220,7 +220,13 @@ const historicalId='p100-sup-3';
   await p.locator('.page-view.active .entry-row.open[data-eid="p100-sup-new-multitrap"]').waitFor();
   assert.equal(await currentDrawer('p100-sup-new-multitrap').count(),0,'older Multitrap source row stays distinct');
   await p.goto(base+'#page=search-roadmap');await p.locator('#page-search-roadmap.active').waitFor();
+  // The earlier direct support route deliberately leaves Global Search scoped to Support Gems.
+  // Keep that native filter contract: explicitly browse all categories before looking up active gems.
+  const category=p.locator('#cat-global');
+  assert.equal(await category.inputValue(),'Support Gems');
+  await category.selectOption('ALL');
   await scope.selectOption('ALL_NUMBERS');
+  assert.equal(await category.inputValue(),'ALL');assert.equal(await scope.inputValue(),'ALL_NUMBERS');
   for(const [id,name,amount,lowest] of [['sg-917b46be8f9b3936','Archmage',100,null],['sg-4f581206453e88dd','Grim Feast',30,2]]){
    await query.fill(name);const card=p.locator('#container-global [data-eid="'+id+'"]'),opener=card.locator('.toggle-label');
    await opener.waitFor();await opener.press('Enter');
@@ -233,6 +239,7 @@ const historicalId='p100-sup-3';
    assert.equal(await card.locator('details[data-client-build="27351993"]').count(),1);
    await p.goBack();await opener.waitFor();await p.waitForFunction(n=>document.activeElement===n,await opener.elementHandle());
    assert.equal(await query.inputValue(),name);assert.equal(await scope.inputValue(),'ALL_NUMBERS');
+   assert.equal(await category.inputValue(),'ALL');
   }
   for(const [id,name,mana1,mana20,attack1,attack20] of [
    ['p100-sk-pounce','Pounce',15,102,'Not supplied','312%'],
@@ -269,7 +276,9 @@ const historicalId='p100-sup-3';
    ['sg-9b8a6ca1443f28ef','Multishot II',[['Supported skill damage','25% less'],['Supported skill speed','20% less']]],
    ['sg-fc8a48d2beda8d05','Lightning Rod',[['Maximum arrow duration','20 s'],['Maximum active arrows','10'],['Chains to arrow before it disappears','8']]]
   ]){
-   await p.goto(base+'#page=search-roadmap');await scope.selectOption('ALL_NUMBERS');await query.fill(name);
+   await p.goto(base+'#page=search-roadmap');await p.locator('#page-search-roadmap.active').waitFor();
+   assert.equal(await category.inputValue(),'ALL');
+   await scope.selectOption('ALL_NUMBERS');await query.fill(name);
    const card=p.locator('#container-global [data-eid="'+id+'"]'),opener=card.locator('.toggle-label');await opener.waitFor();
    await opener.press('Enter');const drawer=currentDrawer(id);await drawer.waitFor();
    assert.equal(await drawer.evaluate(n=>!n.open),true);
@@ -280,6 +289,7 @@ const historicalId='p100-sup-3';
    if(name!=='Lightning Rod')assert.equal(await drawer.getByRole('combobox',{name:'Gem level',exact:true}).count(),0);
    await p.goBack();await opener.waitFor();await p.waitForFunction(n=>document.activeElement===n,await opener.elementHandle());
    assert.equal(await query.inputValue(),name);assert.equal(await scope.inputValue(),'ALL_NUMBERS');
+   assert.equal(await category.inputValue(),'ALL');
   }
   console.log('PASS',engine,width,'lazy load, 503 keyboard retry, source links and exact values, historical separation, late response, digest mismatch and exact refresh');
   await p.close();
