@@ -235,6 +235,11 @@ if(require.main===module)(async()=>{
     assert.equal(await huntressFirst.count(),1);assert.equal(await huntressFirst.isVisible(),true);
     assert.equal(await huntressFirst.locator('a,button,input,select').count(),0,'existing plain names; no new actions');
     assert.equal(await chapter.locator('#cls-huntress .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Add parry or a companion one at a time so you can tell what actually helps.");
+    assert.equal(detailRows.find(row=>row.id==='cls-druid').coach[0],"First night: Using a talisman? Once both gems are usable, cast Volcano, then use Furious Slam on it while active for more projectiles. Prefer to stay casting? Try Entangle to slow enemies.");
+    const druidFirst=chapter.locator('#cls-druid .class-guide > div').filter({hasText:'First night:'});
+    assert.equal(await druidFirst.count(),1);assert.equal(await druidFirst.isVisible(),true);
+    assert.equal(await druidFirst.locator('a,button,input,select').count(),0,'existing plain names; no new actions');
+    assert.equal(await chapter.locator('#cls-druid .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: You don’t have to learn form swaps or totems on day one. Get comfortable with your first choice before adding more.");
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Before choosing Enhanced Effectiveness, check you still meet gear and gem requirements: 20% less Attributes, but their inherent bonuses are doubled. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],
