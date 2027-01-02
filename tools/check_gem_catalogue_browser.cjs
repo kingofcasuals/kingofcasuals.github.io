@@ -47,8 +47,9 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.equal(await checked().isChecked(),false,'normal patch results remain broad');
    await checked().check();
    const counts=Object.values(manifest['1.0.0'].records);
-   const full=counts.filter(coverage=>coverage==='complete').length;
-   assert.ok((await status().textContent()).includes('Patch 1.0.0: '+counts.length+' gems with numbers from patch notes ('+(counts.length-full)+' partial, '+full+' complete)'));
+   assert.deepEqual(await p.evaluate(()=>Object.values(NUMERIC_DETAILS['1.0.0'].records)),counts);
+   assert.ok((await status().textContent()).includes('Patch 1.0.0: '+counts.length+' gem records with numbers from the 1.0.0 patch notes.'));
+   assert.doesNotMatch(await status().textContent(),/\d+ partial, \d+ complete/);
    await checkAllPages('1.0.0');
    await search().fill('feeding frenzy ii');
    await active().locator('[data-eid="p100-sup-12-feeding-frenzy-ii"]').waitFor();
@@ -63,7 +64,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.equal(await active().getByRole('combobox',{name:'Patch version'}).inputValue(),'0.2.0');
    const olderCount=Object.keys(manifest['0.2.0'].records).length;
    assert.ok(olderCount>0,'published 0.2.0 profiles are present');
-   assert.ok((await status().textContent()).includes('Patch 0.2.0 (historical): '+olderCount+' gems with numbers from patch notes'));
+   assert.ok((await status().textContent()).includes('Patch 0.2.0 (historical): '+olderCount+' gem records with numbers from the 0.2.0 patch notes.'));
    const historical=await checkAllPages('0.2.0');
    assert.ok(historical.ids.includes('p020-sk-explosive-concoction')&&historical.ids.includes('p020-sk-poisonous-concoction'),
     'both pre-existing Concoction profiles remain visible');

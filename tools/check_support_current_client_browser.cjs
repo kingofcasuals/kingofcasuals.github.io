@@ -146,6 +146,12 @@ const base=new URL('/',process.argv[2]).href;
     const detail=row.locator('[data-current-support-roster-detail="1.0.1"]');
     const text=await paintedDetail('cs101-'+slug,name,'#page=search-roadmap',content);
     assert.match(text,content);
+    const current=row.locator('details[data-current-gem-owner]');
+    assert.equal(await current.count(),craft===null?0:1);
+    if(craft!==null){
+     assert.equal(await current.evaluate((d,id)=>!d.open&&d.dataset.currentGemOwner===id&&d.dataset.loadState===undefined,'cs101-'+slug),true);
+     assert.equal(await current.locator(':scope > summary').innerText(),'Current gem stats · 1.0.1');
+    }
     const keywordNotes={
      "concussive-spells":"Daze: The affected enemy takes 50% more Stun Buildup for 8 seconds by default.",
      "culling-strike-i":"Cull finishes low-Life enemies. Default thresholds: 10% of maximum Life for Rare enemies, 5% for Unique enemies. These are checked before the hit’s damage; modifiers can change them.",
@@ -196,7 +202,7 @@ const base=new URL('/',process.argv[2]).href;
     ['1.0.0 Long Fuse II','p100-sup-11-long-fuse','cs101-long-fuse-ii']
    ]){
     await q.fill(query);const old=roster.locator('[data-eid="'+oldId+'"]');await old.waitFor();
-    assert.equal(await old.locator('[data-current-support-roster-detail]').count(),0);
+    assert.equal(await old.locator('[data-current-support-roster-detail]').count(),0);assert.equal(await old.locator('[data-current-gem-owner]').count(),0);
     assert.equal(await roster.locator('[data-eid="'+currentId+'"]').count(),0);
    }
    await q.fill('1.0.1 Long Fuse III');assert.equal(await roster.locator('[data-eid^="cs101-long-fuse-"]').count(),0);

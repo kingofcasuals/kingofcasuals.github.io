@@ -91,7 +91,7 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
        assert.ok(await coverage.evaluate(el=>el.open&&el.firstElementChild===document.activeElement));
        const copy=coverage.locator('#global-scope-copy');
        assert.ok(await copy.isVisible());
-       assert.match(await copy.innerText(),/^\d+ patch records total · \d+ documented · \d+ gems with GGG patch-note values · \d+ gem records with numbers from any version/);
+       assert.match(await copy.innerText(),/^\d+ patch records total · \d+ documented · \d+ gem records with GGG patch-note values · \d+ gem records with numbers from any version/);
        assert.equal(await copy.innerText(),await coverage.evaluate(el=>el.parentElement.dataset.fullCopy));
        const expanded=await first.evaluate(el=>el.getBoundingClientRect().top+scrollY);
        assert.ok(expanded-closed>=10,JSON.stringify({query,closed,expanded}));

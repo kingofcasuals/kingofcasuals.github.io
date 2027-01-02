@@ -78,7 +78,7 @@ const living='p100-checked-living-bomb';
    const coverage=g.locator('#global-coverage-details'),coverageTitle=coverage.locator(':scope > summary'),scopeStats=coverage.locator('#global-scope-copy');
    assert.equal(await coverage.evaluate(e=>e.open),false);assert.equal(await scopeStats.isVisible(),false);
    await coverageTitle.press('Enter');assert.ok(await scopeStats.isVisible());
-   const totals=(await scopeStats.innerText()).match(/(\d+) gems with GGG patch-note values · (\d+) gem records with numbers from any version/);
+   const totals=(await scopeStats.innerText()).match(/(\d+) gem records with GGG patch-note values · (\d+) gem records with numbers from any version/);
    await coverageTitle.press('Space');assert.equal(await coverage.evaluate(e=>e.open),false);
    assert.ok(totals);
    await filter.selectOption('NUMERIC');
@@ -95,6 +95,43 @@ const living='p100-checked-living-bomb';
    assert.match(await bomb.innerText(),/one seed on each enemy.*Infusions come to you automatically/i);
    assert.equal(await bomb.getByRole('link',{name:'Living Bomb in the official 1.0 patch notes',exact:true}).getAttribute('href'),cite('Living Bomb: The Limit'));
    assert.equal(await bomb.getByRole('link',{name:'Living Bomb’s automatic Infusion pickup',exact:true}).getAttribute('href'),cite('Infusions generated with Living Bomb'));
+   // The five ordinary primary current spell ranges are separate from the old published profiles.
+   const currentLoads=[];
+   p.on('request',r=>{if(r.url().includes('/data/current-gems/'))currentLoads.push(r.url());});
+   const requestedBuckets=new Set();
+   for(const [id,name,element,component,first,firstRange,lastRange,bucket] of [
+    ['p100-checked-ball-lightning','Ball Lightning','Lightning','',11,[2,35],[6,119],'9'],
+    ['p100-checked-eye-of-winter','Eye of Winter','Cold','',13,[9,13],[22,32],'9'],
+    ['p100-checked-fireball','Fireball','Fire','Projectile',3,[16,24],[266,399],'4'],
+    ['p100-checked-lightning-conduit','Lightning Conduit','Lightning','',13,[49,146],[133,398],'8'],
+    ['p100-sk-firestorm','Firestorm','Fire','Firestorm',11,[37,56],[133,200],'4']
+   ]){
+    const since=currentLoads.length;
+    await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});const r=row(id);
+    const drawer=r.locator('details[data-current-gem-owner="'+id+'"]');await drawer.waitFor();
+    assert.equal(await drawer.evaluate(n=>!n.open),true);assert.equal(currentLoads.length,since);
+    const summary=drawer.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();await summary.press('Enter');
+    const table=drawer.getByRole('table',{name:name+' current gem stats · 1.0.1',exact:true});await table.waitFor();
+    const level=drawer.getByRole('combobox',{name:'Gem level',exact:true});
+    assert.deepEqual(await level.locator('option').allTextContents(),Array.from({length:20},(_,i)=>String(i+1)));
+    const label=prefix=>prefix+' base '+element+' damage'+(component?' · '+component:'');
+    const value=async(prefix)=>table.getByRole('rowheader',{name:label(prefix),exact:true}).locator('..').getByRole('cell').innerText();
+    for(const [lv,range] of [[first,firstRange],[20,lastRange]]){
+     await level.selectOption(String(lv));assert.equal(await value('Minimum'),range[0]+' '+element+' damage');assert.equal(await value('Maximum'),range[1]+' '+element+' damage');
+    }
+    assert.equal(await table.locator('th').filter({hasText:/^Minimum base .* damage/}).count(),1);
+    assert.equal(await table.locator('th').filter({hasText:/^Maximum base .* damage/}).count(),1);
+    assert.equal(await r.locator('details[data-gem-version="1.0.0"]').count(),1);
+    const expected=(!requestedBuckets.size?1:0)+(requestedBuckets.has(bucket)?0:1);
+    assert.equal(currentLoads.length,since+expected,'only first manifest and exact new bucket requested');
+    if(!requestedBuckets.size)assert.match(currentLoads[since],/\/data\/current-gems\/manifest\.[a-f0-9]{64}\.json$/);
+    if(!requestedBuckets.has(bucket)){
+     assert.match(currentLoads.at(-1),/\/data\/current-gems\/[a-f0-9]\.[a-f0-9]{64}\.json$/);
+     assert.equal(new URL(currentLoads.at(-1)).pathname.split('/').at(-1).split('.')[0],bucket);
+    }
+    requestedBuckets.add(bucket);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   }
    console.log('PASS',engine,width,'GGG',totals[1],'any',totals[2],
     'exact four official profiles, separate client values, conditional Flameblast, retained official controls, and Living Bomb prose only');
   }finally{await p.close();}

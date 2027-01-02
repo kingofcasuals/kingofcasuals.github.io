@@ -1202,6 +1202,235 @@ function exactSkillPatchScope(row){
 function renderSkillPatchScope(evidence){
  return '<div class="skill-patch-scope"><div class="plain-take"><strong>From the 1.0 patch notes:</strong> '+esc(evidence.patch)+' <a href="https://pathofexile2.com/community/post/683" target="_blank" rel="noopener">Official notes ↗</a></div><p><strong>From the 1.0.0.2 game files:</strong> '+esc(playerEvidenceCopy(evidence.client))+'</p></div>';
 }
+const GUIDE_CURRENT_GEM_BINDINGS={};
+const GUIDE_CURRENT_GEM_MANIFEST_ASSET={};
+const CURRENT_GEM_BUILD='1.0.1.2.3';
+const CURRENT_GEM_COMMIT='2f27d8a1646f35eb5160a4469fecce9e4214fd35';
+const CURRENT_GEM_REQUESTS=new Map();
+const CURRENT_GEM_FIELDS=Object.freeze({
+ mana_cost:['Mana cost','Mana',['grant-static','grant-level']],
+ life_cost:['Life cost','Life',['grant-static','grant-level']],
+ spirit_reservation:['Spirit reservation','Spirit',['grant-static','grant-level']],
+ support_cost_multiplier:['Cost multiplier','percent',['grant-static','grant-level']],
+ attack_damage_multiplier:['Attack damage multiplier','percent',['statset-static','statset-level']],
+ base_lightning_damage_min:['Minimum base Lightning damage','Lightning damage',['statset-level']],
+ base_lightning_damage_max:['Maximum base Lightning damage','Lightning damage',['statset-level']]
+});
+// Finite reviewed current-only properties, not a general stat interpreter.
+const CURRENT_GEM_EFFECTS=Object.freeze({"rg101-b8f5b742bd8b615a3d5d0353":[{"grant":"SupportRapidAttacksPlayer","component":"SupportRapidAttacksPlayer","component_label":null,"field":"supported_attack_speed_increased","unit":"% increased","scope":"effect-static","fixed":15,"label":"Supported attack speed","condition":null,"raw_stat_id":"attack_speed_+%"}],"rg101-d860a3098a9173141fe7edde":[{"grant":"SupportFeedingFrenzyPlayer","component":"SupportFeedingFrenzyPlayer","component_label":null,"field":"supported_minion_damage_more","unit":"% more","scope":"effect-static","fixed":30,"label":"Damage dealt by minions from supported skills","condition":null,"raw_stat_id":"feeding_frenzy_minion_damage_+%_final"},{"grant":"SupportFeedingFrenzyPlayer","component":"SupportFeedingFrenzyPlayer","component_label":null,"field":"supported_minion_damage_taken_more","unit":"% more","scope":"effect-static","fixed":20,"label":"Damage taken by minions from supported skills","condition":null,"raw_stat_id":"feeding_frenzy_minion_damage_taken_+%_final"}],"rg101-4c91b594599598a143c76dd3":[{"grant":"SupportMultishotPlayer","component":"SupportMultishotPlayer","component_label":null,"field":"supported_damage_less","unit":"% less","scope":"effect-static","fixed":35,"label":"Supported skill damage","condition":null,"raw_stat_id":"support_multiple_damage_+%_final"},{"grant":"SupportMultishotPlayer","component":"SupportMultishotPlayer","component_label":null,"field":"supported_skill_speed_less","unit":"% less","scope":"effect-static","fixed":20,"label":"Supported skill speed","condition":null,"raw_stat_id":"support_scattershot_skill_speed_+%_final"}],"rg101-9b8a6ca1443f28eff0df7b30":[{"grant":"SupportMultishotPlayerTwo","component":"SupportMultishotPlayerTwo","component_label":null,"field":"supported_damage_less","unit":"% less","scope":"effect-static","fixed":25,"label":"Supported skill damage","condition":null,"raw_stat_id":"support_multiple_damage_+%_final"},{"grant":"SupportMultishotPlayerTwo","component":"SupportMultishotPlayerTwo","component_label":null,"field":"supported_skill_speed_less","unit":"% less","scope":"effect-static","fixed":20,"label":"Supported skill speed","condition":null,"raw_stat_id":"support_scattershot_skill_speed_+%_final"}],"rg101-421dc76b5a5903f03b8205e4":[{"grant":"SupportIncreasedCriticalDamagePlayer","component":"SupportIncreasedCriticalDamagePlayer","component_label":null,"field":"supported_critical_damage_bonus_increased","unit":"% increased","scope":"effect-static","fixed":75,"label":"Supported critical damage bonus","condition":null,"raw_stat_id":"base_critical_strike_multiplier_+"},{"grant":"SupportIncreasedCriticalDamagePlayer","component":"SupportIncreasedCriticalDamagePlayer","component_label":null,"field":"supported_critical_hit_chance_less","unit":"% less","scope":"effect-static","fixed":20,"label":"Supported critical hit chance","condition":null,"raw_stat_id":"support_critical_damage_critical_strike_chance_+%_final"}],"rg101-327d347429c3133c0ac57e95":[{"grant":"ArcPlayer","component":"ArcPlayer","component_label":null,"field":"lightning_infused_damage_more","unit":"% more","scope":"effect-static","fixed":100,"label":"Damage","condition":"When Lightning Infused","raw_stat_id":"arc_damage_+%_final_from_infusion_consumption"}],"rg101-43c4533b5cf593078c3179d9":[{"grant":"SparkPlayer","component":"SparkPlayer","component_label":"Base","field":"same_wave_same_target_hit_interval","unit":"seconds","scope":"effect-static","fixed":1,"label":"Minimum interval between hits on the same target","condition":"Projectiles fired at the same time","raw_stat_id":"spark_min_time_between_target_clearing_ms"}],"rg101-fc8a48d2beda8d0594f12f45":[{"grant":"LightningRodPlayer","component":"LightningRodPlayer","component_label":null,"field":"maximum_arrow_duration","unit":"seconds","scope":"effect-static","fixed":20,"label":"Maximum arrow duration","condition":null,"raw_stat_id":"base_skill_effect_duration"},{"grant":"LightningRodPlayer","component":"LightningRodPlayer","component_label":null,"field":"maximum_active_arrows","unit":"count","scope":"effect-static","fixed":10,"label":"Maximum active arrows","condition":null,"raw_stat_id":"number_of_lightning_rods_allowed"},{"grant":"LightningRodPlayer","component":"LightningRodPlayer","component_label":null,"field":"arrow_disappears_after_chains","unit":"count","scope":"effect-static","fixed":8,"label":"Chains to arrow before it disappears","condition":null,"raw_stat_id":"lightning_rod_number_of_chains_allowed"}],"rg101-d8d10e56e43e7c38cc9914f9":[{"grant":"FrozenLocusPlayer","component":"FrozenLocusPlayer","component_label":"Crystal","field":"ice_crystal_duration","unit":"seconds","scope":"effect-static","fixed":10,"label":"Ice Crystal duration","condition":null,"raw_stat_id":"base_skill_effect_duration"},{"grant":"FrozenLocusPlayer","component":"FrozenLocusPlayer","component_label":"Crystal","field":"maximum_ice_crystals","unit":"count","scope":"effect-static","fixed":1,"label":"Maximum Ice Crystals","condition":null,"raw_stat_id":"base_number_of_frozen_locus_allowed"}]});
+const CURRENT_GEM_SPELL_PAIRS=Object.freeze({"rg101-3f07efcf04099d6f9c2ae35e":["Metadata/Items/Gems/SkillGemBallLightning","BallLightningPlayer","lightning",null],"rg101-e5bc99958e6aba37a38ae6be":["Metadata/Items/Gems/SkillGemEyeOfWinter","EyeOfWinterPlayer","cold",null],"rg101-952ce201a2e0697e78f10c69":["Metadata/Items/Gem/SkillGemFireball","FireballPlayer","fire","Projectile"],"rg101-090adcfaaddf0c75ab9d7187":["Metadata/Items/Gems/SkillGemLightningConduit","LightningConduitPlayer","lightning",null],"rg101-c69db2172c0dc2dcbe352b78":["Metadata/Items/Gems/SkillGemFirestorm","FirestormPlayer","fire","Firestorm"]});
+const CURRENT_GEM_SPELL_LABELS=Object.freeze({
+ base_fire_damage_min:'Minimum base Fire damage',base_fire_damage_max:'Maximum base Fire damage',
+ base_cold_damage_min:'Minimum base Cold damage',base_cold_damage_max:'Maximum base Cold damage'
+});
+const CURRENT_GEM_EXTENSION_LIMIT='Exact finite reviewed static effects use their stated recipient, timing, and condition; separate from level rows and effective player stats.';
+function currentGemKeys(value,keys){
+ return value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join()===keys;
+}
+function currentGemRequire(ok){
+ if(!ok)throw staleNumeric('Current gem data mismatch');
+}
+function currentGemId(id){return typeof id==='string'&&/^rg101-[a-f0-9]{24}$/.test(id);}
+function currentGemHash(digest){return typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest);}
+function currentGemMetadata(id){return typeof id==='string'&&/^Metadata\/Items\/Gems?\/(?:SkillGem|SupportGem)[A-Za-z0-9_]+$/.test(id);}
+function currentGemGrant(id){return typeof id==='string'&&/^[A-Za-z0-9_]+$/.test(id);}
+function currentGemText(s){return typeof s==='string'&&s.trim().length>0&&s.length<=200&&!/[\u0000-\u001f]/.test(s);}
+function currentGemNumber(x){return typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1e9;}
+function currentGemLength(n,cap){return Number.isSafeInteger(n)&&n>0&&n<=cap;}
+const CURRENT_GEM_PRIORITY_101=new Set(["cs101-advancing-storm","cs101-chaotic-freeze","cs101-concussive-spells","cs101-culling-strike-i","cs101-defy-i","cs101-defy-ii","cs101-elemental-confluence","cs101-lifetap","cs101-long-fuse-i","cs101-long-fuse-ii","cs101-maim","cs101-neural-overload","cs101-nova-projectiles","cs101-opening-move","cs101-pin","p101-index-sup-multitrap","p101-sup-new-scattered-fragments","p101-sup-new-toxic-residue"]);
+function currentGemBinding(entry){
+ if(!entry||!Object.hasOwn(GUIDE_CURRENT_GEM_BINDINGS,entry.id)||!(entry.ver==='1.0.0'||entry.ver==='1.0.1'&&CURRENT_GEM_PRIORITY_101.has(entry.id)))return null;
+ const b=GUIDE_CURRENT_GEM_BINDINGS[entry.id];
+ if(!Array.isArray(b)||b.length!==6||!currentGemId(b[0])||!currentGemMetadata(b[1])||b[2]!==entry.entity||
+    !['active','spirit','support'].includes(b[3])||!currentGemGrant(b[4])||b[5]!==true||
+    entry.cat!==(b[3]==='support'?'Support Gems':'Skills')||entry.verdict==='REMOVED')return null;
+ if(entry.ver==='1.0.1'){
+  if(b[3]!=='support'||entry.steamOnly)return null;
+  const exact=entry.currentSupportOnly?currentSupportSearchRows.get(entry.id):DATA.entries.find(e=>e.id===entry.id);
+  return exact===entry&&Boolean(entry.currentSupportOnly)===entry.id.startsWith('cs101-')?b:null;
+ }
+ if(entry.currentSupportOnly)return null;
+ const owner=entry.steamOnly?steamSearchRows.get(entry.id):DATA.entries.find(e=>e.id===entry.id);
+ return owner===entry&&Boolean(entry.steamOnly)===entry.id.startsWith('sg-')?b:null;
+}
+function renderCurrentGemNumbers(entry,view,officialOnly){
+ if(officialOnly||!['p100','global'].includes(view)||!currentGemBinding(entry))return '';
+ return '<details class="core-roll" data-current-gem-owner="'+esc(entry.id)+'" ontoggle="loadCurrentGemNumbers(this)"><summary style="min-height:44px;align-items:center;gap:8px">Current gem stats · 1.0.1</summary><p data-current-gem-status role="status" hidden></p><div data-current-gem-content></div></details>';
+}
+async function currentGemDigest(bytes){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+}
+function fetchCurrentGemAsset(name,digest,size,cap){
+ currentGemRequire(currentGemHash(digest)&&currentGemLength(size,cap)&&/^(?:manifest|[a-f0-9])$/.test(name));
+ const path='./data/current-gems/'+name+'.'+digest+'.json';
+ if(!CURRENT_GEM_REQUESTS.has(path)){
+  const p=(async()=>{
+   const response=await fetch(path,{credentials:'same-origin',redirect:'error'});
+   if([404,410].includes(response.status))throw staleNumeric('Current gem asset unavailable');
+   if(!response.ok)throw Error('Current gem data not received');
+   const bytes=await response.arrayBuffer();
+   currentGemRequire(bytes.byteLength===size&&await currentGemDigest(bytes)===digest);
+   try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+   catch{throw staleNumeric('Invalid current gem data');}
+  })().catch(err=>{if(!err.stale)CURRENT_GEM_REQUESTS.delete(path);throw err;});
+  CURRENT_GEM_REQUESTS.set(path,p);
+ }
+ return CURRENT_GEM_REQUESTS.get(path);
+}
+function checkCurrentGemManifest(m){
+ currentGemRequire(currentGemKeys(m,'groups,limits,ordinary_engraving_candidates,roster,schema,source,version')&&m.schema===1&&m.version===CURRENT_GEM_BUILD&&
+  m.ordinary_engraving_candidates===true&&currentGemKeys(m.source,'commit,exported_version,files,repository,version')&&
+  m.source.repository==='repoe-fork/poe2'&&m.source.commit===CURRENT_GEM_COMMIT&&m.source.version===CURRENT_GEM_BUILD&&m.source.exported_version===CURRENT_GEM_BUILD&&
+  currentGemKeys(m.source.files,'skill_gems.json,skills.json')&&currentGemKeys(m.groups,'0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f')&&Array.isArray(m.roster)&&m.roster.length===779);
+ currentGemRequire(Array.isArray(m.limits)&&m.limits.length===6&&m.limits.every(currentGemText)&&m.limits[5]===CURRENT_GEM_EXTENSION_LIMIT);
+ for(const f of Object.values(m.source.files))currentGemRequire(currentGemKeys(f,'bytes,git_blob,sha256')&&currentGemLength(f.bytes,50*1024*1024)&&currentGemHash(f.sha256)&&/^[a-f0-9]{40}$/.test(f.git_blob));
+ const ids=new Set(),names=new Set(),counts={};
+ for(const r of m.roster){
+  currentGemRequire(currentGemKeys(r,'bucket,has_numbers,id,kind,name,uncut_level')&&currentGemId(r.id)&&currentGemText(r.name)&&
+    ['active','spirit','support'].includes(r.kind)&&Number.isSafeInteger(r.uncut_level)&&r.uncut_level>0&&r.uncut_level<=20&&
+    typeof r.has_numbers==='boolean'&&typeof r.bucket==='string'&&/^[a-f0-9]$/.test(r.bucket)&&!ids.has(r.id)&&!names.has(r.name));
+  ids.add(r.id);names.add(r.name);counts[r.bucket]=(counts[r.bucket]||0)+1;
+ }
+ for(const [bucket,g] of Object.entries(m.groups))currentGemRequire(currentGemKeys(g,'bytes,count,sha256')&&currentGemHash(g.sha256)&&currentGemLength(g.bytes,48*1024)&&g.count===counts[bucket]);
+ return m;
+}
+function checkCurrentGemV2Record(r,bound,roster){
+ const [id,metadata,name,kind,grant]=bound;
+ currentGemRequire(currentGemKeys(r,'fields,grants,holds,id,kind,metadata,name,primary_grant,uncut_level')&&r.id===id&&r.metadata===metadata&&r.name===name&&r.kind===kind&&r.primary_grant===grant&&r.uncut_level===roster.uncut_level&&
+  Array.isArray(r.grants)&&r.grants.length>=1&&r.grants.length<=8&&r.grants.every(g=>currentGemKeys(g,'id,kind')&&currentGemGrant(g.id)&&['active','support'].includes(g.kind))&&
+  new Set(r.grants.map(g=>g.id)).size===r.grants.length&&r.grants.some(g=>g.id===grant&&g.kind===(kind==='support'?'support':'active'))&&
+  Array.isArray(r.holds)&&r.holds.every(currentGemText)&&Array.isArray(r.fields)&&r.fields.length>0&&r.fields.length<=14);
+ const seen=new Set();
+ for(const f of r.fields){
+  const spec=f&&Object.hasOwn(CURRENT_GEM_FIELDS,f.field)&&CURRENT_GEM_FIELDS[f.field];
+  currentGemRequire(spec&&f.grant===grant&&f.unit===spec[1]&&spec[2].includes(f.scope)&&
+    (kind==='support')===(f.field==='support_cost_multiplier'));
+  const component=f.scope.startsWith('statset-'),series=f.scope.endsWith('-level');
+  const keys=['field','grant','scope','unit',series?'levels':'fixed',...(component?['component','component_label']:[])].sort().join();
+  currentGemRequire(currentGemKeys(f,keys)&&
+    (!component||(f.component===grant&&(f.component_label===null||['Projectile','Beam','Strike','Impact','Explosion','Shot','Arrow','Shockwave','Pulse','Hit'].includes(f.component_label))))&&
+    (!f.field.startsWith('base_lightning_damage_')||(metadata==='Metadata/Items/Gems/SkillGemArc'&&grant==='ArcPlayer'&&f.component_label===null))&&
+    (f.field!=='attack_damage_multiplier'||metadata!=='Metadata/Items/Gem/SkillGemShockburstRounds'));
+  const identity=[f.field,f.scope].join(':');
+  currentGemRequire(!seen.has(identity));seen.add(identity);
+  if(series){
+   currentGemRequire(Array.isArray(f.levels)&&f.levels.length>0&&f.levels.length<=20);
+   let last=0;
+   for(const pair of f.levels){
+    currentGemRequire(Array.isArray(pair)&&pair.length===2&&Number.isInteger(pair[0])&&pair[0]>last&&pair[0]<=20&&currentGemNumber(pair[1]));last=pair[0];
+   }
+  }else currentGemRequire(currentGemNumber(f.fixed));
+ }
+ const min=r.fields.find(f=>f.field==='base_lightning_damage_min'),max=r.fields.find(f=>f.field==='base_lightning_damage_max');
+ currentGemRequire(Boolean(min)===Boolean(max)&&(!min||min.levels.length===max.levels.length&&min.levels.every(([lv,n],i)=>max.levels[i][0]===lv&&n<=max.levels[i][1])));
+ return r;
+}
+function checkCurrentGemRecord(r,bound,roster){
+ currentGemRequire(r!==null&&typeof r==='object'&&Array.isArray(r.fields));
+ const [id,metadata,name,kind,grant]=bound;
+ const effects=Object.hasOwn(CURRENT_GEM_EFFECTS,id)?CURRENT_GEM_EFFECTS[id]:[];
+ const spell=Object.hasOwn(CURRENT_GEM_SPELL_PAIRS,id)?CURRENT_GEM_SPELL_PAIRS[id]:null;
+ const n=effects.length+(spell?2:0);
+ currentGemRequire(r.fields.length>=n);
+ const core=n?r.fields.slice(0,-n):r.fields,extra=n?r.fields.slice(-n):[];
+ // Every previous field still passes the original strict V2 validator.
+ checkCurrentGemV2Record({...r,fields:core},bound,roster);
+ for(let i=0;i<effects.length;i++){
+  const e=effects[i],f=extra[i];
+  currentGemRequire(currentGemKeys(f,Object.keys(e).sort().join())&&Object.keys(e).every(k=>f[k]===e[k])&&f.grant===grant&&f.component===grant);
+ }
+ if(spell){
+  const [meta,primary,element,label]=spell;
+  currentGemRequire(metadata===meta&&grant===primary&&kind==='active');
+  const pairs=extra.slice(effects.length);
+  currentGemRequire(pairs.length===2);
+  for(let i=0;i<2;i++){
+   const f=pairs[i],which=i?'max':'min';
+   currentGemRequire(currentGemKeys(f,'component,component_label,field,grant,levels,scope,unit')&&f.grant===grant&&f.component===grant&&f.component_label===label&&
+     f.field==='base_'+element+'_damage_'+which&&f.unit===element[0].toUpperCase()+element.slice(1)+' damage'&&f.scope==='statset-level'&&
+     Array.isArray(f.levels)&&f.levels.length===20&&f.levels.every((pair,j)=>Array.isArray(pair)&&pair.length===2&&pair[0]===j+1&&Number.isSafeInteger(pair[1])&&currentGemNumber(pair[1])));
+  }
+  currentGemRequire(pairs[0].levels.every((pair,i)=>pair[1]<=pairs[1].levels[i][1]));
+ }
+ return r;
+}
+async function checkoutCurrentGemNumbers(bound,stillActive){
+ const spec=GUIDE_CURRENT_GEM_MANIFEST_ASSET;
+ currentGemRequire(currentGemKeys(spec,'bytes,sha256'));
+ const m=checkCurrentGemManifest(await fetchCurrentGemAsset('manifest',spec.sha256,spec.bytes,128*1024));
+ if(!stillActive())return null;
+ const [id,metadata,name,kind]=bound;
+ const matches=m.roster.filter(r=>r.id===id);
+ currentGemRequire(matches.length===1);
+ const roster=matches[0];
+ currentGemRequire(roster.name===name&&roster.kind===kind&&roster.has_numbers===true&&
+  'rg101-'+(await currentGemDigest(new TextEncoder().encode(metadata))).slice(0,24)===id&&
+  (await currentGemDigest(new TextEncoder().encode(id)))[0]===roster.bucket);
+ if(!stillActive())return null;
+ const group=m.groups[roster.bucket];
+ const shard=await fetchCurrentGemAsset(roster.bucket,group.sha256,group.bytes,48*1024);
+ if(!stillActive())return null;
+ currentGemRequire(currentGemKeys(shard,'bucket,records,schema,version')&&shard.schema===1&&shard.version===CURRENT_GEM_BUILD&&shard.bucket===roster.bucket&&
+  shard.records!==null&&typeof shard.records==='object'&&!Array.isArray(shard.records)&&Object.keys(shard.records).length===group.count&&
+  Object.hasOwn(shard.records,id));
+ return checkCurrentGemRecord(shard.records[id],bound,roster);
+}
+function currentGemValue(field,value){
+ if(value===undefined)return 'Not supplied';
+ if(field.scope==='effect-static'){
+  return esc(String(value)+(field.unit.startsWith('% ')?field.unit:field.unit==='count'?'':field.unit==='seconds'?' s':' '+field.unit));
+ }
+ return esc(String(value)+(field.unit==='percent'?'%':' '+field.unit)+(value===0?' (exported value)':''));
+}
+function currentGemTable(record,level){
+ const rows=record.fields.map(field=>{
+  const title=(field.scope==='effect-static'?field.label:CURRENT_GEM_FIELDS[field.field]?.[0]||CURRENT_GEM_SPELL_LABELS[field.field])+(field.component_label?' · '+field.component_label:'');
+  const value=field.levels?field.levels.find(pair=>pair[0]===level)?.[1]:field.fixed;
+  return '<tr><th scope="row">'+esc(title)+(field.scope==='effect-static'&&field.condition?'<div class="source-tag">'+esc(field.condition)+'</div>':'')+(field.levels?'':'<div class="source-tag">No level specified</div>')+'</th><td>'+currentGemValue(field,value)+'</td></tr>';
+ }).join('');
+ const label=record.name+' current gem stats · 1.0.1';
+ return '<div class="gem-number-scroll" role="region" tabindex="0" aria-label="'+esc('Scrollable '+label)+'"><table class="gem-number-table" aria-label="'+esc(label)+'"><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function renderLoadedCurrentGem(content,record){
+ const levels=[...new Set(record.fields.flatMap(f=>f.levels?f.levels.map(([level])=>level):[]))].sort((a,b)=>a-b);
+ const hasZero=record.fields.some(f=>f.fixed===0||f.levels?.some(([,v])=>v===0));
+ content.innerHTML='<p>Selected stats from current game data, not patch notes.'+(levels.length?' Exported levels do not prove when a gem can be obtained.':'')+'</p>'+
+  (hasZero?'<p>A zero is the exported value, not proof of zero effective cost or damage.</p>':'')+
+  (levels.length?'<div class="gem-number-select"><label>Gem level <select aria-label="Gem level" style="min-height:44px">'+levels.map(lv=>'<option value="'+lv+'">'+lv+'</option>').join('')+'</select></label></div>':'')+
+  '<div data-current-gem-table>'+currentGemTable(record,levels[0])+'</div><p class="gem-number-source">Community game-file data: <a href="https://github.com/repoe-fork/poe2/tree/'+CURRENT_GEM_COMMIT+'" target="_blank" rel="noopener noreferrer">RePoE '+CURRENT_GEM_BUILD+' ↗</a></p>';
+ const select=content.querySelector('select');
+ if(select)select.addEventListener('change',()=>{
+  const level=Number(select.value);
+  if(levels.includes(level))content.querySelector('[data-current-gem-table]').innerHTML=currentGemTable(record,level);
+ });
+}
+async function loadCurrentGemNumbers(drawer,keyboardRetry=false){
+ const row=drawer.closest('.page-view.active .entry-row.open'),id=drawer.dataset.currentGemOwner;
+ if(!drawer.open||!row||row.dataset.eid!==id||!['p100','search-roadmap'].includes(currentPage)||['loading','loaded','stale'].includes(drawer.dataset.loadState))return;
+ const owner=steamSearchRows.get(id)||currentSupportSearchRows.get(id)||DATA.entries.find(e=>e.id===id),bound=currentGemBinding(owner);
+ const status=drawer.querySelector('[data-current-gem-status]'),content=drawer.querySelector('[data-current-gem-content]'),summary=drawer.querySelector('summary');
+ const focusedRetry=keyboardRetry&&content.contains(document.activeElement);
+ if(focusedRetry)summary.focus({preventScroll:true});
+ drawer.dataset.loadState='loading';content.replaceChildren();status.hidden=false;status.textContent='Loading numbers…';
+ const stillActive=()=>drawer.isConnected&&drawer.open&&['p100','search-roadmap'].includes(currentPage)&&row.dataset.eid===id&&drawer.closest('.page-view.active .entry-row.open')===row;
+ const abandon=()=>{drawer.dataset.loadState='';status.textContent='';status.hidden=true;};
+ try{
+  currentGemRequire(bound!==null);
+  const record=await checkoutCurrentGemNumbers(bound,stillActive);
+  if(!record||!stillActive()){abandon();return;}
+  renderLoadedCurrentGem(content,record);
+  status.textContent='';status.hidden=true;drawer.dataset.loadState='loaded';
+ }catch(err){
+  if(!stillActive()){abandon();return;}
+  drawer.dataset.loadState=err.stale?'stale':'error';
+  status.textContent=err.stale?'The current gem data has changed. Refresh to see the right numbers.':'Couldn’t load the game-file numbers.';
+  const button=document.createElement('button');
+  button.type='button';button.className='btn';button.textContent=err.stale?'Refresh page':'Try loading numbers again';
+  button.onclick=event=>err.stale?refreshGuideForGem(id):loadCurrentGemNumbers(drawer,event.detail===0);
+  content.append(button);
+  if(focusedRetry&&summary===document.activeElement)button.focus({preventScroll:true});
+ }
+}
 const GUIDE_CLIENT_NUMERIC_ASSETS={};
 const CLIENT_NUMERIC_ROUTES=new Map();
 // A definition without a patch entry belongs in Search only. No fabricated patch change.
@@ -2449,7 +2678,7 @@ function anyVersionGemNumbers(entry){
  return Boolean(checkedGemNumbers(entry)||
   (entry.ver==='1.0.0'&&Object.hasOwn(OBSERVED_CLIENT_1002,entry.id))||
   (entry.ver==='0.5.0'&&Object.hasOwn(OBSERVED_CLIENT_050,entry.id)&&OBSERVED_CLIENT_050[entry.id].some(([, ,value,quantityInProse])=>/\d/.test(value)||quantityInProse===true))||
-  hasLazyClientNumbers(entry)||(Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver)||
+  currentGemBinding(entry)||hasLazyClientNumbers(entry)||(Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver)||
   // Reviewed values appear as a scalar or as effect-level amounts in the client-properties drawer.
   entry.reviewed?.some(([,value])=>(value&&typeof value==='object'?Object.values(value):[value])
    .some(amount=>Number.isFinite(amount)||(typeof amount==='string'&&/\d/.test(amount)))));
@@ -2785,10 +3014,78 @@ function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false)
  }
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
- if(open){requestEntryArt(row);fillCurrentGemEngraving(row);row.querySelectorAll(".client-numeric[open]").forEach(drawer=>loadClientNumbers(drawer));}
+ if(open){requestEntryArt(row);fillCurrentGemEngraving(row);row.querySelectorAll(".client-numeric[open]").forEach(drawer=>loadClientNumbers(drawer));row.querySelectorAll("[data-current-gem-owner][open]").forEach(drawer=>loadCurrentGemNumbers(drawer));}
 }
 let mobilePagesFocusGeneration=0;
 let cataloguePagesOpen=null,cataloguePagesChoice=null;
+let cataloguePagesPending=null,cataloguePagesArrival=null,cataloguePagesSerial=0;
+// Only the trusted keyboard catalogue Pages command owns this pending route.
+// Its lifetime is the exact guide view transaction (including its existing
+// load deadline), never an independently extended time-based focus guard.
+function cancelCataloguePages(owner=cataloguePagesPending){
+ if(!owner||cataloguePagesPending!==owner)return;
+ cataloguePagesPending=null;
+ if(cataloguePagesChoice===owner)cataloguePagesChoice=null;
+ if(owner.unboundTimer!==null)clearTimeout(owner.unboundTimer);
+ owner.guard.abort();
+}
+function startCataloguePages(button,origin){
+ cancelCataloguePages();
+ const guard=new AbortController();
+ const owner={origin:{...origin,to:'#page='+button.dataset.page,serial:++cataloguePagesSerial,query:document.getElementById('search-global').value,entryKey:window.navigation?.currentEntry?.key||null},button,guard,sequence:null,unboundTimer:null};
+ cataloguePagesPending=owner;
+ const cancel=e=>{if(e.isTrusted)cancelCataloguePages(owner);};
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange'])
+  window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
+ window.addEventListener('focusin',e=>{if(e.isTrusted&&e.target!==button)cancelCataloguePages(owner);},{capture:true,passive:true,signal:guard.signal});
+ window.addEventListener('focusout',e=>{if(e.isTrusted&&e.target===button&&e.relatedTarget!==button)cancelCataloguePages(owner);},{capture:true,passive:true,signal:guard.signal});
+ // The native sidebar handler calls goPage synchronously. Use the next
+ // task (not a microtask between native listeners) to retire an unbound click.
+ owner.unboundTimer=setTimeout(()=>{if(owner.sequence===null)cancelCataloguePages(owner);},0);
+ return owner;
+}
+function bindCataloguePagesRoute(owner,id,sequence){
+ cataloguePagesArrival=null;
+ if(owner!==cataloguePagesPending||!owner||owner.sequence!==null||owner.origin.to!=='#page='+id){
+  cancelCataloguePages();return;
+ }
+ owner.sequence=sequence;
+ clearTimeout(owner.unboundTimer);owner.unboundTimer=null;
+}
+function claimCataloguePagesDeparture(owner,id,updateHash){
+ if(!owner||owner!==cataloguePagesPending)return null;
+ const {origin,button,guard,sequence}=owner;
+ const saved=lookupSearchState();
+ const exact=!guard.signal.aborted&&sequence===guideViewSequence&&updateHash&&currentPage==='search-roadmap'&&
+  location.hash===origin.from&&origin.to==='#page='+id&&origin.documentTime===performance.timeOrigin&&
+  typeof origin.query==='string'&&origin.query.trim()&&saved.itemCatalogueQuery===origin.query&&document.getElementById('search-global')?.value===origin.query&&
+  (!origin.entryKey||window.navigation?.currentEntry?.key===origin.entryKey)&&
+  document.activeElement===button&&button.isConnected&&button.dataset.page===id&&button.getClientRects().length&&
+  document.getElementById('sidebar')?.classList.contains('keyboard-open')&&
+  document.getElementById('mobile-pages-toggle')?.getClientRects().length;
+ cancelCataloguePages(owner);
+ if(!exact)return null;
+ try{
+  history.replaceState({...history.state,...saved,itemCatalogueQuery:origin.query,cataloguePagesReturn:origin},'');
+  return {origin,sequence,id};
+ }catch{return null;}
+}
+function finishCataloguePagesDeparture(claim,committed){
+ if(!claim)return;
+ const {origin,sequence,id}=claim;
+ if(committed&&sequence===guideViewSequence&&currentPage===id&&location.hash===origin.to&&
+    !Object.hasOwn(history.state||{},'cataloguePagesReturn')){
+  cataloguePagesArrival=claim;return;
+ }
+ // A failed transition cannot leave an effective receipt. Remove its exact
+ // uncommitted origin marker if that entry is still current; never touch a
+ // later history entry or another route's marker.
+ if(location.hash===origin.from&&history.state?.cataloguePagesReturn?.serial===origin.serial){
+  const {cataloguePagesReturn:discarded,...rest}=history.state;
+  try{history.replaceState(rest,'');}catch{}
+ }
+}
+window.addEventListener('pagehide',()=>{cancelCataloguePages();cataloguePagesArrival=null;},{capture:true});
 function revealSidebarFocus(sidebar,target){
  const button=target.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
  if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
@@ -2890,7 +3187,7 @@ function initMobilePages(){
   if(!button||!event.isTrusted||event.detail!==0||document.activeElement!==button||
      !sidebar.classList.contains('keyboard-open')||!cataloguePagesOpen||
      cataloguePagesOpen.from!==location.hash||button.dataset.page==='search-roadmap')return;
-  cataloguePagesChoice={...cataloguePagesOpen,to:'#page='+button.dataset.page,button,allowed:itemArrival(location.hash,true)};
+  cataloguePagesChoice=startCataloguePages(button,cataloguePagesOpen);
  },true);
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sidebar.classList.contains('open')){
@@ -3919,7 +4216,7 @@ function initItemCatalogueScope(){
   });
  });
  page.addEventListener('focusin',e=>{
-  globalSearchFocusedNumber=e.target.matches('#container-global :is(.gem-number-drawer,.client-observation) > summary')?e.target:null;
+  globalSearchFocusedNumber=e.target.matches('#container-global :is(.gem-number-drawer,.client-observation,[data-current-gem-owner]) > summary')?e.target:null;
   globalSearchMenuNumber=null;
  });
  page.querySelector('[data-filter-more]').addEventListener('click',event=>{
@@ -4671,10 +4968,11 @@ function guidePageHeading(id){
  const view=document.getElementById('page-'+id);
  return view?.querySelector(id==='overview'?'.home-start-header h2':'h2');
 }
-function routeToGuideView(id,action,pagerTrigger,manualRetry,readyGuard){
+function routeToGuideView(id,action,pagerTrigger,manualRetry,readyGuard,catalogueChoice=null){
  if(id!=='overview')clearHomePagesNativeReturn();
- if(!PAGES.some(p=>p.id===id))return;
+ if(!PAGES.some(p=>p.id===id)){cancelCataloguePages();cataloguePagesArrival=null;return;}
  const seq=++guideViewSequence;
+ bindCataloguePagesRoute(catalogueChoice,id,seq);
  if(mediaPatchReturnDeparture&&mediaPatchReturnDeparture.sequence!==seq)mediaPatchReturnDeparture=null;
  const mediaPatchMotion=mediaPatchReturnMotion;
  if(mediaPatchMotion&&(!mediaPatchMotion.claimed||id!=='media'||seq!==mediaPatchMotion.sequence+1||location.href!==mediaPatchMotion.from))
@@ -4699,7 +4997,10 @@ function routeToGuideView(id,action,pagerTrigger,manualRetry,readyGuard){
    const heading=guidePageHeading(id);if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
   }
  };
- if(GUIDE_VIEW_ASSETS!==null&&document.getElementById('page-'+id)){ready();return;}
+ if(GUIDE_VIEW_ASSETS!==null&&document.getElementById('page-'+id)){
+  try{ready();}finally{if(catalogueChoice)cancelCataloguePages(catalogueChoice);}
+  return;
+ }
  const digest=GUIDE_VIEW_ASSETS?.[id];
  const url='./views/'+id+'.'+digest+'.html';
  const early=window.guideColdHome;
@@ -4709,6 +5010,7 @@ function routeToGuideView(id,action,pagerTrigger,manualRetry,readyGuard){
  const marker=document.querySelector('template[data-guide-view="'+id+'"]');
  const label=PAGES.find(p=>p.id===id).label;
  const failed=()=>{
+  if(catalogueChoice)cancelCataloguePages(catalogueChoice);
   if(seq!==guideViewSequence||!allowReady())return;
   if(homeEventPointerArrival?.seq===seq)clearHomeEventPointerArrival();
   box.classList.remove('floating-view-loading');
@@ -4728,6 +5030,11 @@ function routeToGuideView(id,action,pagerTrigger,manualRetry,readyGuard){
   outgoing[0].id==='page-'+currentPage&&currentPage!==id?PAGES.find(p=>p.id===currentPage):null;
  box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…'+(staying?' Still on '+staying.label+'.':'');
  const controller=reuse?early.controller:new AbortController();guideViewAbort=controller;
+ const cancelCatalogueOnAbort=()=>{if(catalogueChoice)cancelCataloguePages(catalogueChoice);};
+ if(catalogueChoice){
+  if(controller.signal.aborted)cancelCatalogueOnAbort();
+  else controller.signal.addEventListener('abort',cancelCatalogueOnAbort,{once:true});
+ }
  const timeout=setTimeout(()=>controller.abort(),10000);
  (async()=>{
   try{
@@ -4746,7 +5053,7 @@ function routeToGuideView(id,action,pagerTrigger,manualRetry,readyGuard){
    marker.replaceWith(tpl.content);
    try{ready();}catch(e){section.remove();initializedGuideViews.delete(id);document.querySelector('main.content').prepend(marker);throw e;}
   }catch(e){failed();}
-  finally{clearTimeout(timeout);if(seq===guideViewSequence)guideViewAbort=null;}
+  finally{clearTimeout(timeout);if(catalogueChoice){controller.signal.removeEventListener('abort',cancelCatalogueOnAbort);cancelCataloguePages(catalogueChoice);}if(seq===guideViewSequence)guideViewAbort=null;}
  })();
 }
 // Only a successful Home search can request one focus restoration to its origin.
@@ -6320,6 +6627,7 @@ function restoreSearchEntryAnalyticsOrigin(event,departed){
    if(!origin.openNumbers[index])return;
    drawer.open=true;
    if(drawer.matches('.client-numeric'))loadClientNumbers(drawer);
+   else if(drawer.hasAttribute('data-current-gem-owner'))loadCurrentGemNumbers(drawer);
   });
   const detail=row.querySelector('.entry-detail');
   if(detail&&Number.isFinite(origin.railScroll))detail.scrollTop=origin.railScroll;
@@ -6447,19 +6755,19 @@ function goPage(pageId,updateHash=true,mediaPatchDeparture=null,homeTopClassesIn
  if(pendingItemCatalogueHistory)clearItemCatalogueHistoryError();
  routeToGuideView(pageId,()=>{
   if(!searchShortcutStillOwned(searchShortcutIntent,pageId,updateHash))return;
-  if(choice){
-   const {allowed,button,...origin}=choice;
-   if(allowed()&&updateHash&&origin.to==='#page='+pageId&&document.activeElement===button)
-    history.replaceState({...history.state,...lookupSearchState(),itemCatalogueQuery:document.getElementById('search-global').value,cataloguePagesReturn:origin},'');
-  }
   const instantMediaPatch=exactMediaPatchRouteCommit(mediaPatchDeparture,pageId,updateHash);
   const pairedMediaPatch=instantMediaPatch?mediaPatchReturnOrigin(mediaPatchDeparture):null;
   const topClassesVisit=commitHomeTopClassesVisit(homeTopClassesIntent,pageId,updateHash);
-  goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch,topClassesVisit);
+  const catalogueClaim=claimCataloguePagesDeparture(choice,pageId,updateHash);
+  let catalogueCommitted=false;
+  try{
+   goPageReady(pageId,updateHash,false,false,searchFieldButton,instantMediaPatch,topClassesVisit);
+   catalogueCommitted=true;
+  }finally{finishCataloguePagesDeparture(catalogueClaim,catalogueCommitted);}
   if(searchShortcutIntent&&currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap')focusSearchShortcut();
   if(pairedMediaPatch&&currentPage==='p100'&&location.href===pairedMediaPatch.to&&guideViewSequence===pairedMediaPatch.sequence)
    mediaPatchReturnDeparture=pairedMediaPatch;
- },undefined,searchShortcutIntent?()=>goPage('search-roadmap'):undefined,searchShortcutIntent?()=>commitSearchShortcut(searchShortcutIntent,pageId,updateHash):undefined);
+ },undefined,searchShortcutIntent?()=>goPage('search-roadmap'):undefined,searchShortcutIntent?()=>commitSearchShortcut(searchShortcutIntent,pageId,updateHash):undefined,choice);
 }
 
 // The browser entry carries the return path across reload. Failed artwork stays local.
@@ -6474,7 +6782,7 @@ function globalSearchViewportTop(){
 }
 function visibleGlobalSearchNumber(summary){
  if(currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap'||
-   !summary?.matches('#page-search-roadmap.active #container-global .entry-rail-selected.open :is(.gem-number-drawer,.client-observation)[open] > summary'))return null;
+   !summary?.matches('#page-search-roadmap.active #container-global .entry-rail-selected.open :is(.gem-number-drawer,.client-observation,[data-current-gem-owner])[open] > summary'))return null;
  const bounds=summary.getBoundingClientRect();
  const height=window.visualViewport?.height||innerHeight;
  if(!bounds.height||bounds.top<globalSearchViewportTop()-.5||bounds.bottom>height+.5)return null;
@@ -6494,6 +6802,7 @@ function searchNumberDrawers(row){
   const steam=drawers.findIndex(drawer=>drawer.dataset.clientBuild==='27351993');
   if(steam>=0)drawers.push(...drawers.splice(steam,1));
  }
+ drawers.push(...(row?.querySelectorAll('[data-current-gem-owner]')??[]));
  return drawers;
 }
 function toggleGuideResult(row,open=!row.classList.contains('open')){
@@ -6627,7 +6936,7 @@ function rememberGlobalSearchVisit(opener,pager){
 // Nested numbers belong to this detail, with no extra history step.
 document.addEventListener('toggle',event=>{
  const drawer=event.target;
- if(!drawer.matches?.('#container-global .entry-rail-selected.open :is(.gem-number-drawer,.client-observation)'))return;
+ if(!drawer.matches?.('#container-global .entry-rail-selected.open :is(.gem-number-drawer,.client-observation,[data-current-gem-owner])'))return;
  const visit=history.state?.globalSearchVisit;
  const snapshot=visit?.parent&&globalSearchVisits.get(visit.key);
  const row=drawer.closest('.entry-row');
@@ -6771,6 +7080,7 @@ function restoreGlobalSearchVisit(event,skill101Origin=null,sidebarArrival=null,
     drawer.open=true;
     // Restore cached content above the reading point before measuring it.
     if(drawer.matches('.client-numeric'))loadClientNumbers(drawer);
+    else if(drawer.hasAttribute('data-current-gem-owner'))loadCurrentGemNumbers(drawer);
     if(index===state.numberIndex)numberTarget=drawer.querySelector(':scope > summary');
    });
    if(exactReturn&&row.dataset.eid===MOLTEN_TENET_PATCH_ID)statsTarget=row.querySelector('[data-patch-stats-link]');
@@ -7563,6 +7873,8 @@ function toggleCurrentPageRolls(open) {
   pageEl.querySelectorAll('details').forEach(d => {
     // Native named details are mutually exclusive; bulk open must not choose a different class.
     if(open&&currentPage==='classes'&&d.matches('#classes-ascendancy-roster details[name="ascendancy-roster-class"]'))return;
+    // Current gem stats are on-demand per card, not bulk downloads.
+    if(open&&d.hasAttribute('data-current-gem-owner'))return;
     d.open = open;
   });
 }
@@ -9703,6 +10015,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${renderExactCurrentMana101(r,viewKey,"detail")}
             ${publishedMain?'<p data-skill-101-earlier-summary><strong>Earlier 1.0.0 summary:</strong> '+earlierSummary+'</p>':''}
             ${renderAnnouncedGemPatch100c(r)}
+            ${renderCurrentGemNumbers(r,viewKey,onlyCheckedGems)}
             ${r.currentSupportOnly?renderCurrentSupportRosterDetails(r):r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderExactPatchStatsLink(r,viewKey)}
@@ -9837,15 +10150,14 @@ function renderPatchPage(viewKey,opts={}) {
     rememberGlobalSearchVisit(null,opts.offset==null?null:offset>snapshot.page.offset?'next':'previous');
    const summary=document.getElementById('global-scope-summary');
    const numbers=patchScope.filter(checkedGemNumbers);
-   const complete=numbers.filter(e=>numericCoverage(e)==='complete').length;
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
    const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length+[...currentSupportSearchRows.values()].filter(currentSupportHasNumbers).length;
    container.classList.toggle('plain-typed-patch-query',Boolean(q)&&catSel==='ALL'&&vFilter==='ALL'&&sourceFilter==='ALL'&&!explicitLedgerSearchVersion(rawQuery));
-   summary.dataset.fullCopy=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' documented · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
+   summary.dataset.fullCopy=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' documented · '+numbers.length+' gem records with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
     (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' gems from the 1.0 game files, separate from the patch notes.':'')+
     (' '+currentSupportSearchRows.size+' additional current 1.0.1 support references are separate from patch records. Choose Support Gems to browse.')+
-    (onlyCheckedGems?' Patch-note number profiles: '+(numbers.length-complete)+' partial, '+complete+' complete.':'');
-   summary.dataset.scopeHint=onlyCheckedGems?'Patch notes include earlier versions. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Show documented records to include other categories.'):
+    (Object.keys(GUIDE_CURRENT_GEM_BINDINGS).length?' Across the guide, selected current 1.0.1 game stats are available for '+new Set(Object.values(GUIDE_CURRENT_GEM_BINDINGS).filter(b=>b[5]===true).map(b=>b[0])).size+' named gems. Open Details to see them.':'');
+   summary.dataset.scopeHint=onlyCheckedGems?'Patch notes show changes, not full gem stats. For game-file values, choose “Gems with numbers (any version)” and check the version in Details. '+(shown?'Open Details, then the patch-note numbers.':'Show documented records to include other categories.'):
     anyNumbers?'Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'';
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
    layoutHomeExactSearch();
@@ -9856,15 +10168,15 @@ function renderPatchPage(viewKey,opts={}) {
    if(checkedGemFilter.blocked)gemsStatus.textContent='Choose Skills or Support Gems to use numbers-only.';
    else if(onlyCheckedGems){
     const rows=patchScope.filter(checkedGemNumbers);
-    const complete=rows.filter(e=>numericCoverage(e)==='complete').length;
+    const noteVersions=[...new Set(rows.map(e=>e.ver))];
     const singlePatch=allowedPatches.length===1;
     const selected=singlePatch?'Patch '+allowedPatches[0]+(isFullReleaseVersion(allowedPatches[0])?'':' (historical)'):'Selected patches';
     const scope=singlePatch?'in this patch':'across these patches';
-    const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with numbers from patch notes ('+(rows.length-complete)+' partial, '+complete+' complete) '+scope:'No gems with numbers from patch notes '+scope;
+    const coverage=rows.length?rows.length+(rows.length===1?' gem record':' gem records')+' with numbers from '+(noteVersions.length===1?'the '+noteVersions[0]+' patch notes':'the selected patch notes'):'No gems with numbers from patch notes '+scope;
     const narrowed=Boolean(rawQuery.trim()||catSel!=='ALL'||vFilter!=='ALL'||gearFamily!=='ALL'||!['ALL','CHECKED'].includes(sourceFilter)||activeWatch||Object.values(releaseFacets).some(Boolean));
     const result=narrowed?' Current filters: '+shown+(shown===1?' matching gem.':' matching gems.'):'';
     const hint=shown?' Open Details, then the patch-note numbers.':rows.length?' Clear a filter to see other gems.':' Uncheck the filter to see the other patch entries.';
-    const evidence=rows.length?' A record may show just one number, such as a tier, a cost or an older value.':'';
+    const evidence=rows.length?' Patch notes show changes, not full gem stats. For game-file values, use “Gems with numbers (any version)” in Global Search and check the version in Details.':'';
     gemsStatus.textContent=selected+': '+coverage+'.'+evidence+result+hint;
    }
   }
@@ -11382,6 +11694,8 @@ function restoreRolloutOrigin(event,treeVisit){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const departedCataloguePages=cataloguePagesArrival;
+ cataloguePagesArrival=null;
  const departedTopClasses=activeHomeTopClassesVisit;
  activeHomeTopClassesVisit=homeTopClassesForward(event,history.state?.homeTopClassesArrival);
  trackAnalyticsDrawerDeparture(event);
@@ -11485,8 +11799,15 @@ function handleHashRoute(event) {
    const focusId=returning?(here||catalogueItemFromHash(was)):hotfixItem?here:null;
    const focusPatch=!returning&&!exactSetupReturn&&!!event?.oldURL&&was===origin?.hash;
    const {cataloguePagesReturn:pagesOrigin,...withoutPagesReturn}=history.state||{};
-   const returnFromPages=!here&&!returning&&pagesOrigin?.documentTime===performance.timeOrigin&&
-    pagesOrigin.from===location.hash&&pagesOrigin.to===was&&Number.isFinite(pagesOrigin.y);
+   const pairedPagesOrigin=departedCataloguePages?.origin;
+   const returnFromPages=event?.isTrusted===true&&event.type==='hashchange'&&!!event.newURL&&new URL(event.newURL).hash===location.hash&&
+    !here&&!returning&&departedCataloguePages?.sequence===guideViewSequence&&departedCataloguePages?.id===currentPage&&
+    pairedPagesOrigin?.documentTime===performance.timeOrigin&&pagesOrigin?.documentTime===performance.timeOrigin&&
+    Number.isSafeInteger(pagesOrigin.serial)&&pagesOrigin.serial===pairedPagesOrigin.serial&&
+    pagesOrigin.from===pairedPagesOrigin.from&&pagesOrigin.from===location.hash&&
+    pagesOrigin.to===pairedPagesOrigin.to&&pagesOrigin.to===was&&Number.isFinite(pagesOrigin.y)&&pagesOrigin.y===pairedPagesOrigin.y&&
+    pagesOrigin.query===pairedPagesOrigin.query&&lookup.itemCatalogueQuery===pairedPagesOrigin.query&&
+    pagesOrigin.entryKey===pairedPagesOrigin.entryKey&&(!pagesOrigin.entryKey||window.navigation?.currentEntry?.key===pagesOrigin.entryKey);
    if(returnFromPages)history.replaceState(withoutPagesReturn,'');
    const pagesReturn=returnFromPages&&document.getElementById('mobile-pages-toggle')?.getClientRects().length
     ?{y:pagesOrigin.y,allowed:itemArrival(location.hash)}:null;
