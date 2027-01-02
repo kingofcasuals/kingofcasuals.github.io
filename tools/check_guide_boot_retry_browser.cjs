@@ -84,5 +84,6 @@ const ledger=/\/assets\/ledger\.[a-f0-9]{64}\.js$/;
    await page.close();
   }
   await require("./root_view_native_acceptance.cjs")(browser,engine,base);
+  await require("./current_gem_generation_native_acceptance.cjs")(browser,engine,base);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
