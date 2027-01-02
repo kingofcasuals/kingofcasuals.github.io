@@ -20,11 +20,11 @@ COLD_HOME_APP_MARKER = "const early=window.guideColdHome;"
 LEDGER = re.compile(r"(?m)^const DATA = (\{.*\});\n")
 DIGEST = "[0-9a-f]{64}"
 SRI = r"sha256-[A-Za-z0-9+/]{43}="
-FILENAMES = {"style": ("guide", "css"), "ledger": ("ledger", "js"), "app": ("guide", "js")}
+FILENAMES = {"style": ("guide", "css"), "ledger": ("ledger", "js"), "app": ("guide", "js"), "config": ("current-gems", "js")}
 PATH = {key: rf"assets/{name}\.({DIGEST})\.{ext}" for key, (name, ext) in FILENAMES.items()}
 VIEW_MANIFEST = re.compile(r"(?m)^const GUIDE_VIEW_ASSETS=(\{.*\});$")
 RETAINED_VIEW = re.compile(rf"views/(?:{'|'.join(map(re.escape,VIEWS))})\.({DIGEST})\.html")
-RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger|entry-art|item-catalogue)\.({DIGEST})\.(?:css|js)")
+RETAINED_ASSET = re.compile(rf"assets/(?:(?:guide|ledger|entry-art|item-catalogue)|current-gems(?=\.{DIGEST}\.js$))\.({DIGEST})\.(?:css|js)")
 ITEM_INDEX_EMPTY = 'const GUIDE_ITEM_CATALOGUE_INDEX="";'
 PATCH_ITEM_PROJECTION_EMPTY = 'const GUIDE_PATCH_ITEM_PROJECTION={};'
 PATCH_ITEM_PROJECTION_DECL = re.compile(r'^const GUIDE_PATCH_ITEM_PROJECTION=.*?;$', re.M)
@@ -884,6 +884,87 @@ def root_view_boot(binding):
             'signal:controller.signal}).catch(()=>null);window.guideColdHome={path,controller,response};'
             '})();</script>\n')
 
+# Current gem configuration: canonical root-bound v2, classic defer order config/ledger/app.
+ROOT_VIEW_CONFIG_BOOT = '(()=>{window.guideViewBoot=null;window.guideGemBoot=null;window.guideColdHome=null;if(!location.hash||location.hash==="#page=overview")document.documentElement.setAttribute("data-guide-boot-home","");const parse=(raw=>{\n try{\n  const keys=[\'overview\',\'analytics\',\'classes\',\'p100\',\'tips\',\'archive\',\'search-roadmap\',\'media\'];\n  const b=JSON.parse(raw);\n  if(!b||Object.keys(b).join(\',\')!==\'app,sri,ledger,ledgerSri,config,configSri,gemManifest,views\'||JSON.stringify(b)!==raw||!b.views||Object.keys(b.views).join(\',\')!==keys.join(\',\')||keys.some(k=>typeof b.views[k]!==\'string\'||!/^[0-9a-f]{64}$/.test(b.views[k])))return null;\n  const specs=[[\'app\',\'sri\',\'guide\'],[\'ledger\',\'ledgerSri\',\'ledger\'],[\'config\',\'configSri\',\'current-gems\']];\n  const safe=p=>{const u=new URL(p,location.href);return u.origin===location.origin&&new URL(p,document.baseURI).href===u.href;};\n  for(const [p,s,n] of specs){const match=new RegExp(\'^\\\\./assets/\'+n+\'\\\\.([0-9a-f]{64})\\\\.js$\').exec(b[p]);if(!match||b[s]!==\'sha256-\'+btoa(String.fromCharCode(...match[1].match(/../g).map(x=>parseInt(x,16))))||!safe(b[p]))return null;}\n  const m=b.gemManifest;if(!m||Object.keys(m).join(\',\')!==\'bytes,sha256\'||!Number.isSafeInteger(m.bytes)||m.bytes<=0||m.bytes>128*1024||typeof m.sha256!==\'string\'||!/^[a-f0-9]{64}$/.test(m.sha256))return null;\n  const home=\'./views/overview.\'+b.views.overview+\'.html\';\n  if(document.querySelectorAll(\'base\').length||!safe(home))return null;\n  return {...b,home};\n }catch(_){return null;}\n});const markers=document.querySelectorAll(\'[id="guide-view-bootstrap"],[data-guide-view-v1],[data-guide-view-v2]\');\nconst node=markers.length===1?markers[0]:null,raw=node?.getAttribute(\'data-guide-view-v2\'),b=parse(raw);\nif(!b||node?.tagName!==\'SCRIPT\'||node.id!==\'guide-view-bootstrap\'||node.hasAttribute(\'data-guide-view-v1\')||document.currentScript!==node)return;window.guideViewBoot=Object.freeze({raw,home:b.home});})();'
+ROOT_VIEW_CONFIG_READER = 'const GUIDE_VIEW_ASSETS=(()=>{const parse=(raw=>{\n try{\n  const keys=[\'overview\',\'analytics\',\'classes\',\'p100\',\'tips\',\'archive\',\'search-roadmap\',\'media\'];\n  const b=JSON.parse(raw);\n  if(!b||Object.keys(b).join(\',\')!==\'app,sri,ledger,ledgerSri,config,configSri,gemManifest,views\'||JSON.stringify(b)!==raw||!b.views||Object.keys(b.views).join(\',\')!==keys.join(\',\')||keys.some(k=>typeof b.views[k]!==\'string\'||!/^[0-9a-f]{64}$/.test(b.views[k])))return null;\n  const specs=[[\'app\',\'sri\',\'guide\'],[\'ledger\',\'ledgerSri\',\'ledger\'],[\'config\',\'configSri\',\'current-gems\']];\n  const safe=p=>{const u=new URL(p,location.href);return u.origin===location.origin&&new URL(p,document.baseURI).href===u.href;};\n  for(const [p,s,n] of specs){const match=new RegExp(\'^\\\\./assets/\'+n+\'\\\\.([0-9a-f]{64})\\\\.js$\').exec(b[p]);if(!match||b[s]!==\'sha256-\'+btoa(String.fromCharCode(...match[1].match(/../g).map(x=>parseInt(x,16))))||!safe(b[p]))return null;}\n  const m=b.gemManifest;if(!m||Object.keys(m).join(\',\')!==\'bytes,sha256\'||!Number.isSafeInteger(m.bytes)||m.bytes<=0||m.bytes>128*1024||typeof m.sha256!==\'string\'||!/^[a-f0-9]{64}$/.test(m.sha256))return null;\n  const home=\'./views/overview.\'+b.views.overview+\'.html\';\n  if(document.querySelectorAll(\'base\').length||!safe(home))return null;\n  return {...b,home};\n }catch(_){return null;}\n});try{const markers=document.querySelectorAll(\'[id="guide-view-bootstrap"],[data-guide-view-v1],[data-guide-view-v2]\');\nconst node=markers.length===1?markers[0]:null,raw=node?.getAttribute(\'data-guide-view-v2\'),b=parse(raw);\nconst scripts=[...document.querySelectorAll(\'script\')];\nconst tag=(el,p,s)=>!!el&&el.tagName===\'SCRIPT\'&&el.getAttribute(\'src\')===p&&el.getAttribute(\'integrity\')===s&&el.src===new URL(p,location.href).href&&el.getAttribute(\'defer\')===\'\'&&el.attributes.length===3&&!el.hasAttribute(\'async\')&&!el.hasAttribute(\'type\');\nconst valid=!!b&&node?.tagName===\'SCRIPT\'&&node.id===\'guide-view-bootstrap\'&&node.attributes.length===2&&!node.hasAttribute(\'data-guide-view-v1\')&&scripts.length===4&&scripts[0]===node&&tag(scripts[1],b.config,b.configSri)&&tag(scripts[2],b.ledger,b.ledgerSri)&&tag(scripts[3],b.app,b.sri);\nconst receipt=window.guideViewBoot,cfg=window.guideGemBoot;\n if(!valid||document.currentScript!==scripts[3]||!receipt||receipt.raw!==raw||receipt.home!==b.home||!cfg||cfg.raw!==raw||cfg.config!==b.config||cfg.configSri!==b.configSri||cfg.exports!==guideGemExports||!guideGemExports||Object.keys(guideGemExports).join(\',\')!==\'bindings,manifest,binding,render,load,checkout\'||typeof guideGemExports.binding!==\'function\'||typeof guideGemExports.render!==\'function\'||typeof guideGemExports.load!==\'function\'||typeof guideGemExports.checkout!==\'function\'||typeof GUIDE_CURRENT_GEM_MANIFEST_ASSET===\'undefined\'||JSON.stringify(GUIDE_CURRENT_GEM_MANIFEST_ASSET)!==JSON.stringify(b.gemManifest)||typeof GUIDE_CURRENT_GEM_BINDINGS===\'undefined\'||typeof checkoutCurrentGemNumbers!==\'function\')return null;\n const early=window.guideColdHome;if(early!==null&&(!early||early.path!==b.home||!(early.controller instanceof AbortController)||!(early.response instanceof Promise)))return null;\n return Object.freeze(Object.assign(Object.create(null),b.views));\n }catch(_){return null;}})();'
+ROOT_VIEW_CONFIG_SUFFIX = '(()=>{const parse=(raw=>{\n try{\n  const keys=[\'overview\',\'analytics\',\'classes\',\'p100\',\'tips\',\'archive\',\'search-roadmap\',\'media\'];\n  const b=JSON.parse(raw);\n  if(!b||Object.keys(b).join(\',\')!==\'app,sri,ledger,ledgerSri,config,configSri,gemManifest,views\'||JSON.stringify(b)!==raw||!b.views||Object.keys(b.views).join(\',\')!==keys.join(\',\')||keys.some(k=>typeof b.views[k]!==\'string\'||!/^[0-9a-f]{64}$/.test(b.views[k])))return null;\n  const specs=[[\'app\',\'sri\',\'guide\'],[\'ledger\',\'ledgerSri\',\'ledger\'],[\'config\',\'configSri\',\'current-gems\']];\n  const safe=p=>{const u=new URL(p,location.href);return u.origin===location.origin&&new URL(p,document.baseURI).href===u.href;};\n  for(const [p,s,n] of specs){const match=new RegExp(\'^\\\\./assets/\'+n+\'\\\\.([0-9a-f]{64})\\\\.js$\').exec(b[p]);if(!match||b[s]!==\'sha256-\'+btoa(String.fromCharCode(...match[1].match(/../g).map(x=>parseInt(x,16))))||!safe(b[p]))return null;}\n  const m=b.gemManifest;if(!m||Object.keys(m).join(\',\')!==\'bytes,sha256\'||!Number.isSafeInteger(m.bytes)||m.bytes<=0||m.bytes>128*1024||typeof m.sha256!==\'string\'||!/^[a-f0-9]{64}$/.test(m.sha256))return null;\n  const home=\'./views/overview.\'+b.views.overview+\'.html\';\n  if(document.querySelectorAll(\'base\').length||!safe(home))return null;\n  return {...b,home};\n }catch(_){return null;}\n});try{const markers=document.querySelectorAll(\'[id="guide-view-bootstrap"],[data-guide-view-v1],[data-guide-view-v2]\');\nconst node=markers.length===1?markers[0]:null,raw=node?.getAttribute(\'data-guide-view-v2\'),b=parse(raw);\nconst scripts=[...document.querySelectorAll(\'script\')];\nconst tag=(el,p,s)=>!!el&&el.tagName===\'SCRIPT\'&&el.getAttribute(\'src\')===p&&el.getAttribute(\'integrity\')===s&&el.src===new URL(p,location.href).href&&el.getAttribute(\'defer\')===\'\'&&el.attributes.length===3&&!el.hasAttribute(\'async\')&&!el.hasAttribute(\'type\');\nconst valid=!!b&&node?.tagName===\'SCRIPT\'&&node.id===\'guide-view-bootstrap\'&&node.attributes.length===2&&!node.hasAttribute(\'data-guide-view-v1\')&&scripts.length===4&&scripts[0]===node&&tag(scripts[1],b.config,b.configSri)&&tag(scripts[2],b.ledger,b.ledgerSri)&&tag(scripts[3],b.app,b.sri);\nconst receipt=window.guideViewBoot,expected=COMPAT;\n if(!valid||document.currentScript!==scripts[1]||!receipt||receipt.raw!==raw||receipt.home!==b.home||window.guideGemBoot!==null||JSON.stringify({app:b.app,sri:b.sri,ledger:b.ledger,ledgerSri:b.ledgerSri,gemManifest:b.gemManifest})!==JSON.stringify(expected)||JSON.stringify(GUIDE_CURRENT_GEM_MANIFEST_ASSET)!==JSON.stringify(expected.gemManifest))return;\n const exports=Object.freeze({bindings:GUIDE_CURRENT_GEM_BINDINGS,manifest:GUIDE_CURRENT_GEM_MANIFEST_ASSET,binding:currentGemBinding,render:renderCurrentGemNumbers,load:loadCurrentGemNumbers,checkout:checkoutCurrentGemNumbers});window.guideGemBoot=Object.freeze({raw,config:b.config,configSri:b.configSri,exports});if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return;const path=b.home,controller=new AbortController(),response=fetch(path,{mode:"same-origin",signal:controller.signal}).catch(()=>null);window.guideColdHome={path,controller,response};\n }catch(_){}})();'
+CURRENT_GEM_CONFIG_ADAPTER = "const guideGemExports=window.guideGemBoot?.exports||null;\nconst GUIDE_CURRENT_GEM_BINDINGS=guideGemExports?.bindings||Object.freeze({});\nconst GUIDE_CURRENT_GEM_MANIFEST_ASSET=guideGemExports?.manifest;\nfunction currentGemBinding(...args){return typeof guideGemExports?.binding==='function'?guideGemExports.binding(...args):null;}\nfunction renderCurrentGemNumbers(...args){return typeof guideGemExports?.render==='function'?guideGemExports.render(...args):'';}\nasync function loadCurrentGemNumbers(...args){if(typeof guideGemExports?.load==='function')return guideGemExports.load(...args);}\nasync function checkoutCurrentGemNumbers(...args){if(typeof guideGemExports?.checkout==='function')return guideGemExports.checkout(...args);}\n"
+
+ROOT_VIEW_CONFIG_MARKER = re.compile(r'<script id="guide-view-bootstrap" data-guide-view-v2=\'([^\']*)\'>[\s\S]*?</script>\n')
+CURRENT_GEM_CONFIG_LIMIT = 512 * 1024
+CURRENT_GEM_BLOCK_START = 'const GUIDE_CURRENT_GEM_BINDINGS='
+CURRENT_GEM_BLOCK_END = 'const GUIDE_CLIENT_NUMERIC_ASSETS='
+
+def root_config_binding(raw):
+    value = json.loads(raw, object_pairs_hook=unique_records)
+    if (not isinstance(value,dict) or list(value)!=['app','sri','ledger','ledgerSri','config','configSri','gemManifest','views'] or
+            raw!=json.dumps(value,separators=(',',':'))):
+        raise ValueError('Incorrect config root canonical binding')
+    for kind,pathkey,srikey in (('app','app','sri'),('ledger','ledger','ledgerSri'),('config','config','configSri')):
+        path=value[pathkey];match=re.fullmatch(r'\./'+PATH[kind],path) if isinstance(path,str) else None
+        if not match or value[srikey]!='sha256-'+base64.b64encode(bytes.fromhex(match[1])).decode('ascii'):
+            raise ValueError('Incorrect config root script digest/SRI')
+    m=value['gemManifest']
+    if (not isinstance(m,dict) or list(m)!=['bytes','sha256'] or type(m['bytes']) is not int or not 0<m['bytes']<=128*1024 or
+            not isinstance(m['sha256'],str) or not re.fullmatch(DIGEST,m['sha256'])):
+        raise ValueError('Incorrect config root gem manifest pin')
+    root_view_map(value['views'])
+    return value
+
+def root_config_boot(binding):
+    raw=json.dumps(binding,separators=(',',':'));root_config_binding(raw)
+    return '<script id="guide-view-bootstrap" data-guide-view-v2=\''+raw+'\'>'+ROOT_VIEW_CONFIG_BOOT+'</script>\n'
+
+def config_compat(binding):
+    return {key:binding[key] for key in ('app','sri','ledger','ledgerSri','gemManifest')}
+
+def config_suffix(binding):
+    if ROOT_VIEW_CONFIG_SUFFIX.count('COMPAT')!=1:
+        raise ValueError('Noncanonical config suffix template')
+    return '\n'+ROOT_VIEW_CONFIG_SUFFIX.replace('COMPAT',json.dumps(config_compat(binding),separators=(',',':')))+'\n'
+
+def split_current_gem_config(app,ledger,current_manifest,views):
+    if (app.count(CURRENT_GEM_BLOCK_START)!=1 or app.count(CURRENT_GEM_BLOCK_END)!=1 or
+            app.count(ROOT_VIEW_READER)!=1 or ROOT_VIEW_CONFIG_READER in app):
+        raise ValueError('Unexpected authored current gem block')
+    a,z=app.index(CURRENT_GEM_BLOCK_START),app.index(CURRENT_GEM_BLOCK_END)
+    if not a<z:
+        raise ValueError('Unexpected current gem block order')
+    block=app[a:z]
+    if (not CURRENT_GEM_BINDINGS_DECL.search(block) or not CURRENT_GEM_MANIFEST_DECL.search(block) or
+            CURRENT_GEM_BINDINGS_DECL.search(app[:a]+app[z:]) or CURRENT_GEM_MANIFEST_DECL.search(app[:a]+app[z:])):
+        raise ValueError('Current gem block missing exact built declarations')
+    outside=app[:a]+app[z:]
+    declared=set(re.findall(r'^(?:(?:async )?function|const|let|var) ([A-Za-z_$][\w$]*)',block,re.M))
+    referenced={name for name in declared if re.search(r'(?<![\w$])'+re.escape(name)+r'(?![\w$])',outside)}
+    if referenced!={'GUIDE_CURRENT_GEM_BINDINGS','currentGemBinding','renderCurrentGemNumbers','loadCurrentGemNumbers'}:
+        raise ValueError('Unexpected current gem cross-boundary references '+repr(referenced))
+    body=(app[:a]+CURRENT_GEM_CONFIG_ADAPTER+app[z:]).replace(ROOT_VIEW_READER,ROOT_VIEW_CONFIG_READER,1)
+    ad,asri=integrity(body.encode('utf-8'));ld,lsri=integrity(ledger.encode('utf-8'))
+    binding={'app':f'./assets/guide.{ad}.js','sri':asri,'ledger':f'./assets/ledger.{ld}.js','ledgerSri':lsri,
+             'config':'','configSri':'','gemManifest':{'bytes':current_manifest['bytes'],'sha256':current_manifest['sha256']},'views':views}
+    config='(()=>{\n'+block+config_suffix(binding)+'})();\n'
+    if len(config.encode('utf-8'))>CURRENT_GEM_CONFIG_LIMIT:
+        raise ValueError('Current gem config exceeds finite size limit')
+    cd,csri=integrity(config.encode('utf-8'))
+    binding['config']=f'./assets/current-gems.{cd}.js';binding['configSri']=csri
+    root_config_binding(json.dumps(binding,separators=(',',':')))
+    return body,config,binding
+
+def rejoin_current_gem_config(body,config,binding):
+    prefix='(()=>{\n';suffix=config_suffix(binding)+'})();\n'
+    if (len(config.encode('utf-8'))>CURRENT_GEM_CONFIG_LIMIT or not config.startswith(prefix+CURRENT_GEM_BLOCK_START) or
+            not config.endswith(suffix) or body.count(ROOT_VIEW_CONFIG_READER)!=1 or ROOT_VIEW_READER in body or
+            body.count(CURRENT_GEM_BLOCK_END)!=1 or body.count(CURRENT_GEM_CONFIG_ADAPTER)!=1 or
+            CURRENT_GEM_MANIFEST_DECL.search(body.replace(CURRENT_GEM_CONFIG_ADAPTER,'')) or CURRENT_GEM_BINDINGS_DECL.search(body.replace(CURRENT_GEM_CONFIG_ADAPTER,''))):
+        raise ValueError('Unexpected application/current gem config layout')
+    block=config[len(prefix):-len(suffix)]
+    m=only(CURRENT_GEM_MANIFEST_DECL,block)
+    if json.loads(m[1],object_pairs_hook=unique_records)!=binding['gemManifest'] or CURRENT_GEM_BLOCK_END in block:
+        raise ValueError('Config current gem manifest differs from root')
+    only(CURRENT_GEM_BINDINGS_DECL,block)
+    return body.replace(CURRENT_GEM_CONFIG_ADAPTER,block,1).replace(ROOT_VIEW_CONFIG_READER,ROOT_VIEW_READER,1)
+
 
 class GuideScriptLayout(HTMLParser):
     """Whole-root duplicate/mixed marker and script checks before any publication."""
@@ -895,7 +976,7 @@ class GuideScriptLayout(HTMLParser):
     def handle_starttag(self,tag,attrs):
         if tag=="base":self.bases+=1
         if tag=="script":self.scripts.append(attrs)
-        if any((k=="id" and v==ROOT_VIEW_SCHEMA) or k=="data-guide-view-v1" for k,v in attrs):
+        if any((k=="id" and v==ROOT_VIEW_SCHEMA) or k in ("data-guide-view-v1","data-guide-view-v2") for k,v in attrs):
             self.markers.append((tag,attrs))
     def handle_startendtag(self,tag,attrs):
         self.handle_starttag(tag,attrs)
@@ -1028,6 +1109,9 @@ def externalize(root, source):
         rel, data = engraving_payload(source,json.loads(ledger[1]))
         (root / rel).write_bytes(data)
         assets["app"] = assets["app"].replace(ENGRAVING_EMPTY, f'const GUIDE_GEM_ENGRAVING_ASSET="{rel}";', 1)
+    config_binding = None
+    if has_current_markers:
+        assets["app"], assets["config"], config_binding = split_current_gem_config(assets["app"], assets["ledger"], current_manifest, manifest)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -1040,13 +1124,13 @@ def externalize(root, source):
         tags[k] = (f'<link rel="stylesheet" href="./{path}" integrity="{sri}">' if k=="style"
                    else f'<script defer src="./{path}" integrity="{sri}"></script>')
     linked = text[:style.start()] + tags["style"] + text[style.end():script.start()] + (
-        tags["ledger"] + "\n" + tags["app"]) + text[script.end():]
+        (tags["config"] + "\n" if config_binding is not None else "") + tags["ledger"] + "\n" + tags["app"]) + text[script.end():]
     if COLD_HOME_APP_MARKER in assets["app"]:
         if linked.count("</head>") != 1:
             raise ValueError("Guide needs a unique document head")
         app_digest, app_sri = integrity(assets["app"].encode("utf-8"))
         binding = {"app":f"./assets/guide.{app_digest}.js","sri":app_sri,"views":manifest}
-        linked = linked.replace("</head>", root_view_boot(binding) + "</head>", 1)
+        linked = linked.replace("</head>", (root_config_boot(config_binding) if config_binding is not None else root_view_boot(binding)) + "</head>", 1)
     else:
         raise ValueError("Root view manifest requires the existing cold Home loader")
     index.write_text(linked, encoding="utf-8", newline="\n")
@@ -1055,18 +1139,22 @@ def externalize(root, source):
 def reassemble(root, text):
     """Verify the exact files loaded by the browser; return inline form for shared gates."""
     layout = GuideScriptLayout(text)
-    markers = list(ROOT_VIEW_MARKER.finditer(text))
+    markers_v1 = list(ROOT_VIEW_MARKER.finditer(text))
+    markers_v2 = list(ROOT_VIEW_CONFIG_MARKER.finditer(text))
+    markers = markers_v1 + markers_v2
+    config_profile = bool(markers_v2)
     boots = list(COLD_HOME.finditer(text))
     if layout.bases or len(markers)!=len(layout.markers) or len(markers)>1 or (markers and boots):
         raise ValueError("Duplicate, malformed or mixed root view marker")
-    if len(layout.scripts)!=2+len(markers)+len(boots):
+    if len(layout.scripts)!=2+len(markers)+len(boots)+int(config_profile):
         raise ValueError("Unexpected duplicate or additional guide script")
     binding = None
     if markers:
         marker = markers[0]
-        binding = root_view_binding(marker[1])
-        if (layout.markers!=[("script",[("id",ROOT_VIEW_SCHEMA),("data-guide-view-v1",marker[1])])] or
-                marker[0]!=root_view_boot(binding) or not text.startswith("</head>",marker.end())):
+        binding = root_config_binding(marker[1]) if config_profile else root_view_binding(marker[1])
+        marker_attr="data-guide-view-v2" if config_profile else "data-guide-view-v1"
+        if (layout.markers!=[("script",[("id",ROOT_VIEW_SCHEMA),(marker_attr,marker[1])])] or
+                marker[0]!=(root_config_boot(binding) if config_profile else root_view_boot(binding)) or not text.startswith("</head>",marker.end())):
             raise ValueError("Root view bootstrap differs from the canonical head marker")
         text = text[:marker.start()]+text[marker.end():]
     if len(boots) > 1:
@@ -1082,8 +1170,12 @@ def reassemble(root, text):
     style = only(regex("style", r'<link rel="stylesheet" href="\./({path})" integrity="({sri})">'), text)
     ledger = only(regex("ledger", r'<script defer src="\./({path})" integrity="({sri})"></script>'), text)
     app = only(regex("app", r'<script defer src="\./({path})" integrity="({sri})"></script>'), text)
+    config = only(regex("config", r'<script defer src="\./({path})" integrity="({sri})"></script>'), text) if config_profile else None
     if not style.start() < ledger.start() < app.start() or text[ledger.end():app.start()] != "\n":
         raise ValueError("Guide needs stylesheet then ledger then app in document order")
+    if config_profile and (not style.start()<config.start()<ledger.start() or text[config.end():ledger.start()]!="\n"):
+        raise ValueError("Guide requires config before ledger before app")
+    script_start=config.start() if config_profile else ledger.start()
     files = set()
     def verified(tag):
         rel, sha, sri = tag.groups()
@@ -1096,13 +1188,18 @@ def reassemble(root, text):
         files.add(rel)
         return payload.decode("utf-8")
     style_css, data_js, app_js = map(verified, (style, ledger, app))
+    if config_profile:
+        for name,tag,srikey in (("app",app,"sri"),("ledger",ledger,"ledgerSri"),("config",config,"configSri")):
+            if binding[name]!="./"+tag[1] or binding[srikey]!=tag[3]:
+                raise ValueError("Config profile script binding differs")
+        app_js=rejoin_current_gem_config(app_js,verified(config),binding)
     if binding is not None:
         if (binding["app"]!="./"+app[1] or binding["sri"]!=app[3] or
                 app_js.count(ROOT_VIEW_READER)!=1 or VIEW_MANIFEST.search(app_js)):
             raise ValueError("Root view marker and actual application binding differ")
         app_js = app_js.replace(ROOT_VIEW_READER,
             "const GUIDE_VIEW_ASSETS="+json.dumps(binding["views"],separators=(",",":"))+";",1)
-    elif ROOT_VIEW_READER in app_js or not VIEW_MANIFEST.search(app_js):
+    elif ROOT_VIEW_READER in app_js or ROOT_VIEW_CONFIG_READER in app_js or not VIEW_MANIFEST.search(app_js):
         raise ValueError("Published app requires its own matching root view marker")
     if ENTRY_ART_DECL.search(app_js):
         marker = only(ENTRY_ART_DECL, app_js)
@@ -1190,9 +1287,9 @@ def reassemble(root, text):
         app_js = app_js[:item_module.start()] + ITEM_CATALOGUE_EMPTY + app_js[item_module.end():]
     if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None or binding is not None):
         raise ValueError("Home request hint doesn’t match the application schema")
-    if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:ledger.start()]:
+    if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:script_start]:
         raise ValueError("Unexpected external guide script layout")
-    inline = text[:style.start()] + "<style>" + style_css + "</style>" + text[style.end():ledger.start()] + (
+    inline = text[:style.start()] + "<style>" + style_css + "</style>" + text[style.end():script_start] + (
         "<script>\n" + data_js + app_js[1:] + "</script>") + text[app.end():]
     manifest = only(VIEW_MANIFEST, inline)
     assets = root_view_map(json.loads(manifest[1],object_pairs_hook=unique_records))

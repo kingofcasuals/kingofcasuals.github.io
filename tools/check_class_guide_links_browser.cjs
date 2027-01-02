@@ -230,6 +230,11 @@ if(require.main===module)(async()=>{
     assert.deepEqual(await mercenaryLink.evaluate(e=>[e.getAttribute('href'),e.target,e.rel]),['https://poe2db.tw/us/Gas_Grenade','_blank','noopener noreferrer']);
     assert.equal(await mercenaryFirst.locator('a,button,input,select').count(),1,'existing Gas Grenade reference only; Explosive Grenade patch reference remains plain');
     assert.equal(await chapter.locator('#cls-mercenary .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Check grenade cooldowns if you use them. On Gemling Legionnaire, check the quality bonus on your main skill rather than assuming it stayed the same.");
+    assert.equal(detailRows.find(row=>row.id==='cls-huntress').coach[0],"First night: Using a spear? Once both gems are usable, use Whirling Slash to create a Whirlwind. Stay inside and send Twister through it for extra twisters. Both use level 1 Uncut Skill Gems.");
+    const huntressFirst=chapter.locator('#cls-huntress .class-guide > div').filter({hasText:'First night:'});
+    assert.equal(await huntressFirst.count(),1);assert.equal(await huntressFirst.isVisible(),true);
+    assert.equal(await huntressFirst.locator('a,button,input,select').count(),0,'existing plain names; no new actions');
+    assert.equal(await chapter.locator('#cls-huntress .class-guide > div').filter({hasText:'What to watch for:'}).innerText(),"What to watch for: Add parry or a companion one at a time so you can tell what actually helps.");
     // Exact current class-choice advice must be present before expanding patch history.
     for(const [id,answer] of [
      ['cls-mercenary',"Witch Hunter: ward and monster-focused tools. Take Obsessive Rituals for Sorcery Ward only if you’re okay with 50% less Armour and Evasion. Gemling Legionnaire: tune your gems; Advanced Thaumaturgy gives socketed skills an extra effect from gem quality. Before choosing Enhanced Effectiveness, check you still meet gear and gem requirements: 20% less Attributes, but their inherent bonuses are doubled. Tactician: Glory, banners and artillery. Cannons, Ready! adds one to your maximum summoned Totems, but they only use skills when you fire an attack projectile."],

@@ -2203,3 +2203,144 @@ def validate_current_gem_output(root,manifest,bindings,ledger):
     return twelfth_validate_current_gem_output(root,manifest,bindings,ledger)
 def selftest(payloads,bindings,ledger):
     return thirteenth_selftest(payloads,bindings,ledger)
+
+# Exact fourteenth finite singleton support fields. Prior immutable readers remain unchanged.
+FOURTEENTH_FIELDS = json.loads('{"rg101-2e51b856789fd5d48846c3ce":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":20,"grant":"SupportDirestrikePlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportDirestrikePlayer","component_label":null,"condition":"While you are on Low Life and the supported Persistent Buff skill is active.","field":"support_attack_damage_spirit_cost_attack_damage_+%_on_low_life","fixed":50,"grant":"SupportDirestrikePlayer","label":"Increased Attack Damage on Low Life","raw_stat_id":"support_attack_damage_spirit_cost_attack_damage_+%_on_low_life","scope":"effect-static","unit":"percent"}],"rg101-348f0b99a97cc8c173757f73":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":15,"grant":"SupportWarmbloodedPlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportWarmbloodedPlayer","component_label":null,"condition":"While the supported Persistent Buff skill is active; applies to the ailment inflicted on you, not enemies.","field":"support_freeze_protection_spirit_cost_freeze_duration_on_self_+%_final","fixed":50,"grant":"SupportWarmbloodedPlayer","label":"Less Freeze duration on you","raw_stat_id":"support_freeze_protection_spirit_cost_freeze_duration_on_self_+%_final","scope":"effect-static","unit":"percent"}],"rg101-75eade4ae24c7d51a85123af":[{"condition":"Supporting a Herald skill; extra base Spirit reserved, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":20,"grant":"SupportDeadlyHeraldsPlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportDeadlyHeraldsPlayer","component_label":null,"condition":"Only supported Herald skills deal this extra damage.","field":"support_deadly_heralds_damage_+%_final","fixed":30,"grant":"SupportDeadlyHeraldsPlayer","label":"More damage dealt by supported Herald skills","raw_stat_id":"support_deadly_heralds_damage_+%_final","scope":"effect-static","unit":"percent"}],"rg101-9ebb91fa674a1895acfeff46":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":40,"grant":"SupportDirestrikePlayerTwo","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportDirestrikePlayerTwo","component_label":null,"condition":"While you are on Low Life and the supported Persistent Buff skill is active.","field":"support_attack_damage_spirit_cost_attack_damage_+%_on_low_life","fixed":70,"grant":"SupportDirestrikePlayerTwo","label":"Increased Attack Damage on Low Life","raw_stat_id":"support_attack_damage_spirit_cost_attack_damage_+%_on_low_life","scope":"effect-static","unit":"percent"}],"rg101-ae54f7dc54249e2835a9f8a3":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":15,"grant":"SupportCoolheadedPlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportCoolheadedPlayer","component_label":null,"condition":"While the supported Persistent Buff skill is active; applies to the ailment inflicted on you, not enemies.","field":"support_ignite_protection_spirit_cost_ignite_duration_on_self_+%_final","fixed":50,"grant":"SupportCoolheadedPlayer","label":"Less Ignite duration on you","raw_stat_id":"support_ignite_protection_spirit_cost_ignite_duration_on_self_+%_final","scope":"effect-static","unit":"percent"}],"rg101-db9ea6c04773349a793e011a":[{"condition":"Supporting a Persistent Buff skill; extra base Spirit reserved while active, separate from the cost multiplier and not spent per use.","field":"spirit_reservation","fixed":15,"grant":"SupportStrongHeartedPlayer","label":"Additional base Spirit reservation","scope":"grant-static","source_path":"static.reservations.spirit","unit":"Spirit"},{"component":"SupportStrongHeartedPlayer","component_label":null,"condition":"While the supported Persistent Buff skill is active; applies to the ailment inflicted on you, not enemies.","field":"support_shock_protection_spirit_cost_shock_duration_on_self_+%_final","fixed":50,"grant":"SupportStrongHeartedPlayer","label":"Less Shock duration on you","raw_stat_id":"support_shock_protection_spirit_cost_shock_duration_on_self_+%_final","scope":"effect-static","unit":"percent"}]}')
+FOURTEENTH_IDENTITIES = json.loads('{"rg101-2e51b856789fd5d48846c3ce":["Metadata/Items/Gem/SupportGemDireStrike","SupportDirestrikePlayer",100,true],"rg101-348f0b99a97cc8c173757f73":["Metadata/Items/Gem/SupportGemWarmBlooded","SupportWarmbloodedPlayer",100,true],"rg101-75eade4ae24c7d51a85123af":["Metadata/Items/Gems/SupportGemDeadlyHeralds","SupportDeadlyHeraldsPlayer",100,true],"rg101-9ebb91fa674a1895acfeff46":["Metadata/Items/Gem/SupportGemDireStrikeTwo","SupportDirestrikePlayerTwo",100,true],"rg101-ae54f7dc54249e2835a9f8a3":["Metadata/Items/Gem/SupportGemCoolHeaded","SupportCoolheadedPlayer",100,true],"rg101-db9ea6c04773349a793e011a":["Metadata/Items/Gem/SupportGemStrongHearted","SupportStrongHeartedPlayer",100,true]}')
+FOURTEENTH_PREIMAGE = json.loads('{"rg101-2e51b856789fd5d48846c3ce":"53a748f140ddbf1b1669eb8db88977e9e549ab33e58a9929646762d03190024d","rg101-348f0b99a97cc8c173757f73":"970056a71884d7b7b25ecf697e29c4874f71332f5096861d158531c17c039c0d","rg101-75eade4ae24c7d51a85123af":"1597d1f0e7b326a640219f548486152ae0cf1783acc55760c9ef7c0585bd6d74","rg101-9ebb91fa674a1895acfeff46":"dab8926c1af0f2498e64423720a4c7aacc0787086d0a8d9c1a4bff471a231769","rg101-ae54f7dc54249e2835a9f8a3":"abc8fee2919afd3c541e050730bb745c5225d422faaca99335074fadbe830af4","rg101-db9ea6c04773349a793e011a":"3e2861c9a6fb5ab7a82bf12be158b171c3a8aa14a1a3b774c33a7926b6caf228"}')
+FOURTEENTH_WITNESS = json.loads('{"rg101-2e51b856789fd5d48846c3ce":{"extracted":"2026-12-24","owner":"sg-2e51b856789fd5d4","raw":[["support_attack_damage_spirit_cost_attack_damage_+%_on_low_life",50]],"reservation":20,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/direstrike-i","steam_build":27643583,"url":"https://pathofmuffins.com/gems/direstrike-i","version":"1.0.1"},"rg101-348f0b99a97cc8c173757f73":{"extracted":"2026-12-24","owner":"sg-348f0b99a97cc8c1","raw":[["support_freeze_protection_spirit_cost_freeze_duration_on_self_+%_final",-50]],"reservation":15,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/warm-blooded","steam_build":27643583,"url":"https://pathofmuffins.com/gems/warm-blooded","version":"1.0.1"},"rg101-75eade4ae24c7d51a85123af":{"extracted":"2026-12-24","owner":"sg-75eade4ae24c7d51","raw":[["support_deadly_heralds_damage_+%_final",30]],"reservation":20,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/deadly-herald","steam_build":27643583,"url":"https://pathofmuffins.com/gems/deadly-herald","version":"1.0.1"},"rg101-9ebb91fa674a1895acfeff46":{"extracted":"2026-12-24","owner":"sg-9ebb91fa674a1895","raw":[["support_attack_damage_spirit_cost_attack_damage_+%_on_low_life",70]],"reservation":40,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/direstrike-ii","steam_build":27643583,"url":"https://pathofmuffins.com/gems/direstrike-ii","version":"1.0.1"},"rg101-ae54f7dc54249e2835a9f8a3":{"extracted":"2026-12-24","owner":"sg-ae54f7dc54249e28","raw":[["support_ignite_protection_spirit_cost_ignite_duration_on_self_+%_final",-50]],"reservation":15,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/cool-headed","steam_build":27643583,"url":"https://pathofmuffins.com/gems/cool-headed","version":"1.0.1"},"rg101-db9ea6c04773349a793e011a":{"extracted":"2026-12-24","owner":"sg-db9ea6c04773349a","raw":[["support_shock_protection_spirit_cost_shock_duration_on_self_+%_final",-50]],"reservation":15,"reservation_extracted":"2026-12-24","reservation_source":"static.reservations.spirit","reservation_steam_build":27643583,"reservation_url":"https://pathofmuffins.com/gems/strong-hearted","steam_build":27643583,"url":"https://pathofmuffins.com/gems/strong-hearted","version":"1.0.1"}}')
+FOURTEENTH_SHARDS = json.loads('{"0.81bc2918641984d9de1d37a8717f715446c060216c845d6a2ac17c3ac097fc27.json":[36098,"81bc2918641984d9de1d37a8717f715446c060216c845d6a2ac17c3ac097fc27"],"1.ce280726188af104d9cf45b1bb0a664e223306f6450efe9f11794f31a43d06f7.json":[43946,"ce280726188af104d9cf45b1bb0a664e223306f6450efe9f11794f31a43d06f7"],"2.2e40edd707915e00e7d492a5cc1affac785f7646aa17493ef326bf897cd0ee91.json":[35878,"2e40edd707915e00e7d492a5cc1affac785f7646aa17493ef326bf897cd0ee91"],"3.ac813ada602748815642a9e9179c9149852ee943e351cee50b72f12a673c6c9a.json":[42120,"ac813ada602748815642a9e9179c9149852ee943e351cee50b72f12a673c6c9a"],"40.9f1bbee4d7003da01422c52924d71f8a2eb4f949a16ddcf4271d656226409e9c.json":[28648,"9f1bbee4d7003da01422c52924d71f8a2eb4f949a16ddcf4271d656226409e9c"],"41.0044d485bf72031c2e475c699b9d4f49f24b5aa23b7a1d7a7e19aafdf76456d6.json":[27220,"0044d485bf72031c2e475c699b9d4f49f24b5aa23b7a1d7a7e19aafdf76456d6"],"50.4e5028e8a1b5b6c575d77fb856a323267218e5e266b417b346deefd3657fd360.json":[29573,"4e5028e8a1b5b6c575d77fb856a323267218e5e266b417b346deefd3657fd360"],"51.da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee.json":[21065,"da8a241beb27bc43c4adace592949b70f734b97de14920e9c06f0ca999ac3eee"],"6.375a74dc1151035b36e9b93ed3e8ebe195fef43a3994772d9831b6f96bd2e7ac.json":[34192,"375a74dc1151035b36e9b93ed3e8ebe195fef43a3994772d9831b6f96bd2e7ac"],"7.7e574efb45bc62193cdf6d14471c21fcd713c26475590c11d1b7e660e885ddc2.json":[35995,"7e574efb45bc62193cdf6d14471c21fcd713c26475590c11d1b7e660e885ddc2"],"8.4f9113fe0f0c2e46f45c321101521b8814fa2ccedecf9de627bd25ef57ecca4d.json":[45340,"4f9113fe0f0c2e46f45c321101521b8814fa2ccedecf9de627bd25ef57ecca4d"],"9.f1a2309b2e35551c023d62cb11a22e4bab923385e6dbdf36e6f958fabec76630.json":[45201,"f1a2309b2e35551c023d62cb11a22e4bab923385e6dbdf36e6f958fabec76630"],"a.42708eaf0c30a14feb027dc40cfe8858411e1acb7512e8ad938981dc366b3b94.json":[29906,"42708eaf0c30a14feb027dc40cfe8858411e1acb7512e8ad938981dc366b3b94"],"b.c9394644483ff596acddbb9605274532e864d410ecfbce53193911276c8e3fc4.json":[41261,"c9394644483ff596acddbb9605274532e864d410ecfbce53193911276c8e3fc4"],"c.538657fbb95455a704934184268aef4e30de5573d77734ba52daf9eb37b5ff87.json":[31629,"538657fbb95455a704934184268aef4e30de5573d77734ba52daf9eb37b5ff87"],"d.a41913c2b9b0217b80454a1b2570d6a3812f0108f72fa22426838a5baf360448.json":[27761,"a41913c2b9b0217b80454a1b2570d6a3812f0108f72fa22426838a5baf360448"],"e.cc852e4a0a8964c6b7cb6f28c4f73cb0fe6edccf70a8ccb900d4f730ca08ac91.json":[44603,"cc852e4a0a8964c6b7cb6f28c4f73cb0fe6edccf70a8ccb900d4f730ca08ac91"],"f.2e127eb1270c89286a2565399e64e9859e2a6cbaa2e9b95412ef51519696b42b.json":[38361,"2e127eb1270c89286a2565399e64e9859e2a6cbaa2e9b95412ef51519696b42b"]}')
+FOURTEENTH_BINDING_PIN = json.loads('[91211,"2dbaa4a98fad8710e1629aa6116929d09575c4b69d8ce6ae17ff374cc3ed4537"]')
+FOURTEENTH_MANIFEST_SHA = 'c2e59c5f465180ccf916b1472c4e040359d8592874f55769eae53712df139b63'
+FOURTEENTH_MANIFEST_BYTES = 104425
+FOURTEENTH_LIMIT = 'Six further exact support profiles preserve separate base Spirit reservations, Low Life and self-ailment conditions, or supported Herald damage.'
+
+FOURTEENTH_MANIFEST_NAME = f"manifest.{FOURTEENTH_MANIFEST_SHA}.json"
+FOURTEENTH_SOURCE_NAMES = set(FOURTEENTH_SHARDS) | {'manifest.json', BINDING_NAME}
+FOURTEENTH_PUBLIC_PINS = {f'{DIRECTORY}/{name}':pin for name,pin in FOURTEENTH_SHARDS.items()}
+FOURTEENTH_PUBLIC_PINS[f'{DIRECTORY}/{FOURTEENTH_MANIFEST_NAME}'] = [FOURTEENTH_MANIFEST_BYTES,FOURTEENTH_MANIFEST_SHA]
+RETAINED_PUBLIC_PINS = RETAINED_PUBLIC_PINS | FOURTEENTH_PUBLIC_PINS
+
+def _fourteenth_strip_one(rid,record):
+    import copy
+    r=copy.deepcopy(record);fields=FOURTEENTH_FIELDS[rid]
+    require(r['metadata']==FOURTEENTH_IDENTITIES[rid][0] and r['primary_grant']==FOURTEENTH_IDENTITIES[rid][1] and r['kind']=='support' and r['grants']==[{'id':r['primary_grant'],'kind':'support'}] and r['holds']==[],'Exact fourteenth singleton support')
+    require(len(r['fields'])==len(fields)+1 and canonical(r['fields'][-len(fields):])==canonical(fields),'Exact fourteenth finite fields')
+    require(all(f['grant']==r['primary_grant'] and (f.get('component')==r['primary_grant'] if f['scope']=='effect-static' else f['scope']=='grant-static' and f['field']=='spirit_reservation' and f['source_path']=='static.reservations.spirit' and f['unit']=='Spirit') for f in fields),'Exact fourteenth primary fields and reservation scope')
+    r['fields']=r['fields'][:-len(fields)]
+    if FOURTEENTH_IDENTITIES[rid][3]:r['holds']=['support-other-resource-held']
+    require(sha(canonical(r))==FOURTEENTH_PREIMAGE[rid],'Exact fourteenth old record preimage')
+    return r
+
+def _fourteenth_strip(records):
+    prior=dict(records)
+    for rid in FOURTEENTH_FIELDS:prior[rid]=_fourteenth_strip_one(rid,records[rid])
+    return prior
+
+def _fourteenth_reconstruct(payloads):
+    import copy
+    require(set(payloads)==set(FOURTEENTH_PUBLIC_PINS),'Exact fourteenth public inventory')
+    for name,pin in FOURTEENTH_PUBLIC_PINS.items():check_pin(payloads[name],pin,128*1024 if name.endswith(FOURTEENTH_MANIFEST_NAME) else 48*1024)
+    m=decode(payloads[f'{DIRECTORY}/{FOURTEENTH_MANIFEST_NAME}'])
+    require(m['schema']==2 and set(m['groups'])==NINTH_GROUP_KEYS and len(m['limits'])==20 and m['limits'][-1]==FOURTEENTH_LIMIT,'Exact fourteenth scope')
+    records={};docs={};previous=copy.deepcopy(m);previous['limits'].pop();prior_payloads={}
+    for k,ref in m['groups'].items():
+        path=f'{DIRECTORY}/{k}.{ref["sha256"]}.json';require(path in payloads and [ref['bytes'],ref['sha256']]==FOURTEENTH_PUBLIC_PINS[path],'Exact fourteenth group')
+        d=decode(payloads[path]);require(shape(d,('schema','version','bucket','records')) and d['schema']==1 and d['version']==VERSION and d['bucket']==k and len(d['records'])==ref['count'] and not set(d['records'])&set(records) and all(ninth_bucket(rid)==k for rid in d['records']),'Exact fourteenth schema2 route/schema1 shard')
+        docs[k]=d;records.update(d['records'])
+    prior=_fourteenth_strip(records)
+    for k,doc in docs.items():
+        doc['records']={rid:prior[rid] for rid in doc['records']}
+        raw=canonical(doc);h=sha(raw);previous['groups'][k]={'bytes':len(raw),'sha256':h,'count':len(doc['records'])}
+        prior_payloads[f'{DIRECTORY}/{k}.{h}.json']=raw
+    prior_payloads[f'{DIRECTORY}/{THIRTEENTH_MANIFEST_NAME}']=canonical(previous)
+    verified,eleventh_records,older_payloads,old_core=_thirteenth_reconstruct(prior_payloads)
+    require(verified==prior and len(records)==779 and sum(bool(r['fields']) for r in records.values())==750 and sum(len(f['levels']) if 'levels' in f else 1 for r in records.values() for f in r['fields'])==7595,'Exact fourteenth current roster/count')
+    return records,prior,prior_payloads,old_core
+
+def _fourteenth_bindings(bindings,records,prior,old_core,ledger):
+    check_pin(canonical(binding_document(bindings,FOURTEENTH_MANIFEST_SHA)),FOURTEENTH_BINDING_PIN,96*1024)
+    bound=_thirteenth_bindings(bindings,prior,_thirteenth_strip(prior),old_core,ledger)
+    require(len(bindings)==574 and sum(v[-1] for v in bindings.values())==572 and all(v[-1]==bool(records[v[0]]['fields']) for v in bindings.values()),'Exact fourteenth owner identity')
+    for rid,w in FOURTEENTH_WITNESS.items():
+        v=bindings[w['owner']]
+        require(v[0]==rid and v[1]==FOURTEENTH_IDENTITIES[rid][0] and v[4]==FOURTEENTH_IDENTITIES[rid][1] and v[3]=='support','Exact fourteenth witness owner')
+        require(w['version']=='1.0.1' and w['steam_build']==27643583 and w['extracted']=='2026-12-24' and w['url'].startswith('https://pathofmuffins.com/gems/'),'Exact separate current client corroboration')
+        if 'reservation' in w:require(w['reservation_source']=='static.reservations.spirit' and w['reservation_steam_build']==27643583 and w['reservation_extracted']=='2026-12-24' and w['reservation_url'].startswith('https://pathofmuffins.com/gems/') and THIRTEENTH_FIELDS.get(rid) is None and FOURTEENTH_FIELDS[rid][0]['fixed']==w['reservation'],'Exact separate reservation proof')
+    return bound
+
+def assemble_fourteenth_current_gems(source,ledger):
+    folder=source/DIRECTORY
+    if not folder.exists():
+        require(not folder.is_symlink(),'Linked current gem directory')
+        return {},{},{}
+    require(folder.is_dir() and not folder.is_symlink() and {p.name for p in folder.iterdir()}==FOURTEENTH_SOURCE_NAMES,'Exact fourteenth authored directory')
+    payloads={path:read_exact(source,f'{DIRECTORY}/manifest.json' if path.endswith(FOURTEENTH_MANIFEST_NAME) else path,pin,128*1024 if path.endswith(FOURTEENTH_MANIFEST_NAME) else 48*1024) for path,pin in FOURTEENTH_PUBLIC_PINS.items()}
+    records,prior,older,old_core=_fourteenth_reconstruct(payloads)
+    b=decode(read_exact(source,f'{DIRECTORY}/{BINDING_NAME}',FOURTEENTH_BINDING_PIN,96*1024))
+    require(b==binding_document(b['bindings'],FOURTEENTH_MANIFEST_SHA),'Exact fourteenth binding manifest')
+    bindings=b['bindings'];bound=_fourteenth_bindings(bindings,records,prior,old_core,ledger)
+    validate_source_owners(source,bound,old_core,ledger);_next_support_source(source,ledger,old_core)
+    return {'sha256':FOURTEENTH_MANIFEST_SHA,'bytes':FOURTEENTH_MANIFEST_BYTES},bindings,payloads
+
+def validate_fourteenth_output(root,manifest,bindings,ledger):
+    require(manifest=={'sha256':FOURTEENTH_MANIFEST_SHA,'bytes':FOURTEENTH_MANIFEST_BYTES},'Exact fourteenth manifest pin')
+    payloads={path:read_exact(root,path,pin,128*1024 if path.endswith(FOURTEENTH_MANIFEST_NAME) else 48*1024) for path,pin in FOURTEENTH_PUBLIC_PINS.items()}
+    records,prior,_,old_core=_fourteenth_reconstruct(payloads);_fourteenth_bindings(bindings,records,prior,old_core,ledger)
+    return set(payloads)
+
+def fourteenth_selftest(payloads,bindings,ledger):
+    import copy
+    records,prior,prior_payloads,old_core=_fourteenth_reconstruct(payloads)
+    _fourteenth_bindings(bindings,records,prior,old_core,ledger)
+    thirteenth_selftest(prior_payloads,bindings,ledger)
+    n=0
+    for rid,fields in FOURTEENTH_FIELDS.items():
+        for mode in ('omit','value','unit','grant','component','label','condition','level','old-core','extra','hold','grant-extra','kind','metadata','wrong-rank'):
+            r=copy.deepcopy(records[rid]);f=r['fields'][-1]
+            if mode=='omit':r['fields'].pop()
+            elif mode=='value':f['fixed']+=1
+            elif mode=='unit':f['unit']='other'
+            elif mode=='grant':f['grant']='OtherPlayer'
+            elif mode=='component':f['component']='OtherPlayer'
+            elif mode=='label':f['label']='Other'
+            elif mode=='condition':f['condition']='Unsupported'
+            elif mode=='level':f['levels']=[[1,1]]
+            elif mode=='old-core':r['fields'][0]['fixed']+=1
+            elif mode=='extra':r['fields'].append(f.copy())
+            elif mode=='hold':r['holds']=['additional-grant-not-projected']
+            elif mode=='grant-extra':r['grants'].append({'id':'OtherPlayer','kind':'active'})
+            elif mode=='kind':r['kind']='active'
+            elif mode=='metadata':r['metadata']='Other'
+            else:r['name']='Other rank'
+            try:_fourteenth_strip_one(rid,r)
+            except (ValueError,KeyError,TypeError):n+=1
+            else:raise ValueError('Fourteenth finite negative accepted')
+    require(n==15*len(FOURTEENTH_FIELDS),'Exact fourteenth negative count')
+    for rid,w in FOURTEENTH_WITNESS.items():
+        if 'reservation' not in w:continue
+        for mode in ('omit','value','unit','scope','source','label','condition','grant','multiplier'):
+            r=copy.deepcopy(records[rid]);f=r['fields'][1]
+            if mode=='omit':r['fields'].pop(1)
+            elif mode=='value':f['fixed']+=1
+            elif mode=='unit':f['unit']='percent'
+            elif mode=='scope':f['scope']='effect-static'
+            elif mode=='source':f['source_path']='static.cost_multiplier'
+            elif mode=='label':f['label']='Total Spirit'
+            elif mode=='condition':f['condition']='On use'
+            elif mode=='grant':f['grant']='OtherPlayer'
+            else:r['fields'][0]['fixed']=f['fixed']
+            try:_fourteenth_strip_one(rid,r)
+            except (ValueError,KeyError,TypeError):n+=1
+            else:raise ValueError('Fourteenth reservation negative accepted')
+    require(n==15*len(FOURTEENTH_FIELDS)+9*6,'Exact fourteenth reservation negative count')
+thirteenth_assemble_current_gems=assemble_current_gems
+thirteenth_validate_current_gem_output=validate_current_gem_output
+def assemble_current_gems(source,ledger):
+    return assemble_fourteenth_current_gems(source,ledger)
+def validate_current_gem_output(root,manifest,bindings,ledger):
+    if manifest=={'sha256':FOURTEENTH_MANIFEST_SHA,'bytes':FOURTEENTH_MANIFEST_BYTES}:
+        return validate_fourteenth_output(root,manifest,bindings,ledger)
+    return thirteenth_validate_current_gem_output(root,manifest,bindings,ledger)
+def selftest(payloads,bindings,ledger):
+    return fourteenth_selftest(payloads,bindings,ledger)

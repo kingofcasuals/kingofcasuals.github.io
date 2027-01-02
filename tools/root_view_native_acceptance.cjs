@@ -2,6 +2,7 @@
 // Supplemental root-bound acceptance on the existing same-origin native preview.
 // Fixture contains exact previously published bytes, never a simulated app.
 const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib');
+const configProof=require('./current_gem_config_native_acceptance.cjs');
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sri=b=>'sha256-'+crypto.createHash('sha256').update(b).digest('base64');
 const VIEW_NAMES=['overview','analytics','classes','p100','tips','archive','search-roadmap','media'];
@@ -101,10 +102,12 @@ function entryArtPaths(app,bytesFor){
  }
  return paths;
 }
-function loadCurrent(old,raw=process.env.GUIDE_PREVIEW_DIR){
+function loadCurrent(old,raw=process.env.GUIDE_PREVIEW_DIR,profile=null){
  A.ok(raw,'exact immutable preview directory required');
  A.equal(fs.lstatSync(raw).isDirectory(),true);const root=fs.realpathSync(raw);
- const bytes=readRegular(root,'index.html'),text=bytes.toString('utf8');
+ const currentBytes=rel=>profile?profile.read(rel):readRegular(root,rel);
+ const currentOptional=rel=>profile?(profile.has(rel)?profile.read(rel):null):optionalRegular(root,rel);
+ const bytes=currentBytes('index.html'),text=bytes.toString('utf8');
  const marker=/\<script id="guide-view-bootstrap" data-guide-view-v1='([^']+)'>[\s\S]*?<\/script>\n/.exec(text);
  A.ok(marker);A.equal(text.split(marker[0]).length,2);
  const map=JSON.parse(marker[1]);A.equal(JSON.stringify(map),marker[1]);A.deepEqual(Object.keys(map),['app','sri','views']);
@@ -120,18 +123,18 @@ function loadCurrent(old,raw=process.env.GUIDE_PREVIEW_DIR){
  for(const [name,hex] of Object.entries(old.m.views)){A.match(hex,/^[a-f0-9]{64}$/);A.equal(digest(oldBytes(viewPath(name,hex).slice(1))),hex);}
  const oldArt=entryArtPaths(oldApp,oldBytes);
  A.deepEqual([...oldArt].sort(),old.m.closure.filter(r=>/^assets\/entry-art\.[0-9a-f]{64}\.js$/.test(r.path)).map(r=>'/'+r.path).sort());
- const style=rootStyle(text,rel=>readRegular(root,rel));
+ const style=rootStyle(text,currentBytes);
  A.notEqual(style.path,oldStyle.path,'actual new stylesheet required for this extension');
- const app=readRegular(root,map.app.slice(2));A.equal(sri(app),map.sri);A.ok(map.app.includes(digest(app)));
+ const app=currentBytes(map.app.slice(2));A.equal(sri(app),map.sri);A.ok(map.app.includes(digest(app)));
  // Unlike response interception, these are local reads of the actual immutable preview.
- const startup=startupScripts(text,rel=>readRegular(root,rel));
+ const startup=startupScripts(text,currentBytes);
  A.equal(startup[1][0],map.app);A.equal(startup[1][1],map.sri);
- const currentArt=entryArtPaths(app,rel=>readRegular(root,rel));
- for(const [name,hex] of Object.entries(map.views)){A.match(hex,/^[a-f0-9]{64}$/);A.equal(digest(readRegular(root,viewPath(name,hex).slice(1))),hex);}
+ const currentArt=entryArtPaths(app,currentBytes);
+ for(const [name,hex] of Object.entries(map.views)){A.match(hex,/^[a-f0-9]{64}$/);A.equal(digest(currentBytes(viewPath(name,hex).slice(1))),hex);}
  const oldOnly=new Set();
  for(const r of old.m.closure){
   const fixture=old.data.get(r.path);A.ok(fixture);A.equal(digest(fixture),r.sha);A.equal(fixture.length,r.bytes);
-  const b=optionalRegular(root,r.path);
+  const b=currentOptional(r.path);
   if(b===null){oldOnly.add('/'+r.path);continue;}
   A.equal(digest(b),r.sha,'old shared immutable dependency '+r.path);A.equal(b.length,r.bytes);
  }
@@ -139,7 +142,7 @@ function loadCurrent(old,raw=process.env.GUIDE_PREVIEW_DIR){
  A.notEqual(old.m.views.overview,map.views.overview);
  for(const rel of ['tools/root_view_native_acceptance.cjs','tools/fixtures/root-view-prior-638/manifest.json','tools/fixtures/root-view-prior-638/closure-65.concat.gz',...Object.values(old.m.files).map(f=>'tools/fixtures/root-view-prior-638/'+f.compressed)])
   A.equal(fs.existsSync(path.join(root,rel)),false,'test-only file in compiled Pages output');
- return {text,bytes,map,marker,root,startup,oldStartup,oldOnly,oldArt,currentArt,oldStyle,style,overview:viewPath('overview',map.views.overview),tips:viewPath('tips',map.views.tips)};
+ return {text,bytes,map,marker,root,profile,startup,oldStartup,oldOnly,oldArt,currentArt,oldStyle,style,overview:viewPath('overview',map.views.overview),tips:viewPath('tips',map.views.tips)};
 }
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 async function bounded(p,label){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),5000);})]);}finally{clearTimeout(timer);}}
@@ -168,7 +171,9 @@ async function fullHit(page,selector){await page.waitForFunction(sel=>{
  return r.top>=top&&r.bottom<=bottom&&r.left>=left&&r.right<=right&&t.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
  },selector);}
 module.exports=async function rootViewAcceptance(browser,engine,base){
- const old=readPins(),cur=loadCurrent(old);
+ const old=readPins(),raw=process.env.GUIDE_PREVIEW_DIR;
+ const split=readRegular(raw,'index.html').toString('utf8').includes('data-guide-view-v2=');
+ const profiles=split?configProof.readProfiles(raw):null,cur=loadCurrent(old,raw,profiles?.prior['683']||null);
  const origin=new URL(base).origin,appURL=new URL(cur.map.app,base).pathname,ledgerURL=new URL(cur.startup[0][0],base).pathname;
  const oldLedgerURL=new URL(cur.oldStartup[0][0],base).pathname;
  const oldApp=new URL(old.m.oldApp,base).pathname,oldTips=viewPath('tips',old.m.views.tips),oldOverview=viewPath('overview',old.m.views.overview);
@@ -196,7 +201,10 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
  async function allow(context,handle){
   await context.route('**/*',async r=>{
    if(new URL(r.request().url()).origin!==origin)return r.abort();
-   return handle(r);
+   if(!cur.profile)return handle(r);
+   // Retain exact v1 native actions and assertions; only the test-only profile response source changes.
+   const legacyRoute={request:()=>r.request(),fulfill:opts=>r.fulfill(opts),abort:()=>r.abort(),continue:()=>configProof.servePrior(r,cur.profile,base)};
+   return handle(legacyRoute);
   });
  }
  const sendRoot=(r,body)=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body});
@@ -403,13 +411,16 @@ module.exports=async function rootViewAcceptance(browser,engine,base){
   console.log('PASS',engine,'root binding exact old/new/rollback stylesheet request and applied SRI');
  }finally{await c.close();}
  console.log('PASS',engine,'root binding: native exact startup, rejected mismatches and reload, old/new open tabs and immutable rollback');
+ if(profiles)await configProof.nativeConfig(browser,engine,base,profiles);
 };
 
 // The same exact closure validation runs after the ordinary local/hosted build,
 // before any browser qualification. It cannot substitute for the native suite.
 if(require.main===module){
  A.equal(process.argv.length,4);A.equal(process.argv[2],'--preflight');A.ok(process.argv[3]);
- loadCurrent(readPins(),process.argv[3]);
+ const raw=process.argv[3],split=readRegular(raw,'index.html').toString('utf8').includes('data-guide-view-v2=');
+ const profiles=split?configProof.readProfiles(raw):null;
+ loadCurrent(readPins(),raw,profiles?.prior['684']||null);
  require("./current_gem_generation_native_acceptance.cjs").preflight(process.argv[3]);
  console.log('PASS exact prior/current root-view closure preflight (static only; native still required)');
 }
