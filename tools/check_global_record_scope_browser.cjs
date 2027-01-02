@@ -45,7 +45,7 @@ const base=new URL('/',process.argv[2]).href;
   await scope.selectOption({label:'Documented records'});assert.ok((await count.innerText()).endsWith('of '+checked+' matches'));await closedCoverage();
   await scope.selectOption({label:'Gems with GGG patch-note values'});assert.ok((await count.innerText()).endsWith('of '+gem+' matches'));
   await closedCoverage();
-  assert.match(await hint.innerText(),/Patch notes show changes, not full gem stats\. For game-file values, choose “Gems with numbers \(any version\)” and check the version in Details\./);
+  assert.match(await hint.innerText(),/Patch notes cover changes only\. Across the guide, 572 named gems have selected current 1\.0\.1 numbers\. Choose “Gems with numbers \(any version\)” for more\./);
   const numericTotals=await readCoverage();
   assert.deepEqual(await p.evaluate(()=>DATA.entries.filter(e=>e.ver==='1.0.1'&&currentGemBinding(e)&&anyVersionGemNumbers(e)).map(e=>e.id).sort()),['p101-index-sup-multitrap','p101-sup-new-scattered-fragments','p101-sup-new-toxic-residue']);
   assert.equal(await p.evaluate(()=>DATA.entries.some(e=>e.ver==='1.0.1'&&currentGemBinding(e)&&checkedGemNumbers(e))),false);
@@ -57,8 +57,7 @@ const base=new URL('/',process.argv[2]).href;
   await scope.selectOption({label:'Gems with numbers (any version)'});
   assert.ok((await count.innerText()).endsWith('of '+broadTotal[1]+' matches'));
   await closedCoverage();
-  assert.match(await hint.innerText(),/Includes numbers from patch notes and game files\. Open Details to check the version\./);
-  assert.ok((await hint.innerText()).endsWith('For current values where available, look for “Current gem stats · 1.0.1”.'));
+  assert.equal(await hint.innerText(),'Across the guide, 572 named gems have selected current numbers. Open “Current gem stats · 1.0.1” in Details. This filter also includes older numbers.');
   // Exact real ordinary query from the public audit; deliberate evidence
   // selectors must not change routing, version labels or exact row identity.
   await scope.selectOption('ALL');await search.fill('Rapid Attacks');
@@ -142,7 +141,7 @@ const base=new URL('/',process.argv[2]).href;
    await p.goBack();await scope.waitFor();
    assert.equal(await scope.inputValue(),'NUMERIC');
    assert.equal(await search.inputValue(),'1.0.0 Feeding Frenzy II');assert.equal(await category.inputValue(),'Support Gems');
-   await closedCoverage();assert.match(await hint.innerText(),/Patch notes show changes, not full gem stats/);
+   await closedCoverage();assert.match(await hint.innerText(),/Patch notes cover changes only\. Across the guide, 572 named gems have selected current 1\.0\.1 numbers/);
    assert.equal(await numerical.evaluate(n=>n.open),true);
    await numerical.getByRole('table',{name:/Gem stat comparison for Feeding Frenzy II in patch 1\.0\.0/}).waitFor();
   }
